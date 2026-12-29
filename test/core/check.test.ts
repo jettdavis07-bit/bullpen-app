@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { check, close, perfect } from '~/core/check';
+import { ask, build, readItem, type Draft, type Drill, type Question } from '~/core/exercise';
+
+const solution = { answer: 'x', steps: [] };
+const number = (answer: number, extra = {}): Draft => ({ kind: 'number', prompt: '', solution, fields: [{ id: 'a', label: 'A', unit: 'usdm', answer, ...extra }] });
+const type = (t: Draft, v: string) => check(t, { kind: 'number', values: { a: v } });
+
+describe('numbers', () => {
+  it('accepts sensible rounding and nothing looser', () => {
+    expect(type(number(214.3), '214').right).toBe(true);
+    expect(type(number(214.3), '212').right).toBe(false);
+    expect(close(0.12, 0.125, 'pct')).toBe(false);
+    expect(close(0.1251, 0.125, 'pct')).toBe(true);
+  });
+  it('names the slip', () => {
+    expect(type(number(60), '-60').marks[0].note).toMatch(/sign/);
+    expect(type(number(60), '60000').marks[0].note).toMatch(/thousand times too big/);
+    expect(type(number(60, { traps: [{ value: 100, note: 'You forgot tax.' }] }), '100').marks[0].note).toBe('You forgot tax.');
+    expect(type(number(60), '').marks[0].note).toBe('Left blank.');
+    expect(type(number(60), 'lots').marks[0].note).toMatch(/could not read/);
+  });
+});
+
+describe('the three-statement walk', () => {
+  const t: Draft = { kind: 'flow', prompt: '', solution, lines: [
+    { id: 'dep', part: 'is', label: 'Depreciation', answer: 10, ask: true }, { id: 'ni', part: 'is', label: 'Net income', answer: -6, ask: true, note: 'Ten less, after 40% tax.' },
+    { id: 'capex', part: 'cf', label: 'Capex', answer: 0, ask: true }, { id: 'cash', part: 'bs', label: 'Cash', answer: 4, ask: false }] };
+  it('takes a blank as no change', () => { expect(check(t, { kind: 'flow', values: { dep: '10', ni: '-6' } }).right).toBe(true); });
+  it('gives nothing for an empty page', () => { expect(check(t, { kind: 'flow', values: {} }).score).toBe(0); });
+  it('explains the line that was missed', () => { const v = check(t, { kind: 'flow', values: { dep: '10' } }); expect(v.right).toBe(false); expect(v.marks.find((m) => m.at === 'ni')!.note).toMatch(/40% tax/); });
+});
+
+describe('the other kinds', () => {
+  it('scores pick-many without rewarding pick-everything', () => {
+    const t: Draft = { kind: 'choice', many: true, prompt: '', solution, options: [{ text: 'a', correct: true }, { text: 'b', correct: true }, { text: 'c' }, { text: 'd' }] };
+    expect(check(t, { kind: 'choice', picked: [0, 1] }).right).toBe(true);
+    expect(check(t, { kind: 'choice', picked: [0, 1, 2, 3] }).score).toBe(0);
+    expect(check(t, { kind: 'choice', picked: [0] }).score).toBeCloseTo(0.5);
+  });
+  it('gives part marks for nearly the right order and none for backwards', () => {
+    const t: Draft = { kind: 'order', prompt: '', solution, items: ['a', 'b', 'c', 'd'] };
+    expect(check(t, { kind: 'order', order: [0, 1, 2, 3] }).score).toBe(1);
+    expect(check(t, { kind: 'order', order: [1, 0, 2, 3] }).score).toBeGreaterThan(0.5);
+    expect(check(t, { kind: 'order', order: [3, 2, 1, 0] }).score).toBe(0);
+  });
+  it('judges estimates by order of magnitude', () => {
+    const t: Draft = { kind: 'estimate', prompt: '', solution, label: '', unit: 'int', answer: 1000, factor: 3 };
+    expect(check(t, { kind: 'estimate', value: '2500' }).right).toBe(true);
+    expect(check(t, { kind: 'estimate', value: '10000' }).headline).toBe('You were 10 times too high.');
+    expect(check(t, { kind: 'estimate', value: '1,000,000' }).score).toBe(0);
+  });
+  it('forgives spelling, not meaning', () => {
+    const t: Draft = { kind: 'word', prompt: '', solution, label: '', accept: ['deferred tax liability', 'DTL'] };
+    expect(check(t, { kind: 'word', value: 'a Defered tax liability' }).right).toBe(true);
+    expect(check(t, { kind: 'word', value: 'dtl' }).right).toBe(true);
+    expect(check(t, { kind: 'word', value: 'deferred tax asset' }).right).toBe(false);
+  });
+  it('will not pass a spoken answer that misses the must-have', () => {
+    const t: Draft = { kind: 'recall', prompt: '', solution, points: [{ id: 'a', text: 'A', must: true }, { id: 'b', text: 'B' }, { id: 'c', text: 'C' }, { id: 'd', text: 'D' }] };
+    expect(check(t, { kind: 'recall', text: '', hit: ['b', 'c', 'd'] }).right).toBe(false);
+    expect(check(t, { kind: 'recall', text: '', hit: ['a', 'b', 'c'] }).right).toBe(true);
+  });
+});
+
+describe('ids', () => {
+  const d: Drill = { id: 'acct.link/test', name: 'Test', skills: ['acct.link'], levels: [1, 3], make: (rng) => ({ kind: 'number', prompt: `${rng.int(1, 1e6)}`, solution, fields: [{ id: 'a', label: '', unit: 'pct', answer: 0.4 }] }) };
+  it('makes the same question from the same seed', () => { expect(build(d, 5, 3)).toEqual(build(d, 5, 3)); expect(build(d, 5, 3).prompt).not.toBe(build(d, 6, 3).prompt); });
+  it('falls back to a level the drill has', () => { expect(build(d, 1, 2).level).toBe(1); });
+  it('reads an item back', () => { expect(readItem(build(d, 5, 3).item)).toEqual({ type: 'drill', skill: 'acct.link', drill: 'acct.link/test', level: 3 }); expect(readItem('q:ev.moves-12')).toMatchObject({ type: 'question', skill: 'ev.moves' }); });
+  it('perfect answers are perfect', () => {
+    expect(check(build(d, 5), perfect(build(d, 5))).right).toBe(true);
+    const q: Question = { id: 'acct.is-01', skills: ['acct.is'], level: 1, asks: 5, ask: 'q', short: 's', full: 'f', points: [{ id: 'a', text: 'A', must: true }] };
+    expect(check(ask(q), perfect(ask(q))).right).toBe(true);
+  });
+});

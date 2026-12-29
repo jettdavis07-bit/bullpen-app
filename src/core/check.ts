@@ -1,0 +1,200 @@
+/** Checks an answer and says where it went wrong. The marks are what the red pen draws. */
+import { DECIMALS, fmt, type Unit } from './fmt';
+import type { ChoiceTask, Draft, EstimateTask, FlowTask, GridTask, MatchTask, NumberField, NumberTask, OrderTask, RapidTask, RecallTask, Rich, SortTask, Within, WordTask } from './exercise';
+import { readNumber } from './parse';
+
+export type Response =
+  | { kind: 'number'; values: Record<string, string> }
+  | { kind: 'choice'; picked: number[] }
+  | { kind: 'flow'; values: Record<string, string> }
+  | { kind: 'order'; order: number[] }
+  | { kind: 'match'; picks: (number | null)[] }
+  | { kind: 'sort'; bins: (string | null)[] }
+  | { kind: 'grid'; values: Record<string, string> }
+  | { kind: 'recall'; text: string; hit: string[]; /** Set when Claude did the marking. */ by?: 'self' | 'claude'; note?: Rich }
+  | { kind: 'estimate'; value: string }
+  | { kind: 'rapid'; values: string[]; ms: number[] }
+  | { kind: 'word'; value: string };
+
+export interface Mark {
+  /** The field, line, option, card or "row:col" this is about. */
+  at: string;
+  ok: boolean;
+  /** What it should have been, as it would be written. */
+  want?: string;
+  note?: Rich;
+}
+export interface Verdict {
+  /** 0 to 1. */
+  score: number;
+  right: boolean;
+  headline: string;
+  marks: Mark[];
+  note?: Rich;
+}
+
+/** Is `got` close enough to `want`? */
+export function close(got: number, want: number, unit: Unit, within?: Within, decimals = DECIMALS[unit]): boolean {
+  const gap = Math.abs(got - want);
+  if (within) return gap <= Math.max(within.abs ?? 0, (within.rel ?? 0) * Math.abs(want)) + 1e-9;
+  const half = 0.5 * 10 ** -decimals * (unit === 'pct' ? 0.01 : 1);
+  return gap <= Math.max(half, 0.005 * Math.abs(want)) * (1 + 1e-6) + 1e-12;
+}
+
+/** Why a number is wrong: the trap it matches, or one of the slips anyone can make. */
+export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): Rich | undefined {
+  const near = (v: number, w?: Within) => close(got, v, f.unit, w ?? f.within, f.decimals);
+  for (const t of f.traps ?? []) if (near(t.value, t.within)) return t.note;
+  if (f.answer === 0) return undefined;
+  if (near(-f.answer)) return 'Right size, wrong direction. Check the sign.';
+  const units: [number, Rich][] = f.unit === 'pct'
+    ? [[100, 'That is a hundred times too big. Is it a percent of a percent?'], [0.01, 'That is a hundred times too small. Type 12 for 12%.']]
+    : [[1000, 'Right digits, a thousand times too big. Check millions against thousands.'], [0.001, 'Right digits, a thousand times too small. Check millions against thousands.'], [10, 'Right digits, ten times too big. A decimal point slipped.'], [0.1, 'Right digits, ten times too small. A decimal point slipped.']];
+  for (const [k, note] of units) if (near(f.answer * k)) return note;
+  return undefined;
+}
+
+const show = (f: Pick<NumberField, 'answer' | 'unit' | 'decimals'>): string => fmt(f.answer, f.unit, { decimals: f.decimals });
+
+function verdict(marks: Mark[], score: number, right = score >= 0.999, note?: Rich): Verdict {
+  const wrong = marks.filter((m) => !m.ok).length;
+  const headline = right ? 'Right.' : score <= 0 ? 'Not this time.' : wrong === 1 ? 'Close. One thing to fix.' : score >= 0.5 ? `Mostly there. ${wrong} things to fix.` : `${wrong} things to fix.`;
+  return { score, right, headline, marks, note };
+}
+
+function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>, at: string, blank: Rich = 'Left blank.'): Mark {
+  const got = readNumber(typed ?? '', f.unit);
+  if (got == null) return { at, ok: false, want: show(f), note: typed?.trim() ? 'I could not read that as a number.' : blank };
+  if (close(got, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true };
+  return { at, ok: false, want: show(f), note: diagnose(got, f) };
+}
+const share = (marks: Mark[]): number => (marks.length ? marks.filter((m) => m.ok).length / marks.length : 0);
+
+function number(t: NumberTask, values: Record<string, string>): Verdict {
+  const marks = t.fields.map((f) => field(values[f.id], f, f.id));
+  return verdict(marks, share(marks));
+}
+
+function choice(t: ChoiceTask, picked: number[]): Verdict {
+  const set = new Set(picked);
+  const marks: Mark[] = t.options.map((o, i) => ({ at: String(i), ok: !!o.correct === set.has(i), note: set.has(i) || o.correct ? o.why : undefined })).filter((m) => set.has(+m.at) || t.options[+m.at].correct);
+  const good = t.options.filter((o) => o.correct).length, hits = picked.filter((i) => t.options[i]?.correct).length, bad = picked.length - hits;
+  const score = t.many ? Math.max(0, (hits - bad) / Math.max(1, good)) : hits ? 1 : 0;
+  const right = hits === good && bad === 0;
+  return { score: right ? 1 : Math.min(score, 0.9), right, headline: right ? 'Right.' : t.many && hits ? 'Partly right.' : 'Not this one.', marks };
+}
+
+function flow(t: FlowTask, values: Record<string, string>): Verdict {
+  const unit = t.unit ?? 'usdm';
+  const marks = t.lines.filter((l) => l.ask).map((l) => {
+    const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point
+    const m = field(typed, { answer: l.answer, unit, decimals: 1 }, l.id);
+    if (!m.ok && !values[l.id]?.trim()) return { ...m, note: l.note ?? 'This line moves.' };
+    return m.ok ? m : { ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) };
+  });
+  // Most lines do not move, so leaving everything blank must not earn a good score: lines that do move carry the weight.
+  const w = (id: string) => (t.lines.find((l) => l.id === id)!.answer !== 0 ? 1 : 0.35);
+  const total = marks.reduce((a, m) => a + w(m.at), 0), got = marks.reduce((a, m) => a + (m.ok ? w(m.at) : 0), 0);
+  const moved = marks.some((m) => m.ok && t.lines.find((l) => l.id === m.at)!.answer !== 0) || t.lines.every((l) => !l.ask || l.answer === 0);
+  return verdict(marks, moved && total ? got / total : 0, marks.every((m) => m.ok));
+}
+
+function order(t: OrderTask, o: number[]): Verdict {
+  const n = t.items.length;
+  const marks: Mark[] = o.map((item, i) => ({ at: String(item), ok: item === i, want: item === i ? undefined : `number ${item + 1}` }));
+  let good = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (o.indexOf(i) < o.indexOf(j)) good++;
+  const pairs = (n * (n - 1)) / 2, right = marks.every((m) => m.ok) && o.length === n;
+  return { score: right ? 1 : Math.max(0, 2 * (good / pairs) - 1) * 0.95, right, headline: right ? 'Right order.' : 'Some of these swap places.', marks };
+}
+
+function match(t: MatchTask, picks: (number | null)[]): Verdict {
+  const marks: Mark[] = t.pairs.map((p, i) => ({ at: String(i), ok: picks[i] === i || (picks[i] != null && picks[i]! < t.pairs.length && t.pairs[picks[i]!].right === p.right), want: p.right }));
+  return verdict(marks.map((m) => (m.ok ? { at: m.at, ok: true } : m)), share(marks));
+}
+
+function sort(t: SortTask, bins: (string | null)[]): Verdict {
+  const name = (id: string) => t.bins.find((b) => b.id === id)?.label ?? id;
+  const marks: Mark[] = t.cards.map((c, i) => (bins[i] === c.bin ? { at: String(i), ok: true, note: c.why } : { at: String(i), ok: false, want: name(c.bin), note: c.why }));
+  return verdict(marks, share(marks));
+}
+
+export const gridKey = (r: number, c: number): string => `${r}:${c}`;
+function grid(t: GridTask, values: Record<string, string>): Verdict {
+  const marks: Mark[] = [];
+  t.rows.forEach((row, r) => row.cells.forEach((cell, c) => { if (typeof cell === 'object' && 'ask' in cell) marks.push(field(values[gridKey(r, c)], cell, gridKey(r, c))); }));
+  return verdict(marks, share(marks));
+}
+
+/** Points that must be there count double. Missing one caps the score just under a pass. */
+export function recallScore(t: Pick<RecallTask, 'points'>, hit: readonly string[]): number {
+  const w = (p: { must?: boolean }) => (p.must ? 2 : 1), total = t.points.reduce((a, p) => a + w(p), 0);
+  const got = t.points.reduce((a, p) => a + (hit.includes(p.id) ? w(p) : 0), 0), missed = t.points.some((p) => p.must && !hit.includes(p.id));
+  return total ? Math.min(got / total, missed ? 0.79 : 1) : 0;
+}
+function recall(t: RecallTask, hit: string[], note?: Rich): Verdict {
+  const score = recallScore(t, hit), right = score >= 0.8;
+  const marks = t.points.map((p) => ({ at: p.id, ok: hit.includes(p.id), note: hit.includes(p.id) ? undefined : p.text }));
+  return { score, right, headline: score >= 0.999 ? 'You had all of it.' : right ? 'That answer works.' : score >= 0.4 ? 'Half an answer. Here is the rest.' : 'Worth another look.', marks, note };
+}
+
+function estimate(t: EstimateTask, typed: string): Verdict {
+  const got = readNumber(typed, t.unit);
+  if (got == null || got <= 0) return { score: 0, right: false, headline: 'I could not read that as a number.', marks: [{ at: 'value', ok: false, want: show(t) }] };
+  const off = Math.max(got / t.answer, t.answer / got), right = off <= t.factor * 1.0001;
+  const score = right ? 1 : Math.max(0, 1 - Math.log(off / t.factor) / Math.log(10));
+  const by = off < 1.15 ? 'Almost exactly.' : `You were ${off < 9.95 ? (Math.round(off * 10) / 10).toString() : Math.round(off).toString()} times too ${got > t.answer ? 'high' : 'low'}.`;
+  return { score, right, headline: right ? (off < 1.15 ? by : `Close enough. ${by}`) : by, marks: [{ at: 'value', ok: right, want: right ? undefined : show(t) }] };
+}
+
+function rapid(t: RapidTask, values: string[]): Verdict {
+  const marks = t.items.map((q, i) => field(values[i], q, String(i), 'Skipped.')), score = share(marks);
+  return { score, right: score >= 0.8, headline: `${marks.filter((m) => m.ok).length} of ${marks.length}.`, marks };
+}
+
+export const tidy = (s: string): string => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9%/ ]+/g, ' ').replace(/\b(the|a|an|its|of|to)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function word(t: WordTask, value: string): Verdict {
+  const v = tidy(value), right = !!v && t.accept.some((a) => tidy(a) === v || (v.length > 5 && distance(tidy(a), v) <= (v.length > 9 ? 2 : 1)));
+  return { score: right ? 1 : 0, right, headline: right ? 'Right.' : 'Not that word.', marks: [{ at: 'value', ok: right, want: right ? undefined : t.accept[0] }] };
+}
+function distance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+
+export function check(t: Draft, r: Response): Verdict {
+  if (t.kind !== r.kind) throw new Error(`A ${r.kind} answer cannot be checked against a ${t.kind} question`);
+  switch (t.kind) {
+    case 'number': return number(t, (r as Extract<Response, { kind: 'number' }>).values);
+    case 'choice': return choice(t, (r as Extract<Response, { kind: 'choice' }>).picked);
+    case 'flow': return flow(t, (r as Extract<Response, { kind: 'flow' }>).values);
+    case 'order': return order(t, (r as Extract<Response, { kind: 'order' }>).order);
+    case 'match': return match(t, (r as Extract<Response, { kind: 'match' }>).picks);
+    case 'sort': return sort(t, (r as Extract<Response, { kind: 'sort' }>).bins);
+    case 'grid': return grid(t, (r as Extract<Response, { kind: 'grid' }>).values);
+    case 'recall': { const a = r as Extract<Response, { kind: 'recall' }>; return recall(t, a.hit, a.note); }
+    case 'estimate': return estimate(t, (r as Extract<Response, { kind: 'estimate' }>).value);
+    case 'rapid': return rapid(t, (r as Extract<Response, { kind: 'rapid' }>).values);
+    case 'word': return word(t, (r as Extract<Response, { kind: 'word' }>).value);
+  }
+}
+
+/** The response that would get full marks. Used by tests, and by "show me". */
+export function perfect(t: Draft): Response {
+  const put = (f: Pick<NumberField, 'answer' | 'unit'>): string => (f.unit === 'pct' ? `${f.answer * 100}%` : String(f.answer));
+  switch (t.kind) {
+    case 'number': return { kind: 'number', values: Object.fromEntries(t.fields.map((f) => [f.id, put(f)])) };
+    case 'choice': return { kind: 'choice', picked: t.options.flatMap((o, i) => (o.correct ? [i] : [])) };
+    case 'flow': return { kind: 'flow', values: Object.fromEntries(t.lines.filter((l) => l.ask).map((l) => [l.id, put({ answer: l.answer, unit: t.unit ?? 'usdm' })])) };
+    case 'order': return { kind: 'order', order: t.items.map((_, i) => i) };
+    case 'match': return { kind: 'match', picks: t.pairs.map((_, i) => i) };
+    case 'sort': return { kind: 'sort', bins: t.cards.map((c) => c.bin) };
+    case 'grid': return { kind: 'grid', values: Object.fromEntries(t.rows.flatMap((row, r) => row.cells.flatMap((cell, c) => (typeof cell === 'object' && 'ask' in cell ? [[gridKey(r, c), put(cell)] as const] : [])))) };
+    case 'recall': return { kind: 'recall', text: '', hit: t.points.map((p) => p.id) };
+    case 'estimate': return { kind: 'estimate', value: put(t) };
+    case 'rapid': return { kind: 'rapid', values: t.items.map(put), ms: t.items.map(() => 1000) };
+    case 'word': return { kind: 'word', value: t.accept[0] };
+  }
+}
