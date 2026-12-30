@@ -1,0 +1,1058 @@
+/* The spreadsheet. Its size comes from the box around it; the row height and the size of the letters are the same numbers that Sheet.tsx measures with. */
+.sh {
+  --line: color-mix(in srgb, var(--rule) 80%, var(--rule-2));
+  --cell: 13px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 260px;
+  overflow: hidden;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  font-size: var(--t-s);
+  line-height: 1.4;
+  outline: none;
+}
+.sh.touch {
+  --cell: 14px;
+}
+.sh button {
+  touch-action: manipulation;
+}
+/* With reduced motion the page gives everything a very short transition, and a size read right after a change would still be the old one. */
+.sh,
+.sh * {
+  transition-property: none;
+}
+
+/* The toolbar */
+.sh-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding-inline: 4px;
+  border-block-end: 1px solid var(--rule);
+}
+.sh-tools hr {
+  block-size: 20px;
+  inline-size: 1px;
+  margin: 0 5px;
+  border: 0;
+  background: var(--rule-2);
+}
+.sh-tools .icon-btn,
+.sh-tool {
+  block-size: 40px;
+  inline-size: 38px;
+}
+.sh.touch .sh-tools .icon-btn,
+.sh.touch .sh-tool {
+  block-size: var(--tap);
+  inline-size: 42px;
+}
+.sh-tools .menu-words {
+  min-block-size: 40px;
+  padding-inline: 8px;
+  gap: 5px;
+  border-radius: var(--r);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.sh-tools .menu-words .icon {
+  color: var(--ink-3);
+}
+.sh-tool {
+  display: inline-grid;
+  place-content: center;
+  border-radius: var(--r);
+  color: var(--ink-2);
+  line-height: 1.1;
+}
+.sh-tool small {
+  display: block;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.sh-tool:disabled {
+  opacity: 0.35;
+}
+.sh-tool[aria-pressed='true'] {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+@media (hover: hover) {
+  .sh-tool:hover:not(:disabled),
+  .sh-tools .menu-words:hover {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+}
+.sh-format {
+  inline-size: 7.4em;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh.narrow .sh-format {
+  inline-size: 5.4em;
+}
+.sh.narrow .sh-tools hr {
+  display: none;
+}
+.sh-ink {
+  min-inline-size: 1em;
+  border-block-end: 3px solid currentcolor;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.sh-own {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-inline-start: auto;
+  padding-inline-end: 4px;
+}
+
+/* The name box and the formula bar */
+.sh-bar {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  position: relative;
+  min-block-size: 32px;
+  border-block-end: 1px solid var(--rule-2);
+}
+.sh.touch .sh-bar {
+  min-block-size: var(--tap);
+}
+.sh-name {
+  flex: none;
+  inline-size: 92px;
+  padding: 0 8px;
+  border: 0;
+  border-inline-end: 1px solid var(--rule-2);
+  border-radius: 0;
+  background: none;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.sh.touch .sh-name {
+  inline-size: 72px;
+  font-size: 16px;
+}
+.sh-name:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.sh-do {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  color: var(--ink-2);
+}
+.sh.touch .sh-do {
+  inline-size: 40px;
+}
+.sh-fx {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  max-block-size: 5.2em;
+  overflow: auto;
+  font-size: var(--t-s);
+  line-height: 1.45;
+}
+.sh.touch .sh-fx {
+  font-size: 16px;
+}
+.sh-fx .sh-type {
+  inline-size: 100%;
+  min-block-size: 100%;
+  align-content: center;
+  padding: 0 10px;
+}
+
+/* A text box over a drawn copy of its own words. Both have to break their lines at the same places. */
+.sh-type {
+  position: relative;
+  display: grid;
+}
+.sh-ghost,
+.sh-text {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.sh-ghost {
+  color: var(--ink);
+}
+.sh.typing .sh-ghost {
+  color: var(--blue);
+}
+.sh-text {
+  display: block;
+  inline-size: 0;
+  min-inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  color: transparent;
+  caret-color: var(--ink);
+  outline: none;
+  cursor: text;
+}
+.sh-text::selection {
+  background: color-mix(in srgb, var(--blue) 28%, transparent);
+  color: transparent;
+}
+.sh-ghost mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--red);
+  text-underline-offset: 3px;
+}
+.sh .word {
+  color: color-mix(in oklab, var(--c) 72%, var(--ink));
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sh .ref-0 {
+  --c: var(--c1);
+}
+.sh .ref-1 {
+  --c: var(--c2);
+}
+.sh .ref-2 {
+  --c: var(--c3);
+}
+.sh .ref-3 {
+  --c: var(--c4);
+}
+.sh .ref-4 {
+  --c: var(--c5);
+}
+.sh .ref-5 {
+  --c: var(--c6);
+}
+
+/* What there is to say about the cell */
+.sh-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 3px 10px;
+  border-block-end: 1px solid var(--rule);
+  font-size: var(--t-s);
+}
+.sh-line:empty {
+  background: var(--well);
+}
+.sh-word {
+  position: absolute;
+  inset: auto auto 12px 12px;
+  z-index: 8;
+  max-inline-size: min(560px, calc(100% - 24px));
+  padding: 8px 12px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  background: var(--lift);
+  box-shadow: var(--shadow);
+}
+.sh-bar .sh-under {
+  z-index: 20;
+  inset: calc(100% + 1px) auto auto 92px;
+}
+
+/* The grid */
+.sh-grid {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-block-size: 0;
+}
+.sh-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: cell;
+  font-size: var(--cell);
+}
+.sh-size {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+.sh-main {
+  position: absolute;
+  z-index: 1;
+}
+.sh-stick {
+  position: sticky;
+  z-index: 3;
+  inline-size: 0;
+  block-size: 0;
+}
+.sh-stick.to-top {
+  inset-block-start: 0;
+}
+.sh-stick.to-left {
+  inset-inline-start: 0;
+  z-index: 4;
+}
+.sh-stick.to-top.to-left {
+  z-index: 5;
+}
+.sh-clip,
+.sh-heads {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+.sh-heads {
+  background: var(--well);
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: default;
+}
+.sh-heads.across {
+  border-block-end: 1px solid var(--rule-2);
+}
+.sh-heads.down {
+  border-inline-end: 1px solid var(--rule-2);
+}
+.sh-clip.edge-b,
+.sh-heads.edge-b {
+  border-block-end: 1px solid var(--ink-3);
+}
+.sh-clip.edge-r,
+.sh-heads.edge-r {
+  border-inline-end: 1px solid var(--ink-3);
+}
+.sh-zero {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.sh-heads.across .sh-zero {
+  inline-size: 0;
+}
+.sh-heads.down .sh-zero {
+  block-size: 0;
+}
+.sh-h {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  user-select: none;
+}
+.sh-heads.across .sh-h {
+  block-size: 100%;
+  border-inline-end: 1px solid var(--rule-2);
+}
+.sh-heads.down .sh-h {
+  inline-size: 100%;
+  border-block-end: 1px solid var(--rule-2);
+}
+.sh-h.on {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 650;
+}
+.sh-heads.across .sh-h.on {
+  box-shadow: inset 0 -2px var(--blue);
+}
+.sh-heads.down .sh-h.on {
+  box-shadow: inset -2px 0 var(--blue);
+}
+.sh-h > u {
+  position: absolute;
+  background: var(--ink-3);
+}
+.sh-heads.across .sh-h > u {
+  inset: 1px 0 auto;
+  block-size: 2px;
+}
+.sh-heads.down .sh-h > u {
+  inset: 0 auto 0 3px;
+  inline-size: 2px;
+}
+.sh-heads.down .sh-h {
+  place-items: center end;
+  padding-inline-end: 6px;
+}
+.sh-fold {
+  position: absolute;
+  inset-inline-start: 1px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  inline-size: 15px;
+  block-size: 15px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+}
+.sh.touch .sh-fold::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+.sh-wide {
+  position: absolute;
+  inset: 0 -5px 0 auto;
+  inline-size: 10px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+}
+.sh.touch .sh-wide {
+  inline-size: 18px;
+}
+.sh-corner {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-block-end: 1px solid var(--rule-2);
+  border-inline-end: 1px solid var(--rule-2);
+  border-radius: 0;
+  background: linear-gradient(135deg, transparent 62%, var(--rule-2) 62%) no-repeat calc(100% - 3px) calc(100% - 3px) / 11px 11px var(--well);
+}
+.sh-pull {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: 6;
+  inline-size: 0;
+  border-inline-start: 2px solid var(--blue);
+}
+.sh-lines {
+  position: absolute;
+  inset-inline-start: 0;
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+}
+.sh-lines i {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: var(--line);
+}
+.sh-lines.plain {
+  display: none;
+}
+
+/* Cells */
+.sh-c {
+  position: absolute;
+  z-index: 1;
+  padding-inline: 5px;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 24px;
+}
+.sh.touch .sh-c {
+  padding-inline: 6px;
+  line-height: 38px;
+}
+.sh-c i {
+  visibility: hidden;
+  font-style: normal;
+}
+.sh-left {
+  text-align: start;
+}
+.sh-center {
+  text-align: center;
+}
+.sh-right {
+  text-align: end;
+}
+.sh .is-split {
+  display: flex;
+  justify-content: space-between;
+}
+.sh .is-bold {
+  font-weight: 650;
+}
+.sh .is-italic {
+  font-style: italic;
+}
+.sh .is-under {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sh .is-tight {
+  color: var(--ink-3);
+}
+/* Words that run on over the next cells hide the lines between them, as in Excel. */
+.sh .is-over {
+  background: linear-gradient(var(--paper), var(--paper)) no-repeat 0 0 / calc(100% - 1px) calc(100% - 1px);
+}
+.sh .ink-blue {
+  color: var(--blue);
+}
+.sh .ink-black {
+  color: var(--ink);
+}
+.sh .ink-green {
+  color: var(--green);
+}
+.sh .ink-red {
+  color: var(--red);
+}
+.sh .ink-grey {
+  color: var(--ink-3);
+}
+.sh .ink-white {
+  color: var(--on-field);
+}
+.sh-b {
+  position: absolute;
+  border: 0 solid var(--ink);
+}
+.sh .fill-yellow {
+  background: var(--mark-soft);
+}
+.sh .fill-blue {
+  background: var(--blue-soft);
+}
+.sh .fill-grey {
+  background: var(--well);
+}
+.sh .fill-green {
+  background: var(--green-soft);
+}
+.sh .fill-red {
+  background: var(--red-soft);
+}
+.sh .fill-navy {
+  background: color-mix(in oklab, var(--field) 42%, var(--on-mark));
+}
+.sh .line-box {
+  border: 1px solid var(--ink-2);
+}
+.sh .line-top-thin {
+  border-block-start: 1px solid var(--ink);
+}
+.sh .line-top-double {
+  border-block-start: 3px double var(--ink);
+}
+.sh .line-bottom-thin {
+  border-block-end: 1px solid var(--ink);
+}
+.sh .line-bottom-double {
+  border-block-end: 3px double var(--ink);
+}
+
+/* What lies over them */
+.sh-over {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.sh-over > *,
+.sh-ref,
+.sh-ants {
+  position: absolute;
+}
+.sh-sel {
+  border: 2px solid var(--blue);
+}
+/* Without the focus the keys go somewhere else, and the frame says so. A phone gives nothing the focus between entries. */
+.sh:not(.touch, :focus-within) .sh-sel {
+  border-color: var(--ink-3);
+}
+.sh-tint {
+  overflow: hidden;
+}
+.sh-tint > span {
+  position: absolute;
+  box-shadow: 0 0 0 40000px color-mix(in srgb, var(--blue) 11%, transparent);
+}
+.sh-want {
+  border: 1.5px dashed var(--blue);
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.sh-note {
+  border: 4px solid;
+  border-color: var(--c3) var(--c3) transparent transparent;
+}
+.sh-ref {
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.sh-ref.live {
+  border-color: transparent;
+}
+.sh-ants {
+  max-inline-size: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--c, var(--blue));
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  animation: march 0.6s linear infinite;
+}
+.sh-ants .bed {
+  stroke: var(--paper);
+  stroke-dasharray: none;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+.sh-filling {
+  border: 2px dashed var(--ink-2);
+}
+.sh-pen .pen {
+  inset: 0;
+}
+.sh-half {
+  display: block;
+  color: var(--red);
+  font: 700 17px / 1 var(--pen);
+}
+.sh-arrows {
+  max-inline-size: none;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.5;
+}
+.sh-arrows circle,
+.sh-tip {
+  fill: var(--blue);
+}
+.sh-handle {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1px solid var(--paper);
+  background: var(--blue);
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+}
+.sh-grip {
+  inline-size: 14px;
+  block-size: 14px;
+  translate: -50% -50%;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  pointer-events: auto;
+  touch-action: none;
+}
+.sh-grip::after {
+  content: '';
+  position: absolute;
+  inset: -15px;
+}
+
+/* The cell that is being typed in */
+.sh-editor {
+  position: absolute;
+  z-index: 2;
+  inline-size: max-content;
+  opacity: 0;
+  pointer-events: none;
+  line-height: 20px;
+}
+.sh-editor.open {
+  z-index: 7;
+  opacity: 1;
+  pointer-events: auto;
+  background: var(--paper);
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+.sh-editor > .sh-type {
+  min-block-size: inherit;
+  min-inline-size: inherit;
+  padding: 2px 5px;
+}
+.sh.touch .sh-editor {
+  font-size: 16px;
+  line-height: 22px;
+}
+.sh.touch .sh-editor > .sh-type {
+  padding-block: 8px;
+}
+.sh-under {
+  position: absolute;
+  inset: calc(100% + 5px) auto auto 0;
+  inline-size: max-content;
+  max-inline-size: min(400px, 90vw);
+  padding: 8px 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  background: var(--lift);
+  box-shadow: var(--shadow);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  cursor: default;
+}
+.sh-under:has(.sh-offers) {
+  padding: 4px;
+}
+.sh-editor.low .sh-under {
+  inset-block: auto calc(100% + 5px);
+}
+.sh-editor.far .sh-under {
+  inset-inline: auto 0;
+}
+.sh-offers {
+  list-style: none;
+}
+.sh-offers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-block-size: 26px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.sh-offers b {
+  font-weight: 600;
+}
+.sh-offers li[aria-selected='true'] {
+  background: var(--blue-soft);
+}
+.sh-offers li[aria-selected='true'] b {
+  color: var(--blue);
+}
+.sh-offers span {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+.sh-args {
+  color: var(--ink-2);
+}
+.sh-args b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.sh-trouble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.sh-trouble p {
+  color: var(--red);
+}
+
+/* Letters after Alt */
+.sh-panel {
+  position: absolute;
+  inset: auto 10px 74px;
+  z-index: 20;
+  max-block-size: 55%;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--rule-2);
+  border-radius: 6px;
+  background: var(--lift);
+  box-shadow: var(--shadow);
+}
+.sh-path {
+  margin-block-end: 6px;
+  font-weight: 650;
+}
+.sh-shut {
+  float: inline-end;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  margin: -8px -10px 0 0;
+  color: var(--ink-2);
+}
+.sh.touch .sh-shut {
+  inline-size: var(--tap);
+  block-size: var(--tap);
+}
+/* Nobody presses letters without a keyboard. */
+.sh.touch .sh-path small,
+.sh.touch .sh-letters kbd {
+  display: none;
+}
+.sh-path small {
+  margin-inline-start: 6px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: 400;
+}
+.sh-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  gap: 0 8px;
+  list-style: none;
+}
+.sh-letters button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 30px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  text-align: start;
+}
+.sh.touch .sh-letters button {
+  min-block-size: 40px;
+}
+.sh-letters button[aria-pressed='true'] {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.sh-letters kbd,
+.sh-keys kbd {
+  flex: none;
+  min-inline-size: 22px;
+  padding: 1px 5px;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--well);
+  color: var(--ink);
+  font: 600 12px / 1.4 var(--sans);
+  text-align: center;
+}
+@media (hover: hover) {
+  .sh-letters button:hover,
+  .sh-offers li:hover {
+    background: var(--blue-soft);
+  }
+}
+
+/* The bottom: sheets on the left, sums on the right */
+.sh-foot {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 0 16px;
+  border-block-start: 1px solid var(--rule-2);
+  background: var(--well);
+  font-size: var(--t-xs);
+}
+.sh-tabs {
+  display: flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sh-tab {
+  flex: none;
+  min-block-size: 32px;
+  padding: 0 14px;
+  border-inline-end: 1px solid var(--rule-2);
+  border-radius: 0;
+  color: var(--ink-2);
+}
+.sh-tab[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--blue);
+  font-weight: 650;
+  box-shadow: inset 0 -2px var(--blue);
+}
+.sh-plus {
+  display: grid;
+  place-items: center;
+  padding: 0 9px;
+  border: 0;
+}
+.sh-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  padding-inline: 4px 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sh-sums {
+  display: flex;
+  gap: 16px;
+  margin-inline-start: auto;
+  overflow: hidden;
+}
+.sh-sums b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.sh-next {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sh.touch .sh-tab {
+  min-block-size: 40px;
+}
+.sh.narrow .sh-foot {
+  flex-wrap: wrap;
+}
+.sh.narrow .sh-tabs {
+  flex: 1 0 100%;
+}
+.sh.narrow .sh-status {
+  border-block-start: 1px solid var(--rule);
+  padding-inline: 12px;
+}
+.sh.narrow .sh-sums {
+  gap: 10px;
+}
+
+/* Right above the keyboard of a phone: what there is to say, the sheets, and the signs the keyboard hides */
+.sh-strip {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 50;
+  border-block-start: 1px solid var(--rule-2);
+  background: var(--well);
+}
+.sh-hint {
+  padding: 6px 10px;
+  border-block-end: 1px solid var(--rule);
+  background: var(--lift);
+}
+.sh-hint .sh-offers {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sh-hint .sh-offers li {
+  flex: none;
+  min-block-size: 38px;
+  padding-inline: 12px;
+  border: 1px solid var(--rule-2);
+}
+.sh-hint .sh-offers span {
+  display: none;
+}
+.sh-strip .sh-tabs {
+  border-block-end: 1px solid var(--rule);
+}
+.sh-signs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  padding: 6px;
+}
+.sh:not(.narrow) .sh-signs {
+  grid-template-columns: repeat(14, 1fr);
+}
+.sh-signs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 0;
+  block-size: 42px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 19px;
+}
+.sh-signs button:active {
+  background: var(--blue-soft);
+}
+.sh-signs .word-key {
+  font-size: 14px;
+}
+.sh-signs .go {
+  grid-column: span 2;
+  border-color: var(--blue-fill);
+  background: var(--blue-fill);
+  color: var(--on-field);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.sh.touch.typing .sh-foot {
+  visibility: hidden;
+}
+
+/* Windows */
+.sh-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+.sh-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-inline-start: 1.6em;
+  overflow-wrap: anywhere;
+}
+.sh-steps li::marker {
+  color: var(--ink-3);
+}
+.sh-keys h3 {
+  margin-block-end: 4px;
+}
+.sh-keys dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 4px var(--s4);
+  align-items: baseline;
+  padding-block: 7px;
+  border-block-start: 1px solid var(--rule);
+}
+.sh-keys dd {
+  max-inline-size: 21rem;
+  text-align: end;
+}
+.sh-keys small {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  text-wrap: balance;
+}
+.sh-keys kbd {
+  display: inline-block;
+}

@@ -1,0 +1,368 @@
+/** Mergers: whether a deal adds to earnings, how it is paid for, what is in the contract, and how a sale runs. */
+import type { Entry } from './types';
+
+export const mergers: Entry[] = [
+  // ---------------------------------------------------------------- what a deal does to the buyer
+  {
+    name: 'Merger', aka: ['M&A', 'mergers and acquisitions'], skill: 'ma.synergy', see: ['acquisition', 'synergies', 'accretion'],
+    def: 'Two companies becoming one. In nearly every case one of the two is really the buyer.',
+    example: 'One company issues new shares to the owners of another, and the two carry on as one. If the first company’s owners hold 60% afterward, it is the buyer.',
+    watch: 'People tend to say merger for friendly deals between equals and acquisition when one side clearly buys the other.',
+  },
+  {
+    name: 'Acquisition', aka: ['takeover'], skill: 'ma.structure', see: ['merger', 'stock-deal', 'asset-deal', 'control-premium'],
+    def: 'One company buying control of another, by buying its shares or its assets, and paying with cash, stock or both.',
+    example: 'A buyer pays $500m in cash for all the shares of a smaller rival, which becomes a subsidiary with its debts still in it.',
+    watch: 'Ask what was bought, because a buyer of shares takes over every old debt and lawsuit too.',
+  },
+  {
+    name: 'Accretion', aka: ['accretive', 'EPS accretion'], skill: 'ma.accretion', see: ['dilution', 'earnings-per-share', 'pro-forma', 'synergies'],
+    def: 'When a deal makes the buyer’s earnings per share higher than they would have been without it.',
+    example: 'The buyer would earn $2.00 a share alone and earns $2.10 after the deal. That is 5% accretion.',
+    watch: 'It does not make a deal a good one, because the buyer can still have paid more than the target is worth.',
+  },
+  {
+    name: 'Dilution', aka: ['dilutive', 'EPS dilution'], skill: 'ma.accretion', see: ['accretion', 'diluted-shares', 'anti-dilution-protection'],
+    def: 'When each share ends up with less: a smaller part of the company, or lower earnings per share after a deal.',
+    example: 'The buyer would earn $2.00 a share alone and earns $1.90 after the deal. That is 5% dilution.',
+    watch: 'Say which kind you mean, because new shares can shrink your part of a company while its earnings per share go up.',
+  },
+  {
+    name: 'Pro forma', skill: 'ma.accretion', see: ['accretion', 'cost-synergies', 'last-twelve-months'],
+    def: 'Numbers drawn up as if a deal or a change had already happened, so that you can see the combined company.',
+    example: 'The buyer has $100m of EBITDA, the target has $30m, and savings are $5m. Pro forma EBITDA is $135m.',
+    watch: 'Compare it with the buyer’s own number for the same year.',
+  },
+  // ---------------------------------------------------------------- paying for it
+  {
+    name: 'Exchange ratio', skill: 'ma.structure', see: ['fixed-exchange-ratio', 'stock-consideration', 'collar'],
+    def: 'How many shares of the buyer each share of the target gets, in a deal paid with stock.',
+    formula: 'Ratio = offer price / buyer’s share price',
+    example: 'The offer is $30 a share and the buyer’s stock is at $60. Each target share gets 0.50 of a buyer’s share.',
+    watch: 'Put the offer price on top, premium included, and leave out what the target trades at today.',
+  },
+  {
+    name: 'Fixed exchange ratio', aka: ['fixed ratio'], skill: 'ma.structure', see: ['exchange-ratio', 'collar', 'stock-consideration'],
+    def: 'A stock deal where the number of shares is set at signing. If the buyer’s stock moves, the value of the deal moves with it.',
+    example: 'The ratio is 0.50. When the buyer’s stock falls from $60 to $50, the offer drops from $30 to $25 a share.',
+    watch: 'The other kind fixes the value in dollars, and then the number of new shares moves.',
+  },
+  {
+    name: 'Collar', aka: ['deal collar'], skill: 'ma.structure', see: ['exchange-ratio', 'fixed-exchange-ratio', 'costless-collar'],
+    def: 'Limits in a stock deal that say how far the price or the number of shares may change if the buyer’s stock moves before closing.',
+    example: 'Each target share gets $30 of stock while the buyer trades between $54 and $66. Outside that range, the number of shares stops changing.',
+    watch: 'In oil and gas the word means a hedge with a floor and a ceiling on the price.',
+  },
+  {
+    name: 'Synergies', aka: ['synergy'], skill: 'ma.synergy', see: ['cost-synergies', 'revenue-synergies', 'control-premium', 'strategic-buyer'],
+    def: 'Extra profit that two companies can make together and could not make apart, from lower costs or higher sales.',
+    example: 'Closing one of two head offices saves $20m a year. At 8x EBITDA that is worth $160m, before the cost of closing it.',
+    watch: 'A deal pays off for the buyer only if these are worth more than the premium it paid.',
+  },
+  {
+    name: 'Cost synergies', aka: ['cost savings'], skill: 'ma.synergy', see: ['synergies', 'revenue-synergies', 'sg-a'],
+    def: 'Savings from putting two companies together: one head office, one computer system, cheaper buying.',
+    example: 'Together two companies buy $400m of steel a year. One big order gets them 3% off, which is $12m a year.',
+    watch: 'They take time and money to reach, so phase them in and count the one-time cost.',
+  },
+  {
+    name: 'Revenue synergies', aka: ['cross-selling'], skill: 'ma.synergy', see: ['synergies', 'cost-synergies', 'contribution-margin'],
+    def: 'Extra sales from putting two companies together, such as selling one company’s products to the other’s customers.',
+    example: '$50m of extra sales at a 30% margin adds $15m of profit, and only the profit counts.',
+    watch: 'They are harder to reach than savings, so many models leave them out.',
+  },
+  {
+    name: 'Stock consideration', aka: ['stock-for-stock', 'paid in stock'], skill: 'ma.structure', see: ['cash-consideration', 'exchange-ratio', 'stock-deal', 'dilution'],
+    def: 'The part of a price paid with the buyer’s own new shares. The target’s shareholders become part owners of the buyer.',
+    example: 'A $300m price paid in stock at $60 a share takes 5 million new shares. The buyer had 20 million, so the new owners hold 20%.',
+    watch: 'Both sides share what happens next, and shareholders can often put off tax until they sell.',
+  },
+  {
+    name: 'Cash consideration', aka: ['paid in cash'], skill: 'ma.structure', see: ['stock-consideration', 'forgone-interest-on-cash', 'earnout'],
+    def: 'The part of a price paid in cash. The target’s shareholders take the money and have no part in what comes next.',
+    example: '$50 a share in cash for 20 million shares is $1bn, from the buyer’s bank account and new loans.',
+    watch: 'It tells the market that the buyer expects the deal to pay off, because it keeps all the gain and all the risk.',
+  },
+  {
+    name: 'Forgone interest on cash', aka: ['lost interest on cash', 'foregone interest on cash', 'opportunity cost of cash'], skill: 'ma.accretion', see: ['cash-consideration', 'accretion', 'pro-forma'],
+    def: 'The interest a buyer stops earning on the cash it spends on a deal. It lowers profit in a merger model.',
+    example: '$100m of cash was earning 4%. Spending it costs $4m of interest a year, or $3m after 25% tax.',
+    watch: 'Cash feels free, so this is the cost that people leave out.',
+  },
+  {
+    name: 'Earnout', aka: ['earn-out', 'contingent consideration'], skill: 'ma.structure', see: ['cash-consideration', 'escrow', 'seller-note'],
+    def: 'A part of the price that is paid later, and only if the business reaches agreed targets after the sale.',
+    example: 'The buyer pays $80m now and $20m more if EBITDA reaches $12m next year, so up to $100m in all.',
+    watch: 'It bridges a gap on price and often ends in an argument, because the buyer now runs the business that has to reach the target.',
+  },
+  // ---------------------------------------------------------------- the accounts and the tax
+  {
+    name: 'Purchase price allocation', aka: ['purchase accounting', 'acquisition accounting'], skill: 'ma.ppa', see: ['goodwill', 'step-up', 'deferred-tax-liability', 'intangible-assets'],
+    def: 'Dividing the price of a deal among everything that was bought, at fair value. What is left over is goodwill.',
+    example: 'A $500m price buys $200m of net assets and $100m of newly valued customer lists, with $25m of deferred tax on them at 25%. Goodwill is $225m.',
+    watch: 'In a stock deal, writing assets up brings a deferred tax liability, which makes goodwill bigger.',
+  },
+  {
+    name: 'Stock deal', aka: ['stock purchase', 'share purchase'], skill: 'ma.ppa', see: ['asset-deal', 'step-up', '338-h-10-election', 'stock-consideration'],
+    def: 'Buying a company by buying its shares from its owners. It comes whole, with its contracts, its debts and its old problems.',
+    example: 'A buyer pays $100m for the shares. For tax, the equipment keeps its old value of $40m, so the buyer gets no extra deductions.',
+    watch: 'The name says what was bought, so a stock deal can be paid for in cash.',
+  },
+  {
+    name: 'Asset deal', aka: ['asset purchase'], skill: 'ma.ppa', see: ['stock-deal', 'step-up', '338-h-10-election', 'asset-sale'],
+    def: 'Buying chosen parts of a business, such as its equipment, brand and contracts, instead of its shares. Unwanted debts can stay behind.',
+    example: 'A buyer pays $100m for assets the seller had at $40m for tax. The buyer starts from $100m and can deduct $60m more over the years.',
+    watch: 'Buyers like the deductions, and the seller can end up with more tax, so the two bargain over the price.',
+  },
+  {
+    name: 'Step-up', aka: ['stepped-up basis', 'tax basis step-up', 'asset write-up'], skill: 'ma.ppa', see: ['purchase-price-allocation', 'asset-deal', 'stock-deal', 'deferred-tax-liability'],
+    def: 'Raising the value of assets to what a buyer paid for them. When it counts for tax, the buyer gets bigger deductions in later years.',
+    example: 'Assets go from $40m to $100m. The extra $60m, deducted over 15 years at a 25% tax rate, saves $1m of tax a year.',
+    watch: 'In a plain stock deal the books step up and the tax values stay, which is where the deferred tax liability comes from.',
+  },
+  {
+    name: '338(h)(10) election', aka: ['338(h)(10)', 'section 338 election'], skill: 'ma.ppa', see: ['step-up', 'stock-deal', 'asset-deal'],
+    def: 'A choice buyer and seller make together to have a purchase of shares taxed as if it were a purchase of assets.',
+    example: 'The shares change hands, so the contracts stay in the same company. For tax the assets are written up, and the buyer gets the deductions.',
+    watch: 'It needs a corporate buyer taking at least 80%, and a target that is an S corporation or a subsidiary of another company.',
+  },
+  // ---------------------------------------------------------------- the contract
+  {
+    name: 'Letter of intent', aka: ['LOI'], skill: 'ma.process', see: ['indication-of-interest', 'definitive-agreement', 'due-diligence', 'no-shop'],
+    def: 'A short letter that sets out the price and the main terms before the full contract. Most of it does not bind either side.',
+    example: '“$100m in cash, 60 days to finish due diligence, and no talks with anyone else until then.”',
+    watch: 'The promise not to talk to others usually does bind, so the seller loses bargaining power once it signs.',
+  },
+  {
+    name: 'Definitive agreement', aka: ['merger agreement', 'purchase agreement', 'stock purchase agreement'], skill: 'ma.process', see: ['representations-and-warranties', 'material-adverse-change', 'break-up-fee', 'letter-of-intent'],
+    def: 'The full, binding contract for a deal: the price, the promises, the conditions, and what happens if someone walks away.',
+    example: 'It is signed in March. The deal closes in July, once the regulators and the shareholders have agreed.',
+    watch: 'Signing binds both sides, and closing is the day the money and the company change hands.',
+  },
+  {
+    name: 'Representations and warranties', aka: ['reps and warranties', 'reps & warranties'], skill: 'ma.process', see: ['indemnification', 'escrow', 'due-diligence', 'definitive-agreement'],
+    def: 'Statements of fact in the contract that each side stands behind. The seller’s say, for example, that the accounts are right and no lawsuits are hidden.',
+    example: 'The seller states that all taxes are paid. A $2m bill from an old year turns up, and the buyer has a claim.',
+    watch: 'Insurance for them is common now, and then the insurer pays most claims instead of the seller.',
+  },
+  {
+    name: 'Indemnification', aka: ['indemnity'], skill: 'ma.process', see: ['representations-and-warranties', 'escrow', 'definitive-agreement'],
+    def: 'The seller’s promise to pay the buyer back if something it stated in the contract turns out to be wrong.',
+    example: 'A $2m tax bill from before the sale turns up. The seller covers losses above $0.5m, so the buyer gets $1.5m.',
+    watch: 'Three limits matter: how big a loss has to be, the most the seller pays, and how long the promise lasts.',
+  },
+  {
+    name: 'Escrow', aka: ['holdback'], skill: 'ma.process', see: ['indemnification', 'representations-and-warranties', 'working-capital-peg'],
+    def: 'A part of the price that a neutral party holds after closing, in case the seller’s promises turn out to be untrue.',
+    example: 'On a $100m sale, $5m waits for 12 months. If no claims come up, the seller gets it.',
+    watch: 'Where the buyer has insurance for those promises, the amount held back is much smaller.',
+  },
+  {
+    name: 'Material adverse change', aka: ['MAC', 'MAE', 'material adverse effect', 'MAC clause'], skill: 'ma.public', see: ['definitive-agreement', 'reverse-break-up-fee', 'break-up-fee'],
+    def: 'A clause that lets the buyer walk away if something very bad and lasting happens to the target before closing.',
+    example: 'One weak quarter is usually not enough. Courts look for damage that would last for years.',
+    watch: 'Courts very rarely let a buyer out this way, so it is mostly used to bargain for a lower price.',
+  },
+  {
+    name: 'Working capital peg', aka: ['NWC peg', 'target working capital', 'working capital target'], skill: 'ma.process', see: ['net-working-capital', 'definitive-agreement', 'escrow'],
+    def: 'The normal level of working capital that both sides agree on. At closing the price goes up or down by the gap.',
+    example: 'The agreed level is $20m, and the business is handed over with $17m. The buyer pays $3m less.',
+    watch: 'It stops a seller from collecting bills early and paying suppliers late in the last weeks before closing.',
+  },
+  // ---------------------------------------------------------------- how a sale runs
+  {
+    name: 'Sell-side', aka: ['sell-side advisor', 'sell-side M&A'], skill: 'ma.process', see: ['buy-side', 'auction', 'cim', 'engagement-letter'],
+    def: 'The side of a deal that is selling. A bank on the sell-side runs the sale and works for the best price and terms.',
+    example: 'A founder hires a bank to sell the company. The bank writes the documents, calls 60 buyers and compares their bids.',
+    watch: 'In trading the word means the banks that sell research and shares to investors.',
+  },
+  {
+    name: 'Buy-side', aka: ['buy-side advisor', 'buy-side M&A'], skill: 'ma.process', see: ['sell-side', 'due-diligence', 'strategic-buyer', 'financial-sponsor'],
+    def: 'The side of a deal that is buying. A bank on the buy-side finds targets, values them and helps the buyer to bid.',
+    example: 'A pipeline company wants to grow in West Texas. Its bank lists 20 targets, values the best three and helps to make an offer.',
+    watch: 'When people talk about careers it means investors, such as private equity firms and hedge funds.',
+  },
+  {
+    name: 'Auction', aka: ['sale process', 'competitive process'], skill: 'ma.process', see: ['indication-of-interest', 'process-letter', 'management-presentation', 'sell-side'],
+    def: 'Selling a company by asking several buyers to bid in rounds, so that they compete on price and terms.',
+    example: '60 teasers go out, 30 buyers sign an NDA, 10 make a first bid, four meet the managers and two make a final bid.',
+    watch: 'Asking many buyers helps the price, and asking a few keeps the news from staff and rivals.',
+  },
+  {
+    name: 'Teaser', aka: ['blind profile'], skill: 'desk.docs', see: ['nda', 'cim', 'auction'],
+    def: 'One or two pages about a company for sale that do not name it. Possible buyers get it first, to see who is interested.',
+    example: '“A Gulf Coast pipeline inspection company with $40m of sales and a 20% EBITDA margin.”',
+    watch: 'It goes out before the NDA, so check that nothing in it gives the name away.',
+  },
+  {
+    name: 'NDA', aka: ['non-disclosure agreement', 'confidentiality agreement', 'CA'], skill: 'ma.process', see: ['teaser', 'cim', 'data-room'],
+    def: 'Non-disclosure agreement: a contract in which a buyer promises to keep what it learns secret and to use it only to look at the deal.',
+    example: 'A competitor signs one before it sees the full documents. It often also agrees not to hire the company’s staff for a year or two.',
+    watch: 'When the target is public, look for a standstill, which keeps the buyer from making a hostile bid for a while.',
+  },
+  {
+    name: 'CIM', aka: ['confidential information memorandum', 'information memorandum'], skill: 'desk.docs', see: ['teaser', 'nda', 'management-presentation', 'data-room'],
+    def: 'Confidential information memorandum: the main document about a company for sale, often 50 pages or more, for buyers who have signed an NDA.',
+    example: 'It covers what the company does, its customers, its managers, its past results and a forecast.',
+    watch: 'The seller’s bank writes it to sell the company, so buyers check everything in it.',
+  },
+  {
+    name: 'Process letter', aka: ['bid instructions'], skill: 'ma.process', see: ['auction', 'indication-of-interest', 'letter-of-intent'],
+    def: 'A letter from the seller’s bank that tells buyers what to send, by when, and how the bids will be judged.',
+    example: '“Send your bid by March 15. Give a price, how you will pay, what you still have to check and who has to approve it.”',
+    watch: 'A bid that leaves out what it asks for looks less serious, even at a high price.',
+  },
+  {
+    name: 'Indication of interest', aka: ['IOI', 'first-round bid'], skill: 'ma.process', see: ['letter-of-intent', 'process-letter', 'auction'],
+    def: 'A first bid that does not bind the buyer, usually with a range of prices. The seller uses it to choose who goes on.',
+    example: '“$90m to $105m in cash, with no outside financing needed.” The best few bidders go on to the next round.',
+    watch: 'It comes before the letter of intent, which names one price.',
+  },
+  {
+    name: 'Management presentation', aka: ['management meeting'], skill: 'ma.process', see: ['cim', 'indication-of-interest', 'data-room'],
+    def: 'A meeting where the managers of a company for sale take the most serious buyers through the business and answer questions.',
+    example: 'Of 10 buyers who made a first bid, four get half a day with the managers before they make a final one.',
+    watch: 'It comes after the first bids and before the final ones, and analysts often build the slides.',
+  },
+  {
+    name: 'Data room', aka: ['virtual data room', 'VDR'], skill: 'ma.process', see: ['due-diligence', 'nda', 'cim'],
+    def: 'A secure website where the seller puts contracts, accounts and other papers for buyers to study.',
+    example: 'It holds the 10 largest customer contracts, five years of tax returns and every lease, and the seller sees who opened what.',
+    watch: 'On the sell-side an analyst usually keeps it in order and tracks the questions buyers send.',
+  },
+  {
+    name: 'Due diligence', aka: ['diligence', 'DD'], skill: 'ma.process', see: ['data-room', 'quality-of-earnings', 'representations-and-warranties'],
+    def: 'Checking a company before you buy it: its accounts, customers, contracts, taxes, lawsuits and people.',
+    example: 'The seller says no customer is above 10% of sales. The buyer finds two with the same owner that make 18% together.',
+    watch: 'Asked what you would check, start with whatever would hurt this business most, because a general list shows nothing.',
+  },
+  {
+    name: 'Strategic buyer', aka: ['strategic', 'strategic acquirer'], skill: 'ma.process', see: ['financial-sponsor', 'synergies', 'cost-synergies'],
+    def: 'A company that buys another in the same or a related business, to run the two together.',
+    example: 'A trucking company buys a rival and cuts $5m of duplicate costs. At 8x EBITDA, those savings alone are worth $40m to it.',
+    watch: 'Synergies often let it pay more than a fund, unless loans are cheap and easy to get.',
+  },
+  {
+    name: 'Financial sponsor', aka: ['sponsor', 'financial buyer'], skill: 'lbo.basics', see: ['private-equity', 'strategic-buyer', 'leveraged-buyout'],
+    def: 'A private equity firm in the role of buyer. It buys a company to sell it again some years later at a profit.',
+    example: 'A fund pays $500m for a company: $200m of its own money and $300m that the company borrows.',
+    watch: 'The return it needs caps its price, so you can work backward to the most it could pay.',
+  },
+  {
+    name: 'Engagement letter', aka: ['mandate letter'], skill: 'ma.process', see: ['retainer', 'success-fee', 'tail-period'],
+    def: 'The contract between a company and its bank: what the bank will do, how it is paid and how long it lasts.',
+    example: 'It might set $50,000 a month, a success fee of 1.5% of the price, and a 12-month tail.',
+    watch: 'The two sides argue most over the fee, the tail and which buyers count.',
+  },
+  {
+    name: 'Retainer', aka: ['monthly fee', 'retainer fee'], skill: 'ma.process', see: ['engagement-letter', 'success-fee'],
+    def: 'A set fee a client pays its bank while the work goes on, whether or not a deal happens.',
+    example: '$50,000 a month for eight months is $400,000. It is often taken off the success fee at the end.',
+    watch: 'It is small next to the success fee, and paying it shows that the client is serious.',
+  },
+  {
+    name: 'Success fee', aka: ['completion fee', 'closing fee'], skill: 'ma.process', see: ['retainer', 'engagement-letter', 'tail-period'],
+    def: 'What a bank earns when a deal closes, usually a percentage of the price.',
+    example: '1.5% of a $200m sale is $3m. If the deal fails, the bank gets none of it.',
+    watch: 'It gives the bank a reason to want any deal to close, which is a conflict you should be able to name.',
+  },
+  {
+    name: 'Tail period', aka: ['tail', 'fee tail'], skill: 'ma.process', see: ['engagement-letter', 'success-fee'],
+    def: 'A set time after a bank’s contract ends when it is still paid if the company does a deal with a buyer it brought in.',
+    example: 'The contract ends in June with a 12-month tail. In March the client sells to a buyer from the bank’s list, and the bank gets its fee.',
+    watch: 'Clients try to limit it to a list of named buyers and to a shorter time.',
+  },
+  // ---------------------------------------------------------------- once a public deal is signed, or refused
+  {
+    name: 'Go-shop', aka: ['go-shop period'], skill: 'ma.public', see: ['no-shop', 'break-up-fee', 'definitive-agreement'],
+    def: 'A set time after signing, often 30 to 45 days, when the seller may still look for a better offer.',
+    example: 'A buyout is signed at $50 a share with a 40-day go-shop. If a rival then offers $54, the first buyer can match it or take a fee.',
+    watch: 'You see it most when a board agreed to sell without asking other buyers first.',
+  },
+  {
+    name: 'No-shop', aka: ['no-shop clause', 'exclusivity'], skill: 'ma.public', see: ['go-shop', 'letter-of-intent', 'break-up-fee'],
+    def: 'A promise by the seller not to look for other buyers while a deal is being finished.',
+    example: 'The board may not call other buyers. If one calls with a better offer, the board can usually still listen.',
+    watch: 'The board of a public company keeps that way out because its duty is to its shareholders.',
+  },
+  {
+    name: 'Break-up fee', aka: ['termination fee', 'breakup fee'], skill: 'ma.public', see: ['reverse-break-up-fee', 'go-shop', 'definitive-agreement'],
+    def: 'What the target pays the buyer if it leaves a signed deal, usually for a better offer.',
+    example: 'On a $1bn deal the fee is 3%, or $30m. A rival has to beat the price by more than that, because it ends up bearing the fee.',
+    watch: 'It is often close to 3% of the price, because a court may refuse one so large that it scares off other buyers.',
+  },
+  {
+    name: 'Reverse break-up fee', aka: ['reverse termination fee', 'reverse breakup fee'], skill: 'ma.public', see: ['break-up-fee', 'antitrust-review', 'material-adverse-change'],
+    def: 'What the buyer pays the target if the buyer does not close, for example because regulators say no or its loans fall through.',
+    example: 'A buyer signs at $1bn, and regulators block the deal. The buyer pays the target $50m, or 5% of the price.',
+    watch: 'A bigger one gives the seller more reason to believe that the buyer will close.',
+  },
+  {
+    name: 'Tender offer', skill: 'ma.public', see: ['proxy-vote', 'hostile-takeover', 'fairness-opinion'],
+    def: 'An offer made straight to shareholders to buy their shares at a set price by a set date.',
+    example: '“$50 for every share, as long as more than half of all shares are handed in.”',
+    watch: 'It is often faster than a vote: US rules ask for at least 20 business days, or 10 for some friendly cash offers.',
+  },
+  {
+    name: 'Proxy vote', aka: ['shareholder vote', 'proxy'], skill: 'ma.public', see: ['tender-offer', 'staggered-board', 'definitive-agreement'],
+    def: 'A vote by shareholders who send in their choice instead of coming to the meeting. Public companies use it for mergers and to elect directors.',
+    example: '100 million shares exist. Under Delaware law, a merger needs the votes of more than 50 million of them.',
+    watch: 'Shares that nobody votes count against a merger, because it takes a majority of all shares.',
+  },
+  {
+    name: 'Hostile takeover', aka: ['hostile bid', 'unfriendly takeover'], skill: 'ma.public', see: ['tender-offer', 'poison-pill', 'white-knight', 'staggered-board'],
+    def: 'Buying a public company whose board has said no, by going straight to its shareholders.',
+    example: 'The board turns down $50 a share. The buyer makes a tender offer to the shareholders and puts up its own directors for election.',
+    watch: 'The buyer sees no private records, so it has to set its price from public information.',
+  },
+  {
+    name: 'Poison pill', aka: ['shareholder rights plan', 'rights plan'], skill: 'ma.public', see: ['hostile-takeover', 'staggered-board', 'dilution'],
+    def: 'A defense that lets every shareholder except the bidder buy new shares cheaply once the bidder’s stake passes a limit, often 10% to 20%.',
+    example: 'A bidder holds 15 of 100 million shares. Everyone else buys one new share for each they own, and its stake falls from 15% to 8%.',
+    watch: 'It is there to make the bidder talk to the board, and it almost never goes off.',
+  },
+  {
+    name: 'Staggered board', aka: ['classified board'], skill: 'ma.public', see: ['poison-pill', 'hostile-takeover', 'proxy-vote'],
+    def: 'A board where only some of the directors, usually a third, are elected each year.',
+    example: 'With nine directors and three elected a year, a bidder has three seats after one meeting and needs a second one to get past half.',
+    watch: 'Together with a poison pill it is a strong defense, because a bidder has to wait more than a year for control.',
+  },
+  {
+    name: 'White knight', skill: 'ma.public', see: ['hostile-takeover', 'poison-pill', 'tender-offer'],
+    def: 'A friendlier buyer that a company brings in to get away from a hostile one.',
+    example: 'A rival bids $50 a share against the board’s wishes. The board finds another buyer that pays $53 and keeps the managers.',
+    watch: 'The company still gets sold, so it changes who the new owner is and nothing more.',
+  },
+  // ---------------------------------------------------------------- selling a part
+  {
+    name: 'Spin-off', aka: ['spinoff'], skill: 'ma.structure', see: ['carve-out', 'divestiture', 'sum-of-the-parts'],
+    def: 'Turning a division into its own public company by handing its shares to the parent’s shareholders. Nobody pays for them.',
+    example: 'You own 100 shares of the parent and get one share of the new company for every four. You now also hold 25 of those.',
+    watch: 'The parent usually picks it over a sale because, done by the rules, nobody owes tax on it.',
+  },
+  {
+    name: 'Carve-out', aka: ['equity carve-out'], skill: 'ma.structure', see: ['spin-off', 'divestiture', 'ipo'],
+    def: 'Separating a division from its parent, by selling part of it to the public or all of it to a buyer.',
+    example: 'A parent sells 20% of a division in an IPO for $150m and keeps the rest. That price values the whole division at $750m.',
+    watch: 'The division has never stood alone, so its own accounts and the services it shared with the parent are the hard part.',
+  },
+  {
+    name: 'Divestiture', aka: ['divestment'], skill: 'ma.structure', see: ['spin-off', 'carve-out', 'antitrust-review', 'asset-sale'],
+    def: 'Selling a division, a product line or other assets that a company no longer wants or has to give up.',
+    example: 'A division earning $30m of EBITDA sells at 9x for $270m. Inside the parent, which trades at 6x, it was counted at $180m.',
+    watch: 'Regulators can ask for one before they let a merger through.',
+  },
+  // ---------------------------------------------------------------- the government
+  {
+    name: 'Antitrust review', aka: ['antitrust', 'regulatory review'], skill: 'ma.public', see: ['hsr-filing', 'divestiture', 'reverse-break-up-fee'],
+    def: 'A check by the government that a merger will not leave customers with too little choice and higher prices.',
+    example: 'Two of a town’s three hospitals want to merge. Regulators can sue to stop it, or let it through if some of the business is sold.',
+    watch: 'When you suggest a buyer, say how much the two companies overlap, because a deal that cannot close is worth nothing.',
+  },
+  {
+    name: 'HSR filing', aka: ['Hart-Scott-Rodino', 'HSR', 'premerger notification'], skill: 'ma.process', see: ['antitrust-review', 'definitive-agreement', 'tender-offer'],
+    def: 'A notice that buyer and seller send to the US antitrust agencies before they close a deal above a certain size. Then they have to wait.',
+    example: 'They file on March 1 and usually wait 30 days. If the agency asks for more documents, the wait gets much longer.',
+    watch: 'The size that triggers it changes every year, and the first wait is 15 days for a cash tender offer.',
+  },
+];

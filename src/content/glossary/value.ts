@@ -1,0 +1,140 @@
+/** Enterprise value: what the business is worth, what the shares are worth, and everything counted between the two. */
+import type { Entry } from './types';
+
+export const value: Entry[] = [
+  {
+    name: 'Enterprise value', aka: ['EV', 'TEV', 'total enterprise value', 'firm value'], skill: 'ev.bridge', see: ['equity-value', 'net-debt', 'ev-ebitda', 'noncontrolling-interest'],
+    def: 'What the whole business is worth to shareholders, lenders, preferred holders and outside owners of a subsidiary together. Stakes in other companies come off.',
+    formula: 'EV = equity value + net debt',
+    example: 'Shares worth $700m, plus $300m of debt, less $100m of cash, is an enterprise value of $900m.',
+    watch: 'Borrowing $100m and keeping the cash does not change it, because both go up.',
+  },
+  {
+    name: 'Equity value', aka: ['market value of equity'], skill: 'ev.bridge', see: ['enterprise-value', 'market-capitalization', 'diluted-shares', 'shareholders-equity'],
+    def: 'What all the shares are worth together: the share price times diluted shares. It is what is left for shareholders after lenders.',
+    example: 'A share price of $40 and 20 million diluted shares make $800m.',
+    watch: 'Pair it with a number after interest, such as net income, and never with EBITDA.',
+  },
+  {
+    name: 'Market capitalization', aka: ['market cap'], skill: 'ev.bridge', see: ['equity-value', 'basic-shares', 'diluted-shares', 'share-price'],
+    def: 'The share price times the shares outstanding, as finance websites quote it. Equity value is close to it and also counts options and other shares to come.',
+    example: 'At $40 a share, 19 million basic shares are $760m. Counting 1 million more from options makes $800m.',
+    watch: 'Build it from diluted shares yourself, because a quoted number often leaves the options out.',
+  },
+  {
+    name: 'Net debt', skill: 'ev.bridge', see: ['enterprise-value', 'excess-cash', 'leverage-ratio', 'finance-lease'],
+    def: 'The loans, bonds and finance leases a company owes, less the cash it holds.',
+    formula: 'Net debt = debt - cash',
+    example: '$300m of debt and $100m of cash is $200m of net debt. With $400m of cash it would be -$100m.',
+    watch: 'Payables and other bills from running the business stay out, because they are part of working capital.',
+  },
+  {
+    name: 'Preferred stock', aka: ['preferreds'], skill: 'ev.other', see: ['enterprise-value', 'preferred-shares', 'seniority', 'capital-structure'],
+    def: 'Shares that get a set dividend and are paid after debt and before common shares. They act more like a loan than like ownership.',
+    example: '$100m of preferred stock paying 8% gets $8m a year before common shareholders get anything.',
+    watch: 'Add it on the way from equity value to enterprise value, because it has to be paid before the common shares.',
+  },
+  {
+    name: 'Noncontrolling interest', aka: ['NCI', 'minority interest', 'non-controlling interest'], skill: 'ev.other', see: ['consolidation', 'equity-investment', 'enterprise-value'],
+    def: 'The part of a subsidiary that other people own, when the parent controls it and counts all of it in its own numbers.',
+    example: 'You own 80% of a business worth $200m. The other owners’ 20% is worth $40m, and that $40m is the noncontrolling interest.',
+    watch: 'Enterprise value includes it because EBITDA already counts all of that subsidiary.',
+  },
+  {
+    name: 'Equity investment', aka: ['investment in affiliates', 'unconsolidated affiliate', 'minority stake'], skill: 'ev.other', see: ['equity-method', 'noncontrolling-interest', 'enterprise-value'],
+    def: 'A stake in another company without control of it, usually 20% to 50%. It is one line in the accounts, with none of that company’s sales or EBITDA.',
+    example: 'Equity value plus net debt is $900m, and the company owns 30% of a business worth $200m. Take off $60m, and enterprise value is $840m.',
+    watch: 'It comes off enterprise value because none of its profit is in EBITDA.',
+  },
+  {
+    name: 'Share price', aka: ['stock price', 'price per share'], skill: 'ev.bridge', see: ['equity-value', 'market-capitalization', 'earnings-per-share'],
+    def: 'What one share sells for on the market right now. It is the price of one small piece of the equity.',
+    example: 'Equity value of $800m and 20 million diluted shares is $40 a share.',
+    watch: 'A $400 stock is not dearer than a $40 one until you know how many shares and how much profit stand behind each.',
+  },
+  {
+    name: 'Basic shares', aka: ['shares outstanding', 'basic share count'], skill: 'ev.diluted', see: ['diluted-shares', 'treasury-stock', 'market-capitalization', '10-k'],
+    def: 'The shares that exist today and are held by someone other than the company. Options and other shares that may come later are left out.',
+    example: 'The cover of a 10-K gives 100 million shares outstanding, counted a few weeks after the year ended. That is the basic count.',
+    watch: 'Take it from the cover of the latest filing, because the income statement gives an average over the period.',
+  },
+  {
+    name: 'Diluted shares', aka: ['fully diluted shares', 'diluted share count', 'FDSO'], skill: 'ev.diluted', see: ['treasury-stock-method', 'basic-shares', 'if-converted-method', 'restricted-stock-units'],
+    def: 'The shares that exist, plus those that would appear if options, stock awards and convertible bonds turned into shares at today’s price.',
+    example: '100 million basic shares and 4 million more from options and stock awards are 104 million diluted shares.',
+    watch: 'Use these for equity value, because a buyer has to pay for every share that would exist.',
+  },
+  {
+    name: 'Treasury stock method', aka: ['TSM'], skill: 'ev.diluted', see: ['stock-options', 'strike-price', 'diluted-shares'],
+    def: 'How to count the shares that options add: holders pay the strike price, and the company buys back shares with that money at today’s price.',
+    formula: 'options * (1 - strike // price)',
+    example: '10 million options at $20, with the stock at $50. Holders pay $200m, which buys back 4 million shares, so 6 million are new.',
+    watch: 'In a takeover, work it out again at the offer price.',
+  },
+  {
+    name: 'If-converted method', skill: 'ev.diluted', see: ['convertible-debt', 'diluted-shares', 'net-debt'],
+    def: 'How to count a convertible bond. If the stock is above the conversion price, treat the bond as shares and stop counting it as debt.',
+    example: 'A $200m bond converts at $50. With the stock at $60, it is 4 million shares and no debt. At $40, it is $200m of debt.',
+    watch: 'Counting both the new shares and the debt counts the same bond twice.',
+  },
+  {
+    name: 'Stock options', aka: ['employee stock options', 'options'], skill: 'ev.diluted', see: ['strike-price', 'in-the-money', 'treasury-stock-method', 'restricted-stock-units'],
+    def: 'The right to buy a company’s shares later at a price fixed today. Staff get them, and they pay off if the stock rises above that price.',
+    example: 'An option to buy at $20, with the stock at $50, is worth $30 a share if it is used now.',
+    watch: 'Count every option outstanding that is in the money, including the ones staff have not earned yet.',
+  },
+  {
+    name: 'Restricted stock units', aka: ['RSU', 'RSUs', 'restricted stock'], skill: 'ev.diluted', see: ['stock-options', 'stock-based-compensation', 'diluted-shares', 'vesting'],
+    def: 'A promise of free shares to staff who stay for a set time. There is nothing to pay, so each one becomes a full share.',
+    example: 'The stock is at $50. 2 million units add 2 million shares, while 10 million options at $20 add only 6 million.',
+    watch: 'They have no strike price, so the treasury stock method buys nothing back and every unit counts.',
+  },
+  {
+    name: 'Warrants', aka: ['warrant'], skill: 'ev.diluted', see: ['stock-options', 'mezzanine-debt', 'treasury-stock-method'],
+    def: 'The right to buy new shares from a company at a set price, like an option, usually given to a lender or an investor as part of a deal.',
+    example: 'A lender gets warrants on 3 million shares at $10. With the stock at $30, the treasury stock method counts 2 million new shares.',
+    watch: 'Treat them like options in the share count, and look for them in the notes on debt and equity.',
+  },
+  {
+    name: 'Convertible debt', aka: ['convertible bond', 'converts', 'convertible'], skill: 'mkts.equity', see: ['if-converted-method', 'convertible-note', 'coupon', 'diluted-shares'],
+    def: 'A bond its holder can swap for a fixed number of shares. It pays less interest than a plain bond, because that right is worth something.',
+    example: 'A $1,000 bond can be swapped for 20 shares, which works out at $50 a share. With the stock at $60, those shares are worth $1,200.',
+    watch: 'Above the conversion price count the shares and drop the debt, and below it keep the debt.',
+  },
+  {
+    name: 'Strike price', aka: ['exercise price', 'strike'], skill: 'ev.diluted', see: ['stock-options', 'in-the-money', 'treasury-stock-method'],
+    def: 'The fixed price at which the holder of an option may buy the shares.',
+    example: 'With a $20 strike and the stock at $50, the holder pays $20 for something worth $50.',
+    watch: 'A company with several groups of options has several strikes, so test each group against today’s price.',
+  },
+  {
+    name: 'In the money', aka: ['ITM'], skill: 'ev.diluted', see: ['strike-price', 'stock-options', 'treasury-stock-method'],
+    def: 'An option is in the money when using it pays: the stock is above the price its holder has to pay.',
+    example: 'With the stock at $50, options at $20 are in the money and options at $60 are out of the money.',
+    watch: 'Leave the ones above today’s price out of the count, and check again at the offer price in a takeover.',
+  },
+  {
+    name: 'Unfunded pension', aka: ['pension deficit', 'underfunded pension'], skill: 'ev.other', see: ['enterprise-value', 'net-debt', 'tax-shield'],
+    def: 'What a company has promised its retired staff beyond the money it has set aside to pay them. It works like debt.',
+    example: 'Promises worth $1,000m and $600m set aside leave a gap of $400m. Paying it in is deductible, so at a 25% tax rate the real cost is $300m.',
+    watch: 'Add it on the way to enterprise value, and say whether your number is before or after tax.',
+  },
+  {
+    name: 'Excess cash', aka: ['surplus cash'], skill: 'ev.bridge', see: ['net-debt', 'enterprise-value', 'net-working-capital', 'unfunded-pension'],
+    def: 'Cash a company could hand out tomorrow without hurting the business. Strictly, only this part should come off enterprise value.',
+    example: 'A retailer holds $300m and needs $120m in its stores and bank accounts. Its excess cash is $180m.',
+    watch: 'Nobody outside knows the exact figure, so most people take off all the cash and say so.',
+  },
+  {
+    name: 'Capital structure', aka: ['cap structure', 'capitalization'], skill: 'dcf.wacc', see: ['wacc', 'net-debt', 'seniority', 'leverage-ratio'],
+    def: 'The mix of debt, preferred stock and shareholders’ money that pays for a company.',
+    example: 'Debt of $300m and shares worth $700m: the company is 30% debt and 70% equity.',
+    watch: 'Use market values for the weights, because the equity in the books is what was paid in years ago.',
+  },
+  {
+    name: 'Book value', aka: ['carrying value', 'carrying amount'], skill: 'acct.bs', see: ['shareholders-equity', 'price-to-book', 'tangible-book-value', 'goodwill'],
+    def: 'What the accounts say something is worth, usually its cost less depreciation. For a whole company it means shareholders’ equity.',
+    example: 'A $50m factory with $20m of depreciation so far has a book value of $30m, whatever a buyer would pay for it.',
+    watch: 'The market value of a company is often much higher, because the books leave out the brand and the staff it built itself.',
+  },
+];
