@@ -11,6 +11,7 @@ import { inDays, longDay, today, weekday } from '~/core/time';
 import { lessonList } from '~/generated/catalog';
 import { Glass, SHELF } from '~/lucite/Glass';
 import { preview, running, startSession } from '~/practice/run';
+import { kept, KINDS, kindOn } from '~/puzzle/state';
 import { Button, LinkButton } from '~/ui/controls';
 import { usePhone, useSource, useTitle } from '~/ui/hooks';
 import { useDark } from '~/ui/Shell';
@@ -50,6 +51,7 @@ export function Today() {
       </section>
       <div class="page today-rest">
         <Hallway />
+        <Puzzle />
         {lesson && (
           <section class="today-row">
             <div><h2>{lesson.title}</h2><p class="soft">{lesson.blurb}</p></div>
@@ -62,6 +64,17 @@ export function Today() {
   );
 }
 const nextLesson = (id: SkillId): SkillId | undefined => (lessonList.some((l) => l.id === id) && !isDone('lesson', id) ? id : lessonList.find((l) => !isDone('lesson', l.id))?.id);
+
+/** One small thing that is different every day. */
+function Puzzle() {
+  const day = today(), k = useSource(kept).get(day), kind = KINDS[kindOn(day)], done = k?.doneAt != null;
+  return (
+    <section class="today-row">
+      <div><h2>{kind.title}</h2><p class="soft">{done ? `Today’s puzzle, done for ${Math.round((k.score ?? 0) * 100)} of 100 points.` : kind.about}</p></div>
+      <Button icon="puzzle" kind={done ? 'quiet' : 'plain'} onClick={() => go('puzzle')}>{done ? 'Look at it again' : k ? 'Carry on' : `Today’s puzzle, ${minutes(kind.minutes)}`}</Button>
+    </section>
+  );
+}
 
 /** The deals closed and tests passed so far, in glass. Not shown until there is one. */
 function Shelf() {

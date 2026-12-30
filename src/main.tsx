@@ -11,13 +11,14 @@ import { rows } from '~/generated/catalog';
 import { screens as interviews } from '~/interview/screens';
 import { screens as learn } from '~/learn/screens';
 import { screens as progress } from '~/progress/screens';
+import { screens as puzzle } from '~/puzzle/screens';
 import { Today } from '~/today/Today';
 import { Welcome } from '~/today/Welcome';
 import { Shell, type Screen, type Sheet } from '~/ui/Shell';
 import { draftNow, putDraft } from '~/ui/task/draft';
 
 const SHEETS: Sheet[] = [
-  { id: 'today', name: 'Today' },
+  { id: 'today', name: 'Today', also: Object.keys(puzzle) },
   { id: 'practice', name: 'Practice', also: ['skill', ...Object.keys(learn)] },
   { id: 'interviews', name: 'Interviews', also: Object.keys(interviews) },
   { id: 'firms', name: 'Firms', also: Object.keys(firms) },
@@ -29,7 +30,7 @@ const SCREENS: Record<string, Screen> = {
   skill: { load: async () => (await import('~/practice/SkillPage')).SkillPage },
   session: { load: async () => (await import('~/practice/Session')).Session, full: true },
   preferences: { load: async () => (await import('~/settings/Preferences')).Preferences },
-  ...learn, ...interviews, ...firms, ...progress,
+  ...learn, ...interviews, ...firms, ...progress, ...puzzle,
 };
 
 onReload(draftNow);

@@ -1,0 +1,299 @@
+/* The puzzle of the day. */
+.puzzle {
+  display: grid;
+  gap: var(--s6);
+  grid-template-columns: minmax(0, 1fr);
+}
+.puzzle-head {
+  --gap: var(--s2);
+}
+.puzzle-about {
+  max-inline-size: var(--read);
+  font-size: var(--t-l);
+  color: var(--ink-2);
+}
+.puzzle-done {
+  font-size: var(--t-l);
+  outline: none;
+}
+.puzzle-next {
+  padding-block-start: var(--s2);
+}
+.puzzle-days {
+  list-style: none;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+}
+.puzzle-days button {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: baseline;
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding-block: 10px;
+  text-align: start;
+  border-block-end: 1px solid var(--rule);
+}
+.puzzle-days button:hover strong {
+  color: var(--blue);
+}
+@media (max-width: 639px) {
+  .puzzle-days button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .puzzle-days button > span:first-child {
+    grid-column: 1 / -1;
+    font-size: var(--t-s);
+    color: var(--ink-3);
+    margin-block-end: -8px;
+  }
+}
+
+/* Which business is this? */
+.who {
+  display: grid;
+  gap: var(--s5) var(--s7);
+  align-items: start;
+}
+.who-lines {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+.who-lines dl {
+  inline-size: 100%;
+  border-block-start: 2px solid var(--ink);
+}
+.who-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  padding-block: 11px;
+  border-block-end: 1px solid var(--rule);
+  animation: who-in 0.35s var(--ease);
+}
+.who-line dt {
+  color: var(--ink-2);
+}
+.who-line dd {
+  font-weight: 650;
+  font-size: var(--t-l);
+  text-align: end;
+}
+@keyframes who-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.who-names {
+  display: grid;
+  gap: var(--s2);
+  list-style: none;
+  padding: 0;
+}
+.who-name button {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: 12px 14px;
+  text-align: start;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.who-name button:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+.who-name strong {
+  position: relative;
+  justify-self: start;
+}
+.who-name button > span {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.who-out button {
+  border-color: var(--rule);
+}
+.who-out button strong,
+.who-out button > span {
+  color: var(--ink-3);
+}
+.who-in button {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.who-name .pen-note {
+  padding: 6px 14px 2px;
+}
+.who-after {
+  padding-block-start: var(--s4);
+  border-block-start: 1px solid var(--rule);
+}
+.who-table th.r {
+  min-inline-size: 6.5rem;
+  white-space: normal;
+  vertical-align: bottom;
+}
+.who-table td:first-child {
+  min-inline-size: 10rem;
+}
+.who-it {
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--mark-soft);
+}
+.table .who-it {
+  padding-inline: 14px 8px;
+}
+@media (min-width: 860px) {
+  .who {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .who-lines {
+    position: sticky;
+    inset-block-start: var(--s5);
+  }
+  .who-after {
+    grid-column: 1 / -1;
+  }
+}
+
+/* One of these numbers is wrong */
+.foot-table {
+  font-size: clamp(0.9375rem, 0.8rem + 0.7vw, 1.125rem);
+  border-collapse: collapse;
+  justify-self: start;
+}
+.foot-table thead th {
+  padding: 0 clamp(6px, 1.6vw, 18px) 6px;
+  text-align: end;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  border-block-end: 1px solid var(--ink);
+}
+.foot-table thead td {
+  border-block-end: 1px solid var(--ink);
+}
+.foot-table tbody th {
+  padding-inline-end: clamp(6px, 2vw, 28px);
+  text-align: start;
+  font-weight: 400;
+}
+.foot-table td {
+  text-align: end;
+  border-block-end: 1px solid var(--rule);
+}
+.foot-table tbody th {
+  border-block-end: 1px solid var(--rule);
+}
+.foot-table .total th,
+.foot-table .total td,
+.foot-sum {
+  font-weight: 650;
+}
+.foot-table .total th,
+.foot-table .total td {
+  border-block-start: 1px solid var(--ink);
+}
+.foot-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  min-block-size: var(--tap);
+  min-inline-size: clamp(46px, 9vw, 84px);
+  inline-size: 100%;
+  padding-inline: clamp(6px, 1.6vw, 18px);
+  font-variant-numeric: tabular-nums;
+  font-weight: inherit;
+}
+button.foot-n:hover:not(:disabled) {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.foot-fine {
+  color: var(--ink-3);
+}
+.foot-it {
+  background: var(--mark-soft);
+}
+.foot-it .struck {
+  display: inline-flex;
+  gap: 6px;
+  padding-inline: 8px;
+}
+.foot-fix {
+  display: grid;
+  gap: var(--s3);
+}
+.foot-after,
+.foot .pen-note {
+  max-inline-size: var(--read);
+}
+.foot-sums {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+/* Fill in the statements */
+.fill-parts {
+  display: grid;
+  gap: var(--s5) var(--s6);
+  align-items: start;
+}
+.fill-part {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+.fill-part caption {
+  text-align: start;
+  font-weight: 650;
+  font-size: var(--t-m);
+  padding-block-end: 6px;
+  border-block-end: 2px solid var(--ink);
+}
+.fill-part th,
+.fill-part td {
+  block-size: 38px;
+  border-block-end: 1px solid var(--rule);
+}
+.fill-part th[scope='row'] {
+  text-align: start;
+  font-weight: 400;
+  padding-inline-end: var(--s2);
+}
+.fill-part thead th {
+  text-align: end;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.fill-part td {
+  text-align: end;
+  inline-size: 6.25rem;
+}
+.fill-part .total th,
+.fill-part .total td {
+  font-weight: 650;
+}
+.fill-order {
+  display: grid;
+  gap: var(--s3);
+  max-inline-size: var(--read);
+}
+.fill-miss::marker {
+  color: var(--red);
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .fill-parts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
