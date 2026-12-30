@@ -39,12 +39,13 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | M1 | The screens for building models: step by step, against the clock, somebody else’s mistakes | `docs/reports/m1.md` |
 | M2 | Eight accounting models | `docs/reports/m2.md` |
 | K1 | The keyboard trainer: 36 missions and 60 quick keys | `docs/reports/k1.md` |
+| M3 | Eleven valuation models | `docs/reports/m3.md` |
 
 ## Claude, now and next
 
 | Part | What it is | Brief |
 |---|---|---|
-| M3 to M5 | Models to build for valuation, buyouts, mergers, energy, markets and founders | `docs/briefs/m-models.md` |
+| M4, M5 | Models to build for buyouts, mergers, energy, markets and founders | `docs/briefs/m-models.md` |
 | DL1, DL2 | The deal simulator | `docs/briefs/dl-deals.md` |
 | L2 to L7 | Lessons for the other eleven topics | `docs/briefs/l2-lessons.md` |
 | D2 to D9 | Drills for the other topics | `docs/briefs/d2-drills.md` |

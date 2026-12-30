@@ -23,14 +23,14 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
   for (const c of book.view({ sheet, top: rows[0], bottom: rows[rows.length - 1], left: from, right: right + 12 })) { let r = byRow.get(c.row); if (!r) byRow.set(c.row, (r = new Map())); r.set(c.col, c); }
   const free = (r: Map<number, Drawn>, col: number): boolean => { const c = r.get(col); return !c || (c.value === null && !c.formula); };
   return rows.map((row) => {
-    const cells = byRow.get(row), y = shape.rowY(row);
+    const cells = byRow.get(row), y = shape.rowY(row), full = shape.rowH(row);
     if (!cells) return <div key={row} role="row" aria-rowindex={row + 1} />;
     const out: JSX.Element[] = [];
     for (const [col, c] of cells) {
       let x = shape.colX(col), w = shape.colW(col);
       if (!w) continue;
-      const { look } = c, text = formulas ? book.typed({ sheet, row, col }) : c.text, where = formulas ? (look.align ?? 'left') : side(c), inside = col >= left && col <= right;
-      if (typeof c.value === 'string' || formulas) {
+      const { look } = c, text = formulas ? book.typed({ sheet, row, col }) : c.text, where = formulas ? (look.align ?? 'left') : side(c), inside = col >= left && col <= right, wraps = !!look.wrap && full > high;
+      if (!wraps && (typeof c.value === 'string' || formulas)) {
         // Words run on over the empty cells next to them, as in Excel.
         const need = measure(text, !!look.bold) * digit + pad * 2 + (look.indent ?? 0) * 10;
         let a = col, b = col;
@@ -41,13 +41,13 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
       const ink = c.ink ?? look.ink;
       out.push(
         <div key={col} role={inside ? 'gridcell' : undefined} aria-colindex={inside ? col + 1 : undefined} aria-hidden={inside ? undefined : true} data-at={inside ? `${colName(col)}${row + 1}` : undefined}
-          class={`sh-c sh-${where}${ink ? ` ink-${ink}` : ''}${look.bold ? ' is-bold' : ''}${look.italic ? ' is-italic' : ''}${look.underline ? ' is-under' : ''}${c.split !== undefined && !formulas ? ' is-split' : ''}${text.startsWith('##') ? ' is-tight' : ''}${w > shape.colW(col) ? ' is-over' : ''}`}
-          style={{ left: `${x}px`, top: `${y}px`, inlineSize: `${w}px`, blockSize: `${high}px`, ...(look.indent && { [where === 'right' ? 'paddingRight' : 'paddingLeft']: `${pad + look.indent * 10}px` }) }}>
+          class={`sh-c sh-${where}${ink ? ` ink-${ink}` : ''}${look.bold ? ' is-bold' : ''}${look.italic ? ' is-italic' : ''}${look.underline ? ' is-under' : ''}${c.split !== undefined && !formulas ? ' is-split' : ''}${text.startsWith('##') ? ' is-tight' : ''}${w > shape.colW(col) ? ' is-over' : ''}${wraps ? ' is-wrap' : ''}`}
+          style={{ left: `${x}px`, top: `${wraps ? y : y + full - high}px`, inlineSize: `${w}px`, blockSize: `${wraps ? full : high}px`, ...(wraps && { lineHeight: `${shape.line}px` }), ...(look.indent && { [where === 'right' ? 'paddingRight' : 'paddingLeft']: `${pad + look.indent * 10}px` }) }}>
           {formulas ? text : words(c)}
         </div>,
       );
       if (inside && (look.fill || look.top || look.bottom || look.box)) {
-        out.unshift(<b key={`b${col}`} class={`sh-b${look.fill ? ` fill-${look.fill}` : ''}${look.box ? ' line-box' : ''}${look.top ? ` line-top-${look.top}` : ''}${look.bottom ? ` line-bottom-${look.bottom}` : ''}`} style={{ left: `${shape.colX(col) - 1}px`, top: `${y - 1}px`, inlineSize: `${shape.colW(col) + 1}px`, blockSize: `${high + 1}px` }} />);
+        out.unshift(<b key={`b${col}`} class={`sh-b${look.fill ? ` fill-${look.fill}` : ''}${look.box ? ' line-box' : ''}${look.top ? ` line-top-${look.top}` : ''}${look.bottom ? ` line-bottom-${look.bottom}` : ''}`} style={{ left: `${shape.colX(col) - 1}px`, top: `${y - 1}px`, inlineSize: `${shape.colW(col) + 1}px`, blockSize: `${full + 1}px` }} />);
       }
     }
     return <div key={row} role="row" aria-rowindex={row + 1}>{out}</div>;
@@ -74,7 +74,7 @@ export function RowHeads({ shape, rows, chosen, groups }: { shape: Shape; rows: 
   return (
     <>
       {rows.map((r) => (
-        <div key={r} role="rowheader" aria-rowindex={r + 1} data-do="row" data-i={r} class={`sh-h${r >= chosen[0] && r <= chosen[1] ? ' on' : ''}`} style={{ top: `${shape.rowY(r)}px`, blockSize: `${shape.sizes.row}px` }}>
+        <div key={r} role="rowheader" aria-rowindex={r + 1} data-do="row" data-i={r} class={`sh-h${r >= chosen[0] && r <= chosen[1] ? ' on' : ''}`} style={{ top: `${shape.rowY(r)}px`, blockSize: `${shape.rowH(r)}px` }}>
           {groups.some(([a, b, shut]) => !shut && r >= a && r <= b) && <u />}
           {r + 1}
           {groups.map(([a, b, shut]) => (b + 1 === r ? <button key={`${a}`} type="button" tabIndex={-1} class="sh-fold" data-do="fold" data-axis="rows" data-a={a} data-b={b} aria-label={`${shut ? 'Open' : 'Fold away'} rows ${a + 1} to ${b + 1}`}>{shut ? '+' : '−'}</button> : null))}

@@ -482,6 +482,15 @@
   white-space: pre;
   line-height: 24px;
 }
+/* Words that wrap stand at the bottom of their row, as in Excel. */
+.sh-c.is-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block-end: 3px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 .sh.touch .sh-c {
   padding-inline: 6px;
   line-height: 38px;

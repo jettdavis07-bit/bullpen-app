@@ -34,7 +34,7 @@ const span = (r: Omit<Range, 'sheet'>) => ({ cols: [r.left, r.right] as const, r
 export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus, under, floor, word }: Props) {
   const { book, sheet, version } = s, [ref, room] = useSize<HTMLDivElement>(), scroller = useRef<HTMLDivElement>(null), [scroll, setScroll] = useState({ x: 0, y: 0 });
   const [filling, setFilling] = useState<Range | null>(null), [pull, setPull] = useState<{ col: number; w: number } | null>(null), kept = useRef(new Map<string, { x: number; y: number }>()), formulas = s.showsFormulas;
-  const shape = useMemo(() => new Shape(book, sheet, sizes, formulas), [book, sheet, version, sizes, formulas]), layout = book.layout(sheet), groups = layout.groups ?? {};
+  const shape = useMemo(() => new Shape(book, sheet, sizes, formulas, s.measure), [book, sheet, version, sizes, formulas, s.measure]), layout = book.layout(sheet), groups = layout.groups ?? {};
   const deepest = Math.max(book.used(sheet)?.bottom ?? 0, 99), head = { w: Math.round(String(deepest + 40).length * sizes.digit + 14 + (groups.rows?.length ? 16 : 0)), h: touch ? 28 : 23 };
   const wide = Math.max(0, room.w - head.w), high = Math.max(0, room.h - head.h);
 
@@ -167,10 +167,12 @@ export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus
   };
   const view: Rect = { x: scroll.x, y: scroll.y, w: wide, h: high }, chosen = layers.quiet ? { cols: [-1, -1] as const, rows: [-1, -1] as const } : span(s.range), lines = s.showsLines ? '' : ' plain';
   const paneOf = (key: 'main' | 'top' | 'left' | 'both') => {
-    const p = panes[key].pane, rows = p.rows, y = rows.length ? shape.rowY(rows[0]) : 0, h = rows.length * sizes.row, cols = key === 'main' || key === 'top' ? panes.cols : panes.heldCols;
+    const p = panes[key].pane, cols = key === 'main' || key === 'top' ? panes.cols : panes.heldCols;
     return (
       <>
-        <div class={`sh-lines${lines}`} aria-hidden="true" style={{ top: `${y}px`, blockSize: `${h}px`, inlineSize: `${shape.colX(p.right + 1)}px`, backgroundSize: `100% ${sizes.row}px` }}>{cols.map((c) => <i key={c} style={{ left: `${shape.colX(c + 1) - 1}px` }} />)}</div>
+        {shape.bands(p.rows).map((b) => (
+          <div key={b.y} class={`sh-lines${lines}`} aria-hidden="true" style={{ top: `${b.y}px`, blockSize: `${b.h}px`, inlineSize: `${shape.colX(p.right + 1)}px`, backgroundSize: `100% ${b.each}px` }}>{cols.map((c) => <i key={c} style={{ left: `${shape.colX(c + 1) - 1}px` }} />)}</div>
+        ))}
         {panes[key].cells}
         <Over shape={shape} view={key === 'main' ? view : { x: key === 'top' ? scroll.x : 0, y: key === 'left' ? scroll.y : 0, w: wide, h: high }} on={layers} />
       </>
@@ -200,7 +202,7 @@ export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus
             <button type="button" tabIndex={-1} class="sh-corner" data-do="all" aria-label="Select everything" style={{ inlineSize: `${head.w}px`, blockSize: `${head.h}px` }} />
           </div>
           {pull && <div class="sh-pull" aria-hidden="true" style={{ left: `${head.w + shape.colX(pull.col) + pull.w}px`, blockSize: `${full.h}px` }} />}
-          <div class={`sh-editor${t && onPage ? ' open' : ''}${t && !onPage ? ' away' : ''}${low ? ' low' : ''}${x - scroll.x > room.w - 320 ? ' far' : ''}`} style={{ left: `${x}px`, top: `${y}px`, minInlineSize: `${shape.colW(at.col) - 1}px`, minBlockSize: `${sizes.row - 1}px`, maxInlineSize: `${room2}px` }}>
+          <div class={`sh-editor${t && onPage ? ' open' : ''}${t && !onPage ? ' away' : ''}${low ? ' low' : ''}${x - scroll.x > room.w - 320 ? ' far' : ''}`} style={{ left: `${x}px`, top: `${y}px`, minInlineSize: `${shape.colW(at.col) - 1}px`, minBlockSize: `${(shape.rowH(at.row) || sizes.row) - 1}px`, maxInlineSize: `${room2}px` }}>
             <TypingBox box={input} label={`${label}, spreadsheet`} text={t ? t.text : ''} caret={t && !t.bar ? t : null} refs={refs} trouble={t?.trouble} mode={keyboard} onInput={(text, from, to) => s.input(text, from, to)} />
             {t && !touch && under && <div class="sh-under">{under}</div>}
           </div>

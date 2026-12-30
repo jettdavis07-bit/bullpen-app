@@ -283,7 +283,7 @@ class Writer {
       this.header(s, at, widest);
       data.freeze = spot(at + 1, FIRST);
       at++;
-    }
+    } else if (widest - FIRST >= 5) data.freeze = spot(0, FIRST); // A wide table without years: at least the labels stay.
     const start = at;
     for (const l of plan.lines) {
       if (l.t === 'gap') { at++; continue; }
