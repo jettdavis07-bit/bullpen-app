@@ -55,6 +55,16 @@ Pick a company for each by looking at real ones: print twenty seeds and choose. 
 - A deal can fail: no bids, a leak, an owner who has stopped believing you. That is an outcome with a story and a lesson too, and the person can go back to any judgment and play on from there.
 - Tests: every mandate can be played to the end in every way a random player tries (thousands of plays), nothing is ever NaN, negative where it cannot be, or out of order; the wire adds up; sources equal uses; more serious buyers never lower the expected price; hiding something never beats saying it early by more than luck; the same moves give the same deal; no choice in any mandate is always right in every mandate. Texts pass `problems()`. Hand-work the money of two whole deals.
 
+### One way that works (a better one wins)
+
+- **Size:** 18 to 24 scenes, 8 to 10 tasks, 8 to 10 judgments, two or three things only to read.
+- **Three numbers for EBITDA:** the books, what the bank shows (the books plus the add-backs somebody let through), and what a careful buyer accepts. The gap between the last two is waiting in stage six.
+- **What a buyer writes down:** `floor + (limit - floor) * n / (n + 1)`, where `n` is how many serious others it thinks there are. That is the known answer for sealed bids by buyers who each know only their own value (look it up and link it), so more serious buyers can never lower the price. `floor` is what the company is worth without anybody's savings, `limit` comes from `buyersOf` on the EBITDA this buyer believes.
+- **What it finds:** every weak spot of a company is one record: what it is, what it really costs a buyer, who can see it when, and how the bank may deal with it (say it in the book, say it when asked, say nothing). Told early, it comes off the bid at cost. Found late, it comes off at cost plus a doubt about everything else, and after the buyer is alone with the company there is nobody left to hold it to its price.
+- **Luck:** drawn once from the seed, before the first move, and the same whatever the person does. A judgment is compared under the same luck. When luck decided it, the sentence says so.
+- **Time and trust:** days cost patience and raise the chance that word gets out. Trust decides whether the owner follows advice. Both have to matter for the money, or they are decoration.
+- **Files:** `market.ts` (buyers and bids), `money.ts` (peg, escrow, fees, wire), `judge.ts` (what each choice was worth), `stages/<stage>.ts` (scenes that any mandate can use), `mandates/<id>.ts`.
+
 ## DL2, the screens
 
 The engine is being written at the same time. Until it is there, work with a stand-in of your own that fits `DealEngine`, in `.tmp/dl2/` or in your tests: one short deal with every kind of scene, paper, choice, dial, bidder and ending in it. The screens take the engine as a value from one place (`src/deals/open.ts`), so the real one can be put in its place. When the real one plays a mandate to the end, go through that mandate in the browser and fix what does not fit.
