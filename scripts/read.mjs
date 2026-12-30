@@ -2,13 +2,14 @@
 //   node scripts/read.mjs lesson acct.link [--seed 2]
 //   node scripts/read.mjs drill acct.wc [--each 2] [--level 1] [--seed 1] [--short]
 //   node scripts/read.mjs drill acct.wc/days
+// With --blind the answers, hints and notes stay out and the choices come in the order of the alphabet: answer first, then print it again without --blind.
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), src = join(root, 'src'), args = process.argv.slice(2), val = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d), short = args.includes('--short');
+const root = fileURLToPath(new URL('..', import.meta.url)), src = join(root, 'src'), args = process.argv.slice(2), val = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d), short = args.includes('--short'), blind = args.includes('--blind');
 const [kind, id = ''] = args, [topic, rest = ''] = id.split('.'), skill = rest.split('/')[0], from = kind === 'lesson' ? `content/lessons/${topic}/${skill}` : `drills/${topic}/${skill}`;
 if (!['lesson', 'drill'].includes(kind) || !existsSync(join(src, `${from}.ts`))) { console.error(kind === 'lesson' || kind === 'drill' ? `There is no ${kind} called ${id}` : 'Say which: node scripts/read.mjs lesson acct.link, or node scripts/read.mjs drill acct.wc'); process.exit(1); }
 const out = join(root, '.tmp', `read-${process.pid}.mjs`), P = (s = '') => console.log(s);
@@ -26,8 +27,27 @@ function block(b) {
   if (b.type === 'quote') return `    ${b.who}: "${text(b.text)}"`;
   return '    chart ' + JSON.stringify(b.chart);
 }
-const cell = (c, t) => (typeof c === 'string' ? c : typeof c === 'number' ? num(c, t.unit, t.decimals) : 'given' in c ? num(c.given, c.unit ?? t.unit, c.decimals ?? t.decimals) : `<${num(c.answer, c.unit, c.decimals)}>`);
+const cell = (c, t) => (typeof c === 'string' ? c : typeof c === 'number' ? num(c, t.unit, t.decimals) : 'given' in c ? num(c.given, c.unit ?? t.unit, c.decimals ?? t.decimals) : blind ? '____' : `<${num(c.answer, c.unit, c.decimals)}>`);
+const abc = (xs) => xs.map((x) => text(x)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+/** The question and nothing else. */
+function ask(t) {
+  P(text(t.prompt));
+  t.show?.forEach((b) => P(block(b)));
+  if (t.kind === 'number') t.fields.forEach((f) => P(`  ? ${f.label}: ____ (${f.unit ?? 'num'})`));
+  if (t.kind === 'choice') { if (t.many) P('  (more than one can be right)'); abc(t.options.map((o) => o.text)).forEach((o) => P(`  ( ) ${o}`)); }
+  if (t.kind === 'flow') t.lines.forEach((l) => P(`  ${l.part} ${pad(l.label, 40)} ${l.ask ? '____' : l.answer}`));
+  if (t.kind === 'grid') { P('    ' + t.head.map((h, j) => pad(h, j ? 14 : 40)).join(' ')); t.rows.forEach((r) => P('    ' + [r.label, ...r.cells.map((c) => cell(c, t))].map((c, j) => pad(c, j ? 14 : 40)).join(' '))); }
+  if (t.kind === 'sort') { P('  bins: ' + t.bins.map((b) => b.label).join(' | ')); abc(t.cards.map((c) => c.text)).forEach((c) => P(`  - ${c}  => ____`)); }
+  if (t.kind === 'order') { P('  put in order:'); abc(t.items).forEach((x) => P(`  - ${x}`)); }
+  if (t.kind === 'match') { abc(t.pairs.map((p) => p.left)).forEach((x) => P(`  ${x}  =>  ____`)); P('  choose from: ' + abc([...t.pairs.map((p) => p.right), ...(t.extra ?? [])]).join(' | ')); }
+  if (t.kind === 'rapid') t.items.forEach((q) => P(`  ${pad(text(q.ask), 60)} ____ (${q.unit ?? 'num'})`));
+  if (t.kind === 'estimate') P(`  ? ${t.label}: ____ (${t.unit ?? 'num'}, within a factor of ${t.factor})`);
+  if (t.kind === 'word') P(`  ? ${t.label}: ____`);
+  if (t.kind === 'recall') P('  (say it out loud: which points have to be in it?)');
+  t.follow?.forEach((f) => P(`  then: ${text(f.ask)} ____`));
+}
 function task(t) {
+  if (blind) return ask(t);
   P(text(t.prompt));
   t.show?.forEach((b) => P(block(b)));
   if (t.kind === 'number') t.fields.forEach((f) => { P(`  ? ${f.label}: <${num(f.answer, f.unit, f.decimals)}>${f.within ? ' within ' + JSON.stringify(f.within) : ''}`); if (!short) f.traps?.forEach((x) => P(`       trap ${num(x.value, f.unit, f.decimals ?? 2)}: ${text(x.note)}`)); });
@@ -74,7 +94,7 @@ if (kind === 'drill') {
       const g = s.play, r = g.work(Object.fromEntries(g.dials.map((d) => [d.id, d.value])));
       P(`${g.title}\n${text(g.text ?? '')}\n  dials: ${g.dials.map((d) => `${d.label} ${d.value} (${d.min} to ${d.max})`).join('; ')}\n  shows: ${r.out.map((o) => `${o.label} ${o.value.toFixed(2)}${o.strong ? '*' : ''}`).join('; ')}`);
       if (r.say) P(`  says: ${text(r.say)}`);
-      if (g.goal) P(`  goal: ${text(g.goal.text)}\n  hint: ${text(g.goal.hint ?? '')}\n  after: ${text(g.goal.after ?? '')}`);
+      if (g.goal) P(`  goal: ${text(g.goal.text)}${blind ? '' : `\n  hint: ${text(g.goal.hint ?? '')}\n  after: ${text(g.goal.after ?? '')}`}`);
     }
     if (s.type === 'try') { const t = taskFor(s, rng.fork(String(i))); P(`[${t.kind}]`); task(t); }
   });
