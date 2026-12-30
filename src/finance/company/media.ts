@@ -143,7 +143,7 @@ export const media: Trade = {
     },
     {
       id: 'spanish-radio', kind: 'stations', sales: [20, 420], counts: [['Radio stations', [1.8, 3.6]]], tune: { gross: [0.31, 0.42], ebitda: [0.13, 0.23], growth: [-0.03, 0.05] }, worth: 0.95,
-      does: 'runs {n} Spanish-language radio stations in {Texas and California|Texas and the Southwest|Florida and Texas}', goods: 'airtime', called: ['Radio', 'Broadcasting', 'Communications', 'Media'],
+      does: 'runs {n} Spanish-language radio stations in {area}', goods: 'airtime', called: ['Radio', 'Broadcasting', 'Communications', 'Media'],
       parts: [['Local ads', 58], ['National ads', 24, 1.05], ['Concerts and events', 18, 0.6]],
       buyers: ['a money transfer company', 'a grocery chain', 'a chain of car dealers', 'a personal injury law firm', 'a phone company', 'a clinic chain'],
       edge: 'It sells out arenas for the bands that it plays, and no English station can offer an advertiser that crowd.',
@@ -240,7 +240,7 @@ export const media: Trade = {
     },
     {
       id: 'sound-stages', kind: 'producers', sales: [20, 420], counts: [['Sound stages', [2.2, 5.2]]], tune: { gross: [0.36, 0.5], ebitda: [0.2, 0.33], ppe: 0.95, dep: 0.095, lease: 0.35, growth: [-0.04, 0.14], perHead: [230, 380], days: [42, 5, 34] },
-      does: 'rents out sound stages, lights and cameras to film crews in {Georgia|New Mexico|Louisiana|North Carolina}', goods: 'lights', called: ['Studios', 'Stages', 'Studio Company', 'Production Services'],
+      does: 'rents out sound stages, lights and cameras to film crews in {state}', goods: 'lights', called: ['Studios', 'Stages', 'Studio Company', 'Production Services'],
       parts: [['Stages', 54, 1.15], ['Lights and cameras', 38, 0.85], ['Offices and workshops', 8, 1]],
       buyers: ['a streaming service', 'a film studio', 'a television network', 'an independent film producer', 'an advertising agency'], spread: 'few',
       edge: 'Films follow state tax credits, and it owned stages here before the credits brought everybody else.',

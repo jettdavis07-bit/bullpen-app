@@ -184,6 +184,8 @@ export interface Spec extends Mandate {
   starts?(): Move[][];
   /** Renata at the end, when the usual sentences will not do. */
   last?(s: State): Rich;
+  /** What became of the owner’s other wish when the chosen buyer does not keep it. Left out: that the owner did not get it. Starts with a space. */
+  missed?(s: State): string;
   /** Scenes this deal leaves out, and scenes of its own, each put before one of the usual ones. */
   skip?: readonly string[];
   more?: readonly { before: string; step: Step }[];

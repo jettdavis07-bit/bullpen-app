@@ -33,7 +33,7 @@ const shape: Step = {
     return {
       kind: 'choose', prompt: 'What do we ask Dunmere to change?', min: 1, max: 1,
       options: [
-        { id: 'goal', label: 'Tie the later part to the gifts that go through the software', note: 'Anybody can count those, and Dunmere cannot change them by moving costs around. A week of lawyers.' },
+        { id: 'goal', label: 'Tie the later part to the gifts that go through the software', note: 'They were $1.2bn last year and have grown by 15% a year. Anybody can count them, and Dunmere cannot change them by moving costs around. A week of lawyers.' },
         { id: 'swap', label: 'A smaller price, all of it at closing', note: `It would come to about ${$(all.headline)}: ${$(all.cash)} in cash, and ${$(all.shares)} in shares.` },
         { id: 'leave', label: 'Nothing. It is the highest offer as it is', note: 'No more letters, and no lawyers.' },
       ],
@@ -78,7 +78,7 @@ export const gifts: Spec = {
   client: { name: 'Wendell Achterberg', short: 'Wendell', role: 'Founder, Underhill Software', wants: 'He wants the help desk to stay, because churches call it on Sunday mornings. He wants to be paid in something that he can count.', who: 'the owners', he: 'he', him: 'him', his: 'his' },
   trust: 60, leakCost: 0.045,
   extras: (found) => found.map((x) => ({ ...x, ...({
-    pay: { what: 'What Wendell and his sister pay themselves', short: 'what Wendell and his sister pay themselves', proof: 'Two payslips, and a survey of what hired managers earn. Leonard already runs the company day to day.' },
+    pay: { what: 'What Wendell and his sister pay themselves', short: 'what Wendell and his sister pay themselves', proof: 'Two payslips, and a survey of what hired managers earn. Leonard, his second in command, already runs the company day to day.' },
     stock: { what: 'Shares given to the programmers', proof: 'Shares worth $0.4m, handed out as part of the yearly pay. No cash left the company. The programmers have asked if there will be more next year.' },
     lawyers: { proof: 'Two bills. One is for getting ready to sell. The other is for the contract with the card company, and there is one every year.' },
     hiring: { proof: 'Recruiters for four programmers. There is a line like it in each of the last four years, because programmers leave.' },
@@ -90,11 +90,11 @@ export const gifts: Spec = {
   },
   challenge: {
     name: 'the card fees', cut: 0.4, fair: 0.2,
-    claim: 'The card company raises its fees in March. That costs $0.4m a year, and last year’s numbers do not show it.',
-    file: 'The letter from the card company, and the contracts with the churches. The fees do go up in March. The contracts let Underhill pass half of that on.',
+    claim: 'The card company raises its fees in October. That costs $0.4m a year, and last year’s numbers do not show it.',
+    file: 'The letter from the card company, and the contracts with the churches. The fees do go up in October. The contracts let Underhill pass half of that on.',
   },
   repair: { what: 'The part that prints tax receipts has to be written again before January, for $0.5m.', amount: 0.5 },
-  season: [1.35, 1.25, 1.1, 1, 0.95, 0.9, 0.88, 0.88, 0.9, 0.95, 1, 1.05], onTheDay: 1.15,
+  season: [0.75, 0.7, 0.65, 0.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 0.95, 0.85], onTheDay: 0.8,
   luck: { leak: 0.5, close: 0.87, goal: 0.52, shares: -0.15, drops: 'b3' },
   suits: (found) => found.map((x) => ({ ...x, ...({
     b1: { form: { kind: 'later', part: 1 / 3, odds: PROFIT, years: 2, goal: 'EBITDA is above $9m in the second year', shares: 0.4 }, needs: 35, asks: 45, certain: 0.93, promise: 'It has a help desk of its own, in another state, and it has not said which one stays.', risk: 'The cash part is small, and it has that. Its shares trade at 18.8x EBITDA, so it likes to pay with them.', notes: [{ label: 'Why it would buy', value: 'It sells to the same churches. They could run on one system.' }, { label: 'What could stop it', value: 'It likes to pay with anything except money.' }] },
@@ -157,7 +157,7 @@ export const gifts: Spec = {
       line('dana', 'Who comes?'),
     ],
     'meet.found': (s) => [
-      line('dana', s.spoke === 'early' ? 'The first pass from the accountants. They counted the gifts, and they got what our page says. The programmers’ shares are out, if we had them in.' : 'The first pass from the accountants. They counted everything, including the gifts.'),
+      line('dana', `The first pass from the accountants. ${s.spoke === 'early' ? 'They counted the gifts, and they got what our page says.' : 'They counted everything, including the gifts.'}${s.kept.includes('stock') ? ' The programmers’ shares are out.' : ''}`),
       line('renata', 'And there is one more, the card fees. They want $0.4m. How much of it is true?'),
     ],
     'final.pick': (s) => [
@@ -171,7 +171,7 @@ export const gifts: Spec = {
     'final.pick:b5': (s) => [owner(s, 'Slipway. One of them stayed for lunch, and we talked about bells.', 'phone')],
     'close.guard': (s) => [
       line('dana', s.bid && s.bid.later && s.bid.shares ? `The contract has fifteen pages of promises. Somebody has to stand behind them. Look at the cash before you choose. There is ${$(s.bid.cash)} of it, and the bank gets ${$(s.base.debt)}.` : 'The contract has fifteen pages of promises. The accounts are right, the taxes are paid, nobody is suing. If one of them is false, the buyer wants to be paid back.'),
-      line('theo', s.bid && s.bid.later && s.bid.shares ? 'With 10% of the price held back, Wendell sells his company and goes home with enough for a used truck. For now, I mean.' : 'Either 10% of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it.'),
+      line('theo', s.bid && s.bid.later && s.bid.shares ? `With 10% of the price held back, Wendell sells his company for ${$(s.bid.headline)} and goes home with enough for one house. For now, I mean.` : 'Either 10% of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it.'),
     ],
     'close.peg': (s) => [
       line('dana', 'Working capital. Churches pay for the year in January, so the company owes them the rest of the year. That makes it negative. Do not let the sign frighten you.'),
@@ -189,7 +189,7 @@ export const gifts: Spec = {
       const f = s.chosen?.form, later = f?.kind === 'later', met = f?.kind === 'later' && f.odds >= s.luck.goal;
       return later ? [
         line('theo', 'Two years later. Wendell sent us a photo of a page in a notebook.', 'email', 'The other third'),
-        owner(s, met ? 'It came in on a Tuesday. I counted it. Then I called my cousins, and they asked me to count it again.' : 'It did not come. They sent me eleven pages on why. The gifts were up. The costs were up more, and most of those costs were theirs.', 'phone'),
+        owner(s, met ? 'It came in on a Tuesday. I counted it. Then I called my cousins, and they asked me to count it again.' : 'It did not come. They sent me sixteen pages on why. The gifts were up. The costs were up more, and most of those costs were theirs.', 'phone'),
         line('hollis', met ? 'I am going to tell people about this one, in place of the bowling alley.' : 'They tore out four lanes.', 'phone'),
       ] : [
         owner(s, 'I have looked at the account. It has all the digits. On Sunday I sat at the back, and somebody passed me the plate, and I had nothing smaller than a twenty.', 'phone'),

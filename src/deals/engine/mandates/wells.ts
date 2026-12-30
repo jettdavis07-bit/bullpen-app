@@ -6,9 +6,10 @@ import { list } from '~/core/fmt';
 import { lerp, roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, inState, line, owner, them, type Spec, type State, type Step } from '../model';
+import { after, effect, inState, inWords, line, owner, them, type Spec, type State, type Step } from '../model';
 import { ranked } from '../market';
 import { demand } from '../stages/close';
+import { findings } from '../stages/meetings';
 
 /** Dollars a barrel on some days after the first call. In between it moves in a straight line, which it never does. */
 const OIL: readonly [day: number, price: number][] = [[0, 74], [40, 79], [85, 84], [125, 78], [165, 70], [200, 63], [240, 59], [300, 61], [420, 66]];
@@ -74,10 +75,10 @@ export const wells: Spec = {
   },
   challenge: {
     name: 'an early finish', cut: 1.1, fair: 1.1,
-    claim: 'A pipeline company paid $1.1m on top in March because a job was done forty days early. That will not happen again.',
+    claim: 'A pipeline company paid $1.1m on top last year because a job was done forty days early. That will not happen again.',
     file: 'The contract. It has one bonus in it, for one job, and the job is finished.',
   },
-  repair: { what: 'Four bulldozers need new engines before the winter, for $0.9m together.', amount: 0.9 },
+  repair: { what: 'Four bulldozers need new engines this year, for $0.9m together.', amount: 0.9 },
   season: [0.95, 0.99, 1.02, 1.05, 1.08, 1.09, 1.07, 1.05, 1.02, 0.96, 0.92, 0.89], onTheDay: 0.89,
   luck: { leak: 0.42, close: 0.8, goal: 0.6, shares: 0, drops: 'b4' },
   suits: (found) => found.map((x) => ({ ...x, ...({
@@ -141,13 +142,16 @@ export const wells: Spec = {
       owner(s, 'They can ride along with a crew. Five in the morning. I would like to see who turns up.', 'phone'),
       line('dana', 'Every visit takes a week, and this month a week has a price. Who comes?'),
     ],
-    'meet.price': (s) => [
-      line('theo', `Three findings. The bonus that will not come again, the ground in Odessa, and four bulldozers that need new engines. One of the buyers multiplied all three by ${s.base.multiple}x.`),
-      line('dana', 'They were paying for the bonus every year, so that one is fair. Nobody buys new engines every year. Send them the sum the right way around.'),
-    ],
+    'meet.price': (s) => {
+      const { yearly, once } = findings(s), ground = once.length > 1, n = once.length + (yearly ? 1 : 0), all = [...(yearly ? ['the bonus that will not come again'] : []), ...(ground ? ['the ground in Odessa'] : []), 'four bulldozers that need new engines'];
+      return [
+        line('theo', `${n === 1 ? 'One finding' : `${inWords(n, true)} findings`}. ${list(all).replace(/^./, (c) => c.toUpperCase())}. One of the buyers multiplied ${n === 1 ? 'the engines' : n === 2 ? 'both' : 'all three'} by ${s.base.multiple}x.`),
+        line('dana', `${yearly ? 'They were paying for the bonus every year, so that one is fair. ' : ''}Nobody buys new engines every year${ground && !yearly ? ', and nobody digs up the same tank every year' : ''}. Send them the sum the right way around.`),
+      ];
+    },
     'final.push': (s) => {
       const [a, b] = ranked(s);
-      return [line('theo', `Oil is at ${price(s.day)}. It was at $84 at the top.`), line('renata', b ? `${a.name} is first and ${b.name} is second, ${$(roundTo(a.last!.worth - b.last!.worth, 1))} behind. Ten days for one more round is ten days.` : `One bid, from ${a.name}, and it is getting colder outside.`)];
+      return [line('theo', `Oil is at ${price(s.day)}. It was at $84 at the top.`), line('renata', b ? `${a.name} is first and ${b.name} is second, ${$(roundTo(a.last!.worth - b.last!.worth, 1))} behind. Ten days for one more round is ten days.` : `One bid, from ${a.name}, and the oil price does not wait for us.`)];
     },
     'final.pick': (s) => [
       owner(s, inState(s, 'final').length === 1 ? 'I have read it. I keep coming back to whether they still pick up the phone if oil goes to fifty.' : 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),

@@ -4,6 +4,7 @@ import { say } from '~/core/fmt';
 import { last, median, sum } from '~/core/num';
 import { aboutOf, countsOf, customersOf, industryOf, LAST_YEAR, makeCompany, managementOf, segmentsOf, storyOf, type CompanyOptions, type Health, type Size } from '~/finance/company';
 import { workingsOf } from '~/finance/company/make';
+import { PLACES } from '~/finance/company/places';
 import { INDUSTRIES, TRADES } from '~/finance/company/trades';
 import { checks, forecast, ratiosOf } from '~/finance/forecast';
 import { audit } from '~/finance/statements';
@@ -97,6 +98,12 @@ describe('who they are', () => {
     expect(wrong((c) => [c.ticker != null && (taken.has(c.ticker) || !/^[A-Z]{3,4}$/.test(c.ticker)) && c.ticker])).toEqual([]);
   });
 
+  it('live in a place that exists, and in one of the states where they say they work', () => {
+    const states = [...new Set(PLACES.map((p) => p.state))].sort((a, b) => b.length - a.length), here = new Set(PLACES.flatMap((p) => [p.city, `${p.city}, ${p.state}`]));
+    // Oil and gas companies are left out: many of them are run from Houston or Denver and drill somewhere else.
+    expect(wrong((c) => { const said = states.filter((s) => new RegExp(`\\b${s}\\b`).test(c.what)), home = c.city.split(', ')[1] ?? ''; return [here.has(c.city) ? null : `${c.city} is not on the map`, ['upstream', 'midstream', 'oilfield'].includes(c.industry) || !said.length || said.includes(home) ? null : `${c.city}, and it says: ${c.what}`]; })).toEqual([]);
+    expect(Object.values(TRADES).flatMap((t) => [...(t.homes ?? []), ...t.businesses.flatMap((b) => b.homes ?? [])]).filter((x) => !here.has(x))).toEqual([]);
+  });
   it('are described in 60 to 120 words that agree with the numbers', () => {
     expect(wrong((c) => { const s = aboutOf(c), n = s.split(/\s+/).length; return [(n < 60 || n > 120) && `${n} words`, ...problems(s), !s.includes(c.name) && 'no name', /[{}]/.test(s) && s, !s.includes(say(ratiosOf(last(c.history)).ebitdaMargin, 'pct', 1)) && `margin missing: ${s}`]; })).toEqual([]);
   });

@@ -55,13 +55,13 @@ describe('four whole deals by hand', () => {
     expect([s.chosen!.name, b.headline, b.later, b.shares, b.cash]).toEqual(['Dunmere Ministry Software', 107.7, 36, 43, 28.7]);
     // Counted today, with a goal at odds of 62%: 28.7 + 43 * 0.9 + 36 * 0.62 / 1.12^2 = 28.7 + 38.7 + 17.79 = 85.19.
     expect(worthOfBid(b, s.chosen!.form)).toBeCloseTo(85.19, 1);
-    // For the shares: 107.7 - 14.8 debt + 2.1 cash - 0.3 working capital = 94.7. Our fee is 2.6%, 2.8. A tenth waits, 10.8.
-    // On the day: 94.7 - 36 - 43 - 2.8 - 0.7 - 10.8 = 1.4. In the end the escrow comes back, the goal is met, and the shares lose 15%, 6.5: 94.7 - 2.8 - 0.7 - 6.5 = 84.7.
-    expect([at('Debt repaid'), at('Working capital below the peg'), at('Our fee'), at('Held in escrow'), at('What the shares lost')]).toEqual([-14.8, -0.3, -2.8, -10.8, -6.5]);
-    expect(w.onTheDay).toBeCloseTo(1.4, 6); expect(w.toOwner).toBeCloseTo(84.7, 6);
+    // For the shares: 107.7 - 14.8 debt + 2.1 cash + 0.5 working capital = 95.5. Our fee is 2.6%, 2.8. A tenth waits, 10.8.
+    // On the day: 95.5 - 36 - 43 - 2.8 - 0.7 - 10.8 = 2.2. In the end the escrow comes back, the goal is met, and the shares lose 15%, 6.5: 95.5 - 2.8 - 0.7 - 6.5 = 85.5.
+    expect([at('Debt repaid'), at('Working capital above the peg'), at('Our fee'), at('Held in escrow'), at('What the shares lost')]).toEqual([-14.8, 0.5, -2.8, -10.8, -6.5]);
+    expect(w.onTheDay).toBeCloseTo(2.2, 6); expect(w.toOwner).toBeCloseTo(85.5, 6);
     // The same letter with the goal it came with, at odds of 40%. It is missed, and 36 never comes.
     const missed = wireOf({ ...s, chosen: { ...s.chosen!, form: { kind: 'later', part: 1 / 3, odds: 0.4, years: 2, goal: 'EBITDA is above $9m', shares: 0.4 } } });
-    expect(missed.toOwner).toBeCloseTo(48.7, 6);
+    expect(missed.toOwner).toBeCloseTo(49.5, 6);
   });
   it('Westmere Home Fragrance, whose owner counts 20% a year', () => {
     const { s } = bestOf(byId('candles') as Spec), w = wireOf(s), at = (like: RegExp): number => w.lines.find((l) => like.test(l.label))?.amount ?? NaN;

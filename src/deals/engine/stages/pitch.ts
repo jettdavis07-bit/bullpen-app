@@ -8,14 +8,14 @@ import { $, fact, facts, field, pct, solution, step as work, trap, x as times } 
 import { costsOf, rateOf } from '../money';
 import { after, effect, inWords, line, saved, wordsFor, type Base, type State, type Step } from '../model';
 
-interface Range { low: number; high: number; from: 'deals' | 'peers' }
+interface Range { low: number; high: number; from: 'deals' | 'peers'; /** Sales that lenders pushed for, which are left out. */ forced: number }
 const ranges = new WeakMap<Base, Range>();
 /** The middle half of past deals that were not forced, as multiples a person can work with. Listed peers stand in where there are too few. */
 export function pastRange(b: Base): Range {
   const known = ranges.get(b);
   if (known) return known;
-  const deals = pastDealsOf(b.company).filter((d) => !/forced/.test(d.careful ?? '')).map((d) => d.evEbitda), from = deals.length > 2 ? 'deals' : 'peers', xs = from === 'deals' ? deals : peersOf(b.company).filter((p) => p.belongs).map((p) => p.evEbitda);
-  const found: Range = { low: roundTo(percentile(xs, 0.25), 1), high: roundTo(percentile(xs, 0.75), 1), from };
+  const all = pastDealsOf(b.company), deals = all.filter((d) => !/forced/.test(d.careful ?? '')).map((d) => d.evEbitda), from = deals.length > 2 ? 'deals' : 'peers', xs = from === 'deals' ? deals : peersOf(b.company).filter((p) => p.belongs).map((p) => p.evEbitda);
+  const found: Range = { low: roundTo(percentile(xs, 0.25), 1), high: roundTo(percentile(xs, 0.75), 1), from, forced: all.length - deals.length };
   ranges.set(b, found);
   return found;
 }
@@ -24,7 +24,10 @@ export const fairOf = (s: State): number => s.base.worth.ev + (s.shown - s.base.
 const tidy = (x: number): number => roundStep(x, x > 200 ? 5 : 1);
 
 const peerPage = (b: Base): Block => ({ type: 'table', head: ['', 'Revenue', 'Growth', 'Margin', 'EV/EBITDA', 'Debt/EBITDA'], rows: peersOf(b.company).map((p) => [p.company.name, $(p.revenue, 0), pct(p.growth, 0), pct(p.margin, 0), times(p.evEbitda), times(p.debtToEbitda)]) });
-const dealPage = (b: Base): Block => ({ type: 'table', head: ['Company sold', 'When', 'Buyer', 'Price', 'EV/EBITDA'], rows: pastDealsOf(b.company).map((d) => [d.target, dateOf(d.date), d.buyer, $(d.ev, 0), times(d.evEbitda)]) });
+/** With what there is to say against some of them, because a price without its story misleads. */
+const dealPage = (b: Base): Block => { const all = pastDealsOf(b.company), odd = all.filter((d) => d.careful); return { type: 'table', head: ['Company sold', 'When', 'Buyer', 'Price', 'EV/EBITDA'], rows: all.map((d) => [d.target, dateOf(d.date), d.buyer, $(d.ev, 0), times(d.evEbitda)]), ...(odd.length ? { note: odd.map((d) => `**${d.target}.** ${d.careful}`).join(' ') } : {}) }; };
+/** What the EBITDA in the book comes to at the multiple of the business, and why that multiple is not the one of its peers. */
+const placeOf = (s: State): string => `At ${times(s.base.multiple)}, the ${$(s.shown)} of EBITDA in the book makes the business worth about ${$(tidy(fairOf(s)), 0)}. ${s.base.worth.say.slice(s.base.worth.say.indexOf('That is '))}`;
 function field4(s: State): ChartSpec {
   const shift = (s.shown - s.base.ebitda) * s.base.multiple, k = s.shown / s.base.ebitda;
   return { kind: 'football', title: `On EBITDA of ${$(s.shown)}`, unit: 'usdm', rows: s.base.worth.ways.map((w) => ({ label: w.label, low: tidy(w.id === 'buyout' ? w.low + shift : w.low * k), high: tidy(w.id === 'buyout' ? w.high + shift : w.high * k) })) };
@@ -60,11 +63,11 @@ export const pitch: Step[] = [
     lines: (s) => wordsFor(s, 'pitch.value', () => [line('dana', 'Listed companies say what a small piece costs on a Tuesday. Past deals say what somebody paid for all of it. Put a range on ours, and then tell me what the owner would have left.')]),
     papers: (s) => [{ id: 'deals', kind: 'page', title: 'Past deals', blocks: [dealPage(s.base)] }],
     ask: (s) => {
-      const { low, high, from } = pastRange(s.base), { debt, cash } = s.base, e = s.shown, a = roundTo(low * e, 1), b = roundTo(high * e, 1), mid = roundTo((a + b) / 2, 1), left = roundTo(mid - debt + cash, 1);
+      const { low, high, from, forced } = pastRange(s.base), { debt, cash } = s.base, e = s.shown, a = roundTo(low * e, 1), b = roundTo(high * e, 1), mid = roundTo((a + b) / 2, 1), left = roundTo(mid - debt + cash, 1);
       return {
         kind: 'task', skills: ['val.precedents', 'ev.bridge'], level: 2,
         task: {
-          kind: 'number', prompt: `${from === 'deals' ? 'Buyers of companies like this paid' : 'The middle half of the peers trades at'} **${times(low)} to ${times(high)}** EBITDA. The book will say ${$(e)}. What range of enterprise value is that, and what would the sellers have at the middle of it, before fees and taxes?`,
+          kind: 'number', prompt: `${from === 'deals' ? `${forced ? `Leave out the ${forced === 1 ? 'sale that was' : `${inWords(forced)} sales that were`} forced, and the` : 'The'} middle half of past deals came in at` : 'The middle half of the peers trades at'} **${times(low)} to ${times(high)}** EBITDA. The book will say ${$(e)}. What range of enterprise value is that, and what would the sellers have at the middle of it, before fees and taxes?`,
           show: [facts([fact('EBITDA in the book', e, 'usdm'), fact('Low multiple', low, 'x'), fact('High multiple', high, 'x'), fact('Debt', debt, 'usdm'), fact('Cash', cash, 'usdm')])],
           fields: [
             field('low', 'Low end', a, 'usdm', { traps: [trap(roundTo(low * s.base.books, 1), 'That uses the EBITDA in the books. The book for buyers shows the adjusted one.')] }),
@@ -88,7 +91,7 @@ export const pitch: Step[] = [
       line('hollis', 'I once told a man forty million over lunch. He had spent it by dinner. When the letters said thirty-four, he looked at me as if I had taken six out of his coat.'),
       line('renata', 'Other banks are talking to them too, and one of them will say something bigger. Give me a range. Top and bottom. You will be hearing it again.'),
     ]),
-    papers: (s) => [{ id: 'field', kind: 'page', title: 'Four ways to look at it', blocks: [{ type: 'chart', chart: field4(s) }, { type: 'text', text: s.base.worth.say }] }],
+    papers: (s) => [{ id: 'field', kind: 'page', title: 'Four ways to look at it', blocks: [{ type: 'chart', chart: field4(s) }, { type: 'text', text: placeOf(s) }] }],
     ask: (s) => {
       const fair = fairOf(s), size = fair > 200 ? 5 : 1, { debt, cash } = s.base, past = pastRange(s.base), to = (k: number): number => roundStep(fair * k, size), top = past.high * s.shown, bottom = past.low * s.shown;
       return {
@@ -98,7 +101,7 @@ export const pitch: Step[] = [
           const mid = (low + high) / 2, left = mid - debt + cash - mid * rateOf(s) - costsOf(s);
           return {
             out: [{ label: 'Middle of the range', value: mid, unit: 'usdm' }, { label: 'Times EBITDA', value: mid / s.shown, unit: 'x', strong: true }, { label: 'What the sellers would keep, before tax', value: left, unit: 'usdm' }],
-            say: mid > top ? `The middle is above ${times(past.high)}, where three out of four past deals ended or stayed below.` : mid < bottom ? `The middle is below ${times(past.low)}, which three out of four past deals beat.` : `The middle is inside what buyers paid for companies like this, ${times(past.low)} to ${times(past.high)}.`,
+            say: mid > top ? `The middle is ${times(roundTo(mid / s.shown, 1))}. Three out of four past deals stopped at ${times(past.high)} or below.` : mid < bottom ? `The middle is ${times(roundTo(mid / s.shown, 1))}. Three out of four past deals brought ${times(past.low)} or more.` : `The middle is inside what buyers paid for companies like this, ${times(past.low)} to ${times(past.high)}.`,
             ...(low >= high ? { stop: 'The first number has to be below the second.' } : (high - low) / mid > 0.4 ? { stop: 'A range this wide tells nobody anything. Bring the ends closer together.' } : {}),
           };
         },

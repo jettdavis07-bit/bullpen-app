@@ -1,5 +1,5 @@
 /**
- * One customer is a third of sales, and its contract ends in the spring. Yolanda rents sound stages to film crews, and one studio rents most of the best ones.
+ * One customer is a third of sales, and its contract ends in the summer. Yolanda rents sound stages to film crews, and one studio rents most of the best ones.
  * It teaches that an open question costs more than a bad answer. Whoever calls the studio, and when, decides what every buyer is afraid of.
  */
 import { makeCompany } from '~/finance/company';
@@ -19,12 +19,12 @@ const renew: Step = {
   id: 'buyers.renew', stage: 'buyers', title: 'Who calls the studio',
   arrive: (s) => { s.day += 2; },
   lines: (s) => [
-    line('theo', 'The studio is 31% of sales. Its contract ends on April 30. I drew a line on the calendar where we will be asking people for final bids. It is the same week.'),
+    line('theo', 'The studio is 31% of sales. Its contract ends on June 30. I drew a line on the calendar where we will be asking people for final bids. It is the same week.'),
     owner(s, 'They will sign again. They always do, and they always wait until the last day, because that is when I am nervous.', 'phone'),
     line('dana', `They have already asked for 5% off. That is $1.1m a year, and at ${s.base.multiple}x it is ${$(roundTo(1.1 * s.base.multiple, 1))}. It is a lot of money. A question mark is more.`),
     line('renata', 'So do we call them, and when?'),
   ],
-  papers: () => [{ id: 'contract', kind: 'page', title: 'The contract, page one', blocks: [{ type: 'facts', items: [{ label: 'Customer', value: 'A film studio' }, { label: 'Share of sales', value: 0.31, unit: 'pct', decimals: 0 }, { label: 'Customer since', value: '2010' }, { label: 'Ends on', value: 'April 30' }, { label: 'What it has asked for', value: '5% off, for five more years' }] }] }],
+  papers: () => [{ id: 'contract', kind: 'page', title: 'The contract, page one', blocks: [{ type: 'facts', items: [{ label: 'Customer', value: 'A film studio' }, { label: 'Share of sales', value: 0.31, unit: 'pct', decimals: 0 }, { label: 'Customer since', value: '2010' }, { label: 'Ends on', value: 'June 30' }, { label: 'What it has asked for', value: '5% off, for five more years' }] }] }],
   ask: () => ({
     kind: 'choose', prompt: 'What do we do about the studio before the book goes out?', min: 1, max: 1,
     options: [
@@ -39,34 +39,34 @@ const renew: Step = {
   then: (s, m) => {
     const how = m.picks![0];
     if (how === 'now') { effect(s, 'days', 42, () => 'Six weeks until the studio had signed.'); effect(s, 'secret', 0.05, () => 'The studio knows, and studios talk.'); after(s, 'buyers.renew:now', () => [line({ name: 'Cleo Vance', role: 'Head of production, the film studio', side: 'buyer' }, 'Five years, and 5% off. You were easier than usual, Yolanda. I hope you are not selling.', 'phone'), owner(s, 'I said I was getting old. It is true, too.', 'phone')]); }
-    if (how === 'year') { s.doubt += YEAR; s.notes.open = YEAR; effect(s, 'days', 14, () => 'Two weeks for one more year.'); after(s, 'buyers.renew:year', () => [line('theo', 'One year. So the question mark is still there. It has moved to next April.')]); }
-    if (how === 'later') { s.doubt += OPEN; s.notes.open = OPEN; after(s, 'buyers.renew:later', () => [line('dana', 'Then I write “the contract ends on April 30” and leave a blank line after it. They will fill it in.')]); }
+    if (how === 'year') { s.doubt += YEAR; s.notes.open = YEAR; effect(s, 'days', 14, () => 'Two weeks for one more year.'); after(s, 'buyers.renew:year', () => [line('theo', 'One year. So the question mark is still there. It has moved to next June.')]); }
+    if (how === 'later') { s.doubt += OPEN; s.notes.open = OPEN; after(s, 'buyers.renew:later', () => [line('dana', 'Then I write “the contract ends on June 30” and leave a blank line after it. They will fill it in.')]); }
   },
   did: (_, m) => `You ${CALLS[m.picks![0]][0]}.`,
   instead: (_, m) => CALLS[m.picks![0]][1],
   because: ({ move, mine, money }) => {
     const how = move.picks![0];
     if (how === 'now') return money > 0.05 ? `A signed contract settled the question, and six weeks and a few more ears cost more than the question did, about ${$(money)}.${mine.leaked ? ' Word got out.' : ''}` : `Every buyer read a signed contract instead of a date. The 5% was coming off anyway. What you saved was the fear, and that was worth ${$(Math.max(0.1, -money))}.`;
-    return money > 0.05 ? `Buyers knew that a third of the sales could walk out ${how === 'year' ? 'a year later' : 'in April'}, and each of them took something off for it. The studio wanted 5% whatever you did. A signed contract in the book would have been worth about ${$(money)} more.` : 'Buyers took something off for the open question, and settling it first would have cost as much.';
+    return money > 0.05 ? `Buyers knew that a third of the sales could walk out ${how === 'year' ? 'a year later' : 'in June'}, and each of them took something off for it. The studio wanted 5% whatever you did. A signed contract in the book would have been worth about ${$(money)} more.` : 'Buyers took something off for the open question, and settling it first would have cost as much.';
   },
 };
 
 export const studio: Spec = {
-  id: 'studio', title: 'The last day of April', level: 2, minutes: 40, seed: 286,
+  id: 'studio', title: 'The last day of June', level: 2, minutes: 40, seed: 286,
   hook: 'She rents out sound stages. One film studio pays almost a third of her bills, and its contract ends in the same week as your auction.',
   teaches: ['ma.process', 'val.comps', 'acct.qoe', 'ma.structure', 'ev.bridge'],
   company: () => makeCompany(286, { listed: false, size: 'small' }),
-  client: { name: 'Yolanda Wojcik', short: 'Yolanda', role: 'Founder, Larch Ridge Studios', wants: 'She wants her crews to have work, she wants the lights to stay on in the stages, and she would like to sleep through an April.', who: 'the owners', he: 'she', him: 'her', his: 'her' },
+  client: { name: 'Yolanda Wojcik', short: 'Yolanda', role: 'Founder, Larch Ridge Studios', wants: 'She wants the lights to stay on in the stages and the people in her office to keep their jobs, and she would like to sleep through a June.', who: 'the owners', he: 'she', him: 'her', his: 'her' },
   trust: 58, leakCost: 0.05,
   extras: (found) => found.map((x) => ({ ...x, ...({
     once: { what: 'The roof of stage four', proof: 'One set of bills from May to July. Hail went through the roof, and the insurer paid for the ceiling and not for the steel.' },
     pay: { what: 'What the founders pay themselves', proof: 'Payslips for three people, and a survey of what hired managers earn. The difference is $0.3m.' },
     lawyers: { proof: 'Two bills of about $0.2m. One is for getting ready to sell. The other is for permits, and there is one like it every year.' },
-    savings: { what: 'Moving the office into stage two', proof: 'A drawing. The office still pays rent across the street, and stage two is booked until June.' },
+    savings: { what: 'Moving the office into stage two', proof: 'A drawing. The office still pays rent across the street, and stage two is booked until September.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
-    name: 'the 5% the studio wants off', yearly: 1.1, once: 0, shows: 'meetings', guarded: 0.02,
-    told: 'The film studio pays $22.6m a year, 31% of sales, and its contract ends on April 30. It has written to Yolanda that it will sign for five more years at 5% less, which is $1.1m a year.',
+    name: 'the 5% off for the studio', yearly: 1.1, once: 0, shows: 'meetings', guarded: 0.02,
+    told: 'The film studio pays $22.6m a year, 31% of sales, and its contract ends on June 30. It has written to Yolanda that it will sign for five more years at 5% less, which is $1.1m a year.',
     found: 'Every buyer calls the largest customer before it signs. The studio mentioned the 5% in the first minute.',
   },
   challenge: {
@@ -81,7 +81,7 @@ export const studio: Spec = {
     b1: { talks: 0.08, needs: 30, asks: 45, certain: 0.93, risk: 'It has the money. It also rents to the same film studio, in New Mexico.', promise: 'It would keep the stages and run them from New Mexico. The office in Shreveport would close.', notes: [{ label: 'Why it would buy', value: 'It rents stages to the same kind of people, two states further west.' }, { label: 'What could stop it', value: 'The film studio might not like to have one landlord in both places.' }] },
     b2: { form: { kind: 'shares', part: 0.3 }, certain: 0.93, risk: 'It has the cash part. The rest is its own shares.', promise: 'It would leave the company alone. It owns movie theaters and says that it wants to own “the other end”.', notes: [{ label: 'Why it would buy', value: 'It shows films and has started to worry about where they come from.' }, { label: 'What could stop it', value: 'Somebody on its board who has seen how empty the theaters are.' }] },
     b3: { letter: 'range', certain: 0.92, promise: 'It would keep everybody. It prints school books and has never been on a film set.', notes: [{ label: 'Why it would buy', value: 'School books are shrinking, and it has cash.' }, { label: 'What could stop it', value: 'One visit to a film set.' }] },
-    b4: { form: { kind: 'later', part: 0.2, odds: 0.55, years: 2, goal: 'the film studio still rents three stages' }, certain: 0.84, promise: 'It would keep Yolanda for three years and the crews for longer.', notes: [{ label: 'Why it would buy', value: 'It owns a company that makes cooking shows, which needs stages too.' }, { label: 'What could stop it', value: 'Its lenders will ask about April 30 on the first page.' }] },
+    b4: { form: { kind: 'later', part: 0.2, odds: 0.55, years: 2, goal: 'the film studio still rents three stages' }, certain: 0.84, promise: 'It would keep Yolanda for three years and the crews for longer.', notes: [{ label: 'Why it would buy', value: 'It owns a company that makes cooking shows, which needs stages too.' }, { label: 'What could stop it', value: 'Its lenders will ask about June 30 on the first page.' }] },
     b5: { letter: 'shares only', certain: 0.85 },
     b6: { needs: 40, certain: 0.97, promise: 'It would keep Yolanda, the crews and the name.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
@@ -93,7 +93,7 @@ export const studio: Spec = {
       line('renata', 'Who pays you?', 'phone'),
       owner(s, 'Everybody. Well. One studio has been here since 2010, and they take the big stages. If they sneeze, I send flowers.', 'phone'),
       line('hollis', 'How long is their contract?', 'phone'),
-      owner(s, 'Until the end of April. Every few years there is an end of April. I would like the next one to be somebody else’s.', 'phone'),
+      owner(s, 'Until the end of June. Every few years there is an end of June. I would like the next one to be somebody else’s. And I would like the people in my office to still have an office.', 'phone'),
       line('renata', 'Send us three years of statements, your list, and that contract.', 'phone'),
     ],
     'call.books': (s) => [
@@ -107,7 +107,7 @@ export const studio: Spec = {
       line('renata', 'Which lines go in?'),
     ],
     'pitch.number': (s) => [
-      owner(s, 'Somebody told me that a studio in Louisiana trades at twelve times. I would settle for eleven.', 'phone'),
+      owner(s, 'Somebody told me that a studio in Georgia trades at twelve times. I would settle for eleven.', 'phone'),
       line('hollis', 'That one is growing three times as fast, and nobody pays a third of its bills. Tell her what that does to a price, and tell her gently.'),
       line('renata', 'Bottom and top.'),
     ],
@@ -130,7 +130,7 @@ export const studio: Spec = {
       line('dana', 'Every visitor will want to talk to the studio in the end. The fewer there are, the fewer times it hears about it.'),
     ],
     'meet.found': (s) => [
-      line('dana', s.notes.open ? 'They sent their first pass. Every one of them has a paragraph on April 30, and in every one it is the longest.' : 'They sent their first pass. They looked for April 30 and found a signature.'),
+      line('dana', s.notes.open ? 'They sent their first pass. Every one of them has a paragraph on June 30, and in every one it is the longest.' : 'They sent their first pass. They looked for June 30 and found a signature.'),
       line('renata', 'And they want $0.5m off for the power bills. What do we say?'),
     ],
     'final.pick': (s) => [
@@ -140,7 +140,7 @@ export const studio: Spec = {
     'final.pick:b1': (s) => [owner(s, 'Sycamore Ridge. They know what a stage is. I will find something for the people in the office, and I will do it before I sign.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'The theater people. They asked me if they could come and watch. Nobody has asked me that in years.', 'phone')],
     'final.pick:b6': (s) => [owner(s, 'Slipway. They were the only ones who took off their shoes on the fresh paint.', 'phone')],
-    'close.pegs': (s) => [them(s.chosen!, 'We always use the last three months.', 'phone'), line('theo', 'The last three months were winter. The stages were empty. I would like somebody to check my sign before I say anything.')],
+    'close.pegs': (s) => [them(s.chosen!, 'We always use the last three months.', 'phone'), line('theo', 'The last three months were summer. Everybody films outside, and half of the stages were empty. I would like somebody to check my sign before I say anything.')],
     'close.peg': (s) => [
       line('dana', 'Normal working capital. Film crews pay a deposit before they come, so here it is below zero. That is fine. Below zero has a normal too.'),
       line('theo', 'They sent the average of the last three months. I made a chart.'),

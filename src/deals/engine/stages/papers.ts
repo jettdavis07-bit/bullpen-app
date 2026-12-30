@@ -32,7 +32,7 @@ export const papers: Step[] = [
             card(`What it does, in one sentence without ${/^\w+ing\b/.test(c.name) ? 'its' : 'the'} name or the city`, 'teaser', 'Enough to be interested. The name comes after a signature.'),
             card(`That it is ${c.name} of ${c.city.split(',')[0]}, founded in ${c.founded}`, 'book', 'The name only goes to people who have promised in writing to keep it to themselves.'),
             card(`EBITDA of ${$(s.shown)}, with every add-back on a line of its own`, 'book', 'This is what a first offer is built on, so everybody who makes one has to see it.'),
-            card(`That ${top.kind === 'accounts' ? `its largest customer is ${first.what} with ${pct(first.share, 0)} of sales` : `${pct(first.share, 0)} of its revenue comes under “${first.what}”`}`, 'book', 'Described, and not named. It tells a buyer how much depends on one source of money.'),
+            card(`That ${top.kind === 'accounts' ? `its largest customer, ${first.what}, brings in ${pct(first.share, 0)} of sales` : `${pct(first.share, 0)} of its revenue comes under “${first.what}”`}`, 'book', 'Described, and not named. It tells a buyer how much depends on one source of money.'),
             card(top.kind === 'accounts' ? 'What each customer pays, by name' : 'The contracts behind each price', 'late', 'To a competitor this is worth more than the company. It waits until a few are left, and then goes to people who do not set prices.'),
             card('Salaries, by name', 'late', 'Most buyers will never own it. They do not need to know whom to call and what to offer.'),
           ],

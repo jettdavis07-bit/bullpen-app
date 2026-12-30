@@ -1,8 +1,8 @@
 /** Plays deals for the tests: at random, sensibly, or with a few moves fixed. */
 import { Rng } from '~/core/rng';
 import { engine } from '~/deals/engine';
-import type { Spec } from '~/deals/engine/model';
-import { run, sceneOf } from '~/deals/engine/run';
+import type { Spec, State } from '~/deals/engine/model';
+import { run, sceneOf, type Chooser } from '~/deals/engine/run';
 import type { Ask, Deal, Mandate, Move, Scene } from '~/deals/types';
 
 export const MANDATES = engine.mandates;
@@ -28,4 +28,17 @@ export function playRandom(m: Mandate, seed: number): { deal: Deal; moves: Move[
   const deal = engine.play(m, moves);
   if (deal.scene) throw new Error(`It stopped at ${deal.scene.id} after ${moves.length} moves.`);
   return { deal, moves };
+}
+
+/** Plays with some moves fixed, right numbers, and chance for the rest. `look` sees each scene and the state in front of it. */
+export function through(spec: Spec, seed: number, fixed: Record<string, string[] | ((s: State) => string[])>, look: (scene: Scene, s: State) => void, moves: Move[] = []): State {
+  const rng = new Rng(seed), choose: Chooser = (step, s) => {
+    const scene = sceneOf(step, s), set = fixed[step.id], move: Move = anyMove(scene, rng);
+    look(scene, s);
+    if (scene.ask.kind === 'task') move.score = 1;
+    const made: Move = set ? { scene: step.id, picks: typeof set === 'function' ? set(s) : set } : move;
+    moves.push(made);
+    return made;
+  };
+  return run(spec, choose, { quiet: false }).s;
 }

@@ -6,7 +6,7 @@ import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
-import { bidFrom, ranked, takeOff } from '../market';
+import { bidFrom, takeOff } from '../market';
 import { demand } from '../stages/close';
 
 const doug = (s: State, text: string, by?: 'phone' | 'room' | 'email', subject?: string) => line({ name: 'Doug Hathorne', role: `President, ${s.base.company.name}`, side: 'client' }, text, by, subject);
@@ -19,7 +19,7 @@ const table: Step = {
     doug(s, 'My sister will tell you it is about the name. You cannot eat a name. Get me the number.', 'phone'),
     owner(s, 'Did Doug call you? He always calls people when I am out. Our great-grandfather is on every box. I will not sell him.', 'phone'),
     line('theo', 'I looked up the shares. Ruth has 45%, Doug has 35%, and four cousins have the rest. The cousins do not answer email.'),
-    line('hollis', 'I once sold a bakery for two brothers who had stopped speaking. I carried notes between two rooms for eleven weeks. What do you want to do about it?'),
+    line('hollis', 'I once sold a bakery for two brothers who had stopped speaking. I carried notes between two rooms for ten weeks. What do you want to do about it?'),
   ],
   ask: () => ({
     kind: 'choose', prompt: 'They want different things. What do we do about it, and when?', min: 1, max: 1,
@@ -34,7 +34,7 @@ const table: Step = {
   usual: () => ({ scene: 'pitch.table', picks: ['room'] }),
   then: (s, m) => {
     const how = m.picks![0];
-    if (how === 'room') { s.notes.agreed = 1; effect(s, 'days', 10, () => 'Ten days until there was one page with six signatures.'); effect(s, 'trust', -3, () => 'Both of them said things in front of you that they would like back.'); after(s, 'pitch.table:room', () => [line('dana', 'One page. The name stays on the boots for ten years, whoever buys it. If somebody pays at least a tenth more, the plant is up for discussion. Six signatures. One of the cousins drew a cow.')]); }
+    if (how === 'room') { s.notes.agreed = 1; suit(s, 'b1').promise = 'It would move the work to its own plant in time. The name would stay, because the family’s page says so.'; suit(s, 'b2').promise = 'It would keep the plant for now. The name would stay, because the family’s page says so.'; effect(s, 'days', 10, () => 'Ten days until there was one page with six signatures.'); effect(s, 'trust', -3, () => 'Both of them said things in front of you that they would like back.'); after(s, 'pitch.table:room', () => [line('dana', 'One page. The name stays on the boots for ten years, whoever buys it. If somebody pays at least a tenth more, the plant is up for discussion. Six signatures. One of the cousins drew a cow.')]); }
     if (how === 'each') { effect(s, 'trust', 4, () => 'Both of them like you. They have each told you not to tell the other one.'); after(s, 'pitch.table:each', () => [line('hollis', 'That was pleasant. It usually is, the first time.')]); }
     if (how === 'ruth') { effect(s, 'secret', 0.12, () => 'Doug has started to make calls of his own.'); after(s, 'pitch.table:ruth', () => [doug(s, 'Fine. I know some people too.', 'phone')]); }
   },
@@ -52,7 +52,8 @@ const VOTES: Record<string, [did: string, instead: string]> = { name: ['asked th
 const NAME = 0.02;
 /** What a buyer takes off when a family argues in front of it for a month. */
 const ROW = 0.045;
-const keeper = (s: State) => ranked(s).find((x) => x.keeps);
+/** The best final bid from somebody who keeps the name, even if it has been told no since. */
+const keeper = (s: State) => s.suits.filter((x) => x.keeps && x.last && x.id !== s.chosen?.id).sort((a, b) => b.last!.worth - a.last!.worth)[0];
 const kitchen: Step = {
   id: 'final.kitchen', stage: 'final', title: 'The kitchen table',
   when: (s) => !!s.chosen && !s.chosen.keeps && s.notes.agreed !== 1,
@@ -60,7 +61,7 @@ const kitchen: Step = {
   lines: (s) => [
     owner(s, `I read their plan last night. Page thirty. “Boots to be sold under the ${s.chosen!.name.split(' ')[0]} brand.” I will not sign that.`, 'phone'),
     doug(s, 'She has 45%. The cousins and I have 55. I can count, and so can she.', 'phone'),
-    line('renata', `${s.chosen!.name} is waiting for a signature, and we are in the middle of somebody’s Thanksgiving. Nobody sorted this out in the first month. So we do it now, at today’s prices.`),
+    line('renata', `${s.chosen!.name} is waiting for a signature, and we are sitting in the middle of a family dinner. Nobody sorted this out in the first month. So we do it now, at today’s prices.`),
   ],
   ask: (s) => {
     const y = keeper(s);
@@ -82,7 +83,8 @@ const kitchen: Step = {
     if (how === 'vote') { const off = roundTo(s.bid!.headline * ROW, 1); takeOff(s, off); effect(s, 'days', 30, () => 'A month until the cousins had voted.'); effect(s, 'money', -off, () => `The buyer watched the family argue and took ${$(off)} off.`); effect(s, 'trust', -14, () => 'Ruth lost the vote, and she remembers who suggested it.'); after(s, 'final.kitchen:vote', () => [line('dana', 'Fifty-five to forty-five. She voted, she shook my hand, and she walked out with a box under her arm.')]); }
     if (how === 'switch') {
       const x = s.chosen!, y = keeper(s)!, b = bidFrom(y, y.last!.worth * 0.98, true);
-      x.state = 'out'; x.why = 'Ruth would not sign, and the family went back to somebody else.'; y.state = 'chosen'; s.chosen = y; s.bid = b; s.second = null; s.notes.cold = 1;
+      x.state = 'out'; x.why = 'Ruth would not sign, and the family went back to somebody else.'; for (const z of s.suits) if (z.state === 'final') { z.state = 'out'; z.why = 'Its offer was not taken.'; }
+      y.state = 'chosen'; y.why = undefined; s.chosen = y; s.bid = b; s.second = null; s.notes.cold = 1;
       effect(s, 'days', 6, () => 'Six days to call somebody back who had already been told no.'); effect(s, 'money', roundTo(b.worth - x.last!.worth, 1), () => `${y.name} takes it at ${$(b.headline)}.`); effect(s, 'trust', 4, () => 'Ruth said thank you. Doug did not.');
       after(s, 'final.kitchen:switch', () => [them(y, 'We were surprised to hear from you. We are not too proud to say yes. The price is a little lower, because now we know we are the second choice.', 'phone')]);
     }
@@ -110,7 +112,7 @@ export const name: Spec = {
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
     name: 'the old plant', yearly: 0.2, once: 0, shows: 'close',
-    told: 'The plant that closed in 2023 is still theirs. Nobody wants to buy it, the roof leaks on nothing, and taxes, insurance and a guard cost $0.2m a year.',
+    told: 'The plant that closed in 2023 still belongs to the company, and nobody wants to buy it. Taxes, insurance and a guard cost $0.2m a year. Ruth has paid that out of her own pocket, so the books do not show it.',
     found: 'The buyer’s lawyers read the list of property in the last week and asked what the second address was.',
   },
   challenge: {
@@ -121,7 +123,7 @@ export const name: Spec = {
   repair: { what: 'A stitching line has to be replaced this year, for $0.6m.', amount: 0.6 },
   season: [0.88, 0.9, 0.93, 0.96, 0.98, 1, 1.03, 1.06, 1.08, 1.1, 1.08, 1.04], onTheDay: 1.02,
   luck: { leak: 0.36, close: 0.88, goal: 0.5, shares: 0.1, drops: 'b4', claim: 2.6 },
-  claim: 'A batch of steel toes from 2025 had failed a test, and 4,000 pairs had to be replaced.',
+  claim: 'A batch of steel toes from 2025 had failed a test, and 31,000 pairs had to be replaced.',
   suits: (found) => found.map((x) => ({ ...x, ...({
     b1: { needs: 35, asks: 45, certain: 0.94, promise: 'It would make our boots in its own plant in time, and sell them under its own name.', risk: 'It has the money.', notes: [{ label: 'Why it would buy', value: 'It makes the same boots for the same feet, and one plant would do.' }, { label: 'What could stop it', value: 'Us. It has wanted to put its own label on these boots for twenty years, and the family knows.' }] },
     b2: { certain: 0.92, form: { kind: 'shares', part: 0.25 }, keeps: false, promise: 'It would keep the plant for now, and it has not said what goes on the box.', risk: 'It has the cash part. The rest is its own shares.', notes: [{ label: 'Why it would buy', value: 'It sells scrubs to nurses, who are on their feet all day.' }, { label: 'What could stop it', value: 'It has never made anything with a sole.' }] },
@@ -130,6 +132,10 @@ export const name: Spec = {
     b5: { needs: 40, certain: 0.97, promise: 'It would keep the managers, the name and the plant for as long as anybody can promise anything.' },
     b6: { letter: 'shares only', certain: 0.85 },
   } as Record<string, Partial<typeof x>>)[x.id] })),
+  missed: (s) => {
+    const named = s.notes.agreed || s.notes.saved, stays = s.chosen?.id === 'b2';
+    return named ? ` The name stays on the box. ${stays ? 'The plant stays for now, and nobody has written down for how long.' : 'The plant in Lincoln will close one day.'} Ruth knew that when she signed. Make sure that you do.` : ` Ruth asked for the name and the plant on the first day, and she got neither in writing. She knew that when she signed. Make sure that you do.`;
+  },
   favorite: (finals) => finals.filter((x) => x.keeps).sort((a, b) => b.last!.worth - a.last!.worth)[0],
   more: [{ before: 'pitch.number', step: table }, { before: 'close.terms', step: kitchen }],
   words: {
@@ -140,7 +146,7 @@ export const name: Spec = {
       owner(s, 'I would want to know who puts what on the box.', 'phone'),
       doug(s, 'And I would want to know how much.', 'phone'),
       line('renata', 'What will a buyer find that is not on the list?', 'phone'),
-      owner(s, 'We still have the old plant. It is empty. I drive past it so that I do not have to think about it.', 'phone'),
+      owner(s, 'We still have the old plant. It is empty. I pay the guard myself, so that nobody has to talk about it.', 'phone'),
       line('renata', 'Three years of statements, please. And a list of who owns how much.', 'phone'),
     ],
     'call.books': (s) => [
@@ -156,7 +162,7 @@ export const name: Spec = {
     'pitch.number:low': (s) => [doug(s, 'So we are selling it for the price of the building?', 'phone')],
     'pitch.number:fair': (s) => [owner(s, 'That is the first number that did not make one of us shout.', 'phone')],
     'papers.snag': (s) => [
-      line('theo', 'The old plant. It has cost $0.2m a year since it closed. I called a man who sells empty factories. He laughed, and then he was very nice about it.'),
+      line('theo', 'The old plant costs $0.2m a year. Ruth has paid that herself since it closed, so none of it is in the books. I called a man who sells empty factories. He laughed, and then he was very nice about it.'),
       doug(s, 'It is only $0.2m. Do we have to make a chapter out of it?', 'phone'),
       line('renata', `At ${s.base.multiple}x it is a chapter. Do we say it?`),
     ],

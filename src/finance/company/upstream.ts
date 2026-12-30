@@ -246,7 +246,7 @@ export const upstream: Trade = {
       edge: 'Its wells lose only about 5% a year. It hardly needs to drill, and it can hedge its gas years ahead.',
       watch: 'Every one of those wells has to be plugged one day, and that bill may be larger than what it has set aside.',
       input: 'well tenders and trucks', adds: ['the old wells of a larger producer', 'Production'], fault: 'plugging wells ahead of a state deadline',
-      founded: [1952, 2012], homes: ['Pittsburgh', 'Erie', 'Birmingham', 'Charleston'],
+      founded: [1952, 2012], homes: ['Pittsburgh', 'Erie', 'Birmingham', 'Charleston, West Virginia'],
     },
     {
       id: 'waterflood', kind: 'older', sales: [20, 950], counts: [['Producing wells', [0.12, 0.28]]],

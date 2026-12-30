@@ -38,7 +38,7 @@ const report: Step = {
     const how = m.picks![0];
     if (how === 'own') { s.notes.extra = OWN; s.notes.hurried = SAVED; for (const x of s.suits) { x.needs = Math.max(20, x.needs - SAVED); x.asks = Math.max(30, x.asks - 15); } effect(s, 'days', 12, () => 'Twelve days for accountants of our own.'); effect(s, 'money', -OWN, () => `They cost ${$(OWN)}.`); after(s, 'papers.report:own', () => [owner(s, 'Good. The last bank I hired asked me what that was.', 'phone')]); }
     if (how === 'old') { s.doubt += 0.008; effect(s, 'trust', -3, () => 'Corinne asked whether you had read the date on it.'); after(s, 'papers.report:old', () => [line('dana', 'It describes a company that made four scents and had one customer in Ohio. The first thing a buyer reads is the date.')]); }
-    if (how === 'none') after(s, 'papers.report:none', () => [line('dana', 'Then I book three meeting rooms for the spring, and a lot of coffee.')]);
+    if (how === 'none') after(s, 'papers.report:none', () => [line('dana', 'Then I book three meeting rooms for the summer, and a lot of coffee.')]);
   },
   did: (_, m) => `You ${CHECKS[m.picks![0]][0]}.`,
   instead: (_, m) => CHECKS[m.picks![0]][1],
@@ -61,7 +61,7 @@ export const candles: Spec = {
       fee: { what: 'What the fund charges the company for advice', proof: 'The contract between the company and the fund. It ends on the day of a sale.' },
       lawyers: { proof: 'Three bills. One is for getting ready to sell, about $0.1m. The other two are for things that happen every year.' },
     } as Record<string, Partial<typeof x>>)[x.id] })),
-    { id: 'line', what: 'A packing line that starts in the spring', amount: 0.8, accepted: 0, proof: 'A quote from the maker of the line, and a sheet with what it will save. The line has not been ordered.', verdict: 'It has not been bought, it has not saved anything, and the next owner would be paying for it.' },
+    { id: 'line', what: 'A packing line that starts in the autumn', amount: 0.8, accepted: 0, proof: 'A quote from the maker of the line, and a sheet with what it will save. The line has not been ordered.', verdict: 'It has not been bought, it has not saved anything, and the next owner would be paying for it.' },
     { id: 'price', what: 'A full year of the October price rise', amount: 0.6, accepted: 0, proof: 'The new price list from October. Next to it are the orders of the two largest stores for November and December. They are lower than a year ago.', verdict: 'Prices went up, and the largest stores ordered less. Nobody can say yet what a full year of that comes to.' },
   ],
   snag: {
@@ -77,7 +77,7 @@ export const candles: Spec = {
   repair: { what: 'Two pumps on the pouring line have to be replaced this year, for $0.8m.', amount: 0.8 },
   season: [0.86, 0.8, 0.78, 0.8, 0.86, 0.94, 1.02, 1.08, 1.14, 1.2, 1.25, 1.27], onTheDay: 1.24,
   luck: { leak: 0.58, close: 0.84, goal: 0.5, shares: -0.05, drops: 'b3', claim: 1.9 },
-  claim: 'A store had sent back a whole truck of candles in December, and the sale was still in the books.',
+  claim: 'A chain of stores had sent back a dozen trucks of candles in December, and the sale was still in the books.',
   suits: (found) => found.map((x) => ({ ...x, ...({
     b1: { needs: 60, asks: 75, certain: 0.78, keeps: false, promise: 'It would need about four months from the letter to the closing.', risk: 'Together the two would sell a large part of all scented candles in the country. A regulator will want to read about that, and regulators read slowly.', notes: [{ label: 'Why it would buy', value: 'It makes the same candles, and one plant would do for both.' }, { label: 'What could stop it', value: 'A regulator. The two of them stand next to each other on every shelf.' }] },
     b2: { needs: 38, asks: 45, certain: 0.94, keeps: true, promise: 'It can sign in six weeks, and it asked for the calendar before it asked for the price.', notes: [{ label: 'Why it would buy', value: 'People buy patio chairs in spring and candles in autumn.' }, { label: 'What could stop it', value: 'Very little. It has bought three companies in two years.' }] },
@@ -93,12 +93,12 @@ export const candles: Spec = {
       owner(s, 'Three points. We bought it in 2022, we want to be out this year, and I have four banks on the list. What do you charge?', 'phone'),
       line('renata', 'Less than usual. You knew that before you called.', 'phone'),
       owner(s, 'I did. Craig runs the company, and he is on the line. Craig, say something about candles.', 'phone'),
-      craig(s, 'We sell the smell of rain to people who live in Phoenix. It is our best one. And we skipped the new scents this spring, which was not my idea, but it does look good in the numbers.', 'phone'),
+      craig(s, 'We sell the smell of rain to people who live in Phoenix. It is our best one. And we skipped the new scents last spring, which was not my idea, but it does look good in the numbers.', 'phone'),
       owner(s, 'Thank you, Craig.', 'phone'),
       line('renata', 'Send us the statements and your list. I am sure that there is a list.', 'phone'),
     ],
     'call.books': (s) => [
-      owner(s, 'Attached. The model has eleven tabs. The list is on tab four, and the lines are in the order in which people usually complain about them.', 'email', 'Westmere, all of it'),
+      owner(s, 'Attached. The model has fourteen tabs. The list is on tab four, and the lines are in the order in which people usually complain about them.', 'email', 'Westmere, all of it'),
       line('theo', 'This is the best file anybody has ever sent us.'),
       line('dana', 'That is what worries me. Start from the bottom.'),
     ],
@@ -138,7 +138,7 @@ export const candles: Spec = {
     'final.pick:b2': (s) => [owner(s, 'The patio people. They asked for the calendar first. I like people who ask for the calendar.', 'phone')],
     'final.pick:b4': (s) => [owner(s, 'Another fund. We will be very polite to each other, and nobody will believe a word.', 'phone')],
     'close.guard': (s) => [
-      owner(s, 'I give the money back to my investors on the day it lands. If a tenth of it sits somewhere for a year and a half, I have to explain that eleven times.', 'phone'),
+      owner(s, 'I give the money back to my investors on the day it lands. If a tenth of it sits somewhere for a year and a half, I have to explain that to every one of them.', 'phone'),
       line('theo', 'So either 10% of the price waits with a third party, or somebody pays an insurer.'),
     ],
     'close.retrade': (s) => {
@@ -151,7 +151,7 @@ export const candles: Spec = {
       ];
     },
     'close.wire:after': (s) => [
-      owner(s, 'Received. I have sent it on already. It was here for eleven minutes.', 'phone'),
+      owner(s, 'Received. I have sent it on already. It was here for nine minutes.', 'phone'),
       craig(s, 'I am still here, by the way. The new people like “library”.', 'phone'),
       line('hollis', 'She will call again.'),
       line('dana', 'She has already sent me tab one of the next one.'),

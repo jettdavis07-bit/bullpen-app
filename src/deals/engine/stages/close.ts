@@ -167,8 +167,8 @@ export const close: Step[] = [
     then: (s, m) => { s.guard = m.picks![0] as State['guard']; after(s, `close.guard:${m.picks![0]}`, () => []); },
     did: (_, m) => `You ${GUARDS[m.picks![0]][0]}.`,
     instead: (_, m) => GUARDS[m.picks![0]][1],
-    because: ({ at, move, money }) => {
-      const held = $(roundTo(at.bid!.headline * HELD, 1));
+    because: ({ at, move, mine, money }) => {
+      const held = $(roundTo((mine.bid ?? at.bid!).headline * HELD, 1));
       if (at.luck.claim) return `The buyer came back after closing and claimed ${$(at.luck.claim)}. ${at.spec.claim ?? ''} Nobody at the table had known. ${move.picks![0] === 'insurance' ? `The insurer paid it.${money < -0.05 ? ` That was worth ${$(-money)} after the price of the policy.` : ''}` : `It came out of the escrow. A policy would have left ${at.spec.client.short} with ${$(Math.max(0, money))} more.`} It could as well have been a year in which nothing turned up.`;
       return move.picks![0] === 'insurance' ? `The policy cost ${$(money)}, and nothing ever turned up. For that ${at.spec.client.short} had ${held} on the day of the closing and not eighteen months later.` : `Nothing turned up, so all of it came back. The price was a wait of eighteen months for ${held}.`;
     },

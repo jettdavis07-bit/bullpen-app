@@ -75,7 +75,7 @@ export const rival: Spec = {
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
     name: 'the contract for the servers', yearly: 0.5, once: 0, shows: 'close',
-    told: 'The contract for the servers ends in June. The new price is already in a letter, and it is $0.5m a year higher.',
+    told: 'The contract for the servers ends in November. The new price is already in a letter, and it is $0.5m a year higher.',
     found: 'The buyer’s lawyers asked for every contract above $1m. The one for the servers had eight weeks left.',
   },
   challenge: {
@@ -124,7 +124,7 @@ export const rival: Spec = {
     'pitch.number:high': (s) => [owner(s, 'With Tallyhouse in it, or without?', 'phone'), line('dana', 'That is a very good question.')],
     'pitch.number:low': (s) => [owner(s, 'For that I could buy four more apartments and go back to the shoe boxes.', 'phone')],
     'papers.snag': (s) => [
-      line('theo', 'The contract for the servers. It ends in June, and the letter with the new price has a coffee ring on it. She has read it more than once.'),
+      line('theo', 'The contract for the servers. It ends in November, and the letter with the new price has a coffee ring on it. She has read it more than once.'),
       owner(s, 'It is $0.5m a year. I was hoping that it would be somebody else’s problem.', 'phone'),
       line('renata', 'It will be. Do we tell them before or after?'),
     ],
@@ -161,7 +161,7 @@ export const rival: Spec = {
     'close.retrade': (s) => {
       const { ask, found } = demand(s), x = s.chosen!;
       return [
-        them(x, found ? `Your servers cost $0.5m more from June. We read it in a contract that your side had not mentioned. We need ${$(ask)} off.` : x.id === 'b1' ? `We have looked at how many of your customers are also ours. It is more than we thought. We can sign on Thursday, at ${$(ask)} less.` : `We went through the last quarter once more, and it is a little slower than we remembered. We can sign on Thursday, at ${$(ask)} less.`, 'phone'),
+        them(x, found ? `Your servers cost $0.5m more from November. We read it in a contract that your side had not mentioned. We need ${$(ask)} off.` : x.id === 'b1' ? `We have looked at how many of your customers are also ours. It is more than we thought. We can sign on Thursday, at ${$(ask)} less.` : `We went through the last quarter once more, and it is a little slower than we remembered. We can sign on Thursday, at ${$(ask)} less.`, 'phone'),
         owner(s, found ? 'I had hoped that they would not read that far.' : x.id === 'b1' ? 'They have known who my customers are for ten years. They have been calling them.' : 'They have had that quarter for weeks. It is the same quarter.', 'phone'),
         line('renata', found ? 'The $0.5m is theirs to ask for. The rest is because they had to find it.' : 'This is a try. They have had us to themselves for a while, and it shows.', 'phone'),
       ];

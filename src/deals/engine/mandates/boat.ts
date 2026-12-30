@@ -42,7 +42,7 @@ const talker: Step = {
   usual: () => ({ scene: 'meet.talker', picks: ['karen'] }),
   then: (s, m) => {
     const how = m.picks![0];
-    if (how === 'stan') { s.doubt += 0.014; effect(s, 'trust', 3, () => 'Stan had two very good days.'); after(s, 'meet.talker:stan', () => [line('dana', 'They laughed for two days. They also have eleven new questions, and four of them are about the other boat.')]); }
+    if (how === 'stan') { s.doubt += 0.014; effect(s, 'trust', 3, () => 'Stan had two very good days.'); after(s, 'meet.talker:stan', () => [line('dana', 'They laughed for two days. They also have nine new questions, and four of them are about the other boat.')]); }
     if (how === 'karen') { s.doubt = Math.max(0, s.doubt - 0.008); effect(s, 'trust', -4, () => 'Stan sat in the next room for two days, and nobody came in.'); after(s, 'meet.talker:karen', () => [line('dana', 'Forty questions, forty answers. The longest was nine words. They closed their laptops at three.'), owner(s, 'She did not need me. I suppose that is what I wanted.', 'phone')]); }
     if (how === 'both') { effect(s, 'days', 5, () => 'A week to get two people ready to say one thing.'); effect(s, 'trust', 1, () => 'Stan told the stories and Karen gave the numbers.'); after(s, 'meet.talker:both', () => [line('dana', 'I kicked him under the table twice. He thanked me afterward.')]); }
   },

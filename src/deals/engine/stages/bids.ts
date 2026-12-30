@@ -80,7 +80,7 @@ export const bids: Step[] = [
     id: 'bids.letters', stage: 'bids', title: 'The letters',
     arrive: (s) => {
       const n = inState(s, 'reading').length;
-      s.day += 35 + Math.max(0, n - 5) - (s.notes.hurry ?? 0); effect(s, 'secret', 0.012 * n, () => 'Five weeks with that many copies of the book out there.');
+      s.day += 35 + Math.max(0, n - 5) - (s.notes.hurry ?? 0); effect(s, 'secret', 0.012 * n, () => `${inWords(Math.round((35 - (s.notes.hurry ?? 0)) / 7), true)} weeks with ${n === 1 ? 'a copy' : 'that many copies'} of the book out there.`);
       maybeLeak(s); writeLetters(s);
       for (const x of inState(s, 'reading')) { x.state = 'out'; x.why = 'It read the book, asked for more, and never wrote.'; }
       if (!inState(s, 'bidding').length) { s.over = 'unsold'; s.end = 'Everybody who got the book was only curious, and no letter came.'; return; }
@@ -141,7 +141,8 @@ export const bids: Step[] = [
       const missed = at.suits.filter((x) => other.picks!.includes(x.id) && !move.picks!.includes(x.id)), extra = at.suits.filter((x) => move.picks!.includes(x.id) && !other.picks!.includes(x.id)), won = missed.find((x) => x.id === theirs.chosen?.id), left = at.suits.find((x) => x.id === at.luck.drops && move.picks!.includes(x.id));
       const fell = mine.notes.fell ? extra.find((x) => /^It could not finish/.test(String(suit(mine, x.id).why ?? ''))) : undefined;
       if (fell && money > 0.05) return `${fell.name} could not finish, and by then the others had cooled down. Without it the owner would have had about ${$(money)} more.`;
-      if (money <= 0.05) return `Nobody you left out would have changed the ending.${left ? ` ${left.name} dropped out on the way, and there were enough others.` : ''}`;
+      const everybody = inState(at, 'bidding').every((x) => move.picks!.includes(x.id));
+      if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way, and there were enough others.` : ''}`;
       if (mine.leaked && !theirs.leaked) return `So many visitors were hard to explain, and word got out. A shorter list of guests would have kept about ${$(money)} in the price.`;
       if (won) return `You left out ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race the others would have gone higher. That was worth about ${$(money)}.`;

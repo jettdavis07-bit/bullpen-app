@@ -129,7 +129,7 @@ export const restaurants: Trade = {
       edge: 'It buys straight from the boats and has done so for years, so it gets the catch when others run out.',
       watch: 'A hurricane can close its restaurants and its suppliers in the same week.',
       input: 'shrimp and crab', adds: ['a chain of oyster bars on the coast', 'Oyster Bar'], sheds: 1, fault: 'repairing storm damage that insurance did not cover',
-      homes: ['Houston', 'Lafayette', 'New Orleans', 'Baton Rouge', 'Corpus Christi', 'Mobile', 'Tampa', 'Jacksonville', 'Charleston', 'Savannah', 'Baltimore'],
+      homes: ['Houston', 'Lafayette', 'New Orleans', 'Baton Rouge', 'Corpus Christi', 'Mobile', 'Tampa', 'Jacksonville', 'Charleston, South Carolina', 'Savannah', 'Baltimore'],
       season: 'Crawfish and Lent make spring the best season. Hurricanes make September the one to worry about.',
     },
     {

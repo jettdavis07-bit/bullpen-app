@@ -15,12 +15,14 @@ interface Voice { of: 'founder' | 'family'; wants: string; /** The first call. `
 /** With what the owner says about it on the first call. */
 interface Hidden extends Snag { passing: string }
 
+/** "Makes fishing rods." after a name or an "It". */
+const does = (c: Company): string => c.what[0].toLowerCase() + c.what.slice(1);
 const dig = 'What will a buyer find that is not on your list?', ask = 'Send us three years of statements and the list. We will be back inside two weeks.';
 const VOICES: readonly Voice[] = [
   {
     of: 'founder', wants: 'The people who stay should be all right. After that, the price.',
     call: (s, year, passing) => [
-      line('hollis', `${s.spec.client.name}. I liked the voice on the phone. ${s.base.company.what}`, 'room'),
+      line('hollis', `${s.spec.client.name}. I liked the voice on the phone. The company ${does(s.base.company)}`, 'room'),
       owner(s, `I started in ${year} with two people and a loan from my brother-in-law. I have paid him back. He still brings it up.`, 'phone'),
       owner(s, 'I am tired. I do not mean today. I mean that a new order comes in and I think, who is going to do all that.', 'phone'),
       line('renata', dig, 'phone'),
@@ -39,7 +41,7 @@ const VOICES: readonly Voice[] = [
   {
     of: 'founder', wants: 'A buyer that will spend money on the place, and a fair price for what is there already.',
     call: (s, year, passing) => [
-      line('hollis', `${s.spec.client.name} wants to talk about selling. ${s.base.company.what} Come and listen.`, 'room'),
+      line('hollis', `${s.spec.client.name} wants to talk about selling. The company ${does(s.base.company)} Come and listen.`, 'room'),
       owner(s, `I knew how to get this from nothing to where it is. It took me from ${year} until now. I do not know how to get it from here to three times as large, and I have stopped pretending.`, 'phone'),
       owner(s, 'Somebody out there knows how. I would like to meet them. I would like them to bring money.', 'phone'),
       line('hollis', 'And if they want you to stay for a while?', 'phone'),
@@ -60,7 +62,7 @@ const VOICES: readonly Voice[] = [
   {
     of: 'family', wants: 'The name should stay on the door, and everybody in the family should be able to sit at one table afterward.',
     call: (s, year, passing) => [
-      line('hollis', `${s.spec.client.name}. ${s.base.company.what} The family has had it since ${year}.`, 'room'),
+      line('hollis', `${s.spec.client.name}. The family company ${does(s.base.company)} They have had it since ${year}.`, 'room'),
       owner(s, 'I run it because I was standing closest when my parents stopped. Nobody asked. I think I have done all right.', 'phone'),
       owner(s, 'There are eleven of us now. Three of us work here. The other eight ask about the dividend.', 'phone'),
       line('hollis', 'And what do the eight want?', 'phone'),
@@ -85,7 +87,7 @@ interface Size { ev: number; ebitda: number }
 const SNAGS: readonly ((x: Size) => Hidden)[] = [
   ({ ev }) => { const once = tenth(ev * 0.012); return { passing: 'There is supposed to be an old fuel tank under the parking lot. Nobody has ever looked, and I have never asked.', name: 'the old fuel tank', yearly: 0, once, shows: 'close', told: `There is an old fuel tank under the parking lot. A firm that does this for a living wants ${$(once)} to take it out and clean the ground.`, found: 'The buyer’s engineer walked across the parking lot with an old map in his hand, and stopped.' }; },
   ({ ev }) => { const once = tenth(ev * 0.01); return { passing: 'We used to pay some people by the day. Everybody was happy with it, except one lawyer.', name: 'the unpaid overtime', yearly: 0, once, shows: 'meetings', told: `For two years some people were paid by the day when the law says by the hour. A lawyer puts what is still owed to them at ${$(once)}.`, found: 'The buyers’ lawyers asked for one month of time sheets and laid it next to one month of payslips.' }; },
-  ({ ebitda }) => { const yearly = tenth(ebitda * 0.035); return { passing: 'The landlord has written to me about the lease. I have put the letter on the pile.', name: 'the lease on the main building', yearly, once: 0, shows: 'close', told: `The lease on the main building ends next year, and the landlord has already written. The new rent is ${$(yearly)} a year higher.`, found: 'The buyer’s lawyers asked for the lease in the last week. It had eleven months left.' }; },
+  ({ ebitda }) => { const yearly = tenth(ebitda * 0.035); return { passing: 'The landlord has written to me about the lease. I have put the letter on the pile.', name: 'the lease on the main building', yearly, once: 0, shows: 'close', told: `The lease on the main building ends next year, and the landlord has already written. The new rent is ${$(yearly)} a year higher.`, found: 'The buyer’s lawyers asked for the lease in the last week. It had ten months left.' }; },
   ({ ebitda }) => { const yearly = tenth(ebitda * 0.025); return { passing: 'Our health plan is very cheap. I have never understood why.', name: 'the health plan', yearly, once: 0, shows: 'meetings', told: `The company left a line out of its health plan that the law asks for. Putting it back costs ${$(yearly)} a year.`, found: 'The buyers’ accountants read the health plan. All of it, including the page that says what is missing.' }; },
   ({ ebitda }) => { const yearly = tenth(ebitda * 0.03); return { passing: 'Our largest customer wants to talk about prices. They always want to talk about prices.', name: 'the discount for the largest customer', yearly, once: 0, shows: 'meetings', guarded: 0.02, told: `The largest customer has asked for lower prices from next year. Over the whole year it comes to ${$(yearly)}.`, found: 'Every buyer calls the largest customer before it signs. The discount came up in the first minute.' }; },
 ];
@@ -106,7 +108,10 @@ const HAND = [10, 40, 61, 164, 286, 570], ENERGY = ['upstream', 'midstream', 'oi
 function suits(c: Company): boolean {
   const o = ownerOf(c);
   if (ENERGY.includes(c.industry) || /landscape/i.test(c.name) || (o.kind !== 'founder' && o.kind !== 'family') || o.since > 2014) return false;
-  const w = worthOf(c), debt = c.capital.debt.reduce((a, d) => a + d.amount, 0), found = buyersOf(c), end = c.history[c.history.length - 1].bs, capital = end.receivables + end.inventory + end.prepaid - end.payables - end.accrued - end.deferredRevenue;
+  const w = worthOf(c), debt = c.capital.debt.reduce((a, d) => a + d.amount, 0);
+  // Nobody can name a fair price if the page points somewhere else, so at least two of the three ways to look at it have to reach it.
+  if (w.ways.filter((x) => w.ev >= x.low * 0.94 && w.ev <= x.high * 1.06).length < 2) return false;
+  const found = buyersOf(c), end = c.history[c.history.length - 1].bs, capital = end.receivables + end.inventory + end.prepaid - end.payables - end.accrued - end.deferredRevenue;
   return w.ev >= 45 && w.ev <= 350 && w.ebitda > 3 && debt < w.ev * 0.45 && Math.abs(capital) >= 1 && found.length >= 5 && found.some((b) => b.kind === 'strategic' && b.most.ev > w.ev * 1.05);
 }
 
@@ -130,7 +135,7 @@ export function fresh(seed: number): Spec {
   const voice = rng.pick(VOICES.filter((v) => v.of === o.kind)), [season, onTheDay] = rng.pick(SEASONS), year = o.kind === 'family' ? o.since : c.founded, { passing, ...snag } = rng.pick(SNAGS)(size), repair = tenth(ev * rng.float(0.004, 0.008));
   const spec: Spec = {
     id: `fresh-${seed}`, title: c.name, level: 2, minutes: 35, seed,
-    hook: `${c.what} The ${o.kind === 'family' ? 'family' : 'founder'} wants to sell. Nobody wrote this one by hand, so nobody can tell you how it ends.`,
+    hook: `${c.name} ${does(c)} The ${o.kind === 'family' ? 'family' : 'founder'} wants to sell. Nobody wrote this one by hand, so nobody can tell you how it ends.`,
     teaches: ['ma.process', 'acct.qoe', 'val.precedents', 'ev.bridge', 'acct.wc'],
     company: () => c,
     client: { name: person, short, role: `${o.kind === 'family' ? 'President' : 'Founder'}, ${c.name}`, wants: voice.wants, who: o.kind === 'family' ? 'the family' : 'the owners', he: 'they', him: 'them', his: 'their' },

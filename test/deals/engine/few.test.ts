@@ -11,20 +11,10 @@ import { called, inState, names, saved, type Compared, type Spec, type State, ty
 import { run, sceneOf, type Chooser } from '~/deals/engine/run';
 import { findings } from '~/deals/engine/stages/meetings';
 import type { Move, Scene } from '~/deals/types';
-import { anyMove, byId, MANDATES } from './play';
+import { anyMove, byId, MANDATES, through } from './play';
 
 const specs: readonly Spec[] = [...(MANDATES as readonly Spec[]), ...[1, 2, 3, 6, 7, 9].map((n) => engine.fresh(n) as Spec)];
 const words = (s: Scene): string[] => [...s.lines.map((l) => plain(l.text)), ...(s.ask.kind === 'choose' ? [s.ask.prompt, ...s.ask.options.flatMap((o) => [o.label, o.note ?? ''])] : s.ask.kind === 'task' ? [s.ask.task.prompt] : [])].map((t) => plain(t));
-/** Plays with some moves fixed, right numbers, and chance for the rest. `look` sees each scene and the state in front of it. */
-function through(spec: Spec, seed: number, fixed: Record<string, string[] | ((s: State) => string[])>, look: (scene: Scene, s: State) => void): State {
-  const rng = new Rng(seed), choose: Chooser = (step, s) => {
-    const scene = sceneOf(step, s), set = fixed[step.id], move: Move = anyMove(scene, rng);
-    look(scene, s);
-    if (scene.ask.kind === 'task') move.score = 1;
-    return set ? { scene: step.id, picks: typeof set === 'function' ? set(s) : set } : move;
-  };
-  return run(spec, choose, { quiet: false }).s;
-}
 const real = (s: State): string[] => s.suits.filter((x) => x.limit > 0).map((x) => x.id);
 
 describe('with one or two buyers left', () => {
