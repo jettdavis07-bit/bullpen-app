@@ -86,7 +86,7 @@ export function build(p: Producer): Written {
       cell('no_drilling', 'Per share if nothing more is ever drilled', '=(nav-at(undrilled,value))/shares', 'price'),
       cell('paid_for', 'What the market pays for the wells still to drill', '=traded*shares-(nav-at(undrilled,value))'),
       cell('paid_part', 'As a part of what they are worth here', '=paid_for/at(undrilled,value)', 'percent'),
-    ], { title: 'Burnt Juniper Petroleum: net asset value', subtitle: '$ in millions, except per barrel and per share' })],
+    ], { title: 'Crooked Fence Petroleum: net asset value', subtitle: '$ in millions, except per barrel and per share' })],
   });
 }
 
@@ -94,7 +94,7 @@ const all = (...keys: string[]) => keys.flatMap((k) => YEARS.map((y) => [k, y] a
 export const models: ModelTask[] = [{
   id: 'energy.nav', kind: 'lab', title: 'What an oil company is worth', blurb: 'Value the wells that flow and the wells still to drill, take off head office and the debt, and compare it with the share price.',
   skills: ['energy.nav', 'energy.reserves'], level: 2, minutes: 20, from: 'renata',
-  note: 'An oil company sells what it owns, a barrel at a time, and then it is gone. A multiple of one good year says little about that, so people here value the barrels: a net asset value, NAV for short.\n\nBurnt Juniper has wells that flow and land with room for more. The wells that flow only fade. The land is worth something because of wells that nobody has drilled yet, so count only a part of it. Then take off everything that has to be paid first. The client is meeting them on Thursday and wants to know if the shares are cheap.',
+  note: 'An oil company sells what it owns, a barrel at a time, and then it is gone. A multiple of one good year says little about that, so people here value the barrels: a net asset value, NAV for short.\n\nCrooked Fence has wells that flow and land with room for more. The wells that flow only fade. The land is worth something because of wells that nobody has drilled yet, so count only a part of it. Then take off everything that has to be paid first. The client is meeting them on Thursday and wants to know if the shares are cheap.',
   make(rng) {
     const w = build(draw(rng)), { n, $, x } = reading(w), usd = (v: number, d = 2): string => say(v, 'usd', d), whole = (v: number): string => say(v, 'pct', 0), part = n('paid_part');
     return lab(w, [

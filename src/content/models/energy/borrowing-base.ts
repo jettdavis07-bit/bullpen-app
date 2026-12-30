@@ -72,7 +72,7 @@ export function build(l: Loan): Written {
       cell('over', 'Over the line in the fall', '=MAX(0,-last(room))', 'total'),
       cell('monthly', 'Pay it back in equal parts, a month', '=over/months'),
       cell('sell', 'Or sell wells for', '=over/(1-lost)'),
-    ], { title: 'Blue Quail Hollow Oil: the loan against the wells', subtitle: '$ in millions, except per barrel' })],
+    ], { title: 'Tin Lantern Oil: the loan against the wells', subtitle: '$ in millions, except per barrel' })],
   });
 }
 
@@ -80,7 +80,7 @@ const both = (...keys: string[]) => keys.flatMap((k) => DATES.map((d) => [k, d] 
 export const models: ModelTask[] = [{
   id: 'energy.borrowing-base', kind: 'lab', title: 'When the bank looks again', blurb: 'What a bank lends against wells in spring, what is left of it after the oil price falls, and how to close the gap.',
   skills: ['energy.finance', 'energy.reserves'], level: 2, minutes: 15, from: 'hollis',
-  note: 'Banks that lend to oil companies look at the wells twice a year and set again how much they will lend. That is the borrowing base. They use an oil price of their own, below the market’s, and they count wells that flow in full and the others for less.\n\nIn spring Blue Quail had room to spare. Then oil fell. Their finance chief is on the phone and wants to know what the bank will say before the bank says it. Work out both dates side by side, and what they can do about the difference. I have seen good companies lost in a fall like this one.',
+  note: 'Banks that lend to oil companies look at the wells twice a year and set again how much they will lend. That is the borrowing base. They use an oil price of their own, below the market’s, and they count wells that flow in full and the others for less.\n\nIn spring Tin Lantern had room to spare. Then oil fell. Their finance chief is on the phone and wants to know what the bank will say before the bank says it. Work out both dates side by side, and what they can do about the difference. I have seen good companies lost in a fall like this one.',
   make(rng) {
     const l = draw(rng), w = build(l), { n, $ } = reading(w), pc = (v: number): string => say(Math.abs(v), 'pct', 0), usd = (v: number): string => say(v, 'usd', 2), capped = n('rest', 'Spring') > n('most', 'Spring');
     return lab(w, [

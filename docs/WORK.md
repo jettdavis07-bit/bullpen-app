@@ -41,12 +41,12 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | K1 | The keyboard trainer: 36 missions and 60 quick keys | `docs/reports/k1.md` |
 | M3 | Eleven valuation models | `docs/reports/m3.md` |
 | M4 | Eight buyout models and four merger models | `docs/reports/m4.md` |
+| M5 | Six energy models, two for markets, four for founders | `docs/reports/m5.md` |
 
 ## Claude, now and next
 
 | Part | What it is | Brief |
 |---|---|---|
-| M5 | Models to build for energy, markets and founders | `docs/briefs/m-models.md` |
 | DL1, DL2 | The deal simulator | `docs/briefs/dl-deals.md` |
 | L2 to L7 | Lessons for the other eleven topics | `docs/briefs/l2-lessons.md` |
 | D2 to D9 | Drills for the other topics | `docs/briefs/d2-drills.md` |

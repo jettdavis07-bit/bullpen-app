@@ -6,14 +6,25 @@ import * as nav from '~/content/models/energy/nav';
 import * as well from '~/content/models/energy/one-well';
 import * as pipe from '~/content/models/energy/pipeline';
 import * as whole from '~/content/models/energy/whole';
+import * as cap from '~/content/models/founder/cap-table';
+import * as exit from '~/content/models/founder/exit';
+import * as payback from '~/content/models/founder/payback';
+import * as owners from '~/content/models/founder/_table';
 import { reading } from '~/content/models/kit';
+import * as bond from '~/content/models/mkts/bond';
+import * as rx from '~/content/models/mkts/recovery';
 import { Rng } from '~/core/rng';
+import { moveOf, priceBond, riskOf } from '~/finance/credit/bond';
+import { waterfall } from '~/finance/credit/waterfall';
 import { cashToOwners, promisedVolume } from '~/finance/energy/midstream';
 import { navFromParts } from '~/finance/energy/nav';
 import { borrowingBase, cures, liquidity } from '~/finance/energy/rbl';
+import { applyAll, held, total } from '~/finance/startup/captable';
+import { sellCompany, type Holding } from '~/finance/startup/exit';
+import { costToWin, customerValue } from '~/finance/startup/unit';
 import { holds } from './_all';
 
-holds([...well.models, ...nav.models, ...base.models, ...pipe.models, ...whole.models]);
+holds([...well.models, ...nav.models, ...base.models, ...pipe.models, ...whole.models, ...bond.models, ...rx.models, ...cap.models, ...exit.models, ...payback.models]);
 
 const seeds = (n: number): Rng[] => Array.from({ length: n }, (_, i) => new Rng(`numbers ${i}`));
 
@@ -131,6 +142,107 @@ describe('the net asset value of a whole company', () => {
       for (const y of page.YEARS) { expect(n('margin', y)).toBeGreaterThan(18); expect(n('margin', y)).toBeLessThan(48); }
       expect(n('one', 'north')).toBeGreaterThan(n('one', 'south')); expect(n('one', 'south')).toBeGreaterThan(0.5);
       expect(n('p_nav')).toBeGreaterThan(0.55); expect(n('p_nav')).toBeLessThan(1); expect(n('stopped')).toBeGreaterThan(0); expect(n('debt') / n('cash', 2027)).toBeLessThan(2.5);
+    }
+  });
+});
+
+describe('a bond', () => {
+  it('has the price, the duration and the moves of our bond engine', () => {
+    for (const rng of seeds(20)) {
+      const t = bond.draw(rng), { n } = reading(bond.build(t)), b = { coupon: t.coupon, years: 5, perYear: 2 }, risk = riskOf(b, t.yield);
+      expect(n('price')).toBeCloseTo(priceBond(b, t.yield).price, 9); expect(n('macaulay')).toBeCloseTo(risk.macaulay, 9); expect(n('duration')).toBeCloseTo(risk.modified, 9);
+      const up = moveOf(b, t.yield, t.move), down = moveOf(b, t.yield, -t.move);
+      expect(n('real_up')).toBeCloseTo(up.real, 9); expect(n('real_down')).toBeCloseTo(down.real, 9); expect(n('guess')).toBeCloseTo(down.estimate, 9);
+      expect(n('better')).toBeCloseTo((up.after + down.after) / 2 - up.before, 9);
+    }
+  });
+  it('is right that the guess is a little too dark both ways, and that five years give a duration of a little over four', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(bond.build(bond.draw(rng)));
+      expect(-n('real_up')).toBeLessThan(n('guess')); expect(n('real_down')).toBeGreaterThan(n('guess')); expect(n('better')).toBeGreaterThan(0);
+      expect(n('duration')).toBeGreaterThan(3.95); expect(n('duration')).toBeLessThan(4.6); expect(n('yield_down')).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('who gets paid first', () => {
+  it('pays what our waterfall pays, on both views', () => {
+    for (const rng of seeds(20)) {
+      const c = rx.draw(rng), { n } = reading(rx.build(c));
+      rx.VIEWS.forEach((v, i) => {
+        const r = waterfall([{ id: 'dip', kind: 'dip', owed: c.dip }, { id: 'costs', kind: 'admin', owed: c.costs }, { id: 'first', kind: 'secured', owed: c.first }, { id: 'second', kind: 'secondLien', owed: c.second }, { id: 'notes', kind: 'senior', owed: c.notes, rank: 9 }, { id: 'trade', kind: 'unsecured', owed: c.trade, rank: 9 }], rx.valueOf(c, i as 0 | 1));
+        const paid = (id: string): number => r.rows.find((x) => x.id === id)!.paid;
+        expect(n('to_dip', v)).toBeCloseTo(paid('dip'), 9); expect(n('to_costs', v)).toBeCloseTo(paid('costs'), 9); expect(n('to_first', v)).toBeCloseTo(paid('first'), 9); expect(n('to_second', v)).toBeCloseTo(paid('second'), 9);
+        expect(n('to_notes', v)).toBeCloseTo(paid('notes'), 9); expect(n('to_trade', v)).toBeCloseTo(paid('trade'), 9); expect(n('to_owners', v)).toBeCloseTo(r.common, 9);
+        expect(r.fulcrum).toBe(i ? 'notes' : 'second');
+      });
+    }
+  });
+  it('runs out in the second lien on one view and in the bonds on the other', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(rx.build(rx.draw(rng))), [low, high] = rx.VIEWS;
+      expect(n('r_first', low)).toBe(1); expect(n('r_second', low)).toBeGreaterThan(0.35); expect(n('r_second', low)).toBeLessThan(0.8); expect(n('r_notes', low)).toBe(0);
+      expect(n('r_second', high)).toBe(1); expect(n('r_notes', high)).toBeGreaterThan(0.2); expect(n('r_notes', high)).toBeLessThan(0.8); expect(n('to_owners', high)).toBe(0);
+    }
+  });
+});
+
+describe('a cap table', () => {
+  it('has the shares and the price of our cap table engine', () => {
+    for (const rng of seeds(20)) {
+      const c = owners.draw(rng), { n } = reading(owners.build(c, 'Test'));
+      const { table, outcomes } = applyAll([{ type: 'found', holders: [{ name: 'one', shares: c.one }, { name: 'two', shares: c.two }], pool: c.pool }, { type: 'safe', from: 'safe', amount: c.amount, cap: c.cap }, { type: 'round', name: 'Series A', amount: c.raise, pre: c.pre, lead: 'lead', pool: { size: c.target } }]), round = outcomes[2].round!;
+      expect(n('price')).toBeCloseTo(round.price, 8); expect(n('all_after')).toBeCloseTo(total(table), 7);
+      for (const h of ['one', 'two', 'safe', 'lead'] as const) { expect(n(h, 'after')).toBeCloseTo(held(table, h), 7); expect(n(h, 'after_part')).toBeCloseTo(held(table, h) / total(table), 8); }
+      expect(n('pool', 'after')).toBeCloseTo(held(table, 'Option pool'), 7); expect(round.conversions[0].by).toBe('cap'); expect(n('safe_price')).toBeCloseTo(round.conversions[0].price, 8);
+    }
+  });
+  it('is a round somebody would sign', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(owners.build(owners.draw(rng), 'Test'));
+      expect(n('everybody', 'after_part')).toBeCloseTo(1, 9); expect(n('c_after')).toBe(0); expect(n('c_price')).toBe(0);
+      expect(n('lead_part')).toBeGreaterThan(0.12); expect(n('lead_part')).toBeLessThan(0.35); expect(n('safe_gain')).toBeGreaterThan(1.3); expect(n('founders')).toBeGreaterThan(0.4); expect(n('pool', 'after')).toBeGreaterThan(n('pool', 'day_one'));
+    }
+  });
+});
+
+describe('who gets what when it is sold', () => {
+  it('pays what our exit engine pays, for all three versions', () => {
+    for (const rng of seeds(20)) {
+      const t = exit.draw(rng), { n } = reading(exit.build(t));
+      const others = (value: number, terms: Partial<Holding>): number => { const hs: Holding[] = [{ holder: 'Others', name: 'Common', kind: 'common', shares: t.pre }, { holder: 'Investor', name: 'Preferred', kind: 'preferred', shares: t.amount, money: t.amount, multiple: 1, ...terms }]; return sellCompany({ value, holdings: hs }).payouts.find((p) => p.holder === 'Others')!.amount; };
+      exit.SALES.forEach((s, i) => {
+        expect(n('left', s)).toBeCloseTo(others(t.prices[i], {}), 8); expect(n('both_left', s)).toBeCloseTo(others(t.prices[i], { participating: true }), 8); expect(n('twice_left', s)).toBeCloseTo(others(t.prices[i], { multiple: t.multiple }), 8);
+      });
+      expect(n('turn')).toBeCloseTo(t.pre + t.amount, 9);
+    }
+  });
+  it('is right in what it says around the numbers', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(exit.build(exit.draw(rng))), [fire, low, mid, good, great] = exit.SALES;
+      expect(n('left', fire)).toBe(0); expect(n('money_back', low), 'money back is better below the round').toBeGreaterThan(n('share', low)); expect(n('left', low)).toBeGreaterThan(0); expect(n('share', great)).toBeGreaterThan(n('money_back', great));
+      for (const s of [low, mid, good, great]) expect(n('cost_both', s), s).toBeGreaterThan(0);
+      expect(n('cost_twice', mid)).toBeGreaterThan(0); expect(n('cost_twice', great)).toBe(0); expect(n('sale', good)).toBeGreaterThan(n('sale', mid));
+    }
+  });
+});
+
+describe('does a customer pay back', () => {
+  it('agrees with our customer engine and with a count month by month', () => {
+    for (const rng of seeds(20)) {
+      const s = payback.draw(rng), { n } = reading(payback.build(s)), cost = costToWin([{ name: 'Ads', spend: s.ads, customers: s.won }, { name: 'Samples', spend: s.samples, customers: 0 }]).blended;
+      expect(n('cost')).toBeCloseTo(cost, 9);
+      const v = customerValue({ pays: s.pays, serve: s.goods + s.shipping + s.pays * s.fee, leaves: s.leaves, cost });
+      expect(n('each')).toBeCloseTo(v.keep, 9); expect(n('stay')).toBeCloseTo(v.stay, 9); expect(n('worth')).toBeCloseTo(v.simple, 9); expect(n('ratio')).toBeCloseTo(v.ratio, 9); expect(n('simple')).toBeCloseTo(v.payback, 9); expect(n('slow')).toBeCloseTo(v.slowPayback!, 9);
+      let still = 1, sum = -cost;
+      payback.MONTHS.forEach((m) => { sum += still * v.keep; still *= 1 - s.leaves; expect(n('so_far', m)).toBeCloseTo(sum, 9); });
+    }
+  });
+  it('is back within the months on the page, and later than the plain sum says', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(payback.build(payback.draw(rng))), slow = n('slow'), month = payback.MONTHS.findIndex((m) => n('so_far', m) >= 0) + 1;
+      expect(month, 'the month in which the line turns').toBe(Math.ceil(slow - 1e-9)); expect(slow).toBeGreaterThan(n('simple') + 0.4); expect(n('after_eight')).toBeGreaterThan(0);
+      expect(n('ratio')).toBeGreaterThan(1.7); expect(n('ratio')).toBeLessThan(5); expect(n('ads') / n('won') / n('cost'), 'the samples matter').toBeLessThan(0.9);
     }
   });
 });
