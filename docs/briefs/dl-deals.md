@@ -43,6 +43,8 @@ Eight written by hand, from easy to hard, and `fresh(seed)` for one more:
 
 Pick a company for each by looking at real ones: print twenty seeds and choose. Write the owner and the turning point by hand, and let the engine do the numbers.
 
+**One file for each mandate**, `src/deals/engine/mandates/<id>.ts`: its seed, its people, its words and what is special about it. Everything the mandates share is in the engine. Somebody else will write some of them, so the report says how: what a mandate must give, what it may change, and how to check it. Finish the engine with the first mandate, played to the end and tested, before writing the second. Then 5, 4, 3, 2, 6, 7, 8.
+
 ## DL1, the engine
 
 `export const engine: DealEngine` from `src/deals/engine/index.ts`. Plain functions, no DOM, no clock, no randomness outside the mandate's seed.
@@ -54,6 +56,8 @@ Pick a company for each by looking at real ones: print twenty seeds and choose. 
 - Tests: every mandate can be played to the end in every way a random player tries (thousands of plays), nothing is ever NaN, negative where it cannot be, or out of order; the wire adds up; sources equal uses; more serious buyers never lower the expected price; hiding something never beats saying it early by more than luck; the same moves give the same deal; no choice in any mandate is always right in every mandate. Texts pass `problems()`. Hand-work the money of two whole deals.
 
 ## DL2, the screens
+
+The engine is being written at the same time. Until it is there, work with a stand-in of your own that fits `DealEngine`, in `.tmp/dl2/` or in your tests: one short deal with every kind of scene, paper, choice, dial, bidder and ending in it. The screens take the engine as a value from one place (`src/deals/open.ts`), so the real one can be put in its place. When the real one plays a mandate to the end, go through that mandate in the browser and fix what does not fit.
 
 - **`#deals`**, a new tab called Deals: the mandates as folders on a desk, what each is about, how far along it is, what came of it, and one that stands out as the next. `#deal-<id>` is the deal.
 - The deal looks like the inside of a deal room, in the app's own style: the stage track with the days, the people talking (`src/ui/Face.tsx` draws the four; draw the others in the same manner or give them initials), letters and pages that look like letters and pages, the task or the choice, and what changed afterwards. On a laptop, the papers lie beside the conversation; on a phone they open over it. Bidders have a board that shows who is in, who is out and what they have offered.
