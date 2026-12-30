@@ -2,7 +2,7 @@
 import { closeTheGap, inventory, navFromParts, priceLever } from '~/finance/energy/nav';
 import { annuity, perpetuity, presentValue } from '~/finance/tvm';
 import { drill, fact, facts, many, pct, plain, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
-import { ask, blank, cardSteps, daily, deal, draw, each, mx, producer, usd, whole, type Card } from './_kit';
+import { addsUp, ask, blank, cardSteps, daily, deal, draw, each, mx, producer, usd, whole, type Card } from './_kit';
 
 const RATE = 0.1;
 const lower = (s: string): string => s[0].toLowerCase() + s.slice(1);
@@ -89,7 +89,7 @@ export const drills: Drill[] = [
   }),
 
   drill('energy.nav/order', 'A NAV, step by step', [1], (rng) => {
-    const without = rng.int(0, STEPS.length - 1), some = STEPS.filter((_, i) => i !== without);
+    const without = rng.int(0, STEPS.length - 2), some = STEPS.filter((_, i) => i !== without);
     return {
       kind: 'order', prompt: `“Walk me through a NAV.” You take ${lower(producer(rng))} that makes ${daily(rng.step(20_000, 120_000, 5000), 'boe')} as your example. In which order do you say these?`,
       first: 'Said first', last: 'Said last', items: some.map(([text]) => text),
@@ -173,7 +173,7 @@ export const drills: Drill[] = [
         kind: 'number', prompt: `${who} has ${2 * v.pace} places left to drill, and drills ${v.pace} of them a year. Each well adds ${usd(v.each)} on the day it is drilled, after its cost. Count each year’s wells at the end of that year, and use ${pct(RATE)} a year. You count only ${pct(v.keep)} of the total, because some wells will disappoint. What are the undrilled wells worth today?`,
         fields: [
           blank('year', 'Added by one year of drilling', a, 'usdm', { traps: [trap(2 * a, 'That is both years together.')] }),
-          blank('full', 'Both years, in today’s money', full, 'usdm', { decimals: 1, traps: [trap(i.today, 'That is what they would be worth if all of them could be drilled today.'), trap(roundTo((2 * a) / 1.1, 1), 'The second year has to come back two years.'), trap(roundTo((2 * a) / 1.21, 1), 'The first year only has to come back one year.')] }),
+          blank('full', 'Both years, in today’s money', first + second, 'usdm', { decimals: 1, traps: [trap(i.today, 'That is what they would be worth if all of them could be drilled today.'), trap(roundTo((2 * a) / 1.1, 1), 'The second year has to come back two years.'), trap(roundTo((2 * a) / 1.21, 1), 'The first year only has to come back one year.')] }),
           blank('keep', 'After the haircut', i.value, 'usdm', { decimals: 1, traps: [trap(full, `Now count ${pct(v.keep)} of it.`), trap(roundTo(i.today * v.keep, 1), 'The wells have to wait. Bring them back to today first.'), trap(roundTo(full * (1 - v.keep), 1), `That is what the haircut takes away. Keep ${pct(v.keep)}.`)] }),
         ],
         hints: ['One year of wells comes back one year, and the other comes back two.', `Each year of drilling adds ${usd(a)}. Divide it by 1.1 once, and once more for the second year.`],
@@ -182,7 +182,7 @@ export const drills: Drill[] = [
         seconds: 90,
       };
     }
-    const v = draw(rng, (r) => { const years = r.pick([8, 10, 12]); return { years, slow: r.step(10, 60, 5), each: r.step(1.5, 5, 0.5) }; }, (v) => { const a = v.slow * v.each; return a >= 40 && a <= 250 && whole(a); }), all = v.years * v.slow, a = inventory({ locations: all, perYear: v.slow, each: v.each, rate: RATE }), b = inventory({ locations: all, perYear: 2 * v.slow, each: v.each, rate: RATE }), ya = v.slow * v.each, yb = 2 * ya, left = roundTo(a.value, 1), right = roundTo(b.value, 1), gain = roundTo(right - left, 1);
+    const v = draw(rng, (r) => { const years = r.pick([8, 10, 12]); return { years, slow: r.step(10, 60, 5), each: r.step(1.5, 5, 0.5) }; }, (v) => { const a = v.slow * v.each, slow = annuity(a, RATE, v.years), fast = annuity(2 * a, RATE, v.years / 2); return a >= 40 && a <= 250 && whole(a) && addsUp(1, fast - slow, fast, -slow); }), all = v.years * v.slow, a = inventory({ locations: all, perYear: v.slow, each: v.each, rate: RATE }), b = inventory({ locations: all, perYear: 2 * v.slow, each: v.each, rate: RATE }), ya = v.slow * v.each, yb = 2 * ya, left = roundTo(a.value, 1), right = roundTo(b.value, 1), gain = roundTo(right - left, 1);
     return {
       kind: 'grid', unit: 'usdm', prompt: `${who} has ${all} places left to drill. Each well adds ${usd(v.each)} on the day it is drilled, after its cost. The company can pay for ${v.slow} wells a year. A buyer with more rigs could drill ${2 * v.slow}. Count each year’s wells at the end of that year, at ${pct(RATE)}. What are the same wells worth to each of them today? You may need a calculator.`,
       head: ['$ in millions', `${v.slow} a year`, `${2 * v.slow} a year`],
@@ -258,7 +258,7 @@ export const drills: Drill[] = [
   drill('energy.nav/walk', 'Walk me through this NAV', [2], (rng) => {
     const v = company(rng), n = navFromParts({ flowing: v.flowing, undrilled: v.undrilled, overhead: v.office, plugging: v.plug, netDebt: v.debt, shares: v.shares, price: v.price }), off = v.office + v.plug, oil = rng.step(60, 80, 1);
     return {
-      kind: 'recall', prompt: `You finished a NAV for ${lower(producer(rng))} last night, with the strip and then ${each(oil)} flat. In the lift your VP says: “Walk me through it.” Answer out loud, in about a minute.`,
+      kind: 'recall', prompt: `You finished a NAV for ${lower(producer(rng))} last night, with the strip and then ${each(oil)} flat. In the elevator your VP says: “Walk me through it.” Answer out loud, in about a minute.`,
       show: [facts([fact('Flowing wells', v.flowing, 'usdm'), fact('Undrilled wells, after a haircut', v.undrilled, 'usdm'), fact('Head office', v.office, 'usdm'), fact('Plugging the wells', v.plug, 'usdm'), fact('Net debt', v.debt, 'usdm'), fact('Diluted shares', v.shares, 'shares'), fact('Share price', v.price, 'ps')])],
       points: [
         { id: 'flow', text: `Start with the flowing wells, ${usd(v.flowing)}: their cash until they are empty, discounted at about 10%.`, must: true }, { id: 'drill', text: `Then the undrilled wells, ${usd(v.undrilled)}: on a schedule, after their cost, with a haircut.`, must: true }, { id: 'off', text: `Take off ${usd(off)} for head office and plugging, and ${usd(v.debt)} of net debt.`, must: true },
