@@ -50,7 +50,7 @@ export const questions: Question[] = [
     trap: 'Saying that debt raises the return and leaving it there. It makes good years better and bad years worse, and the interviewer wants both halves.',
     follow: [
       { ask: 'Then why not borrow all $500m?', answer: 'Lenders wouldn’t do it. They want someone else’s money to be lost first. And interest at 8% would be $40m, most of what the company makes, so one bad year would finish it.' },
-      { ask: 'How much does the tax saving add?', answer: 'Interest of $24m saves $6m of tax a year at 25%. On my $200m that’s 3% a year. It’s a real help, but nobody buys a company for it.' },
+      { ask: 'How much does the tax saving add?', answer: 'Interest of $24m saves up to $6m of tax a year at 25%. On my $200m that’s 3% a year. It can be less, because the US limits how much interest a large company may deduct. It’s a real help, but nobody buys a company for it.' },
     ],
     options: [
       { text: 'Lenders get a fixed amount, so owners keep all the profit above it', correct: true, why: 'The same dollars of profit are earned on a smaller check, as long as the company earns more than the loan costs.' },

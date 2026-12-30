@@ -14,7 +14,8 @@ interface RangeLink extends Link { top: number; bottom: number; left: number; ri
 
 /** The links into one sheet. */
 class Into {
-  readonly single = new Map<number, Link[]>();
+  /** Most cells have one reader, and then there is no list. */
+  readonly single = new Map<number, Link | Link[]>();
   readonly columns: (RangeLink[] | undefined)[] = [];
   readonly wide: RangeLink[] = [];
 }
@@ -26,15 +27,17 @@ export class Links {
 
   /** Notes down everything a formula reads. Links made for its older formula die by themselves. */
   add(cell: Cell, reads: readonly Area[]): void {
-    const { version } = cell;
+    if (!reads.length) return;
+    const { version } = cell, one: Link = { cell, version };
     for (const a of reads) {
       let into = this.into.get(a.sheet);
       if (!into) this.into.set(a.sheet, (into = new Into()));
       if (a.rows * a.cols <= SMALL) {
         for (let r = a.top; r <= a.bottom; r++) for (let c = a.left; c <= a.right; c++) {
           const at = c * ROWS + r, list = into.single.get(at);
-          if (list) list.push({ cell, version });
-          else into.single.set(at, [{ cell, version }]);
+          if (!list) into.single.set(at, one);
+          else if (Array.isArray(list)) list.push(one);
+          else into.single.set(at, [list, one]);
         }
         continue;
       }
@@ -49,7 +52,8 @@ export class Links {
     const into = this.into.get(sheet);
     if (!into) return;
     const at = col * ROWS + row, single = into.single.get(at);
-    if (single) {
+    if (single && !Array.isArray(single)) { if (alive(single)) see(single.cell); else into.single.delete(at); }
+    else if (single) {
       let dead = 0;
       for (const l of single) if (alive(l)) see(l.cell); else dead++;
       if (dead) into.single.set(at, single.filter(alive));

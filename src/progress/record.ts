@@ -20,7 +20,7 @@ export function weeks(attempts: readonly Attempt[]): Week[] {
 }
 
 export interface Did { kind: DoneKind; /** "3 lessons" needs both. */ one: string; more: string; n: number; last: number; /** The id of the last one, without its kind. */ lastId: string; best?: number }
-const NAMES: Partial<Record<DoneKind, [one: string, more: string]>> = { lesson: ['lesson', 'lessons'], sheet: ['model built', 'models built'], interview: ['interview', 'interviews'], deal: ['deal', 'deals'], lab: ['lab', 'labs'], mission: ['lab task', 'lab tasks'], puzzle: ['puzzle', 'puzzles'], shortcut: ['shortcut round', 'shortcut rounds'] };
+const NAMES: Partial<Record<DoneKind, [one: string, more: string]>> = { lesson: ['lesson', 'lessons'], sheet: ['model', 'models'], interview: ['interview', 'interviews'], deal: ['deal', 'deals'], lab: ['lab', 'labs'], mission: ['lab task', 'lab tasks'], puzzle: ['puzzle', 'puzzles'], shortcut: ['shortcut round', 'shortcut rounds'] };
 /** Interviews and deals count every time they were done. A lesson read twice is still one lesson. */
 const EACH = new Set<DoneKind>(['interview', 'deal', 'shortcut']);
 export function did(done: readonly (Done & { id: string })[]): Did[] {

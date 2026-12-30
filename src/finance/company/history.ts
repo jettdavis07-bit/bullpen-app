@@ -8,6 +8,7 @@ import { Rng } from '~/core/rng';
 import { nextYear, type Extra, type Parcel, type YearDrivers } from '../forecast';
 import { totalBs, totalCf, totalIs } from '../statements';
 import type { Year } from '../types';
+import { countsFor } from './counts';
 import type { Health, OwnerKind, Plan, Span } from './shape';
 import { NOTHING_HAPPENED, type Happened } from './turns';
 
@@ -17,6 +18,8 @@ export interface Past {
   history: Year[];
   /** What the year's turns came to, one for each year. */
   happened: Happened[];
+  /** What it counts besides money: a list for each, with the opening year first. */
+  counts: number[][];
   /** The habits the company ends with. The outlook starts from them. */
   habits: { grossMargin: number; sga: number; rd: number; stockComp: number; /** Depreciation as a share of the equipment it opens the year with. */ wear: number; growth: number; rate: number; cashRate: number; payout: number; minCash: number };
 }
@@ -60,8 +63,13 @@ export function live(p: Plan): Past {
 
   // Sales. The last year is where the plan wants it, and the opening year follows from the growth in between.
   const [slow, fast] = m.growth, base = sick ? slow - draw('decline', [0.02, 0.065]) : lerp(slow, fast, draw('pace', LEVEL[health].growth));
+  // Where the market sets the price, it moves by itself, with half of last year's move still in it. A story about prices or costs has its year to itself.
+  const told = (t: number): boolean => inYear(t, (d) => d.price) !== 0 || effect(t, (d) => d.gross, once) !== 0;
+  const market = years.reduce<number[]>((a, t) => [...a, !m.swing || told(t) ? a[t - 1] ?? 1 : Math.exp(0.5 * Math.log(a[t - 1] ?? 1) + wobble(`market ${t}`, m.swing))], []);
   const smallest = p.business.sheds == null ? 0 : p.business.parts[p.business.sheds][1] / sum(p.business.parts.map((x) => x[1]));
-  const own = years.map((t) => roundTo(base + wobble(`growth ${t}`, 0.012) + effect(t, (d) => d.growth, once) + inYear(t, (d) => d.price), 3));
+  // Whoever loses its largest customer sells less that year, however well the rest is going, and whoever wins a large one sells more.
+  const is = (t: number, id: string): boolean => turns.some((x) => x.at === t && x.kind.id === id);
+  const own = years.map((t) => clamp(roundTo((1 + base + wobble(`growth ${t}`, 0.012) + effect(t, (d) => d.growth, once) + inYear(t, (d) => d.price)) * (market[t] / (market[t - 1] ?? 1)) - 1, 3), is(t, 'big-win') ? 0.015 : -0.9, is(t, 'lost-customer') ? -0.02 : 9));
   const bought = years.map((t) => inYear(t, (d) => d.buys)), left = years.map((t) => (turns.some((x) => x.at === t && x.does.sells) ? smallest : 0));
   const opening = p.sales / years.reduce((a, t) => a * (1 + own[t] + bought[t] - left[t]), 1);
 
@@ -70,18 +78,26 @@ export function live(p: Plan): Past {
   const lean = wobble('lean', 0.12), fallen = draw('fallen', [0.52, 0.8]);
   const profit0 = span(m.ebitda, 'start', 0), profit1 = sick ? m.ebitda[0] * fallen : span(m.ebitda, 'end', 0);
   const gross0 = span(m.gross, 'start', lean), gross1 = sick ? m.gross[0] - (m.ebitda[0] - profit1) * 0.75 : span(m.gross, 'end', lean);
+  // Statements are rounded to $0.1m, which a small company can see in its margins. This keeps the rounding from carrying them out of the industry's range.
+  const grain = 0.15 / Math.min(opening, p.sales);
   const rd = (m.rd ?? 0) * draw('research', [0.85, 1.15]), stockPay = (m.stock ?? 0.004) * STOCK_PAY[firm] * draw('stock pay', [0.8, 1.2]);
-  const along = (a: number, b: number, t: number): number => lerp(a, b, T > 1 ? t / (T - 1) : 1), least = Math.max(trade.ebitda[0] * 1.15, m.ebitda[0] * 0.3);
-  const margins = years.map((t) => {
-    const g0 = along(gross0, gross1, t) * (1 + wobble(`gross ${t}`, 0.006)), sgaBase = Math.max(0.012, g0 - rd - stockPay - along(profit0, profit1, t));
-    const price = turns.filter((x) => x.at <= t).reduce((a, x) => a * (1 + x.does.price), 1);
+  const along = (a: number, b: number, t: number): number => lerp(a, b, T > 1 ? t / (T - 1) : 1), least = Math.max(trade.ebitda[0] * 1.15, m.ebitda[0] * 0.3) + grain;
+  // A year with a story about margins has them to itself: the slow drift and small moves wait, and so does the way back from an earlier story. Otherwise the numbers could say the opposite of the sentence.
+  const calm = years.filter((t) => t > 0 && !told(t)), usual = years.map((t) => calm.filter((x) => x <= t).length / Math.max(1, calm.length)), quiet = years.map((t) => Math.max(0, ...calm.filter((x) => x <= t)));
+  const since = (t: number, start: number): number => (t < start ? -1 : t - start - years.filter((x) => x > start && x <= t && told(x)).length), push = (t: number): number => sum(turns.map((x) => stays(x.does.gross, since(t, x.at))));
+  const margins: { gross: number; sga: number; rd: number; stockPay: number }[] = [];
+  for (const t of years) {
+    const g0 = lerp(gross0, gross1, usual[t]) * (1 + wobble(`gross ${quiet[t]}`, 0.006)), sgaBase = Math.max(0.012, g0 - rd - stockPay - along(profit0, profit1, t));
+    const price = turns.filter((x) => x.at <= t).reduce((a, x) => a * (1 + x.does.price), market[t]);
     // A price rise adds to sales and to gross profit in dollars, and leaves the cost of goods alone.
-    const gross = clamp(1 - (1 - g0 * (1 + effect(t, (d) => d.gross, stays))) / price, trade.gross[0], trade.gross[1]);
-    const sga = Math.max(0.01, sgaBase * (1 + effect(t, (d) => d.sga, stays))), research = rd * (1 + effect(t, (d) => d.rd, stays));
+    const gross = clamp(1 - (1 - g0 * (1 + push(t))) / price, trade.gross[0] + grain, trade.gross[1] - grain);
+    // Overhead moves the way its story says, at least half as far as the story alone would take it.
+    const cut = effect(t, (d) => d.sga, once), before = margins[t - 1]?.sga ?? 0, planned = Math.max(0.01, sgaBase * (1 + effect(t, (d) => d.sga, stays)));
+    const sga = !cut || !t ? planned : cut < 0 ? Math.min(planned, before * (1 + cut / 2)) : Math.max(planned, before * (1 + cut / 2)), research = rd * (1 + effect(t, (d) => d.rd, stays));
     // Even a bad year has a floor: below it the company would have closed, and there would be no story to tell.
     const over = Math.max(0, least - (gross - sga - research - stockPay)), spare = Math.max(0, gross - sga - research - stockPay - trade.ebitda[1] * 0.985);
-    return { gross, sga: Math.max(0.005, sga - over + spare), rd: research, stockPay };
-  });
+    margins.push({ gross, sga: Math.max(0.005, sga - over + spare), rd: research, stockPay });
+  }
 
   // How it runs: equipment, days, leases, cash.
   const plant = m.ppe * draw('plant', [0.86, 1.14]), wear = m.dep / m.ppe, care = { strong: 1.04, steady: 1, stretched: 0.84, troubled: 0.5 }[health];
@@ -95,10 +111,15 @@ export function live(p: Plan): Past {
   const owes = (() => { const [a, b] = firm === 'sponsor' ? OWES[health].sponsor : OWES[health].own; return Math.min(8, lerp(a, b, at.fork('owes').next()) * trade.borrows); })();
   const lease = (m.lease ?? 0.02) * draw('leases', [0.8, 1.2]);
 
+  // Wells change hands by themselves: the old owner collects and pays the bills from before the day of the sale. A company comes with its receivables, stock and bills.
+  const wells = trade.goodwill === false, bills = (s: number, cogs: number, d: YearDrivers) => (wells ? { receivables: 0, inventory: 0, payables: 0, accrued: 0 } : { receivables: roundTo((s * d.dso) / 365, 1), inventory: roundTo((cogs * d.dio) / 365, 1), payables: roundTo((cogs * d.dpo) / 365, 1), accrued: roundTo(s * d.accruedPct, 1) });
+
   /** The whole run from one guess at the opening debt. */
   const run = (debt0: number): Past => {
     const first = openingYear(p, { sales: opening, gross: gross0, profit: profit0, rd, stockPay, plant, wear, lease, debt: debt0, cash: cashAim, days: ([0, 1, 2] as const).map((i) => Math.round(m.days[i] * draw(`days ${i}`, [0.88, 1.12]))), draw });
     const history: Year[] = [], happened: Happened[] = [];
+    // Wells and land are carried at what was paid for them, so a producer that was bought has more on its books than its kind usually does, and keeps it.
+    const steady = wells ? Math.max(plant, first.bs.ppe / first.is.revenue) : plant;
     let prev = first;
     for (const t of years) {
       const x = margins[t], sales = prev.is.revenue * (1 + own[t] + bought[t] - left[t]), h: Happened = { ...NOTHING_HAPPENED, rate: rates[t] }, extra: Extra = {}, r = (v: number): number => roundTo(v, 1);
@@ -110,14 +131,14 @@ export function live(p: Plan): Past {
 
       if (bought[t]) {
         const s = bought[t] * prev.is.revenue, cogs = s * (1 - x.gross), price = s * typical * trade.multiple * draw('price paid', [0.55, 0.8]);
-        const parcel: Parcel = { price: r(price), revenue: r(s), receivables: r((s * d.dso) / 365), inventory: r((cogs * d.dio) / 365), payables: r((cogs * d.dpo) / 365), accrued: r(s * d.accruedPct), deferredRevenue: r(s * d.deferredRevenuePct) };
+        const parcel: Parcel = { price: r(price), revenue: r(s), ...bills(s, cogs, d), deferredRevenue: wells ? 0 : r(s * d.deferredRevenuePct) };
         const inUse = parcel.receivables! + parcel.inventory! - parcel.payables! - parcel.accrued! - parcel.deferredRevenue!, rest = Math.max(0, parcel.price - inUse);
-        parcel.ppe = r(Math.min(rest * 0.75, s * plant)); parcel.intangibles = r((rest - parcel.ppe) * 0.4);
+        parcel.ppe = wells ? r(rest) : r(Math.min(rest * 0.75, s * plant)); parcel.intangibles = r((rest - parcel.ppe) * 0.4);
         extra.bought = parcel; h.paid = parcel.price; h.brought = parcel.revenue!; d.amortization += r(parcel.intangibles / 10);
       }
       if (left[t]) {
         const s = left[t] * prev.is.revenue, cogs = s * (1 - x.gross), part = p.business.parts[p.business.sheds!];
-        const parcel: Parcel = { price: r(s * typical * (part[2] ?? 1) * trade.multiple * draw('price got', [0.55, 0.8])), revenue: r(s), receivables: r((s * d.dso) / 365), inventory: r((cogs * d.dio) / 365), payables: r((cogs * d.dpo) / 365), accrued: r(s * d.accruedPct), ppe: r(prev.bs.ppe * left[t]), goodwill: r(prev.bs.goodwill * left[t]), intangibles: r(prev.bs.intangibles * left[t]) };
+        const parcel: Parcel = { price: r(s * typical * (part[2] ?? 1) * trade.multiple * draw('price got', [0.55, 0.8])), revenue: r(s), ...bills(s, cogs, d), ppe: r(prev.bs.ppe * left[t]), goodwill: r(prev.bs.goodwill * left[t]), intangibles: r(prev.bs.intangibles * left[t]) };
         extra.sold = parcel; h.proceeds = parcel.price; h.gone = parcel.revenue!; h.part = part[0]; d.amortization = r(d.amortization * (1 - left[t]));
       }
       const lost = turns.filter((e) => e.at === t).map((e) => e.does.writesDown);
@@ -130,7 +151,7 @@ export function live(p: Plan): Past {
       // Equipment wears out at a steady rate, and spending on it keeps up with sales unless money is short.
       const built = effect(t, (e) => e.builds, once), held = prev.bs.ppe + (extra.bought?.ppe ?? 0) - (extra.sold?.ppe ?? 0) - extra.wroteDown.ppe!, worn = wear * held;
       h.built = inYear(t, (e) => e.builds[0] ?? 0) ? r(inYear(t, (e) => e.builds[0] ?? 0) * prev.bs.ppe) : 0;
-      const capex = Math.max(worn * 0.25, (worn + (plant * sales - held) * 0.75) * care) + built * prev.bs.ppe;
+      const capex = (m.renews ? worn * m.renews * care : Math.max(worn * 0.25, (worn + (steady * sales - held) * 0.75) * care)) + built * prev.bs.ppe;
       d.depPct = worn / sales; d.capexPct = Math.max(capex, h.built * 1.05) / sales;
       extra.newLeases = Math.max(r(lease * sales) - prev.bs.leases, -r(prev.bs.leases * 0.12));
       extra.taxPutOff = trade.putsOff;
@@ -158,7 +179,7 @@ export function live(p: Plan): Past {
       history.push(y); happened.push(h); prev = y;
     }
     const x = margins[T - 1];
-    return { opening: first, history, happened, habits: { grossMargin: x.gross, sga: x.sga, rd: x.rd, stockComp: x.stockPay, wear, growth: base, rate: rates[T - 1], cashRate, payout, minCash } };
+    return { opening: first, history, happened, counts: [], habits: { grossMargin: x.gross, sga: x.sga, rd: x.rd, stockComp: x.stockPay, wear, growth: base, rate: rates[T - 1], cashRate, payout, minCash } };
   };
 
   // Each round moves the opening debt by however much the last one missed. Interest on the difference is all that is left over, so three rounds are plenty.
@@ -171,7 +192,8 @@ export function live(p: Plan): Past {
     debt = clamp(debt + miss, 0, lent);
     past = run(debt);
   }
-  return past;
+  const counts = countsFor(p, past.opening, past.history), [main] = counts;
+  return { ...past, counts, happened: main ? past.happened.map((h, t) => ({ ...h, count: main[t + 1], opened: Math.max(0, main[t + 1] - main[t]) })) : past.happened };
 }
 
 interface Start { sales: number; gross: number; profit: number; rd: number; stockPay: number; plant: number; wear: number; lease: number; debt: number; cash: number; days: number[]; draw(what: string, span: Span): number }
@@ -180,7 +202,8 @@ interface Start { sales: number; gross: number; profit: number; rd: number; stoc
 function openingYear(p: Plan, o: Start): Year {
   const { money: m, trade, owner } = p, r = (x: number): number => roundTo(x, 1), sales = r(o.sales), cogs = r(sales * (1 - o.gross)), ebitda = sales * o.profit, at = new Rng(p.seed);
   const receivables = r((sales * o.days[0]) / 365), inventory = r((cogs * o.days[1]) / 365), payables = r((cogs * o.days[2]) / 365), prepaid = r(sales * (m.prepaid ?? 0.012)), accrued = r(sales * (m.accrued ?? 0.05)), deferredRevenue = r(sales * (m.deferred ?? 0));
-  const ppe = r(sales * o.plant), leases = r(sales * o.lease), debt = r(o.debt), cash = r(sales * o.cash), taxesPayable = r(sales * 0.004), dtl = r(ppe * 0.25 * clamp(trade.putsOff * 0.9, 0.05, 0.6));
+  let ppe = r(sales * o.plant);
+  const leases = r(sales * o.lease), debt = r(o.debt), cash = r(sales * o.cash), taxesPayable = r(sales * 0.004), dtl = r(ppe * 0.25 * clamp(trade.putsOff * 0.9, 0.05, 0.6));
   const inUse = receivables + inventory + prepaid + ppe - payables - accrued - deferredRevenue;
 
   // A few larger companies have a partner in a subsidiary, a stake in someone else, or preferred stock.
@@ -193,7 +216,8 @@ function openingYear(p: Plan, o: Start): Year {
   const price = owner.kind === 'sponsor' ? Math.max(ebitda * trade.multiple * dear * o.draw('entry', [0.88, 1.12]), debt / 0.72) : 0;
   const wanted = owner.kind === 'sponsor' ? Math.max(0, price - inUse) : owner.kind === 'public' ? sales * (m.goodwill ?? 0.15) * o.draw('appetite', [0.3, 1.7]) : sales * (m.goodwill ?? 0.15) * o.draw('appetite', [0, 0.35]);
   // Lenders want to see some equity. Where the debt is large it was mostly borrowed to buy things, so there is goodwill to show for it.
-  const extra = Math.max(wanted, (others - inUse + 0.14 * inUse) / 0.86), intangibles = r(extra * 0.38), goodwill = r(extra - intangibles);
+  const extra = Math.max(wanted, (others - inUse + 0.14 * inUse) / 0.86), none = trade.goodwill === false, intangibles = none ? 0 : r(extra * 0.38), goodwill = none ? 0 : r(extra - intangibles);
+  if (none) ppe = r(ppe + extra);
 
   const assets = cash + receivables + inventory + prepaid + ppe + leases + intangibles + goodwill + investments, equity = assets - payables - accrued - deferredRevenue - taxesPayable - debt - leases - dtl;
   const common = equity - preferred - nci, paidIn = { public: 0.45, family: 0.06, founder: 0.12, sponsor: 0.94, employees: 0.25 }[owner.kind], commonStock = r(common * paidIn);

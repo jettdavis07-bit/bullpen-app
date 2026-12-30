@@ -36,7 +36,7 @@ export const questions: Question[] = [
       { id: 'dcf', text: 'Says a DCF can land anywhere, depending on what goes into it.', must: true },
       { id: 'change', text: 'Says the order can change, and gives an example.', must: true },
     ],
-    trap: 'Reciting an order as a rule. The next question is always "and when is that not true?"',
+    trap: 'Reciting an order as a rule. The next question is always “and when is that not true?”',
     follow: [
       { ask: 'Why is the buyout model so often the lowest?', answer: 'The fund works backward from the return it needs, and it usually has no other business to cut costs with. That makes it a useful floor. If nobody else turns up, a fund might still pay that much.' },
       { ask: 'Where does liquidation value fit?', answer: 'Below all of them, for a healthy company. It is what the trucks and buildings would fetch if it closed. It starts to matter when a company loses money every year and nobody can fix it.' },
@@ -82,7 +82,7 @@ export const questions: Question[] = [
       { id: 'match', text: 'Says when another would be better, such as a DCF for a toll road.', must: true },
       { id: 'reason', text: 'Gives a rule for choosing, such as where you have to guess the least.' },
     ],
-    trap: 'Stopping at "it depends". It does, and the interviewer knows that. Pick one, and then say what would change your mind.',
+    trap: 'Stopping at “it depends”. It does, and the interviewer knows that. Pick one, and then say what would change your mind.',
     follow: [
       { ask: 'When is a DCF the wrong tool?', answer: 'When the cash cannot be forecast, such as a young company with no product yet. Also for a bank, where borrowing is the business, so cash flow before interest means very little.' },
       { ask: 'Is a DCF not the most correct one, in theory?', answer: 'In theory, yes. A company is worth the cash it will pay out. In practice, often well over half of the answer comes from the years after the forecast. A small change there can move it by more than the gap between the other methods.' },
@@ -189,7 +189,7 @@ export const questions: Question[] = [
     id: 'val.methods-10', skills: ['val.methods', 'val.precedents', 'ma.process'], level: 3, asks: 3,
     ask: 'The owner of a company with $5m of EBITDA says he will only sell for 10 times. You think it is worth 6 to 7. What do you do?',
     short: 'I would ask where the 10 came from. There is usually a story behind it, such as a friend’s sale, or what he needs to retire on. Then I would show him what companies like his have sold for. 6 to 7 times is $30m to $35m, and he has $50m in mind. I would also show him what the ones at 10 times had that his does not. If he still wants $50m, I would tell him plainly that I do not think we can get it, even if that costs us the work.',
-    full: 'He will probably do this only once. The price is also what somebody is telling him thirty years of work was worth, so go gently.\n\nSay the friend did get "$50m" for a company like his. When you read the deal, it was $35m in cash and $15m that would only be paid if sales doubled. That is 7 times for certain, and 10 times if everything went right.\n\nThere are honest ways to get him closer:\n\n- **An [[earnout]].** The buyer pays more later if results come through.\n- **Keep a share.** Sell 70% now and the rest in a few years, when it may be worth more.\n- **Wait two years,** and fix what is holding the [[multiple]] down.\n\n> say: Here is what buyers have paid. Here is what would have to change for someone to pay ten.',
+    full: 'He will probably do this only once. The price is also what somebody is telling him thirty years of work was worth, so go gently.\n\nSay the friend did get “$50m” for a company like his. When you read the deal, it was $35m in cash and $15m that would only be paid if sales doubled. That is 7 times for certain, and 10 times if everything went right.\n\nThere are honest ways to get him closer:\n\n- **An [[earnout]].** The buyer pays more later if results come through.\n- **Keep a share.** Sell 70% now and the rest in a few years, when it may be worth more.\n- **Wait two years,** and fix what is holding the [[multiple]] down.\n\n> say: Here is what buyers have paid. Here is what would have to change for someone to pay ten.',
     points: [
       { id: 'ask', text: 'Asks where the 10 came from.', must: true },
       { id: 'evidence', text: 'Shows real sales of similar companies: $30m to $35m, against $50m.', must: true },

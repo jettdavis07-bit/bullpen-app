@@ -69,7 +69,7 @@ export const lesson: Lesson = {
       work: (v) => {
         const g = grow(v);
         return {
-          out: [out('Profit in the fifth year', g.years[YEARS - 1].profit), out('Lowest the bank balance gets', g.lowest, { strong: true })],
+          out: [out('Profit in the fifth year', g.years[YEARS - 1].profit), out('Lowest bank balance', g.lowest, { strong: true })],
           say: g.out ? `It makes a profit every year, and it runs out of cash in year ${g.out}.` : 'It makes a profit every year, and it never runs out of cash.',
           chart: { kind: 'line', x: range(YEARS, 1), xLabel: 'Year', series: [{ name: 'In the bank', values: g.years.map((y) => y.cash) }, { name: 'Profit', values: g.years.map((y) => y.profit) }], unit: 'usdm' },
         };

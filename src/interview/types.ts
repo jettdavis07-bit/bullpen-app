@@ -119,4 +119,6 @@ export interface Tape {
   live: boolean;
   /** What the interviewer said about the decision, once it was put into words. */
   words?: string;
+  /** The superday this is part of. When it ends, the room goes back to that day instead of to the report. */
+  day?: string;
 }

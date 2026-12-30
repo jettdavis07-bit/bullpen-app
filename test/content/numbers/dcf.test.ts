@@ -13,6 +13,9 @@ import { questions as levered } from '~/content/questions/dcf/levered';
 import { questions as sens } from '~/content/questions/dcf/sens';
 import { questions as tv } from '~/content/questions/dcf/tv';
 import { questions as wacc } from '~/content/questions/dcf/wacc';
+import { apv, leveredDcf, project, sensitivity, valueDcf, type DcfInput } from '~/finance/dcf';
+import { annuity, irr as irrOf, npv as npvOf, perpetuity } from '~/finance/tvm';
+import { costOfEquity, peerBeta, relever, unlever as strip, wacc as weighted } from '~/finance/wacc';
 import { partOf, says } from '../../helpers/says';
 
 const all: Question[] = [...fcf, ...capm, ...wacc, ...tv, ...discount, ...sens, ...levered];
@@ -451,6 +454,65 @@ it('dcf.levered-04: two mistakes', () => {
 it('dcf.levered-05: the business, then the debt', () => {
   const alone = forever(60, 0.12), interest = 200 * 0.08, saved = interest * T, shield = forever(saved, 0.08);
   proves('dcf.levered-05', { short: [$(alone), $(interest), $(saved), $(shield), $(alone + shield)], full: [String(alone), $(interest), $(saved), String(shield), $(alone + shield)] }, ['$60m', '60', '12%', '$200m', '8%', '60%', '30%']);
+});
+
+// ---------------------------------------------------------------- the engines say the same
+
+it('gets the same whole valuations from the DCF engine', () => {
+  const whole = valueDcf({ forecast: range(5).map((i) => 22 * 1.1 ** i), rate: 0.1, terminal: { growth: 0.02 }, claims: { debt: 55 }, stack: { basicShares: 10 } });
+  says(all, 'dcf.fcf-01', { short: [$(whole.forecastPresent), $(whole.terminalPresent), $(whole.ev), $(whole.equity), `$${whole.price!.toFixed(0)} a share`], follow: [pct(whole.terminalShare!, 0)] });
+  const [year] = project({ revenue: 400, years: 1, growth: [0.25], ebitdaMargin: [120 / 500], da: [20 / 500], capex: [30 / 500], workingCapital: [0.05], tax: T });
+  says(all, 'dcf.fcf-02', { short: [$(year.ebitda), $(year.ebit), $(year.ebit - year.taxes), $(year.flow)] });
+  const growth = range(10).map((i) => 0.2 - (0.17 / 9) * i), flows = growth.map((_, i) => 10 * growth.slice(0, i + 1).reduce((v, g) => v * (1 + g), 1));
+  says(all, 'dcf.fcf-08', { full: [10, 5].map((n) => $(valueDcf({ forecast: flows.slice(0, n), rate: 0.1, terminal: { growth: 0.03 } }).ev, 0)) });
+
+  const both = valueDcf({ forecast: [0, 0, 0, 0, 35], rate: 0.1, terminal: { growth: 0.03, multiple: 8, metric: 65 } });
+  says(all, 'dcf.tv-01', { short: [$(both.byGrowth!.value), $(both.byMultiple!.value), `about ${$(both.byGrowth!.present, 0)}`] });
+  for (const n of [5, 10]) {
+    const v = valueDcf({ forecast: range(n).map((i) => 35 * 1.03 ** i), rate: 0.1, terminal: { growth: 0.03 } });
+    says(all, 'dcf.tv-04', { full: [$(v.forecastPresent, 0), $(v.terminalPresent, 0), $(v.ev), pct(v.terminalShare!, 0)] });
+  }
+  const hidden = (o: Partial<DcfInput>) => valueDcf({ forecast: [50], rate: 0.1, terminal: { multiple: 10, metric: 100 }, ...o });
+  says(all, 'dcf.tv-05', { short: [pct(hidden({}).byMultiple!.growth!), x(hidden({ terminal: { growth: 0.03, metric: 100 } }).byGrowth!.multiple!)], follow: [pct(hidden({ mid: true }).byMultiple!.growth!)] });
+});
+
+it('counts the years as the DCF engine does', () => {
+  const input: DcfInput = { forecast: [110, 121, 133.1, 146.41, 161.051], rate: 0.1, terminal: { growth: 0.03, multiple: 8, metric: 200 } }, end = valueDcf(input), mid = valueDcf({ ...input, mid: true });
+  expect([end.byGrowth!.t, end.byMultiple!.t, mid.byGrowth!.t, mid.byMultiple!.t]).toEqual([5, 5, 4.5, 5]);
+  says(all, 'dcf.discount-03', { full: mid.years.slice(0, 3).flatMap((y) => [y.present.toFixed(1), y.t.toFixed(1)]) });
+  says(all, 'dcf.discount-04', { short: [$(500 * mid.byMultiple!.factor, 0), $(500 * mid.byGrowth!.factor, 0)] });
+  const june: DcfInput = { forecast: [80, 88, 96.8], rate: 0.1, stub: 0.5, terminal: { growth: 0.03 } }, m = (v: number): string => `$${v.toFixed(1)}m`;
+  valueDcf(june).years.forEach((y, i) => expect(fullOf('dcf.discount-07')).toMatch(row(['Rest of this year', 'Next year', 'The year after'][i], m(y.counted), y.t.toFixed(1), m(y.present))));
+  expect(valueDcf({ ...june, mid: true }).years.map((y) => y.t)).toEqual([0.25, 1, 2]);
+});
+
+it('gets the same rates from the WACC engine', () => {
+  const market = { riskFree: 0.04, premium: 0.05 }, owes = (debt: number) => ({ debt, equity: 1, tax: T });
+  says(all, 'dcf.capm-01', { short: [`about ${pct(costOfEquity({ ...market, beta: 1.2 }), 0)}`] });
+  says(all, 'dcf.capm-03', { short: [`down to ${strip(1.3, owes(0.4)).toFixed(1)}`, `get ${relever(1, owes(0.2)).toFixed(2)}`] });
+  const peers = peerBeta([{ name: 'A', beta: 1.04, ...owes(0.4) }, { name: 'B', beta: 1.15, ...owes(0.2) }, { name: 'C', beta: 1.2, ...owes(0) }], owes(0.4));
+  says(all, 'dcf.capm-04', { short: [peers.median.toFixed(1), peers.beta.toFixed(1), pct(costOfEquity({ ...market, beta: peers.beta }))], full: peers.peers.map((p) => p.unlevered.toFixed(2)) });
+  const rate = (debt: number, equity: number, tax = T, up = 0): number => weighted({ debt, equity, costOfEquity: 0.11 + up, costOfDebt: 0.08 + up, tax }).value;
+  says(all, 'dcf.wacc-01', { short: [`WACC is ${pct(rate(100, 400), 0)}`] });
+  says(all, 'dcf.wacc-02', { short: [pct(rate(200, 200)), pct(rate(200, 600), 2)], full: [rate(200, 200), rate(200, 600)].map((r) => $(perpetuity(54, r, { growth: 0.03 }), 0)) });
+  for (const [share, afterTax] of [[0.2, 0.042], [0.4, 0.051], [0.6, 0.078]]) {
+    const mix = { debt: share, equity: 1 - share, tax: T }, own = costOfEquity({ ...market, beta: relever(1, mix) });
+    expect(fullOf('dcf.wacc-05')).toMatch(row(pct(share, 0), pct(afterTax), pct(own), pct(weighted({ ...mix, costOfEquity: own, costOfDebt: afterTax / (1 - T) }).value)));
+  }
+  says(all, 'dcf.wacc-10', { short: [((rate(20, 80, T, 0.01) - rate(20, 80)) * 100).toFixed(2)] });
+  says(all, 'dcf.sens-07', { short: [pct(rate(20, 80, 0.2), 2)], full: [[T, 75], [0.2, 80]].map(([t, kept]) => `$${(perpetuity(kept, rate(20, 80, t), { growth: 0.03 }) / 1000).toFixed(2)}bn`) });
+});
+
+it('gets the same answers for single sums, tables and the levered routes', () => {
+  says(all, 'dcf.discount-02', { short: [$(perpetuity(10, 0.08)), $(perpetuity(10, 0.08, { growth: 0.03 })), `about ${pct(annuity(10, 0.08, 30) / 125, 0)}`], follow: [$(perpetuity(10, 0.08, { due: true }))] });
+  says(all, 'dcf.discount-05', { short: [pct(irrOf([-100, 0, 121])!, 0), $(npvOf(0.08, [-100, 0, 121]))], full: [[-10, 15], [-100, 125]].flatMap((f) => [pct(irrOf(f)!, 0), $(npvOf(0.1, f))]) });
+  sensitivity({ forecast: [35], rate: 0.1, terminal: { growth: 0.03 } }, 'rate', [0.095, 0.1, 0.105], 'terminalGrowth', [0.025, 0.03, 0.035]).values
+    .forEach((r, i) => expect(fullOf('dcf.sens-03')).toMatch(row(['9.5%', '10.0%', '10.5%'][i], ...r.map((v) => $(v!, 0)))));
+  const direct = leveredDcf({ forecast: [75], debt: [250], interestRate: 0.08, growth: 0, tax: T, costOfEquity: 0.12 }).equity;
+  says(all, 'dcf.levered-02', { short: [`also ${$(direct)}`] });
+  expect(valueDcf({ forecast: [75], rate: 0.1, terminal: { growth: 0 }, claims: { debt: 250 } }).equity).toBeCloseTo(direct, 6);
+  const parts = apv({ forecast: [60], unleveredCost: 0.12, debt: [200], interestRate: 0.08, growth: 0, tax: T });
+  says(all, 'dcf.levered-05', { short: [$(parts.unlevered.ev), $(parts.shieldValue), $(parts.ev)] });
 });
 
 // ---------------------------------------------------------------- nothing left out

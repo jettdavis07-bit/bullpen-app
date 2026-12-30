@@ -37,7 +37,7 @@ export const questions: Question[] = [
     ],
     trap: 'Buying the shares back at the $12 strike. The company would pay today’s price, so $120m only gets it 6 million shares.',
     follow: [
-      { ask: 'There is a second batch: 10 million options at $25. Can you average the two strikes?', answer: 'No. Test each batch on its own. The $25 options are worth nothing at $20, so the answer is still 4 million. The average strike is $18.50, and using that on all 20 million options gives 1.5 million, which is too few.' },
+      { ask: 'There is a second batch: 10 million options at $25. Can you average the two strikes?', answer: 'No. Test each batch on its own. Nobody would use the $25 options at $20, so the answer is still 4 million. The average strike is $18.50, and using that on all 20 million options gives 1.5 million, which is too few.' },
       { ask: 'Do you count options that have not vested yet?', answer: 'I count every option outstanding that is in the money, because a buyer of the company has to deal with all of them. Some people count only the ones that can be used today, so I would say which I did.' },
     ],
     options: [
@@ -51,7 +51,7 @@ export const questions: Question[] = [
     id: 'ev.diluted-03', skills: ['ev.diluted', 'val.comps'], level: 2, asks: 2,
     ask: 'The income statement already gives a diluted share count. Why not just use that one?',
     short: 'Because it is an average over a past period, and I need today. Say a company started the year with 100 million shares and bought back 20 million halfway through. Its income statement is based on an average of 90 million, but only 80 million exist now. So I start with the count on the cover of the latest 10-K or 10-Q, which is from a recent date. Then I add options and stock units from the notes, at today’s share price.',
-    full: '[[Earnings per share]] needs an average, because the profit was earned all year by a changing number of shares. What the company is worth is a question about today.\n\nSay the stock is at $25. The company began the year with 100 million shares and bought back 20 million on July 1.\n\n| | Shares | Equity value |\n|---|---|---|\n| Average for the year | 90m | $2,250m |\n| What exists today | 80m | $2,000m |\n\nUse the average and you are $250m too high.\n\nThe reported count also tests the options at an average share price for the period. If the stock has jumped since, options that were worthless may now count.\n\nWhere to look instead:\n\n- **Cover of the [[10-K]] or [[10-Q]]:** basic shares on a recent date.\n- **Note on stock pay:** options with their strikes, and stock units not yet handed over.\n- **Note on debt:** what any convertible bond turns into.',
+    full: '[[Earnings per share]] needs an average, because the profit was earned all year by a changing number of shares. What the company is worth is a question about today.\n\nSay the stock is at $25. The company began the year with 100 million shares and bought back 20 million on July 1.\n\n| | Shares | Equity value |\n|---|---|---|\n| Average for the year | 90m | $2,250m |\n| What exists today | 80m | $2,000m |\n\nUse the average and you are $250m too high.\n\nThe reported count also tests the options at an average share price for the period. If the stock has jumped since, options that did not count then may count now.\n\nWhere to look instead:\n\n- **Cover of the [[10-K]] or [[10-Q]]:** basic shares on a recent date.\n- **Note on stock pay:** options with their strikes, and stock units not yet handed over.\n- **Note on debt:** what any convertible bond turns into.',
     points: [
       { id: 'average', text: 'The income statement count is an average over a past period.', must: true },
       { id: 'cover', text: 'Starts from the basic count on the cover of the latest 10-K or 10-Q.', must: true },
@@ -90,7 +90,7 @@ export const questions: Question[] = [
   {
     id: 'ev.diluted-05', skills: ['ev.diluted', 'ma.public'], level: 3, asks: 3,
     ask: 'A target trades at $20 and the offer is $30. It has 100 million basic shares, 10 million options struck at $12 and 5 million struck at $24. How many shares is the buyer paying for?',
-    short: '107 million. I have to redo the count at the offer price. At $30, the $12 options bring in $120m, which buys back 4 million shares, so they add 6 million. The $24 options were worthless at $20, but at $30 they count. They also bring in $120m and buy back 4 million, so they add 1 million. That makes 107 million shares, or $3.21bn. Keep the old count of 104 million and you are $90m short.',
+    short: '107 million. I have to redo the count at the offer price. At $30, the $12 options bring in $120m, which buys back 4 million shares, so they add 6 million. The $24 options did not count at $20, but at $30 they do. They also bring in $120m and buy back 4 million, so they add 1 million. That makes 107 million shares, or $3.21bn. Keep the old count of 104 million and you are $90m short.',
     full: 'Options are worth more when the share price is higher. So a higher offer does two things: it pays more for each share, and it brings in more shares.\n\n| | At $20 | At $30 |\n|---|---|---|\n| Basic shares | 100m | 100m |\n| From options struck at $12 | 4m | 6m |\n| From options struck at $24 | 0m | 1m |\n| Diluted shares | 104m | 107m |\n| Equity value | $2,080m | $3,210m |\n\nThe offer is 50% above the share price, but the buyer’s bill is 54% higher, because the count grew too.\n\nCheck it another way. In most cash deals, the holder of a $12 option is paid the difference: $30 less $12, or $18. Ten million of those cost $180m, which is the same as 6 million shares at $30.\n\n> rule: [[diluted shares|Diluted shares]] are always counted at a price. Change the price and count again.',
     points: [
       { id: 'redo', text: 'Says the count has to be redone at the offer price.', must: true },
@@ -106,7 +106,7 @@ export const questions: Question[] = [
     options: [
       { text: '107 million', correct: true, why: 'At $30 the $12 options add 6 million and the $24 options add 1 million.' },
       { text: '104 million', why: 'That is the count at $20. At $30 the options are worth more, so they add more shares.' },
-      { text: '106 million', why: 'That misses the $24 options, which are worth something once the price is $30.' },
+      { text: '106 million', why: 'That misses the $24 options, which count once the price is $30.' },
       { text: '115 million', why: 'That counts every option in full and forgets the strike the holders pay.' },
     ],
   },
@@ -114,7 +114,7 @@ export const questions: Question[] = [
     id: 'ev.diluted-06', skills: ['ev.diluted', 'acct.sbc'], level: 2, asks: 2,
     ask: 'A company has 2 million options with a $30 strike and 2 million restricted stock units. The stock is at $25. How many shares do you add?',
     short: '2 million, all from the stock units. A restricted stock unit is a promise of a share with nothing to pay, so it counts in full at any price. The options let people pay $30 for a share worth $25. Nobody would, so today they add nothing. If the stock went to $40, the units would still add 2 million. The options would bring in $60m, which buys back 1.5 million shares, so they would add half a million.',
-    full: 'These are two ways to pay people in stock.\n\n| | Option at $30 | Stock unit |\n|---|---|---|\n| What the holder pays | $30 | $0 |\n| Worth when the stock is at $25 | $0 | $25 |\n| Worth when the stock is at $40 | $10 | $40 |\n| Shares added at $25, for 2 million | 0.0m | 2.0m |\n| Shares added at $40, for 2 million | 0.5m | 2.0m |\n\n[[Stock options]] only pay off when the stock is above the strike. [[Restricted stock units]] are worth something as long as the stock is. That is why the units always count and the options have to pass a test.\n\nOnly add units that have not turned into shares yet. Once they have, those shares are in the basic count already, and adding them again counts them twice.',
+    full: 'These are two ways to pay people in stock.\n\n| | Option at $30 | Stock unit |\n|---|---|---|\n| What the holder pays | $30 | $0 |\n| What the holder gains at $25 | $0 | $25 |\n| What the holder gains at $40 | $10 | $40 |\n| Shares added at $25, for 2 million | 0.0m | 2.0m |\n| Shares added at $40, for 2 million | 0.5m | 2.0m |\n\n[[Stock options]] only pay off when the stock is above the strike. [[Restricted stock units]] are worth something as long as the stock is. That is why the units always count and the options have to pass a test.\n\nOnly add units that have not turned into shares yet. Once they have, those shares are in the basic count already, and adding them again counts them twice.',
     points: [
       { id: 'units', text: 'The stock units add 2 million, in full.', must: true },
       { id: 'options', text: 'The options add nothing, because $25 is below the strike.', must: true },
@@ -124,9 +124,10 @@ export const questions: Question[] = [
     follow: [
       { ask: 'Some of the units only pay out if the company hits its targets. Do they count?', answer: 'I would count what has been earned on results so far, and say so in a footnote. In a takeover I would read the plan and the merger agreement, because the deal often sets how many pay out.' },
       { ask: 'Which costs the shareholders more: one option or one stock unit?', answer: 'One unit, because its holder gets a whole share for nothing. That is why a company hands out fewer units than options for the same amount of pay.' },
+      { ask: 'Are the $30 options really worth nothing with the stock at $25?', answer: 'Not quite. The stock could still pass $30 before they run out, so somebody would pay for that chance. This method leaves that out, and so do most bankers. In a takeover, options struck above the offer price are usually cancelled for nothing.' },
     ],
     options: [
-      { text: '2 million', correct: true, why: 'All from the stock units. The options are worth nothing at $25.' },
+      { text: '2 million', correct: true, why: 'All from the stock units. Nobody would use the options at $25.' },
       { text: '4 million', why: 'That counts the options, and nobody pays $30 for a $25 share.' },
       { text: '2.5 million', why: 'That is the answer with the stock at $40, when the options add half a million.' },
       { text: 'None', why: 'True of the options. The stock units count at any price.' },

@@ -8,23 +8,23 @@ import type { OwnerKind, Place } from './shape';
 
 const words = (s: string): readonly string[] => s.split(' ');
 
-const FAMILIES = words('Abernathy Alcott Aldridge Ansley Averill Bascom Beckett Birdsall Blaisdell Brackett Bramwell Cantrell Cawley Colburn Corrigan Crandall Crowell Dabney Darrow Denholm Dorsey Drummond Dunning Eckert Ellery Farrow Fielding Forsythe Garrity Gifford Griswold Haddon Halstead Hargrove Harlan Hartwell Haskell Hendry Holcomb Jessup Kendrick Kettering Langford Lathrop Lowry Mabry Maddox Marlow Merritt Middleton Ormond Osgood Penrose Pickett Quimby Ridley Rowland Seward Sibley Stratton Thayer Tilden Trask Tuttle Upton Wainwright Whitaker Whitcomb Wickham Wolcott Yancey');
+const FAMILIES = words('Abernathy Alcott Ansley Averill Bascom Beckett Birdsall Blaisdell Brackett Bramwell Cantrell Carrick Cawley Chadbourne Colburn Corrigan Crandall Crowell Dabney Darrow Dorsey Dunbar Dunning Eckert Ellery Ellsworth Farrow Fielding Forsythe Garrity Gifford Haddon Halstead Hargrove Hathorne Hendry Holcomb Kendrick Kimbrough Langford Lathrop Lowry Mabry Maddox Merritt Ormond Osgood Pemberton Penrose Pickett Quimby Radcliffe Rowland Rutledge Seward Stratton Tarleton Thackeray Tilden Wainwright Wetherby Whitcomb Wickham Wolcott');
 /** Family names that turn up more in one part of the country, by state. */
 const LOCAL: readonly (readonly [states: string, names: readonly string[]])[] = [
-  ['Louisiana Mississippi', words('Arceneaux Broussard Dugas Fontenot Guidry Landreneau Robichaux Thibodeaux Trahan')],
+  ['Louisiana Mississippi', words('Arceneaux Dugas Fontenot Guidry Landreneau Robichaux Thibodeaux Trahan')],
   ['Texas New-Mexico Arizona', words('Armijo Burleson Cantu Delgado Escobedo Luckett McCrary Montoya Stallings Trevino Villarreal')],
   ['Minnesota Wisconsin North-Dakota South-Dakota Iowa Nebraska', words('Dietrich Halvorsen Haugen Krueger Lindgren Nygaard Schroeder Steffen Vandermeer')],
-  ['Ohio Michigan Illinois Indiana Pennsylvania', words('Haupt Kaczmarek Kowalski Novak Oberlin Schroeder Steffen Vandermeer Zielinski')],
-  ['New-York Massachusetts Connecticut Rhode-Island New-Hampshire Maine Vermont Maryland', words('Cavanaugh Donnelly Ferrante Gagnon Moretti Ouellette Pellegrini Santoro')],
+  ['Ohio Michigan Illinois Indiana Pennsylvania', words('Haupt Kaczmarek Novak Oberlin Schroeder Steffen Vandermeer Zielinski')],
+  ['New-York Massachusetts Connecticut Rhode-Island New-Hampshire Maine Vermont Maryland', words('Cavanaugh Ferrante Gagnon Moretti Ouellette Pellegrini Santoro')],
   ['Tennessee Kentucky Alabama Georgia Arkansas Missouri Oklahoma Kansas South-Carolina North-Carolina Virginia Florida', words('Culpepper Gentry Harkness Ledbetter Mayhew Satterfield Tisdale Tolliver')],
-  ['California Washington Oregon Utah Idaho Nevada Colorado Wyoming Montana', words('Avila Christensen Esparza Ishikawa Jorgensen Medeiros Nakagawa Olmstead Sandhu Vartanian')],
+  ['California Washington Oregon Utah Idaho Nevada Colorado Wyoming Montana', words('Avila Esparza Ishikawa Medeiros Nakagawa Olmstead Sandhu Vartanian')],
 ];
 const localNames = (state: string): readonly string[] => LOCAL.find(([states]) => states.split(' ').includes(state.replace(' ', '-')))?.[1] ?? [];
 
 const LAND = words('Alder Bramble Briar Cedar Copper Cottonwood Dogwood Elk Fern Flint Hawthorn Heron Hickory Kestrel Lantern Larch Laurel Linden Marsh Osprey Otter Pecan Plover Quail Quarry Sable Slate Spruce Sycamore Tamarack Thistle Timber Walnut Willow Wren');
 const FEATURE = words('Bend Bluff Branch Brook Crossing Ferry Fork Gap Harbor Hollow Junction Landing Meadow Point Prairie Ridge Run Spring Station');
-const TOWNS = words('Ashmont Bexhill Brantwood Dunmere Eastbrook Fairhaven Glenrock Harrowgate Kelmscott Kingsmere Larkmoor Longmeadow Marbury Ravenna Rushford Selwood Thornbury Tolland Underhill Westmere Wexcombe Winterbourne Woodmere Yarrow');
-const COINED = words('Backstay Brasstack Cairnwell Datavane Docketry Evenrow Everbolt Fairgrid Fernbase Fieldpost Gridwell Halfpage Hingepoint Jobtrail Keelson Kilnwork Lanternly Ledgerwell Loomgate Loopstone Marlbeck Mortise Nightdesk Northbench Oakledger Paywright Plainsheet Planwright Portolan Quillgate Quorumly Rackside Rosterfield Sandglass Slatebox Tabkeeper Tallyhouse Trellisway Understory Vantry Windrow Yardarm');
+const TOWNS = words('Ashmont Bexhill Brantwood Dunmere Eastbrook Harrowgate Kelmscott Kingsmere Larkmoor Longmeadow Marbury Ravenna Rushford Selwood Thornbury Tolland Underhill Westmere Wexcombe Winterbourne Woodmere Yarrow');
+const COINED = words('Backstay Brasstack Cairnwell Datavane Docketry Evenrow Fairgrid Fernbase Fieldpost Gridwell Halfpage Hingepoint Jobtrail Keelson Kilnwork Lanternly Ledgerwell Loomgate Loopstone Marlbeck Mortise Nightdesk Northbench Oakledger Paywright Plainsheet Planwright Portolan Quillgate Quorumly Rackside Rosterfield Sandglass Slatebox Tabkeeper Tallyhouse Trellisway Understory Vantry Windrow Yardarm');
 /** Words that are already the name of something well known when they stand together. */
 const TAKEN = new Set(['Cedar Point', 'Elk Fork', 'Marsh Harbor', 'Timber Ridge', 'Spruce Point', 'Slate Run', 'Laurel Ridge', 'Copper Ridge']);
 
@@ -46,7 +46,7 @@ export function nameFor(rng: Rng, o: { industry: Industry; called: readonly stri
     const clash = first.split(' ').some((w) => avoid.has(w) || ending.split(' ').includes(w));
     if ((clash || TAKEN.has(first)) && tries < 60) continue;
     const pair = style === 0 && rng.chance(0.12) ? ` ${rng.pick(['Brothers', '& Sons', `& ${rng.pick(FAMILIES.filter((f) => f !== first))}`])}` : '';
-    const group = o.large && !/s$/.test(ending) && rng.chance(0.35) ? ' Group' : '';
+    const group = o.large && !/(s|Group|Company)$/.test(ending) && rng.chance(0.35) ? ' Group' : '';
     return { name: `${first}${pair} ${ending}${group}`, first, family: style === 0 ? surname : null };
   }
 }

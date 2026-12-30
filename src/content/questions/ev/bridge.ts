@@ -13,9 +13,9 @@ export const questions: Question[] = [
       { id: 'walk', text: 'Gets from one to the other: add debt, subtract cash.' },
       { id: 'use', text: 'Says when to use each: equity value for the shares, enterprise value to compare businesses.' },
     ],
-    trap: 'Calling enterprise value "the real value" and equity value "the market’s value". Both start from the same share price. What differs is whose claims you count.',
+    trap: 'Calling enterprise value “the real value” and equity value “the market’s value”. Both start from the same share price. What differs is whose claims you count.',
     follow: [
-      { ask: 'A headline says "a $4bn deal, including debt". Which value is that?', answer: 'Enterprise value. "Including debt" says the buyer is paying the shareholders and also taking on or paying off the debt. If the company has $1bn of net debt, its shareholders are getting about $3bn.' },
+      { ask: 'A headline says “a $4bn deal, including debt”. Which value is that?', answer: 'Enterprise value. “Including debt” says the buyer is paying the shareholders and also taking on or paying off the debt. If the company has $1bn of net debt, its shareholders are getting about $3bn.' },
       { ask: 'Can two companies have the same enterprise value and very different equity values?', answer: 'Yes. Take two businesses worth $1bn each. One has no net debt, so its shares are worth $1bn. The other has $700m of net debt, so its shares are worth $300m.' },
     ],
     options: [
@@ -58,9 +58,9 @@ export const questions: Question[] = [
       { id: 'match', text: 'Links it to the multiple: spare cash earns no EBITDA, so leaving it in makes the company look expensive.' },
       { id: 'number', text: 'Uses a number, such as paying $1bn, finding $200m, and so paying $800m for the business.' },
     ],
-    trap: 'Saying "because cash is an asset". Inventory and factories are assets too, and they stay in. Cash comes off because the business can earn its EBITDA without it.',
+    trap: 'Saying “because cash is an asset”. Inventory and factories are assets too, and they stay in. Cash comes off because the business can earn its EBITDA without it.',
     follow: [
-      { ask: 'Then why not subtract inventory?', answer: 'Because the business needs its inventory to earn its EBITDA, so the value is already inside the multiple. Take it off and you would count it twice.' },
+      { ask: 'Then why not subtract inventory?', answer: 'Because the business needs its inventory to earn its EBITDA. A shop that sold everything on its shelves would have cash and nothing to sell next week. Spare cash is different: take it out, and EBITDA is the same.' },
       { ask: 'Who ends up with the cash when a private company is sold?', answer: 'Usually the seller. Most private deals are priced cash-free and debt-free: the seller keeps the cash, pays off the debt, and the buyer pays for the business alone.' },
     ],
     options: [
@@ -72,7 +72,7 @@ export const questions: Question[] = [
   },
   {
     id: 'ev.bridge-04', skills: ['ev.bridge'], level: 1, asks: 4,
-    ask: 'A friend says: "More debt makes a company worth less, so why would you add debt to get enterprise value?" What do you tell them?',
+    ask: 'A friend says: “More debt makes a company worth less, so why would you add debt to get enterprise value?” What do you tell them?',
     short: 'I would say they are right about the shares and wrong about the business. Say a business is worth $1bn. With no debt, the shareholders own all of it. If it owes $400m, the lenders get paid first and the shares are worth $600m. The business has not changed. So when I start from the $600m, I add the $400m back to see the whole of it. A buyer has to do the same: pay the shareholders, and pay off the lenders.',
     full: 'Here is one business, financed two ways.\n\n| | No debt | $400m of debt |\n|---|---|---|\n| Equity value | $1,000m | $600m |\n| Plus debt | $0m | $400m |\n| Enterprise value | $1,000m | $1,000m |\n\nDebt changes how the $1bn is split. The total is the same.\n\nIt helps to think like a buyer. To own this business outright, you pay the shareholders $600m. Most loans also have to be repaid when a company is sold, so you need another $400m for the lenders. Whichever company you buy, you spend $1bn.\n\nA buyer who forgets the debt thinks the second company is a bargain at $600m, and then finds out about the other $400m.\n\n> rule: [[equity value|Equity value]] is one group’s share. [[enterprise value|Enterprise value]] adds the groups back together.',
     points: [
@@ -197,7 +197,7 @@ export const questions: Question[] = [
     id: 'ev.bridge-10', skills: ['ev.bridge', 'mkts.credit'], level: 3, asks: 2,
     ask: 'A company’s bonds trade at 60 cents on the dollar. In enterprise value, do you use what they trade at or what the company owes?',
     short: 'In theory, what they trade at, because enterprise value adds up what every claim is worth today. For a healthy company the two are close, so people just use the balance sheet. Here it matters. Say there are $500m of bonds and the shares are worth $50m. At market prices enterprise value is $350m, which is what investors think the business is worth. At face value it is $550m, which is closer to what a buyer might have to pay. I would show both.',
-    full: '"60 cents on the dollar" means investors will pay $60 today for a bond that promises $100, because they doubt they will get it all.\n\nSay [[EBITDA]] is $50m.\n\n| | At market | At face |\n|---|---|---|\n| Shares | $50m | $50m |\n| Bonds | $300m | $500m |\n| Enterprise value | $350m | $550m |\n| EV/EBITDA | 7.0x | 11.0x |\n\nIf similar companies trade at 7 times, the first column makes sense. The market thinks the business is worth $350m, and it owes $500m. The second column makes it look expensive, when it is really a company in trouble.\n\nA buyer still has to think about the second column. Loans usually fall due when a company is sold, and many high-yield bonds let their holders sell them back at 101% of [[par value|face value]].\n\n> say: Give both numbers and say which question each one answers.',
+    full: '“60 cents on the dollar” means investors will pay $60 today for a bond that promises $100, because they doubt they will get it all.\n\nSay [[EBITDA]] is $50m.\n\n| | At market | At face |\n|---|---|---|\n| Shares | $50m | $50m |\n| Bonds | $300m | $500m |\n| Enterprise value | $350m | $550m |\n| EV/EBITDA | 7.0x | 11.0x |\n\nIf similar companies trade at 7 times, the first column makes sense. The market thinks the business is worth $350m, and it owes $500m. The second column makes it look expensive, when it is really a company in trouble.\n\nA buyer still has to think about the second column. Loans usually fall due when a company is sold, and many high-yield bonds let their holders sell them back at 101% of [[par value|face value]].\n\n> say: Give both numbers and say which question each one answers.',
     points: [
       { id: 'theory', text: 'In theory it is market value, because enterprise value adds up what each claim is worth now.', must: true },
       { id: 'habit', text: 'For a healthy company the balance sheet number is close, which is why people use it.' },
@@ -221,7 +221,7 @@ export const questions: Question[] = [
       { id: 'fees', text: 'Names fees, or cash that the buyer cannot use.' },
       { id: 'debt', text: 'Says the debt has to be repaid or taken on.' },
     ],
-    trap: 'Saying a buyer only pays the equity value, "because the debt stays behind". The debt comes with the company, and somebody has to repay it or carry it.',
+    trap: 'Saying a buyer only pays the equity value, “because the debt stays behind”. The debt comes with the company, and somebody has to repay it or carry it.',
     follow: [
       { ask: 'Does the buyer always have to pay off the debt?', answer: 'Usually. Most loans fall due when control changes, and many bonds give their holders the right to be repaid. If some debt can stay and its rate is low, the buyer will be glad to keep it.' },
       { ask: 'When would the cost come in below today’s enterprise value?', answer: 'When the seller has little choice, such as a company that is running out of cash. Or when the buyer finds something it can sell without hurting the business, like land the company does not use.' },

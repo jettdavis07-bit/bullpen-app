@@ -189,7 +189,7 @@ export const questions: Question[] = [
       { id: 'ev', text: 'Gives one that moves enterprise value only: buying or selling something used in the business, at a fair price.', must: true },
       { id: 'rule', text: 'Explains the rule: enterprise value follows the business, and equity value follows what belongs to the shareholders.' },
     ],
-    trap: 'Giving "raises debt" for either one. New debt that is kept as cash changes neither.',
+    trap: 'Giving “raises debt” for either one. New debt that is kept as cash changes neither.',
     follow: [
       { ask: 'And something that changes both by the same amount?', answer: 'News about the business itself. If it wins a contract worth $80m in today’s money, both go up by $80m, because the lenders are owed what they were owed before.' },
       { ask: 'What if it collects $30m that customers owed it?', answer: 'Enterprise value goes down by $30m and equity value stays the same. Money owed by customers is working capital, which is part of the business. Now it is cash, which is outside it.' },

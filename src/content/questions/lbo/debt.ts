@@ -57,6 +57,7 @@ export const questions: Question[] = [
     follow: [
       { ask: 'How much does the interest rate matter?', answer: 'A lot. $300m at 7% costs $21m a year, and at 10% it costs $30m. For a company with $7.5m to spare, that’s the difference between comfortable and tight. So when rates go up, lenders give fewer times EBITDA.' },
       { ask: 'The company owns $400m of buildings. Does that help?', answer: 'Yes. If things go wrong, the lender can sell them, so it will lend more and charge less. But a building doesn’t pay the interest. The cash still has to be there every year.' },
+      { ask: 'At six times, can it deduct all $30m of interest?', answer: 'In the US, probably not. A large company can deduct interest up to about 30% of its EBITDA, so $15m here. The rest carries forward to later years. This year it pays tax on $25m of profit instead of $10m, and the bill goes from $2.5m to $6.25m. That takes half of the $7.5m that was left over.' },
     ],
   },
   {
@@ -111,7 +112,7 @@ export const questions: Question[] = [
     ],
     trap: 'Thinking it costs nothing because no cash goes out. It is still an expense, and the debt gets bigger every year.',
     follow: [
-      { ask: 'How does it go through the three statements?', answer: 'The interest is an expense, so net income falls. On the cash flow statement it’s added back, because no cash was paid. On the balance sheet, debt goes up by the interest, and retained earnings go down by the interest after tax.' },
+      { ask: 'How does it go through the three statements?', answer: 'Take the first year’s $12m, at a 25% tax rate. Net income falls by $9m. The cash flow statement adds the $12m back, because nobody was paid, so cash goes up by the $3m of tax it saved. On the balance sheet, cash is up $3m, debt is up $12m and retained earnings are down $9m. Both sides go up by $3m.' },
       { ask: 'What would worry you about a company that uses it?', answer: 'If it chose PIK at the start to pay for growth, not much. If it was paying cash and asks to switch halfway through, I’d worry a lot. It usually means it can’t cover its interest any more.' },
     ],
   },

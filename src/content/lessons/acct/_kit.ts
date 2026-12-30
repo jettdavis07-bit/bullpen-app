@@ -7,6 +7,7 @@ import { solution } from '~/learn/kit';
 
 export * from '~/learn/kit';
 export { $, a, by, signed } from '~/finance/events/words';
+export type { Line } from '~/finance/events';
 
 /** What one event does to any line: `moved('depreciation-up', v)('bs.cash')`. It writes no words, so it is quick enough for a dial. */
 export function moved(id: string, v: Values, stage = 0): (line: Line) => number {

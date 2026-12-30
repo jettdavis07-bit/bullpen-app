@@ -1,0 +1,386 @@
+/* The stories: a grid to see the gaps in, a page to write one on, and a clock to tell it to. */
+.st > .link:first-child {
+  margin-block-end: var(--s3);
+}
+.st .page-head {
+  margin-block-end: var(--s3);
+}
+.st h2 {
+  margin-block-end: 6px;
+}
+/* As narrow as "page read", without that name. */
+.st-read {
+  max-inline-size: calc(var(--read) + 2 * var(--gutter));
+}
+.st-top {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* The grid. Rows are what they ask for, columns are the stories, and a filled square is blue because the person filled it. */
+.st-scroll {
+  overflow-x: auto;
+  margin-block-start: var(--s4);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-padding-inline-start: 13rem;
+}
+.st-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.st-grid th,
+.st-grid td {
+  padding: 0;
+  text-align: start;
+  font-weight: 400;
+  border-block-end: 1px solid var(--rule);
+}
+.st-grid tbody th {
+  position: sticky;
+  inset-inline-start: calc(-1 * var(--gutter));
+  z-index: 1;
+  background: var(--paper);
+  padding-inline-start: 0;
+}
+.st-grid tbody th button {
+  display: flex;
+  align-items: center;
+  min-block-size: 46px;
+  inline-size: 100%;
+  min-inline-size: 15rem;
+  padding: 6px var(--s3) 6px 0;
+  line-height: 1.25;
+}
+.st-grid tbody th button:hover,
+.st-grid thead button:hover span {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.st-grid thead th {
+  vertical-align: bottom;
+}
+.st-grid thead button {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  inline-size: 6.25rem;
+  padding: 6px 6px 8px;
+  text-align: center;
+  font-size: var(--t-xs);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.st-grid thead b {
+  font-size: var(--t-m);
+  font-weight: 650;
+  color: var(--ink);
+}
+.st-grid thead span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.st-cell {
+  display: grid;
+  place-items: center;
+  inline-size: calc(100% - 4px);
+  min-inline-size: 40px;
+  block-size: 42px;
+  margin: 2px;
+  border-radius: 2px;
+  background: var(--well);
+  color: #fff;
+}
+.st-cell:hover {
+  background: var(--blue-soft);
+}
+.st-cell[aria-pressed='true'] {
+  background: var(--blue-fill);
+}
+.st-cell:focus-visible {
+  outline-offset: 0;
+  position: relative;
+  z-index: 2;
+}
+.st-none button {
+  min-block-size: 46px;
+  padding-inline: var(--s3);
+  color: var(--blue);
+  white-space: nowrap;
+}
+.st-none button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+/* Only one gap is marked: the one to write next. */
+.st-grid tr.next th span {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+  color: var(--on-mark);
+  padding: 1px 6px;
+  margin-inline-start: -6px;
+  font-weight: 600;
+}
+
+/* Lists of things to open */
+.st-list {
+  list-style: none;
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: var(--s3);
+  counter-reset: story;
+}
+.st-list li {
+  border-block-end: 1px solid var(--rule);
+}
+.st-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  gap: 0 var(--s4);
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 60px;
+  padding-block: 10px;
+}
+.st-list-n button {
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto 24px;
+}
+.st-list-n button::before {
+  counter-increment: story;
+  content: counter(story);
+  font-weight: 650;
+  color: var(--ink-3);
+}
+.st-list button:hover strong {
+  color: var(--blue);
+}
+.st-list strong,
+.st-list small {
+  display: block;
+}
+.st-list small {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.st-list svg {
+  color: var(--ink-3);
+}
+.st-state {
+  text-align: end;
+  font-size: var(--t-s);
+}
+
+/* Writing one */
+.st-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--s6) clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+.st-form {
+  --gap: var(--s5);
+}
+.st-part {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s3);
+}
+.st-part small {
+  font-weight: 400;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.st-side {
+  display: grid;
+  gap: var(--s5);
+  position: sticky;
+  inset-block-start: 84px;
+}
+.st-long {
+  display: grid;
+  gap: 6px;
+}
+.st-long p:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.st-long strong {
+  font-size: var(--t-xl);
+  font-weight: 650;
+  font-stretch: 112%;
+  margin-inline-end: 4px;
+}
+.st-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-themes button {
+  min-block-size: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  font-size: var(--t-s);
+  line-height: 1.25;
+}
+.st-themes button:hover {
+  border-color: var(--blue);
+}
+.st-themes button[aria-pressed='true'] {
+  background: var(--blue-fill);
+  border-color: var(--blue-fill);
+  color: #fff;
+}
+.st-holes,
+.st-asks ul {
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+}
+.st-holes li,
+.st-asks li {
+  padding-inline-start: var(--s3);
+  border-inline-start: 2px solid var(--rule-2);
+  line-height: 1.4;
+}
+.st-asks li {
+  border-color: var(--green);
+}
+.st-asks {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  margin-block-start: var(--s4);
+}
+
+/* Telling it */
+.st-tell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+.st-tell h1:focus {
+  outline: none;
+}
+.st-tell .lead {
+  margin: 0;
+}
+.st-clock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px var(--s3);
+  align-items: baseline;
+}
+.st-clock strong {
+  font: 650 2.5rem / 1 var(--sans);
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+}
+.st-clock .bar {
+  grid-column: 1 / -1;
+}
+.st-notes {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: var(--well);
+  border-radius: var(--r);
+}
+.st-notes dt {
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.st-notes dd {
+  color: var(--blue);
+  white-space: pre-line;
+}
+.st-pick {
+  max-inline-size: none;
+}
+.st-pick .big-choice {
+  border-color: var(--rule-2);
+}
+.st-pick .big-choice span {
+  color: var(--ink-2);
+}
+.st-pick .big-choice:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+.st-dana {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--s3);
+}
+.st-dana > div {
+  display: grid;
+  gap: var(--s2);
+}
+.st-tell .points-tick {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.st-how {
+  display: grid;
+  border-block-start: 1px solid var(--rule);
+}
+.st-how div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--s4);
+  padding-block: 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.st-how dt {
+  color: var(--ink-2);
+}
+
+@media (max-width: 820px) {
+  .st-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-side {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  /* Six stories fit beside the names on a phone of 390. After that it moves sideways, and the names stay. */
+  .st-grid tbody th button {
+    min-inline-size: 0;
+    inline-size: 6.25rem;
+    padding-inline-end: 4px;
+    font-size: var(--t-s);
+  }
+  .st-grid thead button {
+    inline-size: 42px;
+    padding-inline: 0;
+    min-block-size: 44px;
+    align-content: center;
+  }
+  .st-cell {
+    inline-size: 40px;
+    margin-inline: 1px;
+  }
+  .st-grid thead span:not(.vh) {
+    display: none;
+  }
+  .st-head .row {
+    inline-size: 100%;
+  }
+  .st-how div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .st-list button {
+    gap: 0 var(--s3);
+  }
+  .st-state {
+    max-inline-size: 7.5rem;
+  }
+}

@@ -16,7 +16,7 @@ export const questions: Question[] = [
     trap: 'Listing only the price under uses. The fees and the cash have to be paid by someone, and it is nearly always the fund.',
     follow: [
       { ask: 'The company already has cash in the bank. Where does that go?', answer: 'It depends on the deal. In a cash-free deal the seller keeps it, so it isn’t in the table at all. If the buyer gets to use it, it’s a source.' },
-      { ask: 'Why do lenders care about that 43%?', answer: 'It’s the cushion below them. The company could lose 43% of what was paid for it before they lose a dollar. Lenders usually want to see something between a third and a half.' },
+      { ask: 'Why do lenders care about that 43%?', answer: 'It’s the cushion below them, because the owners lose their money first. The company cost $500m and owes $300m, so it could lose 40% of its value before the lenders lose a dollar. They usually want the owners to put in between a third and a half of the money.' },
     ],
   },
   {
@@ -119,7 +119,7 @@ export const questions: Question[] = [
     trap: 'Dividing $20m by the $500m price and answering 4%. The founder owns part of the equity, and the equity is only $200m now.',
     follow: [
       { ask: 'What does it tell you if the founder wants to take out every dollar?', answer: 'I’d want to know why. It may be age or a divorce. It may also be that they see something coming. Either way I’d ask more questions before I signed.' },
-      { ask: 'Is the founder’s 10% always as good as the fund’s 90%?', answer: 'Not always. The fund often holds preferred stock that is paid first, with a fixed yearly return, and the founder holds ordinary shares behind it. Then 10% of the shares can be worth a lot less than 10% of the company. I’d read that part closely.' },
+      { ask: 'Is the founder’s 10% always as good as the fund’s 90%?', answer: 'Not always. The fund often holds preferred stock that’s paid first, with a fixed yearly return, and the founder holds ordinary shares behind it. Then 10% of the shares can be worth a lot less than 10% of the company. I’d read that part closely.' },
     ],
     options: [
       { text: '10%', correct: true, why: '$20m of the new $200m of equity.' },

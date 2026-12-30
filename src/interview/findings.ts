@@ -1,4 +1,4 @@
-/** What goes on the report: the decision in that person's voice, notes beside the exact words they are about, and at most three things to work on. */
+/** What goes on the report (Report.tsx draws it): the decision in that person's voice, notes beside the exact words they are about, and at most three things to work on. */
 import { HOUSE_STYLE, quoted } from '~/core/ai';
 import { CAST, FIRM } from '~/core/cast';
 import type { CastId, KeyPoint } from '~/core/exercise';

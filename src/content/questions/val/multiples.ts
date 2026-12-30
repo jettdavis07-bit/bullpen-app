@@ -38,7 +38,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying the one at 15 is overvalued. That is possible, but first look for what investors are paying for.',
     follow: [
-      { ask: 'Growth at the first one slows from 4% to 3%. What happens to its multiple?', answer: '$60m divided by 5% is $1.2bn, so it falls from 15 times to 12. One point of growth takes off three turns, or $300m.' },
+      { ask: 'Growth at the first one slows from 4% to 3%. What happens to its multiple?', answer: '$60m divided by 5% is $1.2bn, so it falls from 15 times to 12. One point of growth takes off three turns, or $300m. In real life, slower growth also needs less new money, so there would be a little more cash and the fall would be smaller.' },
       { ask: 'Could the whole gap be accounting?', answer: 'A good part of it could be. One may add stock pay back to EBITDA while the other does not, or one may be coming off a terrible year. I would put both on the same basis before explaining anything.' },
     ],
     options: [
@@ -58,7 +58,7 @@ export const questions: Question[] = [
       { id: 'growth', text: 'Brings in growth, with an example.', must: true },
       { id: 'risk', text: 'Mentions risk, debt or one-off earnings as other reasons for the gap.' },
     ],
-    trap: 'Answering "the one at 12" without a question. Investors may expect its earnings to fall, and then it is not cheap at all.',
+    trap: 'Answering “the one at 12” without a question. Investors may expect its earnings to fall, and then it is not cheap at all.',
     follow: [
       { ask: 'What if the one at 25 only manages 10% growth?', answer: 'In three years it earns $1.33, and today’s price is still nearly 19 times that. The price only makes sense if the growth arrives.' },
       { ask: 'How could a P/E of 12 fool you?', answer: 'If earnings are about to drop. Say they halve next year: the same price is then 24 times earnings. It could also be low because the company has a lot of debt, which makes the shares riskier.' },
@@ -161,7 +161,7 @@ export const questions: Question[] = [
       { id: 'dollars', text: 'Puts it in dollars, such as $12m for one and a half turns.' },
       { id: 'time', text: 'Says to start now, because buyers look at a few years of history.' },
     ],
-    trap: 'Only saying "grow faster". Buyers pay for sales they believe will still be there next year, and that is often easier to improve.',
+    trap: 'Only saying “grow faster”. Buyers pay for sales they believe will still be there next year, and that is often easier to improve.',
     follow: [
       { ask: 'What should she not do?', answer: 'Cut things just to lift this year’s EBITDA, such as repairs or the sales team. Buyers look at several years and will see it. They put the cost back in, and start to wonder what else was done for the sale.' },
       { ask: 'If she can only do one thing this year, what is it?', answer: 'The one that could stop a sale completely. If customers would leave with her, that comes first, because it takes the longest and nothing else makes up for it. The audit and the contracts can run alongside.' },

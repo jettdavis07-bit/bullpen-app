@@ -14,6 +14,7 @@ import { questions as price } from '~/content/questions/energy/price';
 import { questions as reserves } from '~/content/questions/energy/reserves';
 import type { Question } from '~/core/exercise';
 import { fmt, plain, say } from '~/core/fmt';
+import { utilityYear } from '~/finance/sectors';
 import { partOf, says } from '../../helpers/says';
 
 const all: Question[] = [...basics, ...reserves, ...decline, ...nav, ...metrics, ...price, ...midstream, ...finance, ...power];
@@ -121,7 +122,7 @@ describe('reserves', () => {
   });
   it('03: PV-10', () => {
     const cash = [550, 440, 330], today = cash.map((c, i) => c / 1.1 ** (i + 1));
-    figures('energy.reserves-03', '10 10% 1 2 3 $80 $60', { full: [...cash.map((c) => cell(c)), ...today.map((c) => cell(c)), cell(cash.reduce((s, c) => s + c, 0)), cell(pv(0.1, cash))] });
+    figures('energy.reserves-03', '10 10% 1 2 3 $80 $60', { full: [...cash.map((c, i) => `${i + 1} | ${cell(c)} | ${cell(today[i])}`), cell(cash.reduce((s, c) => s + c, 0)), cell(pv(0.1, cash))] });
     expect(1 - 60 / 80, 'down a quarter').toBe(0.25);
   });
   it('04: reserve life', () => {
@@ -226,7 +227,7 @@ describe('nav', () => {
   it('05: the price deck', () => figures('energy.nav-05', '$50 $60 $70 $80 $68 $65 $63 $4 $85', { full: [68, 65, 63].map((p) => usd(p - 4)) }));
   it('06: what the market believes', () => {
     const gap = 40 - 28, oil = 65 - gap / 1.5;
-    figures('energy.nav-06', '$40 $28 $1.50 $65 $20 0.9 30%', { short: ['0.7', usd(oil)], full: [usd(gap), usd(oil), pct(1 - gap / 20), '0.7'], points: ['0.7', usd(oil)] });
+    figures('energy.nav-06', '$40 $28 $1.50 $65 $20 0.9 30%', { short: ['0.7', usd(oil)], full: [usd(gap), usd(oil), usd(20 - gap), '0.7'], points: ['0.7', usd(oil)] });
     expect(28 / 40).toBe(0.7);
     expect(1 - 28 / 40).toBeCloseTo(0.3, 10);
   });
@@ -319,7 +320,7 @@ describe('price', () => {
   });
   it('03: gas at Waha', () => {
     const day = (gas: number) => 1000 * 70 + 3000 * gas;
-    figures('energy.price-03', '$3.00 $0.50 1,000 3,000 $70 $1.00', { full: [cents(3 - 0.5), usd(70_000), usd(9000), '($3,000)', usd(day(3)), usd(day(-1))] });
+    figures('energy.price-03', '$3.00 $0.50 1,000 3,000 $70 $1.00 2026', { full: [cents(3 - 0.5), usd(70_000), usd(9000), '($3,000)', usd(day(3)), usd(day(-1))] });
   });
   it('04: a swap, a collar and a put', () => {
     const swap = 70, collar = (p: number) => Math.min(80, Math.max(60, p)), put = (p: number) => Math.max(60, p) - 3, three = (p: number) => p + Math.max(0, 60 - p) - Math.max(0, 50 - p);
@@ -351,7 +352,7 @@ describe('midstream', () => {
     const liquids = 50, gas = 50, replace = 40, fee = 20 * 0.5, down = liquids * 0.7;
     figures('energy.midstream-02', '$50m $40m 30% 50 20 million 10% $100m 90% 100,000 $1 60,000', { full: [cell(fee, 1), cell(0.1 * (liquids + gas), 1), cell(liquids - replace, 1), cell(0.1 * (down + gas), 1), cell(down - replace, 1), '$10m'], follow: [usd((100_000 - 60_000) * 1)] });
   });
-  it('03: a partnership and the tax rate', () => figures('energy.midstream-03', '90% 35% 21% $100 2018 1', { full: [usd(100 * 0.35), usd(100 * 0.21), usd(100 * (1 - 0.35)), usd(100 * (1 - 0.21))] }));
+  it('03: a partnership and the tax rate', () => figures('energy.midstream-03', '90% 35% 21% $100 2018 2026 1', { full: [usd(100 * 0.35), usd(100 * 0.21), usd(100 * (1 - 0.35)), usd(100 * (1 - 0.21))] }));
   it('04: whether a payout is covered', () => {
     const cash = 500 - 100 - 50;
     figures('energy.midstream-04', '$500m $100m $50m $280m $90m 0.9 $300m', {
@@ -377,13 +378,13 @@ describe('finance', () => {
     figures('energy.finance-01', '60% $800m $420m $600m 50% 65%', { short: [$(spring), $(fall), $(420 - fall)], full: [cell(spring), cell(fall), cell(spring - 420), cell(fall - 420)], follow: [$(420 - fall)] });
   });
   it('02: the price on closing day', () => {
-    figures('energy.finance-02', '$500m 1 $10m $8m', { short: [$(500 - 3 * 10)], full: [$(3 * 10), $(500 - 3 * 10 + 8)] });
+    figures('energy.finance-02', '$500m 1 $10m $8m 15% 1,000', { short: [$(500 - 3 * 10)], full: [$(3 * 10), $(500 - 3 * 10 + 8)] });
   });
   it('03: the price of land', () => {
     const land = (each: number) => 900 - 10_000 * each / 1e6, acre = (each: number) => land(each) * 1e6 / 20_000;
     figures('energy.finance-03', '$900m 20,000 10,000 $40,000 $30,000 $50,000 200 $4m 10% 20 1,000 500', {
       short: [$(900 - land(40_000)), $(land(40_000)), usd(acre(40_000)), usd(900e6 / 20_000)],
-      full: [30_000, 40_000, 50_000].flatMap((e) => [cell(900 - land(e)), cell(land(e)), usd(acre(e))]).concat([$(land(40_000) / 200), $(Math.round(pv(0.1, level(20 * 4, 10)) / 10) * 10)]),
+      full: [30_000, 40_000, 50_000].map((e) => `${usd(e)} | ${cell(900 - land(e))} | ${cell(land(e))} | ${usd(acre(e))}`).concat([$(land(40_000) / 200), $(Math.round(pv(0.1, level(20 * 4, 10)) / 10) * 10)]),
       trap: [usd(45_000)], options: [usd(acre(40_000)), usd(900e6 / 20_000), usd(400e6 / 20_000), usd(900e6 / 10_000)],
     });
   });
@@ -405,6 +406,10 @@ describe('power', () => {
   it('01: a utility’s year', () => {
     const equity = 10_000 * 0.5, profit = equity * 0.1, tax = profit / (1 - TAX) * TAX, interest = (10_000 - equity) * 0.05;
     figures('energy.power-01', '$10bn 10% $1bn 5% $5bn 25% $1,500m $400m', { short: [$(profit), $(1000 * 0.5 * 0.1)], full: [cell(interest), cell(profit), cell(tax), cell(1500 + 400 + interest + profit + tax)], options: [$(profit)] });
+    // The sector engine builds the same year from the same inputs.
+    const year = utilityYear({ rateBase: 10_000, equityShare: 0.5, allowedReturn: 0.1, debtCost: 0.05, operating: 1500, depreciation: 400, capex: 1000, tax: TAX });
+    expect(year.netIncome).toBeCloseTo(profit, 9);
+    expect(year.revenue).toBeCloseTo(1500 + 400 + interest + profit + tax, 9);
   });
   it('02: the spark spread', () => {
     const mwh = 500 * 8760 * 0.6;
@@ -416,12 +421,12 @@ describe('power', () => {
   });
   it('03: a loan sized on a contract', () => {
     const mwh = 100 * 8760 * 0.25, sales = mwh * 35 / 1e6, cash = sales - 1.5, pay = cash / 1.3, loan = pv(0.06, level(pay, 15));
-    figures('energy.power-03', '100 25% $35 $1.5m 1.3 15 6% $110m', { short: [$(cash), $(pay), $(loan, 0)], full: [num(mwh), $(sales), $(cash), $(pay), $(loan, 0), $(110 - loan, 0)] });
+    figures('energy.power-03', '100 25% $35 $1.5m 1.3 15 6% $110m 4 2023 2025 2026 2027 2030', { short: [$(cash), $(pay), $(loan, 0)], full: [num(mwh), $(sales), $(cash), $(pay), $(loan, 0), $(110 - loan, 0)] });
     expect(loan / cash, 'more than seven times').toBeGreaterThan(7);
   });
   it('04: one more point', () => {
     const worth = (r: number, years: number) => pv(r, level(10, years)), drop = (years: number) => 1 - worth(0.08, years) / worth(0.07, years);
-    figures('energy.power-04', '20 $10m 7% 8% 5', { full: [...[20, 5].flatMap((y) => [cell(worth(0.07, y), 1), cell(worth(0.08, y), 1), `(${pct(drop(y), 1)})`])], options: [pct(drop(20))] });
+    figures('energy.power-04', '20 $10m 7% 8% 5', { full: ['At 7% | At 8% | Change', ...[20, 5].flatMap((y) => [cell(worth(0.07, y), 1), cell(worth(0.08, y), 1), `(${pct(drop(y), 1)})`])], options: [pct(drop(20))] });
   });
 });
 

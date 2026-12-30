@@ -68,6 +68,8 @@ describe('the words', () => {
     for (const p of [{ title: dash }, { text: dash }, { goal: { ...dials.goal!, text: dash } }, { goal: { ...dials.goal!, hint: dash } }, { goal: { ...dials.goal!, after: dash } }] as Partial<Play>[]) expect(playing(p)).toMatch(seen);
     expect(playing({ work: (v) => ({ ...dials.work(v), say: v.a > 40 ? dash : 'Fine.' }) })).toMatch(seen);
     expect(playing({ dials: [{ ...dials.dials[0], label: dash }, dials.dials[1]] })).toMatch(seen);
+    for (const word of ['more', 'less', 'higher', 'fewer']) expect(playing({ work: (v) => ({ ...dials.work(v), say: v.a > 40 ? `Costs come to $14.9m, ${word} than the rent of $14.9m.` : 'Costs come to $14.9m, more than the rent of $14m.' }) })).toMatch(/more or less than itself/);
+    expect(playing({ work: (v) => ({ ...dials.work(v), say: 'Costs are $5m, more than last year. Sales are $5m.' }) })).toBe('');
     expect(swap(4, ask({ ...(question(new Rng(1)) as Draft), hints: [dash] }))).toMatch(seen);
     expect(swap(4, ask({ kind: 'recall', prompt: 'Say it.', points: [{ id: 'a', text: 'One.', must: true }, { id: 'b', text: 'Two.' }], follow: [{ ask: 'And?', answer: dash }], solution: solution('It.', [step('It.')]) }))).toMatch(seen);
   });

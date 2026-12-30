@@ -33,7 +33,7 @@ const BY_SIZE: Record<Size, Record<Private, number>> = { small: { family: 1.2, f
 const BY_HEALTH: Record<Health, Record<Private, number>> = { strong: { family: 1.1, founder: 1.4, sponsor: 0.9, employees: 1 }, steady: { family: 1.1, founder: 1, sponsor: 1, employees: 1.1 }, stretched: { family: 0.6, founder: 0.5, sponsor: 1.8, employees: 0.7 }, troubled: { family: 0.8, founder: 0.6, sponsor: 1.6, employees: 0.6 } };
 
 /** The part of a size band that this business can fill, or null when it is not a business of that size. */
-function band(b: Business, trade: Trade, size: Size): [number, number] | null {
+export function band(b: Business, trade: Trade, size: Size): [number, number] | null {
   const lo = Math.max(b.sales[0], trade.sizes[size][0]), hi = Math.min(b.sales[1], trade.sizes[size][1]);
   return hi >= lo * 1.2 ? [lo, hi] : null;
 }

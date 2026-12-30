@@ -66,13 +66,13 @@ describe('cap tables', () => {
     figures('founder.captable-02', '$2m $8m 10% 18 1.5% 0.5% 0.25% 5%', {
       short: [pct(investor), pct(first), pct(1 - investor), $(pool * 10), $(8 - pool * 10)],
       full: [pct(1 - investor), pct(first), pct((1 - pool) * (1 - investor)), pct((1 - pool) * investor), pct(plan, 2), pct(1 - investor - 0.05)],
-      follow: ['$7.5m', '$9.5m', pct(cheaper), pct(1 - cheaper - 0.05), pct(first)], points: [pct(first), pct(1 - investor), $(7)],
+      follow: ['$8m with a 10% pool, or $7.5m with a 5% pool', '$9.5m', pct(cheaper), pct(1 - cheaper - 0.05), pct(first)], points: [pct(first), pct(1 - investor), $(7)],
     });
     expect(first * 10, 'what the founders hold is worth $7m').toBeCloseTo(7, 10);
   });
   it('03: vesting', () => {
     const keeps = (months: number) => months < 12 ? 0 : Math.min(1, months / 48);
-    figures('founder.captable-03', '18 4 million 6 12 48 100% 30 83 1 million $0.50', { short: [pct(keeps(18), 1)], full: [pct(keeps(12)), pct(keeps(18), 1), ...[12, 18, 48].map((m) => `${num(4 * keeps(m), 1)}m`), usd(1e6 * 0.5)], points: [pct(keeps(18), 1)] });
+    figures('founder.captable-03', '18 4 million 6 12 48 100% 30 83 1 million $0.50 4 2025 $75m $15m 2027', { short: [pct(keeps(18), 1)], full: [pct(keeps(12)), pct(keeps(18), 1), ...[12, 18, 48].map((m) => `${num(4 * keeps(m), 1)}m`), usd(1e6 * 0.5)], points: [pct(keeps(18), 1)] });
     expect(keeps(6)).toBe(0);
   });
   it('04: options for the first engineer', () => {
@@ -236,9 +236,10 @@ describe('runway', () => {
   it('02: growing into the costs', () => {
     const base = climb(0.1, 200_000, 500_000), slow = climb(0.08, 200_000, 500_000), lean = climb(0.1, 180_000, 500_000);
     figures('founder.runway-02', '$100,000 10% $200,000 $500,000 8% $20,000 9% 1', {
-      short: ['$90,000', '$79,000', thousands(base.need), thousands(500_000 - base.need), thousands(lean.need)],
-      full: [...[1, 2, 3, 6, 8, 9].map((m) => { const s = base.sales[m - 1]; return `${m} | ${thousands(s)} | ${s < 200_000 ? `(${thousands(200_000 - s)})` : 'none'} | ${thousands(base.left[m - 1])}`; }), thousands(base.need), thousands(slow.need), thousands(lean.need), thousands(500_000 - base.need), thousands(500_000 - lean.need), usd(180_000), thousands(base.need - lean.need)],
-      follow: ['$170,000'], points: [thousands(base.need)],
+      short: [`on the way: ${thousands(200_000 - base.sales[0])}, then ${thousands(200_000 - base.sales[1])}, then ${thousands(200_000 - base.sales[2])} and so on`, `come to about ${thousands(base.need)}`, `with about ${thousands(500_000 - base.need)} left`, `cut ${usd(20_000)} a month now, which brings the total I need down to about ${thousands(lean.need)}`],
+      trap: [`Dividing ${usd(500_000)} by this month’s ${usd(200_000 - 100_000)} loss and saying five months`],
+      full: [...[1, 2, 3, 6, 8, 9].map((m) => { const s = base.sales[m - 1]; return `${m} | ${thousands(s)} | ${s < 200_000 ? `(${thousands(200_000 - s)})` : 'none'} | ${thousands(base.left[m - 1])}`; }), `Grows 10%, costs ${usd(200_000)} | ${thousands(base.need)} | ${thousands(500_000 - base.need)} to spare`, `Grows 8%, costs ${usd(200_000)} | ${thousands(slow.need)} | you run out`, `Grows 10%, costs ${usd(180_000)} | ${thousands(lean.need)} | ${thousands(500_000 - lean.need)} to spare`, `takes ${thousands(base.need - lean.need)} off what you need`],
+      follow: ['10%, 9%, 8% and so on takes sales to about $170,000'], points: [thousands(base.need)],
     });
     expect(base.good, 'makes money in month nine').toBe(9);
     expect(slow.out, 'runs out in month seven').toBe(7);
@@ -249,7 +250,7 @@ describe('runway', () => {
     expect(Math.round(s / 10_000) * 10_000).toBe(170_000);
   });
   it('03: the burn multiple', () => {
-    figures('founder.runway-03', '$4m $5m $6m $2m 1.5 2 $8m $15m', { short: [num(4 / 5, 1), num(6 / 2, 1)], full: [num(4 / 5, 1), num(6 / 2, 1), $(8 / (4 / 5)), $(8 / 3)], follow: [num(3, 1), usd(6e6 * 0.25 * 0.5), num(6 / (2 + 0.75), 1)] });
+    figures('founder.runway-03', '$4m $5m $6m $2m 1.5 2 $8m $15m', { short: [num(4 / 5, 1), num(6 / 2, 1)], full: [num(4 / 5, 1), num(6 / 2, 1), $(8 / (4 / 5)), $(8 / 3)], points: ['such as $4m over $5m'], follow: [num(3, 1), usd(6e6 * 0.25 * 0.5), num(6 / (2 + 0.75), 1)] });
   });
   it('04: cutting early', () => {
     const cash = (months: number) => 1.2 - 0.2 * months;

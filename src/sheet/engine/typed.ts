@@ -28,6 +28,7 @@ export function numberText(x: number): string {
  * `shift` moves the point to the left, which is how "7.4%" becomes exactly 0.074 without a division that leaves dust behind.
  */
 export function numberFrom(digits: string, shift = 0): number {
+  if (shift === 0 && digits.length < 16) return Number(digits);
   const [mantissa, power = '0'] = digits.split(/e/i);
   let kept = 0;
   const cut = mantissa.replace(/\d/g, (d) => (kept > 0 || d !== '0' ? (++kept > 15 ? '0' : d) : d));

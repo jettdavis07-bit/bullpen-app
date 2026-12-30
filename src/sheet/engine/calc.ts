@@ -3,10 +3,10 @@
  * a formula that could read itself but does not, as in IF(switch=0,0,...), is not a loop.
  */
 import { compile, compileOperand, reads } from './compile';
-import type { Node } from './formula';
+import type { Formula, Node } from './formula';
 import type { Place } from './functions/define';
 import { Links } from './links';
-import { Area } from './operand';
+import { Area, type Operand } from './operand';
 import { Cell, DONE, LENT, STALE, STUCK, WAITING, type Sheet, type Table } from './store';
 import type { BookData, Value } from './types';
 import { CIRC, isErr, sameValue } from './values';
@@ -36,7 +36,7 @@ function reach(from: Iterable<Cell>, next: (cell: Cell, see: (c: Cell) => void) 
   return found;
 }
 /** Every cell a formula mentions that holds something. */
-export function eachRead(cell: Cell, see: (c: Cell) => void): void {
+export function eachRead(cell: Pick<Cell, 'reads'>, see: (c: Cell) => void): void {
   for (const a of cell.reads) {
     const { columns } = a.sheet, right = Math.min(a.right, columns.length - 1);
     for (let col = a.left; col <= right; col++) {
@@ -49,6 +49,14 @@ export function eachRead(cell: Cell, see: (c: Cell) => void): void {
 }
 const distance = (a: Value, b: Value): number => (sameValue(a, b) ? 0 : typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) : typeof (a ?? 0) === 'number' && typeof (b ?? 0) === 'number' ? Math.abs(((a as number) ?? 0) - ((b as number) ?? 0)) : Infinity);
 const byTurn = (a: Cell, b: Cell): number => a.turn - b.turn;
+
+/** Where a formula sits. */
+class Here implements Place {
+  constructor(private readonly calc: Calc, private readonly world: World, readonly sheet: Sheet, readonly row: number, readonly col: number) {}
+  sheetNamed(name: string): Sheet | undefined { return this.calc.sheetNamed(name); }
+  named(name: string): Node | undefined { return this.world.names.get(name.toLowerCase())?.tree ?? undefined; }
+  follow(name: string): Operand | undefined { const tree = this.named(name); return tree && compileOperand(tree, this)(); }
+}
 
 export class Calc {
   private links = new Links();
@@ -64,15 +72,7 @@ export class Calc {
     const key = name.toLowerCase();
     return this.world.sheets.find((s) => s.name.toLowerCase() === key);
   }
-  placeOf(cell: Spot): Place {
-    const place: Place = {
-      sheet: cell.sheet, row: cell.row, col: cell.col,
-      sheetNamed: (name) => this.sheetNamed(name),
-      named: (name) => this.world.names.get(name.toLowerCase())?.tree ?? undefined,
-      follow: (name) => { const tree = place.named(name); return tree && compileOperand(tree, place)(); },
-    };
-    return place;
-  }
+  placeOf(cell: Spot): Place { return new Here(this, this.world, cell.sheet, cell.row, cell.col); }
 
   /** Calls `see` with every formula and table answer that reads a cell. */
   readers(at: Spot, see: (c: Cell) => void): void { this.links.readers(at.sheet, at.row, at.col, see); }
@@ -132,7 +132,8 @@ export class Calc {
   }
   private spread(from: Spot): void {
     const left: Spot[] = [from];
-    for (let at = left.pop(); at; at = left.pop()) this.readers(at, (c) => { if (c.state === DONE) { this.mark(c); left.push(c); } });
+    // A sensitivity table is worked out as one piece, as in Excel. Doing only some of its answers would miss that it feeds itself through another.
+    for (let at = left.pop(); at; at = left.pop()) this.readers(at, (c) => { for (const d of c.state !== DONE ? [] : c.table ? interior(c.table) : [c]) if (d.state === DONE) { this.mark(d); left.push(d); } });
   }
 
   /** Works out whatever has gone stale. Brings back the cells that came to something else. */
@@ -208,7 +209,8 @@ export class Calc {
     // Excel goes through a sheet from the top left, so the first cell of the loop reads the old value of the one it needs.
     const order = (c: Cell) => [this.world.sheets.indexOf(c.sheet), c.row, c.col];
     const first = cells.reduce((a, b) => { const p = order(a), q = order(b), i = p.findIndex((x, k) => x !== q[k]); return i < 0 || p[i] < q[i] ? a : b; }), giver = first.waits!;
-    if (isErr(giver.value) && giver.value.err === '#CIRC!') giver.value = null;
+    // A formula that has not been worked out yet counts as 0, as in Excel. With an empty cell instead, AVERAGE would start the loop off on an error it never gets rid of.
+    if (giver.value === null || (isErr(giver.value) && giver.value.err === '#CIRC!')) giver.value = 0;
     giver.state = LENT;
     lent.push(giver);
     for (const c of cells) if (c.state === STUCK) c.state = STALE;
@@ -269,6 +271,23 @@ export class Calc {
         for (const s of made) s.sheet.drop(s.row, s.col);
       }
     };
+  }
+
+  /** What a formula would come to in a cell. The cell keeps what it has, and so does everything that reads it. */
+  probe(at: Spot, formula: Formula): Value {
+    const made = !at.sheet.at(at.row, at.col), cell = at.sheet.make(at.row, at.col), after = [...reach([cell], (c, see) => this.readers(c, see))].filter((c) => c !== cell && c.formula), all = [cell, ...after];
+    const kept = all.map(({ value, state, waits, before, turn, formula, reads, run }) => ({ value, state, waits, before, turn, formula, reads, run }));
+    try {
+      Object.assign(cell, { formula, reads: reads(formula.tree, this.placeOf(cell)), run: null, value: null });
+      for (const c of all) c.state = STALE;
+      const lent: Cell[] = [], rings: Ring[] = [];
+      this.settle(cell, lent, rings);
+      if (lent.length) this.repeat(lent, rings, new Set(all));
+      return cell.state === DONE ? cell.value : CIRC;
+    } finally {
+      all.forEach((c, i) => Object.assign(c, kept[i]));
+      if (made) at.sheet.drop(at.row, at.col);
+    }
   }
 
   /** Works out the answers of a sensitivity table that have gone stale: one set of inputs for each row and column. */

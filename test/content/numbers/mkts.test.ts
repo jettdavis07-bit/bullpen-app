@@ -75,6 +75,7 @@ describe('bonds', () => {
       full: [pct(7 * 0.005, 1), ...[-0.005, 0.005, 0.03].map((m) => show(est(m))), ...[0.065, 0.075, 0.1].map((y) => ps(price(7, y, 10)))],
       points: [pct(7 * 0.005, 1)],
       follow: ['a little over 9', $(200 * 0.035), pct(0.035, 1), `$${(200e6 * 7 * 0.0001).toLocaleString('en-US')}`],
+      options: [pct(7 * 0.005, 1), pct(7 * 0.01), pct((7 / 0.5) / 100), 'divides 7 by 0.5'],
     });
     expect(duration(7, 0.07, 10)).toBeCloseTo(7, 1);
     expect(duration(0, 0.07, 10)).toBeGreaterThan(9);
@@ -159,6 +160,7 @@ describe('credit', () => {
       full: [$(low), pct(room), pct(1 - 3 / 5), pct(1 - 4.5 / 5), 'At 3 times', 'At 4.5 times', `${(400 / 76).toFixed(1)} times`, $(76 * 5), $(400 - 76 * 5), `${$(low - 76)} is enough`],
       points: [pct(room), $(low), $(100)],
       trap: [pct(5 / 4 - 1), pct(room)],
+      options: [pct(room), pct(5 / 4 - 1), pct(1 - room), `${(400 / 75).toFixed(1)} times`, `${(4 * 1.2).toFixed(1)} times`],
     });
   });
   it('05: the cost of one more point', () => {
@@ -305,16 +307,20 @@ describe('rates and the economy', () => {
     figures('mkts.macro-03', '5% 4% 3 2 10 3.0% 3.4% 4.0% 5.0% 4.4% 3% 1960 1967 2022');
   });
   it('04: a cut, and a higher ten-year yield', () => {
-    const before = 0.0365 - 0.0005, after = 0.0479 - 0.008, rise = 0.0479 - 0.0365;
-    figures('mkts.macro-04', '2024 2025 17 13 18 3.65% 4.79% 0.05% 0.80%', { short: [pct(0.0365, 1), pct(0.0479, 1)], full: [before, after].map((v) => `${(v * 100).toFixed(2)}%`) });
-    expect((0.008 - 0.0005) / rise).toBeGreaterThan(0.5);
+    // The ten-year yield on September 17, 2024 and January 13, 2025, and the Federal Reserve’s estimate of the term premium in it. What is left is the short rates people expect.
+    const yields = [0.0365, 0.0479], extra = [0.0005, 0.008], [before, after] = yields.map((v) => pct(v, 1));
+    expect((extra[1] - extra[0]) / (yields[1] - yields[0])).toBeGreaterThan(0.5);
+    expect(yields.map((v, i) => pct(v - extra[i], 1))).toEqual(['3.6%', '4%']);
+    figures('mkts.macro-04', '2024 2025 3.6% 0.1% 4.0% 0.8%', { short: [before, after], full: [before, after] });
+    expect([0.036 + 0.001, 0.04 + 0.008].map((v) => pct(v, 1))).toEqual([before, after]);
   });
   it('05: inflation', () => {
     const cost = 80 * 1.1, stuck = 100 - cost, both = 100 * 1.1 - cost;
-    figures('mkts.macro-05', '$100m $80m 10% 12% $15m $10m', {
+    figures('mkts.macro-05', '$100m $80m 10% 12% $15m $10m 2%', {
       short: [$(100 - 80), $(stuck), $(both), $(20 / 0.1), $(both / 0.12, 0)],
       full: [$(110), off(80), off(cost), $(20), $(stuck), $(both), pct(1 - stuck / 20), $(15 * 1.1), $(1.5)],
       points: [$(stuck), $(both)],
+      follow: [$(both / 0.12, 0), $(both / (0.12 - 0.02)), `${pct(both / (0.12 - 0.02) / (20 / 0.1) - 1)} more than before`],
     });
   });
   it('06: five numbers', () => {

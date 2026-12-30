@@ -3,18 +3,23 @@
  * and only then is the sentence written, from the statements. So a story can never say something the numbers do not show.
  */
 import type { Rich } from '~/core/exercise';
-import { cap, millions, say } from '~/core/fmt';
+import { cap, millions, plain, say } from '~/core/fmt';
+import { roundStep, roundTo } from '~/core/num';
 import type { Rng } from '~/core/rng';
 import type { Year } from '../types';
 import { nameFor } from './names';
 import { ratiosOf } from './reading';
 import type { Doing, Drawn, Health, Plan, Span, Turn, TurnKind } from './shape';
+import { segment, some } from './words';
 
 // ------------------------------------------------------------------------------------------------ what can happen anywhere
 
 /** A producer sells to whoever is at the end of the pipe, at the market's price, so stories about customers and prices are not its own. */
 const market = (p: Plan): boolean => p.trade.id === 'upstream';
-const accounts = (p: Plan): boolean => !p.business.through && !market(p);
+/** How much of its revenue rests on a few customers. A distributor sells to thousands unless its file says otherwise. */
+export const spreadOf = (p: Plan): 'few' | 'some' | 'many' => p.business.spread ?? (p.trade.id === 'distribution' ? 'many' : 'some');
+/** Where the largest customer brings in one percent, nobody writes home about winning or losing one. */
+const accounts = (p: Plan): boolean => !p.business.through && !market(p) && spreadOf(p) !== 'many';
 const setsPrices = (p: Plan): boolean => !market(p) && p.trade.id !== 'midstream';
 const goods = (p: Plan): boolean => p.money.days[1] >= 30;
 const sick = (p: Plan): boolean => p.health === 'stretched' || p.health === 'troubled';
@@ -47,7 +52,7 @@ export const COMMON: readonly TurnKind[] = [
     say: ['It bought {target}, {adds}, for {paid} in {year}. The purchase added {brought} of revenue.', 'In {year} it paid {paid} for {target}, {adds} with {brought} of revenue. {Debt}.', 'It bought {target}, {adds}, in {year}. The price was {paid}, for a business with {brought} of revenue.'],
   },
   {
-    id: 'new-site', mood: 'good', needs: (p) => ordinary(p) && p.money.ppe >= 0.1, does: { builds: [[0.18, 0.42], [0.03, 0.1]], growth: [[0, 0.015], [0.025, 0.06]] },
+    id: 'new-site', mood: 'good', needs: (p) => ordinary(p) && !!p.business.site && p.money.ppe >= 0.1, does: { builds: [[0.18, 0.42], [0.03, 0.1]], growth: [[0, 0.015], [0.025, 0.06]] },
     say: ['It spent {built} on {site} in {year}. {Capex}.', 'It ran out of room in {year} and spent {built} on {site}. {Capex}.'],
   },
   {
@@ -105,31 +110,43 @@ const MOOD: Record<Health, Record<TurnKind['mood'], number>> = {
   strong: { good: 1, mixed: 0.4, bad: 0 }, steady: { good: 0.6, mixed: 0.5, bad: 0.4 }, stretched: { good: 0.12, mixed: 0.5, bad: 1 }, troubled: { good: 0.06, mixed: 0.2, bad: 1 },
 };
 /** Turns that say enough about the business to explain why a company is in trouble. The rest are about its money. */
-const MONEY = new Set(['recap', 'refinanced', 'slow-payers', 'overstock', 'goodwill-loss', 'share-sale', 'buyback', 'closed-site', 'sold-unit']);
+const MONEY = new Set(['one-time-bill', 'recap', 'refinanced', 'slow-payers', 'overstock', 'goodwill-loss', 'share-sale', 'buyback', 'closed-site', 'sold-unit']);
 
-function draw(rng: Rng, d: Doing): Drawn {
+/** `thin` is under 1 for a business that keeps little of each dollar. A price rise that is ordinary elsewhere would double its earnings. */
+function draw(rng: Rng, d: Doing, thin: number): Drawn {
   const one = (s?: Span, decimals = 3): number => (s ? rng.float(s[0], s[1], decimals) : 0), each = (s?: readonly Span[], decimals = 3): number[] => (s ?? []).map((x) => one(x, decimals));
   return {
     growth: each(d.growth), gross: each(d.gross), sga: each(d.sga), rd: each(d.rd), builds: each(d.builds), owed: each(d.owed, 0), stock: each(d.stock, 0), owing: each(d.owing, 0), deferred: each(d.deferred), rate: each(d.rate),
-    price: d.price ? rng.step(d.price[0], d.price[1], 0.005) : 0, oneOff: one(d.oneOff), buys: one(d.buys), sells: !!d.sells, borrows: one(d.borrows), pays: one(d.pays), raises: one(d.raises), retires: one(d.retires),
+    price: d.price ? roundTo(Math.sign(d.price[0]) * Math.max(0.01, roundStep(Math.abs(rng.step(d.price[0], d.price[1], 0.005)) * thin, 0.005)), 3) : 0, oneOff: one(d.oneOff), buys: one(d.buys), sells: !!d.sells, borrows: one(d.borrows), pays: one(d.pays), raises: one(d.raises), retires: one(d.retires),
     writesDown: { goodwill: one(d.writesDown?.goodwill), ppe: one(d.writesDown?.ppe), stock: one(d.writesDown?.stock) },
   };
 }
 
+/** Only a chain closes its stores, only a hospital group closes hospitals, and only a maker of things closes a plant. */
+const FITS: readonly (readonly [RegExp, RegExp])[] = [[/store|shelf|brand/, /store|chain|retail|grocer|club|market|pharmac|outlet/], [/hospital/, /hospital|health/], [/\bplant\b|parts itself/, /maker|manufactur|plant|factory|mill|builder|producer|contractor/]];
+function reasonsFor(buyer: string, leaves: readonly string[]): readonly string[] {
+  const fit = leaves.filter((x) => FITS.every(([reason, who]) => !reason.test(x) || who.test(buyer)));
+  return fit.length ? fit : ['found a cheaper supplier', 'moved its business to a larger competitor'];
+}
+
 /** What happens to this company, in order: one to three turns, never two in a year, and none in the first year. */
 export function turnsFor(rng: Rng, p: Plan): Turn[] {
-  const count = p.years === 3 ? rng.int(1, 2) : p.years === 4 ? rng.int(1, 3) : rng.int(2, 3), all = [...COMMON, ...p.trade.turns].filter((k) => !k.needs || k.needs(p));
+  const count = p.years === 3 ? rng.int(1, 2) : p.years === 4 ? rng.int(1, 3) : rng.int(2, 3), all = [...COMMON.filter((k) => !p.trade.skips?.includes(k.id)), ...p.trade.turns].filter((k) => !k.needs || k.needs(p));
   const buyers = rng.shuffle(p.business.buyers), out: Turn[] = [], free = new Set(Array.from({ length: p.years - 1 }, (_, i) => i + 1));
   for (let i = 0; i < count; i++) {
     const first = i === 0, explain = first && sick(p);
-    const fits = all.filter((k) => !out.some((t) => t.kind.id === k.id || clash(t.kind.id, k.id)) && (!explain || (k.mood === 'bad' && !MONEY.has(k.id))) && (!first || p.health !== 'strong' || k.mood === 'good'));
+    const inTime = (k: TurnKind): number[] => [...free].filter((t) => !k.when || k.when(p.lastYear - p.years + 1 + t));
+    const can = all.filter((k) => inTime(k).length > 0 && !out.some((t) => t.kind.id === k.id || clash(t.kind.id, k.id) || (p.health === 'steady' && k.mood === 'bad' && t.kind.mood === 'bad'))), wanting = can.filter((k) => (!explain || (k.mood === 'bad' && !MONEY.has(k.id))) && (!first || p.health !== 'strong' || k.mood === 'good'));
+    // An industry may have nothing of the kind that can happen in these years. Anything that fits the company's health is better than a year with no story.
+    const fits = wanting.length ? wanting : can.filter((k) => MOOD[p.health][k.mood] > 0);
+    if (!fits.length) break;
     const kind = rng.weighted(fits, (k) => (k.weight ?? 1) * MOOD[p.health][k.mood]);
     // What put a company in trouble happened lately. Everything else can have happened at any time.
-    const at = explain && p.health === 'troubled' ? rng.int(Math.max(1, p.years - 2), p.years - 1) : rng.pick([...free]);
+    const open = inTime(kind), lately = open.filter((t) => t >= p.years - 2), at = rng.pick(explain && p.health === 'troubled' && lately.length ? lately : open);
     free.delete(at);
     const [adds, called] = p.business.adds, wanted = kind.does.buys != null;
     const target = wanted ? nameFor(rng.fork('target'), { industry: p.trade.id, called: [called], place: p.place, owner: 'public' }, new Set(p.name.split(' '))).name : '';
-    out.push({ kind, at, does: draw(rng, kind.does), words: { buyer: buyers[i % buyers.length], left: rng.pick(p.trade.leaves), target, adds, weeks: rng.pick(['five', 'six', 'eight', 'nine', '11']), say: String(rng.int(0, 99)) } });
+    out.push({ kind, at, does: draw(rng, kind.does, COMMON.includes(kind) ? Math.min(1, (p.money.ebitda[0] + p.money.ebitda[1]) / 0.18) : 1), words: { buyer: buyers[i % buyers.length], left: rng.pick(reasonsFor(buyers[i % buyers.length], p.trade.leaves)), target, adds, weeks: rng.pick(['five', 'six', 'eight', 'nine', '11']), say: String(rng.int(0, 99)) } });
   }
   return out.sort((a, b) => a.at - b.at);
 }
@@ -140,8 +157,10 @@ export function turnsFor(rng: Rng, p: Plan): Turn[] {
 export interface Happened {
   oneOff: number; built: number; paid: number; brought: number; proceeds: number; gone: number; part: string; written: number;
   borrowed: number; raised: number; retired: number; rate: number;
+  /** For a company that counts clinics or restaurants: how many it had at the end of the year, and how many more than a year before. */
+  count: number; opened: number;
 }
-export const NOTHING_HAPPENED: Happened = { oneOff: 0, built: 0, paid: 0, brought: 0, proceeds: 0, gone: 0, part: '', written: 0, borrowed: 0, raised: 0, retired: 0, rate: 0 };
+export const NOTHING_HAPPENED: Happened = { oneOff: 0, built: 0, paid: 0, brought: 0, proceeds: 0, gone: 0, part: '', written: 0, borrowed: 0, raised: 0, retired: 0, rate: 0, count: 0, opened: 0 };
 
 const pct = (x: number): string => say(x, 'pct');
 /** "went up from 31.2% to 34.1%", with the verb the numbers call for. */
@@ -154,22 +173,33 @@ export function salesMove(before: Year, year: Year): string {
   return pct(Math.abs(g)) === '0%' ? `Revenue stayed at ${to}` : g < 0 ? `Revenue fell ${pct(-g)} to ${to}` : `Revenue ${g < 0.015 ? 'grew only' : 'grew'} ${pct(g)} to ${to}`;
 }
 
-/** Every name a sentence can use in braces, worked out from two years of statements. A capital first letter starts a sentence. */
-function slots(t: Turn, p: Plan, before: Year, year: Year, h: Happened, rateWas: number): Record<string, string> {
-  const a = ratiosOf(before), b = ratiosOf(year), $ = millions, low = (s: string): string => s[0].toLowerCase() + s.slice(1);
-  const sales = salesMove(before, year), gross = `Gross margin ${went(a.grossMargin, b.grossMargin, pct)}`, times = (x: number | null): string => (x == null ? 'no' : say(x, 'x'));
-  const debt = a.debt < 0.05 ? `Debt went from nothing to ${times(b.debtToEbitda)} EBITDA` : `Debt ${went(a.debtToEbitda ?? 0, b.debtToEbitda ?? 0, (x) => say(x, 'x'))} EBITDA`;
-  const days = (x: number): string => say(x, 'days');
+/** Every name a sentence can use in braces, worked out from two years of statements. A capital first letter starts a sentence. Each is a function, so that only the ones a sentence uses are worked out. */
+function slots(t: Turn, p: Plan, before: Year, year: Year, h: Happened, rateWas: number): Record<string, () => string> {
+  const a = ratiosOf(before), b = ratiosOf(year), $ = millions, low = (s: string): string => s[0].toLowerCase() + s.slice(1), days = (x: number): string => say(x, 'days'), times = (x: number | null): string => (x == null ? 'no' : say(x, 'x'));
+  // Good news in a bad year is told as such, because a reader would otherwise stop and wonder.
+  const sales = (): string => (t.kind.mood === 'bad' ? salesMove(before, year).replace('Revenue grew ', 'Revenue still grew ').replace('still grew only', 'grew only') : salesMove(before, year));
+  // A margin that does not follow the price has a reason, and arithmetic says which: the cost of what it sells moved the same way.
+  const beside = t.does.price < 0 && b.grossMargin > a.grossMargin - 0.0005 ? 'Its costs came down as well, so gross margin' : t.does.price > 0 && b.grossMargin < a.grossMargin + 0.0005 ? 'Its costs went up as well, so gross margin' : 'Gross margin';
+  const gross = (): string => `${beside} ${went(a.grossMargin, b.grossMargin, pct)}`, debt = (): string => {
+    const more = b.debt - a.debt, was = times(a.debtToEbitda), is = times(b.debtToEbitda), heavier = (b.debtToEbitda ?? 0) - (a.debtToEbitda ?? 0);
+    return a.debt < 0.05 ? `Debt went from nothing to ${is} EBITDA`
+      : more > 0.05 && (heavier <= 0 || was === is) ? `Debt went up by ${$(more)}, and at ${is} EBITDA it weighs no more than before, because EBITDA grew too`
+      : more < -0.05 && heavier >= 0 ? `Debt came down by ${$(-more)}, and because EBITDA fell faster it still ${was === is ? `stayed at ${is}` : `went from ${was} to ${is}`} EBITDA`
+      : `Debt ${went(a.debtToEbitda ?? 0, b.debtToEbitda ?? 0, times)} EBITDA`;
+  };
+  const words = Object.fromEntries(Object.entries(t.words).map(([k, v]) => [k, () => v]));
   return {
-    ...t.words, year: year.label, Buyer: cap(t.words.buyer), Sales: sales, sales: low(sales), Gross: gross, gross: low(gross),
-    ebitda: `EBITDA ${went(before.is.ebitda, year.is.ebitda, (x) => $(x))}`, margin: pct(b.ebitdaMargin), without: pct((year.is.ebitda + h.oneOff) / year.is.revenue),
-    price: pct(Math.abs(t.does.price)), input: p.business.input, site: p.business.site, fault: p.business.fault, goods: p.business.goods, premises: p.trade.premises, part: h.part ? low(h.part) : '',
-    paid: $(h.paid), brought: $(h.brought), built: $(h.built), proceeds: $(h.proceeds), gone: $(h.gone), written: $(h.written), oneOff: $(h.oneOff), borrowed: $(h.borrowed), raised: $(h.raised), retired: $(h.retired),
-    capex: $(-year.cf.capex), capexPct: pct(b.capexPct), Capex: `Capital spending ${went(a.capexPct, b.capexPct, pct)} of revenue`,
-    Debt: debt, debt: low(debt), rate: say(h.rate, 'pct', 2), rateWas: say(rateWas, 'pct', 2), Interest: `Interest ${went(before.is.interestExpense, year.is.interestExpense, (x) => $(x))}`,
-    Days: `Customers took ${days(b.dso)} to pay, ${b.dso > a.dso ? 'up' : 'down'} from ${say(a.dso, 'num', 0)}`, tied: $(year.bs.receivables - (a.dso / 365) * year.is.revenue, 1),
-    Stock: `Goods sat for ${days(b.dio ?? 0)} before they sold, ${(b.dio ?? 0) > (a.dio ?? 0) ? 'up' : 'down'} from ${say(a.dio ?? 0, 'num', 0)}`, tiedStock: $(year.bs.inventory - ((a.dio ?? 0) / 365) * year.is.cogs, 1),
-    Sga: `SG&A ${went(a.sgaPct, b.sgaPct, pct)} of revenue`, Deferred: `Money customers paid in advance ${went(before.bs.deferredRevenue, year.bs.deferredRevenue, (x) => $(x))}`,
+    ...words, year: () => year.label, Buyer: () => cap(t.words.buyer), Sales: sales, sales: () => low(sales()), Gross: gross, gross: () => low(gross()),
+    ebitda: () => `EBITDA ${went(before.is.ebitda, year.is.ebitda, (x) => $(x))}`, margin: () => pct(b.ebitdaMargin), without: () => pct((year.is.ebitda + h.oneOff) / year.is.revenue),
+    price: () => pct(Math.abs(t.does.price)), input: () => p.business.input, site: () => p.business.site ?? '', fault: () => p.business.fault, goods: () => p.business.goods, premises: () => p.trade.premises, part: () => (h.part ? segment(h.part) : ''),
+    paid: () => $(h.paid), brought: () => $(h.brought), built: () => $(h.built), proceeds: () => $(h.proceeds), gone: () => $(h.gone), written: () => $(h.written), oneOff: () => $(h.oneOff), borrowed: () => $(h.borrowed), raised: () => $(h.raised), retired: () => $(h.retired),
+    capex: () => $(-year.cf.capex), capexPct: () => pct(b.capexPct), Capex: () => (b.capexPct > a.capexPct ? `Capital spending ${went(a.capexPct, b.capexPct, pct)} of revenue` : `Capital spending came to ${pct(b.capexPct)} of revenue, after ${pct(a.capexPct)} the year before`),
+    Debt: debt, debt: () => low(debt()), rate: () => say(h.rate, 'pct', 2), rateWas: () => say(rateWas, 'pct', 2),
+    Interest: () => (year.is.interestExpense > before.is.interestExpense + 0.05 || h.rate <= rateWas ? `Interest ${went(before.is.interestExpense, year.is.interestExpense, (x) => $(x))}` : $(year.is.interestExpense) === $(before.is.interestExpense) ? `Interest stayed at ${$(year.is.interestExpense)}, only because it owed less` : `Interest came to ${$(year.is.interestExpense)}, against ${$(before.is.interestExpense)} the year before, only because it owed less`),
+    Days: () => `Customers took ${days(b.dso)} to pay, ${b.dso > a.dso ? 'up' : 'down'} from ${say(a.dso, 'num', 0)}`, tied: () => $(year.bs.receivables - (a.dso / 365) * year.is.revenue, 1),
+    Stock: () => `Goods sat for ${days(b.dio ?? 0)} before they sold, ${(b.dio ?? 0) > (a.dio ?? 0) ? 'up' : 'down'} from ${say(a.dio ?? 0, 'num', 0)}`, tiedStock: () => $(year.bs.inventory - ((a.dio ?? 0) / 365) * year.is.cogs, 1),
+    opened: () => some(h.opened, p.business.counts?.[0][0] ?? p.trade.premises), count: () => plain(h.count, 0),
+    Sga: () => `SG&A ${went(a.sgaPct, b.sgaPct, pct)} of revenue`, Deferred: () => `Money customers paid in advance ${went(before.bs.deferredRevenue, year.bs.deferredRevenue, (x) => $(x))}`,
   };
 }
 
@@ -178,5 +208,19 @@ export const fill = (words: string, values: Record<string, string>): string => w
 
 /** One turn, told in a sentence or two from the statements it left behind. */
 export function tell(t: Turn, p: Plan, before: Year, year: Year, h: Happened, rateWas: number): Rich {
-  return fill(t.kind.say[+t.words.say % t.kind.say.length], slots(t, p, before, year, h, rateWas));
+  const all = slots(t, p, before, year, h, rateWas), words = t.kind.say[+t.words.say % t.kind.say.length];
+  const told = fill(words, Object.fromEntries([...words.matchAll(/\{(\w+)\}/g)].flatMap(([, k]) => (k in all ? [[k, all[k]()]] : []))));
+  return `${told}${/EBITDA (went|stayed)|margin went down/.test(told) ? '' : fellFar(before, year, /Revenue fell/.test(told))}`;
+}
+
+/** A year in which EBITDA fell by a fifth or more needs a reason. When the story is about something else, this names the line that did most of it. */
+function fellFar(before: Year, year: Year, saidSales: boolean): string {
+  const a = ratiosOf(before), b = ratiosOf(year), sales = year.is.revenue, was = before.is.ebitda, is = year.is.ebitda;
+  if (is > was * 0.8) return '';
+  const lines = [
+    { cost: (a.grossMargin - b.grossMargin) * sales, words: `gross margin ${went(a.grossMargin, b.grossMargin, pct)}` },
+    { cost: (b.sgaPct - a.sgaPct) * sales, words: `SG&A ${went(a.sgaPct, b.sgaPct, pct)} of revenue` },
+    { cost: (before.is.revenue - sales) * a.ebitdaMargin, words: saidSales ? 'of the sales it lost' : `revenue fell ${pct(1 - sales / before.is.revenue)}` },
+  ].sort((x, y) => y.cost - x.cost);
+  return ` EBITDA fell from ${millions(was)} to ${millions(is)}, mostly because ${lines[0].words}.`;
 }

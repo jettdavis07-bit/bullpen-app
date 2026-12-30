@@ -48,6 +48,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s3);
 }
+.pair > *,
+.pair .select,
+.pair .select select {
+  min-inline-size: 0;
+}
 .pair .select {
   display: grid;
 }
@@ -418,6 +423,7 @@ input[type='time'].input {
 }
 .day-facts > div {
   grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
 }
 .day-calm {
   margin-block-start: var(--s5);

@@ -21,13 +21,14 @@ export function PlayView({ play, onNext }: { play: Play; /** Given while this is
   const start = useMemo(() => Object.fromEntries(play.dials.map((d) => [d.id, d.value])), [play]);
   const [v, turn] = useState(start), [met, meet] = useState(false), [hint, open] = useState(false);
   const now = useMemo(() => play.work(v), [play, v]), first = useMemo(() => play.work(start), [play]);
-  const moved = play.dials.some((d) => !same(v[d.id], d.value)), goal = play.goal, still = useStill(), panel = useRef<HTMLDivElement>(null), reads = useRef<HTMLDListElement>(null);
-  /** On a phone the dials lie over the bottom of the page. Whatever results are under them come up when a dial is touched. */
+  const moved = play.dials.some((d) => !same(v[d.id], d.value)), goal = play.goal, still = useStill(), panel = useRef<HTMLDivElement>(null), reads = useRef<HTMLDListElement>(null), line = useRef<HTMLDivElement>(null);
+  /** On a phone the dials lie over the bottom of the page. Whatever results are under them come up when a dial is touched, and the line below them too if there is room. */
   const clear = () => {
-    const a = panel.current!.getBoundingClientRect(), b = reads.current!.getBoundingClientRect(), under = Math.min(b.bottom - a.top, b.top - TOP_BAR);
+    const a = panel.current!.getBoundingClientRect(), b = reads.current!.getBoundingClientRect(), low = (line.current ?? reads.current!).getBoundingClientRect().bottom, under = Math.min(low - a.top, b.top - TOP_BAR);
     if (a.right > b.left && under > 1) scrollBy({ top: under, behavior: still ? 'auto' : 'smooth' });
   };
-  useEffect(() => { if (moved) clear(); }, [v]);
+  // The words of a goal that is met, and a hint, make the panel taller, so look again then.
+  useEffect(() => { if (moved || hint) clear(); }, [v, met, hint]);
   // Once the goal is met it stays met, so they can go on playing without losing it.
   useEffect(() => { if (met || !goal?.done(v)) return; const t = setTimeout(() => meet(true), SETTLE); return () => clearTimeout(t); }, [v, met]);
   return (
@@ -49,7 +50,7 @@ export function PlayView({ play, onNext }: { play: Play; /** Given while this is
         </div>
         <div class="play-out">
           <dl class="reads" ref={reads}>{now.out.map((r, i) => <Read key={r.label} r={r} was={first.out[i]?.value ?? r.value} />)}</dl>
-          {now.say && <div class="play-say"><Rich text={now.say} /></div>}
+          {now.say && <div class="play-say" ref={line}><Rich text={now.say} /></div>}
           {now.chart && <Chart spec={now.chart} />}
           {now.table && <Table b={now.table} />}
           <Heard out={now.out} say={now.say} />
@@ -65,10 +66,10 @@ function Read({ r, was }: { r: Readout; was: number }) {
   const [lit, light] = useState(false), show = (x: number) => minus(fmt(x, r.unit, { decimals: r.decimals })), changed = show(was) !== show(r.value);
   useEffect(() => { if (!changed && !lit) return; light(true); const t = setTimeout(() => light(false), 260); return () => clearTimeout(t); }, [r.value]);
   return (
-    <div class={`read${r.strong ? ' read-strong' : ''}${r.linked ? ' read-linked' : ''}${lit ? ' read-lit' : ''}`}>
+    <div class={`play-read${r.strong ? ' play-read-strong' : ''}${r.linked ? ' play-read-linked' : ''}${lit ? ' play-read-lit' : ''}`}>
       <dt>{r.label}</dt>
-      <dd class="read-was">{changed ? `was ${show(was)}` : ''}</dd>
-      <dd class="read-now"><span><Gliding value={r.value} show={show} /></span></dd>
+      <dd class="play-read-was">{changed ? `was ${show(was)}` : ''}</dd>
+      <dd class="play-read-now"><span><Gliding value={r.value} show={show} /></span></dd>
     </div>
   );
 }

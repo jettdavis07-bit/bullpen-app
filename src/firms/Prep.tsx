@@ -194,7 +194,7 @@ export function Stories() {
   useSource(storiesSource);
   const xs = stories();
   return (
-    <Part title="Your stories" tool={<LinkButton onClick={() => go('interviews')}>{xs.length ? 'Practice them' : 'Write one'}</LinkButton>}>
+    <Part title="Your stories" tool={<LinkButton onClick={() => (xs.length ? go('stories', 'practice') : go('stories'))}>{xs.length ? 'Practice them' : 'Write one'}</LinkButton>}>
       {xs.length ? <ul class="story-list">{xs.slice(0, 8).map((s) => <li key={s.id}><strong>{s.title}</strong>{s.line && <p class="soft">{s.line}</p>}{s.shows.length > 0 && <p class="dim small">Shows {list(s.shows)}</p>}</li>)}</ul> : <p class="soft empty-line">The true stories you write under Interviews show up here, so you can pick one before you walk in.</p>}
     </Part>
   );

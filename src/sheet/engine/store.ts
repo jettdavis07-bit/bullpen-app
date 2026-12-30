@@ -1,7 +1,8 @@
 /** Where cells live while a book is open. A cell knows what was typed into it, how it looks and what it comes to. */
 import type { Formula } from './formula';
 import type { Area } from './operand';
-import type { Look, Range, TableData, Value } from './types';
+import { range as readRange } from './refs';
+import type { Look, Range, SheetData, TableData, Value } from './types';
 
 /**
  * Where a cell stands while a book is being worked out. DONE and LENT can be read; the others make a formula that needs them wait.
@@ -51,14 +52,33 @@ export interface Table {
   colInput: { row: number; col: number } | null;
 }
 
+/** Everything about a sheet that is not in a cell. Never changed in place, so that undo can hold on to an old one. */
+export type Layout = Omit<SheetData, 'cells' | 'looks'>;
+
+/** The cells of a column in order. When something sits very far down, going by what is there beats walking a million empty rows. */
+const filled = (column: readonly (Cell | undefined)[]): Cell[] => (column.length > 5000 ? Object.keys(column).map((k) => column[Number(k)]) : column).filter((c) => c !== undefined);
+
 export class Sheet {
   /** Cells by column, then by row. Whole columns are what models are made of, and this makes reading down one fast. */
   readonly columns: (Cell | undefined)[][] = [];
   /** Rows folded away, which SUBTOTAL(109,...) leaves out. */
   folded: (readonly [from: number, to: number])[] = [];
   tables: Table[] = [];
+  /** What a test does not let anyone change. */
+  locks: Range[] = [];
+  /** Changed by journal.ts only. */
+  layout: Layout;
 
-  constructor(public name: string) {}
+  constructor(public name: string) { this.layout = { name }; }
+
+  isLocked(row: number, col: number): boolean { return this.locks.some((r) => row >= r.top && row <= r.bottom && col >= r.left && col <= r.right); }
+  /** Takes over a new layout, and works out what follows from it. */
+  arrange(layout: Layout): void {
+    this.layout = layout;
+    this.name = layout.name;
+    this.folded = (layout.groups?.rows ?? []).flatMap(([from, to, closed]) => (closed ? [[from, to] as const] : []));
+    this.locks = (layout.locked ?? []).map((r) => readRange(r, layout.name));
+  }
 
   isFolded(row: number): boolean { return this.folded.some(([from, to]) => row >= from && row <= to); }
 
@@ -78,7 +98,11 @@ export class Sheet {
     column.length = end;
   }
   *[Symbol.iterator](): Generator<Cell> {
-    for (const column of this.columns) if (column) for (const cell of column) if (cell) yield cell;
+    for (const column of this.columns) if (column) yield* filled(column);
+  }
+  /** The cells that are there in part of the sheet, column by column. */
+  *inside(top: number, left: number, bottom: number, right: number): Generator<Cell> {
+    for (let col = left; col <= Math.min(right, this.columns.length - 1); col++) for (const cell of filled(this.columns[col] ?? [])) if (cell.row >= top && cell.row <= bottom) yield cell;
   }
 
   /** How far down anything sits in these columns. Whole-column ranges stop here instead of at row 1,048,576. */
@@ -96,7 +120,7 @@ export class Sheet {
       left = Math.min(left, col);
       right = Math.max(right, col);
       bottom = Math.max(bottom, column.length - 1);
-      top = Math.min(top, column.findIndex((cell) => cell !== undefined));
+      top = Math.min(top, filled(column)[0]?.row ?? Infinity);
     });
     return bottom < 0 ? null : { sheet: this.name, top, left, bottom, right };
   }

@@ -5,6 +5,7 @@ import { addFirm, firm, KINDS, setFirm, STAGES, type Kind } from '~/firms/data';
 import { thanks, WAYS } from '~/firms/note';
 import { readWhy, whyQuestions } from '~/firms/why';
 import { problems } from '../helpers/text';
+import { NAGS } from './page';
 
 /** The sentences in a source file: quoted ones, templates with their blanks filled, and words between tags. */
 export function sentences(source: string): string[] {
@@ -13,8 +14,6 @@ export function sentences(source: string): string[] {
   for (const re of [/'((?:[^'\\\n]|\\.)*)'/g, /`((?:[^`\\]|\\.)*)`/g, /"((?:[^"\\\n]|\\.)*)"/g, /[>}]([^<>{}=;]*[a-z]{2,} [^<>{}=;]*)[<{]/g]) for (const m of src.matchAll(re)) out.push(m[1].replace(/\$\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, () => `word${++n}`).replace(/\\(['"`])/g, '$1'));
   return out.map((s) => s.trim()).filter((s) => /[a-z]{2,}[,.?]? [a-z]/i.test(s) && !/[=&|]{2}|=>|\.map\(|\\[a-z]\{|^\W*(const|return|import) |^[a-z-]+ [a-z]+-[a-z-]+$|\bJSON\b/.test(s));
 }
-/** Words that push, count or scold. This person fights procrastination, and none of these help. */
-const NAGS = /\b(overdue|streak|don.t forget|hurry|last chance|falling behind|you haven.t|you have not|too late|neglect|should have|days? (since|without)|missed (your|a) (day|call|deadline))\b/i;
 const files = ['firms', 'progress'].flatMap((d) => readdirSync(new URL(`../../src/${d}/`, import.meta.url)).filter((f) => /\.tsx?$/.test(f)).map((f) => ({ name: `${d}/${f}`, src: readFileSync(new URL(`../../src/${d}/${f}`, import.meta.url), 'utf8') })));
 
 describe('the words on the screens', () => {

@@ -51,7 +51,7 @@ export const cardSteps = (cards: SortTask['cards']): Step[] => cards.map((c) => 
 /** How often `draw` ran out of tries. The tests check that this stays at zero. */
 export const gaveUp = { times: 0 };
 /** Tries fresh numbers until a set works out cleanly. The last try is used if none does, so a drill never comes back empty. */
-export function draw<T>(rng: Rng, make: (rng: Rng) => T, ok: (x: T) => boolean, tries = 400): T {
+export function draw<T>(rng: Rng, make: (rng: Rng) => T, ok: (x: T) => boolean, tries = 8000): T {
   for (let i = 1; i < tries; i++) {
     const x = make(rng);
     if (ok(x)) return x;

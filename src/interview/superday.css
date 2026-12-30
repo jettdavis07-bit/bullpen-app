@@ -1,0 +1,413 @@
+/* A superday: a blue room with one sheet of paper in it. */
+.sd {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--field);
+  color: var(--on-field);
+}
+.sd-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 4px var(--gutter) 4px calc(var(--gutter) - 12px);
+  font-size: var(--t-s);
+  color: var(--on-field-2);
+}
+.sd-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  gap: var(--s6) clamp(32px, 6vw, 88px);
+  align-items: center;
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s4) var(--gutter) var(--s8);
+}
+.sd-words {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  align-content: center;
+  max-inline-size: 36rem;
+}
+.sd-words h1 {
+  font-size: var(--t-3xl);
+}
+.sd h1:focus {
+  outline: none;
+}
+.sd-words p {
+  font-size: 1.125rem;
+  color: var(--on-field-2);
+}
+.sd-words .sd-small,
+.sd-small {
+  font-size: var(--t-s);
+  color: var(--on-field-2);
+}
+.sd-label {
+  font-size: var(--t-s);
+  font-stretch: 100%;
+  margin-block-end: -10px;
+}
+.sd .waiting {
+  color: var(--on-field-2);
+}
+.sd .label {
+  color: var(--on-field);
+}
+/* The one that is chosen is the yellow one, as every main choice on the blue. */
+.sd .choices-row {
+  border-color: var(--field-rule);
+}
+.sd .choice-chip + .choice-chip {
+  border-color: var(--field-rule);
+}
+.sd .choice-chip span {
+  color: var(--on-field);
+}
+.sd .choice-chip small {
+  color: var(--on-field-2);
+}
+.sd .choice-chip input:checked + span {
+  background: var(--on-field);
+  color: #1f33ff;
+}
+.sd .choice-chip input:checked + span small {
+  color: #33394d;
+}
+.sd .choice-chip input:focus-visible + span,
+.sd .choice-chip input:checked:focus-visible + span {
+  outline-color: var(--mark);
+}
+.sd-next {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.sd-next p {
+  color: var(--on-field);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sd-next span {
+  font-weight: 400;
+  color: var(--on-field-2);
+}
+.sd-past {
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  padding-block-start: var(--s4);
+  border-block-start: 1px solid var(--field-rule);
+}
+.sd-past ul,
+.sd-todo,
+.sd-saw {
+  list-style: none;
+}
+.sd-past li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: var(--tap);
+  border-block-end: 1px solid var(--field-rule);
+}
+
+/* The schedule */
+.sd-paper {
+  --ink-line: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(20px, 4vw, 36px) clamp(18px, 3.4vw, 32px) var(--s5);
+  box-shadow: 0 1px 0 rgb(12 13 18 / 0.2), 0 24px 48px -20px rgb(4 8 60 / 0.55);
+}
+.sd-paper header {
+  display: grid;
+  gap: 6px;
+  padding-block-end: var(--s4);
+  border-block-end: 3px double var(--ink-line);
+}
+.sd-firm {
+  font: 400 1.75rem / 1.1 var(--engrave);
+  margin-block-end: var(--s3);
+}
+.sd-paper header p:last-child {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.sd-paper ol {
+  list-style: none;
+  padding: 0;
+}
+.sd-row {
+  display: grid;
+  grid-template-columns: 5.1em 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s3);
+  min-block-size: 76px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.sd-row time {
+  font-size: var(--t-s);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sd-row small {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.sd-who strong {
+  display: block;
+  line-height: 1.3;
+}
+.sd-row.is-done .sd-who,
+.sd-row.is-done time {
+  color: var(--ink-2);
+}
+.sd-end {
+  grid-template-columns: 5.1em minmax(0, 1fr) auto;
+  border-block-end: 1px solid var(--ink-line);
+}
+.sd-now {
+  padding: 3px 8px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: var(--t-xs);
+  font-weight: 650;
+}
+.sd-tick {
+  position: relative;
+  inline-size: 26px;
+  block-size: 26px;
+}
+.sd-paper footer {
+  padding-block-start: var(--s3);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.sd-todo {
+  inline-size: 100%;
+}
+.sd-todo li,
+.sd-saw li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding-block: 10px;
+  border-block-end: 1px solid var(--field-rule);
+}
+.sd-todo small,
+.sd-saw small {
+  display: block;
+  font-size: var(--t-s);
+  color: var(--on-field-2);
+}
+
+/* The room where they decide */
+.sd-room {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--s5);
+  inline-size: 100%;
+  max-inline-size: calc(46rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s4) var(--gutter) var(--s8);
+}
+.sd-table {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-block-end: var(--s4);
+  border-block-end: 1px solid var(--field-rule);
+}
+.sd-table span {
+  position: relative;
+  padding: 4px;
+}
+.sd-table .face {
+  inline-size: clamp(56px, 15vw, 88px);
+  block-size: auto;
+}
+.sd-table .on::after {
+  content: '';
+  position: absolute;
+  inset-inline: 4px;
+  inset-block-end: calc(-1 * var(--s4) - 2px);
+  block-size: 4px;
+  background: var(--mark);
+}
+.sd-mid {
+  align-self: center;
+}
+.sd-talk ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s4);
+}
+.sd-talk li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  animation: rise 0.25s var(--ease);
+}
+.sd-talk li p {
+  font-size: 1.125rem;
+  color: var(--on-field-2);
+  transition: color 0.3s;
+}
+.sd-talk li.now p {
+  color: var(--on-field);
+}
+.sd-talk strong,
+.sd-again strong {
+  display: block;
+  font-size: var(--t-s);
+  line-height: 1.3;
+}
+.sd-talk strong {
+  color: var(--on-field);
+}
+.sd-ring {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+  margin-block-start: var(--s5);
+  padding-block-start: var(--s4);
+  scroll-margin-block-end: 24px;
+}
+.sd-ring p {
+  font-size: 1.125rem;
+}
+
+/* The call, and what came of it */
+.sd-call {
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block-end: var(--s7);
+}
+.sd-toy {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  text-align: center;
+}
+.sd-toy p {
+  max-inline-size: 17rem;
+}
+.sd-after {
+  flex: 1;
+  background: var(--paper);
+  color: var(--ink);
+}
+.sd-after .btn-plain:not(:disabled) {
+  background: var(--paper);
+  color: var(--blue);
+  border-color: var(--rule-2);
+}
+.sd-after .btn-main:not(:disabled) {
+  background: var(--blue-fill);
+  border-color: var(--blue-fill);
+  color: #fff;
+}
+.sd-after :focus-visible {
+  outline-color: var(--blue);
+}
+.sd-saw {
+  max-inline-size: var(--read);
+}
+.sd-saw li {
+  border-color: var(--rule);
+}
+.sd-saw small {
+  color: var(--ink-2);
+}
+.sd-work {
+  list-style: none;
+  counter-reset: work;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s5);
+  margin-block-start: var(--s4);
+}
+.sd-work li {
+  counter-increment: work;
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  justify-items: start;
+  padding-block-start: var(--s3);
+  border-block-start: 1.5px solid var(--ink);
+}
+.sd-work p {
+  color: var(--ink-2);
+}
+.sd-work strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sd-again summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+.sd-again summary::-webkit-details-marker {
+  display: none;
+}
+.sd-again summary .icon {
+  color: var(--blue);
+}
+.sd-again[open] summary .icon {
+  transform: rotate(180deg);
+}
+.sd-again ol {
+  list-style: none;
+  padding: var(--s3) 0 0;
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: var(--read);
+}
+.sd-again li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--s3);
+}
+@media (max-width: 859px) {
+  .sd-in,
+  .sd-call {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+  }
+  .sd-toy {
+    justify-self: center;
+  }
+}
+@media (max-width: 420px) {
+  .sd-row {
+    grid-template-columns: 4.6em 44px minmax(0, 1fr) auto;
+    gap: 0 var(--s2);
+  }
+  .sd-end {
+    grid-template-columns: 4.6em minmax(0, 1fr) auto;
+  }
+  .sd-table span {
+    padding: 0;
+  }
+}
+/* The light on the floor runs past the picture, so its edges fade out. */
+.sd-toy canvas {
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 82%, transparent);
+}

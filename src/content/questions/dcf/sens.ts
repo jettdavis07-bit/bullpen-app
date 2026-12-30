@@ -79,7 +79,7 @@ export const questions: Question[] = [
     trap: 'Saying the value falls because profit falls. A DCF counts cash, and the only cash that changed is tax.',
     follow: [
       { ask: 'Earnings per share go down, though. Should the share price fall?', answer: 'On cash, no, because there’s slightly more of it. But some investors look at price to earnings and stop there. A good company explains why earnings fell, so nobody mistakes it for bad business.' },
-      { ask: 'Why would a company want to depreciate faster for tax?', answer: 'To pay less tax now and more later. The total is the same over the life of the machine, and in the meantime the company has the use of the money. In some years US rules have let companies deduct the full cost of equipment right away.' },
+      { ask: 'Why would a company want to depreciate faster for tax?', answer: 'To pay less tax now and more later. The total is the same over the life of the machine, and in the meantime the company has the use of the money. US law now lets companies deduct the full cost of most equipment right away.' },
     ],
     options: [
       { text: 'It goes up a little, because the company pays less tax', correct: true, why: 'Tax falls by $2.5m a year, and nothing else about cash changes.' },

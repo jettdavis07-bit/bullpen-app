@@ -22,14 +22,16 @@ export interface Roll {
 type Move = [label: string, amount: number];
 interface Def { name: string; open(y: Year): number; moves(prev: Year, y: Year): Move[] }
 
-/** What was paid for other companies, and the book value of what was sold or written off: the most an account can have moved for those reasons. */
-const paid = (y: Year): number => -y.cf.acquisitions;
-const gone = (y: Year): number => y.is.writeDowns + y.cf.saleProceeds + y.cf.gains;
+/** Bills and customer deposits that came with a purchase, or left with a sale when it is below zero: what they moved by beyond the cash flow statement. */
+const owed = (p: Year, y: Year): number => (['payables', 'accrued', 'deferredRevenue'] as const).reduce((a, k) => a + y.bs[k] - p.bs[k] - y.cf[k], 0);
+/** What was paid for other companies, and the book value of what was sold or written off, each with the bills that went along: the most an account can have moved for those reasons. */
+const paid = (p: Year, y: Year): number => (y.cf.acquisitions < 0 ? -y.cf.acquisitions + Math.max(0, owed(p, y)) : 0);
+const gone = (p: Year, y: Year): number => y.is.writeDowns + y.cf.saleProceeds + y.cf.gains + (y.cf.saleProceeds > 0 ? Math.max(0, -owed(p, y)) : 0);
 
 /** Adds the part of an unexplained move that a purchase, a sale or a write-down in the same year can account for. */
 function withDeals(prev: Year, y: Year, of: (y: Year) => number, moves: Move[]): Move[] {
   const rest = of(y) - of(prev) - moves.reduce((a, m) => a + m[1], 0);
-  return [...moves, ['Came with companies it bought', clamp(rest, 0, paid(y))], ['Sold or written down', clamp(rest, -gone(y), 0)]];
+  return [...moves, ['Came with companies it bought', clamp(rest, 0, paid(prev, y))], ['Sold or written down', clamp(rest, -gone(prev, y), 0)]];
 }
 
 const DEFS: Record<RollId, Def> = {

@@ -26,3 +26,15 @@ export function person(o: { answers: number; days: number; good?: (t: number, c:
   const when = Array.from({ length: o.answers }, () => { for (;;) { const d = rng.next() * o.days; if (!o.skip?.(Math.floor(d))) return AT - d * DAY - 60_000; } }).sort((a, b) => a - b);
   return when.map((at, i) => { const c = rng.pick(pool), right = rng.chance(o.good?.(o.answers > 1 ? i / (o.answers - 1) : 1, c) ?? 0.6), sure = o.sure === false ? undefined : (rng.int(0, 2) as Sure); return { at, item: c.item, seed: rng.int(1, 1e6), score: right ? 1 : 0.2, right, ms: 20_000 + rng.int(0, 60_000), hints: 0, where: 'session', skills: [...c.skills], level: c.level, ...(sure == null ? {} : { sure }) }; });
 }
+/** Everyone these pages have to work for. */
+export const PEOPLE: Record<string, Attempt[]> = {
+  nobody: [],
+  'one answer': [answer('d:acct.bs/one:1', 0.1, true, { sure: 2 })],
+  'a day': person({ answers: 45, days: 0.3 }),
+  'a week': person({ answers: 60, days: 6 }),
+  'a year': person({ answers: 10_000, days: 365, good: (t, c) => 0.35 + 0.5 * t - 0.1 * (c.level - 1), skip: (d) => d % 7 === 3 || (d > 100 && d < 125) }),
+  'someone who is ready': person({ answers: 3000, days: 200, good: () => 0.97 }),
+  'only wrong': person({ answers: 80, days: 20, good: () => 0 }),
+  'only one topic': person({ answers: 60, days: 15, topics: ['acct'] }),
+  'back after three months': person({ answers: 200, days: 130, skip: (d) => d < 90 }),
+};

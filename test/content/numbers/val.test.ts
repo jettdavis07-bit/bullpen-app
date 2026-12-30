@@ -11,6 +11,10 @@ import { questions as multiples } from '~/content/questions/val/multiples';
 import { questions as ltm } from '~/content/questions/val/ltm';
 import { questions as methods } from '~/content/questions/val/methods';
 import { questions as sectors } from '~/content/questions/val/sectors';
+import { applyMove, bridge as walkUp, moveById } from '~/finance/bridge';
+import { footballField } from '~/finance/field';
+import { applyMultiple, calendarize, controlPremium, driveMultiple, ltm as twelve, statsOf } from '~/finance/multiples';
+import { capRateMove, fundsFromOperations, leaseAdjusted, ownOrRent, priceToBook, propertyNav, ruleOf40, sumOfParts } from '~/finance/sectors';
 import { partOf, says } from '../../helpers/says';
 
 const all: Question[] = [...comps, ...precedents, ...multiples, ...ltm, ...methods, ...sectors];
@@ -172,7 +176,7 @@ describe('val.multiples', () => {
     const a = { cash: 60, r: 0.08, g: 0.04 }, b = { cash: 56, r: 0.09, g: 0.02 }, ebitda = 100, worth = (c: typeof a, g = c.g): number => c.cash / (c.r - g);
     prove('val.multiples-02', [15, 8, $(ebitda), ...[a, b].flatMap((c) => [$(c.cash), pct(c.r), pct(c.g)])], {
       short: [`worth ${$(worth(a))}, or ${n(worth(a) / ebitda, 0)} times`, `That is ${$(worth(b))}, or ${n(worth(b) / ebitda, 0)} times`],
-      full: [row('The gap between them', pct(a.r - a.g), pct(b.r - b.g)), row('Value', M(worth(a)), M(worth(b)))],
+      full: [row('What investors want', pct(a.r), pct(b.r)), row('Growth for good', pct(a.g), pct(b.g)), row('The gap between them', pct(a.r - a.g), pct(b.r - b.g)), row('Value', M(worth(a)), M(worth(b)))],
       follow: [`from ${pct(a.g)} to ${pct(0.03)}`, `${$(a.cash)} divided by ${pct(a.r - 0.03)} is ${$(worth(a, 0.03))}, so it falls from 15 times to ${n(worth(a, 0.03) / ebitda, 0)}`, `takes off three turns, or ${$(worth(a) - worth(a, 0.03))}`],
     });
     expect(worth(a) / ebitda - worth(a, 0.03) / ebitda).toBeCloseTo(3);
@@ -201,7 +205,7 @@ describe('val.multiples', () => {
   it('05: rates go up', () => {
     const cash = 10, r = [0.1, 0.11], gs = [0.03, 0.06], v = (rate: number, g: number): number => cash / (rate - g), lost = gs.map((g) => 1 - v(r[1], g) / v(r[0], g));
     prove('val.multiples-05', [$(cash), ...r.map((x) => pct(x)), ...gs.map((x) => pct(x)), '1%', '5%', '7%'], {
-      short: [`it loses ${pct(lost[0])} of its value`, `it loses ${pct(lost[1])}`],
+      short: [`from wanting ${pct(r[0])} to wanting ${pct(r[1])}, it loses ${pct(lost[0])} of its value`, `it loses ${pct(lost[1])}`],
       full: [row('Value, if investors want 10%', ...gs.map((g) => M(v(r[0], g)))), row('Value, if they want 11%', ...gs.map((g) => M(v(r[1], g)))), row('Lost', ...lost.map((x) => pct(x)))],
     });
     expect(v(r[1], gs[0] + 0.01)).toBeCloseTo(v(r[0], gs[0])); // both up by the same amount: they cancel
@@ -253,7 +257,7 @@ describe('val.ltm', () => {
     const now = 100, next = 120, V = 1100, by = (month: number): number => (month / 12) * now + (1 - month / 12) * next;
     prove('val.ltm-03', [$(now), $(next), $(V), '3', '6', '9', '12'], {
       short: [`${$(by(6))}. This calendar year`, `half of each: ${$(now / 2)} plus ${$(next / 2)}`, `it is at ${n(V / by(6), 0)} times`, `it would look like ${n(V / now, 0)} times`],
-      full: [`= ${$(by(6))}`],
+      full: [`= ${$(by(6))}`, ...([['March', 3], ['June', 6], ['September', 9]] as const).map(([name, m]) => row(name, `${m} months of 12`, `${12 - m} months of 12`))],
       follow: [`${$(by(3))}. Three of the twelve months`],
       options: [$(by(3))],
     });
@@ -349,16 +353,16 @@ describe('val.methods', () => {
   it('09: a car wash', () => {
     const sales = 900_000, costs = 600_000, manager = 80_000, m = 4, earns = sales - costs - manager, off = 45_000, left = earns - 2 * off, rent = 50_000, land = 700_000;
     prove('val.methods-09', [usd(sales), usd(costs), usd(manager), m, usd(off), usd(land), usd(rent)], {
-      short: [`a buyer earns ${usd(earns)}`, `that is ${usd(earns * m)}`, `If ${usd(left)} is left`, `about ${pct(left / (earns * m), 0)} a year`],
-      full: [`(${usd(costs)})`, `(${usd(manager)})`, usd(earns), usd(earns * m), `That leaves ${usd(left)}, which is about ${pct(left / (earns * m), 0)}`],
-      follow: [`it would earn ${usd(earns - rent)} and be worth ${usd((earns - rent) * m)}`, `the total is $${n(((earns - rent) * m + land) / 1e6, 2)}m`],
+      short: [`takes in ${usd(sales)} a year and costs ${usd(costs)} to run`, `A manager would cost ${usd(manager)}, so a buyer earns ${usd(earns)}`, `for about ${m} times, that is ${usd(earns * m)}`, `If ${usd(left)} is left`, `about ${pct(left / (earns * m), 0)} a year`],
+      full: [row('Sales', usd(sales)), row('Costs', `(${usd(costs)})`), row('Pay for a manager', `(${usd(manager)})`), row('What a buyer earns', usd(earns)), row(`At ${m} times`, usd(earns * m)), `Tax might take ${usd(off)} a year and new equipment ${usd(off)} more`, `That leaves ${usd(left)}, which is about ${pct(left / (earns * m), 0)}`],
+      follow: [`it is worth ${usd(land)}`, `rent the site for ${usd(rent)} a year`, `it would earn ${usd(earns - rent)} and be worth ${usd((earns - rent) * m)}`, `the total is $${n(((earns - rent) * m + land) / 1e6, 2)}m`],
     });
     // $45,000 of tax is 25% of what it earns after $40,000 of depreciation.
     expect((earns - 40_000) * 0.25).toBe(off);
   });
   it('10: an owner who wants 10 times', () => {
     const ebitda = 5, cash = 35, later = 15;
-    prove('val.methods-10', [$(ebitda), 6, 7, 10, $(cash), $(later), pct(0.7)], { short: [`6 to 7 times is ${$(6 * ebitda)} to ${$(7 * ebitda)}, and he has ${$(10 * ebitda)} in mind`], full: [`the friend did get "${$(cash + later)}"`, `That is ${cash / ebitda} times for certain, and ${(cash + later) / ebitda} times`] });
+    prove('val.methods-10', [$(ebitda), 6, 7, 10, $(cash), $(later), pct(0.7)], { short: [`6 to 7 times is ${$(6 * ebitda)} to ${$(7 * ebitda)}, and he has ${$(10 * ebitda)} in mind`], full: [`the friend did get “${$(cash + later)}”`, `That is ${cash / ebitda} times for certain, and ${(cash + later) / ebitda} times`] });
   });
 });
 
@@ -409,6 +413,54 @@ describe('val.sectors', () => {
       full: [row('EBITDA', $(before), $(after)), row('Total', $(owns), $(rents + sites)), row('Multiple', X(owns / before), X((rents + sites) / before)), `That is ${$(owns - sites)} over ${$(before - rent)}, or ${n((owns - sites) / (before - rent))} times`],
       follow: [`${$(rent)} of rent on ${$(sites)} is ${pct(rent / sites)}`, `gives only ${$(8 * rent)}`],
     });
+  });
+});
+
+/** A second opinion: the app's own engines get the same inputs and have to land on the words and the tables of the answers. Nothing here is worked out by the test itself. */
+describe('against the engines', () => {
+  it('peers: a range of multiples, the middle of a group, and a peer with an offer', () => {
+    const { low, mid, high } = applyMultiple('ebitda', 50, { low: 7, mid: 8, high: 9 }, { claims: { debt: 100 }, stack: { basicShares: 20 } }), three = [low, mid, high];
+    says(all, 'val.comps-01', { full: [row('Enterprise value', ...three.map((v) => M(v.ev))), row('Equity value', ...three.map((v) => M(v.equity))), row('Per share', ...three.map((v) => PS(v.price!)))] });
+    const s = statsOf([7, 8, 8.5, 9, 25]);
+    says(all, 'val.comps-03', { short: [`which is ${n(s.median)} times`, `The average is ${n(s.mean)} times`] });
+    says(all, 'val.comps-04', { short: [`enterprise value is ${$(walkUp({ equity: 25 * 62, debt: 500, cash: 90 }).ev)}`] });
+    const bid = moveById('takeover-bid').result({ equity: 600, premium: 0.35 }), { before, after } = applyMove({ equity: 600, debt: 200 }, bid);
+    says(all, 'val.comps-10', { full: [row('Market cap', M(before.equity), M(after.equity)), row('Enterprise value', M(before.ev), M(after.ev)), row('EV / EBITDA', X(before.ev / 80), X(after.ev / 80))] });
+    expect(bid.ev).toBe(bid.equity); // nothing about the business changed, and somebody will pay more for it
+  });
+  it('past deals: a premium on the shares and what it does to the multiple', () => {
+    const c = controlPremium({ equity: 600, claims: { debt: 200 }, premium: 0.3, ebitda: 100 }), d = controlPremium({ equity: 2000, claims: { debt: 1000 }, premium: 0.3, ebitda: 300 });
+    says(all, 'val.precedents-02', { full: [row('EV / EBITDA', X(c.before), X(c.after)), `That is ${$(c.paid)} more than the market said`, `the whole business ${pct(c.onEv)} more`] });
+    expect(c.savings).toBeLessThan(25); // the $25m a year in the answer covers the premium
+    says(all, 'val.precedents-04', { short: [`it was ${$(3000)}, or ${n(d.before)} times`, `goes up by ${pct(d.onEv)}`, `and ${n(d.after)} times`] });
+    says(all, 'val.precedents-07', { short: [`That is ${$(walkUp({ equity: 180, debt: 45, cash: 5 }).ev)}`] });
+  });
+  it('what drives a multiple', () => {
+    const fast = driveMultiple({ growth: 0.05, returns: 0.08, rate: 0.1 }), slow = driveMultiple({ growth: 0.03, returns: 0.2, rate: 0.1 }), flat = driveMultiple({ growth: 0, returns: 0.1, rate: 0.1 });
+    says(all, 'val.multiples-04', { short: [`the fast one is worth ${n(fast.evEbit)} times EBIT and the slow one ${n(slow.evEbit)}`], full: [`or ${pct(fast.reinvested)} of profit`, `it is only ${pct(slow.reinvested)}`], follow: [`worth ${n(flat.evEbit)} times EBIT`] });
+  });
+  it('the right twelve months', () => {
+    says(all, 'val.ltm-01', { short: [`${$(twelve({ fiscalYear: 120, thisYear: 70, lastYear: 60 }).value)}. I take`] });
+    says(all, 'val.ltm-03', { short: [`${$(calendarize({ yearEnd: 6, first: 100, second: 120 }).value)}. This calendar year`], follow: [`${$(calendarize({ yearEnd: 3, first: 100, second: 120 }).value)}. Three of the twelve months`] });
+  });
+  it('several methods on one page, and several businesses in one company', () => {
+    const f = footballField([{ label: 'Comps', low: 28, high: 36, weight: 2 }, { label: 'Past deals', low: 34, high: 42 }, { label: 'DCF', low: 32, high: 44 }], { against: { value: 30 } });
+    says(all, 'val.methods-03', { short: [`All three cover ${ps(f.overlap!.low)} to ${ps(f.overlap!.high)}`], follow: [`midpoints of ${ps(f.rows[0].mid)}, ${ps(f.rows[1].mid)} and ${ps(f.rows[2].mid)} come to ${ps(f.point)}`] });
+    expect(f.overlap!.by).toHaveLength(3);
+    expect(f.rows.map((r) => r.sits)).toEqual(['inside', 'below', 'below']); // "If it is $30, only the comps say that is fair."
+    const p = sumOfParts({ parts: [{ name: 'Pipes', ebitda: 100, multiple: 7 }, { name: 'Software', ebitda: 50, multiple: 16 }], overhead: { cost: 10 } });
+    says(all, 'val.methods-08', { short: [`So about ${$(p.ev)}`], full: [row('Total', M(140), X(p.ev / 140), M(p.ev))] });
+  });
+  it('banks, buildings, software and stores', () => {
+    says(all, 'val.sectors-01', { full: [0.08, 0.1, 0.12].map((r) => row(pct(r), X(priceToBook({ returnOnBook: r, growth: 0.03, costOfEquity: 0.1 }).multiple))) });
+    const ffo = fundsFromOperations({ netIncome: 8, depreciation: 14, gains: 2, shares: 20, price: 15 }), nav = propertyNav({ properties: [{ name: 'All', noi: 30, capRate: 0.06 }], claims: { debt: 200 }, stack: { basicShares: 20 } }), move = capRateMove({ noi: 6, from: 0.06, to: 0.07 });
+    says(all, 'val.sectors-02', { full: [row('FFO', $(ffo.ffo)), `That is ${ps(ffo.perShare)} a share`, row('Net asset value', $(nav.nav)), row('Per share', ps(nav.perShare!))], follow: [`worth about ${$(Math.round(move.after))}, so it falls ${pct(-move.change, 0)}`] });
+    expect(ffo.multiple).toBeCloseTo(15);
+    for (const [growth, margin] of [[0.35, 0.05], [0.4, 0], [0.1, 0.3]]) expect(ruleOf40({ growth, margin })).toMatchObject({ passes: true });
+    expect(ruleOf40({ growth: 0.08, margin: 0.1 }).passes).toBe(false);
+    const rents = leaseAdjusted({ ev: 450, ebitda: 60, rent: 40, leases: 500 }), both = ownOrRent({ ebitdar: 100, ev: 950, rent: 40, leases: 500 });
+    says(all, 'val.sectors-05', { short: [`at ${$(450)} it is at ${n(rents.plain!)}`], full: [row('Multiple', X(both.owns.adjusted), X(both.rents.adjusted))] });
+    expect(both.rents.plain).toBeCloseTo(rents.plain!);
   });
 });
 

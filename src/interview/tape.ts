@@ -68,7 +68,7 @@ const round = (x: number): number => Math.round(x * 1000) / 1000;
 
 /** Files a finished interview: the line in the list, the whole tape, and each marked question for the practice sessions to pick up. Filing it again after more marks replaces it. */
 export async function file(tape: Tape, day?: string): Promise<Tape> {
-  const t: Tape = { ...tape, turns: teach(tape.turns) }, k = keptOf(t, day ?? past.one(tape.id)?.day), first = !past.one(t.id);
+  const t: Tape = { ...tape, turns: teach(tape.turns) }, k = keptOf(t, day ?? tape.day ?? past.one(tape.id)?.day), first = !past.one(t.id);
   past.put(t.id, k);
   if (first) { finish('interview', t.mode === 'talk' ? t.plan.kind : t.mode, { ...(k.call === 'short' ? {} : { score: k.all }), ms: t.clock * 1000 }); recent.set({ ids: [...new Set([...t.turns.map((x) => x.item.id), ...recent.get().ids])].slice(0, RECENT) }); }
   await tapes.put(t.id, t);

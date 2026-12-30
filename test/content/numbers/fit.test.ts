@@ -26,7 +26,7 @@ describe('every fit answer', () => {
     for (const q of all) expect(q.full.startsWith('One student’s version'), `${q.id} should start by saying whose answer it is`).toBe(true);
   });
   it('says so when the firm or the companies are made up too', () => {
-    for (const id of ['fit.why-02', 'fit.deals-01', 'fit.deals-02', 'fit.deals-03', 'fit.deals-04', 'fit.deals-05', 'fit.deals-07', 'fit.markets-01', 'fit.markets-02', 'fit.markets-05', 'fit.markets-06', 'fit.ask-04']) expect(partOf(all.find((q) => q.id === id)!, 'full') + partOf(all.find((q) => q.id === id)!, 'follow'), id).toMatch(/made[- ]up|we made up/);
+    for (const id of ['fit.why-02', 'fit.deals-01', 'fit.deals-02', 'fit.deals-03', 'fit.deals-04', 'fit.deals-05', 'fit.deals-07', 'fit.markets-01', 'fit.markets-02', 'fit.markets-05', 'fit.markets-06', 'fit.markets-07', 'fit.ask-04']) expect(partOf(all.find((q) => q.id === id)!, 'full') + partOf(all.find((q) => q.id === id)!, 'follow'), id).toMatch(/made[- ]up|we made up/);
   });
 });
 
@@ -155,6 +155,11 @@ describe('fit.markets', () => {
   it('05: two points more on half the price', () => says(all, 'fit.markets-05', { short: ['$100 million', 'borrowing half', `another ${said(100 * 0.5 * 0.02)} of interest`] }));
   it('06: more gyms than sales', () => {
     says(all, 'fit.markets-06', { short: ['20%', '30%', `about ${pct(1 - 1.2 / 1.3)} less`], full: [`you have lost $${30 - 10}`] });
+  });
+  it('07: a good quarter and a weaker year ahead', () => {
+    const multiple = 20, before = 2 * multiple, after = 1.84 * multiple;
+    expect(1 - after / before).toBeCloseTo(0.08, 12);
+    says(all, 'fit.markets-07', { ask: [pct(1 - after / before)], short: [`$${before}`, usd(after, 2), 'your 8%'], full: [`Price | ${usd(before, 2)} | ${usd(after, 2)}`, `about $${round(1.84 * 18)}`] });
   });
 });
 

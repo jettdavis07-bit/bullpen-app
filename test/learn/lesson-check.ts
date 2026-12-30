@@ -102,6 +102,12 @@ function hidden(b: Block, at: string): string[] {
   return b.type === 'table' ? b.rows.flatMap((r) => r.flatMap((c) => (typeof c === 'number' ? off(String(r[0]), c, b.unit ?? 'num', b.decimals) : []))) : [];
 }
 
+/** "Costs of $14.9m, more than the rent of $14.9m" is true before rounding and makes no sense to read. */
+function comparesWithItself(s: string): boolean {
+  const numbers = (x: string | undefined) => x?.match(/\$?\d[\d,]*(?:\.\d+)?(?:m|bn|x|%)?/g) ?? [];
+  return text(s).split(/(?<=[.!?])\s+/).some((x) => { const [before, after] = x.split(/\b(?:more|less|higher|lower|bigger|smaller|larger|fewer) than\b/); return numbers(after).length > 0 && numbers(before).at(-1) === numbers(after)[0]; });
+}
+
 export function playProblems(p: Play, at: string): string[] {
   const out: string[] = [], bad = (what: string) => { if (!out.includes(what)) out.push(what); }, d = p.dials;
   const words = (s: string | undefined, where: string) => { if (s !== undefined) problems(s, where).forEach(bad); };
@@ -132,6 +138,7 @@ export function playProblems(p: Play, at: string): string[] {
     if (r.out.filter((o) => o.strong).length > 1) bad(`${at}: more than one result is marked as the one to look at`);
     for (const o of r.out) { if (!Number.isFinite(o.value)) bad(`${here}: ${o.label} is ${o.value}`); words(o.label, `${at} result`); }
     words(r.say, `${here} say`);
+    if (r.say && comparesWithItself(r.say)) bad(`${here} say: a number is more or less than itself, because both were rounded; say that they are about the same`);
     if (r.chart) blockProblems({ type: 'chart', chart: r.chart }, `${here} chart`).forEach(bad);
     if (r.table) blockProblems(r.table, `${here} table`).forEach(bad);
     if (out.length > 8) return out; // The first few say what is wrong.

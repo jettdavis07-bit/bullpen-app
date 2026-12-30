@@ -5,7 +5,7 @@ export const questions: Question[] = [
   {
     id: 'dcf.fcf-01', skills: ['dcf.fcf', 'dcf.tv', 'dcf.wacc', 'dcf.discount'], level: 2, asks: 5,
     ask: 'Walk me through a DCF.',
-    short: 'A DCF says a business is worth the cash it will make, counted in today’s money. First I forecast unlevered free cash flow for about five years. Then I put a terminal value on everything after that. I discount both back at WACC, and together they are the enterprise value. Say the five years are worth $100m today and the terminal value is worth $255m. The business is worth $355m. I take off $55m of net debt, divide the $300m left by 10m diluted shares, and get $30 a share.',
+    short: 'A DCF says a business is worth the cash it will make, counted in today’s money. First I forecast unlevered free cash flow for about five years. Then I put a terminal value on everything after that. I discount both back at WACC, and together they’re the enterprise value. Say the five years are worth $100m today and the terminal value is worth $255m. The business is worth $355m. I take off $55m of net debt, divide the $300m left by 10m diluted shares, and get $30 a share.',
     full: 'Suppose someone offers to sell you a machine that hands out cash every year. You would ask how much, for how long, and how sure it is. A [[discounted cash flow]] asks the same about a company.\n\n1. **Forecast the cash.** [[unlevered free cash flow|Unlevered free cash flow]] is EBIT less tax, plus D&A, less capital spending, less any increase in working capital. Say it is $22m next year and grows 10% a year for five years.\n2. **Choose a discount rate.** Usually [[WACC]], the return lenders and shareholders expect between them. Say 10%.\n3. **Value the years after that.** Year 5 cash flow is $32.2m. Growing 2% a year from then on, the business will be worth $411m at the end of year 5. That is the [[terminal value]].\n4. **Bring it all to today.** Growth and the discount rate are both 10% here, so each forecast year is worth the same $20m today, $100m in all. The terminal value is worth $255m. Together, $355m.\n5. **Get to a share price.** Take off debt and add cash, $55m net. That leaves $300m for 10m shares, or $30 each.\n\n> say: Give the five steps in under a minute, then stop. The interviewer will pick the one they want to hear more about.',
     points: [
       { id: 'cash', text: 'Forecasts unlevered free cash flow, usually for five to ten years.', must: true },
@@ -15,8 +15,8 @@ export const questions: Question[] = [
     ],
     trap: 'Calling the total of the discounted cash flows the equity value. The cash flows are before interest, so they add up to enterprise value. Debt still has to come off and cash go on.',
     follow: [
-      { ask: 'Which step would you worry about most?', answer: 'The terminal value. Here it is $255m of the $355m, about 72%, and it rests on two guesses: the discount rate and the growth rate after year five.' },
-      { ask: 'Why does debt come off at the end?', answer: 'The cash flows are before interest, so they belong to lenders and shareholders together. Lenders get paid first, and what is left belongs to the shares.' },
+      { ask: 'Which step would you worry about most?', answer: 'The terminal value. Here it’s $255m of the $355m, about 72%, and it rests on two guesses: the discount rate and the growth rate after year five.' },
+      { ask: 'Why does debt come off at the end?', answer: 'The cash flows are before interest, so they belong to lenders and shareholders together. Lenders get paid first, and what’s left belongs to the shares.' },
     ],
     options: [
       { text: 'Forecast cash flow before interest, add a terminal value, discount both at WACC, then take off net debt', correct: true, why: 'Cash flow before interest belongs to lenders and shareholders, so it goes with WACC and gives enterprise value.' },
@@ -62,13 +62,13 @@ export const questions: Question[] = [
     trap: 'Saying EBITDA is cash because depreciation is a non-cash cost. The equipment still has to be replaced, and that takes cash every year.',
     follow: [
       { ask: 'Then why does everyone quote EBITDA multiples?', answer: 'They line companies up before tax, debt and depreciation choices, which makes a quick comparison fair. The market makes up for the rest by paying a lower multiple for a company that needs a lot of equipment.' },
-      { ask: 'Is EBITDA less capital spending good enough?', answer: 'It is a fair shortcut, and lenders use it a lot. It still leaves out tax and working capital, which matter most when a company is very profitable or growing fast.' },
+      { ask: 'Is EBITDA less capital spending good enough?', answer: 'It’s a fair shortcut, and lenders use it a lot. It still leaves out tax and working capital, which matter most when a company is very profitable or growing fast.' },
     ],
   },
   {
     id: 'dcf.fcf-04', skills: ['dcf.fcf', 'dcf.wacc'], level: 2, asks: 5,
     ask: 'Interest is a real cash cost. Why do you leave it out of free cash flow?',
-    short: 'Because the discount rate already pays the lenders. WACC includes the cost of debt, so taking interest off the cash flow as well would charge for it twice. Unlevered free cash flow is what the business makes for everyone who put money in, before it gets split. With $60m a year, no growth and a 10% WACC, the business is worth $600m. Then I take off the debt, say $200m, and that is where the lenders get their share.',
+    short: 'Because the discount rate already pays the lenders. WACC includes the cost of debt, so taking interest off the cash flow as well would charge for it twice. Unlevered free cash flow is what the business makes for everyone who put money in, before it gets split. With $60m a year, no growth and a 10% WACC, the business is worth $600m. Then I take off the debt, say $200m, and that’s where the lenders get their share.',
     full: 'Think of a rental property. What the building earns in rent does not depend on how the owner paid for it. The mortgage only decides how the rent is shared with the bank.\n\nA company works the same way. [[unlevered free cash flow|Unlevered free cash flow]] is the rent. Lenders get their part in two places: their return is inside [[WACC]], and what they are owed comes off at the end as [[net debt]].\n\nHere is what happens if you take interest off as well. The company has $200m of debt at 8%, so $16m of interest, or $12m after tax.\n\n| | Right | Interest taken off too |\n|---|---:|---:|\n| Cash flow each year | $60m | $48m |\n| Divided by 10% | $600m | $480m |\n| Less debt | ($200m) | ($200m) |\n| **For shareholders** | **$400m** | **$280m** |\n\nThe lenders were charged for twice, and the shares look $120m too cheap.',
     points: [
       { id: 'wacc', text: 'The cost of debt is already in WACC.', must: true },
@@ -78,7 +78,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying interest is left out because it is non-cash or one-off. It is paid in cash every year. It is left out because it is counted somewhere else.',
     follow: [
-      { ask: 'The company also has to repay $50m of principal every year. Where does that go?', answer: 'Nowhere in unlevered cash flow. Repaying a loan moves money to the lenders and does not change what the business makes. The whole debt comes off once, at the end.' },
+      { ask: 'The company also has to repay $50m of principal every year. Where does that go?', answer: 'Nowhere in unlevered cash flow. Repaying a loan moves money to the lenders and doesn’t change what the business makes. The whole debt comes off once, at the end.' },
       { ask: 'What about the interest it earns on its cash?', answer: 'I leave that out too. The cash gets added at the end at full value, so counting its interest would count it twice.' },
     ],
     options: [
@@ -100,7 +100,7 @@ export const questions: Question[] = [
     ],
     trap: 'Agreeing that the model is wrong and typing in $20m. That counts the interest saving once in the cash flow and again in WACC.',
     follow: [
-      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I would use the lower cash tax for the years it lasts. It runs out in the end, so I would keep it out of the terminal value.' },
+      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. It runs out in the end, so I’d keep it out of the terminal value.' },
       { ask: 'Which tax rate do you use?', answer: 'The rate on the next dollar of profit: 21% federal plus state tax, which comes to around 25% for many US companies. The rate a company reports can be lower because of credits or foreign income that may not last.' },
     ],
   },
@@ -140,7 +140,7 @@ export const questions: Question[] = [
     ],
     trap: 'Adding it back because it is non-cash, the same as depreciation. Depreciation is matched by capital spending, which you subtract. Nothing matches stock pay.',
     follow: [
-      { ask: 'Doesn’t the diluted share count take care of it?', answer: 'Only for stock already granted. The pay for the next ten years has not been handed out yet, so it isn’t in today’s share count.' },
+      { ask: 'Doesn’t the diluted share count take care of it?', answer: 'Only for stock already granted. The pay for the next ten years hasn’t been handed out yet, so it isn’t in today’s share count.' },
       { ask: 'Do you treat it the same way in EBITDA?', answer: 'Yes, as a cost. Software companies usually report an adjusted EBITDA with it added back, so I check which version a multiple is based on before I use it.' },
     ],
   },
@@ -174,7 +174,7 @@ export const questions: Question[] = [
     ],
     trap: 'Calling it a bad company straight away. A growing business often spends everything it makes, and that can be the best use of the money.',
     follow: [
-      { ask: 'How would you tell upkeep from growth spending?', answer: 'Ask management, then test the answer. Depreciation is a rough guide to upkeep. So is a year when sales were flat, because the company was not building anything new then.' },
+      { ask: 'How would you tell upkeep from growth spending?', answer: 'Ask management, then test the answer. Depreciation is a rough guide to upkeep. So is a year when sales were flat, because the company wasn’t building anything new then.' },
       { ask: 'How would you value it?', answer: 'With a forecast long enough for the growth spending to slow down. Zero cash today says little about year ten. The value depends on what the new plants will earn.' },
     ],
   },

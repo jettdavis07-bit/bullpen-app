@@ -54,7 +54,7 @@ function Before({ f, d, today: isToday }: { f: Firm; d: FirmDate; today: boolean
   return (
     <>
       <p class="day-calm">{isToday ? 'Nothing new to learn today. Read this page once, warm up if you like, and go.' : `This page is for ${weekday(dayHere(d))}. It opens by itself that morning. You can get it ready now.`}</p>
-      {built ? <Part title="Your opening" tool={<LinkButton onClick={() => go('interviews')}>Change it</LinkButton>}><p class="day-opening">{built}</p></Part> : (
+      {built ? <Part title="Your opening" tool={<LinkButton onClick={() => go('stories', 'pitch-story')}>Change it</LinkButton>}><p class="day-opening">{built}</p></Part> : (
         <Part title="Your opening" note={first.text.trim() ? undefined : 'They will start with “tell me about yourself”. Four or five sentences: where you are from, what got you into finance, what you did about it, why you are here.'}>
           <AutoArea label="Your opening" hideLabel rows={4} max={3000} saved={first.text} placeholder="I grew up in ..." save={(text) => opening.set({ text: text.trim() })} note="The same words serve every firm, so this is kept once." />
         </Part>

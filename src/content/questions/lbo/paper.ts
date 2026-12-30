@@ -75,7 +75,7 @@ export const questions: Question[] = [
       { id: 'wc', text: 'No working capital: too high if the company grows.' },
       { id: 'overall', text: 'Overall, most shortcuts make the deal look better than it is.' },
     ],
-    trap: 'Saying the shortcuts even out. Interest is the only one that makes you look cautious, and it is the smallest.',
+    trap: 'Saying the shortcuts even out. Flat interest is the only one that makes the deal look worse than it is, and leaving out the fees is enough to outweigh it.',
     follow: [
       { ask: 'If you had five more minutes, which one would you fix?', answer: 'Fees. They’re one number, they go straight onto my check, and here they cost almost two points of return.' },
       { ask: 'Is selling at the multiple you paid a shortcut too?', answer: 'It’s more of a choice. Nobody knows the real one, and using the same one keeps me from counting on luck. For a deal done at a very high price, I’d use a lower one.' },

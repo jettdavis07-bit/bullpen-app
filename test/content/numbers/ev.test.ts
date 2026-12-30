@@ -10,6 +10,10 @@ import { questions as diluted } from '~/content/questions/ev/diluted';
 import { questions as moves } from '~/content/questions/ev/moves';
 import { questions as pairs } from '~/content/questions/ev/pairs';
 import { questions as other } from '~/content/questions/ev/other';
+import { applyMove, bridge as walkUp, bridgeBack, LEFT_OUT, moveById, type Claims, type Move } from '~/finance/bridge';
+import { atOffer, diluted as dilute, type Stack } from '~/finance/dilution';
+import { acrossDebt, applyMultiple } from '~/finance/multiples';
+import { leaseAdjusted } from '~/finance/sectors';
 import { partOf, says } from '../../helpers/says';
 
 const all: Question[] = [...bridge, ...diluted, ...moves, ...pairs, ...other];
@@ -99,7 +103,7 @@ describe('ev.bridge', () => {
   });
   it('08: which lines go in', () => {
     const E = 700, C = 10, revolver = 40, leases = 20, preferred = 50, payables = 60, deferred = 30, claims = revolver + leases + preferred, V = E + claims - C, wrong = V + payables + deferred;
-    prove('ev.bridge-08', [$(E), $(C), $(revolver), $(leases), $(preferred), $(payables), $(deferred), $(100)], { full: [`plus ${$(claims)} of claims less ${$(C)} of cash, or ${$(V)}`, `you get ${$(wrong)}, which is ${pct(wrong / V - 1, 0)} too high`] });
+    prove('ev.bridge-08', [$(E), $(C), $(revolver), $(leases), $(preferred), $(payables), $(deferred), $(100)], { full: [`plus ${$(claims)} of claims less ${$(C)} of cash, or ${$(V)}`, `you get ${$(wrong)}, which is ${pct(wrong / V - 1, 0)} too high`], follow: [`a ${$(100)} line with ${$(revolver)} drawn`] });
   });
   it('09: spare cash', () => {
     const E = 1500, D = 300, C = 300, needed = 120, ebitda = 150, spare = C - needed, usual = ev(E, D, C), careful = ev(E, D, spare);
@@ -281,6 +285,10 @@ describe('ev.moves', () => {
     prove('ev.moves-11', [$(got), $(had), $(bill), $(ebitda), $(part)], {
       short: [`goes up by ${$(got - had)} and enterprise value goes down by ${$(at(a) - at(b))}`, `the ${$(got - had)} difference`, `only ${$(got - bill)} is left, and the shareholders gain ${$(got - bill - had)}`],
       full: [...table(a, b), `traded at ${n(at(a) / ebitda)} times`, `had it at ${n(had / part)} times`, `makes ${$(ebitda - part)} and is worth ${$(at(b))}, which is ${n(at(b) / (ebitda - part))} times`],
+      points: [`falls by ${$(had)}, what`, `rises by ${$(got - had)}, the`, `cash is up by ${$(got)}`],
+      trap: [`by the whole ${$(got)}. The company has ${$(got)} more cash`],
+      follow: [`pays the ${$(got)} out`, `falls by ${$(got)}, because`, `pay ${$(got)} for something the market has at ${$(had)}`],
+      options: [`rises by ${$(got - had)} and enterprise value falls by ${$(had)}`, `A ${$(had)} piece left the business, and ${$(got)} of cash came in`, `rises by ${$(got)} and enterprise value holds`, `falls by ${$(got)}`, `Both rise by ${$(got - had)}`],
     });
     expect(at(a) - at(b)).toBe(had);
   });
@@ -345,9 +353,9 @@ describe('ev.pairs', () => {
     const m = 9, ebitda = 100, V = m * ebitda, da = ebitda / 5, a = ni(ebitda, da), cash = 90, b = { V: 500, D: 300, r: 0.08, da: 10 }, low = ni(ebitda, b.da, b.D * b.r);
     prove('ev.pairs-07', [m, $(ebitda), pct(tax), '0.8', '0.75', $(cash)], {
       short: [`worth ${$(V)}`, `there is ${$(ebitda - da)} left`, `takes ${$((ebitda - da) * tax)}, so net income is ${$(a)}`, `${$(V)} over ${$(a)} is ${n(V / a, 0)} times`],
-      full: [X(V / ebitda), X(V / (ebitda - da), 2), X(V / a), `9 / (0.8 * 0.75) = ${n(m / (0.8 * 0.75), 0)}`],
+      full: [row('EBITDA', $(ebitda), X(V / ebitda)), X(V / (ebitda - da), 2), X(V / a), `9 / (0.8 * 0.75) = ${n(m / (0.8 * 0.75), 0)}`],
       trap: [`Stopping at ${n(V / (ebitda - da), 2)} times`],
-      follow: [`Equity value is ${$(V + cash)}, so ${n((V + cash) / a)} times`, `enterprise value is ${$(b.V)}, and ${$(b.D)} of that is debt at ${pct(b.r)}`, `After ${$(b.da)} of depreciation, ${$(b.D * b.r)} of interest and ${pct(tax)} tax, net income is ${$(low)}`, `worth ${$(b.V - b.D)}, so the P/E is about ${n((b.V - b.D) / low, 0)} and EV/EBITDA is ${b.V / ebitda}`],
+      follow: [`Equity value is ${$(V + cash)}, so ${n((V + cash) / a)} times`, `Say EBITDA is ${$(ebitda)}, enterprise value is ${$(b.V)}, and ${$(b.D)} of that is debt at ${pct(b.r)}`, `After ${$(b.da)} of depreciation, ${$(b.D * b.r)} of interest and ${pct(tax)} tax, net income is ${$(low)}`, `worth ${$(b.V - b.D)}, so the P/E is about ${n((b.V - b.D) / low, 0)} and EV/EBITDA is ${b.V / ebitda}`],
       options: [`${n(V / (ebitda - da), 2)} times`, `${n(V / (ebitda * (1 - tax)), 0)} times`],
     });
   });
@@ -371,9 +379,10 @@ describe('ev.other', () => {
   });
   it('03: a pension plan that is short', () => {
     const owed = 2000, pot = 1600, short = owed - pot, tax = 0.25, add = short * (1 - tax), V = 2000, ebitda = 250;
-    prove('ev.other-03', [$(short), pct(tax), $(V), $(ebitda), M(owed), '30', '401'], {
+    prove('ev.other-03', [$(short), pct(tax), $(V), $(ebitda), M(owed), '30', '401', $(100)], {
       short: [`the real cost is ${$(add)}`, `that was ${n(V / ebitda, 0)} times, and now it is ${n((V + add) / ebitda)}`],
       full: [`Here the pot holds ${M(pot)}`, `is ${M(owed)}`, row('Less tax saved, at 25%', M(-short * tax)), row('What to add', M(add))],
+      follow: [`the extra ${$(100)} costs shareholders about ${$(100 * (1 - tax))}`],
     });
   });
   it('04: one retailer under two sets of rules', () => {
@@ -387,6 +396,149 @@ describe('ev.other', () => {
   it('05: bills from before the sale', () => {
     const price = 60, bills = [2, 3], off = bills[0] + bills[1];
     prove('ev.other-05', [$(price), ...bills.map((b) => $(b)), '$300'], { short: [`give our client ${$(price - off)}`], full: [`${$(off)} of these is ${pct(off / price, 0)} of the price`], points: [`${$(price)} less ${$(off)} leaves ${$(price - off)}`] });
+  });
+});
+
+/**
+ * A second opinion. The answers above were worked out by hand; here the app's own engine gets the same event and the same company,
+ * and has to land on the words and the tables of the answer. Nothing in this block is worked out by the test itself.
+ */
+describe('what moves each value, against the engine', () => {
+  const run = (event: string, inputs: Record<string, number>): Move => moveById(event).result(inputs);
+  /** The two values, the way an answer says them. */
+  const goes = (x: number): string => (x > 0 ? `goes up by ${$(x)}` : x < 0 ? `goes down by ${$(-x)}` : 'stays the same');
+  /** The lines of a before and after table, from the company on the day and the event. */
+  const days = (co: Claims & { equity: number }, m: Move, shares?: number) => {
+    const { before, after, price } = applyMove(co, m, shares), line = (id: string, b = before): number => b.steps.find((s) => s.id === id)?.amount ?? 0;
+    return { before, after, price, equity: [M(before.equity), M(after.equity)], ev: [M(before.ev), M(after.ev)], debt: [M(line('debt')), M(line('debt', after))], cash: [M(-line('cash')), M(-line('cash', after))] };
+  };
+  it('01: borrowing and keeping the cash moves neither', () => {
+    const m = run('borrow-hold', { amount: 100 }), t = days({ equity: 800, debt: 200, cash: 100 }, m), back = run('repay-debt', { amount: 100 });
+    expect([m.ev, m.equity, back.ev, back.equity]).toEqual([0, 0, 0, 0]);
+    says(all, 'ev.moves-01', { short: ['Neither one changes'], full: [row('Equity value', ...t.equity), row('Plus debt', ...t.debt), row('Less cash', ...t.cash), row('Enterprise value', ...t.ev)], follow: ['so nothing changes', `Debt and cash each fall by ${$(-back.items.debt!)}`] });
+    expect(back.items).toEqual({ debt: -100, cash: -100 });
+  });
+  it('02: new shares move equity value alone', () => {
+    const m = run('issue-hold', { amount: 100 }), t = days({ equity: 800, debt: 200, cash: 100 }, m, 40);
+    says(all, 'ev.moves-02', { short: [`Equity value ${goes(m.equity)} and enterprise value ${goes(m.ev)}`, 'the share price holds too'], full: [row('Share price', PS(t.price!.before), PS(t.price!.after)), row('Equity value', ...t.equity), row('Plus debt', ...t.debt), row('Less cash', ...t.cash), row('Enterprise value', ...t.ev)] });
+    expect([m.price.way, m.issued]).toEqual(['same', 100]);
+  });
+  it('03: a dividend moves equity value and the share price, from cash or from a loan', () => {
+    const m = run('dividend-cash', { amount: 100 }), t = days({ equity: 1000, debt: 250, cash: 150 }, m, 50), recap = run('borrow-dividend', { amount: 100 });
+    says(all, 'ev.moves-03', {
+      short: [`Equity value falls by ${$(-m.equity)}, enterprise value ${goes(m.ev)}, and the share price falls by about ${ps(t.price!.before - t.price!.after)}`],
+      full: [row('Share price', PS(t.price!.before), PS(t.price!.after)), row('Equity value, 50 million shares', ...t.equity), row('Plus debt', ...t.debt), row('Less cash', ...t.cash), row('Enterprise value', ...t.ev)],
+      follow: [`Equity value still falls by ${$(-recap.equity)}`, `Debt is up by ${$(recap.items.debt!)}, so enterprise value is the same again`],
+    });
+    expect([m.price.way, recap.price.way, recap.ev]).toEqual(['down', 'down', 0]);
+  });
+  it('04: a buyback with borrowed money moves equity value and leaves the price', () => {
+    const m = run('borrow-buyback', { amount: 200 }), t = days({ equity: 1000, debt: 200 }, m, 50);
+    says(all, 'ev.moves-04', { short: [`Equity value falls by ${$(-m.equity)}, enterprise value ${goes(m.ev)}, and in theory so does the share price`], full: [row('Equity value', ...t.equity), row('Plus net debt', ...t.debt), row('Enterprise value', ...t.ev), row('Share price', PS(t.price!.before), PS(t.price!.after))] });
+    expect([m.price.way, m.issued]).toEqual(['same', -200]);
+  });
+  it('05: a factory moves enterprise value by what it is worth, and equity value by the difference', () => {
+    const fair = run('factory-cash', { amount: 200 }), good = run('project-npv', { amount: 200, gain: 60 }), bad = run('overpay', { worth: 150, extra: 50 }), loan = run('borrow-factory', { amount: 200 }), plus = (x: number): string => `${x < 0 ? '-' : '+'}${$(Math.abs(x))}`;
+    says(all, 'ev.moves-05', {
+      short: [`Enterprise value ${goes(fair.ev)}, and equity value ${goes(fair.equity)} if the factory is worth what it cost`, `equity value goes up by the extra ${$(good.equity)} and enterprise value by the full ${$(good.ev)}`],
+      full: [row(`${$(200)}, what it cost`, 'No change', plus(fair.ev)), row($(good.ev), plus(good.equity), plus(good.ev)), row($(bad.ev), plus(bad.equity), plus(bad.ev))],
+      follow: [`Debt goes up by ${$(loan.items.debt!)} where cash would have gone down. Enterprise value is up by ${$(loan.ev)}, and equity value holds`],
+    });
+    expect([fair.equity, loan.equity]).toEqual([0, 0]);
+  });
+  it('06: a jump in the shares moves both by the same dollars', () => {
+    const m = run('beats-earnings', { equity: 600, jump: 0.1 }), t = days({ equity: 600, debt: 400 }, m);
+    says(all, 'ev.moves-06', { short: [`which is ${$(m.equity)}`, `enterprise value also goes up by ${$(m.ev)}, to ${$(t.after.ev)}. That is ${pct(m.ev / t.before.ev)}`] });
+    expect(m.ev).toBe(m.equity);
+    // The same good news about one business, paid for in three ways. The engine's event for it is a cost cut that investors pay for.
+    const news = run('cuts-costs', { saved: 10, multiple: 10 }), three = [0, 400, 800].map((debt) => days({ equity: 1000 - debt, debt }, news));
+    says(all, 'ev.moves-06', { full: [`which is ${$(news.ev)}`, row('Equity value before', ...three.map((d) => d.equity[0])), row('Equity value after', ...three.map((d) => d.equity[1])), row('The shares gain', ...three.map((d) => pct(d.after.equity / d.before.equity - 1, 0)))] });
+  });
+  it('07: a purchase moves enterprise value the same way, however it is paid for', () => {
+    const co = { equity: 2000, debt: 500 }, debt = days(co, run('buy-debt', { amount: 500 })), stock = days(co, run('buy-stock', { amount: 500 })), over = run('overpay', { worth: 450, extra: 50 });
+    says(all, 'ev.moves-07', {
+      short: [`Enterprise value ${goes(run('buy-debt', { amount: 500 }).ev)} either way`, `so equity value ${goes(run('buy-debt', { amount: 500 }).equity)}. With stock`, `so equity value ${goes(run('buy-stock', { amount: 500 }).equity)}`],
+      full: [row('Equity value', M(co.equity), M(debt.after.equity), M(stock.after.equity)), row('Enterprise value', M(debt.before.ev), M(debt.after.ev), M(stock.after.ev)), `Enterprise value is then ${M(debt.before.ev + over.ev)}, so equity value is ${M(co.equity + over.equity)} with debt`],
+    });
+    expect([over.ev, over.equity]).toEqual([450, -50]);
+    says(all, 'ev.moves-07', { follow: [`Its shareholders come out ${$(run('synergies', { worth: 450, premium: 50 / 450, savings: 120 }).equity)} ahead`] });
+  });
+  it('08: a goodwill write-down moves neither', () => {
+    const m = run('goodwill', { amount: 300 });
+    expect([m.ev, m.equity, m.items, m.price.way]).toEqual([0, 0, {}, 'same']);
+    says(all, 'ev.moves-08', { short: ['The write-down itself does nothing to it'] });
+  });
+  it('09: every row of the table of examples', () => {
+    const way = (x: number): string => (x > 0 ? 'Up' : x < 0 ? 'Down' : 'Same'), of = (event: string, inputs: Record<string, number>): string[] => { const m = run(event, inputs); return [way(m.equity), way(m.ev)]; }, fifty = { amount: 50 };
+    const paid = run('collect-receivables', { amount: 30 });
+    says(all, 'ev.moves-09', {
+      full: [row('Borrows and keeps the cash', ...of('borrow-hold', fifty)), row('Sells stock and keeps the cash', ...of('issue-hold', fifty)), row('Pays a dividend', ...of('dividend-cash', fifty)), row('Buys a machine at a fair price', ...of('factory-cash', fifty)), row('Sells a warehouse at a fair price', ...of('sell-division', fifty)), row('Wins a contract nobody expected', ...of('beats-earnings', { equity: 1000, jump: 0.05 }))],
+      follow: [`Enterprise value ${goes(paid.ev)} and equity value ${goes(paid.equity)}`],
+    });
+    expect([run('buyback-cash', fifty).ev, Math.sign(run('buyback-cash', fifty).equity)]).toEqual([0, -1]); // "or buying it back works that way too"
+  });
+  it('11: a division sold above its value', () => {
+    const m = run('sell-division-above', { worth: 250, extra: 50 }), t = days({ equity: 900, debt: 200, cash: 100 }, m), paid = run('dividend-cash', { amount: 300 });
+    says(all, 'ev.moves-11', {
+      short: [`Equity value ${goes(m.equity)} and enterprise value ${goes(m.ev)}`],
+      full: [row('Equity value', ...t.equity), row('Plus debt', ...t.debt), row('Less cash', ...t.cash), row('Enterprise value', ...t.ev)],
+      follow: [`Equity value falls by ${$(-paid.equity)}`, 'Enterprise value stays at its new, lower number'],
+    });
+    expect(paid.ev).toBe(0);
+  });
+});
+
+describe('the bridge, share counts and multiples, against the engine', () => {
+  const up = (equity: number, claims: Claims): number => walkUp({ equity, ...claims }).ev, near = (a: number, b: number): void => expect(a).toBeCloseTo(b, 6);
+  it('the bridge questions', () => {
+    says(all, 'ev.bridge-01', { short: [`so ${$(up(800, { debt: 300, cash: 100 }))}`], full: [row('Enterprise value', M(up(800, { debt: 300, cash: 100 })))] });
+    says(all, 'ev.bridge-02', { short: [`enterprise value is ${$(up(2000, { debt: 600, cash: 100 }))}`], follow: [`enterprise value is ${$(up(2000, { debt: 600, cash: 100, preferred: 80, nci: 20 }))}`] });
+    says(all, 'ev.bridge-03', { full: [row('Enterprise value', M(up(800, {})), M(up(1000, { cash: 200 })))] });
+    says(all, 'ev.bridge-04', { full: [row('Enterprise value', M(up(1000, {})), M(up(600, { debt: 400 })))] });
+    says(all, 'ev.bridge-05', { full: [`= -${$(-up(80, { cash: 100 }))}`] });
+    says(all, 'ev.bridge-08', { full: [`or ${$(up(700, { debt: 40, financeLeases: 20, preferred: 50, cash: 10 }))}`] });
+    says(all, 'ev.bridge-09', { full: [row('Enterprise value', M(up(1500, { debt: 300, cash: 300 })), M(up(1500, { debt: 300, cash: 180 })))] });
+    says(all, 'ev.bridge-10', { full: [row('Enterprise value', M(up(50, { debt: 300 })), M(up(50, { debt: 500 })))] });
+    says(all, 'ev.bridge-11', { full: [row('Enterprise value', M(up(700, { debt: 400, cash: 100 })), M(up(910, { debt: 400, cash: 100 })))] });
+    // The two lines that stay out in question 8 are on the engine's own list of things that do not belong.
+    expect(['Accounts payable', 'Deferred revenue', 'Inventory', 'Operating leases'].filter((x) => !LEFT_OUT.some((l) => l.name === x))).toEqual([]);
+  });
+  it('06: from a multiple down to a share', () => {
+    const { low, high } = applyMultiple('ebitda', 150, { low: 8, high: 9 }, { claims: { debt: 450, cash: 50 }, stack: { basicShares: 40 } });
+    says(all, 'ev.bridge-06', { full: [row('8.0x times $150m of EBITDA', M(low.ev)), row('Equity value', M(low.equity)), row('Per share, over 40 million shares', PS(low.price!)), `They have ${$(high.equity)}, or ${ps(high.price!)} a share`, `by ${pct(high.multiple / low.multiple - 1)} and the share price by ${pct(high.price! / low.price! - 1, 0)}`] });
+  });
+  it('other owners, stakes, pensions, leases and old bills', () => {
+    says(all, 'ev.other-01', { full: [row('Enterprise value', M(up(1120, { nci: 80 })))] });
+    says(all, 'ev.other-02', { full: [row('Enterprise value', M(up(950, { investments: 150 })))] });
+    near((2000 + (up(0, { pension: 300 }) - up(0, {}))) / 250, 9.2);
+    const gap = moveById('pension-gap').result({ amount: 100 });
+    expect([gap.ev, gap.equity, gap.price.way]).toEqual([0, -100, 'down']); // before the tax it saves, as the event says itself
+    says(all, 'ev.other-03', { short: ['now it is 9.2'], follow: ['Equity value falls and enterprise value stays the same'] });
+    const l = leaseAdjusted({ ev: 800, ebitda: 100, rent: 50, leases: 300 });
+    says(all, 'ev.other-04', { full: [row('EBITDA', M(100), M(l.ebitdar)), row('Enterprise value', M(800), M(l.adjustedEv)), row('EV / EBITDA', X(l.plain!), X(l.multiple))] });
+    says(all, 'ev.other-05', { points: [`leaves ${$(bridgeBack(60, { owed: 5 }).equity)}`] });
+  });
+  it('share counts at a price', () => {
+    const a: Stack = { basicShares: 100, options: [{ count: 10, strike: 12 }] }, two: Stack = { basicShares: 100, options: [{ count: 10, strike: 12 }, { count: 10, strike: 25 }] }, bond: Stack = { basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 25 }] }, staff: Stack = { basicShares: 100, options: [{ count: 2, strike: 30 }], rsus: 2 };
+    says(all, 'ev.diluted-01', { short: [$(dilute({ basicShares: 100, rsus: 5 }, 30).equityValue)] });
+    says(all, 'ev.diluted-02', { short: [`I get ${n(dilute(a, 20).shares)} million diluted shares`, `the equity is worth ${$(dilute(a, 20).equityValue)}`] });
+    near(dilute(two, 20).shares, dilute(a, 20).shares); // "the answer is still 4 million"
+    const at20 = dilute(bond, 20), at30 = dilute(bond, 30);
+    says(all, 'ev.diluted-04', { full: [row('Counts in debt', M(at20.convertibleDebt), M(at30.convertibleDebt)), row('New shares', `${n(at20.shares - 100)}m`, `${n(at30.shares - 100)}m`), `or ${M(at30.equityValue)}`] });
+    near(up(at30.equityValue, { debt: at30.convertibleDebt }), 3240);
+    const offer = atOffer({ basicShares: 100, options: [{ count: 10, strike: 12 }, { count: 5, strike: 24 }] }, 20, 0.5);
+    says(all, 'ev.diluted-05', { short: [`${n(offer.at.shares)} million. I have to redo`, `or ${$(offer.at.equityValue)}`, `the old count of ${n(offer.before.shares)} million`], full: [row('Equity value', M(offer.before.equityValue), M(offer.at.equityValue)), `is ${pct(offer.at.equityValue / offer.before.equityValue - 1, 0)} higher`] });
+    expect([25, 40].map((p) => dilute(staff, p).shares - 100)).toEqual([2, 2.5]);
+    says(all, 'ev.diluted-06', { full: [row('Shares added at $25, for 2 million', '0.0m', '2.0m'), row('Shares added at $40, for 2 million', '0.5m', '2.0m')] });
+  });
+  it('one business with more debt, and what each multiple makes of it', () => {
+    const x = (v: number | null): string => X(v!), one = acrossDebt({ ebitda: 100, da: 0, ev: 800, interestRate: 0.06 }, [0, 600]).rows, pe = acrossDebt({ ebitda: 100, da: 0, ev: 1000, interestRate: 0.06 }, [0, 400]).rows, rich = acrossDebt({ ebitda: 100, da: 0, ev: 2250, interestRate: 0.06 }, [0, 400]).rows;
+    says(all, 'ev.pairs-01', { full: [row('EV / EBITDA', ...one.map((r) => X(r.evEbitda))), row('Equity value / EBITDA', ...one.map((r) => X(r.mixed)))] });
+    says(all, 'ev.pairs-02', { short: [`net income is ${$(pe[0].netIncome)}, so the P/E is ${n(pe[0].pe!)} times`, `Net income is ${$(pe[1].netIncome)}`], full: [row('P/E', ...pe.map((r) => x(r.pe)))], follow: [`the shares are at ${n(rich[1].pe!)} times`] });
+    expect([pe[1].pe! < pe[0].pe!, rich[1].pe! > rich[0].pe!]).toEqual([true, true]); // it turns around above 1 / (6% x 75%), or 22.2 times
+    near(acrossDebt({ ebitda: 100, da: 0, ev: 75 / 0.045, interestRate: 0.06 }, [0, 400]).rows[1].pe!, 1 / 0.045);
+    const [plainly, owing] = acrossDebt({ ebitda: 100, da: 20, ev: 900, interestRate: 0.08 }, [0, 250]).rows, faster = acrossDebt({ ebitda: 100, da: 40, ev: 900, interestRate: 0.08 }, [0, 1]).rows[0];
+    says(all, 'ev.pairs-04', { full: [row('EV / EBITDA', ...[plainly, faster, owing].map((r) => X(r.evEbitda))), row('P/E', ...[plainly, faster, owing].map((r) => x(r.pe)))] });
   });
 });
 

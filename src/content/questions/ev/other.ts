@@ -62,6 +62,7 @@ export const questions: Question[] = [
     follow: [
       { ask: 'What if the plan has more money than it needs?', answer: 'It helps a little, because the company can stop paying in for a while. I would not count it as cash. Getting the extra money out usually means closing the plan, and the tax on it is heavy.' },
       { ask: 'What if the company only offers a 401(k)?', answer: 'Then there is nothing to add. The company pays its part into each worker’s account as it goes, and after that it owes nothing. If the investments do badly, the worker bears it.' },
+      { ask: 'Now the markets fall, and the shortfall grows by $100m. What happens to equity value and enterprise value?', answer: 'Equity value falls and enterprise value stays the same. The business earns what it earned yesterday, and more of it is now owed to the retirees. After the tax the company saves, the extra $100m costs shareholders about $75m. Once investors see it, the share price should fall by about that much in total.' },
     ],
   },
   {
@@ -89,7 +90,7 @@ export const questions: Question[] = [
   },
   {
     id: 'ev.other-05', skills: ['ev.other', 'ma.process'], level: 3, asks: 2,
-    ask: 'You are selling a company for its owner. The buyer says the unpaid bonuses and a lawsuit settlement are "debt-like". What do they mean, and do you agree?',
+    ask: 'You are selling a company for its owner. The buyer says the unpaid bonuses and a lawsuit settlement are “debt-like”. What do they mean, and do you agree?',
     short: 'They want them taken off the price. The buyer offered $60m for a business with no debt. If there is still $2m of last year’s bonuses and a $3m settlement to pay, the buyer will be the one paying, so it wants to give our client $55m. On the settlement I would probably agree. It is a fixed bill from before the sale. On the bonuses, I would first check whether they are already counted in working capital. If they are, taking them off the price too would charge our client twice.',
     full: 'If you bought a used car and found $300 of unpaid parking tickets, you would want $300 off. A debt-like item is the same idea: a bill from before the sale that the buyer will have to pay after it.\n\nBuyers bring a long list, and both sides argue about each line.\n\n| Item | What usually decides it |\n|---|---|\n| Lawsuit settlement | It is fixed and owed, so it often comes off |\n| Overdue taxes | The same |\n| Bonuses for last year | Is it already in [[working capital]]? |\n| Money customers paid in advance | What will it cost to do the work? |\n\nTwo questions settle most of them. Is it a bill from before the sale? Has the buyer already been given credit for it somewhere else, in the working capital target or in a lower [[EBITDA]]?\n\n> say: On a $60m sale, $5m of these is 8% of the price. It is worth going through the list with the client before a buyer does.',
     points: [

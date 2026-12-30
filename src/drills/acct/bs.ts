@@ -312,7 +312,7 @@ export const drills: Drill[] = [
         ],
         hints: ['Current assets and the current ratio give you current liabilities.', `Debt and equity together are ${$(v.capital)}. For each $1 of equity there is ${$1(v.lev)} of debt.`],
         solution: solution(`Debt of ${$(v.debt)} and equity of ${$(v.eq)}.`, [
-          step('Current assets over the current ratio gives current liabilities.', `(${$(v.cash)} + ${$(v.other)}) / ${n(v.ratio)} = ${$(v.cl)}`), step('Take those off total assets. What is left was put in by lenders and owners.', `${$(v.current)} + ${$(v.long)} - ${$(v.cl)} = ${$(v.capital)}`),
+          step('Current assets over the current ratio gives current liabilities.', `(${$(v.cash)} + ${$(v.other)}) / ${n(v.ratio, 2)} = ${$(v.cl)}`), step('Take those off total assets. What is left was put in by lenders and owners.', `${$(v.current)} + ${$(v.long)} - ${$(v.cl)} = ${$(v.capital)}`),
           step(`For each $1 of equity there is ${$1(v.lev)} of debt, so equity is one part in ${n(1 + v.lev)}.`, `${$(v.capital)} / ${n(1 + v.lev)} = ${$(v.eq)}`), step('The rest is debt.', `${$(v.capital)} - ${$(v.eq)} = ${$(v.debt)}`),
         ], 'A ratio is an equation. Each one you are given lets you find one more number.', `Current liabilities are ${n(v.current)} over ${n(v.ratio)}, which is ${n(v.cl)}. That leaves ${n(v.capital)} for debt and equity, and at ${x(v.lev)} debt to equity it splits into ${n(v.debt)} and ${n(v.eq)}.`),
         seconds: 120,

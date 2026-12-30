@@ -29,10 +29,13 @@ export type Node = Span & (
 export interface Formula {
   /** With its equals sign. */
   text: string;
-  pieces: Piece[];
+  /** Cut again each time it is asked for, so that a book of ten thousand formulas does not have to hold on to them. */
+  readonly pieces: Piece[];
   tree: Node;
   /** Has to be worked out again after every change: it uses TODAY, NOW, OFFSET or INDIRECT. */
   volatile: boolean;
+  /** Only on a formula in a saved book that cannot be read. Its cell shows #NAME?. */
+  trouble?: Trouble;
 }
 /** Why a formula cannot be read. */
 export interface Trouble {
@@ -54,10 +57,12 @@ class Reader {
   private i = 0;
   /** How many brackets are open. */
   private open = 0;
+  private deep = 0;
+  private steps = 0;
   private readonly list: Piece[];
   volatile = false;
 
-  constructor(private readonly text: string, all: Piece[]) { this.list = all.filter((p) => p.kind !== 'space'); }
+  constructor(private readonly text: string, all: Piece[]) { this.list = all.some((p) => p.kind === 'space') ? all.filter((p) => p.kind !== 'space') : all; }
 
   read(): Node {
     const tree = this.expression(0), extra = this.list[this.i];
@@ -113,12 +118,19 @@ class Reader {
     return this.trouble(`There is nothing before the ${what}.`, p);
   }
 
+  /** Counts how far down this is, and how much there is in all. No real formula comes near these limits, and past them the page would run out of room. */
+  private deeper(by = 1): void {
+    this.deep += by;
+    if (this.deep > 200 || ++this.steps > 3000) throw this.trouble('This formula is too long for one cell. Split it over several.', { from: 0, to: this.text.length });
+  }
   private expression(above: number): Node {
+    this.deeper();
     let left = this.operand();
     for (;;) {
       const p = this.list[this.i], power = p?.kind === 'sign' ? POWER[p.text] : undefined;
-      if (power === undefined || power <= above) return left;
+      if (power === undefined || power <= above) { this.deep--; return left; }
       this.i++;
+      this.deeper(0);
       if (p.text === '%') { left = { t: 'percent', a: left, from: left.from, to: p.to }; continue; }
       const right = this.expression(power);
       left = { t: 'sign', sign: p.text as Sign, a: left, b: right, from: left.from, to: right.to };
@@ -130,7 +142,9 @@ class Reader {
     const p = this.list[this.i];
     if (p?.kind === 'sign' && (p.text === '-' || p.text === '+')) {
       this.i++;
+      this.deeper();
       const a = this.operand();
+      this.deep--;
       return { t: p.text === '-' ? 'minus' : 'plus', a, from: p.from, to: a.to };
     }
     let left = this.value();
@@ -148,15 +162,15 @@ class Reader {
     const p = this.list[this.i];
     if (!p || !STARTS_VALUE.has(p.kind) || p.text === '}') throw this.absent(p);
     this.i++;
-    const span = { from: p.from, to: p.to };
+    const { from, to } = p;
     switch (p.kind) {
-      case 'ref': return { t: 'ref', points: p.points!, ...span };
-      case 'name': return { t: 'name', name: p.text, ...span };
+      case 'ref': return { t: 'ref', points: p.points!, from, to };
+      case 'name': return { t: 'name', name: p.text, from, to };
       case 'function': return this.call(p);
       case 'brace': return this.array(p);
       case 'open': return this.bracket(p);
-      case 'error': return { t: 'value', value: errorOf(p.value as ErrCode), ...span };
-      default: return { t: 'value', value: p.value!, ...span };
+      case 'error': return { t: 'value', value: errorOf(p.value as ErrCode), from, to };
+      default: return { t: 'value', value: p.value!, from, to };
     }
   }
 
@@ -169,8 +183,7 @@ class Reader {
     if (end.kind !== 'close') throw this.leftover(end);
     this.i++;
     this.open--;
-    const span = { from: p.from, to: end.to };
-    return parts.length > 1 ? { t: 'union', parts, ...span } : { t: 'bracket', a: parts[0], ...span };
+    return parts.length > 1 ? { t: 'union', parts, from: p.from, to: end.to } : { t: 'bracket', a: parts[0], from: p.from, to: end.to };
   }
 
   private call(p: Piece): Node {
@@ -193,12 +206,12 @@ class Reader {
     this.open--;
     const name = p.text.toUpperCase(), f = findFn(name), span = { from: p.from, to: end.to };
     if (f) {
-      const n = args.length, how = ` Write it as ${signature(f)}.`;
+      const n = args.length, how = n < f.least || n > f.most || f.repeat > 1 ? ` Write it as ${signature(f)}.` : '';
       if (n < f.least || n > f.most) throw this.trouble((f.most === 0 ? `${name} takes nothing inside its brackets.` : `${name} ${n < f.least ? 'needs' : 'takes'} ${f.least === f.most ? '' : n < f.least ? 'at least ' : 'at most '}${many(n < f.least ? f.least : f.most, 'argument')}, and this has ${n}.`) + how, span);
       if (f.repeat > 1 && name !== 'SWITCH' && (n - (f.args.length - f.repeat)) % f.repeat) throw this.trouble(`${name} takes a ${f.args[f.args.length - 2].name} and a ${f.args[f.args.length - 1].name} together, and the last one here is alone.${how}`, span);
       if (f.volatile) this.volatile = true;
     }
-    return { t: 'call', name, args, ...span };
+    return { t: 'call', name, args, from: p.from, to: end.to };
   }
 
   private array(p: Piece): Node {
@@ -228,17 +241,38 @@ class Reader {
   }
 }
 
+class Whole implements Formula {
+  constructor(readonly text: string, readonly tree: Node, readonly volatile: boolean, readonly trouble?: Trouble) {}
+  get pieces(): Piece[] { return piecesOf(this.text); }
+}
+/** A formula that cannot be read. It keeps its text and comes to an error, so that a mistake in a saved book is seen and nothing is lost. */
+export const brokenFormula = (text: string, trouble: Trouble): Formula => new Whole(text, { t: 'value', value: errorOf('#NAME?'), from: 1, to: text.length }, false, trouble);
+
+/** Whether any part of a formula passes a test, from the outside in. */
+export function somePart(n: Node, test: (n: Node) => boolean): boolean {
+  if (test(n)) return true;
+  switch (n.t) {
+    case 'sign': case 'join': return somePart(n.a, test) || somePart(n.b, test);
+    case 'minus': case 'plus': case 'percent': case 'bracket': return somePart(n.a, test);
+    case 'call': return n.args.some((a) => somePart(a, test));
+    case 'union': return n.parts.some((a) => somePart(a, test));
+    default: return false;
+  }
+}
+
 const cache = new Map<string, Formula | Trouble>();
+/** Excel's own limit. */
+const LONGEST = 8192;
 
 /** Reads a formula, with or without its equals sign. Brings back the tree, or the trouble with it in words. */
 export function readFormula(text: string): Formula | Trouble {
   const known = cache.get(text);
   if (known) return known;
+  if (text.length > LONGEST) return { say: `A formula can have at most ${LONGEST.toLocaleString('en-US')} characters, and this has ${text.length.toLocaleString('en-US')}.`, from: LONGEST, to: text.length };
   let out: Formula | Trouble;
-  const pieces = piecesOf(text);
   try {
-    const reader = new Reader(text, pieces), tree = reader.read();
-    out = { text, pieces, tree, volatile: reader.volatile };
+    const reader = new Reader(text, piecesOf(text)), tree = reader.read();
+    out = new Whole(text, tree, reader.volatile);
   } catch (e) {
     if (e instanceof Error) throw e;
     out = mend(e as Trouble, text);

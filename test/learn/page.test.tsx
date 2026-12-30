@@ -8,6 +8,7 @@ import { go } from '~/core/router';
 import { bookmarks } from '~/learn/bookmarks';
 import { ask, dial, keep, out, play, scene, solution, step, text } from '~/learn/kit';
 import { LessonPage } from '~/learn/LessonPage';
+import { Keypad } from '~/ui/Keypad';
 
 const lesson: Lesson = {
   id: 'acct.is', title: 'What is profit?', blurb: 'What is left after costs.', minutes: 3,
@@ -97,8 +98,44 @@ it('says so when a goal is met, and not while a dial is only passing', async () 
   await waitFor(() => expect(goal()).toContain('Sales are above costs now.'));
   fireEvent.click(r.getByRole('button', { name: 'Put the dial back' }));
   await waitFor(() => expect((r.container.querySelector('input[type=range]') as HTMLInputElement).value).toBe('10'));
-  await waitFor(() => expect(r.container.querySelector('.read-now')!.textContent).toBe('$0.0m'));
+  await waitFor(() => expect(r.container.querySelector('.play-read-now')!.textContent).toBe('$0.0m'));
   expect(goal()).toContain('Sales are above costs now.');
+});
+
+it('brings the results up again when the words of a goal cover them', async () => {
+  const rect = Element.prototype.getBoundingClientRect, by = window.scrollBy, moves: number[] = [];
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    // A phone: the panel of dials starts at 400, and at 300 once its words are longer. The results end at 390.
+    const [top, bottom] = this.matches('.play-dials') ? [this.querySelector('.goal-met') ? 300 : 400, 640] : this.matches('.reads') ? [200, 390] : [0, 0];
+    return { top, bottom, left: 0, right: 360, width: 360, height: bottom - top, x: 0, y: top, toJSON() {} };
+  };
+  window.scrollBy = ((o: ScrollToOptions) => void moves.push(o.top!)) as never;
+  shelf.now = { ...lesson, steps: [lesson.steps[2], keep('Profit is what is left after costs.')] };
+  try {
+    const r = await open();
+    fireEvent.input(r.container.querySelector('input[type=range]')!, { target: { value: '30' } });
+    await settle(); expect(moves).toEqual([]);
+    await waitFor(() => expect(r.container.querySelector('.goal-met')).toBeTruthy()); await settle();
+    expect(moves.at(-1)).toBe(90);
+  } finally { Element.prototype.getBoundingClientRect = rect; window.scrollBy = by; }
+});
+
+it('starts each quick question with an empty cell when the number pad is up', async () => {
+  const real = window.matchMedia;
+  window.matchMedia = ((q: string) => ({ matches: q.includes('coarse'), addEventListener() {}, removeEventListener() {} })) as never;
+  shelf.now = { ...lesson, steps: [ask({ kind: 'rapid', prompt: 'Quick ones.', items: [1, 2, 3].map((n) => ({ ask: `What is twice ${n}?`, answer: 2 * n, unit: 'num' as const })), solution: solution('2, 4, 6.', [step('Double each one.')]) }), keep('Doubling is adding it to itself.')] };
+  go('lesson', 'acct-is', { replace: true });
+  const r = render(<><LessonPage /><Keypad /></>), press = (name: string) => fireEvent.click(r.getByRole('button', { name })), cell = () => r.container.querySelector<HTMLInputElement>('.rapid input')!;
+  try {
+    await waitFor(() => expect(r.queryByRole('button', { name: 'Start' })).toBeTruthy()); press('Start');
+    await waitFor(() => expect(cell()).toBeTruthy()); cell().focus();
+    await waitFor(() => expect(r.container.querySelector('.pad')).toBeTruthy()); press('5');
+    await waitFor(() => expect(cell().value).toBe('5'));
+    fireEvent.click(r.container.querySelector('.pad-go')!);
+    await waitFor(() => expect(r.container.querySelector('.rapid')!.textContent).toContain('2 of 3')); await settle();
+    expect(cell().value).toBe(''); press('7');
+    await waitFor(() => expect(cell().value).toBe('7'));
+  } finally { window.matchMedia = real; }
 });
 
 it('lists what there is, and says when there is no such lesson', async () => {

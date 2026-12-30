@@ -136,6 +136,8 @@ describe('accretion', () => {
       full: [off(36), off(list), $(30), $(-pre * TAX), $(deal.ni), '110m', ps(eps), $(pre), '100m plus 10m', pct(0.08 * KEEP), `${45 / 3} times`, pct(3 / 45, 1), `${900 / 60} times`, pct(60 / 900, 1), ps(plain)],
       points: [$(36), $(36 * KEEP), $(deal.ni), ps(eps)],
       follow: [$(bare.ni), ps(bare.ni / bare.shares), pct(1 - bare.ni / bare.shares / 3), mm(900 / 45), $(stock.ni), mm(stock.shares), ps(stock.ni / stock.shares), pct(stock.ni / stock.shares / 3 - 1)],
+      // The wrong ones: no tax on the $18m, the old share count, no synergies
+      options: [pct(eps / 3 - 1), ps(eps), ...[(360 + pre) / 110, deal.ni / 100, bare.ni / 110].flatMap((e) => [ps(e), pct(Math.abs(e / 3 - 1))])],
     });
   });
 });
@@ -279,6 +281,7 @@ describe('why deals happen', () => {
       short: [$(year), 'ten times', $(worth), $(net)],
       full: [$(year), $(worth), off(25), $(net), '8 times', $(30 * 8), $(year / 2, 2), `about ${$(year / 2 / 1.1, 0)}`, $(part, 0), $(200 - part, 0)],
       points: [$(year)],
+      options: [$(net), $(year), $(30 / 0.1)],
     });
     expect(net).toBe(200);
     expect(Math.round(200 / 30)).toBe(7);
@@ -412,7 +415,7 @@ describe('how a sale runs', () => {
 
 describe('buying a public company', () => {
   it('01: which price the premium is measured from', () => {
-    figures('ma.public-01', '$30 $36 $39 50 million $28.50 $40 1990 2015 25% $37.50', {
+    figures('ma.public-01', '$30 $36 $39 50 million $28.50 $40 5,646 1990 2015 36% 26% $37.50', {
       short: [pct(39 / 30 - 1), pct(39 / 36 - 1), `$${39 - 30} a share`, $((39 - 30) * 50)],
       full: [pct(39 / 30 - 1), pct(39 / 28.5 - 1), pct(39 / 36 - 1), say(39 / 40 - 1, 'pct', 1)],
       points: [pct(0.3), pct(39 / 36 - 1)],

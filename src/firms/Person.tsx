@@ -1,5 +1,5 @@
 /** One person at a firm: what to ask them, room for what they say while they say it, and a thank-you note to copy afterwards. */
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { me } from '~/core/app';
 import { copyText } from '~/core/platform';
 import { newSeed } from '~/core/rng';
@@ -10,7 +10,7 @@ import { toast } from '~/ui/dialogs';
 import { useSource, useTick, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
 import { questionsFor, whoFrom, whoIs, WHO } from './ask';
-import { datesOf, isOver, savePerson, saveTalk, span, type Firm, type Person, type Talk } from './data';
+import { datesOf, firm, isOver, savePerson, saveTalk, span, type Firm, type Person, type Talk } from './data';
 import { editDate, editPerson } from './forms';
 import { blanks, thanks, WAYS } from './note';
 import { dateName, firstName, whenWords } from './order';
@@ -30,8 +30,10 @@ const FRESH = (person: string): Omit<Talk, 'id'> => ({ person, day: today(), not
 function One({ f, p }: { f: Firm; p: Person }) {
   const mine = f.talks.filter((t) => t.person === p.id), current = mine.find((t) => t.day === today()), earlier = mine.filter((t) => t !== current && (t.notes.trim() || t.asked.length)), [turn, swap] = useState(0), [, redraw] = useState(0);
   useTick(30_000, true, () => redraw((n) => n + 1));
-  // Kept in state so that two quick changes before the first save still land in one conversation.
-  const [talkId, setTalk] = useState(current?.id ?? ''), save = (x: Partial<Talk>) => { const was = f.talks.find((t) => t.id === (current?.id ?? talkId)) ?? { ...FRESH(p.id), id: '' }, { id, ...rest } = { ...was, ...x }; setTalk(saveTalk(f.id, rest, id || talkId || undefined)); };
+  // Every save starts from what is stored right now, so that a tick and a note in the same moment both stay, in one conversation.
+  const started = useRef(''), stored = () => (firm(f.id) ?? f).talks.find((t) => t.id === (current?.id ?? started.current));
+  const save = (x: Partial<Talk>) => { const { id, ...was } = stored() ?? { ...FRESH(p.id), id: '' }; started.current = saveTalk(f.id, { ...was, ...x }, id || undefined); };
+  const tick = (q: string, on: boolean) => { const had = (stored()?.asked ?? []).filter((x) => x !== q); save({ asked: on ? [...had, q] : had }); };
   const call = datesOf(f).find((d) => d.people.includes(p.id) && !isOver(d)), soon = call?.time ? soonWords(span(call).from, now()) : '', asked = current?.asked ?? [], before = new Set(earlier.flatMap((t) => t.asked));
   const qs = [...new Set([...asked, ...questionsFor({ who: [whoIs(p)], alum: p.alum, kind: f.kind, meeting: 'call', seed: `${p.id}${turn}`, skip: before }).map((q) => q.ask)])].slice(0, Math.max(5, asked.length)), known = p.role || (p.who && WHO.find((w) => w.id === p.who)!.name), last = current?.notes.trim() || current?.asked.length ? current : earlier[0];
   return (
@@ -45,7 +47,7 @@ function One({ f, p }: { f: Firm; p: Person }) {
       </header>
       {p.ask.trim() && <p class="ask-now"><mark>You wanted to ask:</mark> {p.ask}</p>}
       <Part title={`Ask ${firstName(p.name)}`} note="Tick the ones you ask." tool={<LinkButton onClick={() => swap(turn + 1)}>Other questions</LinkButton>}>
-        <div class="ask-list">{qs.map((q) => <Check key={q} checked={asked.includes(q)} onChange={(on) => save({ asked: on ? [...asked, q] : asked.filter((x) => x !== q) })}>{q}</Check>)}</div>
+        <div class="ask-list">{qs.map((q) => <Check key={q} checked={asked.includes(q)} onChange={(on) => tick(q, on)}>{q}</Check>)}</div>
       </Part>
       <Part title="What they say">
         <AutoArea label="Notes" hideLabel rows={5} max={12_000} saved={current?.notes ?? ''} placeholder="A few words are enough. A name, a deal, a piece of advice." save={(notes) => { if (notes.trim() || current) save({ notes: notes.trimEnd() }); }} note="Saved as you type. Only you can see this, and it is never part of a web search." />

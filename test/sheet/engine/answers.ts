@@ -1,6 +1,6 @@
 /**
  * Formulas with answers that came from somewhere else. `LIBREOFFICE` was worked out by LibreOffice 24.2 on the little sheet in `DATA`, and holds only
- * formulas where it and Excel do the same. Where they differ, the answer is in excel.ts with the reason. The formulas sit in column Z, from row 1 down.
+ * formulas where it and Excel do the same. Where they differ, the answer is in excel.ts with the reason. The formulas sit in column Z, below the data.
  */
 export type Case = readonly [formula: string, answer: number | string | boolean];
 
@@ -82,7 +82,7 @@ export const LIBREOFFICE: Record<string, readonly Case[]> = {
     ['=SUM(C2:C9,100,D2:D3)', 8370],
     ['=SUM(G2:G4)', '#N/A'],
     ['=SUM(C:C)', 11040.5],
-    ['=SUM(13:13)', 3288.849],
+    ['=SUM(13:13)', 3057.324],
     ['=SUM(C2:C3 , D2)', 2200],
     ['=SUM((C2:C3,D2:D3))', 2300],
     ['=SUM(B2:B9)', 0],

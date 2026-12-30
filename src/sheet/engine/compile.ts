@@ -1,5 +1,5 @@
 /** Turns the tree of a formula into a function that can be run again and again. No `eval`: the tree becomes nested closures. */
-import type { Kind, Place } from './functions/define';
+import type { Fn, Kind, Place } from './functions/define';
 import { findFn } from './functions';
 import type { Node, Sign } from './formula';
 import { Area, Areas, firstOf, Grid, single, spread, type Operand } from './operand';
@@ -41,6 +41,41 @@ function each(a: Settled, work: (v: Value) => Value): Settled {
 }
 
 const COERCE: Partial<Record<Kind, (v: Value) => unknown>> = { n: toNumber, t: toText, b: toLogical, v: (v) => v };
+
+/** How a function takes its arguments when it is given this many. */
+interface Taken {
+  kinds: Kind[];
+  /** The ones that are single values. When one of them turns out to be an array, the function is worked out for each value in it. */
+  lists: number[];
+  coerce: (((v: Value) => unknown) | undefined)[];
+  /** The ones whose errors the function looks at itself. */
+  through: boolean[];
+}
+/** Worked out once for each function and number of arguments, and shared by all the formulas that call it that way. */
+const taken = new Map<Fn, Taken[]>();
+function takes(f: Fn, count: number): Taken {
+  let known = taken.get(f);
+  if (!known) taken.set(f, (known = []));
+  if (known[count]) return known[count];
+  const fixed = f.kinds.length - f.repeat, t: Taken = { kinds: [], lists: [], coerce: [], through: [] };
+  for (let i = 0; i < count; i++) {
+    const kind = f.kinds[i < fixed ? i : fixed + ((i - fixed) % f.repeat)], cells = kind === 'z' || kind === 'r' || kind === 'a';
+    t.kinds.push(kind);
+    if (!cells) t.lists.push(i);
+    t.coerce.push(cells ? undefined : (COERCE[kind] ?? ((v) => v)));
+    t.through.push(kind === 'e' || kind === 'r' || kind === 'z');
+  }
+  return (known[count] = t);
+}
+/** Turns the arguments into what the function wants, and calls it. An error in one of them is the answer. */
+function hand(f: Fn, { coerce, through }: Taken, place: Place, xs: unknown[]): Operand {
+  for (let i = 0; i < xs.length; i++) {
+    const c = coerce[i];
+    if (c) xs[i] = c(xs[i] as Value);
+    if (!through[i] && isErr(xs[i])) return xs[i] as Err;
+  }
+  return f.placed ? f.run(place, ...xs) : f.run(...xs);
+}
 
 /** The names being read, outermost first. A name that turns up inside itself goes round in a ring and never ends. */
 type Within = readonly string[];
@@ -137,42 +172,27 @@ class Compiler {
     };
   }
 
+  private argument(arg: Node, kind: Kind, optional: boolean, names: Within): () => unknown {
+    if (kind !== 'z' && kind !== 'r' && kind !== 'a') return this.value(arg, names);
+    const work = this.operand(arg, names);
+    if (kind === 'z') return () => work;
+    if (arg.t === 'gap' && optional) return () => undefined;
+    return kind === 'r' ? work : () => { const x = work(); return x instanceof Area || isErr(x) ? x : x instanceof Areas ? x.parts[0] : VALUE; };
+  }
   private call(n: Extract<Node, { t: 'call' }>, names: Within): Work {
     const f = findFn(n.name);
     if (!f) return () => NAME;
-    const { run, kinds, args: named, repeat, placed } = f, { place } = this, fixed = kinds.length - repeat, count = n.args.length;
-    const kindAt = (i: number): Kind => kinds[i < fixed ? i : fixed + ((i - fixed) % repeat)];
-    const lists: number[] = [], coerce: ((v: Value) => unknown)[] = [];
-    const get = n.args.map((arg, i): (() => unknown) => {
-      const kind = kindAt(i);
-      if (kind === 'z' || kind === 'r' || kind === 'a') {
-        const work = this.operand(arg, names);
-        if (kind === 'z') return () => work;
-        if (arg.t === 'gap' && i < fixed && named[i].optional) return () => undefined;
-        return kind === 'r' ? work : () => { const x = work(); return x instanceof Area || isErr(x) ? x : x instanceof Areas ? x.parts[0] : VALUE; };
-      }
-      lists.push(i);
-      coerce[i] = COERCE[kind] ?? ((v) => v);
-      return this.value(arg, names);
-    });
-    const letThrough = n.args.map((_, i) => kindAt(i) === 'e' || kindAt(i) === 'r' || kindAt(i) === 'z');
-    const finish = (xs: unknown[]): Operand => {
-      for (let i = 0; i < count; i++) {
-        const c = coerce[i];
-        if (c) xs[i] = c(xs[i] as Value);
-        if (!letThrough[i] && isErr(xs[i])) return xs[i] as Err;
-      }
-      return placed ? run(place, ...xs) : run(...xs);
-    };
+    const { place } = this, count = n.args.length, t = takes(f, count), { lists, coerce } = t, get: (() => unknown)[] = [];
+    for (let i = 0; i < count; i++) get.push(this.argument(n.args[i], t.kinds[i], i < f.kinds.length - f.repeat && f.args[i].optional, names));
     return () => {
       const xs: unknown[] = new Array(count);
       let wide = false;
       for (let i = 0; i < count; i++) if ((xs[i] = get[i]()) instanceof Grid && coerce[i]) wide = true;
-      if (!wide) return finish(xs);
+      if (!wide) return hand(f, t, place, xs);
       return spread(lists.map((i) => xs[i] as Settled), (vs) => {
         const one = xs.slice();
         lists.forEach((i, k) => (one[i] = vs[k]));
-        return firstOf(finish(one));
+        return firstOf(hand(f, t, place, one));
       }, NA);
     };
   }

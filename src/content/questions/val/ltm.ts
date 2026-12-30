@@ -95,7 +95,7 @@ export const questions: Question[] = [
     trap: 'Saying you can never do it. For a business whose customers pay every month, the last quarter can tell you more than the last year.',
     follow: [
       { ask: 'How would you tell whether that last quarter was a good one?', answer: 'I would compare it with the same quarter a year earlier. If it made $50m then and $60m now, that is 20% growth, with the holidays in both.' },
-      { ask: 'What does a seller mean by "run-rate EBITDA"?', answer: 'Usually the last few months multiplied up, often with savings and new contracts added that have not shown up yet. It can be fair if the change has really happened. I would ask to see every piece of it.' },
+      { ask: 'What does a seller mean by “run-rate EBITDA”?', answer: 'Usually the last few months multiplied up, often with savings and new contracts added that have not shown up yet. It can be fair if the change has really happened. I would ask to see every piece of it.' },
     ],
   },
 ];

@@ -192,7 +192,9 @@ function technical(p: Plan, all: Item[], turns: readonly Turn[], rng: Rng, fresh
   const only = (f: (i: Item) => boolean): void => { const ys = xs.filter(f); if (ys.length) xs = ys; };
   // Harder after a good answer, easier after a bad one. The first time it goes badly they get a simpler question close by; after a second bad one the subject changes.
   const good = !!last && wentWell(last), bad = !!last && wentBadly(last), twice = bad && mine.length > 1 && wentBadly(mine[mine.length - 2]);
-  if (p.ground) only((i) => p.ground!.includes(topic(i)));
+  // In a superday each person keeps to their own subjects, and goes back once to what a colleague was not sure about. Not as their first question, unless they only ask one.
+  const doubt = p.ground && (mine.length || p.kind === 'fit') ? (p.worry ?? []).filter((id) => mine.every((t) => t.item.skills[0] !== id)) : [], back = new Set(doubt.map(topicOf));
+  if (p.ground) only((i) => p.ground!.includes(topic(i)) || doubt.includes(i.skills[0]));
   if (twice) only((i) => topic(i) !== was);
   if (good) only((i) => i.level >= last.item.level);
   if (bad) only((i) => i.level <= Math.max(1, last.item.level - 1));
@@ -210,7 +212,7 @@ function technical(p: Plan, all: Item[], turns: readonly Turn[], rng: Rng, fresh
   // The subject first and the question second, so a subject with ninety questions does not come up nine times as often as one with ten.
   const by = new Map<TopicId, { items: Item[]; mass: number; best: number }>();
   for (const i of xs) { const g = by.get(topic(i)) ?? { items: [], mass: 0, best: 0 }; g.items.push(i); g.mass += each(i); g.best = Math.max(g.best, fit(i) * fresh(i)); by.set(topic(i), g); }
-  const weight = (t: TopicId): number => (want[t] ?? 0.01) * by.get(t)!.best * (t === was ? (streak >= 2 ? 0.12 : 2.4) : 1) / (1 + 0.8 * mine.filter((x) => topic(x.item) === t).length);
+  const weight = (t: TopicId): number => (want[t] ?? 0.01) * (back.has(t) && !p.ground!.includes(t) ? 4 : 1) * by.get(t)!.best * (t === was ? (streak >= 2 ? 0.12 : 2.4) : 1) / (1 + 0.8 * mine.filter((x) => topic(x.item) === t).length);
   return rng.weighted(xs, (i) => { const g = by.get(topic(i))!; return (weight(topic(i)) * each(i) / g.mass) * (near.has(i.skills[0]) ? 9 : 1); });
 }
 
@@ -221,7 +223,7 @@ function lead(p: Plan, item: Item, turns: readonly Turn[]): string {
   // Nobody says "let me take a step back" three times in ten minutes. Some questions simply follow the last one.
   const lately = turns.slice(-5).map((t) => t.item.lead), used = (x: string): boolean => { const [a, b = ''] = x.split('{topic}'); return lately.some((l) => l && l.startsWith(a) && l.endsWith(b)); };
   const pick = (xs: readonly string[], often = 1): string => { const free = xs.filter((x) => !used(x)); return free.length && rng.chance(often) ? fill(rng.pick(free), { topic }) : ''; };
-  if (!last) return rng.pick(FIRST[p.who]);
+  if (!last) return item.slot === 'open' ? rng.pick(FIRST[p.who]) : ''; // "you first" only fits a question about them
   if (item.slot === 'judge') return pick(m.judge);
   if (item.slot !== last.item.slot && (item.slot === 'story' || item.slot === 'ask')) return pick(m[item.slot]);
   if (item.slot !== 'tech') return '';

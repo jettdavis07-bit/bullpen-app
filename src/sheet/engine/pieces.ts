@@ -65,6 +65,70 @@ const SPELLED: Record<string, [say: string, instead: string]> = {
   '@': ['The @ sign is not needed here. Take it out.', ''],
 };
 
+/** Whether a cell or a number followed by this character is over, with nothing else to think about: one of ) * + , - / : ; < = > ^ & % } */
+const ends = (c: number): boolean => c === 41 || c === 42 || c === 43 || c === 44 || c === 45 || c === 47 || (c > 57 && c < 63) || c === 94 || c === 38 || c === 37 || c === 125;
+/** What the last call to `quickCell` read. Formulas are mostly made of cells, and this saves an object for each. */
+const read = { row: 0, col: 0, $row: false, $col: false };
+/**
+ * Reads B4 or $B$4 without a regular expression, and brings back where it ends. Minus one means it is something else, or something that needs a closer look:
+ * a letter, a space or a bracket right after it can change what it is.
+ */
+function quickCell(text: string, i: number): number {
+  let k = i, c = text.charCodeAt(k), col = 0, row = 0;
+  const $col = c === 36;
+  if ($col) c = text.charCodeAt(++k);
+  const letters = k;
+  for (let d = (c | 32) - 96; d > 0 && d < 27; d = (c | 32) - 96) { col = col * 26 + d; c = text.charCodeAt(++k); if (k - letters > 3) return -1; }
+  if (k === letters) return -1;
+  const $row = c === 36;
+  if ($row) c = text.charCodeAt(++k);
+  const digits = k;
+  if (c === 48) return -1;
+  while (c > 47 && c < 58) { row = row * 10 + c - 48; c = text.charCodeAt(++k); if (k - digits > 7) return -1; }
+  if (k === digits || col > LAST_COL + 1 || row > LAST_ROW + 1) return -1;
+  if (k < text.length && !ends(c)) return -1;
+  read.row = row - 1;
+  read.col = col - 1;
+  read.$row = $row;
+  read.$col = $col;
+  return k;
+}
+function quickPointer(text: string, i: number): [Pointer, end: number] | null {
+  const end = quickCell(text, i);
+  if (end < 0) return null;
+  const { row, col, $row, $col } = read;
+  if (text.charCodeAt(end) !== 58) return [{ sheet: null, top: row, left: col, bottom: row, right: col, $top: $row, $left: $col, $bottom: $row, $right: $col, kind: 'cell' }, end];
+  const last = quickCell(text, end + 1);
+  return last < 0 ? null : [{ sheet: null, top: row, left: col, bottom: read.row, right: read.col, $top: $row, $left: $col, $bottom: read.$row, $right: read.$col, kind: 'range' }, last];
+}
+/** The end of a word of plain letters, digits, dots and underscores with a bracket right after it, or minus one. */
+function quickFunction(text: string, i: number): number {
+  let k = i;
+  for (let c = text.charCodeAt(k); (c > 64 && c < 91) || (c > 96 && c < 123) || (k > i && ((c > 47 && c < 58) || c === 46 || c === 95)); c = text.charCodeAt(k)) k++;
+  return k > i && text.charCodeAt(k) === 40 ? k : -1;
+}
+
+const ALONE = new Map<number, PieceKind>([...'+-*/^&%=:'].map((c) => [c.charCodeAt(0), 'sign' as PieceKind]));
+for (const [c, kind] of [['(', 'open'], [')', 'close'], [',', 'comma'], [';', 'semicolon'], ['{', 'brace'], ['}', 'brace']] as const) ALONE.set(c.charCodeAt(0), kind);
+/** Cells, functions, signs and plain numbers, which is nearly all there is in a formula. Null sends anything else to `readPiece`, which gives the same for these and takes longer. */
+function quickPiece(text: string, i: number): Piece | null {
+  const code = text.charCodeAt(i);
+  if (code > 64 || code === 36) {
+    const quick = quickPointer(text, i);
+    if (quick) return { kind: 'ref', from: i, to: quick[1], text: text.slice(i, quick[1]), points: quick[0].kind === 'cell' ? quick[0] : straighten(quick[0]) };
+    const end = quickFunction(text, i);
+    if (end > 0) return { kind: 'function', from: i, to: end, text: text.slice(i, end) };
+  }
+  const alone = ALONE.get(code);
+  if (alone) return { kind: alone, from: i, to: i + 1, text: text[i] };
+  let k = i, dots = 0;
+  for (let c = code; (c > 47 && c < 58) || (c === 46 && dots++ === 0); c = text.charCodeAt(k)) k++;
+  // 3:3 is a row, 1E5 goes on, and 2x is something else again.
+  if (k - i - Math.min(dots, 1) < 1 || (k < text.length && (!ends(text.charCodeAt(k)) || text.charCodeAt(k) === 58))) return null;
+  const digits = text.slice(i, k), value = numberFrom(digits);
+  return Number.isFinite(value) ? { kind: 'number', from: i, to: k, text: digits, value } : null;
+}
+
 function cellPointer(text: string, i: number): [Pointer, end: number] | null {
   const a = at(CELL, text, i);
   if (!a) return null;
@@ -110,11 +174,11 @@ export function pointerText(p: Pointer): string {
 }
 
 function readPiece(text: string, i: number): Piece {
-  const piece = (kind: PieceKind, to: number, more?: Partial<Piece>): Piece => ({ kind, from: i, to, text: text.slice(i, to), ...more });
+  const piece = (kind: PieceKind, to: number, more?: Partial<Piece>): Piece => { const p: Piece = { kind, from: i, to, text: text.slice(i, to) }; return more ? Object.assign(p, more) : p; };
   const bad = (to: number, say: string, instead?: string): Piece => piece('bad', to, { say, instead });
-  const c = text[i];
+  const c = text[i], code = text.charCodeAt(i);
 
-  const space = at(SPACE, text, i);
+  const space = code <= 32 || code === 160 ? at(SPACE, text, i) : null;
   if (space) return piece('space', i + space[0].length);
 
   if (c === '(') return piece('open', i + 1);
@@ -156,8 +220,11 @@ function readPiece(text: string, i: number): Piece {
     if (/^(true|false)$/i.test(word[0])) return piece('logical', to, { value: word[0].toLowerCase() === 'true' });
     return piece('name', to);
   }
-  const number = at(NUMBER, text, i);
-  if (number) return piece('number', i + number[0].length, { value: numberFrom(number[0]) });
+  const number = code < 58 ? at(NUMBER, text, i) : null;
+  if (number) {
+    const value = numberFrom(number[0]);
+    return Number.isFinite(value) ? piece('number', i + number[0].length, { value }) : bad(i + number[0].length, 'This number is too big for Excel. The largest it can hold has 308 digits.');
+  }
 
   if (c === "'") return bad(text.length, 'A sheet name in apostrophes has to be closed, with an exclamation mark after it, as in \'Debt schedule\'!C4.');
   if (c === '$') return /[\d.]/.test(text[i + 1] ?? '') ? bad(i + 1, 'Leave the dollar sign off numbers in a formula.', '') : bad(i + 1, 'This dollar sign has no column or row after it, as in $B$4.');
@@ -171,7 +238,7 @@ function readPiece(text: string, i: number): Piece {
 export function piecesOf(text: string): Piece[] {
   const out: Piece[] = [];
   for (let i = text[0] === '=' ? 1 : 0; i < text.length; ) {
-    const p = readPiece(text, i);
+    const p = quickPiece(text, i) ?? readPiece(text, i);
     out.push(p);
     i = p.to;
   }
