@@ -1,0 +1,1661 @@
+/* The deals: folders on a desk, the room where a sale is run, the papers, and how it came out. */
+
+/* ---------------------------------------------------------------- the list of folders */
+.deal-list {
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
+}
+.deal-list .lead {
+  margin: 0;
+}
+.deal-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--s6) var(--s5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.deal-folders > li {
+  display: grid;
+}
+.deal-folder {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.deal-folder-tab {
+  justify-self: start;
+  position: relative;
+  display: flex;
+  gap: var(--s3);
+  margin: 0 0 -1px;
+  padding: 7px 26px 7px 16px;
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--ink-2);
+  background: var(--well);
+  border: 1px solid var(--rule-2);
+  border-block-end: 0;
+  border-inline-end: 0;
+  border-start-start-radius: 6px;
+}
+/* The slanted edge of the tab. */
+.deal-folder-tab::after {
+  content: '';
+  position: absolute;
+  inset-block: -1px 0;
+  inset-inline-end: -13px;
+  inline-size: 26px;
+  background: inherit;
+  border-block-start: 1px solid var(--rule-2);
+  border-inline-end: 1px solid var(--rule-2);
+  border-start-end-radius: 6px;
+  transform: skewX(22deg);
+}
+.deal-folder-tab > span {
+  position: relative;
+  z-index: 1;
+}
+.deal-folder-cover {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  padding: var(--s4) var(--s4) var(--s4);
+  background: var(--well);
+  border: 1px solid var(--rule-2);
+  border-radius: 0 6px 6px;
+  min-block-size: 172px;
+}
+.deal-folder h2 {
+  font-size: var(--t-l);
+  line-height: 1.25;
+}
+.deal-folder h2 button {
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+/* The whole folder opens it. */
+.deal-folder h2 button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.deal-folder h2 button:focus-visible {
+  outline: none;
+}
+.deal-folder-cover:has(h2 button:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .deal-folder:not(.is-open):hover .deal-folder-cover,
+  .deal-folder:not(.is-open):hover .deal-folder-tab,
+  .deal-folder:not(.is-open):hover .deal-folder-tab::after {
+    border-color: var(--blue);
+  }
+  .deal-folder:not(.is-open):hover h2 button {
+    color: var(--blue);
+  }
+}
+.deal-folder-cover > .rich {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-folder-blank .deal-folder-cover > p {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-folder-blank .deal-folder-cover,
+.deal-folder-blank .deal-folder-tab {
+  background: var(--paper);
+}
+.deal-folder-stand {
+  align-self: end;
+  display: grid;
+  gap: var(--s2);
+  margin-block-start: var(--s2);
+}
+.deal-folder-stand:empty {
+  display: none;
+}
+.deal-folder-now {
+  display: grid;
+  gap: 6px;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.deal-bits {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+.deal-bits i {
+  block-size: 5px;
+  background: var(--rule-2);
+}
+.deal-bits .done {
+  background: var(--blue-fill);
+}
+.deal-bits .now {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--on-mark);
+}
+/* What came of it, as it would be stamped on the cover. */
+.deal-stamp {
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s3);
+  align-items: baseline;
+  font-size: var(--t-s);
+}
+.deal-stamp strong {
+  padding: 2px 8px;
+  border: 1.5px solid var(--blue);
+  border-radius: 3px;
+  color: var(--blue);
+}
+.deal-stamp span {
+  color: var(--ink-2);
+}
+
+/* The one that lies open: a blue cover with the first pages showing over its edge. */
+.deal-folder.is-open {
+  margin-block-start: var(--s2);
+  color: var(--on-field);
+}
+.is-open .deal-folder-tab,
+.is-open .deal-folder-tab::after {
+  border-color: var(--field);
+}
+.is-open .deal-folder-tab {
+  background: var(--field);
+  color: var(--on-field);
+}
+.is-open .deal-folder-cover {
+  gap: var(--s3);
+  padding: var(--s6) clamp(16px, 4vw, 40px);
+  min-block-size: 0;
+  background: var(--field);
+  border-color: var(--field);
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-open .deal-folder-cover h2 {
+  font-size: var(--t-2xl);
+  line-height: 1.12;
+}
+.is-open .deal-folder-cover > .rich {
+  color: var(--on-field);
+  font-size: 1.125rem;
+  max-inline-size: 38rem;
+}
+.is-open .deal-folder-now,
+.is-open .deal-stamp span {
+  color: var(--on-field-2);
+}
+.is-open .deal-folder-now {
+  max-inline-size: 30rem;
+}
+.is-open .deal-bits i {
+  background: var(--field-rule);
+}
+.is-open .deal-bits .done {
+  background: #fff;
+}
+.is-open .deal-bits .now {
+  background: var(--mark);
+  box-shadow: none;
+}
+.is-open .deal-stamp strong {
+  color: #fff;
+  border-color: #fff;
+}
+.deal-folder-tag mark {
+  background: var(--mark);
+  color: var(--on-mark);
+  padding: 3px 9px;
+  margin: 0;
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.deal-folder.is-open .row {
+  margin-block-start: var(--s2);
+}
+.deal-folder-pages {
+  display: none;
+}
+@media (min-width: 900px) {
+  .is-open .deal-folder-cover:has(.deal-folder-pages) {
+    padding-inline-end: 400px;
+    min-block-size: 300px;
+  }
+  .deal-folder-pages {
+    display: block;
+    position: absolute;
+    inset-block-start: -26px;
+    inset-inline-end: 56px;
+    inline-size: 268px;
+  }
+  .deal-folder-pages svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.28));
+  }
+}
+
+/* ---------------------------------------------------------------- the room */
+.deal-top {
+  position: sticky;
+  z-index: 20;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s3);
+  padding: 4px max(8px, calc(var(--gutter) - 10px)) 0;
+  background: var(--paper);
+  border-block-end: 1px solid var(--rule);
+}
+.deal-name {
+  font-weight: 650;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deal-now {
+  display: flex;
+  gap: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.deal-now-stage {
+  display: none;
+}
+.deal-trust {
+  margin-inline-start: auto;
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.deal-trust strong {
+  color: var(--ink);
+}
+.deal-tools {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.deal-track {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 10px 8px;
+}
+.deal-track li {
+  display: grid;
+  gap: 0 6px;
+  padding-block-start: 6px;
+  border-block-start: 4px solid var(--rule);
+  font-size: var(--t-xs);
+  line-height: 1.25;
+  color: var(--ink-3);
+}
+.deal-track li.done {
+  border-color: var(--blue-fill);
+  color: var(--ink-2);
+}
+.deal-track li.now {
+  border-color: var(--mark);
+  color: var(--ink);
+  font-weight: 650;
+}
+.deal-track small {
+  min-block-size: 1.25em;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+@media (max-width: 999px) {
+  .deal-name {
+    flex: 1 1 0;
+  }
+  .deal-tools {
+    margin-inline-start: 0;
+  }
+  .deal-now {
+    order: 5;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    padding: 0 10px 2px;
+    font-size: var(--t-xs);
+  }
+  .deal-now-stage {
+    display: block;
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .deal-track {
+    order: 6;
+    gap: 3px;
+    margin: 0;
+    padding-block-end: 6px;
+  }
+  .deal-track li {
+    padding: 0;
+    block-size: 5px;
+    border-block-start-width: 5px;
+  }
+  /* The bars alone, and the words for whoever listens to them. */
+  .deal-track li > * {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+}
+.deal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.deal-scene {
+  inline-size: 100%;
+  max-inline-size: calc(39rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s5) var(--gutter) var(--s8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  align-content: start;
+}
+@media (min-width: 1000px) {
+  .deal-top {
+    block-size: 104px;
+    align-content: start;
+  }
+  .deal-body {
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 46vw, 740px);
+    align-items: start;
+  }
+  .deal-scene {
+    margin-inline: auto 0;
+    padding: var(--s6) clamp(24px, 3.4vw, 64px) var(--s8) var(--gutter);
+    min-block-size: calc(100dvh - 104px);
+  }
+}
+.deal-scene-head {
+  display: grid;
+  gap: 4px;
+}
+.deal-scene-head h1 {
+  font-size: var(--t-2xl);
+  line-height: 1.12;
+  outline: none;
+}
+.deal-when {
+  color: var(--ink-3);
+  font-size: var(--t-s);
+}
+.deal-stage-about {
+  margin-block-start: var(--s2);
+  color: var(--ink-2);
+}
+.deal-stage-about strong {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- people talking */
+.deal-talk {
+  display: grid;
+  gap: var(--s3);
+}
+.deal-lines {
+  list-style: none;
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+}
+.deal-line {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 var(--s3);
+  scroll-margin-block: 130px 110px;
+}
+.deal-line-more {
+  margin-block-start: calc(var(--s2) * -1);
+}
+.deal-line .face {
+  display: block;
+  border-radius: 4px;
+}
+.deal-who {
+  font-size: var(--t-s);
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.deal-who strong {
+  color: var(--ink);
+}
+.deal-said > .rich {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.deal-line-new {
+  animation: deal-in 0.28s var(--ease) both;
+}
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.deal-live {
+  cursor: pointer;
+}
+.deal-rest {
+  padding-inline-start: 56px;
+}
+.deal-rest .link {
+  font-size: var(--t-s);
+}
+.deal-email {
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.deal-email dl {
+  margin: 0;
+  padding: var(--s2) var(--s4);
+  background: var(--well);
+  border-block-end: 1px solid var(--rule);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-email dl > div {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+}
+.deal-email dt {
+  color: var(--ink-3);
+}
+.deal-email dd {
+  margin: 0;
+}
+.deal-email > .rich {
+  padding: var(--s3) var(--s4) var(--s4);
+}
+@media (max-width: 639px) {
+  .deal-line {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+  .deal-line .face {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+  .deal-rest {
+    padding-inline-start: 48px;
+  }
+  /* An email needs the whole width of a phone. */
+  .deal-line:has(.deal-email) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deal-line:has(.deal-email) .deal-line-face {
+    display: none;
+  }
+  .deal-email dl,
+  .deal-email > .rich {
+    padding-inline: var(--s3);
+  }
+}
+
+/* ---------------------------------------------------------------- papers */
+.deal-paper {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lift);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  box-shadow: var(--shadow);
+}
+.deal-letterhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block-end: var(--s3);
+  border-block-end: 3px double var(--rule-2);
+}
+.deal-letterhead p {
+  font-family: var(--engrave);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.deal-letterhead span {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--t-s);
+}
+.deal-paper-title {
+  font-size: var(--t-l);
+  line-height: 1.25;
+}
+.deal-page > .deal-paper-title {
+  font-size: 1.25rem;
+  padding-block-end: var(--s3);
+  border-block-end: 2px solid var(--blue-fill);
+}
+.deal-paper-body,
+.deal-paper-body > .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.deal-letter .deal-paper-body {
+  line-height: 1.6;
+}
+/* Tables on a page are set smaller than on the screen, or five columns do not fit, and no word is ever cut in two. */
+.deal-paper-body .table {
+  font-size: 0.875rem;
+}
+.deal-paper-body .table :is(th, td) {
+  padding-inline-end: 10px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.deal-paper-body .table .r {
+  padding-inline: 10px 0;
+}
+/* Amounts line up on the right, also when they come written out. Words after them need room. */
+.deal-r2 tr > :nth-child(3),
+.deal-r3 tr > :nth-child(4),
+.deal-r4 tr > :nth-child(5),
+.deal-r5 tr > :nth-child(6) {
+  padding-inline-start: var(--s4);
+}
+.deal-r2 tr > :nth-child(2),
+.deal-r3 tr > :nth-child(3),
+.deal-r4 tr > :nth-child(4),
+.deal-r5 tr > :nth-child(5),
+.deal-r6 tr > :nth-child(6),
+.deal-r7 tr > :nth-child(7) {
+  padding-inline: 10px 0;
+  text-align: end;
+}
+.deal-page-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: var(--s2);
+  padding-block-start: var(--s2);
+  border-block-start: 1px solid var(--rule);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+/* A sheet from a pad: a band of glue at the top. */
+.deal-note {
+  padding-block-start: calc(clamp(18px, 4vw, 32px) + 6px);
+}
+.deal-note::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 10px;
+  background: var(--mark);
+}
+.deal-mark {
+  flex: none;
+  fill: none;
+  stroke: var(--rule-2);
+  stroke-width: 1.4;
+}
+.deal-mark-sheet {
+  fill: var(--paper);
+  stroke: var(--ink-3);
+}
+.deal-mark-strong {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.deal-mark-fill {
+  fill: var(--blue);
+  stroke: none;
+}
+.deal-leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  outline: none;
+}
+.deal-leaf-head {
+  color: var(--ink-3);
+  font-size: var(--t-s);
+}
+.deal-leaf > .deal-paper {
+  box-shadow: none;
+}
+.deal-leaf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+
+/* Papers handed over in the conversation, where there is no desk. */
+.deal-hand:focus,
+legend.deal-prompt:focus {
+  outline: none;
+}
+.deal-hand {
+  display: grid;
+  gap: var(--s2);
+  scroll-margin-block: 110px 24px;
+}
+.deal-hand-say {
+  font-weight: 600;
+}
+.deal-hand ul,
+.deal-old ul {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+}
+.deal-hand button,
+.deal-old button {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  inline-size: 100%;
+  padding: 9px 4px;
+  border-block-end: 1px solid var(--rule);
+  text-align: start;
+}
+.deal-hand button span,
+.deal-old button span {
+  display: grid;
+  min-inline-size: 0;
+}
+.deal-hand button strong,
+.deal-old button strong {
+  color: var(--blue);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.deal-hand button small,
+.deal-old button small {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+/* ---------------------------------------------------------------- the desk */
+.deal-desk {
+  position: sticky;
+  inset-block-start: 104px;
+  block-size: calc(100dvh - 104px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s4);
+  padding: var(--s4) clamp(16px, 2vw, 36px) var(--s6);
+  background: var(--well);
+  border-inline-start: 1px solid var(--rule);
+}
+.deal-tabs {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: calc(var(--s4) * -1);
+  margin: calc(var(--s4) * -1) calc(clamp(16px, 2vw, 36px) * -1) 0;
+  padding: var(--s3) clamp(16px, 2vw, 36px) var(--s2);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--well);
+}
+.deal-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 15rem;
+  min-block-size: 36px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  color: var(--blue);
+  font-size: var(--t-s);
+  font-weight: 550;
+}
+.deal-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deal-tab .deal-mark {
+  inline-size: 17px;
+  block-size: 22px;
+}
+.deal-tab[aria-pressed='true'] {
+  background: var(--lift);
+  border-color: var(--rule-2);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .deal-tab:hover {
+    border-color: var(--blue);
+  }
+}
+.deal-top-sheet {
+  position: relative;
+  max-inline-size: 640px;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+.deal-top-sheet > .deal-paper {
+  padding: clamp(18px, 2.1vw, 32px);
+}
+/* More papers under the one on top. */
+.deal-pile::before,
+.deal-pile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lift);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.deal-pile::before {
+  transform: translate(10px, 10px);
+}
+.deal-pile::after {
+  transform: translate(5px, 5px);
+}
+.deal-pile > .deal-paper {
+  z-index: 1;
+}
+
+/* Who is in, and what they put in writing. */
+.deal-board {
+  display: grid;
+  gap: var(--s4);
+}
+.deal-board h3 {
+  font-size: var(--t-m);
+}
+.deal-board ul {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+}
+.deal-board-told {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.deal-board-told i {
+  flex: none;
+  inline-size: 18px;
+  block-size: 12px;
+  background: var(--blue-soft);
+  border-inline: 1px solid var(--blue);
+}
+.deal-buyer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--s4);
+  padding-block: var(--s3);
+  border-block-end: 1px solid var(--rule);
+}
+.deal-buyer-who,
+.deal-buyer-bid {
+  display: grid;
+  align-content: start;
+  line-height: 1.35;
+}
+.deal-buyer-who span,
+.deal-buyer-bid span {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.deal-buyer-bid {
+  text-align: end;
+}
+.deal-buyer-bid strong {
+  font-variant-numeric: tabular-nums;
+}
+.deal-axis,
+.deal-buyer-say {
+  grid-column: 1 / -1;
+}
+.deal-axis {
+  position: relative;
+  block-size: 14px;
+  background: linear-gradient(var(--rule-2), var(--rule-2)) center / 100% 1px no-repeat;
+}
+.deal-axis i {
+  position: absolute;
+  inset-block: 0;
+}
+.deal-told {
+  background: var(--blue-soft);
+  border-inline: 1px solid var(--blue);
+}
+.deal-bid {
+  margin-block: 3px;
+  background: var(--ink);
+}
+.deal-buyer-say {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-buyer.is-chosen .deal-buyer-who strong {
+  justify-self: start;
+  background: var(--mark);
+  color: var(--on-mark);
+  padding-inline: 5px;
+  margin-inline: -5px;
+}
+.deal-buyer.is-out strong {
+  color: var(--ink-2);
+  font-weight: 550;
+}
+.deal-buyer.is-out .deal-buyer-say strong {
+  color: var(--ink);
+}
+.deal-buyer.is-out .deal-bid {
+  background: var(--ink-3);
+}
+
+.deal-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.deal-file h3 {
+  font-size: var(--t-m);
+}
+.deal-file > h3 + p {
+  margin-block-start: calc(var(--s3) * -1);
+  font-size: var(--t-s);
+}
+.deal-file .table tbody th {
+  border-block-end-color: var(--rule);
+  font-size: var(--t-s);
+  font-weight: 450;
+  color: var(--ink);
+}
+.deal-old {
+  display: grid;
+  gap: var(--s2);
+}
+.deal-meter {
+  display: grid;
+  gap: 6px;
+}
+.deal-meter p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  font-size: var(--t-s);
+}
+.deal-meter p strong {
+  font-weight: 600;
+}
+.deal-meter div {
+  block-size: 6px;
+  background: var(--rule);
+}
+.deal-meter i {
+  display: block;
+  block-size: 100%;
+  background: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- making up your mind */
+.deal-turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  padding-block-start: var(--s5);
+  border-block-start: 1px solid var(--rule);
+}
+.deal-turn:has(> .deal-foot-read:only-child) {
+  padding-block-start: 0;
+  border: 0;
+}
+.deal-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.deal-prompt {
+  font-size: var(--t-l);
+  font-weight: 650;
+  line-height: 1.35;
+  scroll-margin-block: 110px 24px;
+}
+legend.deal-prompt {
+  margin-block-end: var(--s4);
+}
+.deal-options {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.deal-option {
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.deal-option label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--s3);
+  padding: 13px var(--s4) 13px 13px;
+  cursor: pointer;
+}
+.deal-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+.deal-key {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: 3px;
+  color: var(--blue);
+  font-size: var(--t-s);
+  font-weight: 650;
+}
+.deal-option input[type='radio'] + .deal-key {
+  border-radius: 50%;
+}
+.deal-option-words {
+  display: grid;
+  gap: 4px;
+  padding-block-start: 2px;
+}
+.deal-option-words > strong {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.deal-note-line {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-last {
+  justify-self: start;
+  font-style: normal;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  padding: 1px 7px;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+}
+.deal-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 6px var(--s4);
+  margin-block-start: 6px;
+  padding-block-start: var(--s2);
+  border-block-start: 1px solid var(--rule);
+}
+.deal-facts > span {
+  display: grid;
+}
+/* Whole sentences instead of numbers: one under the other, with what they answer at the side. */
+.deal-facts.is-long {
+  grid-template-columns: minmax(0, 1fr);
+}
+.deal-facts.is-long > span {
+  grid-template-columns: 8.500rem minmax(0, 1fr);
+  gap: 0 var(--s3);
+  align-items: baseline;
+}
+.deal-facts.is-long b {
+  font-weight: 450;
+}
+.deal-facts small {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: 1.35;
+}
+.deal-facts b {
+  font-weight: 600;
+  font-size: var(--t-s);
+}
+@media (max-width: 639px) {
+  .deal-facts.is-long > span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.deal-option.on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.deal-option.on .deal-key {
+  background: var(--blue-fill);
+  border-color: var(--blue-fill);
+  color: #fff;
+}
+.deal-option.on .deal-facts {
+  border-color: var(--rule-2);
+}
+.deal-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.deal-option.shut,
+.deal-option.off {
+  background: none;
+  border-color: var(--rule);
+}
+.deal-option.shut label,
+.deal-option.off label {
+  cursor: default;
+}
+.deal-option.shut .deal-key,
+.deal-option.off .deal-key,
+.deal-option.shut strong,
+.deal-option.off strong {
+  color: var(--ink-3);
+}
+@media (hover: hover) {
+  .deal-option:not(.on, .off, .shut):hover {
+    border-color: var(--blue);
+  }
+}
+.deal-confirm {
+  padding: 0 var(--s4) var(--s4) 53px;
+}
+.deal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  color: var(--ink-2);
+}
+.deal-foot-read {
+  justify-content: flex-start;
+}
+.deal-foot > .btn:only-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 639px) {
+  .deal-confirm {
+    padding: 0 13px 13px;
+  }
+  .deal-confirm .btn,
+  .deal-foot .btn {
+    inline-size: 100%;
+  }
+  .deal-ask > .deal-foot {
+    position: sticky;
+    z-index: 5;
+    inset-block-end: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: var(--s2) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    border-block-start: 1px solid var(--rule);
+  }
+  .deal-foot p {
+    font-size: var(--t-s);
+  }
+}
+.deal-set {
+  display: grid;
+  gap: var(--s5);
+}
+.deal-dials {
+  display: grid;
+  gap: var(--s4);
+}
+.deal-reads {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  border-block-start: 1px solid var(--ink);
+}
+.deal-reads > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: 7px;
+  border-block-end: 1px solid var(--rule);
+}
+.deal-reads dd {
+  margin: 0;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.deal-reads .strong dt,
+.deal-reads .strong dd {
+  font-weight: 700;
+}
+.deal-reads .linked dd {
+  color: var(--green);
+}
+.deal-means {
+  min-block-size: 1.6em;
+}
+.deal-stop {
+  padding: var(--s3) var(--s4);
+  background: var(--mark-soft);
+  border-radius: var(--r);
+}
+.deal-task .task {
+  display: flex;
+  flex-direction: column;
+}
+.deal-task .task-prompt {
+  scroll-margin-block: 110px 24px;
+}
+.deal-task .task > *,
+.deal-task .task-more {
+  align-self: stretch;
+}
+.deal-task .statement {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The conversation is as narrow as a phone turned sideways, so the bins go under the words here too. */
+.deal-task .sort-row {
+  grid-template-columns: minmax(0, 1fr) 24px;
+}
+.deal-task .sort-text {
+  grid-column: 1 / -1;
+}
+.deal-task .sort-bins {
+  grid-column: 1;
+  justify-self: start;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------- what came of it */
+.deal-decided {
+  display: grid;
+  gap: var(--s2);
+  padding-inline-start: var(--s4);
+  border-inline-start: 3px solid var(--blue-fill);
+}
+.deal-decided .deal-prompt {
+  font-size: var(--t-s);
+  font-weight: 450;
+  color: var(--ink-2);
+}
+.deal-decided ul {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+}
+.deal-decided li strong {
+  font-variant-numeric: tabular-nums;
+}
+.deal-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  scroll-margin-block: 110px 24px;
+}
+.deal-changes {
+  display: grid;
+  gap: var(--s2);
+}
+.deal-changes h2 {
+  font-size: var(--t-m);
+}
+.deal-changes dl {
+  margin: 0;
+  border-block-start: 1px solid var(--ink);
+}
+.deal-changes dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--s4);
+  padding-block: 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.deal-changes dt {
+  font-weight: 600;
+}
+.deal-changes dd {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.deal-changes dd:not(.deal-by) {
+  grid-column: 1 / -1;
+}
+.deal-changes .deal-by {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the end */
+.deal-end-hero {
+  background: var(--field);
+  color: var(--on-field);
+}
+.deal-end-inner {
+  display: grid;
+  gap: var(--s5);
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s7) var(--gutter);
+}
+.deal-end-words {
+  display: grid;
+  gap: var(--s4);
+  align-content: center;
+}
+.deal-end-hero h1 {
+  outline: none;
+  font-size: var(--t-2xl);
+  line-height: 1.1;
+}
+.deal-end-hero h1 span {
+  display: block;
+}
+.deal-end-sum {
+  font-size: var(--t-hero);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.deal-end-hero p {
+  font-size: 1.125rem;
+  max-inline-size: 34rem;
+}
+.deal-end-hero .deal-end-best {
+  color: var(--on-field-2);
+}
+.deal-end-glass {
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  margin: 0;
+}
+.deal-end-glass canvas {
+  mask-image: radial-gradient(closest-side, #000 82%, transparent);
+}
+.deal-end-glass figcaption {
+  color: var(--on-field-2);
+  font-size: var(--t-s);
+}
+@media (min-width: 860px) {
+  .deal-end-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+.deal-end-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.deal-end-page > .section {
+  margin-block-start: var(--s7);
+}
+.deal-end-two {
+  display: grid;
+  gap: var(--s6);
+  align-items: start;
+}
+.deal-end-say {
+  display: grid;
+  gap: var(--s5);
+  max-inline-size: var(--read);
+}
+.deal-end-say blockquote {
+  font-size: 1.125rem;
+}
+.deal-end-numbers .row {
+  gap: 0 var(--s4);
+}
+.deal-end-say .deal-changes dt {
+  font-weight: 400;
+}
+.deal-end-numbers {
+  display: grid;
+  gap: 4px;
+  padding-block-start: var(--s4);
+  border-block-start: 1px solid var(--rule);
+}
+@media (min-width: 900px) {
+  .deal-end-two > .deal-end-say {
+    position: sticky;
+    inset-block-start: var(--s5);
+  }
+  .deal-end-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--s7);
+  }
+}
+.deal-wire ol,
+.deal-judged ol {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+.deal-wire li {
+  display: grid;
+  gap: 5px;
+  padding-block: 9px;
+  border-block-start: 1px solid var(--rule);
+}
+.deal-wire li:first-child {
+  border: 0;
+  padding-block-start: 0;
+}
+.deal-wire li > p:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  font-weight: 550;
+}
+.deal-wire b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.deal-wire-say {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+.deal-run {
+  position: relative;
+  block-size: 8px;
+  background: var(--well);
+}
+.deal-run i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--ink-3);
+}
+.deal-run .is-price {
+  background: var(--ink);
+}
+.deal-run .is-in {
+  background: var(--ink);
+}
+.deal-run .is-total {
+  background: var(--blue-fill);
+}
+.deal-wire .deal-wire-total {
+  border-block-start: 3px double var(--ink);
+}
+.deal-wire-total > p:first-child {
+  font-size: var(--t-l);
+  font-weight: 700;
+}
+.deal-wire-total b {
+  font-weight: 700;
+}
+
+.deal-judged-how {
+  color: var(--ink-2);
+  max-inline-size: var(--read);
+}
+.deal-judged ol {
+  margin-block: var(--s4);
+  border-block-start: 1px solid var(--ink);
+}
+.deal-judged li {
+  border-block-end: 1px solid var(--rule);
+}
+.deal-judgment summary {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 0 var(--s3);
+  align-items: center;
+  padding-block: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.deal-judgment summary::-webkit-details-marker {
+  display: none;
+}
+.deal-judgment summary > .icon {
+  color: var(--blue);
+  transition: transform 0.15s;
+}
+.deal-judgment[open] summary > .icon {
+  transform: rotate(90deg);
+}
+.deal-judgment-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.deal-judgment h3 {
+  font-size: var(--t-m);
+  line-height: 1.35;
+}
+.deal-judgment small {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.deal-judgment mark {
+  background: var(--mark);
+  color: var(--on-mark);
+  margin: 0;
+  padding: 1px 7px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.deal-judgment-sum {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .deal-judgment summary:hover h3 {
+    color: var(--blue);
+  }
+}
+.deal-judgment-words {
+  display: grid;
+  gap: var(--s3);
+  max-inline-size: var(--read);
+  padding: 2px 0 var(--s5) 28px;
+}
+.deal-judgment dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.deal-judgment dt {
+  color: var(--ink-3);
+  font-size: var(--t-s);
+}
+.deal-judgment dd {
+  margin: 0;
+  font-weight: 550;
+}
+.deal-judgment-words > .rich {
+  color: var(--ink-2);
+}
+.deal-worth {
+  position: relative;
+  display: block;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  block-size: 20px;
+  margin-block-start: 6px;
+}
+.deal-worth s {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: var(--ink);
+}
+.deal-worth s.is-best {
+  background: none;
+  border-inline-start: 1.5px dashed var(--ink-3);
+}
+.deal-worth i {
+  position: absolute;
+  inset-block: 3px;
+  background: var(--ink-3);
+}
+.deal-worth .is-won {
+  background: var(--blue-fill);
+}
+.deal-worth .is-cut {
+  mask-image: linear-gradient(to right, transparent, #000 56px);
+}
+.is-most .deal-worth .is-cost {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.deal-worth-head {
+  position: relative;
+  margin-block-start: var(--s5);
+  padding-inline-start: 28px;
+  font-size: var(--t-s);
+  line-height: 1.3;
+}
+.deal-worth-head > .deal-worth {
+  block-size: 2.6em;
+  margin: 0 0 6px;
+}
+.deal-worth-head span {
+  position: absolute;
+  inset-block-end: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.deal-worth-head .is-end {
+  padding-inline-end: 6px;
+  text-align: end;
+}
+.deal-worth-head b {
+  display: block;
+  color: var(--ink);
+  font-weight: 650;
+}
+.deal-worth-head + ol {
+  margin-block-start: 0;
+}
+@media (min-width: 860px) {
+  .deal-judgment summary {
+    grid-template-columns: 16px minmax(0, 19rem) minmax(0, 1fr) 8.500rem;
+    gap: 0 var(--s4);
+    padding-block: 0;
+    min-block-size: 46px;
+  }
+  .deal-judgment-name {
+    padding-block: 6px;
+  }
+  .deal-judgment summary .deal-worth {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: stretch;
+    block-size: auto;
+    margin: 0;
+  }
+  .deal-judgment .deal-worth i {
+    inset-block: 13px;
+  }
+  .deal-worth-head {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 19rem) minmax(0, 1fr) 8.500rem;
+    gap: 0 var(--s4);
+    padding: 0;
+  }
+  .deal-worth-head > .deal-worth {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .deal-judgment-words {
+    padding-inline-start: 32px;
+  }
+  .deal-judgment dl > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.deal-aloud dl {
+  display: grid;
+  gap: var(--s5);
+  margin: var(--s5) 0 0;
+}
+.deal-aloud dl > div {
+  display: grid;
+  gap: 4px;
+}
+.deal-aloud dt {
+  font-weight: 650;
+}
+.deal-aloud dd {
+  margin: 0;
+  max-inline-size: var(--read);
+}
+@media (min-width: 900px) {
+  .deal-aloud dl > div {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: var(--s6);
+  }
+}
+@media (max-width: 639px) {
+  .deal-end-page .row .btn {
+    inline-size: 100%;
+  }
+  .deal-end-inner {
+    padding-block: var(--s6);
+  }
+}

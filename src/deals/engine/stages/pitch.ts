@@ -1,0 +1,124 @@
+/** Stage two: which companies to compare it with, what it could sell for, and the number the owner is told. */
+import { median, percentile, roundStep, roundTo } from '~/core/num';
+import type { Block, ChartSpec } from '~/core/exercise';
+import { dateOf } from '../dates';
+import { pastDealsOf, peersOf } from '~/finance/company';
+import { $, fact, facts, field, pct, solution, step as work, trap, x as times } from '~/drills/kit';
+import { costsOf, rateOf } from '../money';
+import { after, effect, line, wordsFor, type Base, type State, type Step } from '../model';
+
+interface Range { low: number; high: number; from: 'deals' | 'peers' }
+const ranges = new WeakMap<Base, Range>();
+/** The middle half of past deals that were not forced, as multiples a person can work with. Listed peers stand in where there are too few. */
+export function pastRange(b: Base): Range {
+  const known = ranges.get(b);
+  if (known) return known;
+  const deals = pastDealsOf(b.company).filter((d) => !/forced/.test(d.careful ?? '')).map((d) => d.evEbitda), from = deals.length > 2 ? 'deals' : 'peers', xs = from === 'deals' ? deals : peersOf(b.company).filter((p) => p.belongs).map((p) => p.evEbitda);
+  const found: Range = { low: roundTo(percentile(xs, 0.25), 1), high: roundTo(percentile(xs, 0.75), 1), from };
+  ranges.set(b, found);
+  return found;
+}
+/** What the business is worth to anybody, on the EBITDA in the book. The number a banker would call fair. */
+export const fairOf = (s: State): number => s.base.worth.ev + (s.shown - s.base.ebitda) * s.base.multiple;
+const tidy = (x: number): number => roundStep(x, x > 200 ? 5 : 1);
+
+const peerPage = (b: Base): Block => ({ type: 'table', head: ['', 'Revenue', 'Growth', 'Margin', 'EV/EBITDA', 'Debt/EBITDA'], rows: peersOf(b.company).map((p) => [p.company.name, $(p.revenue, 0), pct(p.growth, 0), pct(p.margin, 0), times(p.evEbitda), times(p.debtToEbitda)]) });
+const dealPage = (b: Base): Block => ({ type: 'table', head: ['Company sold', 'When', 'Buyer', 'Price', 'EV/EBITDA'], rows: pastDealsOf(b.company).map((d) => [d.target, dateOf(d.date), d.buyer, $(d.ev, 0), times(d.evEbitda)]) });
+function field4(s: State): ChartSpec {
+  const shift = (s.shown - s.base.ebitda) * s.base.multiple, k = s.shown / s.base.ebitda;
+  return { kind: 'football', title: `On EBITDA of ${$(s.shown)}`, unit: 'usdm', rows: s.base.worth.ways.map((w) => ({ label: w.label, low: tidy(w.id === 'buyout' ? w.low + shift : w.low * k), high: tidy(w.id === 'buyout' ? w.high + shift : w.high * k) })) };
+}
+
+export const pitch: Step[] = [
+  {
+    id: 'pitch.peers', stage: 'pitch', title: 'Who it is like',
+    arrive: (s) => { s.day += 5; },
+    lines: (s) => wordsFor(s, 'pitch.peers', () => [
+      line('theo', 'The database gave me eight listed companies. Two or three of them are in there because a computer thinks they are similar.'),
+      line('dana', 'Take out whatever trades on something other than its business. A takeover offer, a balance sheet on fire, a different trade altogether.'),
+    ]),
+    papers: (s) => [{ id: 'peers', kind: 'page', title: 'Listed companies', blocks: [peerPage(s.base)] }],
+    ask: (s) => {
+      const peers = peersOf(s.base.company), yes = peers.filter((p) => p.belongs), mid = median(yes.map((p) => p.evEbitda));
+      return {
+        kind: 'task', skills: ['val.comps', 'val.multiples'], level: 2,
+        task: {
+          kind: 'choice', many: true, prompt: `Which of these belong next to ${s.base.company.name}? Pick every one that does.`, show: [peerPage(s.base)],
+          options: peers.map((p) => ({ text: `**${p.company.name}** ${p.does}.`, correct: p.belongs || undefined, why: p.why })),
+          hints: ['Ask what each one sells and who pays for it. Then ask whether its price today is about its business.', 'A company that is being bought, one that is drowning in debt and one from another trade all have multiples that say something else.'],
+          solution: solution(`${yes.length} of the ${peers.length} belong. Their median is ${times(mid)} EBITDA.`, peers.map((p) => work(`**${p.company.name}**${p.belongs ? '' : ' does not belong'}. ${p.why}`)), 'A peer earns its money the same way, and its price today says something about that business.', 'I look for companies that sell similar things to similar customers, and I leave out any whose price is being set by something else, such as a takeover offer.'),
+        },
+      };
+    },
+    then: (s) => after(s, 'pitch.peers:after', () => []),
+  },
+  {
+    id: 'pitch.value', stage: 'pitch', title: 'What it could sell for',
+    arrive: (s) => { s.day += 1; },
+    lines: (s) => wordsFor(s, 'pitch.value', () => [line('dana', 'Listed companies say what a small piece costs on a Tuesday. Past deals say what somebody paid for all of it. Put a range on ours, and then tell me what the owner would have left.')]),
+    papers: (s) => [{ id: 'deals', kind: 'page', title: 'Past deals', blocks: [dealPage(s.base)] }],
+    ask: (s) => {
+      const { low, high, from } = pastRange(s.base), { debt, cash } = s.base, e = s.shown, a = roundTo(low * e, 1), b = roundTo(high * e, 1), mid = roundTo((a + b) / 2, 1), left = roundTo(mid - debt + cash, 1);
+      return {
+        kind: 'task', skills: ['val.precedents', 'ev.bridge'], level: 2,
+        task: {
+          kind: 'number', prompt: `${from === 'deals' ? 'Buyers of companies like this paid' : 'The middle half of the peers trades at'} **${times(low)} to ${times(high)}** EBITDA. The book will say ${$(e)}. What range of enterprise value is that, and what would the sellers have at the middle of it, before fees and taxes?`,
+          show: [facts([fact('EBITDA in the book', e, 'usdm'), fact('Low multiple', low, 'x'), fact('High multiple', high, 'x'), fact('Debt', debt, 'usdm'), fact('Cash', cash, 'usdm')])],
+          fields: [
+            field('low', 'Low end', a, 'usdm', { traps: [trap(roundTo(low * s.base.books, 1), 'That uses the EBITDA in the books. The book for buyers shows the adjusted one.')] }),
+            field('high', 'High end', b, 'usdm', { traps: [trap(roundTo(high * s.base.books, 1), 'That uses the EBITDA in the books. The book for buyers shows the adjusted one.')] }),
+            field('left', 'Left for the sellers at the middle', left, 'usdm', { traps: [trap(mid, 'That is the price of the whole business. The lenders are paid out of it first.'), trap(roundTo(mid + debt - cash, 1), 'That is the walk the other way. Going down to the sellers, debt comes off and cash is added.'), trap(roundTo(mid - debt - cash, 1), 'The cash belongs to the sellers, so it is added.')] }),
+          ],
+          hints: ['A multiple of EBITDA gives the value of the whole business, lenders included.', 'From the middle of the range, pay back the debt and add the cash.'],
+          solution: solution(`${$(a)} to ${$(b)} for the business, and about ${$(left)} for the sellers at the middle.`, [
+            work('The low end.', `${times(low)} * ${$(e)} = ${$(a)}`), work('The high end.', `${times(high)} * ${$(e)} = ${$(b)}`), work('The middle of the two.', `(${$(a)} + ${$(b)}) / 2 = ${$(mid)}`),
+            work('Lenders come first, and the cash stays with the sellers.', `${$(mid)} - ${$(debt)} + ${$(cash)} = ${$(left)}`),
+          ], 'A multiple prices the whole business. The owners get what is left after the debt, plus the cash.', 'Similar companies sold for a range of multiples. I put that on adjusted EBITDA to get enterprise value, then take off debt and add cash to say what the owners would get.'),
+        },
+      };
+    },
+    then: (s) => after(s, 'pitch.value:after', () => []),
+  },
+  {
+    id: 'pitch.number', stage: 'pitch', title: 'The number you say out loud',
+    arrive: (s) => { s.day += 4; },
+    lines: (s) => wordsFor(s, 'pitch.number', () => [
+      line('hollis', 'I once told a man forty million over lunch. He had spent it by dinner. When the letters said thirty-four, he looked at me as if I had taken six out of his coat.'),
+      line('renata', 'Other banks are talking to them too, and one of them will say something bigger. Give me a range. Top and bottom. You will be hearing it again.'),
+    ]),
+    papers: (s) => [{ id: 'field', kind: 'page', title: 'Four ways to look at it', blocks: [{ type: 'chart', chart: field4(s) }, { type: 'text', text: s.base.worth.say }] }],
+    ask: (s) => {
+      const fair = fairOf(s), size = fair > 200 ? 5 : 1, { debt, cash } = s.base, past = pastRange(s.base), to = (k: number): number => roundStep(fair * k, size), top = past.high * s.shown, bottom = past.low * s.shown;
+      return {
+        kind: 'set', prompt: `What do you tell ${s.spec.client.short} the company could sell for?`,
+        dials: [{ id: 'low', label: 'From', unit: 'usdm', value: to(0.95), min: to(0.6), max: to(1.7), step: size, decimals: 0 }, { id: 'high', label: 'To', unit: 'usdm', value: to(1.1), min: to(0.6), max: to(1.7), step: size, decimals: 0 }],
+        work: ({ low, high }) => {
+          const mid = (low + high) / 2, left = mid - debt + cash - mid * rateOf(s) - costsOf(s);
+          return {
+            out: [{ label: 'Middle of the range', value: mid, unit: 'usdm' }, { label: 'Times EBITDA', value: mid / s.shown, unit: 'x', strong: true }, { label: 'What the sellers would keep, before tax', value: left, unit: 'usdm' }],
+            say: mid > top ? `The middle is above ${times(past.high)}, where three out of four past deals ended or stayed below.` : mid < bottom ? `The middle is below ${times(past.low)}, which three out of four past deals beat.` : `The middle is inside what buyers paid for companies like this, ${times(past.low)} to ${times(past.high)}.`,
+            ...(low >= high ? { stop: 'The first number has to be below the second.' } : (high - low) / mid > 0.4 ? { stop: 'A range this wide tells nobody anything. Bring the ends closer together.' } : {}),
+          };
+        },
+      };
+    },
+    tries: (s) => { const fair = fairOf(s), size = fair > 200 ? 5 : 1, at = (a: number, b: number): { scene: string; values: Record<string, number> } => ({ scene: 'pitch.number', values: { low: roundStep(fair * a, size), high: roundStep(fair * b, size) } }); return [at(0.95, 1.1), at(1.2, 1.4), at(0.72, 0.85)]; },
+    usual: (s) => { const fair = fairOf(s), size = fair > 200 ? 5 : 1; return { scene: 'pitch.number', values: { low: roundStep(fair * 0.95, size), high: roundStep(fair * 1.1, size) } }; },
+    then: (s, m) => {
+      const { low, high } = m.values!, ratio = (low + high) / 2 / fairOf(s), who = s.spec.client.short;
+      s.told = { low, high }; s.notes.ratio = ratio;
+      if (ratio > 1.14) { effect(s, 'trust', 6, () => `${who} liked that number.`); after(s, 'pitch.number:high', () => [line('renata', 'We have the mandate. You also have a number to live up to.')]); }
+      else if (ratio < 0.92) { effect(s, 'trust', -9, () => `Another bank had said more, and ${who} asked why.`); after(s, 'pitch.number:low', () => [line('renata', 'They signed with us because Hollis asked them to. Low is safe for us. It is not advice.')]); }
+      else { effect(s, 'trust', 3, () => `${who} asked where the number came from, and you could say.`); after(s, 'pitch.number:fair', () => [line('hollis', 'You showed them where it came from. That is the part they will remember when somebody waves a bigger one at them.')]); }
+    },
+    did: (_, m) => `You said ${$(m.values!.low)} to ${$(m.values!.high)}.`,
+    instead: (_, m) => `Say ${$(m.values!.low)} to ${$(m.values!.high)}.`,
+    because: ({ at, move, mine, theirs, money }) => {
+      const { low } = move.values!, best = Math.max(0, ...mine.suits.map((x) => x.last?.worth ?? x.first?.worth ?? 0)), who = at.spec.client.short;
+      if (Math.abs(money) < 0.05) return best >= low ? 'The offers came in at or above the low end, so nobody had to explain anything. Another number would have brought the same money.' : `The offers came in below ${$(low)}. ${who} was disappointed and still listened, because the rest of the work was good.`;
+      if (money > 0 && best >= low) return `The number did no harm by itself. With another one ${who} would have stopped following advice by the end, and this time that would have been better by about ${$(money)}. That says more about the advice than about the number.`;
+      if (money > 0) return mine.over === 'unsold' ? `${who} had been told ${$(low)} at the least, and would not sign for less. The number that won the mandate lost the sale.` : `The offers came in below the ${$(low)} you had named. ${who} stopped following advice after that, and it cost about ${$(money)}.`;
+      return `With another number, ${who} would have stopped listening by the end, and had about ${$(-money)} less. ${theirs.over === 'unsold' ? 'There would have been no sale.' : ''}`.trim();
+    },
+  },
+];
