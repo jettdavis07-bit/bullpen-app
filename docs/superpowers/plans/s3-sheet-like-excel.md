@@ -84,6 +84,7 @@ Behavior:
 - While something is being typed, the browser's own menu opens as before and nothing is selected or put down.
 - A long press of a finger does not open it: a phone has the More menu.
 - The keyboard: Shift+F10 and the menu key make the browser send a `contextmenu` event to the focused text box in `.sh-editor`. When nothing is being typed, the menu then opens at the active cell and the selection stays.
+- The keyboard trainer (`src/keys`) puts a shield over the grid that blocks the mouse on purpose. A right click there must not open the menu. Check how the shield works, and cover it with a test in `test/sheet` or by looking.
 - Right clicks on parts of the page outside the grid are left to the browser.
 
 - [ ] Write failing tests in `screen.test.tsx` for: selecting outside and inside a selection; the item lists for cells, columns, rows and `still`; choosing `Empty the cells` empties them and `onCommand` gets `clear` with `menu`; Escape gives the focus back to the grid; typing leaves the event alone (`defaultPrevented` is false); touch opens nothing; the keyboard event opens it without moving the selection.
