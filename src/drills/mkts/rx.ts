@@ -51,7 +51,7 @@ const accepts = (v: Vote): boolean => v.yes * 3 >= v.voted * 2 - 1e-9 && v.ayes 
 const VOTES: Record<string, (v: Vote) => boolean> = {
   clear: (v) => v.yes >= 0.72 * v.voted && v.yes <= 0.95 * v.voted && v.ayes >= 0.56 * v.heads && v.ayes < v.heads,
   exactly: (v) => v.yes * 3 === v.voted * 2 && v.ayes >= 0.53 * v.heads && v.ayes <= 0.8 * v.heads,
-  absent: (v) => v.yes >= 0.7 * v.voted && v.yes < 0.6 * v.owed && v.ayes >= 0.55 * v.heads && v.ayes <= 0.9 * v.heads,
+  absent: (v) => v.yes >= 0.7 * v.voted && v.yes <= 0.95 * v.voted && v.yes < 0.6 * v.owed && v.ayes >= 0.55 * v.heads && v.ayes <= 0.9 * v.heads,
   money: (v) => v.yes >= 0.5 * v.voted && v.yes <= 0.64 * v.voted && v.ayes >= 0.7 * v.heads && v.ayes < v.heads,
   heads: (v) => v.yes >= 0.75 * v.voted && v.yes <= 0.95 * v.voted && v.ayes >= 0.3 * v.heads && v.ayes <= 0.47 * v.heads,
   half: (v) => v.yes >= 0.7 * v.voted && v.yes <= 0.9 * v.voted && v.ayes * 2 === v.heads,

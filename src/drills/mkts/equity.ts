@@ -245,7 +245,7 @@ export const drills: Drill[] = [
         rows: [
           { label: 'The shares would be worth', cells: [ask(b.ratio * v.low, 'usd', { decimals: 0, traps: [trap(1000, `That is the bond. How many shares is it at ${ps(v.at)}, and what does each one sell for?`)] }), ask(b.ratio * v.high, 'usd', { decimals: 0 })] },
           { label: 'You end up with', cells: [ask(low.holder, 'usd', { decimals: 0, traps: [trap(b.ratio * v.low, 'You do not have to swap. The company owes you $1,000.')] }), ask(high.holder, 'usd', { decimals: 0, traps: [trap(1000, 'The shares are worth more than that, so swap.')] })] },
-          { label: 'Gain, apart from the coupons', cells: [ask(low.holder / 1000 - 1, 'pct', { decimals: 1 }), ask(high.holder / 1000 - 1, 'pct', { decimals: 1, traps: [trap(v.high / v.at, 'That is what it is worth for each dollar. How much of it is gain?')] })] },
+          { label: 'Gain on the $1,000 without the coupons, in percent', cells: [ask(low.holder / 1000 - 1, 'pct', { decimals: 1 }), ask(high.holder / 1000 - 1, 'pct', { decimals: 1, traps: [trap(v.high / v.at, 'That is what it is worth for each dollar. How much of it is gain?')] })] },
         ],
         hints: ['First, how many shares does one bond turn into?', `$1,000 at ${ps(v.at)} a share is ${n(b.ratio, 1)} shares. Take whichever is worth more.`],
         solution: solution(`At ${ps(v.low)} you take the $1,000. At ${ps(v.high)} you swap, and have ${ps(high.holder)}.`, [
