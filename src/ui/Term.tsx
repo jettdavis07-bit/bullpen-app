@@ -18,7 +18,8 @@ export function Term({ id, children }: { id: string; children: ComponentChildren
   );
 }
 
-export function TermCard({ id, onGo }: { id: string; onGo?: () => void }) {
+/** `onSee` takes the related words somewhere else than into this card. */
+export function TermCard({ id, onGo, onSee }: { id: string; onGo?: () => void; onSee?: (id: string) => void }) {
   const [at, move] = useState(id), { value: g, error } = useLoad(loadGlossary, []);
   if (error) return <p class="soft">The glossary did not load. Check your connection and try again.</p>;
   if (g === undefined) return <p class="dim">Looking it up…</p>;
@@ -32,7 +33,7 @@ export function TermCard({ id, onGo }: { id: string; onGo?: () => void }) {
       {t.example && <div class="term-example"><Rich text={t.example} /></div>}
       {t.watch && <div class="soft small"><Rich text={t.watch} /></div>}
       <div class="row term-see">
-        {t.see.map((s) => { const o = g?.term(s); return o && <button key={s} type="button" class="link small" onClick={() => move(s)}>{o.name}</button>; })}
+        {t.see.map((s) => { const o = g?.term(s); return o && <button key={s} type="button" class="link small" onClick={() => (onSee ?? move)(o.id)}>{o.name}</button>; })}
         <button type="button" class="link small" onClick={() => { onGo?.(); go('skill', slug(t.skill)); }}>Practice this</button>
       </div>
     </div>

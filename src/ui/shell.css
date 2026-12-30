@@ -94,6 +94,36 @@
     display: none;
   }
 }
+.dock-end {
+  display: flex;
+  align-items: stretch;
+}
+.dock-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px;
+  font-size: var(--t-s);
+  color: var(--ink-2);
+  border-inline-start: 1px solid var(--rule-2);
+}
+.dock-find:hover {
+  color: var(--blue);
+}
+.dock-find:focus-visible {
+  outline-offset: -3px;
+}
+.dock-find kbd {
+  font: inherit;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+/* On a phone it is the first thing in the menu instead. */
+@media (max-width: 719px) {
+  .dock-find {
+    display: none;
+  }
+}
 .pad-up .dock {
   display: none;
 }

@@ -1,0 +1,87 @@
+/* Find anything. */
+.find {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--s2);
+  /* The list keeps its place while it gets shorter and longer. */
+  block-size: min(34rem, 72dvh);
+  align-content: start;
+}
+.find-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+  /* Leaves room for the button that closes the dialog. */
+  margin-inline-end: 44px;
+  color: var(--ink-3);
+}
+.find-box input {
+  min-block-size: 52px;
+  font-size: var(--t-l);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.find-box input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-list {
+  list-style: none;
+  padding: 0;
+  margin-inline: calc(var(--s3) * -1);
+  overflow-y: auto;
+  border-block-start: 1px solid var(--rule);
+  overscroll-behavior: contain;
+}
+.find-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s4);
+  align-items: baseline;
+  padding: 10px var(--s3);
+  cursor: pointer;
+  border-radius: var(--r);
+}
+.find-row[aria-selected='true'] {
+  background: var(--blue-soft);
+}
+.find-name {
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.find-kind {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.find-note {
+  grid-column: 1 / -1;
+  font-size: var(--t-s);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The word you meant is explained on the spot. */
+.find-row:first-child[aria-selected='true'] .find-note {
+  white-space: normal;
+}
+.find-none {
+  padding-block: var(--s4);
+}
+/* The keyboard of a phone covers the lower half, so there it hangs from the top. */
+@media (max-width: 639px) {
+  .dialog:has(.find) {
+    margin-block: 0 auto;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    border-radius: 0;
+  }
+  .find {
+    block-size: calc(100dvh - var(--s5) * 2 - env(safe-area-inset-bottom, 0px));
+  }
+}

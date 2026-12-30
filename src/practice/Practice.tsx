@@ -25,7 +25,7 @@ export function Practice() {
         <h1>Practice</h1>
         <div class="page-tools"><label class="vh" for="find">Find a topic</label><input id="find" class="input" type="search" placeholder="Find a topic" value={query} onInput={(e) => find(e.currentTarget.value)} /></div>
       </header>
-      {!q && counts.get(best) && <p class="lead">Most useful right now: <button type="button" class="link" onClick={() => go('skill', slug(best))}>{skill(best).name}</button></p>}
+      {!q && counts.get(best) && <p class="lead">Most useful right now: <button type="button" class="link" onClick={() => go('skill', slug(best))}>{skill(best).name}</button>. Not sure what a word means? <button type="button" class="link" onClick={() => go('words')}>Look it up</button>.</p>}
       <div class="topics">
         {shown.map(({ t, skills }) => {
           const s = topicStrength(mind, t.id);

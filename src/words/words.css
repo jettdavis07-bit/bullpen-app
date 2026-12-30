@@ -1,0 +1,150 @@
+/* The words. */
+/* On a phone the topics are one row that slides, so that the words themselves are in sight. */
+@media (max-width: 639px) {
+  .words .choices-row {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .words .choice-chip {
+    flex: none;
+  }
+}
+.words-tools {
+  margin-block: var(--s4) var(--s3);
+}
+.words-in {
+  display: grid;
+  gap: var(--s6);
+  align-items: start;
+}
+.words-list {
+  list-style: none;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+}
+.words-list li {
+  /* Five hundred rows: only the ones in sight are laid out. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 66px;
+}
+.words-list button {
+  display: grid;
+  gap: 1px;
+  inline-size: 100%;
+  padding: 10px 12px;
+  text-align: start;
+  border-block-end: 1px solid var(--rule);
+}
+.words-list button > span {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.words-list button:hover strong {
+  color: var(--blue);
+}
+.words-list .term {
+  pointer-events: none;
+  border: 0;
+  text-decoration: none;
+}
+@media (min-width: 900px) {
+  .words-in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .words-list button[aria-current] {
+    background: var(--blue-soft);
+  }
+  .words-card {
+    position: sticky;
+    inset-block-start: var(--s5);
+    max-block-size: calc(100dvh - var(--dock) - var(--s5) * 2);
+    overflow-y: auto;
+    padding: var(--s5);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r);
+  }
+}
+.words-one {
+  display: grid;
+  gap: var(--s5);
+}
+.words-one .term-card h3,
+.words-card .term-card h3 {
+  font-size: var(--t-xl);
+}
+
+/* Which word is it? */
+.quiz {
+  padding-block-start: var(--s5);
+}
+.quiz h1:focus {
+  outline: none;
+}
+.quiz-text {
+  font-size: var(--t-xl);
+  font-weight: 500;
+  font-stretch: 100%;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.quiz-options {
+  display: grid;
+  gap: var(--s2);
+}
+@media (min-width: 640px) {
+  .quiz-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 10px 14px;
+  text-align: start;
+  font-weight: 600;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+}
+.quiz-option:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+.quiz-option:disabled {
+  color: var(--ink-3);
+}
+.quiz-option.quiz-right {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--ink);
+}
+.quiz-option.quiz-wrong {
+  color: var(--red);
+  text-decoration: line-through;
+}
+.quiz-missed {
+  display: grid;
+  border-block-start: 1px solid var(--rule);
+}
+.quiz-missed > div {
+  padding-block: 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.quiz-missed dt {
+  font-weight: 650;
+}
+.quiz-missed dd {
+  color: var(--ink-2);
+}
+@media (hover: none) {
+  .quiz-option kbd {
+    display: none;
+  }
+}

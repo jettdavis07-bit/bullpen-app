@@ -16,10 +16,11 @@ import { Today } from '~/today/Today';
 import { Welcome } from '~/today/Welcome';
 import { Shell, type Screen, type Sheet } from '~/ui/Shell';
 import { draftNow, putDraft } from '~/ui/task/draft';
+import { screens as words } from '~/words/screens';
 
 const SHEETS: Sheet[] = [
   { id: 'today', name: 'Today', also: Object.keys(puzzle) },
-  { id: 'practice', name: 'Practice', also: ['skill', ...Object.keys(learn)] },
+  { id: 'practice', name: 'Practice', also: ['skill', ...Object.keys(learn), ...Object.keys(words)] },
   { id: 'interviews', name: 'Interviews', also: Object.keys(interviews) },
   { id: 'firms', name: 'Firms', also: Object.keys(firms) },
   { id: 'progress', name: 'Progress', also: Object.keys(progress) },
@@ -30,7 +31,7 @@ const SCREENS: Record<string, Screen> = {
   skill: { load: async () => (await import('~/practice/SkillPage')).SkillPage },
   session: { load: async () => (await import('~/practice/Session')).Session, full: true },
   preferences: { load: async () => (await import('~/settings/Preferences')).Preferences },
-  ...learn, ...interviews, ...firms, ...progress, ...puzzle,
+  ...learn, ...interviews, ...firms, ...progress, ...puzzle, ...words,
 };
 
 onReload(draftNow);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { me, syncState } from '~/core/app';
 import { go, router } from '~/core/router';
 import type { SyncState } from '~/core/store';
-import { useLoad, useMedia, useSource } from './hooks';
+import { useKeys, useLoad, useMedia, useSource } from './hooks';
 import { Button, Waiting } from './controls';
 import { Dialogs, Toasts } from './dialogs';
 import { Icon } from './Icon';
@@ -14,6 +14,9 @@ import { Popover } from './Popover';
 export interface Sheet { id: string; name: string; /** Other screens that belong to this tab. */ also?: string[] }
 export interface Screen { load(): Promise<ComponentType>; /** Fills the window: no tabs. */ full?: boolean }
 
+/** Loads with the first use: most visits never need it. */
+const find = (): void => { void import('~/find/Find').then((m) => m.openFind()); };
+
 const loaded = new Map<string, ComponentType>();
 async function load(name: string, s: Screen): Promise<ComponentType> { const c = loaded.get(name) ?? (await s.load()); loaded.set(name, c); return c; }
 
@@ -21,6 +24,8 @@ export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly 
   const place = useSource(router), who = useSource(me), name = screens[place.screen] ? place.screen : 'today', screen = screens[name];
   useTheme(who.theme);
   useEffect(() => { document.documentElement.classList.toggle('no-dock', !!screen.full || !who.since); }, [screen, who.since]);
+  // Not in the middle of an interview or a test: those fill the window.
+  useKeys((k, e) => { if (k === '/' || (k.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey)) { find(); return true; } }, !screen.full && !!who.since);
   if (!who.since) return <><Welcome /><Dialogs /><Toasts /><Keypad /></>;
   return (
     <>
@@ -58,6 +63,8 @@ function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
         <button type="button" class="icon-btn" aria-label="All sheets" title="All sheets" aria-expanded={open} onClick={() => set(!open)}><Icon name="menu" /></button>
         {open && (
           <Popover role="menu" label="All sheets" onClose={() => set(false)} width={260}>
+            <button type="button" role="menuitem" class="menu-item" onClick={() => { set(false); find(); }}><Icon name="search" size={18} /><span>Find anything</span></button>
+            <hr />
             {sheets.map((s) => <button key={s.id} type="button" role="menuitem" class={`menu-item${on(s) ? ' on' : ''}`} onClick={() => { set(false); go(s.id); }}><Icon name="sheet" size={18} /><span>{s.name}</span></button>)}
             <hr />
             <button type="button" role="menuitem" class="menu-item" onClick={() => { set(false); go('preferences'); }}><Icon name="gear" size={18} /><span>Preferences</span></button>
@@ -67,7 +74,10 @@ function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
       <div class="dock-strip" ref={strip}>
         {sheets.map((s) => <button key={s.id} type="button" class="tab" aria-current={on(s) ? 'page' : undefined} onClick={() => go(s.id)}>{s.name}</button>)}
       </div>
-      <Status />
+      <span class="dock-end">
+        <Status />
+        <button type="button" class="dock-find" onClick={find}><Icon name="search" size={18} /><span>Find</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      </span>
     </nav>
   );
 }
