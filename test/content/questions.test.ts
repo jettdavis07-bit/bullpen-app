@@ -1,0 +1,45 @@
+/** Every written question. To run one topic: ONLY=acct npx vitest run test/content/questions.test.ts */
+import { describe, expect, it } from 'vitest';
+import { ask, type Question } from '~/core/exercise';
+import { text } from '~/core/rich';
+import { isSkill, topicOf, type SkillId } from '~/core/skills';
+import { problems } from '../helpers/text';
+import { taskProblems } from '../helpers/task';
+
+const files = import.meta.glob<{ questions?: Question[] }>('../../src/content/questions/*/*.ts', { eager: true });
+const only = process.env.ONLY ?? '';
+const all = Object.entries(files).flatMap(([path, m]) => (m.questions ?? []).map((q) => ({ q, path })));
+const words = (s: string) => text(s).split(/\s+/).length;
+
+it('has no two questions with the same id or the same words', () => {
+  const ids = all.map((x) => x.q.id), asks = all.map((x) => text(x.q.ask).toLowerCase());
+  expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
+  expect(asks.filter((x, i) => asks.indexOf(x) !== i)).toEqual([]);
+});
+
+const groups = new Map<string, typeof all>();
+for (const x of all) if (x.q.id.startsWith(only)) groups.set(x.path, [...(groups.get(x.path) ?? []), x]);
+for (const [path, xs] of groups) describe(path.replace('../../src/content/questions/', ''), () => {
+  it('reads well and holds together', () => {
+    const bad: string[] = [];
+    for (const { q } of xs) {
+      const at = q.id;
+      if (!/^[a-z]+\.[a-z]+-\d{2}$/.test(q.id) || !isSkill(q.id.split('-')[0]) || q.skills[0] !== q.id.split('-')[0]) bad.push(`${at}: id does not match its first skill`);
+      if (!q.skills.every(isSkill)) bad.push(`${at}: unknown skill`);
+      if (!path.includes(`/${topicOf(q.skills[0] as SkillId)}/`)) bad.push(`${at}: filed under the wrong topic`);
+      for (const [k, v] of [['ask', q.ask], ['short', q.short], ['full', q.full], ['trap', q.trap]] as const) if (v !== undefined) bad.push(...problems(v, `${at} ${k}`));
+      q.follow?.forEach((f, i) => bad.push(...problems(f.ask, `${at} follow ${i}`), ...problems(f.answer, `${at} follow ${i} answer`)));
+      const s = words(q.short);
+      if (s < 18 || s > 125) bad.push(`${at}: the spoken answer is ${s} words; aim for 40 to 95`);
+      if (words(q.full) < 25) bad.push(`${at}: the full answer is too thin`);
+      if (/\[\[/.test(q.short)) bad.push(`${at}: no glossary links in the spoken answer`);
+      if (q.points.length < 2 || q.points.length > 6) bad.push(`${at}: ${q.points.length} points`);
+      if (new Set(q.points.map((p) => p.id)).size !== q.points.length) bad.push(`${at}: repeated point ids`);
+      if (q.options && (q.options.length < 3 || q.options.some((o) => !o.why))) bad.push(`${at}: options need three or more, each with a why`);
+      if (q.options) { const len = q.options.map((o) => text(o.text).length), right = len[q.options.findIndex((o) => o.correct)], others = len.filter((_, i) => !q.options![i].correct); if (right > 1.9 * Math.max(...others)) bad.push(`${at}: the right option is much longer than the others, which gives it away`); }
+      bad.push(...taskProblems(ask(q), at));
+      if (q.options) bad.push(...taskProblems(ask(q, true), `${at} (quick)`));
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+});
