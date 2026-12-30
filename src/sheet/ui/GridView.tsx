@@ -55,18 +55,20 @@ export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus
 
   // ------------------------------------------------------------------------------------------------ keeping the right part in view
 
-  const t = s.typing, point = t?.point && t.point.sheet === sheet ? t.point.block : null, block = point ?? s.block, seen = useRef({ sheet, active: NONE, end: NONE, shown: -1, floor });
+  const t = s.typing, point = t?.point && t.point.sheet === sheet ? t.point.block : null, block = point ?? s.block, seen = useRef({ sheet, active: NONE, end: NONE, shown: -1, floor, wide: 0, high: 0, near: false });
   useLayoutEffect(() => {
     const el = scroller.current, was = seen.current;
     if (!el || !room.w || !room.h) return;
     if (was.sheet !== sheet) { kept.current.set(was.sheet, { x: el.scrollLeft, y: el.scrollTop }); const back = kept.current.get(sheet) ?? { x: 0, y: 0 }; el.scrollTo(back.x, back.y); }
     const moved = !sameSpot(was.active, s.active) || was.shown !== s.shown || was.sheet !== sheet, to = point ? point.end : moved && s.block.span === 'cells' && !sameSpot(s.active, s.block.anchor) ? s.active : block.end;
-    if (moved || !sameSpot(was.end, block.end) || was.floor !== floor) {
+    // When the grid gets smaller, because a sentence appears above it or a panel opens beside it, the cell in use must not end up outside.
+    if (moved || !sameSpot(was.end, block.end) || was.floor !== floor || (was.near && (was.high !== high || was.wide !== wide))) {
       const free = floor === Infinity ? high : Math.max(held.h + sizes.row, Math.min(high, floor - el.getBoundingClientRect().top - head.h)), box = shape.rect({ top: to.row, bottom: to.row, left: to.col, right: to.col });
       if (block.span === 'cells' || block.span === 'cols') { if (to.col >= fc) el.scrollLeft = reveal(el.scrollLeft, wide, held.w, box.x, box.x + Math.min(box.w, wide - held.w)); }
-      if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h); }
+      if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h, sizes.row); }
     }
-    seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor };
+    const y = shape.rowY(to.row), x = shape.colX(to.col), near = (to.row < fr || (y >= el.scrollTop + held.h - sizes.row && y < el.scrollTop + high)) && (to.col < fc || (x >= el.scrollLeft && x < el.scrollLeft + wide));
+    seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor, wide, high, near };
     s.page = { rows: Math.max(2, Math.floor((high - held.h) / sizes.row)), cols: Math.max(2, shape.colAt(scroll.x + wide) - shape.colAt(scroll.x + held.w)) };
   });
 

@@ -10,6 +10,7 @@ import { screens as firms } from '~/firms/screens';
 import { rows } from '~/generated/catalog';
 import { screens as interviews } from '~/interview/screens';
 import { screens as learn } from '~/learn/screens';
+import { screens as models } from '~/models/screens';
 import { screens as progress } from '~/progress/screens';
 import { screens as puzzle } from '~/puzzle/screens';
 import { Today } from '~/today/Today';
@@ -21,6 +22,7 @@ import { screens as words } from '~/words/screens';
 const SHEETS: Sheet[] = [
   { id: 'today', name: 'Today', also: Object.keys(puzzle) },
   { id: 'practice', name: 'Practice', also: ['skill', ...Object.keys(learn), ...Object.keys(words)] },
+  { id: 'models', name: 'Models', also: Object.keys(models) },
   { id: 'interviews', name: 'Interviews', also: Object.keys(interviews) },
   { id: 'firms', name: 'Firms', also: Object.keys(firms) },
   { id: 'progress', name: 'Progress', also: Object.keys(progress) },
@@ -31,7 +33,7 @@ const SCREENS: Record<string, Screen> = {
   skill: { load: async () => (await import('~/practice/SkillPage')).SkillPage },
   session: { load: async () => (await import('~/practice/Session')).Session, full: true },
   preferences: { load: async () => (await import('~/settings/Preferences')).Preferences },
-  ...learn, ...interviews, ...firms, ...progress, ...puzzle, ...words,
+  ...learn, ...interviews, ...firms, ...progress, ...puzzle, ...words, ...models,
 };
 
 onReload(draftNow);

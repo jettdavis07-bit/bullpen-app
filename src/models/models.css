@@ -1,0 +1,389 @@
+/* A model on the desk: the sheet, and what to do beside it. Under 900 pixels there is no beside, so the words are a strip below that opens. */
+.model {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+  overflow: hidden;
+}
+.model-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  min-block-size: 52px;
+  padding-inline: 4px 8px;
+}
+.model-top h1 {
+  overflow: hidden;
+  font: 650 var(--t-m) / 1.3 var(--sans);
+  font-stretch: 106%;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  white-space: nowrap;
+}
+.model-status {
+  display: flex;
+  align-items: center;
+}
+.model-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.model-steps .session-steps {
+  inline-size: 120px;
+}
+.model-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.model-time {
+  min-block-size: var(--tap);
+  padding-inline: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.model-time.late {
+  color: var(--red);
+}
+.model-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px);
+  min-block-size: 0;
+}
+.model-sheet {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.model-sheet > .sh {
+  min-block-size: 0;
+  border-inline-start: 0;
+  border-block-end: 0;
+}
+.model-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s4);
+  background: var(--well);
+  border-block-start: 1px solid var(--rule-2);
+}
+.model-side {
+  display: grid;
+  align-content: start;
+  gap: var(--s5);
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s5) var(--s5) var(--s7);
+  border-block-start: 1px solid var(--rule-2);
+}
+.model-side > * {
+  min-inline-size: 0;
+}
+.model-side h2 {
+  outline: none;
+}
+
+/* The note it came with */
+.model-from {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  line-height: 1.3;
+}
+.model-note-again {
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--s3);
+}
+.model-note-again summary {
+  min-block-size: 32px;
+  color: var(--blue);
+  cursor: pointer;
+}
+.model-note-again .rich {
+  padding-block: var(--s2);
+}
+
+/* A step, and what the pen says about it */
+.model-hint {
+  padding: var(--s3) var(--s4);
+  background: var(--mark-soft);
+}
+.model-verdict {
+  display: grid;
+  gap: var(--s2);
+}
+.model-after {
+  display: grid;
+  gap: var(--s2);
+}
+.model-after > p:first-child {
+  color: var(--green);
+}
+.model-list {
+  list-style: none;
+}
+.model-list > li {
+  border-block-end: 1px solid var(--rule);
+}
+.model-list > li:first-child {
+  border-block-start: 1px solid var(--rule);
+}
+.model-list button {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  align-content: center;
+  padding: 9px 4px 9px 20px;
+  font-size: var(--t-s);
+  line-height: 1.45;
+}
+.model-list li[class] button {
+  background: linear-gradient(currentcolor, currentcolor) 4px 18px / 8px 2px no-repeat;
+}
+.model-list .is-wrong button {
+  background-image: linear-gradient(var(--red), var(--red));
+}
+.model-list .is-half button {
+  background-image: linear-gradient(var(--c4), var(--c4));
+}
+.model-list .is-right button {
+  background-image: linear-gradient(var(--green), var(--green));
+}
+@media (hover: hover) {
+  .model-list button:hover {
+    background-color: var(--blue-soft);
+  }
+}
+.model-back {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+.model-back li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+/* The selected cell, read out */
+.model-explain {
+  display: grid;
+  gap: 6px;
+  padding: var(--s3) var(--s4) var(--s4);
+  background: var(--well);
+  font-size: var(--t-s);
+}
+.model-explain h3 {
+  font-size: var(--t-s);
+}
+.model-formula {
+  line-height: 1.6;
+}
+.model-numbers {
+  color: var(--ink-2);
+}
+.model-numbers strong {
+  color: var(--ink);
+}
+.model-explain .f-sign {
+  margin-inline: 0.28em;
+  color: var(--ink-3);
+}
+.model-explain .f-name {
+  color: var(--ink-3);
+}
+.model-formula .f-ref {
+  color: var(--ink);
+}
+
+/* When it is finished */
+.model-score {
+  font-size: var(--t-l);
+}
+.model-score strong {
+  font-size: var(--t-2xl);
+  font-stretch: 112%;
+}
+.model-toy {
+  display: grid;
+  place-items: center;
+}
+.model-talk {
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--s4);
+}
+
+@media (max-width: 899px) {
+  .model-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .model-side {
+    max-block-size: 56dvh;
+    padding: 0 var(--gutter) calc(var(--s5) + env(safe-area-inset-bottom, 0px));
+  }
+  .model:not(.open) .model-side {
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  /* While a phone is being typed on, its keyboard and the row of signs need the room. */
+  .model-body:has(.sh.touch.typing) > .model-side {
+    display: none;
+  }
+  .model-shut {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-block: 4px;
+    background: var(--paper);
+    border-block-end: 1px solid var(--rule);
+  }
+  /* The button stays in reach however long the note is. */
+  .model-note > .row:last-child {
+    position: sticky;
+    inset-block-end: 0;
+    margin-block-end: calc(-1 * var(--s5) - env(safe-area-inset-bottom, 0px));
+    padding-block: var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+  }
+  .model-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s3);
+    padding-block: 6px;
+  }
+  .model-strip:not(:has(> .btn)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model-strip-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s2);
+    min-block-size: var(--tap);
+    font-size: var(--t-s);
+    line-height: 1.35;
+  }
+  .model-strip-words > :first-child {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .model-strip-words .icon {
+    color: var(--blue);
+  }
+  .model-strip .btn-hot {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  /* With the words open there is room for the numbers and not for the tools. */
+  .model.open .sh-tools,
+  .model.open .sh-foot {
+    display: none;
+  }
+  .model-steps .session-steps {
+    display: none;
+  }
+}
+
+/* The list of models */
+.models-head {
+  max-inline-size: var(--read);
+}
+.models-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5) var(--s7);
+  margin-block-start: var(--s6);
+  padding-block: var(--s6);
+  border-block: 1.5px solid var(--ink);
+}
+.models-next h2 {
+  font-size: var(--t-xl);
+}
+.models-next p {
+  max-inline-size: 36rem;
+}
+.models-tag mark {
+  padding: 1px 6px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.models .topic-head h2 {
+  margin-block-end: 2px;
+}
+.models .topic-head + .skill-rows {
+  margin-block-start: 0;
+}
+.models .section {
+  border-block-start: 0;
+  padding-block-start: 0;
+  margin-block-start: var(--s7);
+}
+.models .model-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 2px var(--s4);
+}
+.model-topic {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.model-row .stand {
+  text-align: end;
+}
+.model-mini {
+  flex: none;
+  max-inline-size: none;
+}
+.model-mini rect {
+  fill: var(--paper);
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+.model-mini .want {
+  fill: var(--mark);
+}
+.model-mini .full {
+  fill: var(--blue-fill);
+}
+.model-mini path {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+}
+.models-phone {
+  margin-block-start: var(--s6);
+}
+@media (max-width: 639px) {
+  .models-next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    padding-block: var(--s5);
+  }
+  .models .model-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .models .model-topic {
+    display: none;
+  }
+  .models .model-row .stand {
+    display: block;
+    min-inline-size: 0;
+  }
+}

@@ -141,17 +141,17 @@ function whatIsWrong(p: Pair, at: Ref): string {
   return missing.length ? '' : ' It reads the right cells, so check the signs and the brackets.';
 }
 
-/** Marks each cell that was asked for. */
-export function mark(book: Book, key: Book, checks: readonly Check[]): Mark[] {
+/** Marks each cell that was asked for. With `hide`, a mark says what is off and keeps the finished formula to itself, for somebody who is going to try again. */
+export function mark(book: Book, key: Book, checks: readonly Check[], { hide = false }: { hide?: boolean } = {}): Mark[] {
   const p = new Pair(book, key);
   return checks.map((c): Mark => {
-    const { at, worth = 1 } = c, got = book.value(at), want = key.value(at), label = p.label(at), formula = key.formula(at), answer = formula && !p.isTyped(key, at) ? `The finished model has ${code(formula.text)}, which gives ${p.show(key, at)}.` : `It should be ${p.show(key, at)}.`;
+    const { at, worth = 1 } = c, got = book.value(at), want = key.value(at), label = p.label(at), formula = key.formula(at), answer = hide ? '' : formula && !p.isTyped(key, at) ? ` The finished model has ${code(formula.text)}, which gives ${p.show(key, at)}.` : ` It should be ${p.show(key, at)}.`;
     const done = (verdict: Verdict, say: string, cause?: Ref): Mark => ({ at, verdict, say, earned: worth * CREDIT[verdict], worth, got, want, ...(cause && { cause }) });
-    if (got === null && !book.formula(at)) return done('blank', `${label} is still empty. ${answer}`);
+    if (got === null && !book.formula(at)) return done('blank', `${label} is still empty.${answer}`);
     const right = p.same(at, c.within);
     if (formula && !p.isTyped(key, at) && !c.typed && p.isTyped(book, at)) {
-      return right ? done('typed', `${label} has the right number, and it is typed. A formula was asked for, so this gets half the points. ${code(formula.text)} gives the same number and moves when the inputs do.`)
-        : done('wrong', `${label} is a typed ${p.show(book, at)} where a formula was asked for.${whatIsWrong(p, at)} ${answer}`);
+      return right ? done('typed', `${label} has the right number, and it is typed. ${hide ? 'Put a formula there, so that it moves when the inputs do.' : `A formula was asked for, so this gets half the points. ${code(formula.text)} gives the same number and moves when the inputs do.`}`)
+        : done('wrong', `${label} is a typed ${p.show(book, at)} where a formula was asked for.${whatIsWrong(p, at)}${answer}`);
     }
     if (right) return done('right', `${label} is right.`);
     if (!p.isTyped(book, at) && p.sound(at)) {
@@ -161,7 +161,7 @@ export function mark(book: Book, key: Book, checks: readonly Check[]): Mark[] {
       return done('carried', `${label} has the right formula. The number is off only because ${p.name(first, at)} is ${empty ? 'still empty' : 'wrong'}${others ? `, and so ${others === 1 ? 'is one other cell' : `are ${others} other cells`} it rests on` : ''}. You keep the points.`, first);
     }
     const wrongToo = !p.isTyped(book, at) && p.causes(at).length > 0;
-    return done('wrong', `${label} comes to ${p.show(book, at)}.${whatIsWrong(p, at)} ${answer}${wrongToo ? ' Some of what goes into it is off as well.' : ''}`);
+    return done('wrong', `${label} comes to ${p.show(book, at)}${hide ? ', which is not right yet' : ''}.${whatIsWrong(p, at)}${answer}${wrongToo ? ' Some of what goes into it is off as well.' : ''}`);
   });
 }
 /** The points of a whole test. */

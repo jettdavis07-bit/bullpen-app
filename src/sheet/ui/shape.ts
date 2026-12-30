@@ -70,8 +70,8 @@ export class Shape {
   cols(from: number, to: number): number[] { const out: number[] = []; for (let c = from; c <= to; c++) if (this.colW(c) > 0) out.push(c); return out; }
 }
 
-/** Moves a window along until a stretch from `a` to `b` is inside. `lost` is what frozen panes cover at its start. */
-export function reveal(scroll: number, room: number, lost: number, a: number, b: number): number {
+/** Moves a window along until a stretch from `a` to `b` is inside. `lost` is what frozen panes cover at its start. With a `step`, it stops where a row begins. */
+export function reveal(scroll: number, room: number, lost: number, a: number, b: number, step = 1): number {
   if (a < scroll + lost) return Math.max(0, a - lost);
-  return b > scroll + room ? Math.min(a - lost, b - room) : scroll;
+  return b > scroll + room ? Math.min(a - lost, Math.ceil((b - room) / step) * step) : scroll;
 }
