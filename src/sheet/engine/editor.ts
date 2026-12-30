@@ -1,7 +1,8 @@
 /** Everything that can be done to a book. An Editor lives as long as one `book.edit(...)`, and all it does is one step to undo. */
+import { borrowedFormat } from './borrow';
 import type { World } from './calc';
 import { contentFrom, EMPTY, frozen, repointed, reads } from './content';
-import { isTrouble, readFormula, writeFormula, type Rewrite, type Trouble } from './formula';
+import { isTrouble, readFormula, writeFormula, type Node, type Rewrite, type Trouble } from './formula';
 import { contentAt, type Content, type Draft, type Typed } from './journal';
 import { restyled } from './looks';
 import { piecesOf, pointerText, type Pointer } from './pieces';
@@ -70,20 +71,23 @@ export function namedFrom(name: string, given: string): { name: string; text: st
 const readTree = (text: string) => { const f = readFormula('=' + text); return isTrouble(f) ? null : f.tree; };
 
 export class Editor {
-  constructor(private readonly world: World, private readonly draft: Draft, private readonly force: boolean) {}
+  /** `settle` works out what has gone stale so far in this edit. */
+  constructor(private readonly world: World, private readonly draft: Draft, private readonly force: boolean, private readonly settle: () => void) {}
 
   // ------------------------------------------------------------------------------------------------ cells
 
   /**
    * As if typed: "12%" becomes 0.12 shown as a percent, "1/31/2027" a date, "(5)" minus five, "=a1+1" a formula, "'007" text.
    * A formula that cannot be read changes nothing. The trouble with it comes back, in words.
+   * A formula in a cell without a number format takes over the one of the cells it adds, unless `borrow` is off, as it is for pasted text.
    */
-  type(at: Ref, text: string): Trouble | null {
+  type(at: Ref, text: string, { borrow = true } = {}): Trouble | null {
     const sheet = this.sheet(at.sheet), look = sheet.at(at.row, at.col)?.look ?? NO_LOOK, entry = readEntry(text, look.num, reads);
     if (entry.formula) {
       const f = readFormula(entry.value as string);
       if (isTrouble(f)) return f;
-      this.put(sheet, at.row, at.col, contentFrom(entry.value, look, this.tidy));
+      const num = borrow && !look.num ? this.borrowed(sheet, f.tree) : undefined;
+      this.put(sheet, at.row, at.col, contentFrom(entry.value, num ? restyled(look, { num }) : look, this.tidy));
       return null;
     }
     this.put(sheet, at.row, at.col, { typed: entry.value, formula: null, value: entry.value, look: entry.num && !look.num ? restyled(look, { num: entry.num }) : look });
@@ -357,6 +361,25 @@ export class Editor {
     const s = this.find(name);
     if (!s) throw new Error(`There is no sheet called ${name}.`);
     return s;
+  }
+  /** The number format a formula typed on this sheet takes over. */
+  private borrowed(on: Sheet, tree: Node): string | undefined {
+    const find = (name: string) => this.find(name);
+    // Once is enough, since nothing changes while the cells are read. Each time does the volatile formulas again.
+    let settled = false;
+    const settle = () => { if (!settled) this.settle(); settled = true; };
+    return borrowedFormat(tree, {
+      named: (name) => this.world.names.get(name.toLowerCase())?.tree,
+      *inside(p) {
+        const sheet = p.sheet == null ? on : find(p.sheet);
+        if (!sheet) return;
+        for (const cell of sheet.inside(p.top, p.left, p.bottom, p.right)) {
+          // A formula typed a moment ago has not been worked out yet. Only one with a format matters here.
+          if (cell.look.num && (cell.formula || cell.table)) settle();
+          yield cell;
+        }
+      },
+    });
   }
   /** The book's own spelling of its sheets and names. */
   private readonly tidy: Rewrite = { sheet: (name) => this.find(name)?.name ?? name, name: (name) => this.world.names.get(name.toLowerCase())?.name ?? name };
