@@ -28,6 +28,10 @@ interface Section {
 
 const LETTERS = 'Put letters in quotes inside a number format, as in 0" bps". Excel reads some of them as parts of a date.';
 const INKS: Record<string, Ink> = { red: 'red', blue: 'blue', black: 'black', white: 'white', green: 'green', color1: 'black', color2: 'white', color3: 'red', color5: 'blue', color10: 'green' };
+/** What may stand in square brackets apart from tests, running time and currency: the eight named colors, the 56 numbered ones and the four digit shapes. */
+const NAMED = /^(black|blue|cyan|green|magenta|red|white|yellow|color ?([1-9]|[1-4]\d|5[0-6])|dbnum[1-4])$/i;
+const unknownBracket = (bracket: string): string =>
+  `Excel does not know ${bracket}. Square brackets in a number format hold a color such as [Red], a test such as [>=1000], or hours that run past 24 as in [h]:mm.`;
 
 /** Cuts a format at its semicolons, leaving the ones in quotes and after a backslash alone. */
 function sectionsOf(code: string): string[] {
@@ -62,9 +66,14 @@ function readSection(code: string): Section {
     if (c === '_') { text(' '); i += 2; continue; }
     if (c === '*') { tokens.push({ t: 'fill', s: code[i + 1] ?? ' ' }); i += 2; continue; }
     if ((m = /^\[(h+|m+|s+)\]/i.exec(rest))) { tokens.push({ t: 'date', c: m[1][0].toLowerCase(), n: m[1].length, total: true }); i += m[0].length; continue; }
-    if ((m = /^\[([<>=]{1,2})\s*(-?[\d.]+)\]/.exec(rest))) { s.when = { sign: m[1], limit: Number(m[2]) }; i += m[0].length; continue; }
+    if ((m = /^\[(<=|>=|<>|<|>|=)(-?(?:\d+(?:\.\d+)?|\.\d+))\]/.exec(rest))) { s.when = { sign: m[1], limit: Number(m[2]) }; i += m[0].length; continue; }
     if ((m = /^\[\$([^\]-]*)[^\]]*\]/.exec(rest))) { text(m[1]); i += m[0].length; continue; }
-    if ((m = /^\[([^\]]*)\]/.exec(rest))) { s.ink = INKS[m[1].toLowerCase().replace(' ', '')] ?? s.ink; i += m[0].length; continue; }
+    if ((m = /^\[([^\]]*)\]/.exec(rest))) {
+      if (NAMED.test(m[1])) s.ink = INKS[m[1].toLowerCase().replace(' ', '')] ?? s.ink;
+      else s.bad ??= unknownBracket(m[0]);
+      i += m[0].length;
+      continue;
+    }
     if ((m = /^general/i.exec(rest))) { tokens.push({ t: 'general' }); i += 7; continue; }
     if ((m = /^(am\/pm|a\/p)/i.exec(rest))) { tokens.push({ t: 'half', s: m[0] }); i += m[0].length; continue; }
     if ((m = /^e([+-])(?=[0#?])/i.exec(rest))) { tokens.push({ t: 'power', plus: m[1] === '+' }); i += 2; continue; }
