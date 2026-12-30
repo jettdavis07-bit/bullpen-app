@@ -32,15 +32,17 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | Q1 to Q6 | 572 interview questions | `docs/reports/q1.md` to `q6.md` |
 | I1 | Practice interviews, recorded answers, a full superday, stories | `docs/reports/i1.md`, `i1b.md` |
 | P1 | Firms, dates, prep sheets, progress | `docs/reports/p1.md` |
+| S2 | The grid: the spreadsheet's screen, with Excel's keys | `docs/reports/s2.md` |
+| G1 | Glossary: 491 terms | `docs/reports/g1.md` |
+| F4 | Oil, gas and power engines | `docs/reports/f4.md` |
+| F5 | Bonds, credit, share sales, cap tables, unit economics | `docs/reports/f5.md` |
 
 ## Claude, now and next
 
 | Part | What it is | Brief |
 |---|---|---|
-| S2 | The grid: the spreadsheet's screen | `docs/briefs/s2-grid.md` |
-| G1 | Glossary: about 490 terms | `docs/briefs/g1-glossary.md` |
-| F4 | Oil, gas and power engines | `docs/briefs/f4-energy.md` |
-| F5 | Bonds, credit, share sales, cap tables, unit economics | `docs/briefs/f5-credit-startup.md` |
-| M1 to M3 | Models to build, timed tests, the keyboard trainer | being written |
-| DL1 to DL3 | The deal simulator | being written |
-| L2 to L6, D2 to D6 | Lessons and drills for the other topics | being written |
+| M1 to M5 | Models to build, tests against the clock, models with mistakes in them | `docs/briefs/m-models.md` |
+| K1 | The keyboard trainer | `docs/briefs/m-models.md` |
+| DL1, DL2 | The deal simulator | `docs/briefs/dl-deals.md` |
+| L2 to L7 | Lessons for the other eleven topics | `docs/briefs/l2-lessons.md` |
+| D2 to D9 | Drills for the other topics | `docs/briefs/d2-drills.md` |
