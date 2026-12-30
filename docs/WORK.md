@@ -29,7 +29,7 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | S1 | Spreadsheet engine: formulas, functions, formats, marking a model | `docs/reports/s1.md`, `s1b.md` |
 | L1 | Lesson screen and thirteen accounting lessons | `docs/reports/l1.md` |
 | D1 | Drills for accounting and mental math | `docs/reports/d1.md` |
-| Q1 to Q6 | 572 interview questions | `docs/reports/q1.md` to `q6.md` |
+| Q1 to Q6 | 587 interview questions | `docs/reports/q1.md` to `q6.md` |
 | I1 | Practice interviews, recorded answers, a full superday, stories | `docs/reports/i1.md`, `i1b.md` |
 | P1 | Firms, dates, prep sheets, progress | `docs/reports/p1.md` |
 | S2 | The grid: the spreadsheet's screen, with Excel's keys | `docs/reports/s2.md` |
@@ -42,11 +42,14 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | M3 | Eleven valuation models | `docs/reports/m3.md` |
 | M4 | Eight buyout models and four merger models | `docs/reports/m4.md` |
 | M5 | Six energy models, two for markets, four for founders | `docs/reports/m5.md` |
+| DL1, DL2 | The deal simulator: eight written deals, and new ones made up on the spot | `docs/reports/dl1.md`, `dl2.md` |
+| L2 to L4 | 38 lessons: enterprise value, valuation, discounted cash flow, buyouts, mergers, markets | `docs/reports/l2.md` to `l4.md` |
+| D2 to D4 | 117 drills: enterprise value, valuation, discounted cash flow, buyouts | `docs/reports/d2.md` to `d4.md` |
 
 ## Claude, now and next
 
 | Part | What it is | Brief |
 |---|---|---|
-| DL1, DL2 | The deal simulator | `docs/briefs/dl-deals.md` |
-| L2 to L7 | Lessons for the other eleven topics | `docs/briefs/l2-lessons.md` |
-| D2 to D9 | Drills for the other topics | `docs/briefs/d2-drills.md` |
+| D5, D7 | Drills for mergers and for markets | `docs/briefs/d2-drills.md` |
+| D6, D8, D9 | Drills for oil and gas, founders, life on the desk and fit | `docs/briefs/d2-drills.md` |
+| L5 to L7 | Lessons for oil and gas, founders, mental math, fit and life on the desk | `docs/briefs/l2-lessons.md` |
