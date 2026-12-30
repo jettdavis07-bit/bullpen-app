@@ -152,7 +152,7 @@ export function terms(src: string): string[] {
 
 /**
  * Math is written the way you would type it: TV = FCF * (1 + g) / (WACC - g)
- * Words next to each other are one name: "Net debt". A slash stacks a fraction, two slashes keep it on one line: EV//EBITDA.
+ * Words next to each other are one name: "Net debt". A number and the words after it stay together: "2 million". A slash stacks a fraction, two slashes keep it on one line: EV//EBITDA.
  * ^ raises, _ lowers, and what follows goes with it: (1 + r)^n, r_f. sqrt(x), sum(t = 1, n, x), beta, sigma, Delta and "?" for a blank.
  */
 export type MathNode =
@@ -223,10 +223,11 @@ export function math(src: string): MathNode {
     i++;
     return out;
   };
+  const calls = (at: number): boolean => toks[at + 1]?.k === 'open' && /^(sqrt|sum|max|min|ln|log|exp|avg|average|IRR|NPV)$/.test(toks[at].v);
   const atom = (): MathNode => {
     const t = toks[i];
     if (!t) return { m: 'blank' };
-    if (t.k === 'num') { i++; return { m: 'num', v: t.v }; }
+    if (t.k === 'num') { i++; const n: MathNode = { m: 'num', v: t.v }; return toks[i]?.k === 'name' && !calls(i) ? { m: 'row', c: [n, atom()] } : n; }
     if (t.k === 'blank') { i++; return { m: 'blank' }; }
     if (t.k === 'open') { i++; const c = row((x) => x.k === 'close'), close = toks[i]?.v ?? (t.v === '[' ? ']' : ')'); i++; return { m: 'paren', c, open: t.v, close }; }
     if (t.k === 'name') {

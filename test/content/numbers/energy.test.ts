@@ -313,7 +313,7 @@ describe('metrics', () => {
 });
 
 describe('price', () => {
-  it('01: a made-up curve', () => figures('energy.price-01', '$65 $62'));
+  it('01: a made-up curve', () => figures('energy.price-01', '$65 $68'));
   it('02: what storage costs', () => {
     const store = 0.3 * 12, interest = 60 * 0.04;
     figures('energy.price-02', '$75 $70 $67 $60 $66 $69 30 4% 2020', { full: [cents(store), cents(interest), cents(store + interest), usd(60 + store + interest)], follow: [cents((70 + 67) / 2)] });

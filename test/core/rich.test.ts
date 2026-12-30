@@ -31,5 +31,10 @@ describe('math markup', () => {
     expect(math('sum(t = 1, n, CF_t / (1 + r)^t)')).toMatchObject({ m: 'sum', c: { m: 'frac' } });
     expect(math('$1,250.5m * 8% = $100m')).toMatchObject({ c: [{ m: 'num', v: '$1,250.5m' }, {}, { v: '8%' }, {}, { v: '$100m' }] });
   });
+  it('keeps a number and its words together', () => {
+    expect(math('2 million / 2.5')).toEqual({ m: 'frac', a: { m: 'row', c: [{ m: 'num', v: '2' }, { m: 'name', v: 'million' }] }, b: { m: 'num', v: '2.5' } });
+    expect(math('600 miles / 3 hours = 200')).toMatchObject({ c: [{ m: 'frac', a: { c: [{ v: '600' }, { v: 'miles' }] }, b: { c: [{ v: '3' }, { v: 'hours' }] } }, { v: '=' }, { v: '200' }] });
+    expect(math('2 max(a, b)')).toMatchObject({ c: [{ v: '2' }, { m: 'call', f: 'max' }] });
+  });
   it('never throws on nonsense', () => { for (const s of ['', '/', '((', '^', 'a ^', '1 / ', ')(', '???', 'sum(']) expect(() => math(s)).not.toThrow(); });
 });

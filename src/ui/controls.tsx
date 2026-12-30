@@ -144,7 +144,9 @@ export interface SliderProps { label: ComponentChildren; unit?: Unit; value: num
 export function Slider({ label, unit = 'num', value, min, max, step, decimals, onChange, mark, note }: SliderProps) {
   const id = useId(), [typed, type] = useState<string | null>(null), at = (v: number) => `${clamp(((v - min) / (max - min || 1)) * 100, 0, 100)}%`;
   const places = decimals ?? Math.max(0, Math.min(4, -Math.floor(Math.log10(unit === 'pct' ? step * 100 : step) + 1e-9)));
-  const commit = () => { if (typed == null) return; const v = readNumber(typed, unit); type(null); if (v != null) onChange(clamp(v, min, max)); };
+  /** A typed number goes to the nearest stop of the dial, because what the dial moves is only made for those. */
+  const stop = (v: number) => roundTo(min + clamp(Math.round((v - min) / step), 0, Math.floor((max - min) / step + 1e-9)) * step, 6);
+  const commit = () => { if (typed == null) return; const v = readNumber(typed, unit); type(null); if (v != null) onChange(stop(v)); };
   return (
     <div class="slider">
       <div class="slider-top">
