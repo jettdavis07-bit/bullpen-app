@@ -108,7 +108,7 @@ export const REVENUE: EventKind[] = [
         ask: (v) => `Years later, ${$(v.amount * (1 - v.used))} of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. The tax is due now, at ${pct(v.tax)}. What happens?`,
         entry: (v) => { const rest = v.amount * (1 - v.used); return { postings: [dr('deferredRevenue', rest), cr('revenue', rest)], tax: v.tax }; },
         why: (v, c) => ({
-          'is.revenue': `Nobody is coming for the last ${$(c.of('is.revenue'))}, so the store can count it as earned.`,
+          'is.revenue': `Nobody is coming for the last ${$(c.of('is.revenue'))}, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.`,
           'cf.deferredRevenue': `The ${$(c.of('is.revenue'))} came in when the cards were sold, so no cash comes in now and it comes off.`,
           'bs.deferredRevenue': `The store no longer expects to hand over ${$(c.of('is.revenue'))} of goods.`,
         }),
@@ -177,7 +177,7 @@ export const REVENUE: EventKind[] = [
         ask: (v) => `A consulting firm is one year into ${a(v.years)}-year, ${$(v.total)} contract. It has done that year’s share of the work and been paid for it. Ignore its costs. The tax rate is ${pct(v.tax)}. What do the statements show?`,
         entry: (v) => ({ postings: [dr('cash', v.total / v.years), cr('revenue', v.total / v.years)], tax: v.tax }),
         why: (v) => ({ 'is.revenue': `One of ${v.years} years of work is done, so ${$(v.total / v.years)} of the ${$(v.total)} counts.` }),
-        say: (v, c) => `One of the ${v.years} years is done, so ${$(v.total / v.years)} of the ${$(v.total)} counts as revenue this year. At ${a(pct(v.tax))} tax rate, net income is ${by(c.ni)}. The client has paid for the year, so there is nothing to adjust on the cash flow statement and cash is ${by(c.cash)}. On the balance sheet, cash and retained earnings are both ${by(c.ni)}. The remaining ${$(v.total - v.total / v.years)} still appears nowhere.`,
+        say: (v, c) => `One of the ${v.years} years is done, so ${$(v.total / v.years)} of the ${$(v.total)} counts as revenue this year. At ${a(pct(v.tax))} tax rate, net income is ${by(c.ni)}. The client has paid for the year, so there is nothing to adjust on the cash flow statement and cash is ${by(c.cash)}. On the balance sheet, cash and retained earnings are both ${by(c.ni)}. The remaining ${$(v.total - v.total / v.years)} is still on none of the three statements. A public company usually lists it in the notes.`,
         slips: (v) => [{ line: 'is.revenue', value: v.total, note: `That is the whole contract. Only one of ${v.years} years of work has been done.` }],
         still: (v) => ({ 'bs.receivables': 'The client has paid for the work done so far.', 'bs.deferredRevenue': `The client has not paid ahead for the other ${v.years - 1 === 1 ? 'year' : 'years'}.` }),
       },

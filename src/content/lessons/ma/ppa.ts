@@ -108,7 +108,7 @@ export const lesson: Lesson = {
           { id: 'names', must: true, text: `The brand goes on the books first, at ${$(names)}.` },
           { id: 'tax', must: true, text: `Because shares were bought, a deferred tax liability of ${$(tax)} comes with it.` },
           { id: 'rest', must: true, text: `What is left is goodwill: ${$(goodwill)}.` },
-          { id: 'years', text: 'The brand is written off over the years it will last. Goodwill is not, and is tested for a fall in value.' },
+          { id: 'years', text: 'The brand is written off over the years it will last, or not at all if it should last for good. Goodwill is not, and is tested for a fall in value.' },
         ],
         solution: solution(`The brand goes on at ${$(names)}. The tax return keeps the old values because shares were bought, so ${$(tax)} of deferred tax goes on as a liability. That makes net assets of ${$(price - goodwill)}, and the last ${$(goodwill)} of the price is goodwill.`, [
           step('Net assets, with the brand and the tax on it.', `${$(book)} + ${$(names)} - ${$(tax)} = ${$(price - goodwill)}`), step('The rest is goodwill.', `${$(price)} - ${$(price - goodwill)} = ${$(goodwill)}`),

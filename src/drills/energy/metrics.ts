@@ -89,7 +89,7 @@ export const drills: Drill[] = [
       kind: 'match', prompt: `These are five measures of ${lower(producer(rng))}. An associate asks what each of them does not tell you. Match each one with what it misses most.`,
       pairs: all.map(({ left, right }) => ({ left, right })), extra: ['How much debt the company has'],
       hints: ['Look at what is under the line: a year of earnings, a day of barrels, all proved barrels, a model, or the shares.', 'Debt is inside enterprise value, so none of the first three misses it.'],
-      solution: solution('Each one is blind somewhere, so bankers look at several.', all.map((x) => step(`**${x.left}.** ${x.why}`)), 'Start with EV / EBITDAX, put value per barrel and price to NAV next to it, and ask why they disagree.', 'I start with EV over EBITDAX, which works whatever the debt and the accounting. It misses how many wells are left. Value per flowing barrel misses what a barrel earns. Value per proved barrel misses how soon it comes out. Price to NAV covers all of that, but is only as good as its model.'),
+      solution: solution('Each one is blind somewhere, so bankers look at several.', all.map((x) => step(`**${x.left}.** ${x.why}`)), 'Start with EV / EBITDAX, put value per barrel and price to NAV next to it, and ask why they disagree.', 'I start with EV over EBITDAX, which works whatever the debt and the accounting. It misses what new wells cost, and how many are left to drill. Value per flowing barrel misses what a barrel earns. Value per proved barrel misses how soon it comes out. Price to NAV covers all of that, but is only as good as its model.'),
       seconds: 70,
     };
   }),

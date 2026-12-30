@@ -226,7 +226,7 @@ describe('purchase accounting', () => {
     expect(engine(0)['bs.dtl']).toBeCloseTo(100 * TAX, 9);
   });
   it('02: deferred tax on a write-up', () => {
-    figures('ma.ppa-02', '$100m 25% $0m', {
+    figures('ma.ppa-02', '$100m 25% $0m 15', {
       short: [$(100 * TAX)],
       full: [$(100 / 10), $((100 / 10) * TAX), $(100 * TAX)],
       follow: [$(100 * TAX), $(100 * KEEP)],
@@ -325,7 +325,7 @@ describe('why deals happen', () => {
 describe('paying for it', () => {
   it('01: cash or stock as the seller', () => {
     const kept = (value: number) => value - 0.2 * (value - 10), tax = 0.2 * (50 - 10);
-    figures('ma.structure-01', '$10m $50m 20% 40%', { short: [$(tax)], full: [$(50 - 10), $(tax), $(kept(50)), $(kept(50 * 0.8)), $(kept(50 * 1.2))] });
+    figures('ma.structure-01', '$10m $50m 20% 40% 80%', { short: [$(tax)], full: [$(50 - 10), $(tax), $(kept(50)), $(kept(50 * 0.8)), $(kept(50 * 1.2))] });
   });
   it('02: paying with stock that is too expensive', () => {
     const issued = 500 / 50;

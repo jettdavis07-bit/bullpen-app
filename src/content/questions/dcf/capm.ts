@@ -27,7 +27,7 @@ export const questions: Question[] = [
   {
     id: 'dcf.capm-02', skills: ['dcf.capm'], level: 1, asks: 4,
     ask: 'What does a beta of 1.5 tell you?',
-    short: 'That the share tends to move one and a half times as much as the market. When the market goes up 10%, this one has tended to go up about 15%, and the same on the way down. A beta of 1 moves with the market, and 0.5 moves half as much. It only measures risk that comes from the whole market. A small drug company can jump around on trial results and still have a modest beta, because that news has nothing to do with the economy.',
+    short: 'That the share tends to move one and a half times as much as the market. When the market goes up 10%, this one has tended to go up about 15%, and the same on the way down. So shareholders want a higher return. A beta of 1 moves with the market, and 0.5 moves half as much. It only measures risk that comes from the whole market. A small drug company can jump around on trial results and still have a modest beta, because that news has nothing to do with the economy.',
     full: 'Shares move for two kinds of reasons. Some news hits everyone, such as a recession. Some hits one company, such as a lawsuit.\n\nSomeone who owns a hundred different shares hardly notices the second kind, because good and bad surprises cancel out. The first kind stays, however many shares you own. So [[CAPM]] pays investors only for the first kind, and [[beta]] measures how much of it a share has.\n\nIt comes from comparing the share’s past returns with the market’s, often over two years of weekly returns or five years of monthly ones.\n\nWith a 4% risk-free rate and a 5% premium:\n\n| Beta | Cost of equity |\n|---|---:|\n| 0.5 | 6.5% |\n| 1.0 | 9.0% |\n| 1.5 | 11.5% |',
     points: [
       { id: 'size', text: 'The share tends to move about 1.5 times as much as the market, up and down.', must: true },
@@ -60,7 +60,7 @@ export const questions: Question[] = [
     trap: 'Using the competitor’s 1.3 as it stands. That gives your company the risk of someone else’s loans.',
     follow: [
       { ask: 'Same business, twice the debt. What happens to the cost of equity?', answer: 'It goes up. Lenders are paid first, so shareholders take all of the swing in profit, and there’s now more of it for each dollar they own. The unlevered beta hasn’t changed.' },
-      { ask: 'What does that formula take for granted?', answer: 'That the debt itself carries no market risk, and that the company can always use the tax saving. That’s fine for moderate debt. For a heavily indebted company it puts the relevered beta too high, so some people use a version that gives the debt a beta of its own.' },
+      { ask: 'What does that formula take for granted?', answer: 'That the debt itself carries no market risk, that the company owes the same amount year after year, and that it can always use the tax saving. That’s fine for moderate debt. For a heavily indebted company it puts the relevered beta too high, so some people use a version that gives the debt a beta of its own.' },
     ],
     options: [
       { text: 'To compare how risky businesses are without their different amounts of debt', correct: true, why: 'Debt makes shares swing more. Take each company’s debt out, then put your own back in.' },
@@ -106,17 +106,17 @@ export const questions: Question[] = [
     trap: 'Choosing the three-month bill because it is the safest. Its rate could double or halve within a year, and most of the cash you are discounting comes much later than that.',
     follow: [
       { ask: 'The company earns everything in Brazil. Do you still use US Treasuries?', answer: 'Only if the forecast is in dollars, and then I’d add something for the extra risk of the country. If the cash flows are in reais, the rate has to be a Brazilian one, because local inflation is in both.' },
-      { ask: 'Today’s yield, or an average of the last few years?', answer: 'Today’s. The valuation is as of today, and an investor could buy the bond today. Some valuation firms use a smoothed rate when yields look unusually low, and they say so when they do.' },
+      { ask: 'Today’s yield, or an average of the last few years?', answer: 'Today’s. The valuation is as of today, and an investor could buy the bond today. In late December 2026 the ten-year paid about 5%, and I’d look it up again on the day. Some valuation firms use a smoothed rate when yields look unusually low, and they say so when they do.' },
     ],
   },
   {
     id: 'dcf.capm-06', skills: ['dcf.capm'], level: 2, asks: 3,
     ask: 'What’s the equity risk premium, and what number would you use?',
-    short: 'It’s the extra return investors want for owning shares in general instead of government bonds. I’d use about 5% to 6%, which is common, and I’d check what my bank uses. You can estimate it from history, by how much shares have beaten bonds over many decades. Or you can work out what return today’s share prices imply. The two don’t match exactly. It matters: at a beta of 1.2, one more point of premium adds 1.2 points to the cost of equity.',
+    short: 'It’s the extra return investors want for owning shares in general instead of government bonds. I’d use about 5%. Anything from 4.5% to 6% is common, so I’d check what my bank uses. You can estimate it from history, by how much shares have beaten bonds over many decades. Or you can work out what return today’s share prices imply. The two don’t match exactly. It matters: at a beta of 1.2, one more point of premium adds 1.2 points to the cost of equity.',
     full: 'If a long government bond pays 4% and investors expect about 9% from shares, the premium is 5%. It is the price of accepting that shares can fall by a third in a bad year.\n\nThere are two ways to estimate it:\n\n- **Look back.** Take the average yearly return on US shares over many decades and subtract the return on long government bonds. Depending on the years and the kind of average, that gives anything from about 4% to 7%.\n- **Look at today’s prices.** Find the discount rate at which all the dividends and buybacks people expect add up to what the market costs today, then subtract the bond yield.\n\nThere is one premium for the whole market. [[Beta]] is what makes it larger or smaller for one company.\n\n> say: I would use my bank’s number and show the value with the premium half a point higher and lower.',
     points: [
       { id: 'what', text: 'The extra return for owning shares over government bonds.', must: true },
-      { id: 'number', text: 'Gives a number in a sensible range, such as 5% to 6%.', must: true },
+      { id: 'number', text: 'Gives a number in a sensible range, such as 4.5% to 6%.', must: true },
       { id: 'how', text: 'Names a way to estimate it: past returns, or what today’s prices imply.' },
       { id: 'same', text: 'It is the same for every company in the market.' },
     ],
@@ -129,7 +129,7 @@ export const questions: Question[] = [
   {
     id: 'dcf.capm-07', skills: ['dcf.capm', 'dcf.sens'], level: 3, asks: 2,
     ask: 'Our client is a $150m company. Should its cost of equity be higher because it’s small?',
-    short: 'Many banks and valuation firms would add a size premium, often a few points for a company this small, because very small companies have historically earned more than CAPM predicts. The evidence since the 1980s is much weaker, so some people refuse to. I’d say which one I did and show both. It matters: with cash flow growing 3%, going from 10% to 12% takes about 22% off the value. And if I add it, I wouldn’t also cut the forecast for the same risk.',
+    short: 'Many banks and valuation firms would add a size premium, often a few points for a company this small, because very small companies have historically earned more than CAPM predicts. The evidence since the 1980s is much weaker, so some people refuse to. I’d add it, as many banks do, and show the value without it as well. It matters: with cash flow growing 3%, going from 10% to 12% takes about 22% off the value. And once it’s in, I wouldn’t also cut the forecast for the same risk.',
     full: 'Small companies really are riskier in ways you can name. They may have one plant, one big customer, and few banks willing to lend.\n\nThere are two ways to deal with that.\n\n**Raise the rate.** Valuation firms publish tables of how much more small companies have earned than [[CAPM]] predicts. The [[size premium]] in them is close to nothing for large companies and several points for the smallest.\n\n**Change the forecast.** Put the risk where it belongs: a case in which the big customer leaves, weighted by how likely that is.\n\nThe size of the choice, on $10m of cash flow next year growing 3%:\n\n| Cost of equity | Value |\n|---|---:|\n| 10% | $143m |\n| 12% | $111m |\n\nIn practice you will see the first way more often. People who study the data argue for the second, because small companies have not reliably beaten CAPM for decades.',
     points: [
       { id: 'what', text: 'Explains the size premium: extra return added for very small companies.', must: true },

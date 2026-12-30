@@ -65,7 +65,7 @@ export const lesson: Lesson = {
         text: 'What does the rule say for doubling in four years? Start there, and then find the real answer.',
         done: ({ grow }) => Math.abs(grow - 0.19) < 1e-9,
         hint: '72 over 4 is 18. Is it four years yet at 18%?',
-        after: 'The rule says 18%, and the real answer is 19%. Growth and years move a lot, and the two multiplied hardly move at all. That is the [[rule of 72]]. It is closest near 8%. Above 15% it runs low, so add a point or two before you say it.',
+        after: 'The rule says 18%, and the real answer is 19%. Growth and years move a lot, and the two multiplied hardly move at all. That is the [[rule of 72]]. It is closest near 8%. Between 15% and 25% it runs low, so add a point or two before you say it. Above that it misses by more.',
       },
     }),
     scene(
@@ -112,6 +112,6 @@ export const lesson: Lesson = {
         ],
       };
     }),
-    keep('It doubled in six years, and 72 over 6 is 12% a year. If it grew far more than double, count the doublings, and above 15% add a point or two.'),
+    keep('It doubled in six years, and 72 over 6 is 12% a year. If it grew far more than double, count the doublings, and between 15% and 25% add a point or two.'),
   ],
 };

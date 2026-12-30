@@ -90,6 +90,7 @@ export const TIMING: EventKind[] = [
         entry: (v) => ({ postings: [dr('sga', v.expected), cr('accrued', v.expected)], tax: v.tax }),
         why: (v) => ({
           'is.sga': `The loss is likely and can be estimated, so US rules charge the ${$(v.expected)} now, before any judge decides.`,
+          'is.taxCurrent': `The question says the charge is deductible now, which saves ${$(v.expected * v.tax)}. In practice the tax return waits until the money is paid, and until then the saving is a deferred tax asset.`,
           'cf.accrued': `The ${$(v.expected)} came off net income and has not been paid, so it goes back.`,
           'bs.accrued': `The company expects to owe ${$(v.expected)}, so it goes on the books as a liability.`,
         }),

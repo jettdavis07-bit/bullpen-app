@@ -134,7 +134,7 @@ it('lbo.su-01: both sides of the table', () => {
   const uses = 500 + 15 + 10, debt = 200 + 100, equity = 25 + 200;
   expect(debt + equity).toBe(uses);
   expect(debt / 50).toBe(6);
-  proves('lbo.su-01', { short: [$(uses), $(debt), $(uses - debt - 25)], full: [$(uses), $(debt), $(equity), pct(equity / uses, 0)], follow: [pct(equity / uses, 0), `lose ${pct(1 - debt / 500, 0)} of its value`] }, ['$500m', '$15m', '$10m', '$25m', '$200m', '$100m', '$50m']);
+  proves('lbo.su-01', { short: [$(uses), $(debt), $(uses - debt - 25)], full: [$(uses), $(debt), $(equity), pct(equity / uses, 0)], follow: [pct(equity / uses, 0), `lose ${pct(1 - debt / 500, 0)} of its value`] }, ['$500m', '$15m', '$10m', '$25m', '$200m', '$100m', '$50m', '2026']);
 });
 
 it('lbo.su-02: the size of the check', () => {
@@ -162,7 +162,7 @@ it('lbo.su-04: the balance sheet the day after', () => {
   expect(500 - 80).toBeGreaterThan(120);
   for (const cells of [['Goodwill', 0, goodwill], ['Total assets', 230, assets], ['Debt', 80, debt], ['Equity', 120, equity], ['Total', 230, assets]] as const) expect(fullOf('lbo.su-04')).toMatch(row(...cells.map(String)));
   expect(goodwill / assets).toBeGreaterThan(0.5);
-  proves('lbo.su-04', { short: [$(goodwill)], full: [$(equityIn), goodwill, assets, debt, equity, equityIn] }, ['$200m', '$500m', '$15m', '$300m', '230', '30', '80', '120', '500', '300', '$9m', '$6m']);
+  proves('lbo.su-04', { short: [$(goodwill)], full: [$(equityIn), goodwill, assets, debt, equity, equityIn], follow: [`${$(goodwill)} of it is ${$(goodwill / 15)} a year`, `saves ${$((goodwill / 15) * T)} of tax`] }, ['15', '25%', '$200m', '$500m', '$15m', '$300m', '230', '30', '80', '120', '500', '300', '$9m', '$6m']);
 });
 
 /** Cash before interest each year in the running example: the amount that takes $300m of debt at 8% (6% after tax) down to $200m in five years. */
@@ -285,13 +285,14 @@ it('lbo.paper-04: which way the shortcuts push', () => {
 });
 
 it('lbo.paper-05: one year of paydown', () => {
+  const allowed = 0.3 * 80, capped = (80 - 10 - allowed) * T; // the limit on deducting interest, 30% of EBITDA
   const cash = (e: number): number => e - 30 - (e - 10 - 30) * T - 14 - 1, tax = (80 - 40) * T, none = 80 - cash(80) / (1 - T);
   expect(cash(none)).toBeCloseTo(0, 9);
   expect((80 - 40) * (1 - T) + 10 - 14 - 1).toBe(cash(80));
   proves('lbo.paper-05', {
-    short: [`${$(cash(80))}.`, $(80 - 40), `tax is ${$(tax)}`, `That’s ${$(30 + tax + 14 + 1)}`], full: ['40', cash(80), 'Net income is 30'], points: [$(tax), $(cash(80))], trap: [$(cash(80) - 10)], follow: [$(25 * 0.1), `about ${$(2.5 * (1 - T))} more`, `about ${$(none, 0)}`, '75 cents', `about ${$(cash(80) / (1 - T), 0)}`],
+    short: [`${$(cash(80))}.`, $(80 - 40), `tax is ${$(tax)}`, `That’s ${$(30 + tax + 14 + 1)}`], full: ['40', cash(80), 'Net income is 30', `so ${$(allowed)} here`, `tax is ${$(capped)} and ${$(80 - 30 - capped - 14 - 1)} is left`], points: [$(tax), $(cash(80))], trap: [$(cash(80) - 10)], follow: [$(25 * 0.1), `about ${$(2.5 * (1 - T))} more`, `about ${$(none, 0)}`, '75 cents', `about ${$(cash(80) / (1 - T), 0)}`],
     options: [$(cash(80)), $(cash(80) - 10), $(cash(80) + tax), $(80 - 30 - (80 - 30) * T - 15)],
-  }, ['$80m', '$30m', '$10m', '$14m', '$1m', '25%', '80', '30', '14', '10%']);
+  }, ['$80m', '$30m', '$10m', '$14m', '$1m', '25%', '80', '30', '14', '10%', '30%']);
 });
 
 it('lbo.paper-06: how fast EBITDA must grow', () => {
@@ -330,7 +331,7 @@ it('lbo.debt-03: a normal year and a bad one', () => {
 it('lbo.debt-04: how far to the limit', () => {
   const at = 250 / 6;
   expect(250 / 50).toBe(5);
-  proves('lbo.debt-04', { short: [`below about ${$(at, 0)}`, 'five times'], full: [pct(1 - at / 50, 0)], follow: [$(6 * 40), $(250 - 6 * 40)] }, ['$250m', '$50m', '$40m', '1%']);
+  proves('lbo.debt-04', { short: [`below about ${$(at, 0)}`, 'five times'], full: [pct(1 - at / 50, 0)], follow: [$(6 * 40), $(250 - 6 * 40), `about ${$(at - 40)} is enough`, `six times ${$(at)}`] }, ['$250m', '$50m', '$40m', '1%']);
 });
 
 it('lbo.debt-05: the cheap loan first', () => {

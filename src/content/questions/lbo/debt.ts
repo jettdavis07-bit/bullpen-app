@@ -38,7 +38,7 @@ export const questions: Question[] = [
     ],
     trap: 'Thinking that A is paid before B if the company fails. They usually rank the same. The letter describes how the loan is repaid and who buys it.',
     follow: [
-      { ask: 'If only 1% has to be paid, does the company sit on the rest of its cash?', answer: 'Usually not. Most of these loans make it hand over part of its spare cash each year. It can also pay early if it wants to. After the first six months or a year, that’s normally free.' },
+      { ask: 'If only 1% has to be paid, does the company sit on the rest of its cash?', answer: 'Usually not. Most of these loans make it hand over part of its spare cash each year. It can also pay early from its own cash, normally for free. There is often a 1% fee in the first six months, but only for swapping the loan for a cheaper one.' },
       { ask: 'What does the lender in a term loan B worry about most?', answer: 'The last payment. Nobody expects the company to have $188m in the bank in year seven. It will have to borrow again, or be sold. So the lender is really betting that someone will want this company, or its debt, seven years from now.' },
     ],
   },
@@ -74,7 +74,7 @@ export const questions: Question[] = [
     trap: 'Thinking a covenant is only broken when a payment is missed. A company can pay every bill on time and still break one.',
     follow: [
       { ask: 'Why doesn’t the lender just take the company?', answer: 'It lends money for a living and has no wish to run a chain of gyms. If the company can still pay, a fee and a higher rate are worth more than a rushed sale.' },
-      { ask: 'EBITDA is now $40m. What would the owners have to put in to get back to six times?', answer: 'Six times $40m is $240m, and the company owes $250m. So $10m of new money, used to pay down debt, would do it. Many contracts let the owners do this a limited number of times.' },
+      { ask: 'EBITDA is now $40m. What would the owners have to put in to get back to six times?', answer: 'Six times $40m is $240m, and the company owes $250m, so $10m used to pay down debt would do it. In most US loan contracts it takes much less, because the owners’ money counts as extra EBITDA in the test. Then about $1.7m is enough, since six times $41.7m is $250m. The contract limits how often they can do this.' },
     ],
     options: [
       { text: 'A promise in the loan contract, and breaking it lets the lender step in', correct: true, why: 'For example, debt stays under six times EBITDA. Breaking it usually costs a fee or a higher rate.' },

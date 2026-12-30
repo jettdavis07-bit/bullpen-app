@@ -13,7 +13,7 @@ export const INVENTORY: EventKind[] = [
         ask: (v) => `A company buys ${$(v.cost)} of inventory with cash. Walk me through the three statements.`,
         entry: (v) => ({ postings: [dr('inventory', v.cost), cr('cash', v.cost)] }),
         why: (v) => ({ 'bs.inventory': `The goods are on hand, at the ${$(v.cost)} they cost.` }),
-        say: (v) => `Nothing happens on the income statement, because the goods have not been sold. Inventory only becomes an expense when it is sold. On the cash flow statement, the ${$(v.cost)} increase in inventory comes off cash from operations. On the balance sheet, cash is down ${$(v.cost)} and inventory is up ${$(v.cost)}. One asset was swapped for another, so total assets do not change.`,
+        say: (v) => `Nothing happens on the income statement, because the goods have not been sold. Inventory becomes an expense when it is sold. On the cash flow statement, the ${$(v.cost)} increase in inventory comes off cash from operations. On the balance sheet, cash is down ${$(v.cost)} and inventory is up ${$(v.cost)}. One asset was swapped for another, so total assets do not change.`,
         slips: (v) => [
           { line: 'is.cogs', value: v.cost, note: 'You expensed the goods on the day they were bought. They become cost of goods sold when a customer buys them.' },
           { line: 'cf.inventory', value: v.cost, note: 'More inventory means cash went out to buy it, so this line is a minus.' },

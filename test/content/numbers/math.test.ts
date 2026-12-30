@@ -227,7 +227,7 @@ describe('math.est', () => {
   it('03: tennis balls', () => {
     const room = 20 * 15 * 9, perFoot = 4.5 ** 3;
     expect(12 / 2.7).toBeLessThan(4.5); expect(12 / 2.57).toBeGreaterThan(4.5); // the official sizes, in inches
-    const poured = (0.64 * room * 12 ** 3) / ((4 / 3) * Math.PI * (2.6 / 2) ** 3);
+    const poured = (0.64 * room * 12 ** 3) / ((4 / 3) * Math.PI * (12 / 4.5 / 2) ** 3); // the same ball as in the neat rows: 4.5 to a foot
     says(all, 'math.est-03', { short: ['About 250,000', `${comma(room)} cubic feet`, 'about 90', `about ${comma(near(room * 90, 10_000))}`], full: [`20 × 15 × 9 = ${comma(room)}`, `4.5 × 4.5 × 4.5 = ${round(perFoot)}`, `about ${comma(round(room * round(perFoot), -3))}`, `about ${comma(round(poured / 5000) * 5000)}`], follow: ['Eight times', 'about two million'], options: ['About 36,000', `About ${comma(room)}`, 'more than 9,000 in a cubic foot'] });
     expect(room * perFoot * 8).toBeCloseTo(2e6, -5); expect(room * 13.5).toBeCloseTo(36_450, 6); expect(25e6 / room).toBeGreaterThan(9000); right('math.est-03', '250,000');
   });
@@ -259,8 +259,9 @@ describe('math.est', () => {
     expect(empty + seats * 220 + fuel).toBeLessThan(174_200); expect(46_062).toBeGreaterThan(seats * 220);
   });
   it('08: an airline’s fuel, against a real one', () => {
-    const day = 800 * 10 * 800, year = (day * 365) / 1e9, bill = year * 2.5, real = { gallons: 2.169, paid: 5.24, price: 2.41, planes: 803, costs: 27.635 };
-    says(all, 'math.est-08', { short: ['Close to $6 billion', '8,000 gallons a day', `${day / 1e6} million a day`, `about ${round(year, 1)} billion`, `about $${round(bill, 1)} billion`, `about $${round(bill / 0.2 / 10) * 10} billion in all`], full: ['One plane, one day | 8,000 gallons', `${day / 1e6}m gallons`, `| ${round(year, 1)}bn gallons`, `| $${round(bill, 1)}bn`], follow: [`About $${near(year * 0.1 * 1000, 10)} million`, '42 gallons', `about ${round((10 / 42) * 100)} cents`, `about $${round((round(year, 1) * 1000 * round(10 / 42, 2)) / 50) * 50} million`] });
+    const day = 800 * 10 * 800, year = (day * 365) / 1e9, bill = year * 2.5, real = { gallons: 2.169, paid: 5.24, price: 2.41, planes: 803, costs: 27.635 }, now = { price: 3.92 }; // third quarter of 2026
+    expect(year * 4).toBeGreaterThan(9);
+    says(all, 'math.est-08', { short: ['Close to $6 billion', '8,000 gallons a day', `${day / 1e6} million a day`, `about ${round(year, 1)} billion`, `about $${round(bill, 1)} billion`, `about $${round(bill / 0.2 / 10) * 10} billion in all`], full: [`paid $${now.price}, and at that price our guess would be about $${round(year * now.price, 1)}bn`, 'One plane, one day | 8,000 gallons', `${day / 1e6}m gallons`, `| ${round(year, 1)}bn gallons`, `| $${round(bill, 1)}bn`], follow: [`About $${near(year * 0.1 * 1000, 10)} million`, '42 gallons', `about ${round((10 / 42) * 100)} cents`, `about $${round((round(year, 1) * 1000 * round(10 / 42, 2)) / 50) * 50} million`] });
     // Looked up: the airline’s own results for 2025, and its annual report for the price in 2023.
     expect(real.gallons * real.price).toBeCloseTo(real.paid, 1);
     says(all, 'math.est-08', { full: [`had ${real.planes} of them`, `${round(real.gallons, 2)}bn gallons`, `$${real.price} for each`, `$${real.paid}bn`, `${p(real.paid / real.costs)} of its operating costs`, `about ${p(bill / real.paid - 1)} too high`, `about $${round((2.89 - 2.41) * real.gallons)}bn a year`] });

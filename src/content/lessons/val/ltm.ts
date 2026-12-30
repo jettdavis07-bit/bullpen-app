@@ -83,7 +83,7 @@ export const lesson: Lesson = {
       ['renata', 'Our company is at 9x the last twelve months. You have put it next to a peer at 8x. Eight times what?'],
       ['theo', 'Eight times what it should make next year.'],
       ['renata', 'So which of the two is cheaper?'],
-      ['dana', 'Nobody can tell from this page. Use the same twelve months for both. The last twelve have happened, so nobody can argue with them. Next year is fairer to a company that is growing, if you trust the forecast.'],
+      ['dana', 'Nobody can tell from this page. Use the same twelve months for both. The last twelve have happened, so there is less to argue about. Next year is fairer to a company that is growing, if you trust the forecast.'],
     ),
     play({
       title: 'This year, but whose?',

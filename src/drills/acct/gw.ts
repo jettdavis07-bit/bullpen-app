@@ -35,7 +35,7 @@ const AFTER: Card[] = [
   ['Retained earnings', 'down', 'They fall with net income.'],
   ['Shareholders’ equity', 'down', 'The loss belongs to the shareholders.'],
   ['Earnings per share this year', 'down', 'Net income is lower and the share count is the same.'],
-  ['EBITDA', 'same', 'Write-downs come off below EBITDA.'],
+  ['EBITDA', 'same', 'Bankers leave write-downs out of EBITDA. A public company that does so has to call it adjusted EBITDA.'],
   ['Cash', 'same', 'The money was spent when the deal was done.'],
   ['Debt', 'same', 'What it owes its lenders does not change.'],
   ['The tax bill', 'same', 'It bought shares, so the tax return never deducts this goodwill.'],

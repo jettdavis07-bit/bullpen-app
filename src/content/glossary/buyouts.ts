@@ -5,7 +5,7 @@ export const buyouts: Entry[] = [
   // ---------------------------------------------------------------- the deal
   {
     name: 'Leveraged buyout', aka: ['LBO', 'buyout'], skill: 'lbo.basics', see: ['private-equity', 'sources-and-uses', 'irr', 'paper-lbo'],
-    def: 'Buying a company mostly with borrowed money, which the company itself pays back. The buyer sells it some years later.',
+    def: 'Buying a company using a lot of borrowed money, which the company itself pays back. The buyer sells it some years later.',
     example: 'Pay $500m, with $300m of debt and $200m of equity. Repay $150m of the debt and sell for $600m. The equity gets $450m, or 2.25 times its money.',
     watch: 'The company owes the debt, so the most the fund can lose is the equity it put in.',
   },

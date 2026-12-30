@@ -100,7 +100,7 @@ export const questions: Question[] = [
     ],
     trap: 'Agreeing that the model is wrong and typing in $20m. That counts the interest saving once in the cash flow and again in WACC.',
     follow: [
-      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. It runs out in the end, so I’d keep it out of the terminal value.' },
+      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. The tax saved on each machine is paid later, and once the company has settled down the yearly gain is small, so I’d keep it out of the terminal value.' },
       { ask: 'Which tax rate do you use?', answer: 'The rate on the next dollar of profit: 21% federal plus state tax, which comes to around 25% for many US companies. The rate a company reports can be lower because of credits or foreign income that may not last.' },
     ],
   },
@@ -117,7 +117,7 @@ export const questions: Question[] = [
     ],
     trap: 'Adding back all $20m of interest. The company also saved $5m of tax on it, and without the debt that saving would be gone.',
     follow: [
-      { ask: 'What if I start you from cash flow from operations?', answer: 'That’s $80m here: $60m plus $30m less $10m. I add back the $15m of after-tax interest and take off $40m of capital spending, and I’m at $55m again.' },
+      { ask: 'What if I start you from cash flow from operations?', answer: 'That’s $80m here: $60m plus $30m less $10m. I add back the $15m of after-tax interest and take off $40m of capital spending, and I’m at $55m again. At a real company I’d also take out the stock pay, because operating cash flow adds it back.' },
       { ask: 'And if the company had no debt?', answer: 'Then there’s no interest to put back. Net income is already EBIT after tax, and I go straight to depreciation, capital spending and working capital.' },
     ],
     options: [

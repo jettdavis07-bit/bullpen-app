@@ -64,7 +64,7 @@ export const questions: Question[] = [
       { ask: 'Who ends up with the cash when a private company is sold?', answer: 'Usually the seller. Most private deals are priced cash-free and debt-free: the seller keeps the cash, pays off the debt, and the buyer pays for the business alone.' },
     ],
     options: [
-      { text: 'A buyer gets it back, and the business can earn its EBITDA without it', correct: true, why: 'Pay $1bn, find $200m in the bank, and the business cost $800m.' },
+      { text: 'A buyer gets it back, and EBITDA does not depend on it', correct: true, why: 'Pay $1bn, find $200m in the bank, and the business cost $800m.' },
       { text: 'It is already counted inside EBITDA', why: 'EBITDA is a profit figure. Even the interest earned on cash comes in below it.' },
       { text: 'It will be paid out to the shareholders as a dividend', why: 'It might be or it might not. It comes off either way.' },
       { text: 'It cancels debt that was counted twice', why: 'Debt is counted once. Cash comes off because of what it is worth to a buyer.' },
@@ -106,7 +106,7 @@ export const questions: Question[] = [
     options: [
       { text: 'Yes, when its net cash is more than its shares are worth', correct: true, why: 'Shares worth $80m and $100m of cash give minus $20m.' },
       { text: 'No, because a business cannot be worth less than zero', why: 'The sum can come out below zero, and a business that will lose money for years can be worth less than nothing to its owner.' },
-      { text: 'Yes, when it has more debt than equity', why: 'Debt is added, so more of it pushes enterprise value up.' },
+      { text: 'Yes, when it has more debt than equity', why: 'Debt is added in the bridge, so it can never take the total below zero.' },
       { text: 'Only if the share price goes below zero', why: 'Share prices stop at zero. It is the cash that takes the total below zero.' },
     ],
   },
@@ -145,7 +145,7 @@ export const questions: Question[] = [
     trap: 'Using the $500m because it has been audited. The audit says the record is fair. It says nothing about what the shares are worth today.',
     follow: [
       { ask: 'When would the market value be lower than book?', answer: 'When investors think the assets will earn less than they should, or that the books are too generous, for example with goodwill from a bad deal. A write-down often comes later.' },
-      { ask: 'Where does book value matter more?', answer: 'Banks and insurers. Most of what they own is loans and bonds, usually carried fairly close to what they are worth, so price to book tells you something about them.' },
+      { ask: 'Where does book value matter more?', answer: 'Banks and insurers. Most of what they own is loans and bonds, carried fairly close to what they are worth unless interest rates have jumped, so price to book tells you something about them.' },
     ],
     options: [
       { text: 'The $2bn, because it is what the shares are worth today', correct: true, why: 'Book equity records what was paid in and kept. It does not look forward.' },

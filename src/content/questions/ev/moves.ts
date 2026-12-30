@@ -110,7 +110,7 @@ export const questions: Question[] = [
       { ask: 'What happens to EV/EBITDA that day?', answer: 'It goes up, because the value is in at once and the earnings aren’t. If enterprise value was $1bn on $100m of EBITDA, the multiple goes from 10 to 12 times until the factory starts to earn.' },
     ],
     options: [
-      { text: 'Enterprise value rises by $200m; equity value holds if the factory is worth its cost', correct: true, why: 'Cash went down, and the business got bigger by the same amount.' },
+      { text: 'Enterprise value rises by $200m; equity value holds', correct: true, why: 'Cash went down and the business got bigger by the same amount, as long as the factory is worth what it cost.' },
       { text: 'Neither changes, because one asset has replaced another', why: 'Right for the balance sheet. In the bridge, cash comes off and a factory does not.' },
       { text: 'Both fall by $200m, because the cash has been spent', why: 'The company has a factory to show for it.' },
       { text: 'Equity value rises by $200m; enterprise value holds', why: 'The shareholders have a new factory and $200m less in the bank, so they are even.' },
@@ -141,7 +141,7 @@ export const questions: Question[] = [
   },
   {
     id: 'ev.moves-07', skills: ['ev.moves', 'ma.structure'], level: 3, asks: 3,
-    ask: 'A company buys a competitor for $500m. What happens to its enterprise value and equity value if it pays with new debt? And if it pays with its own stock?',
+    ask: 'A company buys a competitor that has no debt for $500m. What happens to its enterprise value and equity value if it pays with new debt? And if it pays with its own stock?',
     short: 'Enterprise value goes up by $500m either way, because the company now owns a second business worth $500m. How it pays decides who that value belongs to. With new debt, the lenders put up the money, so equity value stays the same. With stock, the competitor’s owners become shareholders, so equity value goes up by $500m. That assumes the price was fair. If it paid $50m too much, both values come out $50m lower than that.',
     full: 'Here is a buyer with $2,000m of equity value and $500m of net debt.\n\n| | Before | Pays with debt | Pays with stock |\n|---|---|---|---|\n| Equity value | $2,000m | $2,000m | $2,500m |\n| Plus net debt | $500m | $1,000m | $500m |\n| Enterprise value | $2,500m | $3,000m | $3,000m |\n\nNow say the competitor was only worth $450m. [[Enterprise value]] is then $2,950m, so [[equity value]] is $1,950m with debt, or $2,450m with stock.\n\nWho loses that $50m depends on how it paid. With debt, the buyer’s own shareholders lose all of it. With stock, the competitor’s owners now hold 20% of the combined company, so they lose some of it with everybody else. The buyer’s own shareholders are down $40m.\n\nThat is one reason a seller looks hard at a buyer who offers stock.',
     points: [
@@ -173,7 +173,7 @@ export const questions: Question[] = [
       { ask: 'Could it ever cost the company real money?', answer: 'It can. Some loans test how much book equity a company has, and a big write-down can break the test. Then the lenders have a say, and they may charge for it.' },
     ],
     options: [
-      { text: 'Nothing directly, because no cash moves and the shares are at market value', correct: true, why: 'The share price may still move if the write-down is news to investors.' },
+      { text: 'Nothing directly, because only the books change', correct: true, why: 'The share price may still move if the write-down is news to investors.' },
       { text: 'It falls by $300m, because the company owns less', why: 'Its book value falls. Enterprise value is built from market values.' },
       { text: 'It falls by $225m, which is the write-down after tax', why: 'Goodwill write-downs usually save no tax, and the market value of the shares does not follow the books.' },
       { text: 'It rises, because debt is now larger next to equity', why: 'Only next to book equity. Debt and the market value of the shares are what they were.' },
@@ -208,7 +208,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying debt is always good because it is cheaper than equity. Each extra dollar of debt makes the rest of the debt and the equity riskier, so both cost more.',
     follow: [
-      { ask: 'What does more debt do to WACC?', answer: 'It goes down at first, because debt is cheaper than equity and its interest is deductible. Past a point, lenders and shareholders both ask for more to make up for the risk, and it goes back up.' },
+      { ask: 'What does more debt do to WACC?', answer: 'It goes down at first, mainly because interest is deductible. Debt is cheaper than equity too, but adding it makes the shares riskier, so shareholders ask for more and most of that gain is lost. Past a point, lenders ask for more as well, and it goes back up.' },
       { ask: 'Then why do people say that raising debt changes nothing?', answer: 'Because that question is about the day the money comes in. Debt and cash go up together and the business is the same. The tax saving and the risk come from keeping the debt for years, so I’d mention them second.' },
     ],
   },

@@ -16,14 +16,14 @@ export const questions: Question[] = [
     trap: 'Listing only the price under uses. The fees and the cash have to be paid by someone, and it is nearly always the fund.',
     follow: [
       { ask: 'The company already has cash in the bank. Where does that go?', answer: 'It depends on the deal. In a cash-free deal the seller keeps it, so it isn’t in the table at all. If the buyer gets to use it, it’s a source.' },
-      { ask: 'Why do lenders care about that 43%?', answer: 'It’s the cushion below them, because the owners lose their money first. The company cost $500m and owes $300m, so it could lose 40% of its value before the lenders lose a dollar. They usually want the owners to put in between a third and a half of the money.' },
+      { ask: 'Why do lenders care about that 43%?', answer: 'It’s the cushion below them, because the owners lose their money first. The company cost $500m and owes $300m, so it could lose 40% of its value before the lenders lose a dollar. In 2026 many private lenders want the owners to put in at least half of the money, so 43% would look a little thin.' },
     ],
   },
   {
     id: 'lbo.su-02', skills: ['lbo.su', 'lbo.paper'], level: 2, asks: 4,
     ask: 'You’re buying a company with $80m of EBITDA for nine times. Lenders will give you five times. Fees are $20m, and the company needs $10m of cash. How big is your check?',
     short: '$350m. The price is nine times $80m, so $720m. Add $20m of fees and $10m of cash, and I need $750m in total. Lenders give me five times $80m, which is $400m. The rest is mine: $350m, or about 47% of the total. If they only gave four times, I’d have to find another $80m, and my check would be $430m. That’s a big change in my return with the same company at the same price.',
-    full: 'Always in the same order: uses first, then debt, then the difference.\n\n| $ millions | At 5x debt | At 4x debt |\n|---|---:|---:|\n| Price, 9 x 80 | 720 | 720 |\n| Fees | 20 | 20 |\n| Cash for the company | 10 | 10 |\n| **Total uses** | **750** | **750** |\n| Debt | 400 | 320 |\n| **Your check** | **350** | **430** |\n| Your share | 47% | 57% |\n\nThere is a quicker way for a rough answer. You pay nine and borrow five, so four times EBITDA is yours, which is $320m. Then add the fees and the cash.\n\nThis is also why deals dry up when lenders get nervous. Nothing about the company has changed, but the buyer has to write a check that is almost a quarter larger and earns the same dollars on it.',
+    full: 'Always in the same order: uses first, then debt, then the difference.\n\n| $ millions | At 5x debt | At 4x debt |\n|---|---:|---:|\n| Price, 9 x 80 | 720 | 720 |\n| Fees | 20 | 20 |\n| Cash for the company | 10 | 10 |\n| **Total uses** | **750** | **750** |\n| Debt | 400 | 320 |\n| **Your check** | **350** | **430** |\n| Your share | 47% | 57% |\n\nThere is a quicker way for a rough answer. You pay nine and borrow five, so four times EBITDA is yours, which is $320m. Then add the fees and the cash.\n\nThis is also why deals dry up when lenders get nervous. Nothing about the company has changed, but the buyer has to write a check that is almost a quarter larger, and the extra money earns only the interest it saves.',
     points: [
       { id: 'price', text: 'Gets the price: $720m.' },
       { id: 'uses', text: 'Adds fees and cash: $750m in total.', must: true },
@@ -78,8 +78,8 @@ export const questions: Question[] = [
     ],
     trap: 'Adding the fund’s equity on top of the old equity. The old owners have been paid and are gone, so their equity goes to zero first.',
     follow: [
-      { ask: 'In a real deal, is all of it goodwill?', answer: 'No. Accountants first look for things of value that the old balance sheet didn’t show, such as the brand and the customer list. Those get their own line and are written off over some years. Goodwill is what’s left after that.' },
-      { ask: 'Does the goodwill change the cash flow?', answer: 'Not by itself. It isn’t cash, and it isn’t written off every year for US listed companies. It matters if the business does badly, because then it has to be written down, and that makes for an ugly year on paper.' },
+      { ask: 'In a real deal, is all of it goodwill?', answer: 'No. Accountants first look for things of value that the old balance sheet didn’t show, such as the brand and the customer list. Those get their own line, and most of them are written off over some years. In a purchase of the shares they also bring a deferred tax liability. Goodwill is what’s left after all that.' },
+      { ask: 'Does the goodwill change the cash flow?', answer: 'The accounting doesn’t. Goodwill isn’t cash, and writing it down later isn’t cash either. Taxes can. If we buy only the assets, or the shares under a special tax election, US law lets the company deduct the goodwill over 15 years. $300m of it is $20m a year, which saves $5m of tax at 25%.' },
     ],
     options: [
       { text: 'New debt, new equity, and the price above net assets as goodwill', correct: true, why: 'The old owners and lenders are paid off, and the new ones take their place.' },

@@ -28,11 +28,11 @@ export const questions: Question[] = [
   {
     id: 'val.ltm-02', skills: ['val.ltm', 'val.comps'], level: 2, asks: 3,
     ask: 'Do you value a company on last year’s EBITDA or next year’s?',
-    short: 'I’d show both and be clear which is which. The last twelve months really happened, so nobody can argue with them. Next year is what the buyer will own, so for a growing company it’s the fairer one. Say a company is worth $500m. It made $40m last year and should make $50m next year. That’s 12.5 times one and 10 times the other. What I must not do is mix them. 12.5 times next year’s $50m is $625m, which is $125m too much.',
+    short: 'I’d show both and be clear which is which. The last twelve months really happened, so there’s less to argue about. Next year is what the buyer will own, so for a growing company it’s the fairer one. Say a company is worth $500m. It made $40m last year and should make $50m next year. That’s 12.5 times one and 10 times the other. What I must not do is mix them. 12.5 times next year’s $50m is $625m, which is $125m too much.',
     full: 'Someone wants to buy your lawn-mowing business. They ask what it earned last year, and then how many customers have signed up for next year. The first question is about proof. The second is about what they get for their money.\n\n| | Last twelve months | Next twelve months |\n|---|---|---|\n| [[Enterprise value]] today | $500m | $500m |\n| EBITDA | $40m | $50m |\n| Multiple | 12.5x | 10.0x |\n\n**Last twelve months** suits steady businesses, private companies with no public forecast, and lenders, who want to lend against something that has happened. Past deals are nearly always quoted this way.\n\n**Next twelve months** suits companies that are growing or have just changed. Listed peers have forecasts from research analysts, so you can use the same year for all of them.\n\n> rule: Whatever year the peers’ multiple is on, use that same year for your own company.',
     points: [
       { id: 'both', text: 'Shows both, or says it depends on how fast the company is changing.', must: true },
-      { id: 'past', text: 'Last twelve months: real, so it cannot be argued with.' },
+      { id: 'past', text: 'Last twelve months: it really happened, so there is less to argue about.' },
       { id: 'next', text: 'Next year: what the buyer is paying for, but only a forecast.' },
       { id: 'mix', text: 'Says never to mix them: the multiple and the EBITDA have to be for the same period.', must: true },
     ],

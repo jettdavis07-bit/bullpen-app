@@ -66,10 +66,10 @@ export const questions: Question[] = [
   {
     id: 'lbo.returns-04', skills: ['lbo.returns'], level: 2, asks: 3,
     ask: 'What return does a private equity fund look for on a deal?',
-    short: 'Usually 20% to 25% a year before its own fees, or two to three times its money in about five years. It aims that high because the equity is risky. Lenders are paid first, the money is tied up for years, and some deals fail. The investors also get less than that after fees. A deal that makes 22% can leave them with about 17%. For a very safe business, such as a pipeline with long contracts, some funds accept less.',
+    short: 'Usually 20% to 25% a year before its own fees. Over five years that is two and a half to three times its money. It aims that high because the equity is risky. Lenders are paid first, the money is tied up for years, and some deals fail. The investors also get less than that after fees. A deal that makes 22% can leave them with about 17%. For a very safe business, such as a pipeline with long contracts, some funds accept less.',
     full: 'Suppose a fund buys five companies with the same amount in each. One goes to zero, and four return 3 times the money in five years. Those four made 25% a year. The fund as a whole made 2.4 times, or 19%. That is why a fund wants to see 25% on paper: some deals will not get there.\n\nThen come the fees. Take $100m that earns 22% a year for five years and becomes $270m. The investors also paid 2% a year in fees, so $110m went out of their pockets in total. The firm keeps 20% of the $160m of profit, which is $32m. The investors get $238m back, and their own return is about 17% a year.\n\nThey could own a stock index fund, sell it any day and pay almost nothing. So they need to be paid well for giving that up.\n\n> tip: If you are asked for one number, say 20%, and add that it is about 2.5 times the money in five years.',
     points: [
-      { id: 'number', text: 'About 20% to 25% a year, or two to three times the money in five years.', must: true },
+      { id: 'number', text: 'About 20% to 25% a year, or two and a half to three times the money in five years.', must: true },
       { id: 'why', text: 'Gives a reason: debt ahead of it, money tied up for years, some deals fail.', must: true },
       { id: 'net', text: 'Knows that investors get less after fees.' },
       { id: 'safe', text: 'Safer businesses are bought for lower returns.' },

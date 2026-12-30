@@ -18,7 +18,7 @@ export const questions: Question[] = [
       { ask: 'Does it ever make much difference?', answer: 'At an old industrial company it may change the answer by a percent. At a young technology company that pays its staff in stock it can be far more, so you always check.' },
     ],
     options: [
-      { text: 'Options and convertibles can become shares, and a buyer has to pay for those too', correct: true, why: 'The basic count leaves them out and makes the company look cheaper than it is.' },
+      { text: 'Options and convertibles can become shares a buyer has to pay for', correct: true, why: 'The basic count leaves them out and makes the company look cheaper than it is.' },
       { text: 'Diluted shares are the ones that trade on the stock exchange', why: 'The shares that trade today are in the basic count. Diluted adds the ones on the way.' },
       { text: 'Basic shares include the stock a company has bought back', why: 'Shares the company bought back are already out of the basic count.' },
       { text: 'Accounting rules require it when you work out enterprise value', why: 'The rules cover earnings per share. Nobody regulates enterprise value. We use diluted because those holders share in the price.' },
@@ -61,12 +61,12 @@ export const questions: Question[] = [
     trap: 'Taking the share count off the balance sheet and stopping there. The cover has a later date, and a buyback or a share sale may have happened in between.',
     follow: [
       { ask: 'When is the reported number the right one?', answer: 'For earnings per share in that period. The profit was earned over the whole year, so it’s divided by the average count for the year.' },
-      { ask: 'Is there any other difference between the accountants’ method and yours?', answer: 'Yes, for stock pay. The accounting rules also treat pay that hasn’t been charged yet as money coming in, so they assume a bigger buyback and add fewer shares. Bankers usually leave that out.' },
+      { ask: 'Is there any other difference between the accountants’ method and yours?', answer: 'Yes, two. For stock pay, the accounting rules also treat pay that hasn’t been charged yet as money coming in, so they assume a bigger buyback and add fewer shares. And when a company loses money, its reported count leaves out options and convertibles altogether, so diluted equals basic. A buyer would still pay for the ones in the money.' },
     ],
   },
   {
     id: 'ev.diluted-04', skills: ['ev.diluted', 'ev.bridge'], level: 2, asks: 3,
-    ask: 'A company has a $200m convertible bond that converts at $25 a share, and the stock is at $30. Is it debt or equity?',
+    ask: 'A company has a $200m convertible bond that converts at $25 a share, and the stock is at $30. When you work out enterprise value, is it debt or equity?',
     short: 'Equity, because the stock is above the conversion price. $200m divided by $25 is 8 million shares, and at $30 those are worth $240m. The holders would rather have that than their $200m back. So I add 8 million shares to the count and take the $200m out of debt. It’s one or the other, never both. If the stock were at $20, the shares would be worth $160m, so it would stay in debt and add no shares.',
     full: 'A [[convertible debt|convertible bond]] is a loan with a choice attached. At the end, the holder can take the money or swap the bond for a set number of shares. They pick whichever is worth more.\n\n| | Stock at $20 | Stock at $30 |\n|---|---|---|\n| 8 million shares are worth | $160m | $240m |\n| The bond pays back | $200m | $200m |\n| The holder takes | the money | the shares |\n| Counts in debt | $200m | $0m |\n| New shares | 0m | 8m |\n\nThis is the [[if-converted method]]. Nobody pays cash in when a bond is swapped, so there is nothing to buy shares back with, and all 8 million count.\n\nSay the company has 100 million other shares and no other debt or cash. At $30, equity value is 108 million times $30, or $3,240m, and enterprise value is the same. Leave the bond in debt as well and you get $3,440m, which counts the bondholders twice.',
     points: [

@@ -31,7 +31,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'val', name: 'Valuation', blurb: 'Comparable companies, past deals, and choosing which numbers to trust.' },
   { id: 'dcf', name: 'Discounted cash flow', blurb: 'What a business is worth from the cash it will produce.' },
   { id: 'ma', name: 'Mergers', blurb: 'Whether a deal adds to earnings, what gets paid for, and how a sale runs.' },
-  { id: 'lbo', name: 'Buyouts', blurb: 'Buying a company mostly with borrowed money, and what the buyer gets back.' },
+  { id: 'lbo', name: 'Buyouts', blurb: 'Buying a company using a lot of borrowed money, and what the buyer gets back.' },
   { id: 'energy', name: 'Oil and gas', blurb: 'Reserves, decline, price and debt: what Houston interviews turn to.', optional: true },
   { id: 'mkts', name: 'Markets and credit', blurb: 'Bonds, loans, share sales, rates, and what happens when a company cannot pay.' },
   { id: 'founder', name: 'Founder finance', blurb: 'Ownership, term sheets, and whether each customer makes money.', optional: true },

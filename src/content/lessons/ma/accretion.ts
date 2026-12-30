@@ -56,7 +56,7 @@ export const lesson: Lesson = {
         { say: '**How it is paid.** The stores keep their cash. They borrow $300m at 6% and pay the other $200m in shares worth $25 each.', math: '200 / 25 = 8' },
         { say: '**Both profits.** $160m from the stores and $25m from the garden centers.', math: '160 + 25 = 185' },
         { say: '**What the money costs, after tax.** Interest is $18m a year, and it lowers the tax bill by $4.5m.', math: '185 - 18 * (1 - 25%) = 171.5' },
-        { say: '**Anything else that changes, after tax.** Savings go in. The yearly [[amortization]] of customer lists and brands that were bought comes off. This deal has neither.' },
+        { say: '**Anything else that changes, after tax.** Savings go in. The yearly [[amortization]] of customer lists and technology that were bought comes off. This deal has neither.' },
         { say: '**Each share.** Divide by the old shares and the new ones. $1.95 is below $2.00, so this is still dilutive. A loan at 6% costs more than cash that was earning 4%.', math: '171.5 / (80 + 8) = 1.95' },
       ],
     },

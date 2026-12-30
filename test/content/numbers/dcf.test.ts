@@ -151,11 +151,11 @@ it('dcf.capm-04: a beta for a private company', () => {
 it('dcf.capm-05: a short rate on long cash flows', () => {
   const [bill, bond] = [0.02, 0.04].map((rf) => capmRate(1, rf)), [high, low] = [bill, bond].map((r) => forever(20, r, 0.03));
   expect(high / low).toBeCloseTo(1.5, 6);
-  proves('dcf.capm-05', { full: [pct(bill, 0), pct(bond, 0), $(high), $(low, 0), 'half as much again'] }, ['5%', '$20m', '3%', '2%', '4%']);
+  proves('dcf.capm-05', { full: [pct(bill, 0), pct(bond, 0), $(high), $(low, 0), 'half as much again'] }, ['5%', '$20m', '3%', '2%', '4%', '2026']);
 });
 
 it('dcf.capm-06: the premium', () => {
-  proves('dcf.capm-06', { short: [`adds ${(1.2 * 1).toFixed(1)} points`], full: [`is ${pct(0.09 - RF, 0)}`], trap: [`is ${pct(0.09 - RF, 0)}`] }, ['5%', '6%', '1.2', '4%', '7%', '9%']);
+  proves('dcf.capm-06', { short: [`adds ${(1.2 * 1).toFixed(1)} points`], full: [`is ${pct(0.09 - RF, 0)}`], trap: [`is ${pct(0.09 - RF, 0)}`] }, ['5%', '4.5%', '6%', '1.2', '4%', '7%', '9%']);
 });
 
 it('dcf.capm-07: two points for being small', () => {
@@ -194,7 +194,7 @@ it('dcf.wacc-03: the same $8m as interest and as dividends', () => {
 });
 
 it('dcf.wacc-04: who takes the loss', () => {
-  proves('dcf.wacc-04', { short: [pct(0.08 * (1 - T), 0)], full: [$(100 - 60), `${((50 / 60) * 100).toFixed(0)} cents`] }, ['11%', '14%', '8%', '$100m', '$60m', '$50m', '$20m', '20%']);
+  proves('dcf.wacc-04', { short: [pct(0.08 * (1 - T), 0)], full: [$(100 - 60), `${((50 / 60) * 100).toFixed(0)} cents`], follow: [`about ${pct(0.9 * 1.2 + 0.1 * 0.5 - 1, 0)}`] }, ['11%', '14%', '8%', '$100m', '$60m', '$50m', '$20m', '20%']);
 });
 
 it('dcf.wacc-05: more and more debt', () => {

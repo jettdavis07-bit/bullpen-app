@@ -48,7 +48,7 @@ export const EQUITY: EventKind[] = [
       ask: (v) => `A company spends ${$(v.amount)} of cash buying back its own shares. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('commonStock', v.amount, 'buybacks'), cr('cash', v.amount)] }),
       why: (v) => ({ 'bs.commonStock': `The ${$(v.amount)} of shares comes off equity. Many companies show it on a line of its own, called treasury stock.` }),
-      say: (v) => `Nothing happens on the income statement, because buying your own shares is not an expense. On the cash flow statement, ${$(v.amount)} goes out under financing. On the balance sheet, cash is down ${$(v.amount)} and equity is down ${$(v.amount)}, often shown as treasury stock. Net income stays the same while the share count falls, so earnings per share go up. The company does lose whatever that cash would have earned.`,
+      say: (v) => `Nothing happens on the income statement, because buying your own shares is not an expense. On the cash flow statement, ${$(v.amount)} goes out under financing. On the balance sheet, cash is down ${$(v.amount)} and equity is down ${$(v.amount)}, often shown as treasury stock. Net income stays the same while the share count falls, so earnings per share go up. The company does lose whatever that cash would have earned. A listed US company also owes a 1% tax on net buybacks, which comes off equity too.`,
       slips: (v) => [
         { line: 'cf.cfi', value: -v.amount, note: 'Buying another company’s shares is investing. Buying your own gives money back to owners, so it is financing.' },
         { line: 'bs.investments', value: v.amount, note: 'A company’s own shares are not an asset. They come off equity.' },
@@ -145,6 +145,7 @@ export const EQUITY: EventKind[] = [
       why: (v) => ({
         'is.stockComp': `Employees did ${$(v.amount)} of work, and paying them in shares is still a cost.`,
         'bs.commonStock': `Employees were paid with ${$(v.amount)} of shares, as if they had put that much in.`,
+        'is.taxCurrent': `The question says the cost is deductible now, which saves ${$(v.amount * v.tax)}. In practice the deduction usually waits until employees own the shares, and until then the saving is a deferred tax asset.`,
       }),
       say: (v, c) => `It is a real expense, so pre-tax income is down ${$(v.amount)} and net income is ${by(c.ni)}. On the cash flow statement I add back the full ${$(v.amount)}, because employees got shares and no cash left. Cash is ${by(c.cash)}${c.cash ? ', the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, common stock is up ${$(v.amount)} and retained earnings are ${by(c.ni)}, so both sides are ${by(c.assets)}. The real cost lands on shareholders, who now own a smaller part.`,
       slips: (v) => [

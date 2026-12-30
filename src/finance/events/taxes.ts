@@ -145,24 +145,24 @@ export const TAXES: EventKind[] = [
     stages: [
       {
         name: 'Year end',
-        ask: (v) => `In December a consulting firm earns ${$(v.profit)} of extra revenue, paid on the spot, with no extra costs. The tax on it, at ${pct(v.tax)}, is due in March. What do the December statements show?`,
+        ask: (v) => `In December a consulting firm earns ${$(v.profit)} of extra revenue, paid on the spot, with no extra costs. The tax on it, at ${pct(v.tax)}, is due in April. What do the December statements show?`,
         entry: (v) => ({ postings: [dr('cash', v.profit), cr('revenue', v.profit)], tax: { rate: v.tax, owed: true } }),
         why: (v, c) => ({
           'is.revenue': `The work was done in December, so all ${$(v.profit)} counts this year.`,
-          'is.taxCurrent': `The tax belongs to the year the profit was made: ${pct(v.tax)} of ${$(v.profit)} is ${$(c.tax)}, even though it is paid in March.`,
+          'is.taxCurrent': `The tax belongs to the year the profit was made: ${pct(v.tax)} of ${$(v.profit)} is ${$(c.tax)}, even though it is paid in April.`,
           'cf.taxesPayable': `The ${$(c.tax)} of tax came off net income and has not been paid, so it goes back.`,
-          'bs.taxesPayable': `The company owes the tax office ${$(c.tax)} until March.`,
+          'bs.taxesPayable': `The company owes the tax office ${$(c.tax)} until April.`,
         }),
-        say: (v, c) => `Revenue is up ${$(v.profit)}, and the tax on it belongs to the same year, so net income is ${by(c.ni)}. The tax has not been paid yet. On the cash flow statement I add back the ${$(c.tax)} the company still owes, so cash is up the full ${$(c.cash)}. On the balance sheet, cash is ${by(c.cash)}. On the other side, taxes payable are up ${$(c.tax)} and retained earnings are ${by(c.ni)}, so it balances. In March that ${$(c.tax)} goes out.`,
+        say: (v, c) => `Revenue is up ${$(v.profit)}, and the tax on it belongs to the same year, so net income is ${by(c.ni)}. The tax has not been paid yet. On the cash flow statement I add back the ${$(c.tax)} the company still owes, so cash is up the full ${$(c.cash)}. On the balance sheet, cash is ${by(c.cash)}. On the other side, taxes payable are up ${$(c.tax)} and retained earnings are ${by(c.ni)}, so it balances. In April that ${$(c.tax)} goes out.`,
         slips: (v) => [
-          { line: 'bs.cash', value: v.profit * (1 - v.tax), note: 'The tax is not due until March, so all the cash is still there in December.' },
+          { line: 'bs.cash', value: v.profit * (1 - v.tax), note: 'The tax is not due until April, so all the cash is still there in December.' },
           { line: 'bs.dtl', value: v.profit * v.tax, note: 'Tax that is due in a few months is taxes payable. Deferred tax is for gaps between the books and the tax return.' },
         ],
         still: () => ({ 'bs.dtl': 'The books and the tax return agree on this year’s profit. The bill has only not been paid yet.', 'is.taxDeferred': 'The books and the tax return agree, so nothing is deferred.' }),
       },
       {
         name: 'The tax is paid',
-        ask: (v) => `In March a firm pays the ${$(v.profit * v.tax)} of tax it owed on last December’s profit. What moves?`,
+        ask: (v) => `In April a firm pays the ${$(v.profit * v.tax)} of tax it owed on last December’s profit. What moves?`,
         entry: (v) => ({ postings: [dr('taxesPayable', v.profit * v.tax), cr('cash', v.profit * v.tax)] }),
         why: (v) => ({ 'cf.taxesPayable': `The tax came off last year’s profit, so it is not in this year’s net income. Paying it now uses ${$(v.profit * v.tax)} of cash.` }),
         say: (v) => `Nothing happens on the income statement, because the tax was charged in December with the profit it came from. On the cash flow statement, taxes payable fall by ${$(v.profit * v.tax)}, and that takes ${$(v.profit * v.tax)} out of cash from operations. On the balance sheet, cash is down ${$(v.profit * v.tax)} and taxes payable are down ${$(v.profit * v.tax)}, so both sides shrink by the same amount.`,

@@ -185,10 +185,10 @@ ppe-write-down: amount 40, tax 0.25
 intangible-write-down: amount 60, tax 0.25
   -45  0  -60 | is writeDowns 60, taxDeferred -15 | cf writeDowns 60, deferredTax -15 | bs intangibles -60, dtl -15
 inventory-write-down: cost 50, loss 20, extra 5, tax 0.25
-  -15  5  -15 | is writeDowns 20, taxCurrent -5 | cf writeDowns 20 | bs inventory -20
+  -15  5  -15 | is cogs 20, taxCurrent -5 | cf inventory 20 | bs inventory -20
   3.75  33.75  3.75 | is revenue 35, cogs 30, taxCurrent 1.25 | cf inventory 30 | bs inventory -30
 inventory-write-down: cost 80, loss 40, extra 10, tax 0.4
-  -24  16  -24 | is writeDowns 40, taxCurrent -16 | cf writeDowns 40 | bs inventory -40
+  -24  16  -24 | is cogs 40, taxCurrent -16 | cf inventory 40 | bs inventory -40
   6  46  6 | is revenue 50, cogs 40, taxCurrent 4 | cf inventory 40 | bs inventory -40
 # using the allowance takes the same amount off what is owed and off the allowance
 bad-debts: owed 200, share 0.04, tax 0.25
@@ -268,12 +268,14 @@ operating-lease: rent 10, years 5, rate 0.06, tax 0.25
 operating-lease: rent 20, years 3, rate 0.05, tax 0.25
   0  0  54.465 | bs rouAsset 54.465, leases 54.465
   -15  -15  -32.2768 | is sga 20, taxCurrent -5 | bs rouAsset -17.2768, leases -17.2768
+# Five level payments worth 100 today: 100 x 0.05 / (1 - 1 / 1.05^5) = 5 / 0.216474 = 23.0975, of which 5 is interest
 finance-lease: value 100, life 5, rate 0.05, tax 0.25
   0  0  100 | bs rouAsset 100, leases 100
-  -18.75  -18.75  -38.75 | is amortization 20, interestExpense 5, taxCurrent -6.25 | cf da 20, debtRepaid -20 | bs rouAsset -20, leases -20
+  -18.75  -16.8475  -36.8475 | is amortization 20, interestExpense 5, taxCurrent -6.25 | cf da 20, debtRepaid -18.0975 | bs rouAsset -20, leases -18.0975
+# Ten level payments worth 200 today: 200 x 0.06 / (1 - 1 / 1.06^10) = 12 / 0.441605 = 27.1736, of which 12 is interest
 finance-lease: value 200, life 10, rate 0.06, tax 0.25
   0  0  200 | bs rouAsset 200, leases 200
-  -24  -24  -44 | is amortization 20, interestExpense 12, taxCurrent -8 | cf da 20, debtRepaid -20 | bs rouAsset -20, leases -20
+  -24  -19.1736  -39.1736 | is amortization 20, interestExpense 12, taxCurrent -8 | cf da 20, debtRepaid -15.1736 | bs rouAsset -20, leases -15.1736
 sale-leaseback: book 60, gain 40, rent 40, tax 0.25
   30  90  70 | is otherIncome 40, taxCurrent 10 | cf gains -40, saleProceeds 100 | bs ppe -60, rouAsset 40, leases 40
 sale-leaseback: book 40, gain 60, rent 30, tax 0.4

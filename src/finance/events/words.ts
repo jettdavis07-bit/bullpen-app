@@ -100,7 +100,7 @@ export function usualReason(id: Line, m: Moves): Rich | null {
 /** Why a line does not move. Each says only what follows from this one line staying put, because anything else may be moving: interest can be paid while nothing is repaid. In a story told in stages a line can go up and come back down, so these say where it ends. */
 const STILL: Record<Line, Rich> = {
   'is.revenue': 'Nothing new was delivered to a customer, so there is no new revenue.',
-  'is.cogs': 'No goods went out to customers, so there is no cost of goods sold.',
+  'is.cogs': 'No cost of goods or services is charged in this step, so cost of goods sold stays where it was.',
   'is.sga': 'This is not a running cost of the office or the sales team, so SG&A stays where it was.',
   'is.rd': 'No research was paid for, so R&D stays where it was.',
   'is.stockComp': 'Nobody earned stock as pay here.',

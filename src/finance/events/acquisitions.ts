@@ -121,7 +121,7 @@ export const ACQUISITIONS: EventKind[] = [
         'cf.acquisitions': `Only the ${$(v.price)} paid for the shares was cash. The loan came along without any money moving.`,
         'bs.ppe': `The target’s equipment comes over at the ${$(v.equipment)} it is worth.`,
         'bs.goodwill': `The buyer paid ${$(v.price)} and took on ${$(v.debt)} of debt, ${$(v.price + v.debt)} in all, for equipment worth ${$(v.equipment)}. The rest is goodwill.`,
-        'bs.debt': `The target’s ${$(v.debt)} loan is the buyer’s to repay now.`,
+        'bs.debt': `The target still owes its ${$(v.debt)} loan, and the buyer’s statements now include the target.`,
       }),
       say: (v) => `The buyer paid ${$(v.price)} for the shares and also took on ${$(v.debt)} of debt, so the business really cost ${$(v.price + v.debt)}. That is the difference between equity value and enterprise value. On the cash flow statement only the ${$(v.price)} shows, under investing, because no lender handed over cash. On the balance sheet, equipment is up ${$(v.equipment)}, goodwill is up ${$(goodwill.withDebt(v))} and debt is up ${$(v.debt)}. With cash down ${$(v.price)}, both sides grow by ${$(v.debt)}.`,
       slips: (v) => [
@@ -195,7 +195,7 @@ export const ACQUISITIONS: EventKind[] = [
         'is.sga': `US rules charge advice on a deal as it is received, so all ${$(v.amount)} counts now.`,
         'is.netIncome': `The fees are not deductible, so no tax is saved and net income is down the full ${$(v.amount)}.`,
       }),
-      say: (v) => `The fees are an expense right away. They do not go into goodwill, because they paid for advice and the target got none of them. Net income is down the full ${$(v.amount)}, with no tax saving, because the fees are not deductible. They were paid in cash, so cash from operations is down ${$(v.amount)}, and on the balance sheet cash and retained earnings are both down ${$(v.amount)}. Analysts usually add this cost back to EBITDA, because it will not come again.`,
+      say: (v) => `The fees are an expense right away. They do not go into goodwill, because they paid for advice and the sellers got none of them. Net income is down the full ${$(v.amount)}, with no tax saving, because the fees are not deductible. They were paid in cash, so cash from operations is down ${$(v.amount)}, and on the balance sheet cash and retained earnings are both down ${$(v.amount)}. Analysts usually add this cost back to EBITDA, because it will not come again.`,
       slips: (v) => [
         { line: 'bs.goodwill', value: v.amount, note: 'Deal fees used to go into goodwill. US rules now charge them right away.' },
         { line: 'cf.acquisitions', value: -v.amount, note: 'The fees are an expense, so they come out of operations. Only the price paid to the sellers is investing.' },
@@ -209,7 +209,7 @@ export const ACQUISITIONS: EventKind[] = [
     id: 'bargain-purchase', group, name: 'Buys a company for less than it is worth', level: 3, skill: 'ma.ppa',
     inputs: [money('worth', 'Its assets are worth', 100, 80, 200, 20), money('saved', 'Bought for this much less', 20, 10, 40, 10)],
     stages: [{
-      ask: (v) => `An owner in a hurry sells a company for ${$(v.worth - v.saved)} in cash. Its only assets are equipment worth ${$(v.worth)}, and it owes nothing. Leave tax out of it. What happens on the buyer’s three statements?`,
+      ask: (v) => `An owner in a hurry sells a company for ${$(v.worth - v.saved)} in cash. It runs a business with machines, trucks and other equipment worth ${$(v.worth)}, and it owes nothing. Leave tax out of it. What happens on the buyer’s three statements?`,
       entry: (v) => ({ postings: [dr('ppe', v.worth, 'acquisitions'), cr('cash', v.worth - v.saved), cr('otherIncome', v.saved, { off: 'gains', on: 'acquisitions' })] }),
       why: (v) => ({
         'is.otherIncome': `The buyer got ${$(v.worth)} of equipment for ${$(v.worth - v.saved)}, so it books a gain of ${$(v.saved)} that day.`,

@@ -66,10 +66,11 @@ Everything a person reads follows these rules, from a button to a lesson. Tests 
 When there is more than one convention, this is the one we use, so that every engine, drill, lesson and question agrees. Mention the other when an interviewer might.
 
 - **Tax rate** is 25% unless the question gives one.
-- **EBITDA** = EBIT + D&A. Stock pay is a real cost: we do not add it back in EBITDA or free cash flow. Say that many banks and companies do.
+- **EBITDA** = EBIT + D&A. Stock pay is a real cost: we do not add it back in EBITDA or free cash flow. Say that many banks and companies do. Write-downs of plants, goodwill and other things the company keeps are left out, as bankers do. Say that a public company has to call that adjusted EBITDA. A write-down of goods for sale goes in cost of goods sold and does lower EBITDA.
 - **Unlevered free cash flow** = EBIT × (1 − t) + D&A − capital spending − increase in net working capital.
 - **Net working capital** = (receivables + inventory + other operating current assets) − (payables + accrued + deferred revenue). No cash, no debt.
 - **Enterprise value** = equity value + debt + preferred + noncontrolling interest − cash − stakes in companies that are not consolidated. Equity value uses diluted shares.
+- **Interest and tax.** Our sums deduct all interest, because interviewers expect it. Where interest is above 30% of EBITDA, say that US law lets a large company deduct only about that much.
 - **Leases.** US GAAP: rent on operating leases sits inside EBITDA, so leave the operating lease liability out of enterprise value. Finance leases count as debt.
 - **Diluted shares** use the treasury stock method on all options outstanding that are in the money. A convertible in the money counts as shares and comes out of debt; otherwise it stays debt.
 - **Discounting** is at year end unless the question says mid-year. With mid-year, an exit-multiple terminal value is still discounted from the end of the last year; a perpetuity-growth one uses the mid-year factor.

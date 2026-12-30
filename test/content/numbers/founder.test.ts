@@ -72,7 +72,7 @@ describe('cap tables', () => {
   });
   it('03: vesting', () => {
     const keeps = (months: number) => months < 12 ? 0 : Math.min(1, months / 48);
-    figures('founder.captable-03', '18 4 million 6 12 48 100% 30 83 1 million $0.50 4 2025 $75m $15m 2027', { short: [pct(keeps(18), 1)], full: [pct(keeps(12)), pct(keeps(18), 1), ...[12, 18, 48].map((m) => `${num(4 * keeps(m), 1)}m`), usd(1e6 * 0.5)], points: [pct(keeps(18), 1)] });
+    figures('founder.captable-03', '18 4 million 6 12 48 100% 30 83 1 million $0.50 4 2025 $75m $15m 2027 $15.48m $77.39m', { short: [pct(keeps(18), 1)], full: [pct(keeps(12)), pct(keeps(18), 1), ...[12, 18, 48].map((m) => `${num(4 * keeps(m), 1)}m`), usd(1e6 * 0.5)], points: [pct(keeps(18), 1)] });
     expect(keeps(6)).toBe(0);
   });
   it('04: options for the first engineer', () => {

@@ -54,7 +54,7 @@ export const lesson: Lesson = {
         text: 'Leave the pool at 10%, and find the price at which you own 80% again.',
         done: ({ pre, pool }) => same(pool, POOL) && same(mine(first(pre, pool)).own, 0.8),
         hint: `The investor has to be down to 10%. What is the company worth if ${$(MONEY)} is a tenth of it?`,
-        after: `It takes $18m. With the pool, a price of $18m leaves you no more than ${$(PRE)} did without it. So argue about the size. List the people you will hire before the next round and what each of them gets. If 5% is enough, you keep 75% at the old price.`,
+        after: `It takes $18m, and then your shares are worth $16m, twice what they were without a pool. So 80% is the wrong thing to ask for. At ${$(PRE)} the pool takes $1m from your shares, and a price a little over $9m makes up for that. A smaller pool helps as well, so list the people you will hire before the next round. If 5% is enough, your shares are worth $7.5m at the old price.`,
       },
     }),
     ask((rng) => {

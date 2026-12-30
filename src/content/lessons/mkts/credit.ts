@@ -35,7 +35,7 @@ export const lesson: Lesson = {
     }),
     play({
       title: 'Take the sales down',
-      text: 'Everything here is for one year. Turn sales down and watch which lines move and which do not.',
+      text: 'Everything here is for one year. Turn sales down and watch which lines move and which do not. The tax line is the simple one. US law lets a large company deduct interest only up to about 30% of its EBITDA, so the real bill would be a little higher in a good year.',
       dials: [dial('fall', 'Sales fall by', 'pct', 0, [0, 0.3, 0.01], 0)],
       work: ({ fall }) => {
         const y = year(fall), down = 1 - y.ebitda / normal.ebitda;

@@ -135,9 +135,10 @@ describe('credit', () => {
   it('02: $500m at 9%', () => {
     const interest = 500 * 0.09, run = (ebitda: number) => { const taxed = ebitda - 30 - interest, tax = taxed * TAX; return { taxed, tax, left: ebitda - interest - 30 - tax }; };
     const now = run(100), bad = run(80), debt = 70 / 2 / 0.09;
-    figures('mkts.credit-02', '$100m $500m 9% $30m 20% 25%', {
+    const allowed = 0.3 * 100, capped = (100 - 30 - allowed) * TAX; // the limit on deducting interest, 30% of EBITDA
+    figures('mkts.credit-02', '$100m $500m 9% $30m 20% 25% 30%', {
       short: [$(interest), `${(100 / interest).toFixed(1)} times`, `about ${$(now.tax, 0)}`, `about ${$(now.left, 0)}`, '25 years'],
-      full: [$(now.taxed), $(80), off(45), off(30), `(${$(now.tax, 2)})`, `(${$(bad.tax, 2)})`, $(now.left, 2), $(bad.left, 2), pct(1 - bad.left / now.left), $(70), `${(70 / interest).toFixed(1)} times`],
+      full: [$(now.taxed), $(80), off(45), off(30), `(${$(now.tax, 2)})`, `(${$(bad.tax, 2)})`, $(now.left, 2), $(bad.left, 2), pct(1 - bad.left / now.left), $(70), `${(70 / interest).toFixed(1)} times`, `so ${$(allowed)} of the ${$(interest)} here`, `Tax would then be ${$(capped)}, and the cash left ${$(100 - interest - 30 - capped)}`],
       points: [$(interest), `${(100 / interest).toFixed(1)} times`],
       follow: [`${$(70)} / 2`, $(70 / 2), `about ${$(Math.round(debt / 10) * 10)}`, 'under 4 times', 'instead of 5'],
     });

@@ -215,7 +215,7 @@ export const CAPITAL: EventKind[] = [
         say: (v) => `The software will be used for ${v.life} years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, ${$(v.amount)} goes out under investing. On the balance sheet, cash is down ${$(v.amount)} and intangible assets are up ${$(v.amount)}, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.`,
         slips: (v) => [
           { line: 'is.rd', value: v.amount, note: 'Research is an expense right away. Building software the company will use itself goes on the balance sheet.' },
-          { line: 'bs.ppe', value: v.amount, note: 'PP&E is for things that can be touched. Some companies do report software there, and our statements keep it with intangible assets.' },
+          { line: 'bs.ppe', value: v.amount, note: 'That is allowed, and many US companies report software they built in PP&E. Our statements keep it with intangible assets.' },
         ],
         still: () => ({ 'is.rd': 'The company is building something it will use itself, so the cost goes on the balance sheet. Research would be an expense.', 'is.amortization': 'The software is still being built. Amortization starts when it is put to use.' }),
       },

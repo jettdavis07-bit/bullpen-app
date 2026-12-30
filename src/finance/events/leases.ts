@@ -8,6 +8,10 @@ const group = 'Leases';
 const today = (v: Values): number => (v.rent * (1 - (1 + v.rate) ** -v.years)) / v.rate;
 const paidDown = (v: Values): number => v.rent - v.rate * today(v);
 
+/** The level yearly payment on a finance lease worth `value` today, and how much of the first one comes off what is owed. */
+const payment = (v: Values): number => (v.value * v.rate) / (1 - (1 + v.rate) ** -v.life);
+const firstOff = (v: Values): number => payment(v) - v.value * v.rate;
+
 export const LEASES: EventKind[] = [
   event({
     id: 'operating-lease', group, name: 'Rents a warehouse', level: 3, skill: 'acct.debt',
@@ -69,11 +73,11 @@ export const LEASES: EventKind[] = [
       },
       {
         name: 'The first year',
-        ask: (v) => `${A(v.life)}-year finance lease went on the books at ${$(v.value)}. In the first year the company pays ${$(v.value / v.life + v.value * v.rate)} in cash: ${$(v.value * v.rate)} of interest and ${$(v.value / v.life)} off what it owes. The tax return follows the books, at ${pct(v.tax)}. What does the year do to the three statements?`,
+        ask: (v) => `${A(v.life)}-year finance lease went on the books at ${$(v.value)}. The company pays ${$(payment(v))} at the end of every year. In the first year ${$(v.value * v.rate)} of that is interest, and ${$(firstOff(v))} comes off what it owes. The tax return follows the books, at ${pct(v.tax)}. What does the year do to the three statements?`,
         entry: (v) => ({
           postings: [
             dr('amortization', v.value / v.life), cr('rouAsset', v.value / v.life, 'da'),
-            dr('interestExpense', v.value * v.rate), dr('leases', v.value / v.life, 'debtRepaid'), cr('cash', v.value * v.rate + v.value / v.life),
+            dr('interestExpense', v.value * v.rate), dr('leases', firstOff(v), 'debtRepaid'), cr('cash', payment(v)),
           ],
           tax: v.tax,
         }),
@@ -81,14 +85,15 @@ export const LEASES: EventKind[] = [
           'is.amortization': `The ${$(v.value)} right is used up evenly over ${v.life} years: ${$(v.value / v.life)} a year.`,
           'is.interestExpense': `${$(v.value * v.rate)} of the payment is interest on what the company owes.`,
           'cf.da': `Using up the right to the machine takes no cash, so ${$(v.value / v.life)} goes back.`,
-          'cf.debtRepaid': `The ${$(v.value / v.life)} that pays down the lease is financing, as it would be on a loan.`,
+          'cf.debtRepaid': `The ${$(firstOff(v))} that pays down the lease is financing, as it would be on a loan.`,
           'bs.rouAsset': `One year of ${v.life} is used up, which is ${$(v.value / v.life)}.`,
-          'bs.leases': `The part of the payment that is not interest brings down what is owed by ${$(v.value / v.life)}.`,
+          'bs.leases': `The part of the payment that is not interest, ${$(firstOff(v))}, brings down what is owed. That part is smallest in the first year, so the liability falls more slowly than the asset at first.`,
         }),
-        say: (v, c) => `A finance lease works like a loan on something you use up. The income statement shows ${$(v.value / v.life)} of amortization and ${$(v.value * v.rate)} of interest, so EBITDA does not move and net income is ${by(c.ni)}. I add back the amortization, and the ${$(v.value / v.life)} that pays down the lease goes under financing, so cash is ${by(c.cash)}. On the balance sheet, the right-of-use asset and the lease liability are each down ${$(v.value / v.life)}. An operating lease would have put all of it in rent, which comes off EBITDA.`,
+        say: (v, c) => `A finance lease works like a loan on something you use up. The income statement shows ${$(v.value / v.life)} of amortization and ${$(v.value * v.rate)} of interest, so EBITDA does not move and net income is ${by(c.ni)}. I add back the amortization, and the ${$(firstOff(v))} that pays down the lease goes under financing, so cash is ${by(c.cash)}. On the balance sheet, the right-of-use asset is down ${$(v.value / v.life)} and the lease liability ${$(firstOff(v))}, because interest is highest early on. An operating lease would have put it all in rent, which comes off EBITDA.`,
         slips: (v) => [
-          { line: 'is.sga', value: v.value / v.life + v.value * v.rate, note: 'That is how an operating lease works, as one rent cost. A finance lease splits into amortization and interest.' },
-          { line: 'cf.debtRepaid', value: -(v.value / v.life + v.value * v.rate), note: `The ${$(v.value * v.rate)} of interest already went through net income. Only ${$(v.value / v.life)} pays down the lease.` },
+          { line: 'is.sga', value: payment(v), note: 'That is how an operating lease works, as one rent cost. A finance lease splits into amortization and interest.' },
+          { line: 'cf.debtRepaid', value: -payment(v), note: `The ${$(v.value * v.rate)} of interest already went through net income. Only ${$(firstOff(v))} pays down the lease.` },
+          { line: 'bs.leases', value: -v.value / v.life, note: `That is what comes off the asset. The liability falls by the payment less the interest, which is ${$(firstOff(v))}.` },
         ],
         still: () => ({ 'is.depreciation': 'The company does not own the machine. What it uses up is the right to use it, and that is amortization.', 'cf.capex': 'The payments cover interest and what is owed on the lease, so none of the cash is capital spending.', 'is.sga': 'A finance lease has no rent line. Its cost is amortization and interest.', 'is.ebitda': 'Amortization and interest both come off below EBITDA.' }),
       },

@@ -140,7 +140,7 @@ export const questions: Question[] = [
     ],
     trap: 'Stopping at 11.25 times. That is the multiple of EBIT, and the tax has not been paid yet.',
     follow: [
-      { ask: 'Suppose it also has $90m of cash in the bank. It still trades at 9 times EBITDA. What’s the P/E now?', answer: 'Equity value is $990m, so 16.5 times, or slightly less once you count the interest the cash earns. That’s why some people take the cash off the price before they work out a P/E.' },
+      { ask: 'Stay with $100m of EBITDA. Suppose it also has $90m of cash in the bank, and it still trades at 9 times EBITDA. What’s the P/E now?', answer: 'Equity value is $990m, so 16.5 times, or slightly less once you count the interest the cash earns. That’s why some people take the cash off the price before they work out a P/E.' },
       { ask: 'P/E came out higher than EV/EBITDA. Is it ever the other way round?', answer: 'Yes, when there’s a lot of debt. Say EBITDA is $100m, enterprise value is $500m, and $300m of that is debt at 8%. After $10m of depreciation, $24m of interest and 25% tax, net income is $49.5m. The shares are worth $200m, so the P/E is about 4 and EV/EBITDA is 5.' },
     ],
     options: [

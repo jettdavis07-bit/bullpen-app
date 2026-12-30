@@ -145,7 +145,7 @@ describe('balance sheet', () => {
 describe('cash flow statement', () => {
   it('01: one year', () => {
     const start = 50, net = 40, dep = 15, unpaid = 10, equipment = 25, loan = 20, dividends = 10, cfo = net + dep - unpaid, cff = loan - dividends, change = cfo - equipment + cff;
-    prove('acct.cf-01', [start, net, dep, unpaid, equipment, loan, dividends], [cfo, cff, change, start + change], { full: [`Cash from operations | ${cfo}`, `Change in cash | ${change}`, `ends the year with ${$(start + change)}`] });
+    prove('acct.cf-01', [start, net, dep, unpaid, equipment, loan, dividends, 2027], [cfo, cff, change, start + change], { full: [`Cash from operations | ${cfo}`, `Change in cash | ${change}`, `ends the year with ${$(start + change)}`] });
   });
   it('02: breaking even and losing cash', () => {
     const dep = 12, stock = 3, equipment = 10, loan = 8, cfo = 0 + dep + stock;

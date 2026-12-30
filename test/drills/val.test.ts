@@ -475,9 +475,9 @@ describe('businesses where the usual multiple misleads', () => {
     expect(met.size).toBe(4);
   });
   it('building: income over the cap rate, the loan, and two ways to value a share', () => {
-    same('sectors/building', 1, (t) => { const [rent, costs, rate] = pick(t.prompt, /brings in (\$[\d.]+m) of rent a year, and running it costs (\$[\d.]+m)\..* want ([\d.]+%)/); return [(rent - costs) / rate]; });
+    same('sectors/building', 1, (t) => { const [rent, costs, rate] = pick(t.prompt, /brings in (\$[\d.]+m) of rent a year, and running it costs (\$[\d.]+m)\..* after running costs, is ([\d.]+%) of the price/); return [(rent - costs) / rate]; });
     const ways = new Set<boolean>();
-    same('sectors/building', 2, (t) => { const [noi, from, loan, to] = pick(t.prompt, /makes (\$[\d.]+m) a year after running costs\..* cap rate of ([\d.]+%), with a loan of (\$[\d.]+m)\. Now buyers (?:want|are happy with) ([\d.]+%)/), a = noi / from, b = noi / to; ways.add(b > a); expect(t.prompt).toMatch(b > a ? /has the owner’s own money grown\?$/ : /own money is gone\?$/); return [a, b, Math.abs(b - a) / (a - loan)]; });
+    same('sectors/building', 2, (t) => { const [noi, from, loan, to] = pick(t.prompt, /makes (\$[\d.]+m) a year after running costs\..* cap rate of ([\d.]+%), with a loan of (\$[\d.]+m)\. Now buildings like it sell at ([\d.]+%)/), a = noi / from, b = noi / to; ways.add(b > a); expect(t.prompt).toMatch(b > a ? /has the owner’s own money grown\?$/ : /own money is gone\?$/); return [a, b, Math.abs(b - a) / (a - loan)]; });
     expect(ways.size).toBe(2);
     same('sectors/building', 3, (t) => { const [rate, m] = pick(t.prompt, /cap rate of ([\d.]+%), and similar companies trade at ([\d.]+x)/), n = fact(t, /^Diluted/), ffo = (fact(t, /^Net income/) + fact(t, /^Depreciation/) - fact(t, /^Gain/)) / n; return [(fact(t, /^Net operating/) / rate - fact(t, /^Net debt/)) / n, ffo, ffo * m]; });
   });
@@ -503,6 +503,6 @@ describe('businesses where the usual multiple misleads', () => {
       expect(says).toMatch(plain < own ? /looks cheaper than/ : /looks more expensive than/); const now = Math.abs(both - own) < 1e-9 ? /it is the same/ : both < own ? (plain < own ? /back it is still cheaper than/ : /back it is cheaper than/) : plain < own ? /back it is more expensive than/ : /back it is still more expensive than/; expect(says).toMatch(now); met.add(String(now)); return [own, plain, both];
     });
     expect(met.size).toBeGreaterThanOrEqual(4);
-    same('sectors/rent', 3, (t) => { const [rent, e, ev, rate] = pick(t.prompt, /for (\$[\d.]+m) a year\. It makes (\$[\d.]+m) of EBITDA after that, and its enterprise value is (\$[\d.,]+m)\..* landlords want ([\d.]+%)/); return [(ev + 8 * rent) / (e + rent), (ev + rent / rate) / (e + rent)]; });
+    same('sectors/rent', 3, (t) => { const [rent, e, ev, rate] = pick(t.prompt, /for (\$[\d.]+m) a year\. It makes (\$[\d.]+m) of EBITDA after that, and its enterprise value is (\$[\d.,]+m)\..* sell at a price where the rent is ([\d.]+%) of it/); return [(ev + 8 * rent) / (e + rent), (ev + rent / rate) / (e + rent)]; });
   });
 });

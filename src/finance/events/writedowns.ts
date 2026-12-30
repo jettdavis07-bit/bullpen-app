@@ -20,9 +20,9 @@ export const WRITEDOWNS: EventKind[] = [
       slips: (v) => [
         { line: 'is.netIncome', value: -v.amount * (1 - v.tax), note: 'You took a tax saving. This goodwill came from buying shares, so it was never deductible.' },
         { line: 'bs.cash', value: v.amount * v.tax, note: 'No tax is saved, so there is no cash effect at all.' },
-        { line: 'is.ebitda', value: -v.amount, note: 'Write-downs come off below EBITDA, next to depreciation and amortization.' },
+        { line: 'is.ebitda', value: -v.amount, note: 'Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.' },
       ],
-      still: () => ({ 'is.taxCurrent': 'The tax return ignores the charge, so the bill stays where it was.', 'is.ebitda': 'Write-downs come off below EBITDA.', 'is.amortization': 'Public companies do not amortize goodwill. They test it and write it down when it is worth less.' }),
+      still: () => ({ 'is.taxCurrent': 'The tax return ignores the charge, so the bill stays where it was.', 'is.ebitda': 'Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.', 'is.amortization': 'Public companies do not amortize goodwill. They test it and write it down when it is worth less.' }),
     }],
   }),
 
@@ -54,7 +54,7 @@ export const WRITEDOWNS: EventKind[] = [
     id: 'ppe-write-down', group, name: 'Writes down a plant', level: 2, skill: 'acct.link',
     inputs: [money('amount', 'Written off PP&E', 40, 10, 200, 10), TAX],
     stages: [{
-      ask: (v) => `A company finds that one of its plants is worth ${$(v.amount)} less than its books say, and writes it down. Assume the loss is deductible now at ${pct(v.tax)}. Walk me through the three statements.`,
+      ask: (v) => `A company decides that one of its plants will never earn back what its books say, and writes it down by ${$(v.amount)}. Assume the loss is deductible now at ${pct(v.tax)}. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('writeDowns', v.amount), cr('ppe', v.amount, 'writeDowns')], tax: v.tax }),
       why: (v) => ({
         'is.writeDowns': `The plant will not earn back what the books say it is worth, so the ${$(v.amount)} loss counts now.`,
@@ -66,7 +66,7 @@ export const WRITEDOWNS: EventKind[] = [
         { line: 'is.depreciation', value: v.amount, note: 'Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.' },
         { line: 'cf.capex', value: v.amount, note: 'Nothing was bought or sold. The add-back belongs under operations.' },
       ],
-      still: () => ({ 'is.ebitda': 'Write-downs come off below EBITDA.', 'cf.saleProceeds': 'The plant was not sold, so no buyer paid anything.' }),
+      still: () => ({ 'is.ebitda': 'Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.', 'cf.saleProceeds': 'The plant was not sold, so no buyer paid anything.' }),
     }],
   }),
 
@@ -100,18 +100,19 @@ export const WRITEDOWNS: EventKind[] = [
       {
         name: 'The goods are written down',
         ask: (v) => `A company has ${$(v.cost)} of goods that it can now sell for only ${$(v.cost - v.loss)}, so it writes them down. Assume the loss is deductible now at ${pct(v.tax)}. What happens on the three statements?`,
-        entry: (v) => ({ postings: [dr('writeDowns', v.loss), cr('inventory', v.loss, 'writeDowns')], tax: v.tax }),
+        entry: (v) => ({ postings: [dr('cogs', v.loss), cr('inventory', v.loss)], tax: v.tax }),
         why: (v) => ({
-          'is.writeDowns': `Goods that cost ${$(v.cost)} will bring in only ${$(v.cost - v.loss)}, so the ${$(v.loss)} loss counts now. Public companies usually put it in cost of goods sold.`,
-          'cf.writeDowns': `The goods were already paid for, so the whole ${$(v.loss)} goes back.`,
+          'is.cogs': `Goods that cost ${$(v.cost)} will bring in only ${$(v.cost - v.loss)}, so the ${$(v.loss)} loss counts now. It goes in cost of goods sold, where the goods would have gone.`,
+          'cf.inventory': `The goods were already paid for, so the whole ${$(v.loss)} goes back. Many companies give this add-back a line of its own.`,
           'bs.inventory': `The goods are carried at the ${$(v.cost - v.loss)} they can be sold for.`,
         }),
-        say: (v, c) => `The loss counts as soon as the goods are worth less, without waiting for a sale. Pre-tax income is down ${$(v.loss)} and net income is ${by(c.ni)}. No cash left, so I add back the ${$(v.loss)}, and cash is ${by(c.cash)}${c.cash ? ', the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, inventory is down ${$(v.loss)} and retained earnings are ${by(c.ni)}. Public companies usually report this in cost of goods sold, and then it comes off gross profit and EBITDA as well.`,
+        say: (v, c) => `The loss counts as soon as the goods are worth less, without waiting for a sale. It goes in cost of goods sold, so gross profit and EBITDA are both down ${$(v.loss)}, and net income is ${by(c.ni)}. No cash left, so I add back the ${$(v.loss)}, and cash is ${by(c.cash)}${c.cash ? ', the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, inventory is down ${$(v.loss)} and retained earnings are ${by(c.ni)}. If it is large and will not come again, a banker adds it back to EBITDA.`,
         slips: (v) => [
-          { line: 'is.writeDowns', value: 0, note: 'You waited for the sale. When goods are worth less than they cost, the loss counts right away.' },
+          { line: 'is.cogs', value: 0, note: 'You waited for the sale. When goods are worth less than they cost, the loss counts right away.' },
+          { line: 'is.writeDowns', value: v.loss, note: 'That line is for plants, goodwill and other things the company keeps. A loss on goods it sells goes in cost of goods sold.' },
           { line: 'bs.inventory', value: -(v.cost - v.loss), note: `That is what is left. The goods went from ${$(v.cost)} to ${$(v.cost - v.loss)}, so inventory is down ${$(v.loss)}.` },
         ],
-        still: () => ({ 'is.revenue': 'Nothing has been sold yet.', 'cf.inventory': 'No goods were bought or sold. The loss goes back on its own line, under write-downs.' }),
+        still: () => ({ 'is.revenue': 'Nothing has been sold yet.', 'is.writeDowns': 'That line is for plants, goodwill and other things the company keeps. A loss on goods it sells goes in cost of goods sold.' }),
       },
       {
         name: 'The goods are sold',
@@ -145,7 +146,7 @@ export const WRITEDOWNS: EventKind[] = [
           'cf.receivables': `Receivables fell without anyone paying, and the charge used no cash, so the ${$(v.owed * v.share)} goes back. Many companies give this add-back a line of its own.`,
           'bs.receivables': `The allowance of ${$(v.owed * v.share)} comes off what customers owe, so receivables show only what the company expects to collect.`,
         }),
-        say: (v, c) => `The company expects to lose ${pct(v.share)} of ${$(v.owed)}, or ${$(v.owed * v.share)}, and it charges that now, in the period of the sales. Net income is ${by(c.ni)}. No cash left, so the ${$(v.owed * v.share)} goes back on the cash flow statement, and cash is ${by(c.cash)}${c.cash ? ', the tax saved' : ''}. On the balance sheet, receivables are down ${$(v.owed * v.share)}, because they are shown less the allowance. Retained earnings are ${by(c.ni)}, and it balances.`,
+        say: (v, c) => `The company expects to lose ${pct(v.share)} of ${$(v.owed)}, or ${$(v.owed * v.share)}, and it charges that now, in the period of the sales. Net income is ${by(c.ni)}. No cash left, so the ${$(v.owed * v.share)} goes back on the cash flow statement, and cash is ${by(c.cash)}${c.cash ? ', the tax saved' : ''}. On the balance sheet, receivables are down ${$(v.owed * v.share)}, because they are shown less the allowance. Retained earnings are ${by(c.ni)}, and it balances. In practice the tax return waits until a customer really fails to pay, so the saving is usually deferred.`,
         slips: (v) => [
           { line: 'is.revenue', value: -v.owed * v.share, note: 'The sales still happened. Not being paid for them is a cost, so it goes in expenses.' },
           { line: 'bs.cash', value: -v.owed * v.share, note: 'The company never had this cash, so none of it left.' },

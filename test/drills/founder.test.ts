@@ -140,11 +140,13 @@ describe('cap tables', () => {
     same('captable/pool', 2, (t) => { const [money, pre, pool] = pick(t.prompt, /puts in (\$[\d.]+m) at (\$[\d.]+m) pre-money\. .* in the end it is ([\d.]+%) of the company/), first = roundOf(money, pre, pool, 'before'), later = roundOf(money, pre, pool, 'after'); near(first.pool, pool, 'pool'); near(later.pool, pool, 'pool'); expect(grid(t, /^Option pool/)).toEqual([pool, pool]); expect(t.solution.say!).toContain(`really priced at $${Math.round(first.price * 100 * 1000) / 1000}m`); return [first.investor, later.investor, first.founders, later.founders]; });
     const best = new Set<string>();
     same('captable/pool', 3, (t) => {
-      const [money, a, pa, b, pb, asked] = pick(t.prompt, /two offers of (\$[\d.]+m)\. The first is at (\$[\d.]+m) pre-money, with an option pool of ([\d.]+%)\. The second is at (\$[\d.]+m) pre-money, with a pool of ([\d.]+%)\. .* how much of the (\$[\d.]+m) in the first/), first = roundOf(money, a, pa, 'before'), second = roundOf(money, b, pb, 'before'), wins = second.founders > first.founders ? 'second' : 'first';
-      expect(asked).toBe(a); expect(a, t.prompt).toBeGreaterThan(b); expect(t.solution.answer.startsWith(`The ${wins} one`), t.prompt).toBe(true); expect(/lower price is the better deal/.test(t.solution.say!)).toBe(wins === 'second'); best.add(wins);
-      return [first.founders, second.founders, first.price * 100];
+      const [money, a, pa, b, pb] = pick(t.prompt, /two offers of (\$[\d.]+m)\. The first is at (\$[\d.]+m) pre-money, with an option pool of ([\d.]+%)\. The second is at (\$[\d.]+m) pre-money, with a pool of ([\d.]+%)\. .* how much of each price is really paid for the shares they already have/), first = roundOf(money, a, pa, 'before'), second = roundOf(money, b, pb, 'before'), wins = second.price > first.price ? 'second' : 'first', more = second.founders > first.founders ? 'second' : 'first';
+      expect(a, t.prompt).toBeGreaterThan(b); expect(t.solution.answer.startsWith(`The ${wins} offer pays more for the shares they have`), t.prompt).toBe(true); expect(t.solution.say!).toContain(`So the ${wins} is the better price, ${wins === more ? 'and we also keep more' : 'although we keep a smaller part'}`); best.add(`${wins} ${more}`);
+      // Hand out the same number of options after both rounds and cancel the rest: the founders own more after the better one, whatever that number is.
+      for (const given of [0, 2, 5]) { const own = (r: typeof first) => 100 / (100 + given + (100 / r.founders / 100) * r.investor * 100); expect(own(wins === 'first' ? first : second), `${given} options`).toBeGreaterThan(own(wins === 'first' ? second : first)); }
+      return [first.founders, second.founders, first.price * 100, second.price * 100];
     });
-    expect(best.size, 'sometimes the higher price is the better one').toBe(2);
+    expect([...best].sort(), 'sometimes the offer that leaves more is the worse price').toEqual(expect.arrayContaining(['first first', 'first second']));
   });
   it('earned by staying', () => {
     const earned = (stay: number): number => { let part = 0; for (let m = 1; m <= stay; m++) if (m <= 48) part += 1 / 48; return stay < 12 ? 0 : part; };
@@ -160,7 +162,7 @@ describe('cap tables', () => {
   hand('captable/whose', 1, 0, ['split into ten', 'pay an adviser'], ['same', 'down', 'same', 'down', 'same', 'down']);
   hand('captable/whose', 2, 0, ['A co-founder leaves after six months', 'pool bigger'], ['up', 'same', 'down', 'up', 'same', 'down', 'same']);
   hand('captable/pool', 2, 0, ['$3m at $17m pre-money', 'it is 8% of the company'], [0.15, 0.138, 0.77, 0.782]);
-  hand('captable/pool', 3, 0, ['two offers of $6m', 'at $24m pre-money', 'pool of 14%', 'at $18m pre-money', 'pool of 12%'], [0.66, 0.63, 19.8]);
+  hand('captable/pool', 3, 0, ['two offers of $6m', 'at $24m pre-money', 'pool of 14%', 'at $18m pre-money', 'pool of 12%'], [0.66, 0.63, 19.8, 15.12]);
   hand('captable/vest', 1, 0, ['After five years', 'After 36 months', 'After 6 months'], [1, 0.75, 0.5, 0.25, 0.875, 0]);
   hand('captable/vest', 2, 0, ['got 2 million', 'your partner 4 million', 'After 36 months'], [3, 0.6, 0.4]);
 });
@@ -402,7 +404,7 @@ describe('names the usual mistakes', () => {
   slips('captable/round', 2, [/^Price/, 37.5 / 8, /before the money/], [/investor/, 0.2 * 8, /makes new ones/], [/^Your shares/, 6.6 / 8, /before the round/], [/investor/, 7.5 / 30, /the new ones included/, 1]);
   slips('captable/options', 2, [/You make/, 95_000 * 15, /pay \$0\.20/]);
   slips('captable/pool', 2, [/^Investor/, 0.15 - 0.08, /gives up 8% of what it has/, 1], [/^Founders/, 0.85 * 0.92, /pay for all of the pool/], [/^Founders/, 0.85, /founders’ side as well/]);
-  slips('captable/pool', 3, [/first offer/, 0.8 * 0.86, /pay for all of it/], [/own shares/, 24 * 0.86, /value after the money/]);
+  slips('captable/pool', 3, [/first offer/, 0.8 * 0.86, /pay for all of it/], [/^First offer, for/, 24 * 0.86, /value after the money/], [/^Second offer, for/, 18, /nobody owns yet/]);
   slips('captable/vest', 2, [/partner owns/, 3 / 6, /fewer in all/], [/partner owns/, 4 / 6, /before leaving/]);
   slips('safe/owns', 1, [/just before/, 0.6 / 4.6, /older kind/], [/^Founders/, 0.85 - 0.2, /shrinks too/]);
   slips('safe/owns', 2, [/^First/, 15 / 115, /second SAFE count too/, 1], [/^First/, 1.2 / 9.2, /Just divide/]);
@@ -467,7 +469,7 @@ describe('the answer in words has the numbers of the blanks, each in its place',
   words('captable/round', 2, 'answer', re('costs USD\\. You own PCT, your partner PCT and the investor PCT'), [0, 1, 2, 4]); words('captable/round', 2, 'say', re('costs USD\\. \\$[\\d.]+m buys NUM million new ones, and then there are NUM million\\. .* so I own PCT where .* investor owns PCT'), [0, 3, 5, 1, 4]);
   words('captable/options', 2, 'answer', re('^USD'), [2]); words('captable/options', 2, 'say', re('options are PCT of the company\\. .* brings USD, .* I make USD'), [0, 1, 2]);
   words('captable/pool', 2, 'answer', re('keep PCT if the pool is made first, and PCT if'), [2, 3]); words('captable/pool', 2, 'say', re('the full PCT, .* and keep PCT\\. Pool later, .* and we keep PCT\\.'), [0, 2, 3]);
-  words('captable/pool', 3, 'say', re('so we keep PCT\\. The second leaves us PCT'), [0, 1]);
+  words('captable/pool', 3, 'say', re('pays USD for the shares we have, and the second USD\\. .*: PCT after the first and PCT after the second'), [2, 3, 0, 1]);
   words('captable/vest', 2, 'answer', re('keeps NUM million shares, which is PCT of the company\\. You own PCT'), [0, 1, 2]); words('captable/vest', 2, 'say', re('so NUM million shares are earned .* That is PCT of the company, and I own PCT'), [0, 1, 2]);
 
   words('safe/owns', 1, 'answer', re('^PCT before the new money and PCT after it\\. .* with PCT'), [0, 1, 2]); words('safe/owns', 1, 'say', re('or PCT\\. The next .* ends up with PCT and we have PCT'), [0, 1, 2]);
@@ -499,7 +501,7 @@ describe('the answer in words has the numbers of the blanks, each in its place',
   words('vc/alone', 2, 'answer', re('^About USD'), [2]); words('vc/alone', 2, 'say', re('get USD\\. .* I own PCT, .* for about USD'), [0, 1, 2]);
 
   it('two offers: the better one is named, with its own number first', () => {
-    for (const t of cases('captable/pool', 3, 60)) { const m = re('^The (first|second) one\\. It leaves the founders PCT, and the other PCT').exec(String(t.solution.answer)); if (!m) throw new Error(String(t.solution.answer)); const [a, b] = asked(t), first = m[1] === 'first'; expect(first, t.prompt).toBe(a > b); expect(fits(m[2], first ? a : b) && fits(m[3], first ? b : a), String(t.solution.answer)).toBe(true); }
+    for (const t of cases('captable/pool', 3, 60)) { const m = re('^The (first|second) offer pays more for the shares they have: USD against USD\\. They keep PCT in the first and PCT in the second').exec(String(t.solution.answer)); if (!m) throw new Error(String(t.solution.answer)); const [ka, kb, a, b] = asked(t), first = m[1] === 'first'; expect(first, t.prompt).toBe(a > b); expect(fits(m[2], first ? a : b) && fits(m[3], first ? b : a) && fits(m[4], ka) && fits(m[5], kb), String(t.solution.answer)).toBe(true); }
     for (const t of cases('terms/offers', 3, 60)) { const m = re('^The (first|second) offer is better in this sale: USD against USD\\. They are even at USD').exec(String(t.solution.answer)); if (!m) throw new Error(String(t.solution.answer)); const [a, b, even] = asked(t), first = m[1] === 'first'; expect(first, t.prompt).toBe(a > b); expect(fits(m[2], first ? a : b) && fits(m[3], first ? b : a) && fits(m[4], even), String(t.solution.answer)).toBe(true); }
     for (const t of cases('safe/note', 3, 60)) { const m = re('^[\\d,]+ shares at USD, because the (cap|discount) gives').exec(String(t.solution.answer)); if (!m) throw new Error(String(t.solution.answer)); const [, off, cap] = asked(t); expect(m[2], t.prompt).toBe(cap < off ? 'cap' : 'discount'); expect(fits(m[1], Math.min(off, cap)), String(t.solution.answer)).toBe(true); }
   });

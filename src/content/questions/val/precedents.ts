@@ -22,7 +22,7 @@ export const questions: Question[] = [
       { text: 'It uses prices paid for whole companies, so it usually comes out higher', correct: true, why: 'Comps use the price of a few shares today, with no premium for control.' },
       { text: 'It uses what the same peers traded at in earlier years', why: 'Those would still be prices for a few shares. These are prices for whole companies.' },
       { text: 'It uses the company’s own share price over the last few years', why: 'That is a look at its trading history. This uses sales of other companies.' },
-      { text: 'It uses offers for the company itself that did not go through', why: 'Those are worth knowing about. The method is built on finished deals for similar companies.' },
+      { text: 'It uses offers for the company itself that did not go through', why: 'Those are worth knowing about. The method is built on deals that were agreed for similar companies.' },
     ],
   },
   {
@@ -45,7 +45,7 @@ export const questions: Question[] = [
       { text: 'Buyers pay for control, but deals done in bad times can come out lower', correct: true, why: 'The premium is normal. The date and the seller’s situation can cancel it.' },
       { text: 'Every buyer pays a premium, so past deals always come out higher', why: 'Usually, yes. A deal from a weak market can still be below what peers trade at today.' },
       { text: 'Deal prices include the company’s debt, and trading prices leave it out', why: 'Both multiples use enterprise value, so the debt is in both.' },
-      { text: 'Old deals were done in cheaper dollars, so inflation makes them higher', why: 'Inflation would make old prices look lower. The gap comes from paying for control.' },
+      { text: 'Old deals were done in cheaper dollars, so inflation makes them higher', why: 'A multiple puts a price over EBITDA from the same year, so inflation is in both and mostly cancels. The gap comes from paying for control.' },
     ],
   },
   {
