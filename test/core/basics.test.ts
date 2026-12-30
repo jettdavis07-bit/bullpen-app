@@ -43,6 +43,7 @@ describe('reading numbers', () => {
   const cases: [string, Parameters<typeof readNumber>[1], number | null][] = [
     ['1,250', 'num', 1250], ['$1.2bn', 'usdm', 1200], ['$450m', 'usdm', 450], ['450', 'usdm', 450], ['(4.5)', 'usdm', -4.5], ['-4.5', 'usdm', -4.5], ['$-4', 'usdm', -4], ['-$4', 'usdm', -4],
     ['12%', 'pct', 0.12], ['12.5', 'pct', 0.125], ['250 bps', 'pct', 0.025], ['3.5x', 'x', 3.5], ['3.5', 'x', 3.5], ['2/3', 'num', 2 / 3], ['=12*4.5', 'num', 54], ['=20%', 'pct', 0.2], ['=20', 'pct', 0.2],
+    ['1/6', 'pct', 1 / 6], ['=30/120', 'pct', 0.25], ['-30/120', 'pct', -0.25], ['12+3', 'pct', 0.15], ['25/2', 'pct', 0.125], ['12%+3%', 'pct', 0.15],
     ['120mm', 'shares', 120], ['1.5 million', 'usd', 1500000], ['$71.50/bbl', 'bbl', 71.5], ['3 years', 'years', 3], ['', 'num', null], ['abc', 'num', null], ['12 apples', 'num', null], ['−7', 'num', -7], ['100+20', 'num', 120],
   ];
   for (const [text, unit, want] of cases) it(`${text || '(empty)'} as ${unit}`, () => { const got = readNumber(text, unit); if (want == null) expect(got).toBeNull(); else expect(got).toBeCloseTo(want, 9); });

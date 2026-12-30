@@ -4,7 +4,7 @@ import type { Block, Draft, Drill, Level, NumberField, Option, Rich, Solution, S
 import type { Rng } from '~/core/rng';
 import type { SkillId } from '~/core/skills';
 
-export { fmt, money, millions, delta, many, list, plain } from '~/core/fmt';
+export { a, fmt, money, millions, delta, many, list, plain } from '~/core/fmt';
 export { roundTo, sum, clamp } from '~/core/num';
 export type { Block, Draft, Drill, Level, Option, Rich, Solution, Step, Trap } from '~/core/exercise';
 export type { Rng } from '~/core/rng';
@@ -13,7 +13,8 @@ export type { Rng } from '~/core/rng';
 export const $ = (x: number, decimals?: number): string => sayNumber(x, 'usdm', decimals);
 export const pct = (x: number, decimals?: number): string => sayNumber(x, 'pct', decimals);
 export const x = (v: number, decimals?: number): string => sayNumber(v, 'x', decimals);
-export const ps = (v: number, decimals?: number): string => sayNumber(v, 'ps', decimals ?? 2);
+/** Dollars and cents, for a share, a barrel or one of anything: "$31.50", "$31". */
+export const ps = (v: number, decimals?: number): string => sayNumber(v, 'ps', decimals);
 export const n = (v: number, decimals?: number): string => sayNumber(v, 'num', decimals);
 
 export function drill(id: string, name: string, levels: Level[], make: (rng: Rng, level: Level) => Draft, also: SkillId[] = []): Drill {

@@ -44,7 +44,7 @@ export function NumberCell({ label, unit, value, onInput, mark, decimals, autoFo
     return (
       <span class={`cell cell-${size} cell-done`}>
         <span class="vh">{label}: </span>
-        {mark.ok ? <span class="cell-ok">{value.trim() ? was : fmt(0, unit, { bare, trim: true })}<PenTick ok seed={key} size={size === 'big' ? 26 : 16} /></span> : <Struck was={was} want={mark.want} seed={key} />}
+        {mark.ok ? <span class="cell-ok">{value.trim() ? (mark.want ?? was) : fmt(0, unit, { bare, trim: true })}<PenTick ok seed={key} size={size === 'big' ? 26 : 16} /></span> : <Struck was={was} want={mark.want} seed={key} />}
       </span>
     );
   }

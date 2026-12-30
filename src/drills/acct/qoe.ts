@@ -1,6 +1,6 @@
 /** Adjusted EBITDA: which add-backs stand up, what they are worth in a price, and what a full year would have looked like. */
 import { $, companyName, drill, fact, facts, many, n, pct, solution, step, trap, x as times, type Drill, type Rng } from '~/drills/kit';
-import { ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
+import { a, ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const some = (text: (amount: string) => string, from = 0.4, to = 6) => (r: Rng): string => text($(r.step(from, to, to < 1 ? 0.1 : 0.2)));
@@ -97,7 +97,7 @@ export const drills: Drill[] = [
         kind: 'number', prompt: `${name} is being sold for ${times(m)} EBITDA. Lenders will lend the buyer ${times(loan)} EBITDA. The seller talks the buyer into one more add-back of ${$(add)}. What does that do to the price, and to the loan?`,
         fields: [blank('price', 'Added to the price', add * m, 'usdm', { traps: [trap(add, 'That is what it adds to EBITDA. The price is a multiple of that.'), trap(add * loan, 'That is what it adds to the loan.')] }), blank('loan', 'Added to the loan', add * loan, 'usdm', { traps: [trap(add * m, 'That is what it adds to the price.')] })],
         hints: ['Every dollar of EBITDA is paid for as many times as the multiple says.'],
-        solution: solution(`${$(add * m)} on the price and ${$(add * loan)} on the loan.`, [step('The price counts each dollar of EBITDA at the multiple.', `${$(add)} * ${times(m)} = ${$(add * m)}`), step('So do the lenders.', `${$(add)} * ${times(loan)} = ${$(add * loan)}`)], 'An add-back is worth its size times the multiple. That is why both sides argue over small ones.', `At ${times(m)}, a ${$(add)} add-back is worth ${$(add * m)} of price. If it turns out to be false, the buyer has overpaid by that much, and has borrowed ${$(add * loan)} against profit that is not there.`),
+        solution: solution(`${$(add * m)} on the price and ${$(add * loan)} on the loan.`, [step('The price counts each dollar of EBITDA at the multiple.', `${$(add)} * ${times(m)} = ${$(add * m)}`), step('So do the lenders.', `${$(add)} * ${times(loan)} = ${$(add * loan)}`)], 'An add-back is worth its size times the multiple. That is why both sides argue over small ones.', `At ${times(m)}, ${a($(add))} add-back is worth ${$(add * m)} of price. If it turns out to be false, the buyer has overpaid by that much, and has borrowed ${$(add * loan)} against profit that is not there.`),
         seconds: 40,
       };
     }

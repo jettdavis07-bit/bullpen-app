@@ -6,7 +6,8 @@ import { roundTo } from '~/core/num';
 import type { Rng } from '~/core/rng';
 import { companyName, step } from '../kit';
 
-export { a, by } from '~/finance/events/words';
+export { a } from '~/core/fmt';
+export { by } from '~/finance/events/words';
 
 /** A company named after what it does: "Elgin Coffee". For questions that say what is sold. */
 export const named = (rng: Rng, kind: string): string => `${companyName(rng).split(' ')[0]} ${kind}`;

@@ -1,5 +1,5 @@
 /** The balance sheet: where things sit, why the two sides match, and finding what is missing or wrong. */
-import { $, companyName, drill, fact, facts, list, n, options, pct, solution, step, sum, trap, x, type Block, type Drill, type Rng, type Step } from '~/drills/kit';
+import { $, a, companyName, drill, fact, facts, list, n, options, pct, ps, solution, step, sum, trap, x, type Block, type Drill, type Rng, type Step } from '~/drills/kit';
 import { totalBs, totalCf } from '~/finance/statements';
 import type { BalanceSheet, CashFlow, Year } from '~/finance/types';
 import { ask, blank, deal, draw, low, maker, whole, type Card } from './_kit';
@@ -87,13 +87,13 @@ const MOVES: Card[] = [
   [(r) => `Sells a plot of land for the ${m(r)} it once paid`, 'assets', 'Land turns into cash. It sold for what the books said, so there is no gain.'],
   [(r) => `Moves ${m(r)} from its bank account into Treasury bills`, 'assets', 'One kind of asset turns into another.'],
   [(r) => `Pays a builder a deposit of ${m(r)} for a plant that is not finished`, 'assets', 'Cash turns into an asset that is still being built.'],
-  [(r) => `Pays off a ${m(r)} loan with a new loan of the same size`, 'claims', 'One debt takes the place of another.'],
+  [(r) => `Pays off ${a(m(r))} loan with a new loan of the same size`, 'claims', 'One debt takes the place of another.'],
   [(r) => `Gives lenders shares in place of the ${m(r)} it owed them`, 'claims', 'Debt turns into equity.'],
   [(r) => `Declares a dividend of ${m(r)}, to be paid next month`, 'claims', 'Retained earnings are down, and a liability to the shareholders is up. No cash has moved yet.'],
   [(r) => `Books ${m(r)} of wages it will pay next week`, 'claims', 'Accrued expenses are up. The cost lowers profit, so retained earnings are down by the same amount.'],
   [(r) => `Gives ${m(r)} of software service that was paid for last year`, 'claims', 'Deferred revenue is down. The revenue lifts profit, so retained earnings are up by the same amount.'],
   [(r) => `Pays its managers ${m(r)} in new shares`, 'claims', 'Paid-in capital is up. The cost lowers profit, so retained earnings are down by the same amount.'],
-  [(r) => `Gets a ${m(r)} power bill for this month and has not paid it`, 'claims', 'Payables are up. The cost lowers profit, so retained earnings are down by the same amount.'],
+  [(r) => `Gets ${a(m(r))} power bill for this month and has not paid it`, 'claims', 'Payables are up. The cost lowers profit, so retained earnings are down by the same amount.'],
 ];
 const MOVES_EASY = new Set([0, 1, 2, 3, 6, 7, 8, 9, 13, 14, 15, 17, 19, 20, 21]);
 
@@ -211,7 +211,7 @@ const MEASURES: Record<string, Measure> = {
   quick: { id: 'quick', label: 'Quick ratio', unit: 'x', answer: (s) => (total(s.ca) - at(s, 'inventory')) / total(s.cl), traps: (s) => [trap(total(s.ca) / total(s.cl), 'That is the current ratio. The quick ratio leaves out inventory, which may take months to sell.'), trap(at(s, 'cash') / total(s.cl), 'You counted only cash. Money that customers owe is quick as well.')], math: (s) => step('The **quick ratio** leaves out inventory, because it has to be sold first.', `(${$(at(s, 'cash'))} + ${$(at(s, 'receivables'))}) / ${under(s.cl)} = ${x((total(s.ca) - at(s, 'inventory')) / total(s.cl), 2)}`), tells: 'whether it can pay its near bills without selling anything' },
   leverage: { id: 'leverage', label: 'Debt to equity', unit: 'x', answer: (s) => at(s, 'debt') / equity(s), traps: (s) => [trap(equity(s) / at(s, 'debt'), 'That is upside down. Debt goes on top.'), trap(at(s, 'debt') / at(s, 'retained'), 'You left out common stock. Equity is both lines.'), trap((total(s.cl) + total(s.ll)) / equity(s), 'You used every liability. Only the debt goes on top.'), trap(at(s, 'debt') / (at(s, 'debt') + equity(s)), 'That is debt as a share of all the capital. This ratio puts it over equity alone.')], math: (s) => step('**Debt to equity** uses both equity lines.', `${$(at(s, 'debt'))} / (${ofRows(s.eq)}) = ${x(at(s, 'debt') / equity(s), 2)}`), tells: 'how much lenders have put in for each dollar of the owners’' },
   tangible: { id: 'tangible', label: 'Tangible book value', unit: 'usdm', decimals: 0, answer: (s) => equity(s) - at(s, 'goodwill') - at(s, 'intangibles'), traps: (s) => [trap(equity(s), 'That is all of the equity. Tangible book value takes off goodwill and intangible assets.'), trap(equity(s) - at(s, 'goodwill'), 'You left in the intangible assets. Patents and brands come off too.'), trap(s.assets - at(s, 'goodwill') - at(s, 'intangibles'), 'You started from total assets. Start from equity, after everyone else has been paid.')], math: (s) => step('**Tangible book value** is equity without goodwill and intangible assets.', `${ofRows(s.eq)} - ${$(at(s, 'goodwill'))} - ${$(at(s, 'intangibles'))} = ${$(equity(s) - at(s, 'goodwill') - at(s, 'intangibles'))}`), tells: 'what would be left for the owners if goodwill and patents turned out to be worth nothing' },
-  perShare: { id: 'perShare', label: 'Book value per share', unit: 'ps', answer: (s, k) => equity(s) / k, traps: (s, k) => [trap(s.assets / k, 'You divided total assets. The owners only have what is left after the liabilities.'), trap(at(s, 'retained') / k, 'You left out common stock. Equity is both lines.')], math: (s, k) => step('**Book value per share** is equity over the number of shares.', `(${ofRows(s.eq)}) / ${n(k)}m = $${n(equity(s) / k, 2)}`), tells: 'what the books say each share owns, which is rarely what it trades at' },
+  perShare: { id: 'perShare', label: 'Book value per share', unit: 'ps', answer: (s, k) => equity(s) / k, traps: (s, k) => [trap(s.assets / k, 'You divided total assets. The owners only have what is left after the liabilities.'), trap(at(s, 'retained') / k, 'You left out common stock. Equity is both lines.')], math: (s, k) => step('**Book value per share** is equity over the number of shares.', `(${ofRows(s.eq)}) / ${n(k)}m = ${ps(equity(s) / k)}`), tells: 'what the books say each share owns, which is rarely what it trades at' },
   invested: { id: 'invested', label: 'Invested capital', unit: 'usdm', decimals: 0, answer: (s) => at(s, 'debt') + equity(s) - at(s, 'cash'), traps: (s) => [trap(at(s, 'debt') + equity(s), 'You left the cash in. It is not at work in the business, so it comes off.'), trap(s.assets - at(s, 'cash'), 'You counted money from suppliers and staff. Invested capital is only what lenders and owners put in.')], math: (s) => step('**Invested capital** is what lenders and owners put in, less the cash that is not in use.', `${$(at(s, 'debt'))} + ${$(equity(s))} - ${$(at(s, 'cash'))} = ${$(at(s, 'debt') + equity(s) - at(s, 'cash'))}`), tells: 'how much money is at work in the business, which is what returns are measured on' },
 };
 
@@ -454,7 +454,7 @@ export const drills: Drill[] = [
       show: [sheetTable(s, name), ...(pick.includes('perShare') ? [facts([fact('Shares', shares, 'shares')])] : [])],
       fields: ms.map((k) => blank(k.id, k.label, k.answer(s, shares), k.unit, { decimals: k.decimals ?? (k.unit === 'ps' ? 2 : 1), traps: k.traps(s, shares) })),
       hints: ['Pick out the lines each one needs before you add anything.', `Current items here are ${list([...s.ca, ...s.cl].map(([, l]) => l.toLowerCase()))}. Equity is common stock and retained earnings together.`],
-      solution: solution(`${ms.map((k) => `${k.label} ${k.unit === 'usdm' ? $(k.answer(s, shares)) : k.unit === 'x' ? x(k.answer(s, shares), 2) : `$${n(k.answer(s, shares), 2)}`}`).join(', ')}.`, ms.map((k) => k.math(s, shares)), 'Know which lines go into each measure. The sums are easy after that.', `${ms.map((k) => `${k.label} tells you ${k.tells}`).join('. ')}.`),
+      solution: solution(`${ms.map((k) => `${k.label} ${k.unit === 'usdm' ? $(k.answer(s, shares)) : k.unit === 'x' ? x(k.answer(s, shares), 2) : ps(k.answer(s, shares))}`).join(', ')}.`, ms.map((k) => k.math(s, shares)), 'Know which lines go into each measure. The sums are easy after that.', `${ms.map((k) => `${k.label} tells you ${k.tells}`).join('. ')}.`),
       seconds: level === 1 ? 70 : 90,
     };
   }),

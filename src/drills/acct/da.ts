@@ -1,7 +1,7 @@
 /** Depreciation and capital spending: schedules, expensing against capitalizing, selling an asset, and what PP&E tells you. */
 import { list } from '~/core/fmt';
 import { $, companyName, drill, fact, facts, n, options, pct, solution, step, sum, trap, type Drill, type Rng } from '~/drills/kit';
-import { ask, blank, draw, maker, whole } from './_kit';
+import { a, ask, blank, draw, maker, whole } from './_kit';
 
 const T = 0.25;
 const THINGS = ['a packing line', 'a fleet of trucks', 'a set of ovens', 'a printing press', 'a cooling system', 'a row of machine tools', 'an MRI scanner', 'a warehouse robot system'];
@@ -128,7 +128,7 @@ export const drills: Drill[] = [
       return {
         kind: 'number', prompt: `${story} The tax rate is 25%, and the tax return uses the same depreciation. What is the gain or loss, and how much cash does it have after tax?${up ? '' : ' It has other profits to set a loss against.'}`,
         fields: [gainField, blank('kept', 'Cash after tax', kept, 'usdm', { traps: [trap(price, up ? 'That is before tax. It pays tax on the gain.' : 'That leaves out the tax it saves. The loss lowers the tax bill.'), trap(price * (1 - T), 'You taxed the whole price. Tax is only on the gain.'), trap(price + tax, up ? 'You added the tax. It pays tax on a gain.' : 'You took off tax. A loss lowers the tax bill, so cash is higher.'), trap(gain * (1 - T), 'That is the change in net income. The whole price came in as cash.')] })],
-        hints: [`It wears off at ${$(dep)} a year.`, `Tax is on the ${up ? 'gain' : 'loss'}, not on the price.`], solution: solution(`A ${up ? 'gain' : 'loss'} of ${$(Math.abs(gain))}, and ${$(kept)} of cash after tax.`, [...bookStep, step(up ? 'It pays 25% on the gain.' : 'The loss saves 25% of itself in tax.', `${$(price)} ${up ? '-' : '+'} ${$(Math.abs(gain))} * 25% = ${$(kept)}`)], `${spread} Tax is on the gain, never on the price.`, `Book value is ${n(book)}, so there is a ${n(Math.abs(gain))} ${up ? 'gain' : 'loss'}. Tax on that is ${n(Math.abs(tax))}, ${up ? 'paid' : 'saved'}, and the full ${n(price)} comes in, so it ends with ${n(kept)}. On the cash flow statement the whole price goes under investing, and the ${up ? 'gain comes out of' : 'loss goes back into'} operating.`), seconds: 80,
+        hints: [`It wears off at ${$(dep)} a year.`, `Tax is on the ${up ? 'gain' : 'loss'}, not on the price.`], solution: solution(`A ${up ? 'gain' : 'loss'} of ${$(Math.abs(gain))}, and ${$(kept)} of cash after tax.`, [...bookStep, step(up ? 'It pays 25% on the gain.' : 'The loss saves 25% of itself in tax.', `${$(price)} ${up ? '-' : '+'} ${$(Math.abs(gain))} * 25% = ${$(kept)}`)], `${spread} Tax is on the gain, never on the price.`, `Book value is ${n(book)}, so there is ${a(n(Math.abs(gain)))} ${up ? 'gain' : 'loss'}. Tax on that is ${n(Math.abs(tax))}, ${up ? 'paid' : 'saved'}, and the full ${n(price)} comes in, so it ends with ${n(kept)}. On the cash flow statement the whole price goes under investing, and the ${up ? 'gain comes out of' : 'loss goes back into'} operating.`), seconds: 80,
       };
     }
     const taxable = price - basis, tax = taxable * T;
@@ -143,7 +143,7 @@ export const drills: Drill[] = [
       solution: solution(`The income statement shows a ${up ? 'gain' : 'loss'} of ${$(Math.abs(gain))}, and the sale brings ${$(tax)} of tax.`, [
         step('What is left in the financial statements.', `${$(cost)} - ${$(cost - book)} = ${$(book)}`), step(`So the income statement shows this.`, `${$(price)} - ${$(book)} = ${$(gain)}`), step('What is left on the tax return.', `${$(cost)} - ${$(cost - basis)} = ${$(basis)}`), step('So the taxable gain is bigger.', `${$(price)} - ${$(basis)} = ${$(taxable)}`), step('Tax is on that.', `${$(taxable)} * 25% = ${$(tax)}`),
         step(`The company had been putting off tax by depreciating faster. The sale ends that, so the ${$((book - basis) * T)} in its deferred tax liability is now due.`),
-      ], 'Faster tax depreciation puts tax off. Selling the asset brings it back.', `The financial statements show a ${n(Math.abs(gain))} ${up ? 'gain' : 'loss'}, but the tax return has only ${n(basis)} of cost left, so the taxable gain is ${n(taxable)} and the tax is ${n(tax)}. The difference is tax it had put off, and it comes out of the deferred tax liability.`),
+      ], 'Faster tax depreciation puts tax off. Selling the asset brings it back.', `The financial statements show ${a(n(Math.abs(gain)))} ${up ? 'gain' : 'loss'}, but the tax return has only ${n(basis)} of cost left, so the taxable gain is ${n(taxable)} and the tax is ${n(tax)}. The difference is tax it had put off, and it comes out of the deferred tax liability.`),
       seconds: 100,
     };
   }),

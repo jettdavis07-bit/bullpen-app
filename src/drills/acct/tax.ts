@@ -1,6 +1,6 @@
 /** Taxes: the books, the tax return, and what the company really pays. */
 import { list } from '~/core/fmt';
-import { $, chain, companyName, drill, fact, facts, many, n, pct, solution, step, trap, type Block, type Drill } from '~/drills/kit';
+import { $, chain, companyName, drill, fact, facts, many, n, pct, ps, solution, step, trap, type Block, type Drill } from '~/drills/kit';
 import { a, ask, blank, cardSteps, deal, draw, maker, whole, type Card } from './_kit';
 
 const TAX = 0.25;
@@ -113,7 +113,7 @@ export const drills: Drill[] = [
     }
     const rate = rng.pick([0.08, 0.1, 0.12]), profit = rng.step(50, 250, 25), span = rng.pick([2, 3, 4]), loss = LIMIT * profit * span, save = TAX * LIMIT * profit, sum = save * span, parts = Array.from({ length: span }, (_, i) => save / (1 + rate) ** (i + 1)), worth = total(parts);
     return {
-      kind: 'number', prompt: `You are valuing ${name} with a DCF that taxes every dollar of profit. On top of that, it has ${$(loss)} of losses from earlier years. It expects a taxable profit of ${$(profit)} a year. ${RULE} The tax rate is 25%. What are the losses worth today at a ${pct(rate)} discount rate, with tax paid at the end of each year?`,
+      kind: 'number', prompt: `You are valuing ${name} with a DCF that taxes every dollar of profit. On top of that, it has ${$(loss)} of losses from earlier years. It expects a taxable profit of ${$(profit)} a year. ${RULE} The tax rate is 25%. What are the losses worth today at ${a(pct(rate))} discount rate, with tax paid at the end of each year?`,
       fields: [
         blank('save', 'Tax saved each year', save, 'usdm', { traps: [trap(TAX * profit, 'It can only cover 80% of the profit.'), trap(LIMIT * profit, 'That is the loss it uses. The saving is 25% of it.')] }), blank('years', 'Years until they are used up', span, 'years', { decimals: 0, traps: [trap(loss / profit, 'It can only use 80% of the profit each year.')] }),
         blank('worth', 'Worth today', worth, 'usdm', { within: { rel: 0.01 }, traps: [trap(sum, 'That is the total saved. It comes in over several years, so discount it.'), trap(loss, 'That is the loss. It saves 25% of that.'), trap(sum / (1 + rate) ** span, 'You discounted all of it from the last year. Each year’s saving comes at its own time.')] }),
@@ -145,7 +145,7 @@ export const drills: Drill[] = [
           kind: 'number', prompt: `${name} earns ${pct(v.share)} of its pre-tax profit abroad, where it pays ${pct(v.abroad)}. The rest is earned at home and taxed at 25%. What is its effective tax rate? Suppose there is no further tax on profit earned abroad.`,
           fields: [blank('rate', 'Effective tax rate', rate, 'pct', { traps: [trap((v.abroad + TAX) / 2, 'That is the plain average. Give each rate its share of the profit.'), trap((1 - v.share) * v.abroad + v.share * TAX, 'The shares are the wrong way round.'), trap(TAX, 'That is the rate at home.')] })],
           hints: ['Work out the tax on $100 of profit. How much of it is abroad?', `$${n(100 * v.share)} of every $100 is taxed at ${pct(v.abroad)}, and the rest at 25%.`],
-          solution: solution(`${pct(rate)}.`, [step('Tax abroad, for each $100 of profit.', `$${n(100 * v.share)} * ${pct(v.abroad)} = $${n(100 * v.share * v.abroad, 2)}`), step('Tax at home.', `$${n(100 * (1 - v.share))} * 25% = $${n(100 * (1 - v.share) * TAX, 2)}`), step('Add them.', `$${n(100 * v.share * v.abroad, 2)} + $${n(100 * (1 - v.share) * TAX, 2)} = $${n(100 * rate, 2)}`)], 'A mixed rate is each rate times its share of the profit.', `${pct(v.share)} at ${pct(v.abroad)} and ${pct(1 - v.share)} at 25% comes to ${pct(rate)}. If the mix moves ${v.abroad < TAX ? 'towards home, the rate goes up' : 'towards home, the rate goes down'}, even though no law has changed.`),
+          solution: solution(`${pct(rate)}.`, [step('Tax abroad, for each $100 of profit.', `$${n(100 * v.share)} * ${pct(v.abroad)} = ${ps(100 * v.share * v.abroad)}`), step('Tax at home.', `$${n(100 * (1 - v.share))} * 25% = ${ps(100 * (1 - v.share) * TAX)}`), step('Add them.', `${ps(100 * v.share * v.abroad)} + ${ps(100 * (1 - v.share) * TAX)} = ${ps(100 * rate)}`)], 'A mixed rate is each rate times its share of the profit.', `${pct(v.share)} at ${pct(v.abroad)} and ${pct(1 - v.share)} at 25% comes to ${pct(rate)}. If the mix moves ${v.abroad < TAX ? 'towards home, the rate goes up' : 'towards home, the rate goes down'}, even though no law has changed.`),
           seconds: 60,
         };
       }

@@ -92,18 +92,18 @@ export function stress(b: Borrower, fall: number): Stress {
   return {
     fall, before, after, cashFall,
     steps: [
-      work('EBITDA', low, 'usdm', `It falls by ${pct(fall)}.`, `${$(f.ebitda)} * (1 - ${pct(fall)}) = ${$(low)}`),
+      work('EBITDA', low, 'usdm', fall ? `It falls by ${pct(fall)}.` : 'It stays where it is.', `${$(f.ebitda)} * (1 - ${pct(fall)}) = ${$(low)}`),
       ...(after.leverage === null || before.leverage === null ? [] : [work('Debt to EBITDA', after.leverage, 'x', `The debt is the same, so the ratio goes from ${times(before.leverage)} to ${times(after.leverage)}.`, `${$(f.debt)} / ${$(low)} = ${times(after.leverage)}`)]),
       ...(after.coverage === null || before.coverage === null ? [] : [work('EBITDA to interest', after.coverage, 'x', `The interest is the same as well. It was covered ${times(before.coverage)}.`, `${$(low)} / ${$(f.interest)} = ${times(after.coverage)}`)]),
       work('Free cash flow', after.freeCash, 'usdm', after.tax ? `Interest and equipment cost the same in a bad year. Only tax falls, to ${$(after.tax)}.` : 'Interest and equipment cost the same in a bad year, and there is no profit to tax.', `${plus([low, -f.interest, ...(after.tax ? [-after.tax] : []), ...(f.capex ? [-f.capex] : []), ...(f.workingCapital ? [-f.workingCapital] : [])])} = ${$(after.freeCash)}`),
     ],
-    say: cashFall === null ? `EBITDA falls by ${pct(fall)}, and there was no free cash flow to begin with.` : after.freeCash > 1e-9 ? `EBITDA falls by ${pct(fall)} and free cash flow by ${say(cashFall, 'pct', 0)}.` : `EBITDA falls by ${pct(fall)} and all of the free cash flow is gone.`,
+    say: !fall ? 'EBITDA stays where it is, so nothing changes.' : cashFall === null ? `EBITDA falls by ${pct(fall)}, and there was no free cash flow to begin with.` : after.freeCash > 1e-9 ? `EBITDA falls by ${pct(fall)} and free cash flow by ${say(cashFall, 'pct', 0)}.` : `EBITDA falls by ${pct(fall)} and all of the free cash flow is gone.`,
   };
 }
 /** The EBITDA at which nothing is left after interest, tax, capital spending and working capital, and how far away that is. */
 export function breakEven(b: Borrower): { ebitda: number; fall: number | null; say: Rich } {
   const f = fill(b), before = f.interest + f.capex + f.workingCapital, taxed = before - f.depreciation - f.interest, given = b.tax !== undefined, ebitda = given ? before + f.tax : taxed > 0 ? before + (f.taxRate * taxed) / (1 - f.taxRate) : before, fall = f.ebitda > 0 ? 1 - ebitda / f.ebitda : null;
-  return { ebitda, fall, say: Math.abs(ebitda) < 1e-9 ? 'The company has nothing to pay, so it needs no EBITDA to get by.' : fall === null ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, and it has none.` : fall >= 0 ? `EBITDA can fall by ${pct(fall)}, to ${$(ebitda)}, before nothing is left over.` : `EBITDA would have to rise by ${pct(-fall)}, to ${$(ebitda)}, before anything is left over.` };
+  return { ebitda, fall, say: Math.abs(ebitda) < 1e-9 ? 'The company has nothing to pay, so it needs no EBITDA to get by.' : fall === null ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, and it has none.` : Math.abs(fall) < 0.0005 ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, which is what it has.` : fall >= 0 ? `EBITDA can fall by ${pct(fall)}, to ${$(ebitda)}, before nothing is left over.` : `EBITDA would have to rise by ${pct(-fall)}, to ${$(ebitda)}, before anything is left over.` };
 }
 
 // ------------------------------------------------------------------------------------------------ how much it could borrow
@@ -178,7 +178,7 @@ export function testCovenants(b: Borrower, limits: readonly Limit[]): Test[] {
         ...(headroom === null ? [] : [work('Room', headroom, 'pct', ok ? 'Compare that with what the company earns today.' : 'EBITDA is already below that, so the promise is broken.', `1 - ${$(lowest)} / ${$(ebitda)} = ${pct(headroom)}`)]),
         ...(room === null ? [] : [work(ok ? 'Room to borrow' : 'To repay', Math.abs(room), 'usdm', ok ? 'Or EBITDA holds, and the company borrows more.' : 'Repaying this much would fix it at today’s EBITDA.', ok ? `${num(limit)} * ${$(Math.max(0, ebitda))} - ${$(owed)} = ${$(room)}` : `${$(owed)} - ${num(limit)} * ${$(Math.max(0, ebitda))} = ${$(-room)}`)]),
       ],
-      say: lowest < 1e-9 ? 'The company owes nothing that counts here, so it cannot break this promise.' : headroom === null ? 'There is no EBITDA, so the promise is broken.' : ok ? `EBITDA can fall by ${pct(headroom)}, to ${$(lowest)}, before the promise is broken.` : `The promise is broken. It takes ${$(lowest)} of EBITDA, and the company has ${$(ebitda)}.`,
+      say: lowest < 1e-9 ? 'The company owes nothing that counts here, so it cannot break this promise.' : headroom === null ? 'There is no EBITDA, so the promise is broken.' : ok ? headroom < 0.0005 ? 'There is no room left. Any fall in EBITDA breaks the promise.' : `EBITDA can fall by ${pct(headroom)}, to ${$(lowest)}, before the promise is broken.` : `The promise is broken. It takes ${$(lowest)} of EBITDA, and the company has ${$(ebitda)}.`,
     };
   });
 }
@@ -231,7 +231,7 @@ export function scorecard(b: Borrower, c: Character = {}): Scorecard {
   }
   if (worstFall !== undefined) {
     need(worstFall >= 0 && worstFall <= 1, 'A fall lies between 0% and 100%.');
-    if (worstFall <= 0.1) add(1, 'Steadiness', `In its worst year EBITDA fell by only ${pct(worstFall)}. The ratios look the same in a bad year.`);
+    if (worstFall <= 0.1) add(1, 'Steadiness', `${worstFall < 0.0005 ? 'EBITDA has not fallen in any year' : `In its worst year EBITDA fell by only ${pct(worstFall)}`}. The ratios look the same in a bad year.`);
     else if (worstFall >= 0.3) add(worstFall >= 0.5 ? -2 : -1, 'Steadiness', `In its worst year EBITDA fell by ${pct(worstFall)}. ${r.leverage !== null && worstFall < 1 ? `The same debt would then be ${times(r.leverage / (1 - worstFall))} EBITDA.` : 'Then nothing is left to pay lenders with.'}`);
   }
   if (dueSoon !== undefined && dueSoon >= 0.4) add(-1, 'Debt due soon', `${pct(dueSoon)} of the debt falls due within two years. The company needs lenders to be in a good mood at the right time.`);

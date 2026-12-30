@@ -7,6 +7,8 @@ const KNOWN = new Set(
 );
 export const knownTerms = (): ReadonlySet<string> => KNOWN;
 
+/** "$31.5": cents take two digits. "$31.5m" is fine. */
+const CENTS = /\$\d[\d,]*\.\d(?!\d)(?!\s?(?:k|m|mm|bn|tn|x|million|billion|trillion|thousand)\b)/;
 const BANNED: [RegExp, string][] = [
   [/—|–(?!\d)/, 'a long dash (use a comma, a colon or a new sentence)'],
   [/→|⇒|➜/, 'an arrow'],
@@ -16,6 +18,11 @@ const BANNED: [RegExp, string][] = [
   [/\p{Extended_Pictographic}/u, 'an emoji'],
   [/ {3,}\S/, 'stray spaces'],
   [/\b(\w{3,}) \1\b(?! (?:capital|that))/i, 'a doubled word'],
+  // Eight, eleven and eighteen start with a vowel, and so does eighty: "an $8m loan", "a $1.8m loan".
+  [/\ba \$?(?:8|1[18](?![\d,]))/i, '"a" where it should be "an"'],
+  [/\ban \$?(?!8|1[18](?![\d,]))\d/i, '"an" where it should be "a"'],
+  [/\bby (?:only |just |about )?\$?0(?:m|%|bps)?\b(?![.,]\d)/i, 'a change of nothing'],
+  [CENTS, 'dollars with one digit of cents'],
 ];
 const OK_DOUBLE = /\b(had had|that that|very very)\b/i;
 
@@ -37,6 +44,7 @@ export function mathProblems(src: string, where = ''): string[] {
   const out: string[] = [];
   try { math(src); } catch (e) { out.push(`${where}: math does not parse: ${src}`); }
   if (/NaN|undefined|Infinity|—|–/.test(src)) out.push(`${where}: broken value in math: ${src}`);
+  if (CENTS.test(src)) out.push(`${where}: dollars with one digit of cents: ${src}`);
   if ((src.match(/\(/g)?.length ?? 0) !== (src.match(/\)/g)?.length ?? 0)) out.push(`${where}: unbalanced brackets in math: ${src}`);
   return out;
 }

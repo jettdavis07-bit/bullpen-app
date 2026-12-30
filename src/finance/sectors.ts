@@ -4,7 +4,7 @@
  * Amounts are in millions. Ratios, rates and chances are fractions. An input that makes no sense throws a sentence a person can read.
  */
 import type { ChartSpec, Rich } from '~/core/exercise';
-import { list } from '~/core/fmt';
+import { list, say } from '~/core/fmt';
 import { last, sum } from '~/core/num';
 import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { countShares, type Stack } from './dilution';
@@ -124,7 +124,7 @@ export function insurerYear({ premiums, losses, expenses, investmentIncome, tax 
   notBelow('Claims, expenses and investment income are amounts of zero or more.', losses, expenses, investmentIncome);
   positive('An insurer needs premiums and equity above zero.', premiums, equity);
   checkTax(tax);
-  const lossRatio = losses / premiums, expenseRatio = expenses / premiums, combined = lossRatio + expenseRatio, underwriting = premiums - losses - expenses, preTax = underwriting + investmentIncome, netIncome = taxed(preTax, tax), out = `$${num(combined * 100, 1)}`;
+  const lossRatio = losses / premiums, expenseRatio = expenses / premiums, combined = lossRatio + expenseRatio, underwriting = premiums - losses - expenses, preTax = underwriting + investmentIncome, netIncome = taxed(preTax, tax), out = say(combined * 100, 'usd');
   return { lossRatio, expenseRatio, combined, underwriting, netIncome, roe: netIncome / equity, steps: [
     work('Loss ratio', lossRatio, 'pct', 'Divide claims by the premiums earned.', `${$(losses)} / ${$(premiums)} = ${pct(lossRatio)}`),
     work('Expense ratio', expenseRatio, 'pct', 'Do the same with the running costs.', `${$(expenses)} / ${$(premiums)} = ${pct(expenseRatio)}`),

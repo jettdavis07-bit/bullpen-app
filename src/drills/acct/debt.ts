@@ -1,6 +1,6 @@
 /** Loans and leases: what is owed, what it costs each year, and what counts as debt. */
 import { list } from '~/core/fmt';
-import { $, companyName, drill, fact, facts, many, n, options, pct, solution, step, trap, x as times, type Drill } from '~/drills/kit';
+import { $, companyName, drill, fact, facts, many, n, options, pct, ps, solution, step, trap, x as times, type Drill } from '~/drills/kit';
 import { annuity } from '~/finance/tvm';
 import { ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
 
@@ -166,9 +166,9 @@ export const drills: Drill[] = [
     const say = { life: `Finance lease. It covers ${pct(life, 0)} of the asset’s life.`, value: `Finance lease. The payments are worth ${pct(share, 0)} of the asset.`, option: 'Finance lease. It is sure to buy the asset at the end.', none: 'Operating lease. It passes none of the tests.' }, why = { life: `The lease covers ${v.term} of ${v.life} years, or ${pct(life, 0)}. The mark is 75%.`, value: `The payments are worth ${$(today)} today, ${pct(share, 0)} of ${$(v.worth)}. The mark is 90%.`, option: met === 'option' ? 'It can buy the asset for $1, so it is sure to.' : 'Nothing at the end is a bargain, so nobody can be sure it will buy or stay.', none: met === 'none' ? 'Every test comes out below its mark.' : 'One of the tests is met, and one is enough.' };
     return {
       kind: 'choice', prompt: `${name} leases ${thing}. Use 75% of its life and 90% of its value as the marks. Is it a finance lease or an operating lease, and why?`,
-      show: [facts([fact('Length of the lease', v.term, 'years', 0), fact('How long the asset lasts', v.life, 'years', 0), fact('What the asset is worth today', v.worth, 'usdm', 0), fact('Payment at the end of each year', v.pay, 'usdm', 0), fact(`$1 a year for ${v.term} years at ${pct(v.rate)}, in today’s money`, `$${n(factor, 2)}`), fact('At the end', end), fact('Who else could use it', 'many firms')])],
+      show: [facts([fact('Length of the lease', v.term, 'years', 0), fact('How long the asset lasts', v.life, 'years', 0), fact('What the asset is worth today', v.worth, 'usdm', 0), fact('Payment at the end of each year', v.pay, 'usdm', 0), fact(`$1 a year for ${v.term} years at ${pct(v.rate)}, in today’s money`, ps(factor)), fact('At the end', end), fact('Who else could use it', 'many firms')])],
       options: options(say[met], why[met], (['life', 'value', 'option', 'none'] as const).filter((k) => k !== met).map((k) => [say[k], why[k]])),
-      hints: ['Work through the tests one at a time: the end of the lease, its length, and what the payments are worth.', `The payments are worth ${v.pay} times $${n(factor, 2)} in millions.`],
+      hints: ['Work through the tests one at a time: the end of the lease, its length, and what the payments are worth.', `The payments are worth ${v.pay} times ${ps(factor)} in millions.`],
       solution: solution(say[met], [step('Length against life.', `${v.term} / ${v.life} = ${pct(life, 0)}`), step('What the payments are worth today.', `${$(v.pay)} * ${n(factor, 2)} = ${$(today)}`), step('Payments against value.', `${$(today)} / ${$(v.worth)} = ${pct(share, 0)}`), step(`At the end: ${end.charAt(0).toLowerCase()}${end.slice(1)} ${met === 'option' ? 'It is sure to use that, so it will own the asset.' : 'That is no bargain.'}`)], 'Check ownership, a bargain option, most of the life, nearly all of the value, and special use. One yes is enough.', `The lease covers ${pct(life, 0)} of the life, and the payments are worth ${pct(share, 0)} of the asset. ${met === 'none' ? 'Neither reaches its mark and nothing at the end is a bargain, so it is an operating lease, and the rent stays in EBITDA.' : `${met === 'option' ? 'It is sure to buy the asset for $1' : met === 'life' ? 'The length is over 75%' : 'The value is over 90%'}, and one yes is enough, so it is a finance lease. It counts as debt, and the cost shows up as depreciation and interest.`}`),
       seconds: 100,
     };

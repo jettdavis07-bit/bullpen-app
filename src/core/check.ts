@@ -20,7 +20,7 @@ export interface Mark {
   /** The field, line, option, card or "row:col" this is about. */
   at: string;
   ok: boolean;
-  /** What it should have been, as it would be written. */
+  /** What it should have been, as it would be written. On a right answer: how to write it, when it was typed another way. */
   want?: string;
   note?: Rich;
 }
@@ -48,7 +48,7 @@ export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | '
   if (f.answer === 0) return undefined;
   if (near(-f.answer)) return 'Right size, wrong direction. Check the sign.';
   const units: [number, Rich][] = f.unit === 'pct'
-    ? [[100, 'That is a hundred times too big. Is it a percent of a percent?'], [0.01, 'That is a hundred times too small. Type 12 for 12%.']]
+    ? [[100, 'That is a hundred times too big. Is it a percent of a percent?'], [0.01, 'That is a hundred times too small.']]
     : [[1000, 'Right digits, a thousand times too big. Check millions against thousands.'], [0.001, 'Right digits, a thousand times too small. Check millions against thousands.'], [10, 'Right digits, ten times too big. A decimal point slipped.'], [0.1, 'Right digits, ten times too small. A decimal point slipped.']];
   for (const [k, note] of units) if (near(f.answer * k)) return note;
   return undefined;
@@ -66,6 +66,8 @@ function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit'
   const got = readNumber(typed ?? '', f.unit);
   if (got == null) return { at, ok: false, want: show(f), note: typed?.trim() ? 'I could not read that as a number.' : blank };
   if (close(got, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true };
+  // "0.25" for 25% is the right answer in the way a spreadsheet writes it.
+  if (f.unit === 'pct' && f.answer !== 0 && !/%|percent|pct|bps?/i.test(typed!) && close(got * 100, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true, want: show(f) };
   return { at, ok: false, want: show(f), note: diagnose(got, f) };
 }
 const share = (marks: Mark[]): number => (marks.length ? marks.filter((m) => m.ok).length / marks.length : 0);

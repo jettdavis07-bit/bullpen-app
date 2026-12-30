@@ -2,7 +2,7 @@
  * The engine's own words: amounts inside a sentence, and a true reason for any line an event has nothing special to say about.
  * An event writes its own reasons where the reason is the lesson. Everything else (totals, cash, net income on its way through) comes from here.
  */
-import { cap, list, say } from '~/core/fmt';
+import { a, cap, list, say } from '~/core/fmt';
 import type { Rich } from '~/core/exercise';
 import { lineInfo, LINES, partsOf, type Line, type LineInfo } from '../accounts';
 
@@ -11,8 +11,7 @@ export type Moves = Record<Line, number>;
 /** "$7.5m", "-$4m". Amounts that come out even keep a second decimal ("$2.25m"), so the sums on the page add up, and small ones a third ("$0.025m"). */
 export const $ = (x: number): string => say(x, 'usdm', Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 2 : Math.abs(x) < 1 ? 3 : 1);
 export const pct = (x: number): string => say(x, 'pct', Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6 ? 1 : 2);
-/** With the right article in front: "a $10m", "an $8m", "an 11%". Eight, eleven and eighteen start with a vowel. */
-export const a = (x: string | number): string => (/^\$?(8|1[18](?![\d,]))/.test(String(x)) ? 'an ' : 'a ') + x;
+export { a };
 export const A = (x: string | number): string => cap(a(x));
 /** What goes after "is" or "are": "up $7.5m", "down $4m", "unchanged". */
 export const by = (x: number): string => (x > 0 ? `up ${$(x)}` : x < 0 ? `down ${$(-x)}` : 'unchanged');

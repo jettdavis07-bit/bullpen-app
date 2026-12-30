@@ -3,7 +3,7 @@
  * Amounts are in millions, and a multiple is a plain number: 8.5 is 8.5x.
  */
 import type { Block, ChartSpec, Rich } from '~/core/exercise';
-import { fmt, list } from '~/core/fmt';
+import { fmt, list, say } from '~/core/fmt';
 import { bisect, mean, median, percentile, sum } from '~/core/num';
 import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { atOffer, countShares, type Stack } from './dilution';
@@ -277,7 +277,7 @@ export function controlPremium({ equity, claims = {}, premium, ebitda }: { equit
     work('Premium in dollars', paid, 'usdm', 'The premium goes on the shares. Lenders are owed what they were owed.', `${pct(premium)} * ${$(equity)} = ${$(paid)}`),
     work('Premium on enterprise value', paid / ev, 'pct', ev === equity ? 'With no net debt it is the same on enterprise value.' : `Against the ${$(ev)} enterprise value, the same dollars are ${ev > equity ? 'a smaller' : 'a bigger'} percentage.`, `${$(paid)} / ${$(ev)} = ${pct(paid / ev)}`),
     work('Multiple paid', after, 'x', `The company traded at ${times(before)} EBITDA. The premium comes on top.`, `(${$(ev)} + ${$(paid)}) / ${$(ebitda)} = ${times(after)}`),
-    work('Savings that pay for it', paid / before, 'usdm', `Each $1 of extra EBITDA a year is worth about $${num(before)} at the old multiple, so divide the premium by it.`, `${$(paid)} / ${times(before)} = ${$(paid / before)}`),
+    work('Savings that pay for it', paid / before, 'usdm', `Each $1 of extra EBITDA a year is worth about ${say(before, 'usd')} at the old multiple, so divide the premium by it.`, `${$(paid)} / ${times(before)} = ${$(paid / before)}`),
   ] };
 }
 

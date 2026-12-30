@@ -46,9 +46,12 @@ export function plain(x: number, decimals = 1, trim = false): string {
   return s === '-0' ? '0' : s;
 }
 
+/** Prices in dollars and cents, where cents come in twos. */
+const PRICED: ReadonlySet<Unit> = new Set<Unit>(['usd', 'ps', 'bbl', 'mcf']);
+
 export interface FmtOptions {
   decimals?: number;
-  /** Drop trailing zeros: "$12m", not "$12.0m". Good in sentences, bad in tables. */
+  /** Drop trailing zeros: "$12m", not "$12.0m". Good in sentences, bad in tables. A price keeps both cents or neither: "$31.50" and "$31". */
   trim?: boolean;
   /** Write negatives as (12.0). On by default. */
   parens?: boolean;
@@ -63,13 +66,16 @@ export function fmt(x: number | null | undefined, unit: Unit = 'num', o: FmtOpti
   if (x == null || Number.isNaN(x)) return 'n/a';
   const d = o.decimals ?? DECIMALS[unit], v = unit === 'pct' ? x * 100 : x;
   const [a, b] = o.bare ? ['', ''] : PARTS[unit];
-  const r = roundTo(v, d), body = a + plain(Math.abs(r), d, o.trim) + (unit === 'years' && !o.bare && plain(Math.abs(r), d, true) === '1' && o.trim ? ' year' : b);
+  const r = roundTo(v, d), body = a + plain(Math.abs(r), d, o.trim && (d !== 2 || !PRICED.has(unit) || Number.isInteger(r))) + (unit === 'years' && !o.bare && plain(Math.abs(r), d, true) === '1' && o.trim ? ' year' : b);
   if (r < 0) return o.sign ? '-' + body : o.parens === false ? '-' + body : `(${body})`;
   return (o.sign && r > 0 ? '+' : '') + body;
 }
 
 /** For sentences: no trailing zeros, a minus sign and not parentheses. `say(12, 'usdm')` is "$12m". */
 export const say = (x: number, unit: Unit = 'num', decimals?: number): string => fmt(x, unit, { trim: true, parens: false, decimals });
+
+/** With the right article in front: "a $10m", "an $8m", "an 11%". Eight, eleven and eighteen start with a vowel. */
+export const a = (x: string | number): string => (/^\$?(8|1[18](?![\d,]))/.test(String(x)) ? 'an ' : 'a ') + x;
 
 /** For drawing: "-$40m" and "5 - 3" with a real minus sign that stays with its number. Hyphens inside words are left alone. */
 export const minus = (s: string): string => s.replace(/(^|[\s(=:/])-(?=[$.\d])/g, '$1−\u2060').replace(/ - /g, ' − ');

@@ -20,6 +20,16 @@ describe('numbers', () => {
     expect(type(number(60), '').marks[0].note).toBe('Left blank.');
     expect(type(number(60), 'lots').marks[0].note).toMatch(/could not read/);
   });
+  it('takes a percentage the way people type it', () => {
+    const share = (answer: number, extra = {}) => number(answer, { unit: 'pct', ...extra });
+    for (const typed of ['25', '25%', '0.25', '.25', '1/4', '30/120', '25 percent', '2,500 bps']) expect(type(share(0.25), typed).right, typed).toBe(true);
+    for (const typed of ['1.5', '150', '150%', '3/2']) expect(type(share(1.5), typed).right, typed).toBe(true);
+    for (const typed of ['0.25%', '0.25 percent', '25 bps', '2.5', '1/3', '-0.25']) expect(type(share(0.25), typed).right, typed).toBe(false);
+    // Typed as a part of one, it is right and shown as it is written. A quarter of a percent is still a quarter of a percent.
+    expect(type(share(0.25), '0.25').marks[0].want).toBe('25%');
+    expect(type(share(0.25), '25').marks[0].want).toBeUndefined();
+    expect(type(share(0.0025), '0.25').marks[0]).toEqual({ at: 'a', ok: true });
+  });
 });
 
 describe('the three-statement walk', () => {

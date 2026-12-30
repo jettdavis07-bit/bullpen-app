@@ -1,7 +1,7 @@
 /** Goodwill: where it comes from, when it is written down, and what that changes. The three-statement walks are in `events.ts`. */
 import { runPurchase } from '~/finance/ppa';
 import { $, companyName, companyNames, drill, fact, facts, fmt, many, n, pct, solution, step, trap, x as times, type Drill } from '~/drills/kit';
-import { ask, blank, cardSteps, deal, draw, whole, type Card } from './_kit';
+import { a, ask, blank, cardSteps, deal, draw, whole, type Card } from './_kit';
 
 const ps = (v: number): string => fmt(v, 'ps');
 const TAX = 0.25;
@@ -169,7 +169,7 @@ export const drills: Drill[] = [
     }
     const both = level === 2, v = draw(rng, (r) => ({ clean: r.step(40, 300, 10), charge: r.step(60, 400, 20), plant: both ? r.step(20, 120, 4) : 0, shares: r.pick([20, 25, 40, 50, 80, 100]), pe: r.pick([12, 14, 15, 16, 18, 20]) }), (v) => whole((v.clean / v.shares) * 20, v.plant * TAX) && v.clean / v.shares >= 0.8), after = v.plant * (1 - TAX), reported = v.clean - v.charge - after, eps = v.clean / v.shares, price = eps * v.pe;
     return {
-      kind: 'number', prompt: `${name} reports net income of ${$(reported)}. That is after ${$(v.charge)} of goodwill written off, which cannot be deducted${both ? `, and a ${$(v.plant)} charge for closing a plant, which can be deducted now. The tax rate is ${pct(TAX)}` : ''}. It has ${v.shares}m shares at ${ps(price)} each. What did each share earn without ${both ? 'the two charges' : 'the write-down'}, and what is the P/E on that?`,
+      kind: 'number', prompt: `${name} reports net income of ${$(reported)}. That is after ${$(v.charge)} of goodwill written off, which cannot be deducted${both ? `, and ${a($(v.plant))} charge for closing a plant, which can be deducted now. The tax rate is ${pct(TAX)}` : ''}. It has ${v.shares}m shares at ${ps(price)} each. What did each share earn without ${both ? 'the two charges' : 'the write-down'}, and what is the P/E on that?`,
       fields: [
         blank('ni', `Net income without ${both ? 'them' : 'it'}`, v.clean, 'usdm', { decimals: 0, traps: [trap(reported + v.charge * (1 - TAX) + after, 'You took tax off the write-down. It was never deductible, so no tax was saved and all of it goes back.'), both && trap(reported + v.charge + v.plant, 'The plant charge saved tax. Only the part after tax goes back.'), trap(reported, 'That is still after the charge.')] }),
         blank('eps', 'Earnings per share', eps, 'ps', { traps: [trap(reported / v.shares, 'That is on the reported number.')] }),

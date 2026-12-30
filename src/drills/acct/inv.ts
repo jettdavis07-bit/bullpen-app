@@ -1,6 +1,6 @@
 /** Inventory: which goods were sold, what is left, and what that does to margin. */
 import { list } from '~/core/fmt';
-import { $, drill, fact, facts, n, pct, solution, step, trap, x as times, type Block, type Drill } from '~/drills/kit';
+import { $, drill, fact, facts, n, pct, ps, solution, step, trap, x as times, type Block, type Drill } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, draw, low, maker, named, whole, type Card } from './_kit';
 
 export interface Lot { units: number; cost: number }
@@ -8,8 +8,8 @@ export interface Lot { units: number; cost: number }
 export const taken = (lots: Lot[], want: number): number => { let left = want, total = 0; for (const l of lots) { const k = Math.min(left, l.units); total += k * l.cost; left -= k; } return total; };
 const units = (lots: Lot[]): number => lots.reduce((s, l) => s + l.units, 0), value = (lots: Lot[]): number => lots.reduce((s, l) => s + l.units * l.cost, 0);
 /** "4m * $10 + 6m * $12", for the lots a sale of this size uses up. */
-const used = (lots: Lot[], want: number): string => { let left = want; const out: string[] = []; for (const l of lots) { const k = Math.min(left, l.units); if (k > 0) out.push(`${n(k)}m * $${n(l.cost)}`); left -= k; } return out.join(' + '); };
-const lotTable = (lots: Lot[], names: string[]): Block => ({ type: 'table', head: ['Goods', 'Units', 'Cost each'], rows: lots.map((l, i) => [names[i], `${n(l.units)}m`, `$${n(l.cost)}`]) });
+const used = (lots: Lot[], want: number): string => { let left = want; const out: string[] = []; for (const l of lots) { const k = Math.min(left, l.units); if (k > 0) out.push(`${n(k)}m * ${ps(l.cost)}`); left -= k; } return out.join(' + '); };
+const lotTable = (lots: Lot[], names: string[]): Block => ({ type: 'table', head: ['Goods', 'Units', 'Cost each'], rows: lots.map((l, i) => [names[i], `${n(l.units)}m`, `${ps(l.cost)}`]) });
 
 /** Which method gives the higher number. `rise` is for rising prices; falling prices turn every answer round except "same". */
 const EFFECTS: { text: string; rise: 'fifo' | 'lifo' | 'same'; easy?: boolean; why: [rise: string, fall: string] }[] = [
@@ -64,7 +64,7 @@ export const drills: Drill[] = [
       hints: [`All the goods cost ${$(all)}. That is split between what was sold and what is left.`, `Under FIFO, the ${v.sold}m units sold start with the ${v.lots[0].units}m that cost $${v.lots[0].cost}.`],
       solution: solution(`Cost is ${$(first)} under FIFO${three ? `, ${$(last)} under LIFO and ${$(avg)} at average cost` : ` and ${$(last)} under LIFO`}. Margins are ${three ? list([first, last, avg].map((c) => pct(margin(c)))) : `${pct(margin(first))} and ${pct(margin(last))}`}.`, [
         step('FIFO: the oldest goods go first.', `${used(v.lots, v.sold)} = ${$(first)}`), step('LIFO: the newest goods go first.', `${used(back, v.sold)} = ${$(last)}`),
-        ...(three ? [step(`Average cost: ${$(all)} over ${units(v.lots)}m units is $${n(mid, 2)} each.`, `${v.sold}m * $${n(mid, 2)} = ${$(avg)}`)] : []), step('What was not sold is still in inventory. For FIFO:', `${$(all)} - ${$(first)} = ${$(all - first)}`), step(`Revenue is ${$(v.revenue)}. For FIFO:`, `1 - ${$(first)} / ${$(v.revenue)} = ${pct(margin(first))}`),
+        ...(three ? [step(`Average cost: ${$(all)} over ${units(v.lots)}m units is ${ps(mid)} each.`, `${v.sold}m * ${ps(mid)} = ${$(avg)}`)] : []), step('What was not sold is still in inventory. For FIFO:', `${$(all)} - ${$(first)} = ${$(all - first)}`), step(`Revenue is ${$(v.revenue)}. For FIFO:`, `1 - ${$(first)} / ${$(v.revenue)} = ${pct(margin(first))}`),
       ], 'When costs rise, FIFO shows a lower cost, a higher margin and more inventory. LIFO shows the opposite. Average cost falls in between.', `The goods cost ${$(all)} in all, and the method only decides how that splits between cost and inventory. With rising prices FIFO sends the cheap goods out first, so its margin is ${pct(margin(first))} against ${pct(margin(last))} under LIFO.`),
       seconds: three ? 170 : 120,
     };
@@ -177,7 +177,7 @@ export const drills: Drill[] = [
         blank('profit', 'Change in operating profit', parked, 'usdm', { decimals: 0, traps: [trap(0, 'Sales are the same, but each unit now carries less of the factory’s cost. The rest is on the shelf.'), trap(-parked, `The size is right. Some of the factory’s cost moves to the balance sheet, so profit goes up.`), trap(-cash, 'That is what happens to cash. Materials for unsold units go into inventory, and so does their share of the factory.')] }),
         blank('cash', 'Change in cash flow', -cash, 'usdm', { decimals: 0, traps: [trap(cash, 'It bought more materials, so cash goes down.'), trap(parked, 'Profit goes up by that much, but no customer paid it. Look at what the company spent.'), trap(-(cash + parked), 'The factory costs the same as last year, so only the extra materials use cash.')] }),
       ],
-      hints: ['The cost of running the factory is spread over every unit made. The units that are not sold keep their share on the balance sheet.', `Last year each unit carried $${n(before)} of factory cost. This year it is $${v.rate}.`],
+      hints: ['The cost of running the factory is spread over every unit made. The units that are not sold keep their share on the balance sheet.', `Last year each unit carried ${ps(before)} of factory cost. This year it is $${v.rate}.`],
       solution: solution(`Profit goes up by ${$(parked)}, and cash goes down by ${$(cash)}.`, [step('Factory cost for each unit made this year.', `${$(v.fixed)} / ${v.made}m = $${v.rate}`), step(`The ${v.more}m unsold units keep their share on the balance sheet, so it is not a cost this year.`, `${v.more}m * $${v.rate} = ${$(parked)}`), step('Cash only changes by the extra materials.', `${v.more}m * $${v.material} = ${$(cash)}`)], 'Making more than you sell moves factory costs into inventory. Profit goes up and cash goes down.', `Sales are the same, but the factory’s ${$(v.fixed)} is now spread over ${v.made}m units instead of ${v.sold}m. The ${v.more}m in the warehouse carry ${$(parked)} of it, so profit is up by that much and nobody has paid for it. Cash is down ${$(cash)} for materials. When inventory grows faster than sales, I ask about this.`),
       seconds: 110,
     };
