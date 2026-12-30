@@ -1,0 +1,348 @@
+/* The keyboard trainer. */
+
+/* Keys drawn as keys */
+.caps,
+.caps > span[aria-hidden],
+.tap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+}
+.caps {
+  --cap: 26px;
+  vertical-align: middle;
+}
+.caps-s {
+  --cap: 22px;
+}
+.caps-l {
+  --cap: 48px;
+}
+.caps > span[aria-hidden] {
+  gap: 4px 7px;
+}
+.caps-l > span[aria-hidden],
+.caps-l {
+  gap: 8px 14px;
+}
+.tap {
+  gap: 3px;
+}
+.caps-l .tap {
+  gap: 6px;
+}
+.tap kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--cap, 26px);
+  block-size: var(--cap, 26px);
+  padding-inline: calc(var(--cap, 26px) * 0.24);
+  border: 1px solid var(--rule-2);
+  border-block-end-width: 3px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 calc(var(--cap, 26px) * 0.46) / 1 var(--sans);
+  white-space: nowrap;
+}
+.tap-done kbd {
+  border-color: var(--blue-fill);
+  background: var(--blue-fill);
+  color: var(--on-field);
+}
+.cap-arrow {
+  inline-size: calc(var(--cap, 26px) * 0.56);
+  block-size: calc(var(--cap, 26px) * 0.56);
+}
+.cap-arrow path,
+.bk path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A list of keys and what they do */
+.key-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--s4);
+  border-block-start: 1px solid var(--rule);
+}
+.key-list > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--rule);
+}
+.key-list dd {
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.key-list small {
+  display: block;
+  color: var(--ink-3);
+}
+
+/* The whole keyboard */
+.board {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bk {
+  color: var(--ink-2);
+}
+.bk rect {
+  fill: var(--paper);
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+.bk text {
+  fill: currentcolor;
+  font: 600 13px var(--sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.bk text.word {
+  font-size: 11px;
+}
+.bk.off {
+  color: var(--ink-3);
+}
+.bk.off rect {
+  fill: var(--well);
+  stroke: var(--rule);
+}
+.bk.known {
+  color: var(--blue);
+}
+.bk.known rect {
+  fill: var(--blue-soft);
+  stroke: var(--blue);
+}
+.bk.want {
+  color: var(--on-mark);
+}
+.bk.want rect {
+  fill: var(--mark);
+  stroke: var(--on-mark);
+}
+.bk.down {
+  color: var(--on-field);
+}
+.bk.down rect {
+  fill: var(--blue-fill);
+  stroke: var(--blue-fill);
+}
+.board-live .bk:not(.off) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .board-live .bk:not(.off, .down):hover rect {
+    stroke: var(--blue);
+    stroke-width: 2;
+  }
+}
+
+/* The page */
+.keys-big {
+  display: grid;
+  place-items: center;
+  min-inline-size: 11rem;
+  padding: var(--s5) var(--s4);
+  background: var(--well);
+}
+.keys .topic-head {
+  align-items: center;
+}
+.keys-stand {
+  padding-block: var(--s3);
+  border-block-end: 1px solid var(--rule);
+}
+.keys .model-row.key-row {
+  grid-template-columns: minmax(0, 1fr) max-content 7rem;
+}
+.key-row-caps,
+.key-row-caps .caps,
+.key-row-caps .caps > span[aria-hidden],
+.key-row-caps .tap {
+  display: flex;
+  flex-wrap: nowrap;
+  max-inline-size: none;
+}
+.key-row-caps {
+  justify-content: flex-end;
+  gap: 12px;
+}
+.key-row .stand {
+  text-align: end;
+}
+.keys-board {
+  margin-block: var(--s4) var(--s5);
+}
+.keys-all summary {
+  min-block-size: var(--tap);
+  align-content: center;
+  color: var(--blue);
+  cursor: pointer;
+}
+@media (min-width: 720px) {
+  .key-uses {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .key-uses > div {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 639px) {
+  .keys-big {
+    justify-items: start;
+    padding: var(--s4);
+  }
+  .keys .model-row.key-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .keys .model-row.key-row .stand,
+  .key-row-caps .caps + .caps {
+    display: none;
+  }
+  .keys-board {
+    display: none;
+  }
+}
+
+/* A mission: the sheet without its tools, and a cover that the mouse does not get through */
+.key-sheet .sh-tools {
+  display: none;
+}
+.key-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  cursor: not-allowed;
+}
+/* What the keys open lies above the cover, but the mouse is off there as well. */
+.key-sheet .sh-panel {
+  z-index: 10;
+}
+.key-mouse {
+  position: absolute;
+  inset-block-end: 56px;
+  inset-inline: 0;
+  z-index: 25;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--s4));
+  margin-inline: auto;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  background: var(--ink);
+  color: var(--paper);
+  pointer-events: none;
+}
+.key-goal {
+  gap: 4px;
+}
+.key-say {
+  font-size: var(--t-l);
+  line-height: 1.4;
+}
+.key-slip:empty {
+  display: none;
+}
+/* Names of keys in the same hand as the rest of the note. */
+.key-slip code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+.key-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-block-size: 58px;
+  align-content: center;
+  padding: 8px 10px;
+  background: var(--well);
+}
+.key-way {
+  display: grid;
+  counter-reset: way;
+  list-style: none;
+  border-block-start: 1px solid var(--rule);
+}
+.key-way li {
+  display: grid;
+  gap: 4px;
+  padding-block: 9px;
+  border-block-end: 1px solid var(--rule);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.key-typed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.key-typed code {
+  color: var(--blue);
+  font-size: var(--t-m);
+}
+.key-over h2 {
+  color: var(--green);
+}
+@media (max-width: 899px) {
+  .key-mission .model-side {
+    max-block-size: 62dvh;
+    padding-block-start: var(--s4);
+  }
+  .key-mission .sh-foot {
+    display: none;
+  }
+}
+
+/* Quick keys */
+.quick-body {
+  display: grid;
+  justify-items: center;
+  gap: var(--s4);
+  inline-size: min(100% - 2 * var(--gutter), 860px);
+  margin-inline: auto;
+  padding-block: clamp(var(--s4), 7vh, var(--s8)) var(--s6);
+  text-align: center;
+}
+.quick-name {
+  font-size: var(--t-3xl);
+  outline: none;
+}
+.quick-end h1 {
+  outline: none;
+}
+.quick-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 8px 14px;
+  min-block-size: 112px;
+}
+.quick-keys > p {
+  flex-basis: 100%;
+}
+.quick-do {
+  justify-content: center;
+  min-block-size: var(--tap);
+}
+.quick .board {
+  margin-block-start: var(--s3);
+}

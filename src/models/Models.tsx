@@ -23,6 +23,9 @@ export function Models() {
         <p class="lead">Build them yourself, in a spreadsheet that works like Excel under the fingers. Whatever you finish can be saved as a real Excel file.</p>
       </header>
       {next && <Next m={next} first={!built} />}
+      <section class="section">
+        <div class="topic-head"><div><h2>The keyboard</h2><p>Excel without the mouse, in missions of half a minute. Knowing the keys first makes every model quicker.</p></div><Button onClick={() => go('keys')}>Learn the keys</Button></div>
+      </section>
       {ORDER.map((kind) => {
         const list = inOrder(modelList.filter((m) => m.kind === kind));
         return list.length > 0 && (

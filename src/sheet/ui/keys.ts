@@ -2,6 +2,8 @@
 import { commands, run, type Command, type CommandId } from './commands';
 import type { SheetState } from './state';
 
+export const onMac = (): boolean => typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
+
 const ORDER = ['Ctrl', 'Alt', 'Shift', 'Cmd'];
 /** One way of writing each key, so that "Shift+Ctrl+Right" and "Ctrl+Shift+Right" are the same. Option is Alt. */
 export function tidyKey(keys: string): string {

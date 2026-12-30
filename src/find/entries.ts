@@ -25,6 +25,7 @@ const PAGES: readonly [name: string, note: string, also: readonly string[], scre
   ['Today', 'Your warm-up, and what is coming up', ['home', 'start', 'warm up'], 'today'],
   ['Practice', 'Every topic, drill and question', ['drills', 'topics', 'study', 'learn'], 'practice'],
   ['Models', 'Build them yourself in a spreadsheet, with a check at every step', ['excel', 'spreadsheet', 'modeling test', 'financial modeling', 'build a model'], 'models'],
+  ['The keyboard', 'Excel without the mouse: missions, quick keys, and every shortcut', ['shortcuts', 'excel shortcuts', 'keyboard shortcuts', 'keys', 'hotkeys', 'no mouse'], 'keys'],
   ['Words', 'Every term, with an example', ['glossary', 'dictionary', 'definitions', 'vocabulary', 'flash cards'], 'words'],
   ['Today’s puzzle', 'Two to four minutes, different every day', ['game', 'daily puzzle'], 'puzzle'],
   ['Interviews', 'Practice interviews, the camera, and a full superday', ['mock interview', 'practice interview', 'superday', 'camera', 'video interview'], 'interviews'],

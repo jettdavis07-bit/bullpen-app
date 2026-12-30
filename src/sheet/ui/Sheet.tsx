@@ -17,7 +17,7 @@ import { PenNote } from '~/ui/Pen';
 import { run, type CommandId } from './commands';
 import { Foot } from './Foot';
 import { GridView } from './GridView';
-import { charOf, keyOf, nextLetters, press } from './keys';
+import { charOf, keyOf, nextLetters, onMac, press } from './keys';
 import type { MarkOn } from './Over';
 import { spoken } from './says';
 import type { Sizes } from './shape';
@@ -46,6 +46,8 @@ export interface SheetProps {
   tools?: ComponentChildren;
   /** Filled in by the grid, for code outside it. */
   control?: { current: SheetControl | null };
+  /** The grid's own state, made by somebody who wants to look into it, as the keyboard trainer does. It has to be about the same book. */
+  state?: SheetState;
 }
 export interface SheetControl {
   /** Goes to the sheet, scrolls there, selects. */
@@ -57,7 +59,6 @@ export interface SheetControl {
 }
 
 const NO_MARKS: readonly MarkOn[] = [], NO_CELLS: readonly Ref[] = [];
-const onMac = (): boolean => typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
 const FONT = "'Archivo', 'Arial Nova', 'Helvetica Neue', Arial, system-ui, sans-serif";
 
 /** Measures words in the font of the cells, in digits. Without a page to draw on, one character counts as one digit. */
@@ -69,8 +70,8 @@ function ruler(px: number): { digit: number; measure(text: string, bold: boolean
   return { digit, measure: (text, bold) => { const key = (bold ? '!' : '') + text; let w = seen.get(key); if (w === undefined) { if (seen.size > 5000) seen.clear(); seen.set(key, (w = width(text, bold) / digit)); } return w; } };
 }
 
-export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still = false, onCommand, onSelect, tools, control }: SheetProps) {
-  const s = useMemo(() => new SheetState(book), [book]), [, redraw] = useState(0), touch = useTouch(), mac = useMemo(onMac, []);
+export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still = false, onCommand, onSelect, tools, control, state }: SheetProps) {
+  const s = useMemo(() => state ?? new SheetState(book), [book, state]), [, redraw] = useState(0), touch = useTouch(), mac = useMemo(onMac, []);
   const [root, size] = useSize<HTMLDivElement>(), input = useRef<HTMLTextAreaElement>(null), bar = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLSpanElement>(null), narrow = size.w > 0 && size.w < 640;
   s.still = still;
   s.wanted = wanted;

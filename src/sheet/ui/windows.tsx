@@ -123,13 +123,13 @@ function Steps({ s, close }: Win) {
 }
 
 const GROUPS: readonly Group[] = ['Move', 'Select', 'Type', 'Copy', 'Look', 'Rows and columns', 'Check'];
-function Keys({ close, mac }: Win & { mac: boolean }) {
+/** Every command with its keys, and a box to find one. */
+export function KeyList({ mac, focus = false }: { mac: boolean; focus?: boolean }) {
   const [find, set] = useState(''), words = find.trim().toLowerCase();
   return (
     <div class="stack">
-      <h2>Keys</h2>
       <p class="soft">These are Excel's own keys for {mac ? 'a Mac. The Windows ones work here too' : 'Windows'}. Where your browser keeps one for itself, the key that works on this page stands beside it. F6 goes to the tools above the grid, and Shift+F6 leaves the spreadsheet.</p>
-      <TextInput label="Find" type="search" value={find} onInput={set} autoFocus />
+      <TextInput label="Find" type="search" value={find} onInput={set} autoFocus={focus} />
       {GROUPS.map((g) => {
         const list = commands.filter((c) => c.group === g && (!words || `${c.name} ${c.win.join(' ')} ${c.mac.join(' ')}`.toLowerCase().includes(words)));
         return list.length > 0 && (
@@ -144,10 +144,10 @@ function Keys({ close, mac }: Win & { mac: boolean }) {
           </section>
         );
       })}
-      <div class="row"><Button onClick={close}>Close</Button></div>
     </div>
   );
 }
+const Keys = ({ close, mac }: Win & { mac: boolean }) => <div class="stack"><h2>Keys</h2><KeyList mac={mac} focus /><div class="row"><Button onClick={close}>Close</Button></div></div>;
 
 const TITLES: Record<WindowName, string> = { format: 'How the cells look', 'go-to': 'Go to', width: 'Column width', table: 'Sensitivity table', seek: 'Goal seek', note: 'Note', rename: 'Rename the sheet', 'delete-sheet': 'Delete the sheet', steps: 'Step by step', keys: 'Keys' };
 /** Opens the window a command asked for, and resolves once it is closed. */

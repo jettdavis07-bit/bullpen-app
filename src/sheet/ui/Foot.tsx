@@ -1,14 +1,16 @@
 /** Along the bottom: the tabs of the sheets, and one line with the mode and what the selected numbers add up to. */
 import { useEffect, useRef } from 'preact/hooks';
-import { summaryOf } from '~/sheet/engine';
+import { summaryOf, within, type Look } from '~/sheet/engine';
 import { Icon } from '~/ui/Icon';
 import type { CommandId } from './commands';
 import { inFormat } from './says';
 import type { SheetState } from './state';
 
 export function Foot({ s, give, again }: { s: SheetState; give(id: CommandId): void; again(): void }) {
-  const { book } = s, sum = summaryOf(book, s.range), look = book.look(s.at), strip = useRef<HTMLDivElement>(null), missing = s.missing.length, t = s.typing;
+  const { book } = s, sum = summaryOf(book, s.range), strip = useRef<HTMLDivElement>(null), missing = s.missing.length, t = s.typing;
   useEffect(() => { strip.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [s.sheet]);
+  // The sums are written like the numbers they come from, also when the selection begins with a name.
+  const look: Look = sum.count > 1 && typeof book.value(s.at) !== 'number' ? (book.cells(s.sheet).find((c) => typeof c.value === 'number' && within(s.range, c.at))?.look ?? {}) : book.look(s.at);
   return (
     <div class="sh-foot">
       <div class="sh-tabs" role="tablist" aria-label="Sheets" ref={strip}>
