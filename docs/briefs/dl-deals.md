@@ -64,4 +64,4 @@ The engine is being written at the same time. Until it is there, work with a sta
 - `TaskView` (`src/ui/task/TaskView.tsx`) asks and marks tasks. The first try counts, goes to `remember` with `where: 'deal'`, and becomes the move's `score`.
 - The moves are saved after each one. A deal can be left anywhere and carried on. Going back to an earlier judgment is offered at the end, not in the middle.
 - The end: what the owner got, the wire line by line, a waterfall of what each judgment was worth, "play it again from here" on each of them, Renata's words, the glass block for the shelf (`award`), and how to talk about a deal like this in an interview.
-- Light and dark, phone and laptop, keyboard only, reduced motion. Export `screens` from `src/deals/screens.ts`; I add them to `src/main.tsx`.
+- Light and dark, phone and laptop, keyboard only, reduced motion. `src/deals/screens.ts` is already in `src/main.tsx`, with a tab called Deals and two empty pages, `Deals.tsx` and `DealPage.tsx`: write those.
