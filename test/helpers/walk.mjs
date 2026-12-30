@@ -9,7 +9,7 @@
  * Make a build of your own first: node scripts/index.mjs --skip-broken --quiet; node scripts/build.mjs --quiet --out .tmp/mine/dist
  */
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { NOW, open } from './look.mjs';
+import { giveUp, NOW, open } from './look.mjs';
 import { rows } from './person.mjs';
 
 const a = process.argv.slice(2), has = (x) => a.includes(x), val = (x, d) => (has(x) ? a[a.indexOf(x) + 1] : d), [kind, id] = a, phone = has('--phone'), out = val('--out', '.tmp/walk'), name = String(id).replace(/[./]/g, '-');
@@ -18,19 +18,6 @@ mkdirSync(out, { recursive: true });
 const o = await open({ phone, dark: has('--dark'), dist: val('--dist'), out, seed: { log: 'week' } }), p = o.page, wait = (ms) => p.waitForTimeout(ms), shots = [];
 const shot = async (tag) => { await o.shot(`${name}-${tag}`, false); shots.push(`${out}/${o.tag}-${name}-${tag}.png`); };
 
-/** Gives the answer of the open question away, whatever kind it is. */
-async function giveUp(live, during) {
-  const recall = live.getByRole('button', { name: 'Compare with a good answer' }), rapid = live.getByRole('button', { name: 'Start', exact: true });
-  if (await rapid.count()) {
-    await rapid.click();
-    for (let i = 0; i < 14 && await live.locator('.rapid').count(); i++) { if (i === 1) await during?.(); await live.locator('.rapid input').fill(String(i % 2 ? -(i + 2) : i + 2)); await p.keyboard.press('Enter'); await wait(110); }
-  } else if (await recall.count()) {
-    await recall.click(); await wait(150); await during?.();
-    await live.getByRole('button', { name: 'I had all of it' }).click(); await live.getByRole('button', { name: 'Done', exact: true }).click();
-  } else await live.getByRole('button', { name: /^Show (me|the answer)$/ }).first().click();
-  await wait(450);
-}
-
 if (kind === 'lesson') {
   await o.go(`lesson-${id.replace('.', '-')}`); await wait(400);
   for (let n = 1; n < 40; n++) {
@@ -38,7 +25,7 @@ if (kind === 'lesson') {
     await wait(200); await shot(tag);
     if (await p.locator('.lesson-end').count()) break;
     const live = p.locator('.step').last();
-    if (await live.locator('.task').count() && !(await live.locator('#next').count())) { await giveUp(live, () => shot(`${tag}a`)); await shot(`${tag}b`); await live.locator('#next').click(); continue; }
+    if (await live.locator('.task').count() && !(await live.locator('#next').count())) { await giveUp(p, live, () => shot(`${tag}a`)); await wait(450); await shot(`${tag}b`); await live.locator('#next').click(); continue; }
     const dials = live.locator('.slider-track input'), k = await dials.count();
     if (k) { for (let i = 0; i < k; i++) { await dials.nth(i).focus(); await p.keyboard.press('End'); } await wait(500); await shot(`${tag}b`); }
     await p.locator('#go-on').click();
@@ -52,7 +39,7 @@ if (kind === 'lesson') {
   for (const [i, item] of items.entries()) {
     const tag = item.replace(/^d:[^/]+\//, '').replace(':', '-'), live = p.locator('main').last();
     if (!(await p.locator('.task').count())) { console.log('No question on the page at', item); break; }
-    await shot(`${tag}-a`); await giveUp(live); await shot(`${tag}-b`);
+    await shot(`${tag}-a`); await giveUp(p, live); await wait(450); await shot(`${tag}-b`);
     if (i < items.length - 1) { await p.locator('#next').click(); await wait(350); }
   }
 }

@@ -57,3 +57,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const h of pages) { await o.go(h); await o.shot(h + (has('--empty') ? '-empty' : '')); }
   await o.close();
 }
+
+/** Tables and grids that are wider than the page. They scroll inside their own box, so the page stays narrow and nothing else notices, but on a phone the last column is out of sight, and it is often the one that decides. */
+export const tooWide = (page) => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && !e.closest('[data-wide-ok]')).map((e) => `${e.className || e.tagName}: ${e.scrollWidth} in ${e.clientWidth}`));
+
+/** Gives the answer of the open question away, whatever kind it is. `during` runs once while it is being answered. */
+export async function giveUp(page, live, during) {
+  const wait = (ms) => page.waitForTimeout(ms), recall = live.getByRole('button', { name: 'Compare with a good answer' }), rapid = live.getByRole('button', { name: 'Start', exact: true });
+  if (await rapid.count()) {
+    await rapid.click();
+    for (let i = 0; i < 14 && await live.locator('.rapid').count(); i++) { if (i === 1) await during?.(); await live.locator('.rapid input').fill(String(i % 2 ? -(i + 2) : i + 2)); await page.keyboard.press('Enter'); await wait(110); }
+  } else if (await recall.count()) {
+    await recall.click(); await wait(150); await during?.();
+    await live.getByRole('button', { name: 'I had all of it' }).click(); await live.getByRole('button', { name: 'Done', exact: true }).click();
+  } else await live.getByRole('button', { name: /^Show (me|the answer)$/ }).first().click();
+}

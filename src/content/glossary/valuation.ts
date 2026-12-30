@@ -28,7 +28,7 @@ export const valuation: Entry[] = [
     watch: 'Match the two parts: enterprise value goes with EBITDA, and equity value goes with net income.',
   },
   {
-    name: 'EV/EBITDA', aka: ['EBITDA multiple', 'enterprise value to EBITDA'], skill: 'ev.pairs', see: ['enterprise-value', 'ebitda', 'ev-ebit', 'p-e'],
+    name: 'EV/EBITDA', aka: ['EBITDA multiple', 'enterprise value to EBITDA'], skill: 'ev.pairs', see: ['enterprise-value', 'ebitda', 'ev-ebit', 'ebitdar'],
     def: 'Enterprise value divided by EBITDA. It is the multiple bankers use most, because how much debt a company has barely changes it.',
     formula: 'Multiple = enterprise value / EBITDA',
     example: 'An enterprise value of $900m on $100m of EBITDA is 9x.',
@@ -45,6 +45,12 @@ export const valuation: Entry[] = [
     def: 'Enterprise value divided by EBIT. It counts depreciation, so it is fairer when companies need very different amounts of equipment.',
     example: 'Two companies are each worth $600m and earn $100m of EBITDA. With $20m of depreciation one is at 7.5x EBIT. With $60m the other is at 15x.',
     watch: 'A trucking company and a consulting firm can look alike on EBITDA and very different on EBIT.',
+  },
+  {
+    name: 'EBITDAR', aka: ['EV/EBITDAR', 'EBITDA before rent', 'earnings before interest, taxes, depreciation, amortization and rent'], skill: 'val.sectors', see: ['ebitda', 'ev-ebitda', 'operating-lease'],
+    def: 'EBITDA before rent. It lets you compare a company that rents its stores or planes with one that owns them.',
+    example: 'Two chains earn $100m before rent. One owns its stores. The other pays $30m of rent, so its EBITDA is only $70m.',
+    watch: 'When you divide by it, add the leases to enterprise value, or the chain that rents looks too cheap.',
   },
   {
     name: 'P/E', aka: ['PE ratio', 'P/E ratio', 'price to earnings', 'price-earnings ratio', 'earnings multiple'], skill: 'ev.pairs', see: ['earnings-per-share', 'equity-value', 'peg-ratio', 'ev-ebitda'],

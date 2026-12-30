@@ -64,11 +64,14 @@ export function FlowAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
 }
 
 export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'grid'>) {
-  const root = useRef<HTMLDivElement>(null), wrong = verdict?.marks.filter((m) => !m.ok && m.note) ?? [];
+  const root = useRef<HTMLDivElement>(null), wrong = verdict?.marks.filter((m) => !m.ok && m.note) ?? [], cols = Math.max(...task.rows.map((r) => r.cells.length));
+  // The same slip in every year is told once.
+  const notes = new Map<string, string[]>();
+  for (const m of wrong) { const [r, c] = m.at.split(':').map(Number); notes.set(m.note!, [...(notes.get(m.note!) ?? []), `${task.rows[r].label}, ${task.head[c + 1]}`]); }
   return (
     <div class="stack" ref={root}>
-      <div class="table-scroll">
-        <table class="table grid-task">
+      <div class="table-scroll grid-scroll">
+        <table class="table grid-task" style={{ '--cols': cols }}>
           <thead><tr>{task.head.map((h, i) => <th key={i} scope="col" class={i ? 'r' : undefined}>{h}</th>)}</tr></thead>
           <tbody>
             {task.rows.map((row, r) => (
@@ -86,7 +89,7 @@ export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
           </tbody>
         </table>
       </div>
-      {wrong.map((m) => { const [r, c] = m.at.split(':').map(Number); return <div key={m.at} class="grid-note"><span class="dim small">{task.rows[r].label}, {task.head[c + 1]}</span><PenNote text={m.note!} /></div>; })}
+      {[...notes].map(([note, at]) => <div key={note} class="grid-note"><span class="dim small">{at.length > 3 ? `${at.length} cells` : at.join('; ')}</span><PenNote text={note} /></div>)}
     </div>
   );
 }

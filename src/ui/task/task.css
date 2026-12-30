@@ -266,8 +266,37 @@
 .sl-note .pen-note {
   font-size: 1rem;
 }
+.grid-scroll {
+  container-type: inline-size;
+}
+/* On a phone, five years still fit beside the labels. When they do not, the labels stay in place and the years move under them. */
 .grid-task .cell {
-  inline-size: 6.5rem;
+  inline-size: clamp(2.9rem, calc((100cqi - 6.5rem) / var(--cols, 1) - 10px), 6.5rem);
+}
+@container (max-width: 520px) {
+  .grid-task {
+    font-size: 0.8125rem;
+  }
+  .grid-task th,
+  .grid-task td,
+  .grid-task .r {
+    padding-inline: 0 5px;
+  }
+  .grid-task tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: 5.6rem;
+    min-inline-size: 5.4rem;
+    background: var(--paper);
+  }
+  .grid-task .cell {
+    padding-inline: 6px;
+  }
+  /* Narrow figures. A smaller size would make an iPhone zoom in when the cell is tapped. */
+  .grid-task .cell input {
+    font-stretch: 80%;
+  }
 }
 .grid-task .cell-done {
   inline-size: auto;

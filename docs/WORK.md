@@ -33,7 +33,7 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | I1 | Practice interviews, recorded answers, a full superday, stories | `docs/reports/i1.md`, `i1b.md` |
 | P1 | Firms, dates, prep sheets, progress | `docs/reports/p1.md` |
 | S2 | The grid: the spreadsheet's screen, with Excel's keys | `docs/reports/s2.md` |
-| G1 | Glossary: 491 terms | `docs/reports/g1.md` |
+| G1 | Glossary: 492 terms | `docs/reports/g1.md` |
 | F4 | Oil, gas and power engines | `docs/reports/f4.md` |
 | F5 | Bonds, credit, share sales, cap tables, unit economics | `docs/reports/f5.md` |
 | M1 | The screens for building models: step by step, against the clock, somebody else’s mistakes | `docs/reports/m1.md` |

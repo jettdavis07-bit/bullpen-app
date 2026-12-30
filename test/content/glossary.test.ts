@@ -181,6 +181,7 @@ const sums: Record<string, string[]> = {
   'ev-ebitda': ['900 / 100 = 9x'],
   'ev-revenue': ['600 / 150 = 4x'],
   'ev-ebit': ['600 / (100 - 20) = 7.5x', '600 / (100 - 60) = 15x'],
+  ebitdar: ['100 - 30 = $70m'],
   'p-e': ['30 / 1.50 = 20x'],
   'price-to-book': ['600 / 500 = 1.2x'],
   'peg-ratio': ['20 / 10 = 2.0', '30 / 20 = 1.5'],

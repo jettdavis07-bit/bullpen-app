@@ -82,9 +82,25 @@ code {
   padding-inline: 14px 0;
   white-space: nowrap;
 }
+/* A heading may take two lines, so that a long one does not push the last column off a phone. */
+.table th.r {
+  white-space: normal;
+}
 /* Words that follow a number need room, or the two columns touch. */
 .table .r + :not(.r) {
   padding-inline-start: var(--s4);
+}
+@media (max-width: 639px) {
+  .table th,
+  .table td {
+    padding-inline-end: 8px;
+  }
+  .table .r {
+    padding-inline: 8px 0;
+  }
+  .table .r + :not(.r) {
+    padding-inline-start: var(--s3);
+  }
 }
 
 /* Glossary words */
