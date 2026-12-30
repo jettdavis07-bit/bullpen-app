@@ -42,7 +42,7 @@ export function Out({ url, children }: { url: string; children?: ComponentChildr
   const href = https(url);
   return href ? <a class="out" href={href} target="_blank" rel="noopener noreferrer">{children ?? site(href)}<Icon name="open" size={14} /></a> : null;
 }
-export const Back = ({ to, children }: { to: string; children: ComponentChildren }) => <LinkButton onClick={() => back(to)}><Icon name="left" size={16} /> {children}</LinkButton>;
+export const Back = ({ to, children }: { to: string; children: ComponentChildren }) => <LinkButton onClick={() => back(to)}><Icon name="left" size={16} />{children}</LinkButton>;
 
 /** A heading over a thin black line, with one thing to do beside it. */
 export function Part({ title, tool, children, id, note }: { title: ComponentChildren; tool?: ComponentChildren; children?: ComponentChildren; id?: string; note?: ComponentChildren }) {

@@ -22,7 +22,7 @@ const lesson: Lesson = {
   ],
 };
 const shelf = vi.hoisted(() => ({ now: null as unknown }));
-vi.mock('~/generated/catalog', () => ({ rows: [], lessonList: [{ id: 'acct.is', title: 'What is profit?', blurb: 'What is left after costs.', minutes: 3 }, { id: 'acct.bs', title: 'What is a balance sheet?', blurb: 'What it owns and owes.', minutes: 4 }] }));
+vi.mock('~/generated/catalog', () => ({ rows: [], lessonList: [{ id: 'acct.is', title: 'What is profit?', blurb: 'What is left after costs.', minutes: 3 }, { id: 'acct.bs', title: 'What is a balance sheet?', blurb: 'What it owns and owes.', minutes: 4 }], modelList: [{ id: 'acct.one-year', kind: 'lab', title: 'One year, three statements', blurb: 'Fill in a year.', skills: ['acct.is'], level: 1, minutes: 12 }] }));
 vi.mock('~/practice/library', () => ({ lessonFor: async (id: string) => (id === 'acct.is' ? shelf.now : null) }));
 
 /** Long enough for a page that has just been drawn to start listening for keys. */
@@ -53,6 +53,7 @@ it('goes on a step at a time, waits at a question, and is done at the end', asyn
   enter(); await waitFor(() => expect(r.container.querySelector('.lesson-end')).toBeTruthy());
   expect(r.container.querySelector('.lesson-keep')!.textContent).toBe('Profit is what is left after costs.');
   expect(r.container.querySelector('.lesson-next')!.textContent).toContain('What is a balance sheet?');
+  expect(r.container.querySelector('.lesson-end')!.textContent).toContain('Build it in a spreadsheet, 12 min');
   expect(isDone('lesson', 'acct.is')).toBe(true);
   expect(bookmarks.one('acct.is')).toBeUndefined();
 });

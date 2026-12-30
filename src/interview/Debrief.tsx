@@ -18,7 +18,7 @@ export function Debrief() {
     <Report
       key={id}
       id={id}
-      top={<LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} /> Interviews</LinkButton>}
+      top={<LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} />Interviews</LinkButton>}
       after={k && (
         <div class="row rep-end">
           {k.mode === 'talk' && <Button kind="main" onClick={() => void sitDown({ who: k.who, kind: k.kind, minutes: k.minutes })}>Same again, new questions</Button>}

@@ -6,6 +6,7 @@ import { minutes } from '~/core/fmt';
 import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
 import { lessonList } from '~/generated/catalog';
+import { modelsOn, slugOf } from '~/models/shelf';
 import { startSession } from '~/practice/run';
 import { Button, LinkButton } from '~/ui/controls';
 import { toast } from '~/ui/dialogs';
@@ -14,6 +15,7 @@ import { nextLesson } from './order';
 
 export function Ending({ lesson, n }: { lesson: Lesson; n: number }) {
   const { id, steps } = lesson, step = steps[n], next = useMemo(() => nextLesson(lessonList, (x) => isDone('lesson', x), { from: id, also: me.get().also }), [id]);
+  const build = modelsOn(id).find((m) => m.kind === 'lab');
   const practice = () => { if (!startSession({ only: { skill: id }, title: skill(id).name, back: 'lesson' })) toast('There is nothing to practice on this yet.'); };
   return (
     <section class="end-field on-field lesson-end" id={`step-${n}`} tabIndex={-1} aria-label={`Step ${n + 1} of ${steps.length}. The one to keep`}>
@@ -25,6 +27,7 @@ export function Ending({ lesson, n }: { lesson: Lesson; n: number }) {
           <Button size="l" onClick={() => go('lesson')}>All lessons</Button>
         </div>
         {next && <p class="lesson-next">Next lesson, {minutes(next.minutes)}: <LinkButton onClick={() => go('lesson', slug(next.id))}>{next.title}</LinkButton></p>}
+        {build && <p class="lesson-next">Build it in a spreadsheet, {minutes(build.minutes)}: <LinkButton onClick={() => go('model', slugOf(build.id))}>{build.title}</LinkButton></p>}
       </div>
     </section>
   );

@@ -30,4 +30,7 @@ npx vitest run test/<your area>     your tests
 npm run check                       types
 npm run size                        size by folder
 node scripts/ask.mjs acct.link      the interview questions of one skill (--answers shows the answers)
+node scripts/read.mjs lesson acct.link    a lesson as plain words, with every answer
+node scripts/read.mjs drill acct.wc       two of each drill of one skill, with answers and the mistakes they name
+node test/helpers/walk.mjs lesson acct.link --phone    pictures of every step, joined together (build first)
 ```

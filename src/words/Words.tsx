@@ -29,11 +29,11 @@ export function Words() {
   useEffect(() => { if (chosen && wide) list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [chosen?.id, wide]);
   if (error) return <div class="page read stack"><h1>Words</h1><p>The glossary did not load. Check your connection and try again.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button></div></div>;
   if (!g) return <div class="page"><Waiting>Opening the glossary</Waiting></div>;
-  if (arg === QUIZ) return <div class="page read"><LinkButton onClick={() => go('words')}><Icon name="left" size={16} /> Words</LinkButton><Quiz from={here} all={g.glossary} title={topic ? TOPICS.find((t) => t.id === topic)!.name : 'All topics'} onDone={() => go('words')} /></div>;
+  if (arg === QUIZ) return <div class="page read"><LinkButton onClick={() => go('words')}><Icon name="left" size={16} />Words</LinkButton><Quiz from={here} all={g.glossary} title={topic ? TOPICS.find((t) => t.id === topic)!.name : 'All topics'} onDone={() => go('words')} /></div>;
   if (!wide && arg) {
     return (
       <div class="page read words-one">
-        <LinkButton onClick={() => back('words')}><Icon name="left" size={16} /> Back</LinkButton>
+        <LinkButton onClick={() => back('words')}><Icon name="left" size={16} />Back</LinkButton>
         {chosen ? <TermCard key={chosen.id} id={chosen.id} onSee={(id) => go('words', id)} /> : <><h1>There is no word by that name</h1><div class="row"><Button onClick={() => go('words')}>See all words</Button></div></>}
       </div>
     );

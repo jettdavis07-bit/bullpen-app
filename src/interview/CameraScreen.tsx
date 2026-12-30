@@ -234,7 +234,7 @@ function Result({ id, onAgain }: { id: string; onAgain(): void }) {
   useEffect(() => scrollTo(0, 0), []);
   return (
     <>
-      <div class="cam-top cam-end"><LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} /> Interviews</LinkButton></div>
+      <div class="cam-top cam-end"><LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} />Interviews</LinkButton></div>
       {clips.length > 0 && (
         <section class="page cam-watch">
           <h2>Watch yourself once</h2>

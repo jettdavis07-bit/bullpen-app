@@ -8,6 +8,7 @@ import { back, go, router } from '~/core/router';
 import { skill, skillFromSlug, slug, topic, type SkillId } from '~/core/skills';
 import { now } from '~/core/time';
 import { lessonList } from '~/generated/catalog';
+import { KINDS, modelsOn, slugOf, standing as built } from '~/models/shelf';
 import { Button, Empty, LinkButton } from '~/ui/controls';
 import { useLoad, useSource, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
@@ -16,18 +17,25 @@ import { topicQuestions } from './library';
 import { begin, pick, startSession } from './run';
 
 const LEVEL = { 1: 'Warm-up', 2: 'Interview level', 3: 'Hard follow-up' } as const;
+/** "d:acct.wc/days:2" and "d:acct.wc/days:3" belong together. */
+function byDrill<T extends { item: string }>(items: readonly T[]): T[][] {
+  const by = new Map<string, T[]>();
+  for (const d of items) { const k = d.item.slice(0, d.item.lastIndexOf(':')); by.set(k, [...(by.get(k) ?? []), d]); }
+  return [...by.values()];
+}
 
 export function SkillPage() {
   const id = skillFromSlug(useSource(router).arg ?? ''), mind = useSource(mindSource);
   useTitle(id ? skill(id).name : 'Practice');
   const items = useMemo(() => catalog().filter((c) => c.skills[0] === id), [id]);
+  const models = useMemo(() => (id ? modelsOn(id) : []), [id]);
   const { value: questions } = useLoad(async () => (id ? (await topicQuestions(skill(id).topic)).filter((q) => q.skills[0] === id) : []), [id]);
   if (!id) return <div class="page read"><Empty title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
   const s = skill(id), state = mind.skills.get(id)!, lesson = lessonList.find((l) => l.id === id), drills = items.filter((i) => i.type === 'drill'), tried = items.filter((i) => mind.cards.has(i.item)), due = tried.filter((i) => dueAt(mind.cards.get(i.item)!) <= now()).length, before = s.after.map((a) => skill(a as SkillId)).filter((a) => standing(mind.skills.get(a.id as SkillId)!) === 'untried' || standing(mind.skills.get(a.id as SkillId)!) === 'shaky');
   const go2 = () => startSession({ only: { skill: id }, title: s.name, back: `skill-${slug(id)}` });
   return (
     <div class="page">
-      <LinkButton onClick={() => back('practice')}><Icon name="left" size={16} /> {topic(s.topic).name}</LinkButton>
+      <LinkButton onClick={() => back('practice')}><Icon name="left" size={16} />{topic(s.topic).name}</LinkButton>
       <header class="skill-head">
         <h1>{s.name}</h1>
         <p class="lead">{s.can}</p>
@@ -41,13 +49,32 @@ export function SkillPage() {
       {drills.length > 0 && (
         <section class="section">
           <h2>Drills</h2>
-          <p class="soft">Fresh numbers every time.</p>
+          <p class="soft">Three questions with fresh numbers, at the level you pick.</p>
           <ul class="skill-rows">
-            {drills.map((d) => (
-              <li key={d.item}>
-                <button type="button" class="skill-row" onClick={() => begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>
-                  <span><strong>{d.name}</strong><small>{LEVEL[d.level]}</small></span>
-                  <span class="stand">{mind.cards.has(d.item) ? 'Done before' : 'New'}</span>
+            {byDrill(drills).map((levels) => (
+              <li key={levels[0].item} class="drill-row">
+                <strong>{levels[0].name}</strong>
+                <span class="drill-levels">
+                  {levels.map((d) => {
+                    const before = mind.cards.has(d.item);
+                    return <Button key={d.item} size="s" icon={before ? 'check' : undefined} aria-label={`${d.name}, ${LEVEL[d.level].toLowerCase()}${before ? ', done before' : ''}`} onClick={() => begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>{LEVEL[d.level]}</Button>;
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {models.length > 0 && (
+        <section class="section">
+          <h2>Build it</h2>
+          <p class="soft">In a spreadsheet that works like Excel.</p>
+          <ul class="skill-rows">
+            {models.map((m) => (
+              <li key={m.id}>
+                <button type="button" class="skill-row" onClick={() => go('model', slugOf(m.id))}>
+                  <span><strong>{m.title}</strong><small>{KINDS[m.kind].name}, {minutes(m.minutes)}</small></span>
+                  <span class="stand">{{ new: 'New', started: 'On your desk', done: 'Done before' }[built(m).state]}</span>
                   <Icon name="right" />
                 </button>
               </li>

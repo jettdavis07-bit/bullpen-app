@@ -39,7 +39,7 @@ export function Superday() {
   // An interview is read, and marked, without leaving the day.
   if (day && reading) {
     const back = () => { read(null); scrollTo(0, 0); };
-    return <Report key={reading} id={reading} back={`superday-${day.id}`} top={<LinkButton onClick={back}><Icon name="left" size={16} /> Back to your superday</LinkButton>} after={<div class="row section"><Button kind="main" onClick={back}>Back to your superday</Button></div>} />;
+    return <Report key={reading} id={reading} back={`superday-${day.id}`} top={<LinkButton onClick={back}><Icon name="left" size={16} />Back to your superday</LinkButton>} after={<div class="row section"><Button kind="main" onClick={back}>Back to your superday</Button></div>} />;
   }
   return (
     <div class="sd on-field">

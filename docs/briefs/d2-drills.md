@@ -49,4 +49,4 @@ Report: `docs/reports/<part>.md`. One file per skill, `export const drills: Dril
 - Your own test reads each question back from the page and works the answer out again without the drill's own numbers, for 40 seeds of each. Copy `untrue` from `test/drills/acct.test.ts`: every printed sum is true as printed.
 - **At least one answer per drill worked out by hand**, written in the test. The first set left forty without, and that was its weakest point.
 - `gaveUp.times` stays at 0.
-- Print three of each level and read them out loud. Then look at one of each kind on a phone and a desktop.
+- Print three of each level and read them out loud (`node scripts/read.mjs drill ev.diluted --each 3`). Then look at them on a phone and a desktop (`node test/helpers/walk.mjs drill ev.diluted --phone`).

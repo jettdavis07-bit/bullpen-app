@@ -18,7 +18,7 @@ Report: `docs/reports/<part>.md`. One file per skill, named after it, exporting 
 1. Skills with the highest `asks` first. A lesson is finished when it has been written, checked and looked at, and only then comes the next one. Eleven good ones are worth more than fourteen that nobody looked at.
 2. For each: decide what the person finds out by moving something, build that on the engine named below, work the main numbers out by hand, write the story around it, read it through as plain words.
 3. `npx vitest run test/content/lessons.test.ts` checks every lesson. Your own test holds the numbers worked out by hand: at least three per lesson.
-4. Look at each one in a browser on a phone and a desktop, light and dark (`node test/helpers/look.mjs`, or the scripts named in `l1.md`).
+4. Read each one as plain words (`node scripts/read.mjs lesson ev.bridge`) and look at it in a browser on a phone and a desktop, light and dark (`node test/helpers/walk.mjs lesson ev.bridge --phone`).
 
 Never retype what an engine works out. If an engine does not cover something, a small sum in `_kit.ts` with a test is fine.
 

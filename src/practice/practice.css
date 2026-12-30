@@ -215,6 +215,23 @@
 .skill-row .stand {
   min-inline-size: 7.5em;
 }
+.drill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px var(--s4);
+  min-block-size: 56px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--rule);
+}
+.drill-row strong {
+  font-weight: 600;
+}
+.drill-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 @media (hover: hover) {
   .skill-row:hover strong {
     text-decoration: underline;
@@ -227,6 +244,9 @@
   }
   .skill-row .stand {
     display: none;
+  }
+  .drill-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .q-list {

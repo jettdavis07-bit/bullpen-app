@@ -41,7 +41,7 @@ export function Missed() {
   useTitle('What you got wrong');
   return (
     <div class="page missed">
-      <LinkButton onClick={() => go('progress')}><Icon name="left" size={16} /> Progress</LinkButton>
+      <LinkButton onClick={() => go('progress')}><Icon name="left" size={16} />Progress</LinkButton>
       <header class="missed-head">
         <h1>What you got wrong</h1>
         {open.length > 0 ? <p class="lead">{cap(many(open.length, 'question'))} you missed and have not got right since. {open.length === 1 ? 'It leaves' : 'Each one leaves'} this page once you answer it right.</p> : <p class="lead">{m.attempts.length ? 'There is nothing here right now. A question you miss shows up on this page, and leaves it once you answer it right.' : 'A question you miss will show up here, and leave once you answer it right.'}</p>}

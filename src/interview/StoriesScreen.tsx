@@ -39,7 +39,7 @@ export function Stories() {
   if (what === 'practice') return <Practice first={isTheme(rest) ? rest : undefined} />;
   return one ? <StoryPage s={one} /> : <Home />;
 }
-const Back = ({ children = 'Your stories' }: { children?: string }) => <LinkButton onClick={() => go('stories')}><Icon name="left" size={16} /> {children}</LinkButton>;
+const Back = ({ children = 'Your stories' }: { children?: string }) => <LinkButton onClick={() => go('stories')}><Icon name="left" size={16} />{children}</LinkButton>;
 
 // ------------------------------------------------------------------------------------------------ the grid
 
@@ -59,7 +59,7 @@ function Home() {
   const flip = (s: Kept, t: Theme) => stories.patch(s.id, { themes: s.themes.includes(t) ? s.themes.filter((x) => x !== t) : [...s.themes, t] });
   return (
     <div class="page st">
-      <LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} /> Interviews</LinkButton>
+      <LinkButton onClick={() => go('interviews')}><Icon name="left" size={16} />Interviews</LinkButton>
       <header class="page-head st-head"><h1>Your stories</h1><div class="row">{xs.length > 0 && <Button kind="main" onClick={() => go('stories', 'practice')}>Practice telling them</Button>}<Button kind={xs.length ? 'plain' : 'main'} icon="plus" onClick={() => write()}>Write a story</Button></div></header>
       <p class="lead">{!xs.length ? 'Half of an interview is “tell me about a time”. Six to eight true stories cover nearly everything they ask, because one good story answers several questions.' : open.length ? <>You have something for {rows.length - open.length} of {rows.length} kinds of question. Nothing yet for {open.length > 4 ? `${open.slice(0, 3).map((g) => lower(g.name)).join(', ')} and ${open.length - 3} more` : list(open.map((g) => lower(g.name)))}.</> : 'You have a story for every kind of question. Now it is about how you tell them.'}</p>
 
@@ -291,7 +291,7 @@ function SayPitch({ id }: { id: PitchId }) {
   useTitle(PITCHES[id].name);
   return (
     <div class="page st st-read">
-      <LinkButton onClick={() => go('stories', `pitch-${id}`)}><Icon name="left" size={16} /> {PITCHES[id].name}</LinkButton>
+      <LinkButton onClick={() => go('stories', `pitch-${id}`)}><Icon name="left" size={16} />{PITCHES[id].name}</LinkButton>
       {told ? <How t={told} item={item}><Button kind="main" onClick={() => { tell(null); again(n + 1); scrollTo(0, 0); }}>Say it again</Button><Button onClick={() => go('stories', `pitch-${id}`)}>Change the words</Button></How> : <Telling key={n} ask={PITCHES[id].ask} notes={notes} onDone={(t) => { tell(t); scrollTo(0, 0); }} />}
     </div>
   );
