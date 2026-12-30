@@ -2,7 +2,7 @@
 import { many, say } from '~/core/fmt';
 import { roundTo } from '~/core/num';
 
-export { addsUp, ask, blank, cardSteps, deal, draw, gaveUp, places, whole, type Card } from '../acct/_kit';
+export { addsUp, ask, blank, cardSteps, deal, draw, gaveUp, places, maker, whole, type Card } from '../acct/_kit';
 export { mx, usd } from '../lbo/_kit';
 export { sh } from '~/finance/tvm';
 export { points } from '~/finance/credit/bond';
