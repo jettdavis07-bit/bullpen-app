@@ -1,0 +1,358 @@
+/**
+ * Mergers: does a deal raise or lower the buyer’s earnings per share, why, and what would have to change. `runMerger` works out every line,
+ * the quick rules say the same in one comparison when nothing complicated is going on, and the solvers turn the question around.
+ * Money is in millions of dollars, shares in millions, prices in dollars a share. Year 1 is the first full year after the deal.
+ */
+import type { ChartSpec, Rich } from '~/core/exercise';
+import { list, say, type Unit } from '~/core/fmt';
+import { range, roundTo, same, sum } from '~/core/num';
+import { $, pct } from './events/words';
+import { inYear, type ByYear } from './lbo/types';
+import { need, num, ps, sh, times, work, type Working } from './tvm';
+
+export interface Side {
+  /** What common shareholders earn, for every year or one for each. */
+  netIncome: ByYear;
+  /** Diluted. */
+  shares: number;
+  /** A share, before anybody knew about the deal. A private target has none. */
+  price?: number;
+  /** 25% unless you say. */
+  taxRate?: number;
+  cash?: number;
+  debt?: number;
+  /** For contribution and leverage. */
+  revenue?: ByYear;
+  ebitda?: ByYear;
+}
+export interface MergerInput {
+  buyer: Side & { price: number };
+  target: Side;
+  /** For all the shares: a premium on the market price, a price for each, or a total. */
+  offer: { premium: number } | { perShare: number } | { total: number };
+  /** What the price is paid with, as shares of it that add up to 1. */
+  mix: { cash?: number; debt?: number; stock?: number };
+  /** What the buyer’s cash was earning, and what new debt costs, before tax. */
+  cashRate?: number;
+  debtRate?: number;
+  /** Paid out of the buyer’s cash. `deal` is dollars for bankers and lawyers. `financing` is a share of the new debt, spread over `term` years. */
+  fees?: { deal?: number; financing?: number; term?: number };
+  /** Before tax. `reached` is how much of it is there in each year: [0.5, 1] is half in year 1 and all of it from year 2. */
+  synergies?: { yearly: number; reached?: readonly number[] };
+  /** What the target’s assets are worth above their book value, and how long they last. Goodwill is not amortized, so it never shows up here. */
+  writeUps?: { intangibles?: number; years?: number; ppe?: number; ppeYears?: number };
+  /** The target’s debt is repaid with new debt. `rate` is what it was costing. Left out: it stays in place. */
+  refinance?: { rate: number };
+  /** Three unless you say. */
+  years?: number;
+}
+
+export type MergerLineId = 'buyer' | 'target' | 'synergies' | 'cash' | 'debt' | 'financing' | 'amortization' | 'depreciation' | 'refinance';
+/** One thing that goes into the combined net income, after tax. Plus raises it. */
+export interface MergerLine { id: MergerLineId; label: string; before: number; after: number }
+export interface MergerYear {
+  year: number;
+  lines: MergerLine[];
+  netIncome: number;
+  eps: number;
+  /** The buyer’s EPS without the deal. */
+  alone: number;
+  /** In dollars a share, and as a share of EPS without the deal. Null when that is zero. */
+  accretion: number;
+  percent: number | null;
+  /** EPS before the amortization of what was bought, and how much that adds. */
+  cashEps: number;
+  cashPercent: number | null;
+  /** Debt over EBITDA, for both companies together. Null when EBITDA is not given. */
+  leverage: number | null;
+}
+export interface MergerResult {
+  input: MergerInput;
+  price: { perShare: number; /** Null for a private target. */ premium: number | null; /** For all the shares. */ equity: number; /** With the target’s debt, less its cash. */ ev: number; /** Over the target’s net income in year 1. Null when there is none. */ pe: number | null };
+  buyerPe: number | null;
+  funding: { cash: number; debt: number; stock: number; newShares: number; /** Buyer shares for each target share, and the cash that goes with them. */ exchangeRatio: number; cashPerShare: number; fees: number; refinanced: number };
+  shares: number;
+  ownership: { buyer: number; target: number };
+  /** Both companies the day after. */
+  after: { cash: number; debt: number };
+  years: MergerYear[];
+}
+
+const rateOf = (s: Side): number => s.taxRate ?? 0.25;
+const isPart = (x: number): boolean => x >= -1e-12 && x <= 1 + 1e-12;
+const ratio = (top: number, bottom: number): number | null => (bottom > 0 ? top / bottom : null);
+
+function offered({ target, offer }: MergerInput): number {
+  if ('total' in offer) return offer.total / target.shares;
+  if ('perShare' in offer) return offer.perShare;
+  need(target.price !== undefined, 'A premium needs a market price to go on top of. For a private target, give a price.');
+  return target.price * (1 + offer.premium);
+}
+
+/** The whole deal, year by year. One-off costs, such as the bankers’ fee, use up cash and stay out of EPS, which is how accretion is quoted. */
+export function runMerger(input: MergerInput): MergerResult {
+  const { buyer, target, fees = {}, synergies, writeUps = {}, refinance } = input, mix = { cash: 0, debt: 0, stock: 0, ...input.mix }, perShare = offered(input), equity = perShare * target.shares;
+  need(buyer.shares > 0 && target.shares > 0 && buyer.price > 0, 'Both companies need shares, and the buyer needs a share price.');
+  need(Number.isFinite(equity) && equity > 0, 'The price has to be above zero.');
+  need([mix.cash, mix.debt, mix.stock].every(isPart) && same(mix.cash + mix.debt + mix.stock, 1), 'Cash, debt and stock have to add up to the whole price.');
+  const cash = mix.cash * equity, debt = mix.debt * equity, stock = mix.stock * equity, refinanced = refinance ? target.debt ?? 0 : 0;
+  need(input.cashRate !== undefined || cash === 0, 'Say what the buyer’s cash was earning, because that is what using it costs.');
+  need(input.debtRate !== undefined || debt + refinanced === 0, 'Say what the new debt costs.');
+  const financing = (fees.financing ?? 0) * (debt + refinanced), paid = (fees.deal ?? 0) + financing, term = fees.term ?? 7, newShares = stock / buyer.price, shares = buyer.shares + newShares, tax = rateOf(buyer), own = rateOf(target);
+  const cashRate = input.cashRate ?? 0, debtRate = input.debtRate ?? 0, { intangibles = 0, years: life = 10, ppe = 0, ppeYears = 10 } = writeUps, after = { cash: (buyer.cash ?? 0) + (target.cash ?? 0) - cash - paid, debt: (buyer.debt ?? 0) + (target.debt ?? 0) + debt };
+  const spread = (amount: number, over: number, year: number): number => (amount / over) * Math.min(1, Math.max(0, over - year + 1));
+
+  const years = range(input.years ?? 3, 1).map((year): MergerYear => {
+    const mine = inYear(buyer.netIncome, year), theirs = inYear(target.netIncome, year), all: [MergerLineId, string, number, number][] = [
+      ['buyer', 'Buyer’s net income', mine, mine], ['target', 'Target’s net income', theirs, theirs],
+      ...([
+        ['synergies', 'Synergies', (synergies?.yearly ?? 0) * inYear(synergies?.reached, year, 1), tax], ['cash', 'Interest lost on cash', -(cash + paid) * cashRate, tax], ['debt', 'Interest on new debt', -debt * debtRate, tax],
+        ['financing', 'Financing fees', -spread(financing, term, year), tax], ['amortization', 'Amortization of new intangibles', -spread(intangibles, life, year), own], ['depreciation', 'Extra depreciation', -spread(ppe, ppeYears, year), own],
+      ] as [MergerLineId, string, number, number][]).map(([id, label, x, t]): [MergerLineId, string, number, number] => [id, label, x, x * (1 - t)]),
+      ['refinance', 'Target’s debt at a new rate', refinanced * ((refinance?.rate ?? 0) - debtRate), refinanced * ((refinance?.rate ?? 0) * (1 - own) - debtRate * (1 - tax))],
+    ];
+    const lines = all.filter(([id, , before, net]) => id === 'buyer' || id === 'target' || before !== 0 || net !== 0).map(([id, label, before, net]) => ({ id, label, before, after: net }));
+    const netIncome = sum(lines.map((l) => l.after)), eps = netIncome / shares, alone = mine / buyer.shares, cashEps = eps + (spread(intangibles, life, year) * (1 - own)) / shares, part = (x: number) => (alone === 0 ? null : (x - alone) / Math.abs(alone));
+    const ebitda = buyer.ebitda === undefined || target.ebitda === undefined ? null : inYear(buyer.ebitda, year) + inYear(target.ebitda, year);
+    return { year, lines, netIncome, eps, alone, accretion: eps - alone, percent: part(eps), cashEps, cashPercent: part(cashEps), leverage: ebitda === null ? null : ratio(after.debt, ebitda) };
+  });
+  const first = years[0];
+  return {
+    input, price: { perShare, premium: target.price ? perShare / target.price - 1 : null, equity, ev: equity + (target.debt ?? 0) - (target.cash ?? 0), pe: ratio(equity, first.lines[1].after) }, buyerPe: ratio(buyer.price, first.alone),
+    funding: { cash, debt, stock, newShares, exchangeRatio: newShares / target.shares, cashPerShare: (cash + debt) / target.shares, fees: paid, refinanced }, shares, ownership: { buyer: buyer.shares / shares, target: newShares / shares }, after, years,
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ in words
+
+/** "It adds $0.12 to EPS of $2.00 in year 1, so the deal is 6% accretive." */
+export function verdict(r: MergerResult, year = 1): Rich {
+  const y = r.years[year - 1], change = Math.abs(roundTo(y.accretion, 2));
+  if (Math.abs(y.accretion) < 0.005 && Math.abs(y.percent ?? 0) < 0.0005) return `EPS stays at ${ps(y.alone)} in year ${year}, so the deal breaks even.`;
+  const size = Math.abs(y.percent ?? 0), how = y.percent === null ? '' : `${pct(roundTo(size, size < 0.001 ? 4 : 3))} `;
+  return `EPS goes from ${ps(y.alone)} to ${ps(y.eps)} in year ${year}, ${y.accretion > 0 ? 'up' : 'down'} ${change < 0.01 ? 'less than a cent' : ps(change)}, so the deal is ${how}${y.accretion > 0 ? 'accretive' : 'dilutive'}.`;
+}
+
+/** Every step from the offer to accretion, for one year. */
+export function mergerSteps(r: MergerResult, year = 1): Working[] {
+  const { input, price, funding, shares } = r, { buyer, target } = input, y = r.years[year - 1], line = (id: MergerLineId) => y.lines.find((l) => l.id === id), tax = rateOf(buyer), own = rateOf(target), kept = (t: number): string => (t ? ` After tax at ${pct(t)} that is ` : ' With no tax that is ');
+  const paidWith = ([[funding.cash, 'cash on hand'], [funding.debt, 'new debt'], [funding.stock, 'new shares']] as [number, string][]).filter(([x]) => x > 0).map(([x, what]) => `${$(x)} of ${what}`);
+  const one = (id: MergerLineId, words: (before: string, after: string) => Rich): Working[] => { const l = line(id); return l ? [work(l.label, l.after, 'usdm', words($(Math.abs(l.before)), $(Math.abs(l.after))))] : []; };
+  const { intangibles = 0, years: life = 10, ppe = 0, ppeYears = 10 } = input.writeUps ?? {}, reached = inYear(input.synergies?.reached, year, 1), parts = y.lines.map((l, i) => (i === 0 ? $(l.after) : `${l.after < 0 ? '-' : '+'} ${$(Math.abs(l.after))}`)).join(' ');
+  return [
+    ...(price.premium !== null && target.price !== undefined ? [work('Offer per share', price.perShare, 'ps', price.premium >= 0 ? `The target trades at ${ps(target.price)}. With a premium of ${pct(roundTo(price.premium, 3))}, the offer is ${ps(price.perShare)}.` : `The target trades at ${ps(target.price)}, and the offer of ${ps(price.perShare)} is below that.`, `${ps(target.price)} * (1 ${price.premium < 0 ? '-' : '+'} ${pct(roundTo(Math.abs(price.premium), 3))}) = ${ps(price.perShare)}`)] : []),
+    work('Price', price.equity, 'usdm', `${sh(target.shares)} shares at ${ps(price.perShare)} cost ${$(price.equity)}${price.pe === null ? '. The target makes no profit, so there is no P/E to compare' : `, which is ${times(roundTo(price.pe, 1))} earnings`}.`, `${sh(target.shares)} * ${ps(price.perShare)} = ${$(price.equity)}`),
+    work('How it is paid', price.equity, 'usdm', `The buyer pays with ${list(paidWith)}.`),
+    ...(funding.newShares > 0 ? [work('New shares', funding.newShares, 'shares', `At the buyer’s price of ${ps(buyer.price)}, ${$(funding.stock)} is ${sh(funding.newShares)} new shares. Each target share gets ${num(funding.exchangeRatio, 4)} of a buyer share${funding.cashPerShare > 0 ? ` and ${ps(funding.cashPerShare)} in cash` : ''}.`, `${$(funding.stock)} // ${ps(buyer.price)} = ${sh(funding.newShares)}`)] : []),
+    ...one('synergies', (b, a) => `Synergies of ${b}${reached < 1 ? `, ${pct(reached)} of the full amount,` : ''} come in this year.${kept(tax)}${a}.`),
+    ...one('cash', (b, a) => `The ${$(funding.cash + funding.fees)} of cash spent${funding.fees > 0 ? ', fees included,' : ''} was earning ${pct(input.cashRate ?? 0)}, so ${b} of interest is gone.${kept(tax)}${a}.`),
+    ...one('debt', (b, a) => `${$(funding.debt)} of new debt at ${pct(input.debtRate ?? 0)} costs ${b} a year.${kept(tax)}${a}.`),
+    ...one('financing', (b, a) => `Fees for raising the debt are spread over ${say(input.fees?.term ?? 7, 'years')}, ${b} a year.${kept(tax)}${a}.`),
+    ...one('amortization', (b, a) => `The deal puts ${$(intangibles)} of intangibles on the books. Over ${say(life, 'years')} that is ${b} a year of amortization.${kept(own)}${a}.`),
+    ...one('depreciation', (b, a) => `PP&E is written up by ${$(ppe)}. Over ${say(ppeYears, 'years')} that is ${b} a year more depreciation.${kept(own)}${a}.`),
+    ...one('refinance', (_, a) => `The target’s ${$(funding.refinanced)} of debt is replaced at ${pct(input.debtRate ?? 0)}, after costing ${pct(input.refinance?.rate ?? 0)}. After tax that ${(line('refinance')?.after ?? 0) >= 0 ? 'saves' : 'costs'} ${a} a year.`),
+    work('Net income together', y.netIncome, 'usdm', `Add the two companies’ net income and everything that changes. That makes ${$(y.netIncome)}.`, `${parts} = ${$(y.netIncome)}`),
+    work('Shares', shares, 'shares', funding.newShares > 0 ? `The buyer had ${sh(buyer.shares)} shares and issues ${sh(funding.newShares)} more.` : `No new shares are issued, so there are still ${sh(shares)}.`, funding.newShares > 0 ? `${sh(buyer.shares)} + ${sh(funding.newShares)} = ${sh(shares)}` : undefined),
+    work('EPS', y.eps, 'ps', `Spread over ${sh(shares)} shares, that is ${ps(y.eps)} each.`, `${$(y.netIncome)} // ${sh(shares)} = ${ps(y.eps)}`),
+    work('Accretion', y.percent ?? y.accretion, y.percent === null ? 'ps' : 'pct', verdict(r, year)),
+  ];
+}
+
+// ------------------------------------------------------------------------------------------------ the quick rules
+
+export type RuleId = 'pe' | 'yield' | 'blend';
+export interface RuleAnswer {
+  /** The two numbers being compared. */
+  target: number | null;
+  against: number | null;
+  /** Null when the rule cannot tell. */
+  accretive: boolean | null;
+  say: Rich;
+}
+export interface QuickRule { id: RuleId; name: string; rule: Rich; /** Why it is true. */ proof: Rich; /** When it holds. */ when: Rich; test(input: MergerInput): RuleAnswer }
+
+/** The target’s earnings for each dollar paid, and what a dollar of each kind of money costs in earnings, all after tax. */
+export function yields(input: MergerInput): { target: number; cash: number; debt: number; stock: number; blend: number } {
+  const price = offered(input) * input.target.shares, keep = 1 - rateOf(input.buyer), { cash: wc = 0, debt: wd = 0, stock: ws = 0 } = input.mix;
+  const cash = (input.cashRate ?? 0) * keep, debt = (input.debtRate ?? 0) * keep, stock = inYear(input.buyer.netIncome, 1) / input.buyer.shares / input.buyer.price;
+  return { target: inYear(input.target.netIncome, 1) / price, cash, debt, stock, blend: wc * cash + wd * debt + ws * stock };
+}
+const KINDS = ['cash', 'debt', 'stock'] as const, usedIn = (input: MergerInput) => KINDS.filter((k) => (input.mix[k] ?? 0) > 0);
+const call = (up: boolean): string => (up ? 'accretive' : 'dilutive'), compare = (a: number, b: number): boolean | null => (same(a, b, 1e-12) ? null : a > b);
+const fine = (x: number): string => pct(roundTo(x, 4));
+/** How to write two numbers that are being compared: short, unless that would make them look the same. */
+const apart = (a: number, b: number, short: (x: number) => string, unit: 'x' | 'pct') => (short(a) === short(b) && !same(a, b, 1e-12) ? (x: number): string => say(x, unit, 3) : short);
+
+/** What people do in their heads. Each one is exact as long as nothing else changes: no synergies, no write-ups, no fees, and no loss at either company. */
+export const QUICK_RULES: readonly QuickRule[] = [
+  {
+    id: 'pe', name: 'Compare the P/Es', rule: 'An all-stock deal is accretive when the buyer’s P/E is higher than the P/E it pays.',
+    proof: 'At a P/E of 20, each dollar of the buyer’s stock earns 5 cents, so new holders need 5 cents a dollar to get the same EPS as the old ones. A target bought at 10 times earnings brings in 10 cents for each dollar of stock issued. The other 5 cents are extra for everybody, so EPS goes up.',
+    when: 'All stock, both companies make money, and nothing else changes.',
+    test: (input) => {
+      const { target, stock } = yields(input), paid = target > 0 ? 1 / target : null, mine = stock > 0 ? 1 / stock : null;
+      if (paid === null || mine === null) return { target: paid, against: mine, accretive: null, say: 'One of the companies loses money, so its P/E means nothing. Compare earnings with the price in place of the P/Es.' };
+      const accretive = compare(mine, paid), show = apart(mine, paid, (x) => times(roundTo(x, 2)), 'x');
+      return { target: paid, against: mine, accretive, say: accretive === null ? `Both P/Es are ${show(paid)}, so EPS does not move.` : `The buyer trades at ${show(mine)} and pays ${show(paid)}, so an all-stock deal is ${call(accretive)}.` };
+    },
+  },
+  {
+    id: 'yield', name: 'Compare the yield with the cost', rule: 'A deal is accretive when the target earns more on its price than the money costs after tax.',
+    proof: 'Turn the P/E paid upside down and you have what the target earns on each dollar of the price. Cash costs the interest it was earning, debt costs its interest, both after tax, and stock costs the buyer’s own earnings yield. If the target earns more than that, something is left over for the buyer’s shareholders.',
+    when: 'It settles the question when one kind of money is used, or when the target’s yield is above or below all of the kinds that are.',
+    test: (input) => {
+      const y = yields(input), used = usedIn(input), costs = used.map((k) => y[k]), highest = Math.max(...costs), lowest = Math.min(...costs);
+      const one = used.length === 1, accretive = one ? compare(y.target, highest) : y.target > highest ? true : y.target < lowest ? false : null, show = one ? apart(y.target, highest, fine, 'pct') : fine, each = list(used.map((k) => `${k} costs ${show(y[k])}`));
+      return { target: y.target, against: one ? highest : null, accretive, say: `The target earns ${show(y.target)} on its price, and ${each} after tax. ${accretive === null ? (one ? 'They are the same, so EPS does not move.' : 'The yield is between the two ends, so it takes the weighted average to tell.') : `So the deal is ${call(accretive)}.`}` };
+    },
+  },
+  {
+    id: 'blend', name: 'Blend the costs', rule: 'With more than one kind of money, compare the target’s yield with the weighted average of their costs after tax.',
+    proof: 'The target’s earnings first have to pay for the money: interest lost on cash, interest on debt, and for each new share as much as an old share earns. The weighted average is exactly that bill for one dollar of the price. If the target earns that much, old shareholders are where they started. Anything above it is extra for everybody.',
+    when: 'Any mix, as long as there are no synergies, write-ups or fees.',
+    test: (input) => {
+      const y = yields(input), accretive = compare(y.target, y.blend), used = usedIn(input), show = apart(y.target, y.blend, fine, 'pct');
+      return { target: y.target, against: y.blend, accretive, say: `${used.length > 1 ? `${list(used.map((k) => `${pct(roundTo(input.mix[k]!, 3))} ${k} at ${fine(y[k])}`))} average ${show(y.blend)}` : `The money costs ${show(y.blend)}`}, and the target earns ${show(y.target)} on its price. ${accretive === null ? 'They are the same, so EPS does not move.' : `So the deal is ${call(accretive)}.`}` };
+    },
+  },
+];
+
+/** A buyer at 20 times earnings, $2.00 a share, and a target it can have for 25% over its price. Every example below changes one thing about this. */
+const usual = (over: Partial<MergerInput> = {}, target: Partial<Side> = {}): MergerInput => ({ buyer: { netIncome: 100, shares: 50, price: 40 }, target: { netIncome: 30, shares: 20, price: 20, ...target }, offer: { premium: 0.25 }, mix: { stock: 1 }, ...over });
+export interface RuleBreaker { name: string; rule: RuleId; input: MergerInput; /** The year in which the model disagrees with the rule. */ year: number; say: Rich }
+/** Deals where a quick rule says one thing and the full model another. Each one breaks an assumption the rule makes. */
+export const RULE_BREAKERS: readonly RuleBreaker[] = [
+  { name: 'Amortization', rule: 'pe', year: 1, input: usual({ writeUps: { intangibles: 100, years: 10 } }), say: 'The buyer trades at 20x and pays 16.7x, so the rule says accretive. The deal also puts $100m of customer lists on the books, and writing them off takes more from earnings than the lower P/E brings in.' },
+  { name: 'Synergies', rule: 'pe', year: 1, input: usual({ offer: { premium: 1 }, synergies: { yearly: 20 } }), say: 'The buyer pays 26.7x and trades at 20x, so the rule says dilutive. It leaves out $20m a year of synergies, which more than make up for the high price.' },
+  { name: 'Growth', rule: 'pe', year: 3, input: usual({ offer: { premium: 1 } }, { netIncome: [30, 38, 48] }), say: 'The buyer pays 26.7x and trades at 20x, so the rule says dilutive, and in year 1 it is. The target’s earnings grow fast while the price stays paid, so by year 3 the deal is accretive.' },
+  { name: 'A loss', rule: 'pe', year: 1, input: usual({}, { netIncome: -10 }), say: 'The target loses money, so its P/E is negative. A negative number is below 20, and somebody in a hurry would call that accretive. A company that loses money only pulls EPS down.' },
+  { name: 'Fees', rule: 'blend', year: 1, input: usual({ mix: { debt: 1 }, debtRate: 0.078, cashRate: 0.03, fees: { financing: 0.025, term: 5 } }), say: 'The debt costs 5.85% after tax and the target earns 6% on its price, so the rule says accretive. The fees for raising the debt, spread over five years, eat up the difference.' },
+];
+
+// ------------------------------------------------------------------------------------------------ turned around
+
+export interface SynergyAnswer { /** Before tax, in that year. Below zero: how much the deal can lose and still break even. */ needed: number; /** On top of what the plan already has. */ extra: number; say: Rich }
+/** The synergies at which EPS does not move. */
+export function synergiesToBreakEven(input: MergerInput, year = 1): SynergyAnswer {
+  const r = runMerger({ ...input, years: Math.max(year, input.years ?? 3) }), y = r.years[year - 1], extra = (y.alone * r.shares - y.netIncome) / (1 - rateOf(input.buyer)), needed = extra + (y.lines.find((l) => l.id === 'synergies')?.before ?? 0);
+  return { needed, extra, say: needed > 0 ? `It takes ${$(needed)} of synergies before tax to keep EPS where it is in year ${year}.` : `The deal needs no synergies in year ${year}. It could even lose ${$(-needed)} before tax and still not be dilutive.` };
+}
+
+export interface PremiumAnswer { total: number; perShare: number; premium: number | null; pe: number | null; result: MergerResult; say: Rich }
+/** The most the buyer can pay before EPS falls. Null when the deal is dilutive at any price, or accretive at every price because the money costs nothing. */
+export function highestPremium(input: MergerInput, year = 1): PremiumAnswer | null {
+  const at = (total: number): MergerResult => runMerger({ ...input, offer: { total }, years: Math.max(year, input.years ?? 3) }), room = (total: number): number => { const r = at(total), y = r.years[year - 1]; return y.netIncome - y.alone * r.shares; };
+  // Every cost of paying more is a straight line in the price, so two points are enough to find where it crosses zero
+  const one = offered(input) * input.target.shares, a = room(one), slope = (room(2 * one) - a) / one;
+  if (slope >= 0) return null;
+  const total = one - a / slope;
+  if (total <= 0) return null;
+  const result = at(total), { perShare, premium, pe } = result.price;
+  return { total, perShare, premium, pe, result, say: `The buyer can pay up to ${ps(perShare)} a share${premium === null ? `, ${$(total)} in all,` : premium >= 0 ? `, a premium of ${pct(roundTo(premium, 3))},` : `, which is ${pct(roundTo(-premium, 3))} below the market price,`} before the deal is dilutive in year ${year}.` };
+}
+
+export interface MixAnswer { mix: { cash: number; debt: number; stock: number }; result: MergerResult; /** Every corner that was tried, best first. */ tried: { mix: { cash: number; debt: number; stock: number }; eps: number }[]; say: Rich }
+/**
+ * The way of paying that gives the highest EPS without more debt or less cash than allowed. Leverage counts both companies’ debt and EBITDA.
+ * Swapping one kind of money for another always helps or always hurts, all the way to a limit, so only the corners need trying.
+ */
+export function bestMix(input: MergerInput, { maxLeverage, minCash = 0 }: { maxLeverage: number; minCash?: number }, year = 1): MixAnswer {
+  const { buyer, target } = input, price = offered(input) * target.shares;
+  need(buyer.ebitda !== undefined && target.ebitda !== undefined, 'A limit on leverage needs EBITDA for both companies.');
+  need(input.cashRate !== undefined && input.debtRate !== undefined, 'Say what the cash was earning and what new debt costs, so that they can be compared.');
+  const fee = input.fees?.financing ?? 0, refinanced = input.refinance ? target.debt ?? 0 : 0, spendable = (buyer.cash ?? 0) - (input.fees?.deal ?? 0) - minCash - fee * refinanced;
+  const debt = Math.min(price, Math.max(0, maxLeverage * (inYear(buyer.ebitda, 1) + inYear(target.ebitda, 1)) - (buyer.debt ?? 0) - (target.debt ?? 0))), cashWith = (d: number): number => Math.min(price - d, Math.max(0, spendable - fee * d));
+  // With no stock at all, the least debt that covers what cash cannot
+  const least = Math.max(0, (price - Math.max(0, spendable)) / (1 - fee));
+  const corners = [[0, 0], [cashWith(0), 0], [0, debt], [cashWith(debt), debt], ...(least <= debt ? [[price - least, least]] : [])].map(([c, d]) => ({ cash: c / price, debt: d / price, stock: Math.max(0, 1 - (c + d) / price) }));
+  const tried = corners.filter((m, i) => corners.findIndex((k) => same(k.cash, m.cash) && same(k.debt, m.debt)) === i).map((mix) => { const result = runMerger({ ...input, mix }); return { mix, result, eps: result.years[year - 1].eps }; }).sort((a, b) => b.eps - a.eps), best = tried[0];
+  const words = list(KINDS.filter((k) => best.mix[k] > 1e-9).map((k) => `${pct(roundTo(best.mix[k], 3))} ${k}`));
+  return { mix: best.mix, result: best.result, tried: tried.map(({ mix, eps }) => ({ mix, eps })), say: `Paying with ${words} gives the highest EPS, ${ps(best.eps)} in year ${year}, inside a limit of ${times(maxLeverage)} EBITDA of debt${minCash > 0 ? ` and with ${$(minCash)} of cash left` : ''}.` };
+}
+
+// ------------------------------------------------------------------------------------------------ tables
+
+interface Dial { name: string; unit: Unit; step: number; get(d: MergerInput): number; set(d: MergerInput, to: number): MergerInput }
+/** What a table or a slider can turn. */
+export const DIALS = {
+  premium: { name: 'Premium', unit: 'pct', step: 0.1, get: (d) => (d.target.price ? offered(d) / d.target.price - 1 : NaN), set: (d, premium) => ({ ...d, offer: { premium } }) },
+  price: { name: 'Offer per share', unit: 'ps', step: 5, get: offered, set: (d, perShare) => ({ ...d, offer: { perShare } }) },
+  /** The rest is split between cash and debt as before, or all borrowed when there was neither. */
+  stock: {
+    name: 'Paid in stock', unit: 'pct', step: 0.25, get: (d) => d.mix.stock ?? 0,
+    set: (d, stock) => { const { cash = 0, debt = 0 } = d.mix, other = cash + debt; return { ...d, mix: { stock, cash: other ? ((1 - stock) * cash) / other : 0, debt: other ? ((1 - stock) * debt) / other : 1 - stock } }; },
+  },
+  synergies: { name: 'Synergies', unit: 'usdm', step: 10, get: (d) => d.synergies?.yearly ?? 0, set: (d, yearly) => ({ ...d, synergies: { ...d.synergies, yearly } }) },
+  debtRate: { name: 'Rate on new debt', unit: 'pct', step: 0.01, get: (d) => d.debtRate ?? NaN, set: (d, debtRate) => ({ ...d, debtRate }) },
+  buyerPrice: { name: 'Buyer’s share price', unit: 'ps', step: 5, get: (d) => d.buyer.price, set: (d, price) => ({ ...d, buyer: { ...d.buyer, price } }) },
+} satisfies Record<string, Dial>;
+export type DialId = keyof typeof DIALS;
+
+/** Accretion for every pair of two things, ready to draw. Five values around the deal unless you give them. */
+export function accretionTable(input: MergerInput, { rows = { dial: 'premium' }, cols = { dial: 'stock' }, year = 1 }: { rows?: { dial: DialId; values?: readonly number[] }; cols?: { dial: DialId; values?: readonly number[] }; year?: number } = {}): Extract<ChartSpec, { kind: 'heat' }> {
+  need(rows.dial !== cols.dial, 'A table needs two different things to change.');
+  const [down, across] = [rows, cols].map(({ dial: id, values }) => {
+    const dial: Dial = DIALS[id], now = dial.get(input);
+    need(values !== undefined || Number.isFinite(now), `This deal has no ${dial.name.toLowerCase()} to start from, so say which values to try.`);
+    const all = values ?? (id === 'stock' ? [0, 0.25, 0.5, 0.75, 1] : range(5, -2).map((i) => roundTo(now + i * dial.step, 6)).filter((x) => x > 0 || (x === 0 && dial.unit !== 'ps')));
+    return { dial, all: [...all], at: all.findIndex((x) => same(x, now)) };
+  });
+  return {
+    kind: 'heat', title: `Accretion in year ${year}`, unit: 'pct', rows: down.all, cols: across.all, rowLabel: down.dial.name, colLabel: across.dial.name, rowUnit: down.dial.unit, colUnit: across.dial.unit,
+    values: down.all.map((a) => across.all.map((b) => runMerger({ ...across.dial.set(down.dial.set(input, a), b), years: Math.max(year, input.years ?? 3) }).years[year - 1].percent ?? NaN)), ...(down.at >= 0 && across.at >= 0 ? { at: [down.at, across.at] as [number, number] } : {}),
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ who brings what
+
+export interface ContributionRow {
+  metric: string;
+  buyer: number;
+  target: number;
+  /** The target’s part of the two together. */
+  share: number;
+  /** What part of the combined equity that would earn its owners, once each side carries its own net debt. The same as `share` for lines below interest. */
+  fair: number | null;
+}
+/** What each company brings, next to what its owners get. Used to argue about the exchange ratio when both sides are paid in stock. */
+export function contribution({ input: { buyer, target } }: MergerResult): ContributionRow[] {
+  const value = (s: Side): number | null => (s.price === undefined ? null : s.price * s.shares), debt = (s: Side): number => (s.debt ?? 0) - (s.cash ?? 0), mine = value(buyer), theirs = value(target);
+  const row = (metric: string, a: number | undefined, b: number | undefined, levered: boolean): ContributionRow[] => {
+    if (a === undefined || b === undefined || a + b <= 0) return [];
+    // Value both businesses at the multiple they have together, then let each pay its own lenders
+    const together = mine === null || theirs === null ? null : mine + theirs, each = together === null ? null : (together + debt(buyer) + debt(target)) / (a + b);
+    return [{ metric, buyer: a, target: b, share: b / (a + b), fair: levered ? b / (a + b) : each === null ? null : (b * each - debt(target)) / together! }];
+  };
+  const first = (x: ByYear | undefined): number | undefined => (x === undefined ? undefined : inYear(x, 1));
+  return [...row('Revenue', first(buyer.revenue), first(target.revenue), false), ...row('EBITDA', first(buyer.ebitda), first(target.ebitda), false), ...row('Net income', first(buyer.netIncome), first(target.netIncome), true), ...row('Market value', mine ?? undefined, theirs ?? undefined, true)];
+}
+
+export interface ValueSplit { /** What the synergies are worth today, after tax. */ synergies: number; /** What each side’s owners have after the deal, less what they had. */ buyer: number; target: number; premium: number; say: Rich }
+/**
+ * Who gains, in dollars. Accretion does not answer that: borrowed money can make EPS rise in a deal that hands the sellers more than the
+ * synergies are worth. Synergies are taken to stay at their full amount for good, and fees come out of the total.
+ */
+export function valueSplit({ input, price, funding, ownership }: MergerResult, rate: number): ValueSplit {
+  const { buyer, target, synergies } = input;
+  need(rate > 0, 'Synergies that last for good need a discount rate above zero.');
+  need(target.price !== undefined, 'Without a market price for the target there is no premium to compare with the synergies.');
+  const steps = synergies?.reached?.length ?? 1, yearly = (synergies?.yearly ?? 0) * (1 - rateOf(buyer)), worth = sum(range(steps, 1).map((y) => (yearly * inYear(synergies?.reached, y, 1)) / (1 + rate) ** y)) + (yearly * inYear(synergies?.reached, steps, 1)) / rate / (1 + rate) ** steps;
+  const mine = buyer.price * buyer.shares, theirs = target.price * target.shares, paid = funding.cash + funding.debt, together = mine + theirs + worth - paid - funding.fees, gain = ownership.buyer * together - mine, premium = price.equity - theirs;
+  const against = premium >= 0 ? `the premium is ${$(premium)}` : `the price is ${$(-premium)} below the market value`, words = Math.abs(worth) < 0.05 ? `There are no synergies, and ${against}.` : `At ${pct(rate)} the synergies are worth ${$(worth)} today, and ${against}.`;
+  return { synergies: worth, buyer: gain, target: paid + ownership.target * together - theirs, premium, say: `${words} The buyer’s shareholders ${Math.abs(gain) < 0.05 ? 'end up where they were' : `end up ${$(Math.abs(gain))} ${gain > 0 ? 'better' : 'worse'} off`}.` };
+}
+
+// ------------------------------------------------------------------------------------------------ what to bring up
+
+export interface MergerNote { id: 'cash' | 'control' | 'vote' | 'leverage' | 'amortization' | 'one-year'; grave: boolean; say: Rich }
+/** What a careful person would bring up about a deal, gravest first. */
+export function mergerNotes(r: MergerResult): MergerNote[] {
+  const { input: { buyer }, funding, ownership, after, years } = r, out: MergerNote[] = [], first = years[0], last = years[years.length - 1], issued = funding.newShares / buyer.shares;
+  if (after.cash < -1e-9) out.push({ id: 'cash', grave: true, say: `The deal uses ${$(-after.cash)} more cash than the two companies have.` });
+  if (ownership.target > 0.5) out.push({ id: 'control', grave: true, say: `The target’s shareholders own ${pct(roundTo(ownership.target, 3))} of the company afterwards, so they are the ones in control.` });
+  if (issued >= 0.2) out.push({ id: 'vote', grave: false, say: `The buyer issues new shares equal to ${pct(roundTo(issued, 3))} of those it has now. At 20% or more, NYSE and Nasdaq rules make a listed buyer ask its own shareholders.` });
+  if ((first.leverage ?? 0) > 4) out.push({ id: 'leverage', grave: false, say: `Debt comes to ${times(roundTo(first.leverage!, 1))} EBITDA, more than most companies with a good credit rating carry.` });
+  if (first.accretion < 0 && first.cashEps > first.alone) out.push({ id: 'amortization', grave: false, say: `Only amortization makes this deal dilutive. Before it, EPS rises ${pct(roundTo(first.cashPercent ?? 0, 3))}, and amortization uses no cash.` });
+  if (first.accretion * last.accretion < 0) out.push({ id: 'one-year', grave: false, say: `The deal is ${call(first.accretion > 0)} in year 1 and ${call(last.accretion > 0)} by year ${last.year}, so one year does not tell the whole story.` });
+  return out;
+}

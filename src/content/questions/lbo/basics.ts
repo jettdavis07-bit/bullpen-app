@@ -1,0 +1,210 @@
+/** What a leveraged buyout is, why the debt helps, and what goes wrong. The running example: $500m price, $300m of debt, $200m from the fund. */
+import type { Question } from '~/core/exercise';
+
+export const questions: Question[] = [
+  {
+    id: 'lbo.basics-01', skills: ['lbo.basics', 'lbo.returns'], level: 2, asks: 5,
+    ask: 'Walk me through an LBO.',
+    short: 'A private equity fund buys a company, mostly with borrowed money, improves it, and sells it after about five years. Say it pays $500m, ten times the company’s $50m of EBITDA. It borrows $300m and puts in $200m of its own. Over five years the company pays off $100m of the debt, and EBITDA grows to $70m. The fund sells it for ten times again, so $700m. It repays the last $200m of debt and keeps $500m. That’s two and a half times its money, or about 20% a year.',
+    full: '1. **Price.** $50m of [[EBITDA]] times 10 is $500m.\n2. **Who pays.** Lenders put in $300m and the fund puts in $200m. The company itself owes the debt from now on.\n3. **Five years.** The company pays interest, tax and its investments. Whatever cash is left pays off debt, which falls from $300m to $200m. Meanwhile the fund works on the business, and EBITDA goes from $50m to $70m.\n4. **Sale.** $70m times 10 is $700m. Lenders take the $200m they are still owed, and the fund gets $500m.\n5. **Return.**\n\n{{ 500 / 200 = 2.5 }}\n\nEarning 20% a year for five years also turns 1 into about 2.5, so the yearly return is about 20%.\n\nThis leaves out fees and the cash the company needs to keep in the bank. A full model has both, and a schedule that shows the debt year by year.',
+    points: [
+      { id: 'buy', text: 'A fund buys a company with a mix of debt and its own money.', must: true },
+      { id: 'pay', text: 'The company’s own cash flow pays interest and pays down debt.', must: true },
+      { id: 'sell', text: 'The fund sells, repays what is left of the debt, and keeps the rest.', must: true },
+      { id: 'return', text: 'Finishes with a return, such as 2.5x and about 20% a year.', must: true },
+    ],
+    trap: 'Stopping at the $700m sale price and calling it 3.5 times the money. Lenders are paid first. The fund’s part is $500m.',
+    follow: [
+      { ask: 'Where did the $300m of profit come from?', answer: '$200m from growth, because $20m more EBITDA at ten times is $200m. $100m from debt that the company paid off with its own cash. Nothing came from the multiple, because it was ten both times.' },
+      { ask: 'What if it sells for nine times instead of ten?', answer: '$630m less $200m of debt is $430m. That’s 2.15 times its money, or about 16.5% a year.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-02', skills: ['lbo.basics'], level: 1, asks: 4,
+    ask: 'Explain a leveraged buyout to someone who knows nothing about finance.',
+    short: 'It’s like buying a house to rent out. The house costs $500,000. You put in $100,000 and borrow the other $400,000. Your tenant’s rent pays the interest and slowly pays off the loan. After five years you owe $300,000. Even if you sell the house for the same $500,000, you keep $200,000, which is twice what you put in. A private equity firm does that with a whole company. The company’s own profits take the place of the rent.',
+    full: 'Each part of the house has a match in a buyout.\n\n| The house | The company |\n|---|---|\n| Your $100,000 | the fund’s own money, called [[sponsor equity]] |\n| The mortgage | loans and bonds the company takes on |\n| Rent | the cash the business makes each year |\n| Repairs | [[capital expenditures|spending]] on machines and stores |\n| Selling the house | the exit |\n\nIt cuts both ways. Suppose prices fall 20% and you sell for $400,000. After the $300,000 loan, you have your $100,000 back and nothing for five years of work. If you had to sell in the first month, when you still owed $400,000, you would have lost everything.\n\nThat last part is the reason a fund cares so much about steady cash. The loan has to be paid in bad years too.',
+    points: [
+      { id: 'plain', text: 'Uses something the listener knows, such as a rental house.', must: true },
+      { id: 'debt', text: 'Most of the price is borrowed.', must: true },
+      { id: 'own', text: 'The company’s own cash pays the loan off, as rent does.', must: true },
+      { id: 'sell', text: 'The owner sells later and keeps what is left after the loan.' },
+    ],
+    trap: 'Using words like leverage, sponsor or MOIC. The person asked for an explanation they can follow, and the interviewer is checking whether you can give one to a client.',
+    follow: [
+      { ask: 'Where does the comparison stop working?', answer: 'With a mortgage, you owe the money yourself. In a buyout, the company owes it and the fund doesn’t. And a fund can change a company, with new managers, new products or lower costs. You can’t do much of that to a house.' },
+      { ask: 'Your listener asks if that’s bad for the people who work there. What do you say?', answer: 'It can go either way. Some companies get money and attention they never had, and hire. Others cut jobs to pay the interest. More debt leaves less room for a bad year, and that risk is real for employees.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-03', skills: ['lbo.basics', 'lbo.debt'], level: 2, asks: 5,
+    ask: 'Why does borrowing raise the return in an LBO?',
+    short: 'Because lenders get a fixed amount and the owners keep everything above it. Say a company is worth $500m and makes 10% in a year, so $50m. If I paid for all of it myself, I earned 10%. Now say I borrowed $300m of it at 8%. Interest is $24m, so $26m is left on the $200m I put in. That’s 13%. It works because the company earned more than the loan cost. If it earns nothing that year, I lose 12%.',
+    full: 'Look at good and bad years. The company costs $500m, and the debt version borrows $300m at 8%, so the interest is always $24m.\n\n| The company makes | You, with no debt | You, with debt |\n|---:|---:|---:|\n| 20% | 20% | 38% |\n| 10% | 10% | 13% |\n| 8% | 8% | 8% |\n| 0% | 0% | (12%) |\n| (10%) | (10%) | (37%) |\n\nThe middle row is the one to remember. When the company makes exactly what the loan costs, debt changes nothing. Above that it helps you, and below that it hurts you by just as much.\n\nTwo smaller things help as well. Interest lowers the tax bill. And a fund that puts $200m into this company has $300m left to buy others with.\n\nThe business itself makes the same money in both columns. Debt only changes how it is divided.',
+    points: [
+      { id: 'fixed', text: 'Lenders get a fixed amount, and owners keep the rest.', must: true },
+      { id: 'smaller', text: 'The same profit falls on a smaller amount of the owner’s money.', must: true },
+      { id: 'condition', text: 'Only works if the company earns more than the debt costs.', must: true },
+      { id: 'tax', text: 'Interest also saves tax.' },
+    ],
+    trap: 'Saying that debt raises the return and leaving it there. It makes good years better and bad years worse, and the interviewer wants both halves.',
+    follow: [
+      { ask: 'Then why not borrow all $500m?', answer: 'Lenders wouldn’t do it. They want someone else’s money to be lost first. And interest at 8% would be $40m, most of what the company makes, so one bad year would finish it.' },
+      { ask: 'How much does the tax saving add?', answer: 'Interest of $24m saves $6m of tax a year at 25%. On my $200m that’s 3% a year. It’s a real help, but nobody buys a company for it.' },
+    ],
+    options: [
+      { text: 'Lenders get a fixed amount, so owners keep all the profit above it', correct: true, why: 'The same dollars of profit are earned on a smaller check, as long as the company earns more than the loan costs.' },
+      { text: 'Interest is tax deductible, so the borrowed money costs nothing', why: 'The tax saving covers about a quarter of the interest. The rest is a real cost.' },
+      { text: 'A company with debt grows faster than the same company without', why: 'The business is the same. If anything, interest leaves less cash to grow with.' },
+      { text: 'Buyers pay a higher price at the end for a company with debt', why: 'They value the business, and then the debt is taken off the price.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-04', skills: ['lbo.basics', 'lbo.debt'], level: 1, asks: 5,
+    ask: 'What makes a company a good target for an LBO?',
+    short: 'Steady cash flow comes first, because the lenders have to be paid in bad years too. Next is low capital spending, so that profit turns into cash. Take two companies with $50m of EBITDA. One needs $5m a year for equipment and has $45m left for interest, tax and debt. The other needs $30m and has $20m left. I’d also look for a strong position in its market, something the fund can improve, and a fair price. And someone has to want to buy it in five years.',
+    full: 'Go through what the fund has to do, and the list writes itself.\n\n| The fund has to | So it looks for |\n|---|---|\n| pay interest every year | sales that hold up in a recession |\n| pay down debt | little [[capital expenditures|capital spending]] and few surprises |\n| keep its profit margin | customers who stay when prices go up |\n| make the business worth more | costs to cut, prices to raise, places to open |\n| borrow at a good rate | buildings, equipment or contracts that lenders can rely on |\n| sell it again | several likely buyers |\n\nNo company has all of these. A trash collection business scores well on almost everything: people pay in every economy, and contracts run for years. Its weak point is the trucks, which have to be replaced.\n\nPrice settles it. A great company at too high a price is a poor investment, and an ordinary one bought cheaply can be a good one.',
+    points: [
+      { id: 'steady', text: 'Steady, predictable cash flow.', must: true },
+      { id: 'capex', text: 'Low capital spending, so profit becomes cash.', must: true },
+      { id: 'improve', text: 'Something the fund can improve.' },
+      { id: 'price', text: 'A sensible price, and a clear buyer later.' },
+    ],
+    trap: 'Putting fast growth first. A company that grows fast often spends all its cash on new equipment and stock, and lenders need that cash.',
+    follow: [
+      { ask: 'Would you pass on a company with heavy capital spending?', answer: 'Not right away. I’d ask how much of it is needed to stand still and how much is for growth. If $20m of the $30m goes into new stores, the company can stop building in a bad year and still pay its lenders.' },
+      { ask: 'Can a troubled company be a good buyout?', answer: 'Yes, if the price is low enough and there’s a clear plan to fix it. Some funds do only that. They borrow much less, because the cash isn’t steady yet.' },
+    ],
+    options: [
+      { text: 'Steady cash flow, even in a recession, and low capital spending', correct: true, why: 'Interest is due every year, so the cash has to be there every year.' },
+      { text: 'Fast growth, even if it takes all of the company’s cash to pay for it', why: 'Growth is good, but lenders are paid in cash, and this company has none to spare.' },
+      { text: 'A share price that has gone up strongly over the last few years', why: 'That only makes it more expensive. It says nothing about paying interest.' },
+      { text: 'Large losses today, and a very large market to grow into later', why: 'That suits investors who can wait. A company with losses cannot pay interest.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-05', skills: ['lbo.basics', 'lbo.debt'], level: 2, asks: 4,
+    ask: 'Which of these would you buy with a lot of debt: a chain of dental offices, a drug developer with one product in trials, a software company that still loses money, or a homebuilder?',
+    short: 'The dental offices. People see a dentist in good times and bad, most of them come back twice a year, and an office needs little new equipment. So the cash is there every year to pay the lenders. The drug developer and the software company have no profit to pay interest with. The homebuilder makes money in good years, but its sales can fall by half in a housing slump. If $24m of interest is due that year, it may not have it.',
+    full: 'Lenders do not share in the good years, so they judge a company by its bad ones. Say the dental chain and the homebuilder both make $50m of EBITDA in a normal year and owe $24m of interest.\n\n| | Normal year | Bad year | After interest |\n|---|---:|---:|---:|\n| Dental offices | $50m | $46m | $22m |\n| Homebuilder | $50m | $15m | ($9m) |\n\nOn a list of companies with $50m of EBITDA, they look the same. One can carry the debt and the other cannot.\n\nThe drug developer and the young software company can still be good investments. The right money for them is equity, from people who can wait and who accept that they may lose it. [[Venture capital]] works like that.',
+    points: [
+      { id: 'dental', text: 'Picks the dental offices.', must: true },
+      { id: 'why', text: 'Because the cash comes in every year, whatever the economy does.', must: true },
+      { id: 'others', text: 'Explains what is wrong with the others: no profit yet, or profit that vanishes in a slump.', must: true },
+    ],
+    trap: 'Choosing the software company because buyout funds like software. They like the kind with customers on long contracts and real cash flow. This one still loses money.',
+    follow: [
+      { ask: 'What would worry you about the dental chain?', answer: 'Two things. If a few insurance companies pay most of the bills, they can cut what they pay. And if the dentists leave, their patients may go with them. I’d want to know how the dentists are paid and how many left last year.' },
+      { ask: 'Does nobody lend to a software company with no profit?', answer: 'Some lenders do, if its customers sign yearly contracts and almost all of them renew. They lend against those sales. They lend less and charge more than they would for the dental offices.' },
+    ],
+    options: [
+      { text: 'The chain of dental offices', correct: true, why: 'Patients come in every economy, and offices need little new equipment.' },
+      { text: 'The drug developer', why: 'It has no sales yet, so nothing can pay the interest. If the trial fails, the value is gone.' },
+      { text: 'The software company', why: 'It still loses money. Interest would make the losses bigger.' },
+      { text: 'The homebuilder', why: 'It makes money in good years, but sales can fall by half in a slump and the interest does not.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-06', skills: ['lbo.basics', 'lbo.returns'], level: 2, asks: 3,
+    ask: 'A private equity fund just beat a competitor in an auction, even though the competitor could have saved $20m a year by combining the two companies. How can that happen?',
+    short: 'Normally the competitor should win, because it can put part of those savings into its price. But the fund may already own a company in the same industry, and then it gets the same savings. It may accept a lower return. A company that gives it 20% a year at $500m still gives 17% at about $528m. Or the competitor may be held back by its own debt or by antitrust rules. Sellers also like certainty, and a fund that can sign quickly and close without a long review may win with a lower price.',
+    full: 'Start with why it is a surprise. At ten times EBITDA, savings of $20m a year are worth up to $200m. A competitor could pay a good part of that and still come out ahead. A fund with no company in the industry has nothing like it.\n\nSo one of these must be true:\n\n- **The fund has the savings too.** It owns a [[platform company]] in the industry and is adding to it. In effect it is a competitor.\n- **The fund wants less.** If it expects $500m of equity in five years and borrows $300m, it can pay about $500m for a 20% return and about $528m for 17%.\n- **The competitor could not go further.** It has too much debt already, its shareholders dislike the deal, or it does not believe its own $20m.\n- **The seller did not take the highest number.** A competitor may need months of [[antitrust review]], and the deal could be blocked in the end. A sure $500m can beat a possible $530m.',
+    points: [
+      { id: 'normal', text: 'Knows the usual result: savings let a competitor pay more.', must: true },
+      { id: 'own', text: 'The fund may own a similar company and get the savings too.' },
+      { id: 'lower', text: 'The fund may accept a lower return.' },
+      { id: 'sure', text: 'The seller may prefer speed and certainty, for example over an antitrust review.', must: true },
+    ],
+    trap: 'Repeating that strategic buyers always pay more. It’s what usually happens. The question is about the time it didn’t.',
+    follow: [
+      { ask: 'You’re advising the seller, and a competitor is keen. Would you still invite funds?', answer: 'Yes. They move fast, and their bids give the seller a price it can fall back on. The competitor also pays more when it knows it isn’t the only one.' },
+      { ask: 'Which buyer would the company’s managers prefer?', answer: 'Often the fund. It usually keeps them and gives them shares, and a competitor already has managers of its own. That’s a conflict of interest, so the board should decide, and not the managers.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-07', skills: ['lbo.basics', 'lbo.returns'], level: 3, asks: 4,
+    ask: 'Why does an LBO analysis usually give a lower value than a DCF?',
+    short: 'Because the fund wants a higher return than the DCF assumes. A DCF discounts at WACC, say 10%. A fund wants 20% or more on its own money. Take a company with $35m of cash flow a year that can be sold for $700m in five years. At 10% it’s worth about $567m. A fund that borrows $300m and wants 20% can pay about $500m. So bankers often show the LBO at the low end: it’s what a fund could pay with no help from another company.',
+    full: 'Both start from the same company. In the DCF, $35m a year is worth $133m today and the $700m sale is worth $435m, which makes $567m.\n\nThe fund looks at it from the other end. It borrows $300m at 8%, which costs 6% after tax. The $35m a year pays the interest and brings the debt down to about $204m. The sale then leaves the fund about $496m. To earn 20% a year it can put in $199m, and with the $300m of debt that pays for a company of $499m.\n\nCompare what the money costs. On the first day the fund’s mix is 60% debt at 6% and 40% equity at 20%:\n\n{{ 60% * 6% + 40% * 20% = 11.6% }}\n\nThat is already above 10%, and it goes up as the cheap debt is paid off.\n\n> note: It can turn around. When lenders offer a lot of debt at low rates, a fund may be able to pay more than the DCF says.',
+    points: [
+      { id: 'return', text: 'The fund wants 20% or more, well above WACC.', must: true },
+      { id: 'numbers', text: 'Shows both values for one company, such as $567m and $500m.' },
+      { id: 'floor', text: 'So it is often used as a low end: what a fund could pay.', must: true },
+      { id: 'usually', text: 'Knows that cheap, plentiful debt can turn it around.' },
+    ],
+    trap: 'Blaming the debt. Debt is the cheap part, and it raises what the fund can pay. It’s the 20% on the fund’s own money that brings the price down.',
+    follow: [
+      { ask: 'How would you use that $500m in front of a client?', answer: 'As a check on offers. If a fund could pay about $500m, an offer of $450m is weak, and we should call some funds. People call it a floor for that reason, though a fund doesn’t have to show up.' },
+      { ask: 'Your LBO comes out higher than your DCF. What do you check?', answer: 'The sale at the end. If the LBO sells at a higher multiple than the DCF’s terminal value implies, the two aren’t about the same company. Then I’d check whether anyone would really lend that much debt.' },
+    ],
+    options: [
+      { text: 'Because a fund wants a higher return than the DCF’s discount rate', correct: true, why: 'Wanting 20% on its own money means paying less today for the same future cash.' },
+      { text: 'Because all that debt makes the company worth less to a buyer', why: 'Debt costs less than the fund’s own money, so it raises what the fund can pay.' },
+      { text: 'Because an LBO leaves out what the company is sold for at the end', why: 'The sale is the most important number in an LBO. Most of the return comes from it.' },
+      { text: 'Because a DCF counts cost savings from combining two companies', why: 'A normal DCF values the company on its own, with no savings from a buyer.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-08', skills: ['lbo.basics', 'lbo.debt'], level: 3, asks: 3,
+    ask: 'Six months after the deal closes, EBITDA falls 20%. What happens?',
+    short: 'The debt doesn’t move, so everything else gets tight. Say the fund paid $500m for $50m of EBITDA, with $300m of debt. EBITDA is now $40m. Debt goes from six times EBITDA to seven and a half. The $24m of interest was covered about twice, and now it’s 1.7 times. At ten times EBITDA, the company is worth $400m, so the fund’s $200m is down to $100m. A 20% drop in profit took half of its money. It would talk to the lenders before they call.',
+    full: '| EBITDA | $50m | $40m | $30m |\n|---|---:|---:|---:|\n| Debt to EBITDA | 6.0x | 7.5x | 10.0x |\n| EBITDA to interest of $24m | 2.1x | 1.7x | 1.3x |\n| Value at 10x | $500m | $400m | $300m |\n| Left for the fund | $200m | $100m | $0m |\n\nNow what people do about it, roughly in order:\n\n1. **Save cash.** Delay new projects, cut costs, collect from customers faster, and use the [[revolver]] if needed.\n2. **Go to the lenders early.** If a [[covenant]] says debt must stay under seven times EBITDA, it is already broken. Lenders usually agree to wait, for a fee and a higher rate.\n3. **Decide whether to put in more money.** The fund does not have to. It will if it thinks the drop will pass.\n\nThe important question is why EBITDA fell. A lost shipment comes back next year. A lost customer does not.',
+    points: [
+      { id: 'debt', text: 'The debt and interest stay the same, so the ratios get worse.', must: true },
+      { id: 'equity', text: 'The fund’s share of the value falls much more than 20%.', must: true },
+      { id: 'covenant', text: 'A covenant may be broken, so lenders get a say.' },
+      { id: 'act', text: 'Says what the fund would do: save cash, talk to lenders, maybe add money.', must: true },
+    ],
+    trap: 'Saying the fund loses 20%. The lenders’ $300m does not shrink, so the whole $100m drop in value lands on the fund.',
+    follow: [
+      { ask: 'At what point is the fund’s money gone?', answer: 'At ten times, when EBITDA reaches $30m. The company is then worth $300m, exactly what it owes. That’s a 40% drop.' },
+      { ask: 'When would the fund put in more money?', answer: 'When the business is still sound and a small amount buys time. Adding $30m to protect a company that will be worth $500m again makes sense. If the business is broken, it’s better to stop and let the lenders have it.' },
+    ],
+    options: [
+      { text: 'The debt stays the same, so the fund’s part of the value falls by half', correct: true, why: 'At $40m of EBITDA the company is worth $400m, and $300m of that belongs to lenders.' },
+      { text: 'Everyone’s part falls by 20%, because the company is worth 20% less', why: 'Lenders are owed a fixed $300m. The whole loss lands on the fund.' },
+      { text: 'The lenders lose first, because they put in most of the money', why: 'Lenders are paid first. The fund’s $200m has to be gone before they lose anything.' },
+      { text: 'Nothing until the sale, because the price was agreed at closing', why: 'Interest is due now, and lenders often test the debt against EBITDA every quarter.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-09', skills: ['lbo.basics', 'lbo.debt'], level: 2, asks: 3,
+    ask: 'If an LBO goes wrong, who has to pay the debt back?',
+    short: 'The company. The loans are in the company’s name, and its cash and assets stand behind them. The fund hasn’t promised to pay them, so the most it can lose is what it put in. Say it put in $200m, and the company owes $300m. Things go badly and the company sells for $250m. Lenders get the $250m and lose $50m. The fund loses its $200m, but nobody can ask it for the missing $50m. Its other companies are safe too.',
+    full: 'When a fund buys a company, it sets up a new company to do the buying, and that new company borrows the money. After the deal the two are joined. So the debt sits next to the business that has to pay it, and nowhere else.\n\nThe order when the money runs out, with the company sold for $250m:\n\n| | Put in or lent | Gets back |\n|---|---:|---:|\n| Lenders | $300m | $250m |\n| The fund | $200m | $0m |\n\nFunds keep every company separate for this reason. One failure cannot pull down the others.\n\nThere are limits. If the fund took a large dividend out shortly before the company failed, lenders can go to court and try to get it back. And a firm that walks away too easily finds that lenders ask for more the next time.',
+    points: [
+      { id: 'company', text: 'The company owes the debt.', must: true },
+      { id: 'limit', text: 'The fund can lose what it put in, and no more.', must: true },
+      { id: 'separate', text: 'Its other companies are not affected.' },
+      { id: 'exceptions', text: 'Knows a limit, such as a dividend paid shortly before a failure.' },
+    ],
+    trap: 'Saying the private equity firm, because it arranged the loans. It chose how much to borrow, but its name is not on the debt.',
+    follow: [
+      { ask: 'Then why do lenders agree to it?', answer: 'They charge for the risk, they have a claim on the company’s assets, and they lend only part of the price. The fund’s $200m has to be lost before they lose a dollar.' },
+      { ask: 'Does the fund ever pay anyway?', answer: 'Sometimes, because it wants to. It may add money to keep a company it still believes in, or to stay on good terms with lenders it needs for the next deal.' },
+    ],
+    options: [
+      { text: 'The company that was bought', correct: true, why: 'The loans are in its name, and only its cash and assets stand behind them.' },
+      { text: 'The private equity firm', why: 'It loses the money it put in, but it did not promise to repay the loans.' },
+      { text: 'The investors in the fund', why: 'They can lose what they put into the fund. Lenders have no claim on them.' },
+      { text: 'The seller of the company', why: 'The seller was paid at closing. It only owes something if it broke a promise in the sale contract.' },
+    ],
+  },
+  {
+    id: 'lbo.basics-10', skills: ['lbo.basics'], level: 1, asks: 3,
+    ask: 'How does a private equity firm itself make money?',
+    short: 'In two ways. It charges its investors a fee of around 2% a year for managing their money. And it keeps a share of the profit, usually 20%, once investors have their money back plus about 8% a year. Say a fund has $500m. The fee is about $10m a year, which pays for salaries and the office. If the fund doubles the money, the profit is $500m, and the firm’s share is about $100m. So the large sums come from selling companies well.',
+    full: 'Most of the money in a fund belongs to other people: pension funds, universities, insurance companies and rich families. They are the [[limited partner|limited partners]]. The firm that picks the companies is the [[general partner]].\n\nA fund usually runs about ten years. The firm spends the first five or so buying companies and the rest improving and selling them. The people who run it put in some of their own money too, so they lose along with everyone else.\n\nThe share of the profit is called [[carried interest]], or carry. The 8% a year that has to be paid first is the [[hurdle rate]]. Once the hurdle is passed, the firm normally catches up, so it ends with 20% of the whole profit.\n\nThese are the common terms and not a law. Large investors bargain for lower fees, and some firms with long waiting lists charge more.',
+    points: [
+      { id: 'fee', text: 'A yearly management fee, around 2%.', must: true },
+      { id: 'carry', text: 'A share of the profit, usually 20%.', must: true },
+      { id: 'hurdle', text: 'Only after investors have their money back plus about 8% a year.' },
+      { id: 'whose', text: 'Most of the money belongs to outside investors, such as pension funds.' },
+    ],
+    trap: 'Thinking the firm keeps the whole gain. When a fund makes $500m, about $400m of it goes to the pension funds and others whose money was at risk.',
+    follow: [
+      { ask: 'What does the 8% do?', answer: 'It stops the firm from being paid extra for ordinary results. If the fund earns 6% a year, the firm gets its yearly fee and no share of the profit.' },
+      { ask: 'Do the companies it owns pay it as well?', answer: 'Often. There can be a fee when a deal closes and a yearly fee for advice. Many investors now insist that most of that is taken off the management fee, because it’s paid with money that belongs to them.' },
+    ],
+  },
+];

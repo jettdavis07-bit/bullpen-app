@@ -1,0 +1,116 @@
+/** Turning the buyout around: what price, how much debt or what exit gives a return, and tables of what happens when two things change. */
+import type { ChartSpec, Rich } from '~/core/exercise';
+import type { Unit } from '~/core/fmt';
+import { bisect, lerp, range, roundTo, same, sum } from '~/core/num';
+import { $, pct } from '../events/words';
+import { need, ps, times } from '../tvm';
+import { runLbo } from './deal';
+import { amountOf } from './debt';
+import { atMultiple, costsOf, entryMultiple, open } from './entry';
+import { sell } from './exit';
+import { project } from './run';
+import type { ByYear, Exit, LboInput, LboResult, YearRow } from './types';
+
+/** Writes down the exit year and multiple. Otherwise paying more would also raise the price at exit. */
+const pinned = (d: LboInput): LboInput => ({ ...d, exit: { ...d.exit, year: d.exit?.year ?? 5, multiple: d.exit?.multiple ?? entryMultiple(d) } });
+/** The one number a plan stands for, or null when the years differ. */
+const flat = (x: ByYear | undefined, otherwise: number): number | null => (x === undefined ? otherwise : typeof x === 'number' ? x : x.every((y) => y === x[0]) ? x[0] ?? otherwise : null);
+/** Only the sale that was asked for. Years can be handed in when nothing changed but the price or the exit, which makes a search or a table many times faster. */
+const outcome = (d: LboInput, years: readonly YearRow[] = project(d).years): Exit => sell(d, open(d), years.slice(0, d.exit?.year ?? 5), d.exit?.multiple ?? entryMultiple(d));
+/** Everything borrowed on day one except on the revolver, in dollars. */
+const borrowed = (d: LboInput): number => sum((d.debt ?? []).map((t) => (t.kind === 'revolver' ? 0 : amountOf(t, d.ebitda))));
+
+export interface Knob {
+  name: string;
+  /** Inside a sentence. */
+  word: string;
+  unit: Unit;
+  /** A sensible gap between two rows of a table. */
+  step: number;
+  /** Turning it changes what the business owes and earns each year. The price and the exit multiple do not. */
+  years: boolean;
+  /** Null when it has no single value, such as growth that changes from year to year. */
+  get(d: LboInput): number | null;
+  set(d: LboInput, to: number): LboInput;
+  /** Where a solver looks. */
+  span(d: LboInput): [from: number, to: number];
+}
+/** Everything a slider, a solver or a table can turn. The exit stays as it was unless the knob is the exit. */
+export const KNOBS = {
+  entry: {
+    name: 'Entry multiple', word: 'the entry multiple', unit: 'x', step: 0.5, years: false, get: entryMultiple, set: (d, to) => atMultiple(pinned(d), to),
+    // From the price at which debt pays for everything, up to one nobody would pay
+    span: (d) => { const lowest = entryMultiple(d) - open(d).sponsor / (d.ebitda * (1 + (d.dealFees ?? 0))), from = Math.max(lowest, 0) + 1e-6; return [from, from + 60]; },
+  },
+  exit: { name: 'Exit multiple', word: 'the exit multiple', unit: 'x', step: 0.5, years: false, get: (d) => d.exit?.multiple ?? entryMultiple(d), set: (d, multiple) => ({ ...d, exit: { ...d.exit, multiple } }), span: () => [0, 60] },
+  year: { name: 'Exit year', word: 'the exit year', unit: 'int', step: 1, years: true, get: (d) => d.exit?.year ?? 5, set: (d, year) => ({ ...d, exit: { ...d.exit, year } }), span: () => [1, 10] },
+  /** Every loan grows or shrinks in proportion. The revolver stays as it is. */
+  leverage: {
+    name: 'Debt to EBITDA', word: 'debt to EBITDA', unit: 'x', step: 0.5, years: true, get: (d) => borrowed(d) / d.ebitda,
+    set: (d, to) => {
+      const now = borrowed(d);
+      need(now > 0, 'There is no loan in the deal to make bigger or smaller.');
+      return { ...d, debt: (d.debt ?? []).map((t) => (t.kind === 'revolver' ? t : { ...t, turns: undefined, amount: (amountOf(t, d.ebitda) / now) * to * d.ebitda })) };
+    },
+    // Up to where the sponsor has almost nothing left to put in. Each loan brings in what is left after its own fee and discount
+    span: (d) => { const now = borrowed(d), costs = sum((d.debt ?? []).map((t) => (t.kind === 'revolver' ? 0 : sum(Object.values(costsOf(t, amountOf(t, d.ebitda))))))); return [0, ((now + open(d).sponsor / (1 - costs / now)) / d.ebitda) * 0.999]; },
+  },
+  growth: { name: 'Revenue growth', word: 'revenue growth', unit: 'pct', step: 0.01, years: true, get: (d) => flat(d.plan?.growth, 0), set: (d, growth) => ({ ...d, plan: { ...d.plan, growth } }), span: () => [-0.3, 0.6] },
+  margin: { name: 'EBITDA margin', word: 'the EBITDA margin', unit: 'pct', step: 0.01, years: true, get: (d) => flat(d.plan?.margin, d.ebitda / d.revenue), set: (d, margin) => ({ ...d, plan: { ...d.plan, margin } }), span: () => [0.01, 0.95] },
+  /** What every floating loan is priced over. */
+  base: { name: 'Base rate', word: 'the base rate', unit: 'pct', step: 0.005, years: true, get: (d) => flat(d.plan?.baseRate, 0.04), set: (d, baseRate) => ({ ...d, plan: { ...d.plan, baseRate } }), span: () => [0, 0.25] },
+} satisfies Record<string, Knob>;
+export type KnobId = keyof typeof KNOBS;
+
+const STEPS = 40;
+/**
+ * The first value of a knob that gives the sponsor its target IRR, and null when none does. Returns do not always move one way (more debt
+ * helps until interest eats the gain), so this looks at evenly spaced values before closing in between two of them.
+ */
+export function solveFor(input: LboInput, id: Exclude<KnobId, 'year'>, target: number): { value: number; result: LboResult; say: Rich } | null {
+  const knob: Knob = KNOBS[id], fixed = pinned(input), at = (x: number): LboResult => runLbo(knob.set(fixed, x)), years = knob.years ? undefined : runLbo(fixed).years;
+  const off = (x: number): number => (outcome(knob.set(fixed, x), years).irr ?? NaN) - target;
+  const [from, to] = knob.span(fixed), stops = range(STEPS + 1).map((i) => lerp(from, to, i / STEPS));
+  for (let i = 0, last = off(from); i < STEPS; i++) {
+    const next = off(stops[i + 1]), value = last === 0 ? stops[i] : last * next <= 0 ? bisect(off, stops[i], stops[i + 1]) : null;
+    if (value !== null) return { value, result: at(value), say: `The sponsor makes ${pct(target)} when ${knob.word} is ${knob.unit === 'pct' ? pct(roundTo(value, 4)) : times(roundTo(value, 2))}.` };
+    last = next;
+  }
+  return null;
+}
+
+export interface EntryAnswer { /** Of LTM EBITDA. */ multiple: number; ev: number; /** For a listed target. */ perShare: number | null; premium: number | null; result: LboResult; say: Rich }
+/** The most a sponsor can pay and still make its target, with the exit left where the plan has it. Null when no price is low enough. */
+export function solveEntry(input: LboInput, target: number): EntryAnswer | null {
+  const found = solveFor(input, 'entry', target);
+  if (!found) return null;
+  const { opening: { ev, perShare }, exit, input: at } = found.result, multiple = found.value, premium = typeof at.price === 'number' ? null : at.price.premium;
+  const price = perShare === null ? `${times(roundTo(multiple, 2))} EBITDA, or ${$(ev)},` : `${ps(perShare)} a share, ${premium! >= 0 ? `a premium of ${pct(roundTo(premium!, 3))}` : `${pct(roundTo(-premium!, 3))} below the market price`},`;
+  return { multiple, ev, perShare, premium, result: found.result, say: `At ${price} the sponsor makes ${pct(target)} by selling at ${times(roundTo(exit.multiple, 2))} in year ${exit.year}. Any more and the return falls below that.` };
+}
+
+export interface LeverageAnswer { /** Total debt over LTM EBITDA, without the revolver. */ turns: number; /** False when no amount of debt is enough. Then this is the best there is. */ reached: boolean; result: LboResult; say: Rich }
+/** The least debt that gets the sponsor to its target. Look at `warnings` for the result: the answer can be more than anybody would lend. */
+export function solveLeverage(input: LboInput, target: number): LeverageAnswer {
+  const fixed = pinned(input), found = solveFor(fixed, 'leverage', target), none = runLbo(KNOBS.leverage.set(fixed, 0)), goal = pct(target);
+  if ((none.irr ?? -1) >= target) return { turns: 0, reached: true, result: none, say: `The deal makes ${pct(roundTo(none.irr!, 3))} with no debt at all, so it needs none to reach ${goal}.` };
+  if (found) return { turns: found.value, reached: true, result: found.result, say: `It takes debt of ${times(roundTo(found.value, 2))} EBITDA to reach ${goal}. The sponsor then puts in ${$(found.result.opening.sponsor)}.` };
+  const [from, to] = KNOBS.leverage.span(fixed), best = range(STEPS + 1).map((i) => lerp(from, to, i / STEPS)).map((turns) => ({ turns, irr: outcome(KNOBS.leverage.set(fixed, turns)).irr ?? -1 })).reduce((a, b) => (b.irr > a.irr ? b : a));
+  return { turns: best.turns, reached: false, result: runLbo(KNOBS.leverage.set(fixed, best.turns)), say: `No amount of debt gets this deal to ${goal}. The best is about ${pct(roundTo(best.irr, 3))}, with ${best.turns > 0 ? `debt of ${times(roundTo(best.turns, 2))} EBITDA` : 'no debt at all'}.` };
+}
+
+export interface Axis { knob: KnobId; /** Five around where the deal is now unless you say. */ values?: readonly number[] }
+/** The sponsor’s return for every pair of two things, ready to draw. A cell with no return, because there is no equity in it, is not a number and shows as n/a. */
+export function sensitivity(input: LboInput, { rows = { knob: 'entry' }, cols = { knob: 'exit' }, show = 'irr' }: { rows?: Axis; cols?: Axis; show?: 'irr' | 'moic' } = {}): Extract<ChartSpec, { kind: 'heat' }> {
+  need(rows.knob !== cols.knob, 'A table needs two different things to change.');
+  const fixed = pinned(input), base = runLbo(fixed), [down, across] = [rows, cols].map(({ knob: id, values }) => {
+    const knob: Knob = KNOBS[id], now = knob.get(fixed);
+    need(values !== undefined || now !== null, `${knob.name} changes from year to year in this plan, so say which values to try.`);
+    const list = values ?? range(5, -2).map((i) => roundTo(now! + i * knob.step, 6)).filter((x) => x > 0 || (x === 0 && id !== 'year'));
+    return { knob, list: [...list], at: now === null ? -1 : list.findIndex((x) => same(x, now)) };
+  });
+  return {
+    kind: 'heat', title: show === 'irr' ? 'IRR' : 'Multiple of money', rows: down.list, cols: across.list, unit: show === 'irr' ? 'pct' : 'x', rowLabel: down.knob.name, colLabel: across.knob.name, rowUnit: down.knob.unit, colUnit: across.knob.unit,
+    values: down.list.map((r) => across.list.map((c) => outcome(across.knob.set(down.knob.set(fixed, r), c), down.knob.years || across.knob.years ? undefined : base.years)[show] ?? NaN)), ...(down.at >= 0 && across.at >= 0 ? { at: [down.at, across.at] as [number, number] } : {}),
+  };
+}

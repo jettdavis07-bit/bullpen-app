@@ -1,0 +1,498 @@
+/* Firms: a list, one firm, its prep sheet, the people there, and the day of an interview. */
+
+/* One column of text */
+.page.narrow {
+  max-inline-size: calc(var(--read) + 2 * var(--gutter));
+}
+
+/* A heading over a thin black line, shared by every screen here */
+.part {
+  margin-block-start: var(--s6);
+}
+.part > .topic-head {
+  min-block-size: 44px;
+  align-items: center;
+}
+.part > .topic-head + * {
+  margin-block-start: var(--s3);
+}
+.part > .topic-head + .skill-rows {
+  margin-block-start: 0;
+}
+.part .topic-head h2 {
+  font-size: 1.125rem;
+}
+.part .topic-head p {
+  font-size: var(--t-s);
+  margin-block-start: 2px;
+}
+.empty-line {
+  max-inline-size: 36rem;
+}
+.out {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.pair {
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 520px) {
+  .pair:not(.tight) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pair.tight {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.pair .select {
+  display: grid;
+}
+input[type='date'].input,
+input[type='time'].input {
+  -webkit-appearance: none;
+  appearance: none;
+  min-inline-size: 0;
+}
+.plain-list {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 1.2em;
+}
+.plain-list li::marker {
+  color: var(--ink-3);
+}
+
+/* The list */
+.firms .page-head {
+  margin-block-end: var(--s4);
+}
+.find-add {
+  display: flex;
+  gap: var(--s2);
+  max-inline-size: 30rem;
+  margin-block-end: var(--s3);
+}
+.find-add .input {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--ink);
+}
+.board {
+  gap: var(--s6);
+  margin-block-start: var(--s5);
+}
+.board .topic-head {
+  padding-block-end: var(--s2);
+}
+.found > .soft {
+  padding-block: var(--s3);
+}
+.loose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+}
+.firm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s4);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-block: 10px;
+  align-content: center;
+  border-block-end: 1px solid var(--rule);
+}
+.firm-name strong {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+.firm-name small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.firm-next {
+  grid-column: 1 / -1;
+  order: 3;
+  line-height: 1.4;
+}
+.firm-next b {
+  font-weight: 600;
+  margin-inline-start: 0.5em;
+}
+.firm-stage {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.6;
+}
+@media (min-width: 720px) {
+  .firm-row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 7em;
+    align-items: center;
+  }
+  .firm-next {
+    grid-column: auto;
+    order: 0;
+  }
+  .firm-next b {
+    display: block;
+    margin: 0;
+  }
+  .firm-next b::first-letter {
+    text-transform: uppercase;
+  }
+  .firm-stage {
+    text-align: end;
+  }
+}
+@media (hover: hover) {
+  .firm-row:hover strong,
+  .firm-date-main:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .firm-date-main.plain:hover strong {
+    text-decoration: none;
+  }
+}
+.closed {
+  margin-block-start: var(--s4);
+}
+.closed > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--tap);
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+  border-block-end: 1px solid var(--rule);
+}
+.closed > summary::-webkit-details-marker {
+  display: none;
+}
+.closed > summary .icon {
+  color: var(--blue);
+  transition: transform 0.15s;
+}
+.closed[open] > summary .icon {
+  transform: rotate(180deg);
+}
+
+/* One firm */
+.firm-head {
+  display: grid;
+  gap: 2px;
+  margin-block: var(--s3) var(--s5);
+}
+.firm-head .spread {
+  flex-wrap: nowrap;
+}
+.firm-prep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  margin-block-start: var(--s5);
+  padding-block: var(--s4);
+  border-block: 1px solid var(--rule);
+}
+.firm-prep > div {
+  flex: 1 1 16rem;
+}
+.next-step {
+  display: grid;
+  gap: var(--s3);
+}
+@media (min-width: 520px) {
+  .next-step {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+  }
+}
+.chips {
+  --gap: var(--s2);
+  margin-block-start: var(--s3);
+}
+.firm-date {
+  display: flex;
+  align-items: center;
+  border-block-end: 1px solid var(--rule);
+}
+.firm-date-main {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 56px;
+  padding-block: 8px;
+}
+.firm-date-main strong {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+.firm-date-main small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.from-list {
+  display: grid;
+  gap: 4px;
+  padding-block: var(--s3);
+  border-block-end: 1px solid var(--rule);
+}
+.from-list > div,
+.day-facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--s3);
+}
+.from-list dt,
+.day-facts dt {
+  color: var(--ink-2);
+}
+
+/* The prep sheet, and one person */
+.prep-head {
+  display: grid;
+  gap: 4px;
+  margin-block: var(--s3) 0;
+}
+.prep-head .spread {
+  flex-wrap: nowrap;
+}
+.prep-when {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.prep-when .link {
+  font-size: 1rem;
+  font-weight: 400;
+}
+.prep-people {
+  display: grid;
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+}
+.part > .topic-head + .prep-people {
+  margin-block-start: 0;
+}
+.prep-people > li {
+  display: grid;
+  gap: 4px;
+}
+.prep-people .skill-row {
+  border-block-end-style: none;
+}
+.prep-people > li + li {
+  border-block-start: 1px solid var(--rule);
+}
+.told,
+.look-now,
+.look-say,
+.found-firm {
+  margin-block-end: var(--s3);
+}
+.look-now,
+.look-say {
+  font-weight: 550;
+}
+.facts-list {
+  display: grid;
+  gap: var(--s4);
+}
+.fact {
+  display: grid;
+  gap: 2px;
+}
+.fact-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  font-size: var(--t-s);
+}
+.fact-foot .check {
+  align-items: center;
+}
+.fact-edit {
+  display: grid;
+  gap: var(--s2);
+}
+.why {
+  display: grid;
+  gap: var(--s3);
+}
+.why-q > span {
+  font-weight: 600;
+}
+.why-note {
+  display: grid;
+  gap: 2px;
+}
+.why-note > span {
+  color: var(--red);
+  font-weight: 600;
+}
+.asks {
+  display: grid;
+  gap: 10px;
+  padding-inline-start: 1.5em;
+}
+.asks li::marker {
+  color: var(--ink-3);
+}
+.asks li {
+  padding-inline-start: 0.25em;
+}
+.part-pick {
+  margin-block-end: var(--s3);
+}
+.prep-h {
+  margin-block-start: var(--s5);
+}
+.story-list {
+  display: grid;
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+}
+.ask-now {
+  margin-block-start: var(--s4);
+}
+.ask-list {
+  display: grid;
+}
+.ask-list .check {
+  border-block-end: 1px solid var(--rule);
+  padding-block: 11px;
+}
+.talk {
+  display: grid;
+  gap: 4px;
+  padding-block: var(--s4);
+  border-block-end: 1px solid var(--rule);
+}
+.note-paper {
+  display: grid;
+  gap: 1em;
+  padding: var(--s5);
+  background: var(--well);
+  border-radius: var(--r);
+}
+.note-paper .blue {
+  font-weight: 600;
+}
+
+/* The day of an interview */
+.day-head {
+  display: grid;
+  gap: var(--s3);
+  margin-block-start: var(--s3);
+}
+.day-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s4);
+  font-size: var(--t-xl);
+  font-weight: 650;
+  font-stretch: 106%;
+  line-height: 1.3;
+}
+.day-when > span {
+  font-weight: 400;
+  font-stretch: 100%;
+}
+.day-facts {
+  display: grid;
+  gap: 4px;
+}
+.day-facts > div {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.day-calm {
+  margin-block-start: var(--s5);
+  font-size: 1.125rem;
+  max-inline-size: 34rem;
+}
+.day-facts-short {
+  display: grid;
+  gap: 6px;
+  margin-block-start: var(--s3);
+  padding-inline-start: 1.2em;
+  color: var(--ink-2);
+}
+.thanks-for {
+  margin-block-end: calc(-1 * var(--s5));
+  margin-block-start: var(--s6);
+  font-weight: 600;
+}
+
+.after-list {
+  margin-block-start: var(--s4);
+}
+.day-opening {
+  margin-block-start: var(--s3);
+}
+
+/* Bringing in a list */
+.bring-h {
+  margin-block: var(--s3) var(--s4);
+}
+.bring-start {
+  max-inline-size: 40rem;
+}
+.bring .lead {
+  margin-block-end: 0;
+}
+.bring-start .input {
+  color: var(--ink);
+  font-size: var(--t-s);
+}
+.bring-go {
+  margin-block-start: var(--s4);
+}
+/* Keeps the hidden labels inside the part that scrolls, so the page itself does not grow sideways. */
+.bring .table-scroll {
+  position: relative;
+}
+.bring-table th {
+  padding-block-end: var(--s2);
+}
+.bring-table .select select {
+  min-block-size: 40px;
+  font-size: 1rem;
+}
+.bring-table td {
+  max-inline-size: 16rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bring-heads td {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.bring-list,
+.bring-asks {
+  list-style: none;
+  padding: 0;
+}
+.bring-list li {
+  border-block-end: 1px solid var(--rule);
+}
+.bring-asks li {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s3);
+  border-block-end: 1px solid var(--rule);
+}

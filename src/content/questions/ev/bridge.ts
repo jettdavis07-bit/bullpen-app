@@ -1,0 +1,236 @@
+/** The walk between what the shares are worth and what the whole business is worth. */
+import type { Question } from '~/core/exercise';
+
+export const questions: Question[] = [
+  {
+    id: 'ev.bridge-01', skills: ['ev.bridge'], level: 1, asks: 5,
+    ask: 'What is the difference between equity value and enterprise value?',
+    short: 'Equity value is what the shareholders own. Enterprise value is what the whole business is worth to everyone with a claim on it, lenders included. Say the shares are worth $800m, and the company has $300m of debt and $100m of cash. Equity value is $800m. Enterprise value is $800m plus $300m minus $100m, so $1bn. I use equity value to talk about the shares, and enterprise value to compare businesses that are financed differently.',
+    full: 'Say a friend buys a food truck for $100,000. She puts in $40,000 of her own money and borrows the other $60,000.\n\nThe truck is worth $100,000 whoever paid for it. That is the idea of [[enterprise value]]. Her own stake is worth $40,000, because the first $60,000 belongs to the lender. That is the idea of [[equity value]].\n\nA company works the same way, with one more step. It usually has some cash in the bank. The cash is separate from the business itself, so it comes off.\n\n| | |\n|---|---|\n| Equity value | $800m |\n| Plus debt | $300m |\n| Less cash | ($100m) |\n| Enterprise value | $1,000m |\n\nWhen your friend pays off some of the loan, her stake grows, and the truck is still the same truck. That is why enterprise value is the better one for comparing businesses.',
+    points: [
+      { id: 'equity', text: 'Equity value is what the common shareholders own: share price times diluted shares.', must: true },
+      { id: 'ev', text: 'Enterprise value is what the whole business is worth to everyone with a claim, lenders included.', must: true },
+      { id: 'walk', text: 'Gets from one to the other: add debt, subtract cash.' },
+      { id: 'use', text: 'Says when to use each: equity value for the shares, enterprise value to compare businesses.' },
+    ],
+    trap: 'Calling enterprise value "the real value" and equity value "the market’s value". Both start from the same share price. What differs is whose claims you count.',
+    follow: [
+      { ask: 'A headline says "a $4bn deal, including debt". Which value is that?', answer: 'Enterprise value. "Including debt" says the buyer is paying the shareholders and also taking on or paying off the debt. If the company has $1bn of net debt, its shareholders are getting about $3bn.' },
+      { ask: 'Can two companies have the same enterprise value and very different equity values?', answer: 'Yes. Take two businesses worth $1bn each. One has no net debt, so its shares are worth $1bn. The other has $700m of net debt, so its shares are worth $300m.' },
+    ],
+    options: [
+      { text: 'Equity value is what shareholders own; enterprise value covers everyone with a claim, lenders included', correct: true, why: 'Debt is added because lenders have a claim too. Cash comes off because it is separate from the business.' },
+      { text: 'Equity value is the book value on the balance sheet; enterprise value is the market value', why: 'Both start from the share price. The equity on the balance sheet is a record of the past.' },
+      { text: 'Enterprise value is equity value plus the cash the company holds', why: 'Cash comes off, because a buyer would get it back. Debt is what gets added.' },
+      { text: 'Equity value is for public companies and enterprise value is for private ones', why: 'Every company has both. A private company just has no share price to start from.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-02', skills: ['ev.bridge', 'ev.diluted'], level: 1, asks: 5,
+    ask: 'Walk me from a share price to enterprise value. The stock is at $40, and there are 50 million diluted shares, $600m of debt and $100m of cash.',
+    short: 'I get to $2.5bn. First, equity value: $40 times 50 million diluted shares is $2bn. Then I add everyone else with a claim on the business. Here that is $600m of debt. If there were preferred stock or a noncontrolling interest, I would add those too. That makes $2.6bn. Last, I take off the $100m of cash, because a buyer gets it along with the company. So enterprise value is $2.5bn.',
+    full: 'Read it as a list of everyone you would have to deal with before you owned the whole business.\n\n1. **Common shareholders.** $40 times 50 million [[diluted shares]] is $2,000m. This is [[equity value]].\n2. **Lenders.** Add the $600m of debt: loans, bonds and anything else that charges interest.\n3. **Preferred holders, and outside owners of a subsidiary.** Add them if there are any. Here there are none.\n4. **Cash.** Take off $100m, because it comes with the company.\n\n{{ $2,000m + $600m - $100m = $2,500m }}\n\nGoing the other way, from [[enterprise value]] down to a share price, every sign flips. Take off the debt, add back the cash, and divide by the shares.\n\n> say: Give the answer first, then the steps. Mention preferred stock and noncontrolling interest even when there are none, so they know you would look.',
+    points: [
+      { id: 'equity', text: 'Price times diluted shares gives $2bn of equity value.', must: true },
+      { id: 'debt', text: 'Adds the $600m of debt.', must: true },
+      { id: 'cash', text: 'Subtracts the $100m of cash and lands on $2.5bn.', must: true },
+      { id: 'others', text: 'Mentions preferred stock and noncontrolling interest as things to add when they exist.' },
+    ],
+    trap: 'Missing part of the debt. The piece due within a year has its own line in current liabilities, and it counts.',
+    follow: [
+      { ask: 'Where would you find each of those numbers?', answer: 'The share price is today’s. The share count is on the cover of the latest 10-K or 10-Q, plus options and stock units from the notes. Debt and cash are on the latest balance sheet.' },
+      { ask: 'Now add $80m of preferred stock and $20m of noncontrolling interest.', answer: 'Both go on top, so enterprise value is $2.6bn. Preferred holders are paid before the common shareholders, and the outside owners hold part of a subsidiary whose results are counted in full.' },
+    ],
+    options: [
+      { text: '$2.5bn', correct: true, why: '$2bn of equity value, plus $600m of debt, minus $100m of cash.' },
+      { text: '$2.7bn', why: 'That adds the cash. A buyer gets the cash along with the company, so it comes off.' },
+      { text: '$1.5bn', why: 'That takes off the debt and adds the cash, which is the walk down from enterprise value to equity value.' },
+      { text: '$2.6bn', why: 'That stops one step early. The $100m of cash still has to come off.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-03', skills: ['ev.bridge'], level: 2, asks: 5,
+    ask: 'Why do we subtract cash to get to enterprise value?',
+    short: 'Because a buyer gets the cash along with the company. If I pay $1bn for all the shares of a company with no debt, and there is $200m in the bank, the business itself cost me $800m. It also keeps the comparison fair. Enterprise value is there to measure the business, and spare cash does nothing to earn EBITDA. If I left it in, a company with a lot of cash would look more expensive than it is.',
+    full: 'Say you buy a food truck for $50,000 and find $5,000 in the till. The truck cost you $45,000.\n\nNow take two companies with the same business. Each makes $100m of [[EBITDA]] and has no debt.\n\n| | Harlow Tool | Linden Tool |\n|---|---|---|\n| Equity value | $800m | $1,000m |\n| Less cash | $0m | ($200m) |\n| Enterprise value | $800m | $800m |\n| EV/EBITDA | 8.0x | 8.0x |\n\nLinden’s shares are worth $200m more because it has $200m in the bank. Take the cash off and you see the same business at the same price. Forget to, and Linden looks as if it trades at 10 times.\n\nThe interest that cash earns comes in below EBITDA. So when the cash comes out of the top of the multiple, the top and the bottom cover the same thing: the business.',
+    points: [
+      { id: 'why', text: 'Gives the reason: a buyer gets the cash, or spare cash is not part of the business.', must: true },
+      { id: 'match', text: 'Links it to the multiple: spare cash earns no EBITDA, so leaving it in makes the company look expensive.' },
+      { id: 'number', text: 'Uses a number, such as paying $1bn, finding $200m, and so paying $800m for the business.' },
+    ],
+    trap: 'Saying "because cash is an asset". Inventory and factories are assets too, and they stay in. Cash comes off because the business can earn its EBITDA without it.',
+    follow: [
+      { ask: 'Then why not subtract inventory?', answer: 'Because the business needs its inventory to earn its EBITDA, so the value is already inside the multiple. Take it off and you would count it twice.' },
+      { ask: 'Who ends up with the cash when a private company is sold?', answer: 'Usually the seller. Most private deals are priced cash-free and debt-free: the seller keeps the cash, pays off the debt, and the buyer pays for the business alone.' },
+    ],
+    options: [
+      { text: 'A buyer gets it back, and the business can earn its EBITDA without it', correct: true, why: 'Pay $1bn, find $200m in the bank, and the business cost $800m.' },
+      { text: 'It is already counted inside EBITDA', why: 'EBITDA is a profit figure. Even the interest earned on cash comes in below it.' },
+      { text: 'It will be paid out to the shareholders as a dividend', why: 'It might be or it might not. It comes off either way.' },
+      { text: 'It cancels debt that was counted twice', why: 'Debt is counted once. Cash comes off because of what it is worth to a buyer.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-04', skills: ['ev.bridge'], level: 1, asks: 4,
+    ask: 'A friend says: "More debt makes a company worth less, so why would you add debt to get enterprise value?" What do you tell them?',
+    short: 'I would say they are right about the shares and wrong about the business. Say a business is worth $1bn. With no debt, the shareholders own all of it. If it owes $400m, the lenders get paid first and the shares are worth $600m. The business has not changed. So when I start from the $600m, I add the $400m back to see the whole of it. A buyer has to do the same: pay the shareholders, and pay off the lenders.',
+    full: 'Here is one business, financed two ways.\n\n| | No debt | $400m of debt |\n|---|---|---|\n| Equity value | $1,000m | $600m |\n| Plus debt | $0m | $400m |\n| Enterprise value | $1,000m | $1,000m |\n\nDebt changes how the $1bn is split. The total is the same.\n\nIt helps to think like a buyer. To own this business outright, you pay the shareholders $600m. Most loans also have to be repaid when a company is sold, so you need another $400m for the lenders. Whichever company you buy, you spend $1bn.\n\nA buyer who forgets the debt thinks the second company is a bargain at $600m, and then finds out about the other $400m.\n\n> rule: [[equity value|Equity value]] is one group’s share. [[enterprise value|Enterprise value]] adds the groups back together.',
+    points: [
+      { id: 'shares', text: 'Agrees that more debt leaves the shares worth less.' },
+      { id: 'whole', text: 'Enterprise value counts what the lenders own as well as what the shareholders own, so debt is added back.', must: true },
+      { id: 'same', text: 'The business is worth the same however it is financed.', must: true },
+      { id: 'buyer', text: 'A buyer has to pay off the debt or take it on.' },
+    ],
+    trap: 'Saying that adding debt means debt makes a company more valuable. You are adding back a part of the value that the share price left out.',
+    follow: [
+      { ask: 'What if the business is worth less than it owes?', answer: 'Then the shares are worth very little, and the lenders may not get all of their money back. A business worth $300m that owes $400m leaves its lenders $100m short.' },
+      { ask: 'Could so much debt make the business itself worth less?', answer: 'Yes. If customers and suppliers start to doubt that the company will survive, sales fall and good projects get skipped. Then the business really is worth less, and both values drop.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-05', skills: ['ev.bridge'], level: 2, asks: 4,
+    ask: 'Can enterprise value be negative?',
+    short: 'Yes. It happens when a company has more cash, after its debt, than its shares are worth. Say the shares are worth $80m, there is no debt, and there is $100m in the bank. Enterprise value is minus $20m. You see it in small companies that lose money. Investors expect some of that cash to be spent before anyone can get it out, so they pay less than the cash is worth. It looks like free money, and it rarely is.',
+    full: 'Take a small drug company whose main product has just failed. It has $100m of cash, no debt, and shares worth $80m in total.\n\n{{ Enterprise value = $80m + $0m - $100m = -$20m }}\n\nIt seems you could buy every share for $80m and take out $100m. Here is what stops people:\n\n- **The cash is being spent.** If the company uses up $40m before you can get control and stop it, you paid $80m for $60m.\n- **There are costs that are not in the debt line:** leases to get out of, staff to pay off, lawsuits.\n- **You cannot buy all the shares at today’s price.** Owners ask for more once they see somebody buying.\n\nSo a negative number tells you something. Investors think this management will turn a dollar of cash into less than a dollar.\n\n> note: A multiple built on a negative [[enterprise value]] means nothing. Write NM, for not meaningful.',
+    points: [
+      { id: 'yes', text: 'Yes, when cash less debt is bigger than equity value.', must: true },
+      { id: 'example', text: 'Gives an example that works, such as $80m of shares, no debt and $100m of cash.' },
+      { id: 'why', text: 'Explains it: investors expect the cash to be used up, or never to reach them.', must: true },
+      { id: 'who', text: 'Says it is mostly small companies that are losing money.' },
+    ],
+    trap: 'Saying it is impossible because nothing is worth less than zero. A business that will lose money for years can be worth less than nothing to whoever owns it.',
+    follow: [
+      { ask: 'Can equity value be negative?', answer: 'A market value cannot. Shareholders can walk away and owe nothing more, so a share price stops at zero. Book equity can be negative, after big losses or buybacks. And if your own valuation gives a negative number, it is telling you that the company owes more than it is worth.' },
+      { ask: 'Would you buy one?', answer: 'Only if I could get the cash out, or thought the market was wrong about how fast it will be spent. I would check how much it uses each quarter, what it owes outside the debt line, and who controls the board.' },
+    ],
+    options: [
+      { text: 'Yes, when its net cash is more than its shares are worth', correct: true, why: 'Shares worth $80m and $100m of cash give minus $20m.' },
+      { text: 'No, because a business cannot be worth less than zero', why: 'The sum can come out below zero, and a business that will lose money for years can be worth less than nothing to its owner.' },
+      { text: 'Yes, when it has more debt than equity', why: 'Debt is added, so more of it pushes enterprise value up.' },
+      { text: 'Only if the share price goes below zero', why: 'Share prices stop at zero. It is the cash that takes the total below zero.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-06', skills: ['ev.bridge', 'val.comps'], level: 2, asks: 4,
+    ask: 'You think a business is worth 8 times its $150m of EBITDA. It has $450m of debt, $50m of cash and 40 million diluted shares. What is that per share?',
+    short: '$20 a share. Eight times $150m is $1.2bn. That is enterprise value, so it belongs to the lenders as well as the shareholders. I take off the $450m of debt and add back the $50m of cash, which leaves $800m for the shareholders. Over 40 million shares, that is $20 each. The step people miss is the middle one: shareholders only get what is left after the lenders.',
+    full: 'An EBITDA multiple prices the whole business. To get down to one share, pay the lenders first.\n\n| | |\n|---|---|\n| 8.0x times $150m of [[EBITDA]] | $1,200m |\n| Less debt | ($450m) |\n| Plus cash | $50m |\n| Equity value | $800m |\n| Per share, over 40 million shares | $20.00 |\n\nNow see what a slightly higher multiple does. At 9 times, [[enterprise value]] is $1,350m. The lenders are still owed the same, so the extra $150m all goes to the shareholders. They have $950m, or $23.75 a share.\n\nThe multiple went up by 12.5% and the share price by 19%. The more debt there is, the more a small change in the multiple moves the share price, which is why you should always show a range.',
+    points: [
+      { id: 'ev', text: 'Enterprise value is 8 times $150m, or $1.2bn.', must: true },
+      { id: 'equity', text: 'Takes off debt and adds back cash to get $800m of equity value.', must: true },
+      { id: 'price', text: 'Divides by 40 million diluted shares to get $20.', must: true },
+    ],
+    trap: 'Dividing enterprise value by the shares, which gives $30. Shareholders only own what is left after the lenders.',
+    follow: [
+      { ask: 'The stock trades at $24. What does that tell you?', answer: 'The market puts a higher multiple on it. At $24 the shares are worth $960m, and with $400m of net debt enterprise value is $1.36bn, or about 9.1 times EBITDA. Either investors see something I have missed, or the stock is expensive. I would check my 8 times first.' },
+      { ask: 'Why do you add the cash back?', answer: 'Because 8 times EBITDA values the business without it. The cash belongs to the shareholders too, so it goes on top.' },
+    ],
+    options: [
+      { text: '$20', correct: true, why: '$1,200m less $400m of net debt is $800m, over 40 million shares.' },
+      { text: '$30', why: 'That is enterprise value divided by the shares. The lenders have to come out first.' },
+      { text: '$40', why: 'That adds the net debt. Coming down from enterprise value, it is taken off.' },
+      { text: '$17.50', why: 'That takes the cash off as well as the debt. The cash belongs to the shareholders, so it is added.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-07', skills: ['ev.bridge', 'acct.bs'], level: 2, asks: 3,
+    ask: 'The balance sheet shows $500m of shareholders’ equity, but the market cap is $2bn. Which one goes into enterprise value, and why are they so far apart?',
+    short: 'The $2bn. I want what the shares are worth today, because that is what a buyer would have to pay for. The $500m is a record of the past: what shareholders paid in, plus the profits the company has kept. A good business is usually worth more than that. Its brand, its people and the growth ahead of it mostly never appear on a balance sheet.',
+    full: 'Take a company that raised $100m from its shareholders and has kept $400m of profit since. Its balance sheet says [[shareholders’ equity]] is $500m. Nothing in that number looks forward.\n\nInvestors do look forward. The company earns $125m a year, they expect that to grow, and they pay 16 times earnings for the shares:\n\n{{ $125m * 16 = $2,000m }}\n\nThat is four times [[book value]]. The gap is what the accountants do not record: a brand built over many years, a trained team, and profits that have not happened yet. Under [[GAAP]], most of what a company spends on building those things is charged as a cost straight away, so it never becomes an asset.\n\nYou might ask why debt can come from the balance sheet, then. A loan is worth about what is owed on it as long as the company is healthy. Equity has no fixed amount to be close to.',
+    points: [
+      { id: 'market', text: 'Uses the market value, $2bn.', must: true },
+      { id: 'book', text: 'Says book equity is what was paid in plus the profits kept.', must: true },
+      { id: 'gap', text: 'Names something the books leave out, such as brand, people or future growth.' },
+    ],
+    trap: 'Using the $500m because it has been audited. The audit says the record is fair. It says nothing about what the shares are worth today.',
+    follow: [
+      { ask: 'When would the market value be lower than book?', answer: 'When investors think the assets will earn less than they should, or that the books are too generous, for example with goodwill from a bad deal. A write-down often comes later.' },
+      { ask: 'Where does book value matter more?', answer: 'Banks and insurers. Most of what they own is loans and bonds, usually carried fairly close to what they are worth, so price to book tells you something about them.' },
+    ],
+    options: [
+      { text: 'The $2bn, because it is what the shares are worth today', correct: true, why: 'Book equity records what was paid in and kept. It does not look forward.' },
+      { text: 'The $500m, because it has been audited', why: 'The audit says the record is fair. It does not say what the shares are worth.' },
+      { text: 'The $500m, because the debt in the bridge is a book number too', why: 'Book debt is used because it is usually close to what the debt is worth. Book equity usually is not.' },
+      { text: 'The average of the two, to be safe', why: 'Averaging a record of the past with a price for the future gives you neither.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-08', skills: ['ev.bridge', 'ev.other'], level: 2, asks: 3,
+    ask: 'I will read you five lines from a balance sheet: a drawn revolver, accounts payable, finance leases, deferred revenue and preferred stock. Which ones go into enterprise value?',
+    short: 'Three of them: the revolver, the finance leases and the preferred stock. I ask whether somebody put money in and wants a return on it. Lenders and lessors charge interest, and preferred holders get their dividend before the common shareholders get theirs. Accounts payable and deferred revenue stay out. They come from running the business every day: a supplier who has not been paid yet, a customer who paid early. They belong in working capital.',
+    full: 'Suppose equity value is $700m, there is $10m of cash, and the five lines look like this.\n\n| Line | Amount | Goes in? |\n|---|---|---|\n| Drawn [[revolver]] | $40m | Yes. It is borrowed. |\n| [[finance lease|Finance leases]] | $20m | Yes. It works like a loan to buy equipment. |\n| [[Preferred stock]] | $50m | Yes. It is paid before the common shares. |\n| Accounts payable | $60m | No. Suppliers waiting to be paid. |\n| [[Deferred revenue]] | $30m | No. Work still owed to customers. |\n\nEnterprise value is $700m plus $110m of claims less $10m of cash, or $800m. Add the last two lines by mistake and you get $890m, which is 11% too high.\n\nThe last two will be there next month as well, with different suppliers and customers. They are part of how the business runs, and its EBITDA already reflects them.\n\nOperating leases are the awkward case. Under US GAAP the rent is already a cost inside EBITDA, so we leave that liability out.',
+    points: [
+      { id: 'in', text: 'Names the three that count: the revolver, the finance leases and the preferred stock.', must: true },
+      { id: 'out', text: 'Leaves out accounts payable and deferred revenue, as part of working capital.', must: true },
+      { id: 'test', text: 'Gives a test: somebody put money in and wants a return on it.' },
+    ],
+    trap: 'Adding every liability. Payables and deferred revenue come with the business, and nobody charges interest on them.',
+    follow: [
+      { ask: 'The revolver is a $100m line with $40m drawn. How much counts?', answer: 'The $40m. Nobody has lent the rest, so nobody has a claim for it. The undrawn part matters for something else: how much cash the company could reach in a bad month.' },
+      { ask: 'It is called preferred stock. Why is it not part of equity value?', answer: 'Because equity value here means the common shares. Preferred holders usually get a fixed dividend and are paid first, so to the common shareholders it works like debt.' },
+    ],
+    options: [
+      { text: 'The revolver, the finance leases and the preferred stock', correct: true, why: 'In each case somebody put money in and is paid for it before the common shareholders.' },
+      { text: 'All five, because the company owes every one of them', why: 'Payables and deferred revenue are part of running the business, and they sit in working capital.' },
+      { text: 'Only the revolver, because it is the only loan', why: 'A finance lease works like a loan too, and preferred stock is paid before the common shares.' },
+      { text: 'The revolver and accounts payable, because both are due soon', why: 'When something is due does not decide it. Suppliers are part of everyday operations.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-09', skills: ['ev.bridge'], level: 3, asks: 2,
+    ask: 'A retailer has $300m of cash. The CFO says $120m of it has to stay in the stores to keep them running. Do you still subtract all $300m?',
+    short: 'On a page of comparable companies, yes. From the outside I cannot see how much cash each company needs, so I treat them all the same and take off everything. In a real deal I would look harder. If $120m has to stay in the business, a buyer can only use the other $180m, so that is all I would subtract. It makes enterprise value $120m higher, so I would say which version I used.',
+    full: 'Some cash is spare. Some is part of the shop, like the change in the tills.\n\nSay the shares are worth $1,500m, debt is $300m and [[EBITDA]] is $150m.\n\n| | All the cash | Spare cash only |\n|---|---|---|\n| Equity value plus debt | $1,800m | $1,800m |\n| Less cash | ($300m) | ($180m) |\n| Enterprise value | $1,500m | $1,620m |\n| EV/EBITDA | 10.0x | 10.8x |\n\nBoth can be right. The first is what people do from the outside, because it is simple and the same for everyone. The second is what a careful buyer argues for, because [[excess cash]] is the only cash they can take out.\n\nOther cash can be out of reach too: money set aside for a lender or a lawsuit, money held for customers, or money in a country that limits what can be sent home.',
+    points: [
+      { id: 'usual', text: 'Says the usual practice, for comparing companies, is to subtract all of it.', must: true },
+      { id: 'spare', text: 'Says a buyer would count only the cash the business can spare, $180m.', must: true },
+      { id: 'effect', text: 'Notes that this makes enterprise value $120m higher.' },
+      { id: 'other', text: 'Names other cash that is hard to reach, such as cash set aside for a lender.' },
+    ],
+    trap: 'Mixing the two on one page: all the cash for some companies, only the spare cash for others. The multiples stop being comparable.',
+    follow: [
+      { ask: 'How would you guess how much cash a company needs?', answer: 'I would look at the lowest balance it has run with in its quarterly reports over the last few years. With nothing better, people use a small percentage of revenue. In a live deal, I would ask the CFO and look at the daily balances.' },
+      { ask: 'What else do you count as cash?', answer: 'Short-term investments such as Treasury bills, and other securities it could sell within days. A long-term stake in another company gets its own line.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-10', skills: ['ev.bridge', 'mkts.credit'], level: 3, asks: 2,
+    ask: 'A company’s bonds trade at 60 cents on the dollar. In enterprise value, do you use what they trade at or what the company owes?',
+    short: 'In theory, what they trade at, because enterprise value adds up what every claim is worth today. For a healthy company the two are close, so people just use the balance sheet. Here it matters. Say there are $500m of bonds and the shares are worth $50m. At market prices enterprise value is $350m, which is what investors think the business is worth. At face value it is $550m, which is closer to what a buyer might have to pay. I would show both.',
+    full: '"60 cents on the dollar" means investors will pay $60 today for a bond that promises $100, because they doubt they will get it all.\n\nSay [[EBITDA]] is $50m.\n\n| | At market | At face |\n|---|---|---|\n| Shares | $50m | $50m |\n| Bonds | $300m | $500m |\n| Enterprise value | $350m | $550m |\n| EV/EBITDA | 7.0x | 11.0x |\n\nIf similar companies trade at 7 times, the first column makes sense. The market thinks the business is worth $350m, and it owes $500m. The second column makes it look expensive, when it is really a company in trouble.\n\nA buyer still has to think about the second column. Loans usually fall due when a company is sold, and many high-yield bonds let their holders sell them back at 101% of [[par value|face value]].\n\n> say: Give both numbers and say which question each one answers.',
+    points: [
+      { id: 'theory', text: 'In theory it is market value, because enterprise value adds up what each claim is worth now.', must: true },
+      { id: 'habit', text: 'For a healthy company the balance sheet number is close, which is why people use it.' },
+      { id: 'gap', text: 'Shows the size of the gap, such as $350m at market prices against $550m at face value.' },
+      { id: 'buyer', text: 'Says a buyer may have to repay face value, so both numbers have a use.', must: true },
+    ],
+    trap: 'Using face value and then calling the company expensive at 11 times EBITDA. At the prices investors really pay for its shares and bonds, it is at 7.',
+    follow: [
+      { ask: 'If the bonds will not be paid in full, why are the shares worth anything?', answer: 'They are a bet that things improve before the debt comes due. Shareholders cannot lose more than the shares cost, and if the business recovers to more than $500m, everything above that is theirs.' },
+      { ask: 'How could a buyer avoid paying face value?', answer: 'By agreeing on a discount with the bondholders, who may prefer cash now to a promise. Or by buying the business out of bankruptcy, where the old debt is left behind and settled from the sale price.' },
+    ],
+  },
+  {
+    id: 'ev.bridge-11', skills: ['ev.bridge', 'ma.public'], level: 3, asks: 3,
+    ask: 'Someone tells you enterprise value is simply what it would cost to buy the company. Is that right?',
+    short: 'It is close, and it is a good way to picture it. The real bill is usually higher. Say enterprise value is $1bn today: $700m of shares and $300m of net debt. To get shareholders to sell, I might have to offer 30% more, so the shares cost $910m. With the net debt, that is $1.21bn, and then there are fees for bankers, lawyers and lenders. So I think of enterprise value as today’s price for the business, before the cost of getting control of it.',
+    full: 'Here is the whole bill for a company with 35 million shares at $20, $400m of debt and $100m of cash.\n\n| | Today, at $20 | In a deal, at $26 |\n|---|---|---|\n| Shares | $700m | $910m |\n| Plus debt | $400m | $400m |\n| Less cash | ($100m) | ($100m) |\n| Enterprise value | $1,000m | $1,210m |\n| Plus fees | $0m | $30m |\n| What the buyer spends | $1,000m | $1,240m |\n\nThree things move it:\n\n- **The premium.** Shareholders rarely hand over control at yesterday’s price.\n- **The debt.** Most loans have to be repaid when a company is sold. Some can stay.\n- **The cash.** The buyer can only use what the business can spare.\n\nWhat [[enterprise value]] does best is compare. It puts companies with different amounts of debt and cash on the same footing, so you can hold one business up against another.',
+    points: [
+      { id: 'close', text: 'Says it is close, and that the real cost is usually higher.', must: true },
+      { id: 'premium', text: 'Names the premium it takes to get shareholders to sell.', must: true },
+      { id: 'fees', text: 'Names fees, or cash that the buyer cannot use.' },
+      { id: 'debt', text: 'Says the debt has to be repaid or taken on.' },
+    ],
+    trap: 'Saying a buyer only pays the equity value, "because the debt stays behind". The debt comes with the company, and somebody has to repay it or carry it.',
+    follow: [
+      { ask: 'Does the buyer always have to pay off the debt?', answer: 'Usually. Most loans fall due when control changes, and many bonds give their holders the right to be repaid. If some debt can stay and its rate is low, the buyer will be glad to keep it.' },
+      { ask: 'When would the cost come in below today’s enterprise value?', answer: 'When the seller has little choice, such as a company that is running out of cash. Or when the buyer finds something it can sell without hurting the business, like land the company does not use.' },
+    ],
+    options: [
+      { text: 'Close, but a real buyer also pays a premium and fees', correct: true, why: 'Shareholders want more than today’s price to give up control.' },
+      { text: 'Yes, to the dollar', why: 'Only if every shareholder sold at today’s price and nobody charged a fee.' },
+      { text: 'No, a buyer pays the equity value and the debt stays behind', why: 'The debt comes with the company. Somebody has to repay it or carry it.' },
+      { text: 'No, a buyer pays the equity value plus the cash', why: 'The cash comes with the company, so it makes the deal cheaper.' },
+    ],
+  },
+];
