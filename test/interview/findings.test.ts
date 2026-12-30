@@ -37,7 +37,7 @@ describe('the decision', () => {
     expect(because(tape(da, story)).helped).toBe('Your best moment was how you introduced yourself. You began with something that is only true of you.');
     expect(because(tape(da, story)).worry).toBe('What would worry me is your answer on depreciation and capex. Take the tax off first: $10m times one minus 25% is $7.5m.');
     // Nothing written about it: the point that was missing is named.
-    expect(because(tape({ ...lead, score: 0.3, lines: [lead.lines[0], you('We had a project.', { score: 0.3 })] })).worry).toBe('What would worry me is your story about leading. What was missing: what they did.');
+    expect(because(tape({ ...lead, score: 0.3, lines: [lead.lines[0], you('We had a project.', { score: 0.3 })] })).worry).toBe('What would worry me is your story about leading. What was missing: what you did.');
   });
   it('puts the worry first when it is not a yes, and says nothing it cannot back when it was too short', () => {
     const v = (call: Call): Verdict => ({ call, all: 0.5, tech: 0.5, fit: 0.5, marked: 5 });

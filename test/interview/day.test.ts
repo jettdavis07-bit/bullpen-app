@@ -239,6 +239,22 @@ describe('what they say without Claude', () => {
     expect(youDidNot('Says what they did themselves, step by step.', 'story')).toBe('You did not say what you did yourself, step by step.');
     expect(youDidNot('Says who they pay first.', 'tech')).toBe('You did not say who they pay first.');
     expect(youDidNot('It has to be told to the buyers.', 'judge')).toBe('What was missing: it has to be told to the buyers.');
+    expect(youDidNot('A buyer has to pay them too.', 'tech')).toBe('What was missing: a buyer has to pay them too.');
+    expect(youDidNot('Low end: $660m.', 'tech')).toBe('What was missing: low end, $660m.');
+    expect(youDidNot('Debt falls by $20m: the loan is paid off.', 'tech')).toBe('What was missing: debt falls by $20m: the loan is paid off.');
+  });
+  it('finds a sentence for points that are not something said', () => {
+    for (const [point, them, you] of [
+      ['Connects that to something they have done.', 'they did not connect that to something they have done', 'You did not connect that to something you have done.'],
+      ['Has something to show for it: a file, a number.', 'they did not have anything to show for it', 'You did not have anything to show for it.'],
+      ['Is done in about 90 seconds or less.', 'they were not done in about 90 seconds or less', 'You were not done in about 90 seconds or less.'],
+      ['Doesn’t argue with it or blame the person who gave it.', 'I would rather they did not argue with it or blame the person who gave it', 'Next time, don’t argue with it or blame the person who gave it.'],
+      ['Can explain how the price was set.', 'they did not show that they can explain how the price was set', 'You did not show that you can explain how the price was set.'],
+      ['Would compare it with real wells, lined up by month.', 'they did not say they would compare it with real wells, lined up by month', 'You did not say you would compare it with real wells, lined up by month.'],
+      ['Told someone quickly.', 'they did not tell someone quickly', 'You did not tell someone quickly.'],
+      ['Says what they did themselves, using “I.”', 'they did not say what they did themselves, using “I.”', 'You did not say what you did yourself, using “I.”'],
+      ['Keeps it short and doesn’t turn it into a list.', 'they did not keep it short', 'You did not keep it short.'],
+    ]) { expect(didNot(point), point).toBe(them); expect(youDidNot(point, 'story'), point).toBe(you); }
   });
   it('says “I asked about that too” only when both of them asked a finance question on it', () => {
     let n = 0;
