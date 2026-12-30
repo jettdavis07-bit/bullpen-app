@@ -1,17 +1,16 @@
-/** Every drill in the app, at every level, with many seeds. New files are picked up by themselves. To run one topic: DRILLS=acct npx vitest run test/drills/all.test.ts */
+/** Every drill in the app, at every level, with many seeds. New files are picked up by themselves. To run one topic, one skill or one drill, loading little else: DRILLS=acct npx vitest run test/drills/all.test.ts, or DRILLS=acct.wc */
 import { describe, expect, it } from 'vitest';
 import { build, type Drill } from '~/core/exercise';
 import { isSkill, topicOf, type SkillId } from '~/core/skills';
 import { taskProblems } from '../helpers/task';
 
-const files = import.meta.glob<{ drills?: Drill[] }>('../../src/drills/*/*.ts', { eager: true });
-const only = process.env.DRILLS ?? '', SEEDS = +(process.env.SEEDS ?? 60);
-const all = Object.entries(files).flatMap(([path, m]) => (m.drills ?? []).map((d) => ({ d, path })));
-
-it('has no two drills with the same id', () => { const ids = all.map((x) => x.d.id); expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]); });
-
 /** Files that make drills for several topics from one engine. The index puts each drill under its own topic. */
 const SHARED = ['/drills/acct/events.ts'];
+const only = process.env.DRILLS ?? '', SEEDS = +(process.env.SEEDS ?? 60);
+const files = Object.entries(import.meta.glob<{ drills?: Drill[] }>('../../src/drills/*/*.ts')).filter(([p]) => !only || p.includes(`/drills/${only.split('.')[0]}/`) || SHARED.some((f) => p.endsWith(f)));
+const all = (await Promise.all(files.map(async ([path, load]) => ((await load()).drills ?? []).map((d) => ({ d, path }))))).flat();
+
+it('has no two drills with the same id', () => { const ids = all.map((x) => x.d.id); expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]); });
 
 for (const { d, path } of all.filter((x) => x.d.id.startsWith(only))) describe(d.id, () => {
   it('is filed where it belongs', () => {

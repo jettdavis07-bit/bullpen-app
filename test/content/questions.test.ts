@@ -1,4 +1,4 @@
-/** Every written question. To run one topic: ONLY=acct npx vitest run test/content/questions.test.ts */
+/** Every written question. To run one topic or one skill, loading nothing else: ONLY=acct npx vitest run test/content/questions.test.ts, or ONLY=acct.da */
 import { describe, expect, it } from 'vitest';
 import { ask, type Question } from '~/core/exercise';
 import { text } from '~/core/rich';
@@ -6,9 +6,9 @@ import { isSkill, topicOf, type SkillId } from '~/core/skills';
 import { problems } from '../helpers/text';
 import { taskProblems } from '../helpers/task';
 
-const files = import.meta.glob<{ questions?: Question[] }>('../../src/content/questions/*/*.ts', { eager: true });
-const only = process.env.ONLY ?? '';
-const all = Object.entries(files).flatMap(([path, m]) => (m.questions ?? []).map((q) => ({ q, path })));
+const only = process.env.ONLY ?? '', [topicName, skillName] = only.split('.');
+const files = Object.entries(import.meta.glob<{ questions?: Question[] }>('../../src/content/questions/*/*.ts')).filter(([p]) => !only || p.includes(`/questions/${topicName}/${skillName ? `${skillName}.ts` : ''}`));
+const all = (await Promise.all(files.map(async ([path, load]) => ((await load()).questions ?? []).map((q) => ({ q, path }))))).flat();
 const words = (s: string) => text(s).split(/\s+/).length;
 
 it('has no two questions with the same id or the same words', () => {
