@@ -2,15 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { reading, shows } from '~/content/models/kit';
 import * as page from '~/content/models/lbo/_page';
+import * as highest from '~/content/models/lbo/highest-price';
 import * as paper from '~/content/models/lbo/paper';
 import * as sources from '~/content/models/lbo/sources';
+import * as two from '~/content/models/lbo/two-loans';
+import * as from from '~/content/models/lbo/where-from';
 import * as whole from '~/content/models/lbo/whole';
 import { Rng } from '~/core/rng';
-import { loan, runLbo, type LboResult } from '~/finance/lbo';
+import { loan, runLbo, solveEntry, valueBridge, type LboInput, type LboResult } from '~/finance/lbo';
 import { Book, mark } from '~/sheet/engine';
 import { holds, made } from './_all';
 
-holds([...sources.models, ...paper.models, ...whole.models]);
+holds([...sources.models, ...paper.models, ...two.models, ...from.models, ...highest.models, ...whole.models]);
 
 const seeds = (n: number): Rng[] => Array.from({ length: n }, (_, i) => new Rng(`numbers ${i}`));
 
@@ -96,6 +99,79 @@ describe('the whole buyout', () => {
       expect(irr).toBeGreaterThan(0.12); expect(irr).toBeLessThan(0.28);
       expect(n('cover', 2027)).toBeGreaterThan(2); expect(n('leverage', 2026)).toBeLessThanOrEqual(5.75); expect(n('sponsor', 'money') / n('uses_total', 'cost')).toBeGreaterThan(0.35);
       for (const y of page.YEARS) { expect(n('free', y) + n('required', y), 'enough cash for the required payment').toBeGreaterThan(0); expect(n('term', y), 'some of the term loan is left').toBeGreaterThan(0); }
+    }
+  });
+});
+
+describe('two loans and a sale', () => {
+  it('pays back what a loop pays back, and earns what the owners earn', () => {
+    for (const rng of seeds(20)) {
+      const d = two.draw(rng), { n } = reading(two.build(d));
+      let term = d.term, cash = d.cash;
+      two.YEARS.forEach((y, i) => {
+        const interest = term * d.termRate + d.notes * d.notesRate, free = d.ebitda[i + 1] - interest - (d.ebitda[i + 1] - d.da[i] - interest) * 0.25 - d.capex[i] - d.nwc[i], paid = Math.min(term, Math.max(d.repay, cash + free - d.cash));
+        term -= paid; cash += free - paid;
+        expect(n('term', y)).toBeCloseTo(term, 9); expect(n('cash', y)).toBeCloseTo(cash, 9);
+        const back = d.ebitda[i + 1] * d.multiple - term - d.notes + cash;
+        expect(n('moic', y)).toBeCloseTo(back / d.put, 9); expect(d.put * (1 + n('irr', y)) ** (i + 1)).toBeCloseTo(back, 6);
+      });
+    }
+  });
+  it('says true things about waiting, and about cash that is never short', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(two.build(two.draw(rng))), of = (key: string): number[] => two.YEARS.map((y) => n(key, y));
+      const moic = of('moic'), paid = of('repaid'), cash = of('cash');
+      moic.slice(1).forEach((m, i) => expect(m, 'waiting brings more money').toBeGreaterThan(moic[i]));
+      paid.slice(1).forEach((p, i) => expect(p, 'each year pays back more').toBeGreaterThan(paid[i]));
+      cash.forEach((c) => expect(c, 'cash is always the minimum').toBeCloseTo(n('min_cash'), 9));
+      expect(n('int_notes', 2027) / n('int_term', 2027), 'notes cost more').toBeGreaterThan(n('notes', 2026) / n('term', 2026));
+      expect(n('irr', 2031)).toBeGreaterThan(0.12); expect(n('irr', 2031)).toBeLessThan(0.28);
+    }
+  });
+});
+
+/** A plain buyout for the engine: one loan that takes all spare cash. */
+const plain = (rng: Rng): LboInput => ({
+  revenue: rng.step(300, 800, 50), ebitda: 0, price: rng.step(8, 12, 0.5), dealFees: 0.025, minCash: 15, debt: [{ id: 'loan', name: 'Loan', kind: 'termB', turns: 4.5, rate: 0.08, sweep: true }],
+  plan: { growth: rng.float(0.04, 0.09, 2), margin: [0.21, 0.215, 0.22, 0.22, 0.225], capex: 0.035, depreciation: 0.03, workingCapital: 0.1, taxRate: 0.25, interestOn: 'opening' }, exit: { year: 5, multiple: rng.step(8, 12, 0.5) },
+});
+describe('where the return came from', () => {
+  it('splits a buyout the way our engine splits it', () => {
+    for (const rng of seeds(12)) {
+      const input = plain(rng), r = runLbo({ ...input, ebitda: input.revenue * 0.2 }), last = r.years[4], split = valueBridge(r);
+      const side: from.Side = { revenue: [input.revenue, last.revenue], ebitda: [r.input.ebitda, last.ebitda], multiple: [r.opening.multiple, r.exit.multiple], debt: [r.opening.debt - r.opening.cash, r.exit.debt - r.exit.cash], fees: r.opening.fees };
+      const { n } = reading(from.build({ one: side, two: side })), part = (id: string): number => split.parts.find((p) => p.id === id)?.value ?? 0;
+      expect(n('put', 'm_one')).toBeCloseTo(split.put, 6); expect(n('got', 'm_one')).toBeCloseTo(split.back, 6); expect(n('gain', 'm_two')).toBeCloseTo(split.gain, 6);
+      expect(n('growth', 'd_one')).toBeCloseTo(part('revenue'), 6); expect(n('margin', 'd_one')).toBeCloseTo(part('margin'), 6); expect(n('rerated', 'd_two')).toBeCloseTo(part('multiple'), 6);
+      expect(n('repaid', 'd_one')).toBeCloseTo(part('cash'), 6); expect(n('costs', 'd_two')).toBeCloseTo(part('fees'), 6);
+    }
+  });
+  it('draws two deals with the same multiple of money and opposite reasons', () => {
+    for (const rng of seeds(60)) {
+      const { n } = reading(from.build(from.draw(rng))), share = (c: string, ...keys: string[]): number => keys.reduce((s, k) => s + n(k, `s_${c}`), 0);
+      expect(Math.abs(n('moic', 'm_one') - n('moic', 'm_two'))).toBeLessThan(0.01); expect(n('moic', 'm_one').toFixed(1)).toBe(n('moic', 'm_two').toFixed(1));
+      expect(share('one', 'growth', 'margin')).toBeGreaterThan(0.8); expect(share('two', 'repaid', 'rerated')).toBeGreaterThan(0.6); expect(share('two', 'growth', 'margin')).toBeLessThan(0.45);
+      expect(n('check')).toBe(0);
+    }
+  });
+});
+
+describe('the most a sponsor can pay', () => {
+  it('finds the price our engine finds by trying', () => {
+    for (const rng of seeds(12)) {
+      const input = plain(rng), sized = { ...input, ebitda: input.revenue * 0.2 }, target = rng.pick([0.15, 0.2, 0.25]), r = runLbo(sized), found = solveEntry(sized, target)!;
+      const b: highest.Bid = { ebitda: [sized.ebitda, ...r.years.slice(0, 5).map((y) => y.ebitda)], spare: r.years.slice(0, 5).map((y) => y.freeCash), exit: r.exit.multiple, target, turns: 4.5, fee: 0.025, cash: 15, rival: 12 }, { n } = reading(highest.build(b));
+      expect(n('most_x')).toBeCloseTo(found.multiple, 5); expect(n('price')).toBeCloseTo(found.ev, 3);
+      expect(n('irr')).toBeCloseTo(runLbo({ ...sized, price: 12 }).irr!, 8);
+      expect(highest.most(b)).toBeCloseTo(n('most_x'), 9);
+    }
+  });
+  it('always has a rival who bids more and earns less', () => {
+    for (const rng of seeds(60)) {
+      const b = highest.draw(rng), { n } = reading(highest.build(b));
+      expect(b.rival).toBeGreaterThan(n('most_x') + 0.4); expect(n('irr')).toBeLessThan(n('target') - 0.015); expect(n('irr')).toBeGreaterThan(0.08);
+      expect(n('owed'), 'some debt is left').toBeGreaterThan(n('loan') * 0.2); expect(n('most_x')).toBeGreaterThan(7); expect(n('most') / (n('most') + n('loan')), 'equity in the price').toBeGreaterThan(0.35);
+      expect((n('most') + n('loan') - n('min_cash')) * (1 - n('fee')), 'taking the fee off is a little too low').toBeLessThan(n('price'));
     }
   });
 });
