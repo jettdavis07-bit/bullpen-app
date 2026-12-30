@@ -1,7 +1,7 @@
 /** Everything there is to practice, by topic. Reading this page is optional: the first screen picks for you. */
 import { useMemo, useState } from 'preact/hooks';
 import { catalog, me, mindSource } from '~/core/app';
-import { many } from '~/core/fmt';
+import { many, uncap } from '~/core/fmt';
 import { topicStrength } from '~/core/mastery';
 import { nextSkill } from '~/core/planner';
 import { go } from '~/core/router';
@@ -33,9 +33,9 @@ export function Practice() {
             <section key={t.id} aria-labelledby={`t-${t.id}`}>
               <div class="topic-head">
                 <div><h2 id={`t-${t.id}`}>{t.name}</h2><p>{t.blurb}</p></div>
-                <Button size="s" onClick={() => { if (!startSession({ only: { topic: t.id }, title: t.name, back: 'practice' })) toast('Nothing here to practice yet.'); }}>Practice {t.name.toLowerCase()}</Button>
+                <Button size="s" onClick={() => { if (!startSession({ only: { topic: t.id }, title: t.name, back: 'practice' })) toast('Nothing here to practice yet.'); }}>Practice {uncap(t.name)}</Button>
               </div>
-              {t.optional && <Switch label={`Count ${t.name.toLowerCase()} toward how ready I am`} note={t.id === 'energy' ? 'Turn this on if you are interviewing with an energy group.' : 'Turn this on if you are interviewing with a startup or a venture fund.'} checked={settings.also.includes(t.id)} onChange={(on) => me.set({ also: on ? [...settings.also, t.id] : settings.also.filter((x) => x !== t.id) })} />}
+              {t.optional && <Switch label={`Count ${uncap(t.name)} toward how ready I am`} note={t.id === 'energy' ? 'Turn this on if you are interviewing with an energy group.' : 'Turn this on if you are interviewing with a startup or a venture fund.'} checked={settings.also.includes(t.id)} onChange={(on) => me.set({ also: on ? [...settings.also, t.id] : settings.also.filter((x) => x !== t.id) })} />}
               <ul class="skill-rows">
                 {skills.map((k) => (
                   <li key={k.id}>

@@ -1,6 +1,6 @@
 /** The last seven days in up to four sentences, worked out from the answers, with one thing to do next. */
 import type { Done } from '~/core/app';
-import { list, many, minutes, plain } from '~/core/fmt';
+import { list, many, minutes, plain, uncap } from '~/core/fmt';
 import { chance, counted, readiness, type Attempt, type Mind, type Readiness } from '~/core/mastery';
 import { skill, topic, topicOf, type SkillId, type TopicId } from '~/core/skills';
 import { addDays, HOUR, noon } from '~/core/time';
@@ -35,7 +35,7 @@ export function lookBack(m: Mind, now: Readiness, who: Who, done: readonly (Done
 function whatYouDid(xs: readonly Attempt[], finished: ReturnType<typeof did>): string {
   const spent = xs.reduce((a, x) => a + Math.min(x.ms, 600_000), 0) / 60_000, topics = new Map<TopicId, number>();
   for (const x of xs) { const t = topicOf(x.skills[0]); topics.set(t, (topics.get(t) ?? 0) + 1); }
-  const [t, n] = [...topics].sort((a, b) => b[1] - a[1])[0] ?? [null, 0], mostly = t && xs.length >= 5 && n / xs.length > 0.5 ? `, ${n === xs.length ? 'all' : 'mostly'} on ${topic(t).name.toLowerCase()}` : '';
+  const [t, n] = [...topics].sort((a, b) => b[1] - a[1])[0] ?? [null, 0], mostly = t && xs.length >= 5 && n / xs.length > 0.5 ? `, ${n === xs.length ? 'all' : 'mostly'} on ${uncap(topic(t).name)}` : '';
   const answered = xs.length ? `answered ${many(xs.length, 'question')}${spent ? ` in ${minutes(spent)}` : ''}${mostly}` : '', things = finished.map((f) => `${f.n} ${f.n === 1 ? f.one : f.more}`);
   return `In the last seven days you ${answered}${things.length ? `${answered ? (mostly ? ', and ' : ' and ') : ''}finished ${list(things)}` : ''}.`;
 }

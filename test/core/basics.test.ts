@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bisect, percentile, roundTo, ticks } from '~/core/num';
-import { delta, fmt, list, millions, ordinal, say } from '~/core/fmt';
+import { delta, fmt, list, millions, ordinal, say, uncap } from '~/core/fmt';
 import { arithmetic, readNumber } from '~/core/parse';
 import { Rng } from '~/core/rng';
 import { addDays, daysBetween, inDays, weekOf } from '~/core/time';
@@ -57,6 +57,12 @@ describe('repeatable chance', () => {
   });
   it('steps stay on the grid', () => { const r = new Rng(4); for (let i = 0; i < 200; i++) { const v = r.step(100, 500, 50); expect(v % 50).toBe(0); expect(v).toBeGreaterThanOrEqual(100); expect(v).toBeLessThanOrEqual(500); } });
   it('shuffles without losing anyone', () => { expect(new Rng(1).shuffle([1, 2, 3, 4]).sort()).toEqual([1, 2, 3, 4]); });
+});
+
+describe('names in the middle of a sentence', () => {
+  it('lose their capital, unless the first word is made of capitals', () => {
+    expect(['Free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'A quick look', '', 'already small'].map(uncap)).toEqual(['free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'a quick look', '', 'already small']);
+  });
 });
 
 describe('days', () => {

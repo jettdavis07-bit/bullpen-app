@@ -6,7 +6,8 @@ import { finish, setCatalog, store } from '~/core/app';
 import { readCatalog } from '~/core/catalog';
 import { go, router } from '~/core/router';
 import { ALL_SKILLS, slug } from '~/core/skills';
-import { lessonList, modelList, rows } from '~/generated/catalog';
+import { dealsOn } from '~/deals/shelf';
+import { dealList, lessonList, modelList, rows } from '~/generated/catalog';
 import { modelsOn, slugOf } from '~/models/shelf';
 import { Practice } from '~/practice/Practice';
 import { running, setRun } from '~/practice/run';
@@ -59,6 +60,17 @@ describe('the page of a skill', () => {
     expect(buttons.map((b) => words(b.querySelector('.stand')))).toEqual(list.map((_, i) => (i === 1 ? 'Done before' : 'New')));
     press(buttons[0]);
     expect(router.get()).toEqual({ screen: 'model', arg: slugOf(list[0].id) });
+  });
+
+  it('leads to the deals in which the skill is used', async () => {
+    // Most deals need this one. The page shows three of them, because a longer list is no help.
+    const list = dealsOn('ma.structure').slice(0, 3);
+    expect(list.length).toBe(3); expect(dealsOn('ma.structure').length).toBeLessThan(dealList.length);
+    await open('ma.structure');
+    const buttons = all('button', section('Use it in a deal'));
+    expect(buttons.map((b) => words(b.querySelector('strong')))).toEqual(list.map((d) => d.title)); expect(buttons.map((b) => words(b.querySelector('.stand')))).toEqual(list.map(() => 'New'));
+    press(buttons.at(-1)); expect(router.get()).toEqual({ screen: 'deal', arg: list.at(-1)!.id });
+    cleanup(); await open('desk.excel'); expect(section('Use it in a deal')).toBeUndefined();
   });
 
   it('has a model for every skill that a model is about', () => { for (const m of modelList) for (const s of m.skills) expect(modelsOn(s).some((x) => x.id === m.id)).toBe(true); });

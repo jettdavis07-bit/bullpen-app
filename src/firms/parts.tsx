@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dates } from '~/core/app';
-import { list } from '~/core/fmt';
+import { list, uncap } from '~/core/fmt';
 import { saveFile } from '~/core/platform';
 import { back } from '~/core/router';
 import { now, shortDay, weekday, type Day } from '~/core/time';
@@ -72,8 +72,8 @@ export function DateRow({ f, d, onOpen, onEdit }: { f: Firm; d: FirmDate; onOpen
   return (
     <li class="firm-date">
       {onOpen ? <button type="button" class="firm-date-main" onClick={onOpen}>{words}</button> : <div class="firm-date-main plain">{words}</div>}
-      <IconButton icon="calendar" label={`Put ${dateName(f, d).toLowerCase()} in my calendar`} onClick={() => void saveCalendar(`${f.name} ${d.kind}`, [eventOf(f, d)])} />
-      <IconButton icon="pencil" label={`Change ${dateName(f, d).toLowerCase()}`} onClick={onEdit} />
+      <IconButton icon="calendar" label={`Put ${uncap(dateName(f, d))} in my calendar`} onClick={() => void saveCalendar(`${f.name} ${d.kind}`, [eventOf(f, d)])} />
+      <IconButton icon="pencil" label={`Change ${uncap(dateName(f, d))}`} onClick={onEdit} />
     </li>
   );
 }

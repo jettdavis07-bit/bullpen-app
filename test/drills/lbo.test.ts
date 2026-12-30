@@ -558,8 +558,10 @@ describe('on paper', () => {
   hand('paper/cash', 1, 0, ['EBITDA 110', 'Depreciation 6', 'Debt 400', 'rate 0.07', 'spending 6'], [28, 19, 57]);
   // 195 less 38 less 33 is 124, and a quarter of it is 31. 195 less 33, 31, 34 and 5.
   hand('paper/cash', 2, 0, ['EBITDA 195', 'Depreciation 38', 'Debt 550', 'rate 0.06', 'spending 34', 'working capital 5'], [33, 31, 92]);
-  // Year one: 175 less 65, 21 and 44, plus 4. Year two: interest 60.1, tax on 88.9.
-  hand('paper/cash', 3, 0, ['EBITDA 175', 'Depreciation 26', 'Debt 650', 'rate 0.1', 'spending 44', 'sets free 4'], [49, 601, 48.675]);
+  // Year one: 180 less 50, 26, 38 and 4. Year two: interest 43.8, tax on 110.2.
+  hand('paper/cash', 3, 0, ['EBITDA 180', 'Depreciation 26', 'Debt 500', 'rate 0.1', 'spending 38', 'tied up in working capital 4'], [62, 438, 70.65]);
+  // Year one: 115 less 45, 12 and 8, plus 4. Year two: interest 39.6, tax on 53.4.
+  hand('paper/cash', 3, 1, ['EBITDA 115', 'Depreciation 22', 'Debt 450', 'rate 0.1', 'spending 8', 'sets free 4'], [54, 396, 54.05]);
   hand('paper/whole', 1, 0, ['EBITDA of $80m', 'grows by $9m', 'pay 10x, and 5.5x', 'pays off $16m'], [800, 440, 360, 125, 1250, 360, 890, 2.472, 0.1984]);
   // 100 less 8 less 28 is 64, taxed 16. 100 less 28, 16 and 8 is 48, five times is 240. The fifth root of 1.8 is 1.1247.
   hand('paper/whole', 2, 0, ['EBITDA of $100m', 'pay 7x, and 4x', 'at 7%', 'both $8m'], [700, 400, 300, 28, 16, 48, 700, 160, 540, 1.8, 0.1247]);

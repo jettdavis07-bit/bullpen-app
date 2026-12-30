@@ -4,7 +4,7 @@ import { small } from '~/core/app';
 import { ai } from '~/core/ai';
 import { CAST, EVERYONE } from '~/core/cast';
 import type { CastId } from '~/core/exercise';
-import { fmt, many, minutes, say } from '~/core/fmt';
+import { fmt, many, minutes, say, uncap } from '~/core/fmt';
 import { go } from '~/core/router';
 import { near } from '~/core/time';
 import { ear, speaker } from '~/core/voice';
@@ -143,7 +143,7 @@ function Past() {
 function change(xs: readonly Kept[]): string {
   const judged = xs.filter((k) => k.mode === 'talk' && k.call !== 'short');
   if (judged.length < 2) return '';
-  const rows = against(judged[0], judged[1]), said = (way: 'up' | 'down') => rows.filter((r) => r.way === way).map((r) => `${r.name.toLowerCase()} from ${r.before} to ${r.now}`);
+  const rows = against(judged[0], judged[1]), said = (way: 'up' | 'down') => rows.filter((r) => r.way === way).map((r) => `${uncap(r.name)} from ${r.before} to ${r.now}`);
   const up = said('up'), down = said('down');
   return up.length ? `Better than the time before: ${up.join(', ')}.${down.length ? ` Worse: ${down.join(', ')}.` : ''}` : down.length ? `Worse than the time before: ${down.join(', ')}.` : '';
 }

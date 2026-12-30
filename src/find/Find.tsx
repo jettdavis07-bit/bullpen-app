@@ -5,14 +5,14 @@ import type { CatalogItem } from '~/core/catalog';
 import { wordsOf } from '~/core/find';
 import { go } from '~/core/router';
 import { firms } from '~/firms/data';
-import { lessonList, modelList } from '~/generated/catalog';
+import { dealList, lessonList, modelList } from '~/generated/catalog';
 import { loadGlossary } from '~/generated/glossary';
 import { begin, pick } from '~/practice/run';
 import { openDialog } from '~/ui/dialogs';
 import { useLoad } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
 import { words as inWords } from '~/ui/Rich';
-import { KIND, lessons, look, models, pages, practice, skills, words, type Entry } from './entries';
+import { deals, KIND, lessons, look, models, pages, practice, skills, words, type Entry } from './entries';
 
 let open = false;
 export function openFind(): void {
@@ -29,7 +29,7 @@ function Find({ pick: choose }: { pick(e: Entry): void }) {
   const all = useMemo<Entry[]>(() => [
     ...pages,
     ...firms().map((f): Entry => ({ id: `firm:${f.id}`, kind: 'firm', name: f.name, note: [f.city, f.group].filter(Boolean).join(', '), open: () => go('firm', f.id) })),
-    ...(g ? words(g.glossary) : []), ...skills, ...lessons(lessonList), ...models(modelList), ...practice(catalog(), one),
+    ...(g ? words(g.glossary) : []), ...skills, ...lessons(lessonList), ...models(modelList), ...deals(dealList), ...practice(catalog(), one),
   ], [g]);
   const found = useMemo(() => (query.trim() ? look(all, query) : pages.slice()), [all, query]), on = Math.min(at, found.length - 1);
   useEffect(() => { box.current?.focus(); }, []);

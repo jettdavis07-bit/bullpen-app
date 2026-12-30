@@ -1,12 +1,13 @@
 /** One skill: how you stand, what to do about it, and everything there is on it. */
 import { useMemo } from 'preact/hooks';
 import { catalog, isDone, mindSource } from '~/core/app';
-import { many, minutes } from '~/core/fmt';
+import { many, minutes, uncap } from '~/core/fmt';
 import { chance, STANDING, standing } from '~/core/mastery';
 import { dueAt } from '~/core/memory';
 import { back, go, router } from '~/core/router';
 import { skill, skillFromSlug, slug, topic, type SkillId } from '~/core/skills';
 import { now } from '~/core/time';
+import { dealsOn, standing as dealt } from '~/deals/shelf';
 import { lessonList } from '~/generated/catalog';
 import { KINDS, modelsOn, slugOf, standing as built } from '~/models/shelf';
 import { Button, Empty, LinkButton } from '~/ui/controls';
@@ -28,7 +29,7 @@ export function SkillPage() {
   const id = skillFromSlug(useSource(router).arg ?? ''), mind = useSource(mindSource);
   useTitle(id ? skill(id).name : 'Practice');
   const items = useMemo(() => catalog().filter((c) => c.skills[0] === id), [id]);
-  const models = useMemo(() => (id ? modelsOn(id) : []), [id]);
+  const models = useMemo(() => (id ? modelsOn(id) : []), [id]), inDeals = useMemo(() => (id ? dealsOn(id) : []), [id]);
   const { value: questions } = useLoad(async () => (id ? (await topicQuestions(skill(id).topic)).filter((q) => q.skills[0] === id) : []), [id]);
   if (!id) return <div class="page read"><Empty title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
   const s = skill(id), state = mind.skills.get(id)!, lesson = lessonList.find((l) => l.id === id), drills = items.filter((i) => i.type === 'drill'), tried = items.filter((i) => mind.cards.has(i.item)), due = tried.filter((i) => dueAt(mind.cards.get(i.item)!) <= now()).length, before = s.after.map((a) => skill(a as SkillId)).filter((a) => standing(mind.skills.get(a.id as SkillId)!) === 'untried' || standing(mind.skills.get(a.id as SkillId)!) === 'shaky');
@@ -40,7 +41,7 @@ export function SkillPage() {
         <h1>{s.name}</h1>
         <p class="lead">{s.can}</p>
         <p class="soft">{STANDING[standing(state)]}.{state.tries ? ` You would get an interview-level question right about ${Math.round(chance(state, 2) * 10)} times in 10.` : ''}{due ? ` ${many(due, 'question')} due again.` : ''} {s.asks >= 5 ? 'Asked in almost every interview.' : s.asks >= 4 ? 'Asked often.' : s.asks >= 3 ? 'Comes up regularly.' : 'Comes up now and then.'}</p>
-        {before.length > 0 && !state.tries && <p class="soft">Feels steep? Start with {before.map((b, i) => <span key={b.id}>{i > 0 && ' or '}<button type="button" class="link" onClick={() => go('skill', slug(b.id))}>{b.name.toLowerCase()}</button></span>)}.</p>}
+        {before.length > 0 && !state.tries && <p class="soft">Feels steep? Start with {before.map((b, i) => <span key={b.id}>{i > 0 && ' or '}<button type="button" class="link" onClick={() => go('skill', slug(b.id))}>{uncap(b.name)}</button></span>)}.</p>}
         <div class="row">
           <Button kind="main" size="l" disabled={!items.length} onClick={go2}>Practice this</Button>
           {lesson && <Button size="l" icon="book" onClick={() => go('lesson', slug(id))}>{isDone('lesson', id) ? 'Read the lesson again' : `Lesson, ${minutes(lesson.minutes)}`}</Button>}
@@ -75,6 +76,23 @@ export function SkillPage() {
                 <button type="button" class="skill-row" onClick={() => go('model', slugOf(m.id))}>
                   <span><strong>{m.title}</strong><small>{KINDS[m.kind].name}, {minutes(m.minutes)}</small></span>
                   <span class="stand">{{ new: 'New', started: 'On your desk', done: 'Done before' }[built(m).state]}</span>
+                  <Icon name="right" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {inDeals.length > 0 && (
+        <section class="section">
+          <h2>Use it in a deal</h2>
+          <p class="soft">You run the sale of a company, and this comes up on the way.</p>
+          <ul class="skill-rows">
+            {inDeals.slice(0, 3).map((d) => (
+              <li key={d.id}>
+                <button type="button" class="skill-row" onClick={() => go('deal', d.id)}>
+                  <span><strong>{d.title}</strong><small>{d.company}, {minutes(d.minutes)}</small></span>
+                  <span class="stand">{{ new: 'New', started: 'On your desk', done: 'Done before' }[dealt(d.id).state]}</span>
                   <Icon name="right" />
                 </button>
               </li>

@@ -40,7 +40,7 @@ export async function index() {
   await mkdir(out, { recursive: true });
   await mkdir(join(root, '.tmp'), { recursive: true });
   const found = (await Promise.all(KINDS.map(async (k) => (await files(k.dir)).map((path) => ({ ...k, path }))))).flat();
-  const { all, rows, lessons, models, ids } = await look(found);
+  const { all, rows, lessons, models, ids } = await look(found), deals = await mandates();
 
   const seen = new Set();
   for (const r of rows) { if (seen.has(r[0])) throw new Error(`Two things are called ${r[0]}`); seen.add(r[0]); }
@@ -59,9 +59,26 @@ export async function index() {
   await put('glossary.ts', hasGlossary
     ? `${NOTE}type Glossary = typeof import('~/content/glossary/index');\nexport const loadGlossary = (): Promise<Glossary | null> => import('~/content/glossary/index');\n`
     : `${NOTE}import type { Rich } from '~/core/exercise';\nimport type { SkillId } from '~/core/skills';\ninterface Term { id: string; name: string; aka?: string[]; def: Rich; example?: Rich; formula?: string; watch?: Rich; skill: SkillId; see: string[] }\ninterface Glossary { glossary: readonly Term[]; term(id: string): Term | undefined; searchTerms(q: string, max?: number): Term[] }\nexport const loadGlossary = (): Promise<Glossary | null> => Promise.resolve(null);\n`);
-  await put('catalog.ts', `${NOTE}import type { Row } from '~/core/catalog';\nimport type { ModelTask } from '~/core/model';\nimport type { SkillId } from '~/core/skills';\nexport const rows: Row[] = [\n${rows.map((r) => `  ${JSON.stringify(r)},`).join('\n')}\n];\nexport const lessonList: { id: SkillId; title: string; blurb: string; minutes: number }[] = [\n${lessons.map((l) => `  ${JSON.stringify(l)},`).join('\n')}\n];\nexport const modelList: Omit<ModelTask, 'make' | 'note' | 'say' | 'from'>[] = [\n${models.map((m) => `  ${JSON.stringify(m)},`).join('\n')}\n];\n`);
+  await put('catalog.ts', `${NOTE}import type { Row } from '~/core/catalog';\nimport type { ModelTask } from '~/core/model';\nimport type { SkillId } from '~/core/skills';\nexport const rows: Row[] = [\n${rows.map((r) => `  ${JSON.stringify(r)},`).join('\n')}\n];\nexport const lessonList: { id: SkillId; title: string; blurb: string; minutes: number }[] = [\n${lessons.map((l) => `  ${JSON.stringify(l)},`).join('\n')}\n];\nexport const modelList: Omit<ModelTask, 'make' | 'note' | 'say' | 'from'>[] = [\n${models.map((m) => `  ${JSON.stringify(m)},`).join('\n')}\n];\n/** The deals written by hand, without the engine that plays them. */\nexport const dealList: { id: string; title: string; hook: string; company: string; level: 1 | 2 | 3; minutes: number; teaches: SkillId[] }[] = [\n${deals.map((d) => `  ${JSON.stringify(d)},`).join('\n')}\n];\n`);
   for (const f of await readdir(out)) if (!written.has(f) && !/\.\d+$/.test(f)) await rm(join(out, f), { force: true });
-  if (!quiet) console.log(`${rows.filter((r) => r[0][0] === 'd').length} drill levels, ${rows.filter((r) => r[0][0] === 'q').length} questions, ${lessons.length} lessons, ${models.length} models${hasGlossary ? ', glossary' : ''} in ${relative(root, out)}`);
+  if (!quiet) console.log(`${rows.filter((r) => r[0][0] === 'd').length} drill levels, ${rows.filter((r) => r[0][0] === 'q').length} questions, ${lessons.length} lessons, ${models.length} models, ${deals.length} deals${hasGlossary ? ', glossary' : ''} in ${relative(root, out)}`);
+}
+
+/** What each deal is about, so that a page can name it without loading the engine. */
+async function mandates() {
+  const from = join(src, 'deals/engine/mandates/index.ts'), tmp = join(root, '.tmp', `deals-${process.pid}.mjs`);
+  if (!existsSync(from)) return [];
+  try {
+    await build({
+      stdin: { resolveDir: root, loader: 'ts', contents: `import { MANDATES } from '~/deals/engine/mandates';\nexport const deals = MANDATES.map((m) => ({ id: m.id, title: m.title, hook: m.hook, company: m.company().name, level: m.level, minutes: m.minutes, teaches: m.teaches }));` },
+      bundle: true, format: 'esm', platform: 'node', outfile: tmp, alias: { '~': src }, logLevel: skip ? 'silent' : 'error',
+    });
+    return (await import(pathToFileURL(tmp).href)).deals;
+  } catch (e) {
+    if (!skip) throw e;
+    console.warn(`Left out, the deals: ${e}`);
+    return [];
+  } finally { await rm(tmp, { force: true }); }
 }
 
 /** Runs everything once, to learn what each file holds, what kind of question each drill asks, and how long it takes. */

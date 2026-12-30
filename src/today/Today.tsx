@@ -1,15 +1,17 @@
 /** The first screen. One button, the truth about where you stand, and what is coming up. */
 import { useMemo, useState } from 'preact/hooks';
 import { dates, isDone, me, mindSource, nextDate, toys } from '~/core/app';
-import { list, many, minutes, plain } from '~/core/fmt';
+import { list, many, minutes, plain, uncap } from '~/core/fmt';
 import { readiness } from '~/core/mastery';
 import { nextSkill } from '~/core/planner';
 import { hash } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug, type SkillId } from '~/core/skills';
 import { inDays, longDay, today, weekday } from '~/core/time';
-import { lessonList } from '~/generated/catalog';
+import { deals, nextListed } from '~/deals/shelf';
+import { lessonList, modelList } from '~/generated/catalog';
 import { Glass, SHELF } from '~/lucite/Glass';
+import { kept as models, nextModel, slugOf, standing } from '~/models/shelf';
 import { preview, running, startSession } from '~/practice/run';
 import { kept, KINDS, kindOn } from '~/puzzle/state';
 import { Button, LinkButton } from '~/ui/controls';
@@ -27,7 +29,7 @@ export function Today() {
   const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
   const r = useMemo(() => readiness(mind, who.also), [mind, who.also]);
   const next = nextDate(), first = !mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0;
-  const about = [...new Set(plan.map((p) => skill(p.item.skills[0]).name.toLowerCase()))], secs = plan.reduce((a, p) => a + p.seconds, 0);
+  const about = [...new Set(plan.map((p) => uncap(skill(p.item.skills[0]).name)))], secs = plan.reduce((a, p) => a + p.seconds, 0);
   const lesson = lessonList.find((l) => l.id === nextLesson(nextSkill(mind, who.also)));
   return (
     <div class="today">
@@ -37,7 +39,7 @@ export function Today() {
             <p class="hero-day">{next ? <>{weekday(day)}. {next.title}{next.firm ? ` with ${next.firm}` : ''} is {inDays(next.day)}.</> : <>{longDay(day)}.</>}</p>
             <h1>{first ? 'Let’s see where you stand.' : r.known ? <>If the interview were today, you would get about <span class="hero-n">{plain(r.expect, 0)} of {r.of}</span>.</> : 'You are on your way.'}</h1>
             {!first && !r.known && <p class="hero-sub">After a couple more sessions this page will tell you how an interview would go.</p>}
-            {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {r.gains[0] ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(r.gains[0].id))}>{skill(r.gains[0].id).name.toLowerCase()}</button>.</> : null}</p>}
+            {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {r.gains[0] ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(r.gains[0].id))}>{uncap(skill(r.gains[0].id).name)}</button>.</> : null}</p>}
             {run && left > 0 && left < run.lines.length ? (
               <div class="hero-go"><Button kind="main" size="l" onClick={() => go('session')}>Carry on, {left} left</Button><Button size="l" onClick={() => startSession({ minutes: length, seed })}>Start fresh</Button></div>
             ) : (
@@ -58,6 +60,7 @@ export function Today() {
             <Button icon="book" onClick={() => go('lesson', slug(lesson.id))}>Lesson, {minutes(lesson.minutes)}</Button>
           </section>
         )}
+        {!first && <Longer />}
         <Shelf />
       </div>
     </div>
@@ -72,6 +75,28 @@ function Puzzle() {
     <section class="today-row">
       <div><h2>{kind.title}</h2><p class="soft">{done ? `Today’s puzzle, done for ${Math.round((k.score ?? 0) * 100)} of 100 points.` : kind.about}</p></div>
       <Button icon="puzzle" kind={done ? 'quiet' : 'plain'} onClick={() => go('puzzle')}>{done ? 'Look at it again' : k ? 'Carry on' : `Today’s puzzle, ${minutes(kind.minutes)}`}</Button>
+    </section>
+  );
+}
+
+/** One longer thing for somebody who has the time: whatever lies open, else a deal on some days and a model on the others. */
+function Longer() {
+  useSource(deals); useSource(models);
+  const deal = nextListed(), model = nextModel(modelList), begun = !!model && standing(model).state === 'started', turn = hash(`${today()} longer`) % 2 === 0;
+  const sell = deal && (!model || (deal.on && begun ? deal.kept!.at >= (models.one(model.id)?.at ?? 0) : deal.on || (!begun && turn)));
+  if (sell) {
+    return (
+      <section class="today-row">
+        <div><h2>{deal.deal?.title ?? 'A company nobody has seen'}</h2><p class="soft">{deal.deal?.hook ?? 'You are in the middle of selling it.'}</p></div>
+        <Button icon="phone" onClick={() => go('deal', deal.slug)}>{deal.on ? `Carry on from day ${deal.kept!.day}` : `Deal, ${minutes(deal.deal!.minutes)}`}</Button>
+      </section>
+    );
+  }
+  if (!model) return null;
+  return (
+    <section class="today-row">
+      <div><h2>{model.title}</h2><p class="soft">{model.blurb}</p></div>
+      <Button icon="sheet" onClick={() => go('model', slugOf(model.id))}>{begun ? 'Carry on with the model' : `Model, ${minutes(model.minutes)}`}</Button>
     </section>
   );
 }

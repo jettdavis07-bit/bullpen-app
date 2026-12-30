@@ -1,7 +1,7 @@
 /** Topic by topic, then skill by skill: how often an interview question would go right, how far off that guess could be, and when it was last tried. */
 import { useMemo } from 'preact/hooks';
 import type { Me } from '~/core/app';
-import { cap } from '~/core/fmt';
+import { cap, uncap } from '~/core/fmt';
 import { counted, type Mind } from '~/core/mastery';
 import { go } from '~/core/router';
 import { slug, topicOf, type SkillId } from '~/core/skills';
@@ -40,7 +40,7 @@ function OneTopic({ t }: { t: TopicStand }) {
         <Icon name="down" size={18} />
       </summary>
       <ul class="stand-skills">{t.skills.map((s) => <OneSkill key={s.skill.id} s={s} />)}</ul>
-      <div class="row"><Button size="s" onClick={() => practiceTopic(t)}>Practice {t.topic.name.toLowerCase()}</Button></div>
+      <div class="row"><Button size="s" onClick={() => practiceTopic(t)}>Practice {uncap(t.topic.name)}</Button></div>
     </details>
   );
 }

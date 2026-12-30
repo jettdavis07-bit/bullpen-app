@@ -1,6 +1,8 @@
 /** What is kept of each deal, and how somebody stands with it. Without the engine, so that any page can show it. */
 import { kit } from '~/core/app';
+import type { SkillId } from '~/core/skills';
 import type { Json } from '~/core/store';
+import { dealList } from '~/generated/catalog';
 import { STAGES, type Move, type StageId } from './types';
 
 /** What came of a deal once. */
@@ -72,4 +74,15 @@ export function standing(slug: string): Standing {
   if (!k || (!k.moves.length && !k.ended)) return { state: 'new', kept: k, stages: 0 };
   const over = !!k.ended && (!k.moves.length || (k.ended.moves.length === k.moves.length && !k.branch));
   return over ? { state: 'done', kept: k, stages: STAGES.length } : { state: 'started', kept: k, stages: Math.max(0, at) };
+}
+
+export type Listed = (typeof dealList)[number];
+/** The deals in which somebody has to use a skill. */
+export const dealsOn = (id: SkillId): Listed[] => dealList.filter((d) => d.teaches.includes(id));
+/** The one to point at, for pages that have not loaded the engine: whatever lies open, else the first that has not been done. A deal made up on the spot has no name here. */
+export function nextListed(): { slug: string; deal?: Listed; kept: Kept | null; on: boolean } | null {
+  const open = allKept().filter((x) => standing(x.slug).state === 'started').sort((a, b) => b.kept.at - a.kept.at)[0];
+  if (open) return { slug: open.slug, deal: dealList.find((d) => d.id === open.slug), kept: open.kept, on: true };
+  const next = dealList.find((d) => standing(d.id).state === 'new');
+  return next ? { slug: next.id, deal: next, kept: null, on: false } : null;
 }

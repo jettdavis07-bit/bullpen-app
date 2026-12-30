@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ai, askClaude } from '~/core/ai';
 import { CAST } from '~/core/cast';
-import { many, minus, minutes } from '~/core/fmt';
+import { many, minus, minutes, uncap } from '~/core/fmt';
 import { hash } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
@@ -113,7 +113,7 @@ function useWords(tape: Tape, v: ReturnType<typeof reportOn>['verdict'], unfinis
 
 const LEADS = { stories: 'Write the story down', 'pitch-story': 'Write your story', 'pitch-why': 'Write your reasons' } as const;
 function Leads({ link, back, quiet }: { link: NonNullable<Work['link']>; back: string; quiet?: boolean }) {
-  const name = link.to === 'skill' ? skill(link.skill).name : '', label = link.to === 'skill' ? `Practice ${/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name}` : LEADS[link.to];
+  const name = link.to === 'skill' ? skill(link.skill).name : '', label = link.to === 'skill' ? `Practice ${uncap(name)}` : LEADS[link.to];
   const open = () => { if (link.to !== 'skill') go('stories', link.to === 'stories' ? undefined : link.to); else if (!startSession({ only: { skill: link.skill }, title: name, back })) go('skill', slug(link.skill)); };
   return <Button size="s" kind={quiet ? 'quiet' : 'plain'} onClick={open}>{label}</Button>;
 }
