@@ -7,15 +7,17 @@ If an open part has no branch when Claude gets to it, Claude may take it, and sa
 
 A model that did not write something sees the mistakes its author cannot. A student repeats these answers in a real interview, so a wrong one that gets caught is worth more than ten new screens.
 
+Claude is going through R1 to R7 once itself on December 30, with reviewers who have not seen the answers. **They stay open all the same**: Claude wrote these answers, so another model sees other things. Do not read `docs/reviews/` before you have finished your own.
+
 | Part | What it is | Brief | Status |
 |---|---|---|---|
-| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** |
-| **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** |
-| **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** |
-| **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** |
-| **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** |
-| **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** |
-| **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** |
+| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude: first pass on December 30) |
+| **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
+| **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
+| **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
+| **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
+| **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
+| **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude: first pass on December 30) |
 
 ## Done
 
