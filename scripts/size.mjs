@@ -1,8 +1,9 @@
 // How big is it, and how does that compare with Day winner? node scripts/size.mjs
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const DAY_WINNER = { bytes: 344781, lines: 3547, formatted: 12555 }; // its app/ folder on 2026-12-29, and the line count after Prettier
 async function walk(dir) {
   const out = [];
@@ -18,7 +19,7 @@ async function measure(dir) {
   let bytes = 0, lines = 0, files = 0;
   for (const p of await walk(join(root, dir))) {
     const t = await readFile(p, 'utf8');
-    const k = relative(join(root, dir), p).split('/').slice(0, dir === 'src' ? 1 : 0).join('/') || dir;
+    const k = relative(join(root, dir), p).replaceAll('\\', '/').split('/').slice(0, dir === 'src' ? 1 : 0).join('/') || dir;
     const b = Buffer.byteLength(t), l = t.split('\n').length;
     (by[k] ??= { bytes: 0, lines: 0, files: 0 }).bytes += b;
     by[k].lines += l;

@@ -3,8 +3,9 @@
 import { build, context } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const src = join(root, 'src'), dist = join(root, 'dist'), pub = join(root, 'public');
 const watch = process.argv.includes('--watch'), quiet = process.argv.includes('--quiet');
 
@@ -20,7 +21,7 @@ async function walk(dir) {
 
 /** Every .css file under src, in one sheet: tokens, then base, then the shared parts, then each screen. */
 async function css() {
-  const rank = (p) => { const r = relative(src, p); return r.startsWith('ui/tokens') ? 0 : r.startsWith('ui/base') ? 1 : r.startsWith('ui/') ? 2 : 3; };
+  const rank = (p) => { const r = relative(src, p).replaceAll('\\', '/'); return r.startsWith('ui/tokens') ? 0 : r.startsWith('ui/base') ? 1 : r.startsWith('ui/') ? 2 : 3; };
   const files = (await walk(src)).filter((p) => p.endsWith('.css')).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const parts = await Promise.all(files.map(async (p) => `/* ${relative(src, p)} */\n${await readFile(p, 'utf8')}`));
   await writeFile(join(dist, 'app.css'), parts.join('\n'));

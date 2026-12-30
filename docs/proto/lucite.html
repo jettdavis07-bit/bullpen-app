@@ -113,7 +113,7 @@ document.fonts.load('40px "Libre Caslon Display"').then(()=>Promise.all([documen
  const W=380,H=430;
  row.append(render(W,H,{shape:0,size:[.78,1.0,.26],round:.045,tint:[.05,.03,.02],field,rot:[-.42,.0],label:label((x,w,h)=>stone(x,w,h,'#ffffff','Pelican Bend\nCompression','has been acquired by','Gulf Coast Capital','$214,000,000'),624,800),z:0}));
  row.append(render(W,H,{shape:1,size:[.74,1.05,.2],round:.05,tint:[.02,.05,.9],field,rot:[.38,.0],label:label((x,w,h)=>stone(x,w,h,'#14151c','Marfa\nMidstream','sale of assets to','Trinity Pipe','$88,500,000'),592,840),z:0}));
- row.append(render(W,H,{shape:0,size:[.8,.8,.42],round:.05,tint:[.04,.02,.02],field,rot:[-.55,.0],core:[-.02,-.42,.72,.2],coreCol:hex('#FFE83D'),label:label((x,w,h)=>{x.textAlign='center';x.fillStyle='#fff';x.font=`800 ${w*.2}px Archivo`;x.fillText('JETT',w/2,h*.36);x.font=`500 ${w*.065}px Archivo`;x.fillText('Bullpen, since Dec 2026',w/2,h*.48)},640,640),z:.2}));
+ row.append(render(W,H,{shape:0,size:[.8,.8,.42],round:.05,tint:[.04,.02,.02],field,rot:[-.55,.0],core:[-.02,-.42,.72,.2],coreCol:hex('#FFE83D'),label:label((x,w,h)=>{x.textAlign='center';x.fillStyle='#fff';x.font=`800 ${w*.12}px Archivo`;x.fillText('YOUR NAME',w/2,h*.36);x.font=`500 ${w*.065}px Archivo`;x.fillText('Bullpen, since Dec 2026',w/2,h*.48)},640,640),z:.2}));
  row.append(render(W,H,{shape:2,size:[.92,.92,.28],round:.06,tint:[.9,.12,.05],field,rot:[.3,.0],label:label((x,w,h)=>stone(x,w,h,'#fff','Series A','led by','Ladybird Ventures','$12,000,000'),700,700),z:0}));
  document.body.dataset.done=1;
 });

@@ -11,9 +11,9 @@ A college sophomore studying finance who is recruiting for a summer analyst seat
 1. **Right beats everything.** A wrong answer learned here costs someone an offer. Compute answers in code from the engines. When you state a fact about the world (a rule, a date, a market convention), be sure; if you are not, look it up with WebSearch or leave it out. Never copy text from guides, books or websites. Never quote prices, rates or league tables that will be out of date next year.
 2. **Stay in your files.** Your brief lists the files that are yours. Do not touch other files. If something shared is missing or wrong, work around it inside your own files and say so in your report.
 3. **No new packages.** TypeScript, Preact, and what is in `src/core`. No `any`, no `@ts-ignore`, no `eval`, no network calls, no `innerHTML`.
-4. **No git.** Do not commit, stash, reset or switch branches. Other people are working in the same folder at the same time. Do not run `npm install`, `npm run format` or the whole test suite.
+4. **Mind the others.** If you are working in a folder that other people are using at the same time, do not run any git command, `npm install`, `npm run format` or the whole test suite. If you have your own clone or worktree, follow `AGENTS.md`: your own branch, never `main`.
 5. **No filler.** Bullpen is meant to be big because it does a lot. Do not pad: no repeated content with the names swapped, no dead options, no comments that restate the code, no helpers nobody calls.
-6. **Do not start other agents.**
+6. **Do not start other agents** unless the person you work for asked for that.
 7. **Report** in the file named in your brief, and reply with a short summary: what you made, what you checked and how, what you are unsure about.
 
 ## Code style

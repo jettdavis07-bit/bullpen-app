@@ -2,8 +2,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = join(new URL('..', import.meta.url).pathname, 'dist');
+const root = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 export function serve(port = 0, dir = root) {
   const s = createServer(async (q, r) => {
@@ -16,4 +17,4 @@ export function serve(port = 0, dir = root) {
   });
   return new Promise((ok) => s.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })));
 }
-if (process.argv[1] === new URL(import.meta.url).pathname) serve(+(process.argv[2] || 8130)).then((s) => console.log(s.url));
+if (process.argv[1] === fileURLToPath(import.meta.url)) serve(+(process.argv[2] || 8130)).then((s) => console.log(s.url));

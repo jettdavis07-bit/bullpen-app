@@ -76,4 +76,4 @@ Accounting, enterprise value, valuation, discounted cash flow, mergers, buyouts,
 - The page address can only hold a plain `#name` (letters, digits, hyphens).
 - `claude.use(...)` gives storage, Claude, speech and files, or `null`. Every feature has a plan for `null`.
 - 360 px wide phones, keyboard only, screen readers, reduced motion, light and dark.
-- App code about ten times Day winner's 345 KB, all of it doing something.
+- About 3.5 MB of app code, all of it doing something.
