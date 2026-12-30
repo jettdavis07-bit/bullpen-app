@@ -54,7 +54,7 @@ export const drills: Drill[] = [
     const why = (l: (typeof layers)[number]) => ['Paid out of the assets before anybody else.', 'A claim on the same assets, but after the first one.', 'No assets stand behind them, but they rank ahead of the junior debt.', 'Has to wait for all the senior debt.', 'Owners get what is left, and here that may be nothing.'][picks.indexOf(l)];
     return {
       kind: 'order', prompt: `${name} cannot pay everybody back${rng.pick([' and is being sold', ', and a buyer has made an offer', ' and has filed for bankruptcy'])}. ${level === 1 ? 'Put these in line, first to be paid at the top.' : 'Nobody has written the names down, only what each one is. Put them in line, first to be paid at the top.'}`,
-      top: 'Paid first', bottom: 'Paid last', items: layers.map((l) => (level === 1 ? l.name : l.told)),
+      first: 'Paid first', last: 'Paid last', items: layers.map((l) => (level === 1 ? l.name : l.told)),
       hints: ['Who has a claim on the assets? They come first.', 'Among the rest, look for who agreed to wait. Owners are always last.'],
       solution: solution('Claims on assets first, then senior debt, then junior debt, then the owners.', layers.map((l) => step(`**${level === 1 ? l.name : `${l.told}: ${l.name.charAt(0).toLowerCase()}${l.name.slice(1).replace(' with no claim on assets', '')}`}.** ${why(l)}`)),
         LINE, 'First the loans with a claim on the assets, then the senior notes, then junior debt such as mezzanine, and the owners last. Each step down waits longer, so it charges more.'),

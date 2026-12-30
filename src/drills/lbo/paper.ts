@@ -26,7 +26,7 @@ export const drills: Drill[] = [
     const v = draw(rng, (r) => ({ e: r.step(40, 100, 10), m: r.int(7, 11), t: r.pick([4, 5, 6]), up: r.int(2, 8), pay: r.step(6, 30, 2) }), (v) => { const d = v.e * v.t, back = (v.e + 5 * v.up) * v.m - d + 5 * v.pay, k = back / (v.e * v.m - d); return v.t / v.m > 0.4 && v.t / v.m < 0.62 && 5 * v.pay < 0.7 * d && k > 1.8 && k < 3.4 && v.pay < 0.35 * v.e; });
     const r = buyout({ ebitda: [v.e, v.e + 5 * v.up], multiple: [v.m, v.m], debt: [v.e * v.t, v.e * v.t - 5 * v.pay] }), end = v.e + 5 * v.up, o = r.opening, x = r.exit;
     return {
-      kind: 'order', prompt: `Someone worked out a buyout of ${name} on one sheet of paper. EBITDA today is ${usd(v.e)}. The lines got mixed up. Put them in the order in which you can work them out.`, top: 'First', bottom: 'Last',
+      kind: 'order', prompt: `Someone worked out a buyout of ${name} on one sheet of paper. EBITDA today is ${usd(v.e)}. The lines got mixed up. Put them in the order in which you can work them out.`, first: 'First', last: 'Last',
       items: [
         `Price: ${mx(v.m)} EBITDA of ${usd(v.e)} is ${usd(o.ev)}.`, `Lenders give ${usd(o.debt)}, so the fund’s check is ${usd(o.sponsor)}.`, `After interest on that debt, tax and capital spending, ${usd(v.pay)} is left each year.`,
         `Five years of that takes the debt to ${usd(x.debt)}.`, `EBITDA is ${usd(end)} by then. At ${mx(v.m)}, less that debt, the fund gets ${usd(x.equity)}.`, `That is ${mx(roundTo(r.moic!, 1))} the check, or about ${pct(r.irr!, 0)} a year.`,
