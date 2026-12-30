@@ -2,14 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchTask, warm } from './library';
 import { answered, begin, pick, ready, running, setRun, startSession, type Run } from './run';
-import { catalog, finish, me, mind } from '~/core/app';
+import { catalog, finish, isDone, me, mind } from '~/core/app';
 import type { Exercise } from '~/core/exercise';
 import { many, minutes, plain } from '~/core/fmt';
 import { STANDING, standing } from '~/core/mastery';
-import { WHY } from '~/core/planner';
+import { depth, WHY } from '~/core/planner';
 import { newSeed } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
+import { lessonList } from '~/generated/catalog';
 import { askFirst } from '~/ui/dialogs';
 import { Button, IconButton, LinkButton, Waiting } from '~/ui/controls';
 import { useKeys, useLoad, useSource, useTitle } from '~/ui/hooks';
@@ -86,6 +87,12 @@ export function After({ ex, r, line }: { ex: Exercise; r: Result; line: string }
 function Finish({ run }: { run: Run }) {
   const good = run.lines.filter((l) => l.right).length, ms = run.lines.reduce((a, l) => a + (l.ms ?? 0), 0), missed = run.lines.filter((l) => l.score != null && !l.right), now = useMemo(() => ready(), [run.id]);
   const skills = useMemo(() => { const m = mind(), of = new Map(catalog().map((c) => [c.item, c.skills[0]])), ids = [...new Set(run.lines.flatMap((l) => of.get(l.item) ?? []))]; return ids.map((id) => ({ id, s: standing(m.skills.get(id)!) })); }, [run.id]);
+  /** After the first look: the lesson on what they missed that everything else stands on. */
+  const lesson = useMemo(() => {
+    if (!run.look) return undefined;
+    const of = new Map(catalog().map((c) => [c.item, c.skills[0]])), ids = missed.flatMap((l) => of.get(l.item) ?? []).sort((a, b) => depth(a) - depth(b) || skill(b).asks - skill(a).asks);
+    return ids.flatMap((id) => lessonList.find((l) => l.id === id && !isDone('lesson', id)) ?? [])[0];
+  }, [run.id]);
   useTitle('Done');
   useEffect(() => { if (run.look) finish('look', 'first'); }, []);
   const close = (to = run.back ?? 'today') => { setRun(null); go(to); };
@@ -100,9 +107,16 @@ function Finish({ run }: { run: Run }) {
         </div>
       </div>
       <div class="page read stack" style={{ '--gap': '40px' }}>
+        {lesson && (
+          <section class="end-next">
+            <h2>A good place to start</h2>
+            <p><strong>{lesson.title}</strong> {lesson.blurb}</p>
+            <Button icon="book" onClick={() => close(`lesson-${slug(lesson.id)}`)}>Lesson, {minutes(lesson.minutes)}</Button>
+          </section>
+        )}
         <section>
-          <h2>What you worked on</h2>
-          <ul class="end-list">{skills.map(({ id, s }) => <li key={id}><button type="button" class="link" onClick={() => close(`skill-${slug(id)}`)}>{skill(id).name}</button><span class={`stand stand-${s}`}>{STANDING[s]}</span></li>)}</ul>
+          <h2>{run.look ? 'What I asked about' : 'What you worked on'}</h2>
+          <ul class="end-list">{skills.map(({ id, s }) => <li key={id}><button type="button" class="link" onClick={() => close(`skill-${slug(id)}`)}>{skill(id).name}</button>{!run.look && <span class={`stand stand-${s}`}>{STANDING[s]}</span>}</li>)}</ul>
         </section>
         <section>
           <h2>Question by question</h2>

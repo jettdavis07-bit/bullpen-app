@@ -22,6 +22,14 @@ const history = (n = 120, seed = 4): Attempt[] => { const r = new Rng(seed), ids
 describe('the first session', () => {
   const p = go([], { minutes: 6 });
   it('looks across topics with short questions', () => { expect(p.length).toBeGreaterThan(5); expect(new Set(p.map((x) => topicOf(x.item.skills[0]))).size).toBeGreaterThan(4); expect(p.every((x) => x.why === 'look' && (x.quick || x.item.kind !== 'recall'))).toBe(true); });
+  it('starts where the person says they are', () => {
+    const EARLY = ['acct.is', 'acct.bs', 'acct.cf', 'acct.da', 'ev.bridge', 'dcf.discount', 'ma.process', 'energy.basics', 'energy.reserves', 'math.pct', 'math.mult'];
+    for (let seed = 0; seed < 30; seed++) {
+      const isNew = go([], { start: 'new', also: ['energy'], seed }), ready = go([], { start: 'ready', seed });
+      expect(isNew.length).toBeGreaterThan(3); expect(isNew.every((x) => x.item.level === 1 && EARLY.includes(x.item.skills[0])), isNew.map((x) => x.item.item).join()).toBe(true);
+      expect(ready.length).toBeGreaterThan(3); expect(ready.every((x) => x.item.level > 1 && x.item.asks > 3), ready.map((x) => x.item.item).join()).toBe(true);
+    }
+  });
   it('leaves out what was not asked for', () => { expect(p.some((x) => ['fit', 'desk', 'energy', 'founder'].includes(topicOf(x.item.skills[0])))).toBe(false); });
 });
 

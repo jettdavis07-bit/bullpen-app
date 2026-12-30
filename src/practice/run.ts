@@ -35,7 +35,7 @@ const daysLeft = (): number | undefined => { const d = nextDate(['interview']); 
 /** What a session would hold right now. The same seed gives the same plan, so the first screen can say what is coming. */
 export function preview(o: { minutes?: number; only?: { skill?: SkillId; topic?: TopicId }; seed: number; skip?: ReadonlySet<string> }): Planned[] {
   const m = me.get();
-  return plan({ minutes: o.minutes ?? m.minutes, mind: mind(), catalog: catalog(), now: now(), seed: o.seed, also: m.also, only: o.only, daysLeft: daysLeft(), skip: o.skip, silent: m.silent });
+  return plan({ minutes: o.minutes ?? m.minutes, mind: mind(), catalog: catalog(), now: now(), seed: o.seed, also: m.also, only: o.only, daysLeft: daysLeft(), skip: o.skip, silent: m.silent, start: m.start });
 }
 const lineOf = (p: Planned): Line => ({ item: p.item.item, seed: p.seed, quick: p.quick, why: p.why });
 

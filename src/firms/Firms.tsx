@@ -12,7 +12,8 @@ import { firmKey } from './lists';
 import { addFirm, datesOf, firms, firmsSource, giveDate, kindName, looseDates, setFirm, stageName, type Firm } from './data';
 import { DayPage } from './Day';
 import { board, find, interviewToday, type Entry } from './order';
-import { allEvents, saveCalendar } from './parts';
+import { allEvents, Out, saveCalendar } from './parts';
+import { LISTS, season } from './season';
 
 export function Firms() {
   const all = useSource(firmsSource), days = useSource(dates), arg = useSource(router).arg, [, redraw] = useState(0);
@@ -51,7 +52,21 @@ function List({ all }: { all: readonly Firm[] }) {
           {b.closed.length > 0 && <details class="closed"><summary><span>Closed, {many(b.closed.length, 'firm')}</span><Icon name="down" size={18} /></summary><ul class="skill-rows">{b.closed.map((e) => <Row key={e.firm.id} e={e} />)}</ul></details>}
         </div>
       )}
+      {!name && <Season />}
     </div>
+  );
+}
+
+/** When the banks take applications. The one thing on this page that did not come from the person. */
+function Season() {
+  const s = season(today());
+  return (
+    <section class="season">
+      <h2>When to apply</h2>
+      {s.text.map((t) => <p key={t}>{t}</p>)}
+      <ul>{LISTS.map((l) => <li key={l.url}><Out url={l.url}>{l.name}</Out></li>)}</ul>
+      <p class="soft small">{s.note}</p>
+    </section>
   );
 }
 

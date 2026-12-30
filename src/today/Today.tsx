@@ -46,7 +46,7 @@ export function Today() {
               <div class="hero-go"><Button kind="main" size="l" disabled={!plan.length} onClick={() => startSession({ minutes: length, seed, look: first, title: first ? 'Where you stand' : 'Warm-up' })}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(length)}`}</Button>
                 {!first && <span class="hero-times" role="group" aria-label="How long">{TIMES.map((t) => <button key={t} type="button" aria-pressed={t === length} onClick={() => setLength(t)}>{t} min</button>)}</span>}</div>
             )}
-            {plan.length > 0 && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list(about.slice(0, 3))}${about.length > 3 ? ` and ${many(about.length - 3, 'more topic', 'more topics')}` : ''}` : ''}.</p>}
+            {plan.length > 0 && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list([...about.slice(0, 3), ...(about.length > 3 ? [many(about.length - 3, 'more topic', 'more topics')] : [])])}` : ''}.</p>}
           </div>
           <div class="hero-glass"><Glass field="#1f33ff" width={phone ? 300 : 420} height={phone ? 190 : 270} toy={{ shape: 'plate', title: who.name || 'Your name', line: who.target || 'Summer analyst', tint: 0, seed: who.plate }} /></div>
         </div>

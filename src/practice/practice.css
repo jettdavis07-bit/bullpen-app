@@ -119,6 +119,11 @@
 .end-inner strong {
   color: var(--on-field);
 }
+.end-next {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
 .end-list,
 .end-lines {
   list-style: none;

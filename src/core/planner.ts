@@ -6,7 +6,7 @@
  */
 import type { CatalogItem } from './catalog';
 import type { Level } from './exercise';
-import { chance, counted, standing, strength, type Mind } from './mastery';
+import { chance, counted, standing, strength, type Mind, type Start } from './mastery';
 import { recallAt } from './memory';
 import { clamp, median } from './num';
 import { Rng } from './rng';
@@ -33,6 +33,8 @@ export interface PlanOptions {
   skip?: ReadonlySet<string>;
   /** No speaking or typing sentences: on a bus, in a library. */
   silent?: boolean;
+  /** Where they said they are starting from. Decides what the very first session asks. */
+  start?: Start;
 }
 
 /** How this person's time compares with the time we expect. 1 is as expected. */
@@ -55,7 +57,7 @@ export function plan(o: PlanOptions): Planned[] {
   const open = (id: SkillId) => !!o.only?.skill || sk(id).tries > 0 || skill(id).after.every((a) => { const s = mind.skills.get(a as SkillId); return !s || s.tries > 0 && strength(s) > 0.42 || strength(s) > 0.62; });
   const jitter = () => 0.85 + rng.next() * 0.3;
 
-  if (!mind.attempts.length && !o.only) return firstLook(pool, rng, budget, weights);
+  if (!mind.attempts.length && !o.only) return firstLook(pool, rng, budget, weights, o.start ?? 'some');
 
   const days = o.daysLeft ?? 60, fresh = days <= 2 ? 0 : days <= 7 ? 0.1 : 0.22;
   type Scored = { c: CatalogItem; score: number; why: Why };
@@ -119,18 +121,30 @@ function arrange(xs: Planned[], p: (c: CatalogItem) => number, rng: Rng): Planne
   return [...out, p(last.item) > 0.6 ? { ...last, why: last.why === 'due' ? 'due' : 'win' } : last];
 }
 
+/** How many skills come before this one, one after the other. */
+const depths = new Map<string, number>();
+export function depth(id: string): number {
+  let d = depths.get(id);
+  if (d === undefined) { depths.set(id, 0); d = Math.max(-1, ...skill(id as SkillId).after.map(depth)) + 1; depths.set(id, d); }
+  return d;
+}
+/** How deep the very first questions go, and how hard they are, round by round. Somebody new gets what needs little before it. */
+const LOOK: Record<Start, { deep: number; asks: number; levels: readonly Level[] }> = { new: { deep: 1, asks: 4, levels: [1] }, some: { deep: 3, asks: 3, levels: [1, 2, 2, 1] }, ready: { deep: 9, asks: 4, levels: [2, 2, 3, 2] } };
+
 /** The very first session: short questions across what gets asked most, so the first readiness number means something. */
-function firstLook(pool: readonly CatalogItem[], rng: Rng, budget: number, weights: ReadonlyMap<SkillId, number>): Planned[] {
-  const short = pool.filter((c) => (c.kind !== 'recall' || c.quick) && (c.quick ? 35 : c.seconds) <= 80 && c.kind !== 'grid'), out: Planned[] = [];
+function firstLook(pool: readonly CatalogItem[], rng: Rng, budget: number, weights: ReadonlyMap<SkillId, number>, start: Start): Planned[] {
+  const { deep, asks, levels } = LOOK[start], fits = (c: CatalogItem) => (c.kind !== 'recall' || c.quick) && (c.quick ? 35 : c.seconds) <= 80 && c.kind !== 'grid';
+  const short = pool.filter((c) => fits(c) && c.skills.every((s) => depth(s) <= deep) && skill(c.skills[0]).asks >= asks), out: Planned[] = [];
   const topics = [...new Set(short.map((c) => topicOf(c.skills[0])))].sort((a, b) => best(b) - best(a));
   function best(t: TopicId): number { return Math.max(0, ...short.filter((c) => topicOf(c.skills[0]) === t).map((c) => weights.get(c.skills[0]) ?? 0)); }
   let left = budget;
   const seen = new Set<SkillId>();
   for (let round = 0; left > 20 && round < 6; round++) for (const t of topics) {
     if (left <= 20) break;
-    const level: Level = round === 0 ? 1 : round < 3 ? 2 : 1, xs = short.filter((c) => topicOf(c.skills[0]) === t && !seen.has(c.skills[0]) && c.level === level);
+    const level = levels[round % levels.length], xs = short.filter((c) => topicOf(c.skills[0]) === t && !seen.has(c.skills[0]) && c.level === level);
     if (!xs.length) continue;
-    const c = rng.weighted(xs, (x) => (weights.get(x.skills[0]) ?? 0.1) * (x.kind === 'choice' || x.quick ? 1.5 : 1)), quick = c.type === 'question', s = quick ? 35 : c.seconds;
+    const taps = xs.filter((c) => c.kind === 'choice' || c.quick); // the first one of all only takes a tap
+    const c = rng.weighted(out.length || !taps.length ? xs : taps, (x) => (weights.get(x.skills[0]) ?? 0.1) * x.asks ** 1.5 * (x.kind === 'choice' || x.quick ? 1.5 : 1) * (start === 'new' && depth(x.skills[0]) ? 0.4 : 1)), quick = c.type === 'question', s = quick ? 35 : c.seconds;
     seen.add(c.skills[0]);
     out.push({ item: c, seed: rng.int(0, 2 ** 31), why: 'look', quick, seconds: s });
     left -= s;

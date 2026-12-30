@@ -17,6 +17,7 @@ import { Firms } from '~/firms/Firms';
 import { PersonPage } from '~/firms/Person';
 import { PrepPage } from '~/firms/Prep';
 import { screens as firmScreens } from '~/firms/screens';
+import { LISTS } from '~/firms/season';
 import { screens as interviewScreens } from '~/interview/screens';
 import { EMPTY, pitch, stories } from '~/interview/stories';
 import { CATALOG } from '../progress/made';
@@ -214,6 +215,6 @@ describe('what comes from outside', () => {
     const id = addFirm({ name: '<b>Quillback</b>', url: 'javascript:alert(1)' }), p = savePerson(id, { name: '<img src=x onerror=alert(1)>', role: '', who: '', alum: false, met: '', ask: '' });
     for (const [slot, url] of [['what', 'javascript:alert(1)'], ['deal1', 'http://example.com'], ['deal2', 'https://user:pass@example.com'], ['news', 'https://example.com/ok']] as const) saveFact(id, slot, { text: '<script>alert(1)</script> Some words about them.', url, from: 'claude', checked: false });
     writeCells(id, { 'in:#1': { firm: 'x', url: 'data:text/html,x', role: '<i>Analyst</i>' } }); const d = saveDate(firm(id)!, { kind: 'interview', title: '<u>x</u>', day: TODAY }, { link: 'javascript:alert(1)', people: [p] });
-    for (const [name, arg] of [['firms', 'all'], ['firm', id], ['prep', id], ['person', `${id}-${p}`], ['day', d]] as const) { open(name, arg); expect(all('img, script, b > b, i > i, u')).toHaveLength(0); expect([name, links(name)]).toEqual([name, name === 'prep' ? 1 : 0]); }
+    for (const [name, arg] of [['firms', 'all'], ['firm', id], ['prep', id], ['person', `${id}-${p}`], ['day', d]] as const) { open(name, arg); expect(all('img, script, b > b, i > i, u')).toHaveLength(0); expect([name, links(name)]).toEqual([name, name === 'prep' ? 1 : name === 'firms' ? LISTS.length : 0]); }
   });
 });

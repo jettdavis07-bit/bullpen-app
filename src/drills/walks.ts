@@ -47,7 +47,7 @@ export function quickDrill(e: EventKind): Drill | null {
     const v = sampleValues(e, rng), stage = rng.pick(stages), w = e.walk(v, stage), slips = e.slips?.(v, stage) ?? [], ni = w.moves['is.netIncome'] ?? 0, cash = w.moves['bs.cash'] ?? 0;
     const traps = (line: string) => slips.filter((s) => s.line === line).map((s) => ({ value: s.value, note: s.note }));
     return {
-      kind: 'number', prompt: `${e.ask(v, stage)}\n\nJust two numbers: the change in net income, and the change in cash.`,
+      kind: 'number', prompt: `${e.ask(v, stage)}\n\nFor now, just two numbers: the change in net income, and the change in cash.`,
       fields: [field('ni', 'Change in net income', ni, 'usdm', { traps: traps('is.netIncome') }), field('cash', 'Change in cash', cash, 'usdm', { traps: traps('bs.cash') })],
       hints: ['Net income first. Is there a cost or a sale here at all?', 'Then cash: start from net income and undo everything that did not use or bring in cash.'],
       solution: solution(`Net income: ${delta(ni)}. Cash: ${delta(cash)}.`, walkSteps(w).slice(0, 2), undefined, w.say),

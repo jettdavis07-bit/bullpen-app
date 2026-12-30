@@ -441,23 +441,25 @@
   padding-block: 9px;
   border-block-end: 1px solid var(--rule);
 }
+/* The lines between the choices are the color behind them showing through, so they stay right when a phone puts some on a second row. */
 .sort-bins {
   display: inline-flex;
+  gap: 1px;
   border: 1px solid var(--rule-2);
   border-radius: var(--r);
+  background: var(--rule-2);
   overflow: hidden;
 }
 .sort-bin {
+  flex: 1 1 auto;
   min-block-size: 40px;
   padding: 6px 12px;
+  background: var(--paper);
   color: var(--blue);
   font-size: var(--t-s);
   font-weight: 550;
   line-height: 1.2;
   text-align: center;
-}
-.sort-bin + .sort-bin {
-  border-inline-start: 1px solid var(--rule-2);
 }
 .sort-bin.on {
   background: var(--blue-fill);
@@ -489,6 +491,10 @@
     grid-column: 1;
     justify-self: start;
     flex-wrap: wrap;
+  }
+  .sort-two .sort-bins {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -25,6 +25,9 @@ function byDrill<T extends { item: string }>(items: readonly T[]): T[][] {
   return [...by.values()];
 }
 
+/** Those where one thing happens to a company and is followed through its statements. There can be many, so they come after the others. */
+const isEvent = (item: string): boolean => /\/(walk|quick)-/.test(item);
+
 export function SkillPage() {
   const id = skillFromSlug(useSource(router).arg ?? ''), mind = useSource(mindSource);
   useTitle(id ? skill(id).name : 'Practice');
@@ -52,7 +55,7 @@ export function SkillPage() {
           <h2>Drills</h2>
           <p class="soft">Three questions with fresh numbers, at the level you pick.</p>
           <ul class="skill-rows">
-            {byDrill(drills).map((levels) => (
+            {byDrill([...drills.filter((d) => !isEvent(d.item)), ...drills.filter((d) => isEvent(d.item))]).map((levels) => (
               <li key={levels[0].item} class="drill-row">
                 <strong>{levels[0].name}</strong>
                 <span class="drill-levels">

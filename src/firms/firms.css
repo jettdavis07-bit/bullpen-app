@@ -502,3 +502,19 @@ input[type='time'].input {
   padding-block: var(--s3);
   border-block-end: 1px solid var(--rule);
 }
+
+/* When to apply */
+.season {
+  display: grid;
+  gap: var(--s3);
+  max-inline-size: 40rem;
+  margin-block-start: var(--s7);
+  padding-block-start: var(--s5);
+  border-block-start: 1px solid var(--rule);
+}
+.season ul {
+  display: grid;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}

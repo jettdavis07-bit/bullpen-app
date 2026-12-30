@@ -105,8 +105,10 @@ export function MatchAnswer({ task, value, onChange, verdict, seed }: AnswerProp
 export function SortAnswer({ task, value, onChange, verdict, seed }: AnswerProps<'sort'>) {
   const order = useMemo(() => new Rng(`sort${seed}`).shuffle(task.cards.map((_, i) => i)), [task, seed]);
   const put = (i: number, bin: string) => onChange({ ...value, bins: value.bins.map((b, j) => (j === i ? bin : b)) });
+  /** Four that do not fit side by side on a phone go two by two. */
+  const two = task.bins.length === 4 && task.bins.reduce((a, b) => a + b.label.length, 0) > 28;
   return (
-    <ul class={`sort sort-${task.bins.length > 3 ? 'many' : 'few'}`}>
+    <ul class={`sort${two ? ' sort-two' : ''}`}>
       {order.map((i) => {
         const c = task.cards[i], m = verdict?.marks.find((x) => x.at === String(i)), mine = value.bins[i];
         return (
