@@ -3,4 +3,5 @@ import type { Screen } from '~/ui/Shell';
 
 export const screens: Record<string, Screen> = {
   progress: { load: async () => (await import('./Progress')).Progress },
+  missed: { load: async () => (await import('./Missed')).Missed },
 };

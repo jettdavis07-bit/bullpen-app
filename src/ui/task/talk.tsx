@@ -78,13 +78,14 @@ function Tick({ points, answer, said, hit, onHit, onDone, problem }: { points: K
 
 /** One quick sum after another. Enter moves on, and an empty answer is a pass. */
 export function RapidAnswer({ task, value, onChange, verdict, onSubmit }: AnswerProps<'rapid'>) {
-  const i = value.values.length, [now, type] = useState(''), from = useRef(performance.now()), [going, begin] = useState(false);
+  const i = value.values.length, [now, type] = useState(''), from = useRef(performance.now()), [going, begin] = useState(false), box = useRef<HTMLDivElement>(null);
   const next = () => {
     const v = { ...value, values: [...value.values, now], ms: [...value.ms, Math.round(performance.now() - from.current)] };
     from.current = performance.now();
     type('');
     onChange(v);
     if (v.values.length >= task.items.length) queueMicrotask(onSubmit);
+    else box.current?.querySelector('input')?.focus({ preventScroll: true }); // ready for the next one, however they moved on
   };
   if (verdict) {
     return (
@@ -96,13 +97,13 @@ export function RapidAnswer({ task, value, onChange, verdict, onSubmit }: Answer
       </ol>
     );
   }
-  if (!going) return <div class="stack"><p class="soft">{task.items.length} quick ones. Close counts. Press Enter for the next one, or leave it empty to pass.</p><div class="row"><Button kind="main" autoFocus onClick={() => { from.current = performance.now(); begin(true); }}>Start</Button></div></div>;
+  if (!going) return <div class="stack"><p class="soft">{task.items.length} quick ones. Press Enter for the next one, or leave it empty to pass.</p><div class="row"><Button kind="main" autoFocus onClick={() => { from.current = performance.now(); begin(true); }}>Start</Button></div></div>;
   const q = task.items[Math.min(i, task.items.length - 1)];
   return (
-    <div class="rapid">
+    <div class="rapid" ref={box}>
       <span class="dim small">{Math.min(i + 1, task.items.length)} of {task.items.length}</span>
       <p class="rapid-now" aria-live="polite">{q.ask}</p>
-      <NumberCell key={i} size="big" label={q.ask} unit={q.unit} value={now} onInput={type} onEnter={next} autoFocus />
+      <NumberCell size="big" label={q.ask} unit={q.unit} value={now} onInput={type} onEnter={next} autoFocus />
       <Button kind={now ? 'main' : 'plain'} onClick={next}>{now ? 'Next' : 'Pass'}</Button>
     </div>
   );

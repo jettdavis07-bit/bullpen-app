@@ -98,18 +98,24 @@ export function Field({ label, note, problem, children, id }: { label: Component
 }
 
 type TextProps = { label: ComponentChildren; value: string; onInput(v: string): void; note?: ComponentChildren; problem?: string; placeholder?: string; max?: number; autoFocus?: boolean; onEnter?: () => void };
-export function TextInput({ label, value, onInput, note, problem, max = 200, onEnter, type = 'text', complete = 'off', ...rest }: TextProps & { type?: 'text' | 'date' | 'time' | 'url' | 'search'; complete?: string }) {
-  const id = useId();
+/** Puts the cursor in a box when it appears. The browser's own way only works while the page is opening. */
+function useFocusFirst(ref: { current: HTMLElement | null }, on: boolean | undefined): void {
+  useEffect(() => { if (on) ref.current?.focus({ preventScroll: true }); }, []);
+}
+export function TextInput({ label, value, onInput, note, problem, max = 200, onEnter, type = 'text', complete = 'off', autoFocus, ...rest }: TextProps & { type?: 'text' | 'date' | 'time' | 'url' | 'search'; complete?: string }) {
+  const id = useId(), ref = useRef<HTMLInputElement>(null);
+  useFocusFirst(ref, autoFocus);
   return (
     <Field label={label} note={note} problem={problem} id={id}>
-      <input id={id} class="input" type={type} value={value} maxLength={max} autocomplete={complete as 'off'} spellcheck={type === 'text'} aria-invalid={!!problem} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); onEnter(); } }} {...rest} />
+      <input id={id} ref={ref} class="input" type={type} value={value} maxLength={max} autocomplete={complete as 'off'} spellcheck={type === 'text'} aria-invalid={!!problem} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); onEnter(); } }} {...rest} />
     </Field>
   );
 }
 
 /** Grows with what is typed. Command or Control with Enter sends. */
-export const TextArea = forwardRef(function TextArea({ label, value, onInput, note, problem, max = 6000, onEnter, rows = 3, hideLabel, ...rest }: TextProps & { rows?: number; hideLabel?: boolean }, outer: Ref<HTMLTextAreaElement>) {
+export const TextArea = forwardRef(function TextArea({ label, value, onInput, note, problem, max = 6000, onEnter, rows = 3, hideLabel, autoFocus, ...rest }: TextProps & { rows?: number; hideLabel?: boolean }, outer: Ref<HTMLTextAreaElement>) {
   const id = useId(), ref = useRef<HTMLTextAreaElement>(null);
+  useFocusFirst(ref, autoFocus);
   useLayoutEffect(() => { const t = ref.current; if (!t) return; t.style.blockSize = 'auto'; t.style.blockSize = `${Math.min(t.scrollHeight + 2, Math.max(240, innerHeight * 0.5))}px`; }, [value]);
   return (
     <div class="field">

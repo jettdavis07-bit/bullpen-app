@@ -18,7 +18,7 @@ float sdHex(vec2 p, float r){ const vec3 k=vec3(-0.866025404,0.5,0.577350269); p
 float shape(vec3 p){
   if(uShape==0) return sdBox(p,uSize,uRound);
   if(uShape==1){ // tombstone: arched top
-    float r=uSize.x; vec2 q=p.xy; float cy=uSize.y-r; float d2 = q.y>cy ? length(q-vec2(0.,cy))-r : sdRound2(q-vec2(0.,(cy-uSize.y)*.5), vec2(r,(cy+uSize.y)*.5),0.02);
+    float r=uSize.x; vec2 q=p.xy; float cy=uSize.y-r; float d2 = q.y>cy ? length(q-vec2(0.,cy))-r : sdRound2(q-vec2(0.,(cy-uSize.y)*.5+.5), vec2(r,(cy+uSize.y)*.5+.5),0.02);
     return extr(d2,p.z,uSize.z,uRound); }
   if(uShape==2){ float d2=sdHex(p.xy,uSize.x*0.94); return extr(d2,p.z,uSize.z,uRound); }
   if(uShape==3){ // wedge: thicker at the bottom

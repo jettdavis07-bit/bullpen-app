@@ -1,0 +1,164 @@
+/* Answers to a camera: the question, the time, and yourself. */
+.cam {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.cam-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-block-size: 52px;
+  padding: 4px var(--gutter) 4px calc(var(--gutter) - 12px);
+}
+.cam-end {
+  padding-inline-start: var(--gutter);
+}
+.cam-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  gap: var(--s5) clamp(32px, 6vw, 72px);
+  align-items: start;
+  inline-size: 100%;
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(20px, 7vh, 80px) var(--gutter) var(--s8);
+}
+.cam-set,
+.cam-in.alone {
+  grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
+}
+.cam-set {
+  gap: var(--s6);
+}
+.cam-words {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  max-inline-size: 44rem;
+}
+.cam-words h1 {
+  font-size: var(--t-3xl);
+  outline: none;
+}
+.cam-ask .cam-words h1 {
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.375rem);
+}
+.cam-words > p:not(.soft, .vh) {
+  font-size: 1.125rem;
+}
+.cam-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s6);
+  padding-block: var(--s5);
+  border-block: 1px solid var(--rule);
+}
+.cam-note {
+  padding: 10px 14px;
+  background: var(--mark-soft);
+  border-inline-start: 4px solid var(--mark);
+}
+/* The time is the only thing that moves. */
+.cam-count {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+}
+.cam-count strong {
+  font-size: 2.5rem;
+  font-weight: 650;
+  font-stretch: 112%;
+  line-height: 1;
+}
+.cam-count span {
+  color: var(--ink-2);
+}
+.cam-bar {
+  grid-column: 1 / -1;
+  block-size: 6px;
+  background: var(--rule);
+}
+.cam-bar i {
+  display: block;
+  block-size: 100%;
+  background: var(--ink);
+  transition: inline-size 0.25s linear;
+}
+.cam-count.soon strong {
+  background: var(--mark);
+  color: var(--on-mark);
+  box-shadow: 0 0 0 6px var(--mark);
+}
+.cam-mirror {
+  position: relative;
+  background: #0c0d12;
+  border-radius: var(--r);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+.cam-mirror video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.cam-rec {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  padding: 3px 9px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: var(--t-xs);
+  font-weight: 650;
+}
+.cam-film {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0c0d12;
+  border-radius: var(--r);
+}
+.cam-watch {
+  padding-block: var(--s4) var(--s6);
+}
+.cam h1:focus {
+  outline: none;
+}
+.cam-watch h2 {
+  font-size: var(--t-2xl);
+  font-stretch: 116%;
+  margin-block-end: var(--s2);
+}
+.cam-watch > p {
+  max-inline-size: var(--read);
+}
+.cam-watch ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s4);
+  margin-block-start: var(--s4);
+}
+.cam-watch li {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 859px) {
+  .cam-in {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: var(--s4);
+  }
+  /* The question stays in view, so the picture goes under it and is kept small. */
+  .cam-ask .cam-mirror {
+    max-inline-size: 13rem;
+  }
+  .cam-mirror {
+    max-inline-size: 22rem;
+  }
+}

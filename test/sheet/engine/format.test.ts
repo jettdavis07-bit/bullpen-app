@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { formatTrouble, generalText, show } from '~/sheet/engine';
+import { problems } from '../../helpers/text';
+
+/** What a cell shows, as opposed to what TEXT gives, which answers.ts compares with LibreOffice: the width of the column, colors, and where an accounting format stretches. */
+const BANKER = '#,##0.0_);(#,##0.0);"-"_)', ACCOUNTING = '_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)';
+const text = (value: number, num: string, width?: number) => show(value, num, width).text;
+
+describe('General', () => {
+  // Excel's rule: at most 11 characters, decimals are rounded away to fit, and 12 digits or more go into E notation.
+  it('shows up to 11 characters in a wide cell', () => {
+    expect([1 / 3, 1234.5678901234, 12345678901, 123456789012, -1 / 3, 0.1 + 0.2, 100, 0].map((x) => generalText(x))).toEqual([
+      '0.333333333', '1234.56789', '12345678901', '1.23457E+11', '-0.333333333', '0.3', '100', '0']);
+  });
+  it('gives up decimals first in a column of the usual width, then goes to E notation, then to # signs', () => {
+    expect([1 / 3, 1234.5678, 99999.996, 123456789, -1234.5678].map((x) => text(x, 'General', 8.43))).toEqual(['0.333333', '1234.568', '100000', '1.23E+08', '-1234.57']);
+    expect([1234.5678, 123456].map((x) => text(x, 'General', 4))).toEqual(['1235', '####']);
+  });
+});
+
+describe('a number in a cell', () => {
+  it('turns into # signs when the column is too narrow, and never loses a digit quietly', () => {
+    expect([text(1234.5, BANKER, 7), text(1234.5, BANKER, 5), text(1234.5, BANKER, 4)]).toEqual(['1,234.5 ', '#####', '####']);
+    // The space that _) leaves for a bracket may hang over the edge, so a positive number needs no more room than its digits.
+    expect(text(12.5, BANKER, 4)).toBe('12.5 ');
+    expect(text(46418, 'm/d/yyyy', 6)).toBe('######');
+  });
+  it('uses the section for its sign', () => {
+    expect([1234.56, -1234.56, 0].map((x) => text(x, BANKER))).toEqual(['1,234.6 ', '(1,234.6)', '- ']);
+    expect([0.125, -0.125].map((x) => text(x, '0.0%_);(0.0%)'))).toEqual(['12.5% ', '(12.5%)']);
+    expect([8.25, 1234567, 2500000].map((x, i) => text(x, ['0.0x', '#,##0,', '$0.0,,"m"'][i]))).toEqual(['8.3x', '1,235', '$2.5m']);
+  });
+  it('takes a color from the format, and only in the section that names one', () => {
+    expect(show(-5, '0.0_);[Red](0.0)')).toEqual({ text: '(5.0)', ink: 'red' });
+    expect(show(5, '0.0_);[Red](0.0)')).toEqual({ text: '5.0 ' });
+  });
+  it('says where an accounting format stretches, so the dollar sign can sit at the left edge', () => {
+    const shown = show(1234.5, ACCOUNTING);
+    expect([shown.text.slice(0, shown.split), shown.text.slice(shown.split)]).toEqual([' $', '1,234.50 ']);
+    const minus = show(-1234.5, ACCOUNTING);
+    expect([minus.text.slice(0, minus.split), minus.text.slice(minus.split)]).toEqual([' $', '(1,234.50)']);
+  });
+});
+
+it('shows words, TRUE, errors and empty cells whatever the number format is', () => {
+  expect([show('Revenue', BANKER).text, show('n/a', ACCOUNTING).text, show(true, BANKER).text, show({ err: '#N/A' }, BANKER).text, show(null, BANKER).text]).toEqual(['Revenue', ' n/a ', 'TRUE', '#N/A', '']);
+});
+
+it('says in words why a number format cannot be used', () => {
+  expect([BANKER, ACCOUNTING, 'General', '0.0"x"', 'mmm-yy', '# ?/?', '[Red]0;[Blue]0'].map(formatTrouble)).toEqual([null, null, null, null, null, null, null]);
+  for (const bad of ['0.0"x', '0;0;0;0;0']) { const say = formatTrouble(bad); expect(say, bad).toMatch(/\.$/); expect(problems(say!), bad).toEqual([]); }
+});

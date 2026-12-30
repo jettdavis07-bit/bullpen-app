@@ -29,11 +29,20 @@ const PARTS: Record<Unit, [before: string, after: string]> = {
 
 export const unitParts = (u: Unit): readonly [string, string] => PARTS[u];
 
+/** Making a formatter is slow and using one is fast, so each kind is made once. */
+const makers = new Map<number, Intl.NumberFormat>();
+function maker(decimals: number, trim: boolean): Intl.NumberFormat {
+  const key = decimals * 2 + (trim ? 1 : 0);
+  let f = makers.get(key);
+  if (!f) makers.set(key, (f = new Intl.NumberFormat('en-US', { minimumFractionDigits: trim ? 0 : decimals, maximumFractionDigits: decimals })));
+  return f;
+}
+
 /** 1234.5 as "1,234.5". A plain minus sign, no currency, no parentheses. */
 export function plain(x: number, decimals = 1, trim = false): string {
   if (Number.isNaN(x)) return 'n/a';
   if (!Number.isFinite(x)) return x > 0 ? '∞' : '-∞';
-  const s = roundTo(x, decimals).toLocaleString('en-US', { minimumFractionDigits: trim ? 0 : decimals, maximumFractionDigits: decimals });
+  const s = maker(decimals, trim).format(roundTo(x, decimals));
   return s === '-0' ? '0' : s;
 }
 

@@ -1,0 +1,59 @@
+/**
+ * Opens the built app in a real browser as a made-up person, with a pretend claude.ai around it.
+ *
+ *   node test/helpers/look.mjs today progress skill-acct-link          pictures of three pages, in .tmp/look/
+ *   node test/helpers/look.mjs --phone --dark --log year progress      on a phone, in the dark, after a year of answers
+ *
+ * --log   none, one, week, month (unless you say), year, wrong: how much they have answered
+ * --empty nobody and nothing yet, except that the welcome is behind them
+ * --dist  which build to open. `node scripts/build.mjs --quiet --out .tmp/mine/dist` makes one of your own
+ * --out   the folder for the pictures
+ *
+ * From a script: `const o = await open({ phone: true, seed: { log: 'week' }, fake: { replies: ['Fine. Why banking?'] } })`, then `o.page`, `o.go('firms')`, `o.shot('name')`, `o.problems`, `o.close()`.
+ */
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { serve } from '../../scripts/serve.mjs';
+import { fakeClaude } from './claude.mjs';
+import { person } from './person.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+/** 9:05 on a Tuesday morning in New York. */
+export const NOW = Date.parse('2027-01-12T14:05:00Z');
+
+export async function open({ phone = false, dark = false, seed = {}, fake = {}, width, height, at = NOW, dist = `${root}dist`, out = `${root}.tmp/look`, extra, args = [], permissions = [] } = {}) {
+  mkdirSync(out, { recursive: true });
+  const s = await serve(0, dist), b = await chromium.launch({ args });
+  const ctx = await b.newContext({ viewport: { width: width ?? (phone ? 390 : 1280), height: height ?? (phone ? 844 : 800) }, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, timezoneId: 'America/New_York', permissions: ['clipboard-read', 'clipboard-write', ...permissions] });
+  const page = await ctx.newPage(), problems = [], tag = (dark ? 'd' : 'l') + (phone ? 'p' : 'w');
+  const trouble = (kind, words) => { problems.push(words); console.log(`[${kind}]`, words.slice(0, 400)); };
+  await page.clock.install({ time: at });
+  page.on('pageerror', (e) => trouble('error', `${e.message} ${e.stack ?? ''}`));
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load/.test(m.text())) trouble('console', m.text()); });
+  if (seed) await page.addInitScript((docs) => { if (!localStorage.getItem('fake-account')) localStorage.setItem('fake-account', JSON.stringify(docs)); }, person({ at, ...seed }));
+  await page.addInitScript(fakeClaude, fake);
+  if (extra) await page.addInitScript(extra);
+  await page.goto(s.url);
+  await page.waitForSelector('.dock, .welcome');
+  await page.evaluate(() => document.fonts.ready);
+  return {
+    page, problems, tag, url: s.url,
+    go: async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(400); },
+    /** A picture. Says so when the page is wider than the window, which it never should be. */
+    shot: async (name, full = true) => {
+      await page.waitForTimeout(200);
+      const [w, has] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      if (w > has + 1) trouble('sideways', `${name}: ${w} wide in a window of ${has}`);
+      await page.screenshot({ path: `${out}/${tag}-${name}.png`, fullPage: full });
+    },
+    close: async () => { await b.close(); s.close(); },
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const a = process.argv.slice(2), has = (x) => a.includes(x), val = (x, d) => (has(x) ? a[a.indexOf(x) + 1] : d), takes = ['--log', '--today', '--width', '--more', '--dist', '--out'], pages = a.filter((x, i) => !x.startsWith('--') && !takes.includes(a[i - 1]));
+  const o = await open({ phone: has('--phone'), dark: has('--dark'), width: val('--width') && Number(val('--width')), dist: val('--dist'), out: val('--out'), seed: { firms: !has('--empty'), stories: !has('--empty'), log: val('--log', has('--empty') ? 'none' : 'month'), today: val('--today', 'call'), more: Number(val('--more', 0)) } });
+  for (const h of pages) { await o.go(h); await o.shot(h + (has('--empty') ? '-empty' : '')); }
+  await o.close();
+}

@@ -1,0 +1,71 @@
+/** Selling the business: what is left for the owners, who gets which part of it, and what each of them and each lender made. */
+import { sum } from '~/core/num';
+import { irr } from '../tvm';
+import { isSenior } from './debt';
+import { callAt } from './run';
+import type { Exit, Holder, LboInput, LboResult, Opening, Tranche, YearRow } from './types';
+
+/** Closed form when nothing was paid out on the way, because this runs for every year on every move of a slider. */
+function earned(invested: number, dividends: readonly number[], proceeds: number): { moic: number | null; irr: number | null } {
+  if (invested <= 0) return { moic: null, irr: null };
+  const paid = sum(dividends), back = paid + proceeds, years = dividends.length;
+  return { moic: back / invested, irr: back <= 0 ? -1 : paid === 0 ? (back / invested) ** (1 / years) - 1 : irr([-invested, ...dividends.slice(0, -1), dividends[years - 1] + proceeds]) };
+}
+
+/** A sale at the end of the last of these years. A recap planned for that same year does not happen. */
+export function sell(input: LboInput, opening: Opening, years: readonly YearRow[], multiple: number): Exit {
+  const now = years[years.length - 1], year = now.year, { debt = [], management, recap } = input;
+  const ev = Math.max(0, multiple * now.ebitda), fees = (input.exit?.fees ?? 0) * ev, owed = now.debt - (now.recap?.borrowed ?? 0);
+  const premium = sum(debt.map((t, i) => now.loans[i].closing * callAt(t, year))) + (recap && year > recap.year ? now.loans[debt.length].closing * callAt(recap.loan, year - recap.year) : 0);
+  const left = ev - fees - owed - premium + now.cash, equity = left > 1e-9 ? left : 0, lost = left < -1e-9 ? -left : 0;
+
+  const dividends = years.map((y) => (y.year < year && y.recap ? y.recap.dividend : 0)), paid = sum(dividends), part = opening.sponsorShare;
+  const warrants = sum(debt.map((t) => t.warrants ?? 0)) * equity;
+  const options = (management?.options?.share ?? 0) * Math.max(0, equity - warrants - Math.max(0, (management?.options?.strike ?? 1) * opening.equity - paid));
+  const rest = equity - warrants - options, rollover = rest * (1 - part);
+  let ratchet = 0;
+  if (management?.ratchet && opening.sponsor > 0) {
+    const steps = [...management.ratchet].sort((a, b) => a.above - b.above), all = part * (rest + paid);
+    steps.forEach((s, i) => { ratchet += s.share * Math.max(0, Math.min(all, (steps[i + 1]?.above ?? Infinity) * opening.sponsor) - s.above * opening.sponsor); });
+    ratchet = Math.min(ratchet, part * rest);
+  }
+  const holder = (id: Holder['id'], name: string, invested: number, of: number, proceeds: number): Holder => ({ id, name, invested, dividends: of * paid, proceeds, ...earned(invested, dividends.map((d) => d * of), proceeds) });
+  const sponsor = holder('sponsor', 'Sponsor', opening.sponsor, part, part * rest - ratchet), holders = [sponsor];
+  if (opening.rollover > 0 || management) holders.push(holder('management', 'Management', opening.rollover, 1 - part, rollover + options + ratchet));
+  if (debt.some((t) => t.warrants)) holders.push(holder('warrants', 'Warrant holders', 0, 0, warrants));
+  return { year, multiple, ebitda: now.ebitda, ev, fees, debt: owed, premium, cash: now.cash, equity, lost, holders, management: { rollover, options, ratchet }, moic: sponsor.moic, irr: sponsor.irr };
+}
+
+export interface LenderReturn {
+  id: string;
+  name: string;
+  /** Handed over, after any discount. The fee goes to the banks that arranged the loan, so it is left out. */
+  lent: number;
+  /** Everything that comes back: interest, repayments, premiums and warrants. */
+  back: number;
+  /** Owed at exit and never paid. */
+  lost: number;
+  moic: number | null;
+  irr: number | null;
+}
+/** What each lender earns if the business is sold at the end of a year. When there is too little to go round, whoever is last in line loses first. */
+export function lenders({ input, loans, years, exits, exit: asked }: LboResult, year = asked.year): LenderReturn[] {
+  const { debt = [], recap } = input, exit = exits[year - 1], seen = years.slice(0, year), all: Tranche[] = [...debt, ...(recap && recap.year < year ? [recap.loan] : [])];
+  const shares = sum(debt.map((t) => t.warrants ?? 0)), pool = exit.holders.find((h) => h.id === 'warrants')?.proceeds ?? 0;
+  const claims = all.map((t, i) => seen[year - 1].loans[i].closing * (1 + callAt(t, year - (i < debt.length ? 0 : recap!.year)))), lost = all.map(() => 0);
+  let loss = exit.lost;
+  for (const i of all.map((_, k) => k).sort((a, b) => Number(isSenior(all[a])) - Number(isSenior(all[b])) || b - a)) { lost[i] = Math.min(loss, claims[i]); loss -= lost[i]; }
+  return all.map((t, i) => {
+    const recapped = i >= debt.length, handed = 1 - (t.discount ?? 0), flows: number[] = new Array(year + 1).fill(0);
+    let lent = 0, back = 0;
+    const out = (at: number, amount: number): void => { flows[at] -= amount; lent += amount; }, home = (at: number, amount: number): void => { flows[at] += amount; back += amount; };
+    out(0, loans[i].face * handed);
+    seen.forEach(({ loans: { [i]: r } }, k) => {
+      // A revolver and a recap lend at the end of a year. An add-on is bought when the year starts, so its loan goes out at the end of the one before, at face value
+      if (recapped) out(k + 1, r.added * handed); else out(t.kind === 'revolver' ? k + 1 : k, r.added);
+      home(k + 1, r.interest + r.required + r.swept + r.premium);
+    });
+    home(year, claims[i] - lost[i] + (shares > 0 ? (pool * (t.warrants ?? 0)) / shares : 0));
+    return { id: t.id, name: t.name, lent, back, lost: lost[i], moic: lent > 0 ? back / lent : null, irr: lent > 0 ? (back > 0 ? irr(flows) : -1) : null };
+  });
+}

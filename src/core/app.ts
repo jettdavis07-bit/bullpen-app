@@ -110,7 +110,7 @@ export function minutesByDay(m: Mind = mind()): Map<Day, number> {
 }
 
 /** Small per-feature settings that are not worth their own record: "sheet.hints", "session.keys"... */
-export const small = kit.record<Record<string, never> & { [k: string]: string | number | boolean }>('small', {});
+export const small = kit.record<{ [k: string]: string | number | boolean }>('small', {});
 
 // ------------------------------------------------------------------------------------------------ opening and joining
 

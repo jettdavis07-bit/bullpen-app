@@ -13,11 +13,15 @@ const BODY: Record<Toy['shape'], Pick<Look, 'size' | 'round'> & Partial<Look>> =
   hex: { size: [0.92, 0.92, 0.28], round: 0.06 }, wedge: { size: [0.8, 0.95, 0.36], round: 0.05 }, disc: { size: [0.92, 0.92, 0.26], round: 0.06 },
 };
 
+/** What stands behind the shelf. Colored acrylic only shows its color against something light. */
+export const SHELF = { light: '#e4e7f4', dark: '#a3abce' };
+const isLight = (field: string): boolean => { const [r, g, b] = rgb(field); return 0.21 * r + 0.72 * g + 0.07 * b > 0.4; };
+
 /** The sheet cast inside: engraved words, sized to fit. */
-function label(t: Pick<Toy, 'shape' | 'title' | 'line' | 'note' | 'tint'>): HTMLCanvasElement {
+function label(t: Pick<Toy, 'shape' | 'title' | 'line' | 'note'>, light: boolean): HTMLCanvasElement {
   const [a, b] = BODY[t.shape].size, w = 720, h = Math.round((w * b) / a), c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const x = c.getContext('2d')!, ink = t.tint === 1 ? '#14151c' : '#ffffff', fit = (text: string, font: (px: number) => string, px: number, most: number) => { let s = px; for (; s > 14; s -= 2) { x.font = font(s); if (x.measureText(text).width <= most) break; } return s; };
+  const x = c.getContext('2d')!, ink = light ? '#14151c' : '#ffffff', fit = (text: string, font: (px: number) => string, px: number, most: number) => { let s = px; for (; s > 14; s -= 2) { x.font = font(s); if (x.measureText(text).width <= most) break; } return s; };
   x.textAlign = 'center'; x.fillStyle = ink; x.textBaseline = 'alphabetic';
   if (t.shape === 'plate') {
     fit(t.title, (s) => `400 ${s}px "Libre Caslon Text", Georgia, serif`, h * 0.42, w * 0.84);
@@ -40,7 +44,7 @@ const wrap = (s: string, max = 13): string[] => { const out: string[] = []; for 
 
 export function Glass({ toy, width = 220, height = 240, field }: { toy: Pick<Toy, 'shape' | 'title' | 'line' | 'note' | 'tint' | 'seed'>; width?: number; height?: number; /** The color behind it, which the glass bends. */ field: string }) {
   const ref = useRef<HTMLCanvasElement>(null), still = useStill(), dark = useMedia('(prefers-color-scheme: dark)'), rest = ((toy.seed % 7) - 3) * 0.07 - 0.34, turn = useRef(rest), tip = useRef(0), [fonts, loaded] = useState(false), [works] = useState(canDraw);
-  const sheet = useMemo(() => (works ? label(toy) : null), [toy.title, toy.line, toy.note, toy.shape, toy.tint, fonts, works]);
+  const sheet = useMemo(() => (works ? label(toy, isLight(field)) : null), [toy.title, toy.line, toy.note, toy.shape, field, fonts, works]);
   const look = useMemo((): Look => ({ shape: toy.shape, ...BODY[toy.shape], tint: TINTS[toy.tint % TINTS.length], field: rgb(field) }), [toy.shape, toy.tint, field, dark]);
   const draw = (fine: boolean) => { if (ref.current && sheet) drawToy(ref.current, look, sheet, turn.current, tip.current, fine); };
   useEffect(() => { void Promise.all(['400 40px "Libre Caslon Display"', '400 40px "Libre Caslon Text"', 'italic 400 40px "Libre Caslon Text"'].map((f) => document.fonts?.load(f))).then(() => loaded(true), () => {}); }, []);

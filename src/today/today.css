@@ -117,7 +117,6 @@
   display: flex;
   gap: var(--s4);
   padding: var(--s4);
-  background: var(--field);
   overflow-x: auto;
 }
 

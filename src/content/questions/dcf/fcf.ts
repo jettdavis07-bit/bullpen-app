@@ -1,0 +1,215 @@
+/** Free cash flow, and the walk through a whole DCF. */
+import type { Question } from '~/core/exercise';
+
+export const questions: Question[] = [
+  {
+    id: 'dcf.fcf-01', skills: ['dcf.fcf', 'dcf.tv', 'dcf.wacc', 'dcf.discount'], level: 2, asks: 5,
+    ask: 'Walk me through a DCF.',
+    short: 'A DCF says a business is worth the cash it will make, counted in today’s money. First I forecast unlevered free cash flow for about five years. Then I put a terminal value on everything after that. I discount both back at WACC, and together they’re the enterprise value. Say the five years are worth $100m today and the terminal value is worth $255m. The business is worth $355m. I take off $55m of net debt, divide the $300m left by 10m diluted shares, and get $30 a share.',
+    full: 'Suppose someone offers to sell you a machine that hands out cash every year. You would ask how much, for how long, and how sure it is. A [[discounted cash flow]] asks the same about a company.\n\n1. **Forecast the cash.** [[unlevered free cash flow|Unlevered free cash flow]] is EBIT less tax, plus D&A, less capital spending, less any increase in working capital. Say it is $22m next year and grows 10% a year for five years.\n2. **Choose a discount rate.** Usually [[WACC]], the return lenders and shareholders expect between them. Say 10%.\n3. **Value the years after that.** Year 5 cash flow is $32.2m. Growing 2% a year from then on, the business will be worth $411m at the end of year 5. That is the [[terminal value]].\n4. **Bring it all to today.** Growth and the discount rate are both 10% here, so each forecast year is worth the same $20m today, $100m in all. The terminal value is worth $255m. Together, $355m.\n5. **Get to a share price.** Take off debt and add cash, $55m net. That leaves $300m for 10m shares, or $30 each.\n\n> say: Give the five steps in under a minute, then stop. The interviewer will pick the one they want to hear more about.',
+    points: [
+      { id: 'cash', text: 'Forecasts unlevered free cash flow, usually for five to ten years.', must: true },
+      { id: 'tv', text: 'Adds a terminal value for the years after the forecast.', must: true },
+      { id: 'discount', text: 'Discounts both at WACC to get enterprise value.', must: true },
+      { id: 'bridge', text: 'Takes off net debt and divides by diluted shares to get a price.' },
+    ],
+    trap: 'Calling the total of the discounted cash flows the equity value. The cash flows are before interest, so they add up to enterprise value. Debt still has to come off and cash go on.',
+    follow: [
+      { ask: 'Which step would you worry about most?', answer: 'The terminal value. Here it’s $255m of the $355m, about 72%, and it rests on two guesses: the discount rate and the growth rate after year five.' },
+      { ask: 'Why does debt come off at the end?', answer: 'The cash flows are before interest, so they belong to lenders and shareholders together. Lenders get paid first, and what’s left belongs to the shares.' },
+    ],
+    options: [
+      { text: 'Forecast cash flow before interest, add a terminal value, discount both at WACC, then take off net debt', correct: true, why: 'Cash flow before interest belongs to lenders and shareholders, so it goes with WACC and gives enterprise value.' },
+      { text: 'Forecast net income, add a terminal value, discount both at WACC, then take off net debt', why: 'Net income is after interest, so it belongs to shareholders only. It does not go with WACC, and it is not cash.' },
+      { text: 'Forecast cash flow before interest, add a terminal value, then discount only the terminal value', why: 'The forecast years are in the future as well. Each one has to be brought back to today.' },
+      { text: 'Forecast EBITDA for next year, multiply it by what similar companies trade at, then take off net debt', why: 'That is a comparable companies valuation. It never forecasts or discounts any cash.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-02', skills: ['dcf.fcf'], level: 1, asks: 5,
+    ask: 'Revenue is $500m. Cash costs are $380m, depreciation is $20m, capital spending is $30m, and working capital goes up by $5m. What’s unlevered free cash flow? Use a 25% tax rate.',
+    short: '$60m. Revenue less cash costs gives EBITDA of $120m. Take off $20m of depreciation and EBIT is $100m. Tax at 25% leaves $75m. Depreciation used no cash, so I add the $20m back. Then I take off $30m of capital spending and the $5m that went into working capital. That leaves $60m, which is there for lenders and shareholders together.',
+    full: 'There are two jobs here. First, find the profit after tax as if the company had no debt. Then fix the places where profit and cash are different.\n\n| | $m |\n|---|---:|\n| Revenue | 500 |\n| Cash costs | (380) |\n| **EBITDA** | **120** |\n| Depreciation | (20) |\n| **EBIT** | **100** |\n| Tax at 25% | (25) |\n| **EBIT after tax** | **75** |\n| Add back depreciation | 20 |\n| Capital spending | (30) |\n| Increase in working capital | (5) |\n| **Unlevered free cash flow** | **60** |\n\nThe fixes are easy to remember if you ask what the cash did. [[Depreciation]] lowered profit and used no cash. [[capital expenditures|Capital spending]] used cash and never touched profit this year. The $5m of [[working capital]] is goods on the shelf and bills that customers have not paid yet.',
+    points: [
+      { id: 'ebit', text: 'Gets to EBIT of $100m and taxes that: $75m after tax.', must: true },
+      { id: 'da', text: 'Adds back the $20m of depreciation.' },
+      { id: 'out', text: 'Takes off the $30m of capital spending and the $5m increase in working capital.', must: true },
+      { id: 'answer', text: 'Lands on $60m.' },
+    ],
+    trap: 'Adding the $5m. When working capital goes up, more cash is tied up in inventory and unpaid customer bills, so free cash flow goes down.',
+    follow: [
+      { ask: 'What if working capital had fallen by $5m?', answer: 'Then it lets cash out, and free cash flow is $70m.' },
+      { ask: 'Say working capital was $50m last year and is $62m now. Which number goes in?', answer: 'Only the change. $12m comes off, because the company had to put in $12m more cash. The first $50m was paid for in earlier years.' },
+    ],
+    options: [
+      { text: '$60m', correct: true, why: '$100m of EBIT less $25m of tax, plus $20m, less $30m, less $5m.' },
+      { text: '$70m', why: 'You added the increase in working capital. It uses cash, so it comes off.' },
+      { text: '$55m', why: 'You taxed EBITDA. Depreciation can be deducted, so the tax is on EBIT.' },
+      { text: '$40m', why: 'You left the depreciation out of the cash flow. It used no cash, so it goes back in.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-03', skills: ['dcf.fcf'], level: 2, asks: 4,
+    ask: 'EBITDA is close enough to cash flow. Why not just discount EBITDA?',
+    short: 'Because EBITDA leaves out three real bills: tax, capital spending and working capital. Take two companies with $100m of EBITDA each. An insurance broker spends $4m a year on equipment and has $72m left after tax. A trucking company has to spend $60m a year replacing trucks and has $30m left. Discount EBITDA and they look the same. On free cash flow, the broker is worth more than twice as much, at the same growth and risk.',
+    full: '[[EBITDA]] is good for comparing how well two companies run from day to day. It is a poor measure of what an owner can take out.\n\n| | Broker | Trucking |\n|---|---:|---:|\n| EBITDA | $100m | $100m |\n| Depreciation | $4m | $60m |\n| Tax at 25% of EBIT | $24m | $10m |\n| Capital spending | $4m | $60m |\n| **Free cash flow** | **$72m** | **$30m** |\n\nEach company here spends what it depreciates. Neither is growing, so [[working capital]] stays flat.\n\nIt is true that depreciation uses no cash. The trucks it stands for were paid for in cash, though, and the next ones will be too. The free cash flow line sees that. The EBITDA line does not.',
+    points: [
+      { id: 'capex', text: 'EBITDA ignores capital spending.', must: true },
+      { id: 'tax', text: 'EBITDA ignores tax.', must: true },
+      { id: 'wc', text: 'EBITDA ignores cash that goes into working capital.' },
+      { id: 'example', text: 'Shows two companies with the same EBITDA and different cash, such as $72m and $30m.' },
+    ],
+    trap: 'Saying EBITDA is cash because depreciation is a non-cash cost. The equipment still has to be replaced, and that takes cash every year.',
+    follow: [
+      { ask: 'Then why does everyone quote EBITDA multiples?', answer: 'They line companies up before tax, debt and depreciation choices, which makes a quick comparison fair. The market makes up for the rest by paying a lower multiple for a company that needs a lot of equipment.' },
+      { ask: 'Is EBITDA less capital spending good enough?', answer: 'It’s a fair shortcut, and lenders use it a lot. It still leaves out tax and working capital, which matter most when a company is very profitable or growing fast.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-04', skills: ['dcf.fcf', 'dcf.wacc'], level: 2, asks: 5,
+    ask: 'Interest is a real cash cost. Why do you leave it out of free cash flow?',
+    short: 'Because the discount rate already pays the lenders. WACC includes the cost of debt, so taking interest off the cash flow as well would charge for it twice. Unlevered free cash flow is what the business makes for everyone who put money in, before it gets split. With $60m a year, no growth and a 10% WACC, the business is worth $600m. Then I take off the debt, say $200m, and that’s where the lenders get their share.',
+    full: 'Think of a rental property. What the building earns in rent does not depend on how the owner paid for it. The mortgage only decides how the rent is shared with the bank.\n\nA company works the same way. [[unlevered free cash flow|Unlevered free cash flow]] is the rent. Lenders get their part in two places: their return is inside [[WACC]], and what they are owed comes off at the end as [[net debt]].\n\nHere is what happens if you take interest off as well. The company has $200m of debt at 8%, so $16m of interest, or $12m after tax.\n\n| | Right | Interest taken off too |\n|---|---:|---:|\n| Cash flow each year | $60m | $48m |\n| Divided by 10% | $600m | $480m |\n| Less debt | ($200m) | ($200m) |\n| **For shareholders** | **$400m** | **$280m** |\n\nThe lenders were charged for twice, and the shares look $120m too cheap.',
+    points: [
+      { id: 'wacc', text: 'The cost of debt is already in WACC.', must: true },
+      { id: 'twice', text: 'Taking interest off the cash flow too would count it twice.', must: true },
+      { id: 'everyone', text: 'The cash flow is for lenders and shareholders together, so it gives enterprise value.' },
+      { id: 'later', text: 'The debt comes off at the end, on the way to equity value.' },
+    ],
+    trap: 'Saying interest is left out because it is non-cash or one-off. It is paid in cash every year. It is left out because it is counted somewhere else.',
+    follow: [
+      { ask: 'The company also has to repay $50m of principal every year. Where does that go?', answer: 'Nowhere in unlevered cash flow. Repaying a loan moves money to the lenders and doesn’t change what the business makes. The whole debt comes off once, at the end.' },
+      { ask: 'What about the interest it earns on its cash?', answer: 'I leave that out too. The cash gets added at the end at full value, so counting its interest would count it twice.' },
+    ],
+    options: [
+      { text: 'The cost of debt is already inside WACC', correct: true, why: 'So taking interest off the cash flow would charge for the debt twice.' },
+      { text: 'Interest is a non-cash expense', why: 'It is paid in cash, usually every quarter or half year.' },
+      { text: 'Interest is too small to change the value', why: 'It can be large. In a buyout it can take half of EBITDA.' },
+      { text: 'Interest cannot be deducted from tax', why: 'It usually can be. That saving is counted in the after-tax cost of debt.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-05', skills: ['dcf.fcf', 'dcf.wacc', 'acct.tax'], level: 3, asks: 3,
+    ask: 'The company paid $20m of tax last year. Your model charges it $25m on the same profit. Why?',
+    short: 'My model taxes EBIT, as if the company had no debt. EBIT is $100m, so at 25% that’s $25m. The real company had $20m of interest to deduct, so it was taxed on $80m and paid $20m. The $5m gap is the tax its debt saved. I already count that saving in WACC, where I use the after-tax cost of debt. If I used the lower tax bill in the cash flow as well, I’d count it twice.',
+    full: 'Put the two calculations side by side.\n\n| | The company | The DCF |\n|---|---:|---:|\n| EBIT | $100m | $100m |\n| Interest | $20m | left out |\n| Taxed on | $80m | $100m |\n| Tax at 25% | $20m | $25m |\n\nNow follow the $5m. The company owes $250m at 8%, which is the $20m of interest. After tax the debt costs it 6%, or $15m. So the [[tax shield]], the $5m the company saves because interest is deductible, is already in the 6% that goes into [[WACC]].\n\nThe rule is that the saving goes in one place only. Nearly everyone puts it in the rate and taxes the full EBIT. The method that puts it on its own line is called [[adjusted present value]].',
+    points: [
+      { id: 'ebit', text: 'The DCF taxes EBIT, before any interest.', must: true },
+      { id: 'gap', text: 'The $5m gap is the tax saved on interest: 25% of $20m.', must: true },
+      { id: 'wacc', text: 'WACC already has that saving, through the after-tax cost of debt.', must: true },
+    ],
+    trap: 'Agreeing that the model is wrong and typing in $20m. That counts the interest saving once in the cash flow and again in WACC.',
+    follow: [
+      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. It runs out in the end, so I’d keep it out of the terminal value.' },
+      { ask: 'Which tax rate do you use?', answer: 'The rate on the next dollar of profit: 21% federal plus state tax, which comes to around 25% for many US companies. The rate a company reports can be lower because of credits or foreign income that may not last.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-06', skills: ['dcf.fcf'], level: 2, asks: 4,
+    ask: 'I’ll give you net income of $60m. Get me to unlevered free cash flow. Interest is $20m, depreciation is $30m, capital spending is $40m, working capital goes up $10m, and the tax rate is 25%.',
+    short: '$55m. Net income is after interest, so first I put the interest back, after tax. That’s $20m less the $5m of tax it saved, so $15m. Now I’m at $75m, which is what the company would have earned with no debt. Then the usual steps: add $30m of depreciation, take off $40m of capital spending and $10m of working capital. That leaves $55m.',
+    full: 'The job is to undo the debt, then turn profit into cash.\n\n| | $m |\n|---|---:|\n| Net income | 60 |\n| Interest after tax: 20 less 5 | 15 |\n| **Profit with no debt** | **75** |\n| Depreciation | 30 |\n| Capital spending | (40) |\n| Increase in working capital | (10) |\n| **Unlevered free cash flow** | **55** |\n\nYou can check the $75m from the top. $60m after a 25% tax is $80m before tax. Add the $20m of interest and [[EBIT]] is $100m. Tax that at 25% and you are at $75m again.\n\nWhy only $15m of the interest? Without the debt, the company would have kept the $20m, but it would have owed $5m more tax.',
+    points: [
+      { id: 'interest', text: 'Adds back interest after tax: $15m, not $20m.', must: true },
+      { id: 'da', text: 'Adds back depreciation of $30m.' },
+      { id: 'out', text: 'Takes off capital spending and the increase in working capital.' },
+      { id: 'answer', text: 'Lands on $55m.', must: true },
+    ],
+    trap: 'Adding back all $20m of interest. The company also saved $5m of tax on it, and without the debt that saving would be gone.',
+    follow: [
+      { ask: 'What if I start you from cash flow from operations?', answer: 'That’s $80m here: $60m plus $30m less $10m. I add back the $15m of after-tax interest and take off $40m of capital spending, and I’m at $55m again.' },
+      { ask: 'And if the company had no debt?', answer: 'Then there’s no interest to put back. Net income is already EBIT after tax, and I go straight to depreciation, capital spending and working capital.' },
+    ],
+    options: [
+      { text: '$55m', correct: true, why: '$60m plus $15m of after-tax interest, plus $30m, less $40m, less $10m.' },
+      { text: '$60m', why: 'You added back all $20m of interest. $5m of it was tax the company saved.' },
+      { text: '$40m', why: 'You left the interest out. This is the cash for shareholders before any loan payments.' },
+      { text: '$75m', why: 'You added the $10m of working capital. An increase uses cash.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-07', skills: ['dcf.fcf', 'acct.sbc'], level: 3, asks: 3,
+    ask: 'The company pays its engineers partly in stock. Do you add that back in free cash flow?',
+    short: 'I’d leave it in as a cost. No cash goes out this year, but the engineers would want cash if they didn’t get shares, and today’s owners pay for it by owning less of the company. Say free cash flow is $100m after $20m of stock pay. Adding it back makes it $120m, and the value goes up by 20%. Many banks and companies do add it back. If you do, you have to count all the shares they’ll hand out in the future.',
+    full: 'Suppose you own all 100 shares of a small company. You pay your staff partly with 2 new shares a year. After ten years there are 120 shares, and you own 83% of the company. No cash ever left, and you paid for it all the same.\n\nPeople add stock pay back because it is a [[non-cash expense]], like depreciation. There is a difference. Depreciation has a partner in the cash flow: the capital spending you subtract. [[stock-based compensation|Stock pay]] has no partner. Add it back and the cost is gone from the model.\n\nCounting diluted shares covers the stock already handed out. It says nothing about the shares that will be granted in years one to five, or in all the years inside the terminal value.\n\n> say: I treat it as a real cost. Plenty of models add it back, and then the future shares have to be counted somewhere.',
+    points: [
+      { id: 'position', text: 'Leaves it in as a cost, or adds it back and counts the future shares.', must: true },
+      { id: 'owners', text: 'Owners pay for it through dilution.', must: true },
+      { id: 'practice', text: 'Says that many banks and companies add it back.' },
+      { id: 'size', text: 'Shows the size: adding back $20m to $100m raises the value 20%.' },
+    ],
+    trap: 'Adding it back because it is non-cash, the same as depreciation. Depreciation is matched by capital spending, which you subtract. Nothing matches stock pay.',
+    follow: [
+      { ask: 'Doesn’t the diluted share count take care of it?', answer: 'Only for stock already granted. The pay for the next ten years hasn’t been handed out yet, so it isn’t in today’s share count.' },
+      { ask: 'Do you treat it the same way in EBITDA?', answer: 'Yes, as a cost. Software companies usually report an adjusted EBITDA with it added back, so I check which version a multiple is based on before I use it.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-08', skills: ['dcf.fcf', 'dcf.tv'], level: 2, asks: 4,
+    ask: 'How many years do you forecast in a DCF, and how do you decide?',
+    short: 'Five is the usual answer, and ten if the company is still changing fast. I forecast until the business has settled down: growth it can keep up, steady margins, steady capital spending. The terminal value assumes a settled business, so I can’t start it while sales are still growing 12% a year. For a company like that I’d go out ten years. For a packaging company that grows 3% every year, five is plenty.',
+    full: 'The terminal value treats every year after the forecast as ordinary. So the forecast has to run until the years really are ordinary.\n\nHere is what happens if you stop too early. A company makes $10m of free cash flow today. It will grow 20% next year, a little less each year after that, and 3% by year ten. The discount rate is 10%.\n\n- Forecast all ten years, then 3% growth: worth about **$290m**.\n- Stop after year five, then 3% growth: worth about **$254m**.\n\nThe second one is 12% too low. In year five the company was still growing 12%, and the short model made it drop to 3% overnight.\n\nSome businesses need something else. An oil field or a mine runs out, so you forecast to the last year and leave out the [[terminal value]]. For a company whose profits rise and fall with the economy, cover a full cycle and finish on an average year.',
+    points: [
+      { id: 'five', text: 'Five years is usual, up to ten for a fast-changing company.', must: true },
+      { id: 'steady', text: 'Forecast until growth, margins and capital spending are steady.', must: true },
+      { id: 'tv', text: 'The terminal value assumes a steady business.' },
+      { id: 'finite', text: 'Something that runs out, like an oil field, is forecast to the end.' },
+    ],
+    trap: 'Saying more years are always more accurate. Nobody knows year nine well. The extra years are there to let growth slow down gradually.',
+    follow: [
+      { ask: 'Why not forecast twenty years?', answer: 'You can when contracts or regulators make the cash predictable, such as a toll road or a pipeline. For most companies the later years are guesses, and the extra detail adds nothing you could defend.' },
+      { ask: 'What about a company that only starts making money in year six?', answer: 'Then five years shows nothing but losses, and all of the value sits in the terminal value. I’d go out ten years or more, to the point where it earns a normal margin.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-09', skills: ['dcf.fcf', 'acct.wc'], level: 3, asks: 3,
+    ask: 'EBITDA is $100m and free cash flow is zero. Is something wrong?',
+    short: 'Maybe not. I’d ask where the $100m went. Say $15m is tax, $10m is working capital and $75m is capital spending. If only $40m of that spending keeps today’s plants running, the other $35m is for growth, and the working capital probably is too. Without the growth, it would make about $45m a year. That’s a healthy company choosing to invest. If it takes all $75m just to stand still, it’s a weak business, and EBITDA is hiding that.',
+    full: 'Free cash flow of zero can mean two very different things. To tell them apart, split capital spending into upkeep and growth.\n\n| | Today | With no growth |\n|---|---:|---:|\n| EBITDA | $100m | $100m |\n| Tax | ($15m) | ($15m) |\n| Upkeep spending | ($40m) | ($40m) |\n| Growth spending | ($35m) | none |\n| Working capital | ($10m) | none |\n| **Free cash flow** | **zero** | **$45m** |\n\nTax here is 25% of $60m: EBITDA less $40m of depreciation.\n\nThen ask what the growth spending earns. $45m a year put into new plants that return 20% adds $9m of yearly profit each time, and that is a good use of the money. If the plants return 5%, the company would be worth more if it stopped building.',
+    points: [
+      { id: 'where', text: 'Asks where the cash went: tax, capital spending, working capital.', must: true },
+      { id: 'split', text: 'Splits capital spending into upkeep and growth.', must: true },
+      { id: 'fine', text: 'Says zero is fine if the growth spending earns a good return.' },
+      { id: 'bad', text: 'Says it is a bad sign if all of it is upkeep.' },
+    ],
+    trap: 'Calling it a bad company straight away. A growing business often spends everything it makes, and that can be the best use of the money.',
+    follow: [
+      { ask: 'How would you tell upkeep from growth spending?', answer: 'Ask management, then test the answer. Depreciation is a rough guide to upkeep. So is a year when sales were flat, because the company wasn’t building anything new then.' },
+      { ask: 'How would you value it?', answer: 'With a forecast long enough for the growth spending to slow down. Zero cash today says little about year ten. The value depends on what the new plants will earn.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-10', skills: ['dcf.fcf', 'acct.tax'], level: 3, asks: 3,
+    ask: 'The company has $100m of past losses it can still use against tax. How does that get into your DCF?',
+    short: 'I value the losses separately and add them. At a 25% tax rate they save $25m of tax, spread over the years the company can use them. US rules let past losses cover at most 80% of a year’s taxable income. With $50m of income a year, it uses $40m, $40m and $20m, and saves $10m, $10m and $5m. At a 10% discount rate, that’s worth about $21m today. I’d never let the low tax run into the terminal value, because the losses run out.',
+    full: 'A company that lost money in the past gets to deduct those losses from later profits. The unused part is called a [[net operating loss]]. It is worth the tax it saves, and saving tax later is worth less than saving it now.\n\n| Year | Losses used | Tax saved | Worth today at 10% |\n|---|---:|---:|---:|\n| 1 | $40m | $10m | $9.1m |\n| 2 | $40m | $10m | $8.3m |\n| 3 | $20m | $5m | $3.8m |\n| **Total** | **$100m** | **$25m** | **$21.1m** |\n\nThe $40m limit is 80% of $50m. It applies to losses from 2018 onward, which also never expire.\n\nIn the DCF itself, charge the full 25% every year, then add the $21m as its own line. The [[terminal value]] then rests on a normal tax bill.',
+    points: [
+      { id: 'saving', text: 'Worth the tax saved: 25% of $100m, or $25m before timing.', must: true },
+      { id: 'timing', text: 'Discounts it over the years it is used, to about $21m.' },
+      { id: 'tv', text: 'Keeps the low tax out of the terminal value.', must: true },
+      { id: 'limit', text: 'Knows there is a yearly limit: 80% of taxable income in the US.' },
+    ],
+    trap: 'Adding the full $100m. The losses are worth only the tax they save, and that comes in over several years.',
+    follow: [
+      { ask: 'If we buy the company, do we get the losses?', answer: 'In a purchase of the shares, yes, but US tax law then caps how much can be used each year. The cap is roughly what we paid for the equity times an interest rate the IRS publishes, so a small price can leave the losses stuck for years. If we buy only the assets, the losses stay with the seller.' },
+      { ask: 'Could you put it in the yearly cash flows instead?', answer: 'Yes. I’d lower the tax in the years the losses get used and go back to 25% before the final year. The answer is the same. On its own line it’s easier to check.' },
+    ],
+  },
+  {
+    id: 'dcf.fcf-11', skills: ['dcf.fcf', 'dcf.sens'], level: 2, asks: 3,
+    ask: 'Management’s plan has sales growing 20% a year and EBITDA margin going from 15% to 25%. Do you use it?',
+    short: 'I’d run it, with a more cautious case next to it. First I’d work out what the plan is really claiming. With $200m of sales today, five years at 20% gets to about $500m. At a 25% margin that’s about $124m of EBITDA, up from $30m. So it says profit will be four times as big in five years. I’d ask whether they’ve ever done that, whether any competitor earns 25%, and what they’d have to build and hire to get there.',
+    full: 'Bankers rarely write a client’s forecast from nothing. Management has a plan, and the job is to know what it assumes and what happens if it does not come true.\n\n- **Turn percentages into dollars.** Growth and margin multiply each other. Sales of $200m become $498m, and EBITDA goes from $30m to $124m.\n- **Compare with the record.** If sales grew 6% a year for the last five years, something has to be different now. Ask what.\n- **Compare with competitors.** If the best one earns a 19% margin, 25% needs a reason.\n- **Look for the cost.** Growth like that takes plants, people and working capital. Check that they are in the plan.\n\nThen build the cautious case. At 10% growth and an 18% margin, year-five EBITDA is $58m, less than half of the plan. Show what the company is worth both ways.',
+    points: [
+      { id: 'translate', text: 'Works out what the plan means: EBITDA about four times today’s.' },
+      { id: 'test', text: 'Tests it against the company’s history and its competitors.', must: true },
+      { id: 'second', text: 'Runs a more cautious case beside it.', must: true },
+      { id: 'cost', text: 'Asks what the growth needs in spending and people.' },
+    ],
+    trap: 'Leaving the plan alone and raising the discount rate because you do not believe it. Change the forecast, where everyone can see what you assumed.',
+    follow: [
+      { ask: 'The client insists on their numbers. What do you do?', answer: 'Show their case, call it the management case, and show the cautious one beside it. People can disagree with a number they can see.' },
+      { ask: 'Where would you look for an outside view?', answer: 'For a listed company, research analysts’ forecasts. For a private one, the growth and margins of listed competitors, and how close the company came to its own past budgets.' },
+    ],
+  },
+];

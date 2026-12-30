@@ -18,7 +18,8 @@ export type CalloutKind = 'tip' | 'trap' | 'rule' | 'say' | 'note';
 export type BlockNode =
   | { t: 'p'; c: Inline[] }
   | { t: 'h'; c: Inline[] }
-  | { t: 'ul' | 'ol'; items: Inline[][] }
+  | { t: 'ul'; items: Inline[][] }
+  | { t: 'ol'; from: number; items: Inline[][] }
   | { t: 'table'; head: Inline[][] | null; rows: Inline[][][]; right: boolean[] }
   | { t: 'math'; v: MathNode; src: string }
   | { t: 'call'; kind: CalloutKind; c: BlockNode[] };
@@ -34,6 +35,12 @@ export function parse(src: string): BlockNode[] {
 }
 
 const CALL = /^>\s*(?:(tip|trap|rule|say|note):\s*)?(.*)$/i, UL = /^\s*[-•]\s+(.*)$/, OL = /^\s*\d+[.)]\s+(.*)$/;
+/** A numbered list starts at 1, or goes on from the one before it. Any other number is the start of a sentence: "391. They are both..." */
+const startsList = (l: string, before: BlockNode[]): boolean => {
+  if (!OL.test(l)) return false;
+  const n = parseInt(l, 10), last = before.findLast((b) => b.t === 'ol');
+  return n === 1 || (last?.t === 'ol' && n === last.from + last.items.length);
+};
 const special = (l: string): boolean => /^\s*$/.test(l) || CALL.test(l) || UL.test(l) || OL.test(l) || /^\s*\|/.test(l) || /^###\s/.test(l) || /^\s*\{\{.*\}\}\s*$/.test(l);
 
 function blocks(lines: string[]): BlockNode[] {
@@ -54,7 +61,7 @@ function blocks(lines: string[]): BlockNode[] {
       out.push({ t: 'call', kind, c: blocks(inner) });
       continue;
     }
-    const isList = UL.test(l) ? UL : OL.test(l) ? OL : null;
+    const isList = UL.test(l) ? UL : startsList(l, out) ? OL : null;
     if (isList) {
       const items: string[] = [];
       for (; i < lines.length; i++) {
@@ -63,7 +70,7 @@ function blocks(lines: string[]): BlockNode[] {
         else if (items.length && /^\s{2,}\S/.test(lines[i])) items[items.length - 1] += ' ' + lines[i].trim();
         else break;
       }
-      out.push({ t: isList === UL ? 'ul' : 'ol', items: items.map((x) => inline(x)) });
+      out.push(isList === UL ? { t: 'ul', items: items.map((x) => inline(x)) } : { t: 'ol', from: parseInt(l, 10), items: items.map((x) => inline(x)) });
       continue;
     }
     if (/^\s*\|/.test(l)) {
@@ -125,7 +132,7 @@ export function text(src: string): string {
   const bl = (b: BlockNode): string => {
     switch (b.t) {
       case 'p': case 'h': return of(b.c);
-      case 'ul': case 'ol': return b.items.map((x, i) => (b.t === 'ol' ? `${i + 1}. ` : '- ') + of(x)).join('\n');
+      case 'ul': case 'ol': return b.items.map((x, i) => (b.t === 'ol' ? `${b.from + i}. ` : '- ') + of(x)).join('\n');
       case 'table': return [...(b.head ? [b.head] : []), ...b.rows].map((r) => r.map(of).join(' | ')).join('\n');
       case 'math': return b.src;
       case 'call': return b.c.map(bl).join('\n');
