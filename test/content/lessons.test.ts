@@ -1,11 +1,11 @@
-/** Every lesson. To run one topic or one lesson: ONLY=acct npx vitest run test/content/lessons.test.ts, or ONLY=acct.da. The checks are in test/learn/lesson-check.ts. */
+/** Every lesson. To run one topic or one lesson: ONLY=acct npx vitest run test/content/lessons.test.ts, or ONLY=acct.da,ev. The checks are in test/learn/lesson-check.ts. */
 import { describe, expect, it } from 'vitest';
 import type { Lesson } from '~/core/lesson';
 import { text } from '~/core/rich';
 import { lessonProblems } from '../learn/lesson-check';
 
-const [topic, skill] = (process.env.ONLY ?? '').split('.');
-const files = Object.entries(import.meta.glob<{ lesson?: Lesson }>('../../src/content/lessons/*/*.ts')).filter(([p]) => !/\/_[^/]+$/.test(p) && (!topic || p.includes(`/lessons/${topic}/${skill ? `${skill}.ts` : ''}`)));
+const only = (process.env.ONLY ?? '').split(',').filter(Boolean).map((x) => { const [topic, skill] = x.split('.'); return `/lessons/${topic}/${skill ? `${skill}.ts` : ''}`; });
+const files = Object.entries(import.meta.glob<{ lesson?: Lesson }>('../../src/content/lessons/*/*.ts')).filter(([p]) => !/\/_[^/]+$/.test(p) && (!only.length || only.some((x) => p.includes(x))));
 const all = await Promise.all(files.map(async ([path, load]) => ({ path, name: path.split('/lessons/')[1], lesson: (await load()).lesson })));
 
 describe('lessons', () => {

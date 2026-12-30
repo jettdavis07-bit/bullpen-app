@@ -58,9 +58,10 @@ export const cellText = (v: number, unit: Unit): string => fmt(v, unit);
 const FIRST = ['Alder', 'Brazos', 'Cobalt', 'Dover', 'Elgin', 'Fairmont', 'Garnet', 'Harlow', 'Ibis', 'Juniper', 'Keystone', 'Linden', 'Mercer', 'Norwood', 'Orchard', 'Pinnacle', 'Quarry', 'Ridgeway', 'Sterling', 'Tremont', 'Upland', 'Vantage', 'Westbury', 'Yarrow', 'Zephyr', 'Bluebonnet', 'Copperfield', 'Larkspur', 'Montrose', 'Saltgrass'];
 const KINDS: Record<string, string[]> = {
   industrial: ['Tool', 'Controls', 'Fasteners', 'Industries', 'Machine Works'], consumer: ['Foods', 'Home', 'Outdoor', 'Brands', 'Pet Supply'], health: ['Dental', 'Diagnostics', 'Home Health', 'Medical Supply'],
-  software: ['Software', 'Data', 'Systems', 'Cloud'], services: ['Staffing', 'Logistics', 'Facility Services', 'Security'], energy: ['Petroleum', 'Resources', 'Midstream', 'Energy Services'],
+  software: ['Software', 'Data', 'Systems', 'Cloud'], services: ['Staffing', 'Logistics', 'Facility Services', 'Security'],
 };
-export type Sector = 'industrial' | 'consumer' | 'health' | 'software' | 'services' | 'energy';
+/** Oil and gas is not one of them: put together with these first words, most of its names belong to a real company. */
+export type Sector = 'industrial' | 'consumer' | 'health' | 'software' | 'services';
 export const companyName = (rng: Rng, sector?: Sector): string => `${rng.pick(FIRST)} ${rng.pick(KINDS[sector ?? rng.pick(['industrial', 'consumer', 'health', 'software', 'services'])])}`;
 /** Two or more names that share no word. */
 export function companyNames(rng: Rng, count: number, sector?: Sector): string[] {
