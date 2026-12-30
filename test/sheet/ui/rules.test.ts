@@ -1,9 +1,9 @@
 /** The rules behind the keys: what cannot be changed, the blanks of a lab, formulas that point at other sheets or cannot be read, and what copying hands to other programs. */
 import { describe, expect, it } from 'vitest';
-import { a1, Book, blanked, buildBook, cell, ref, row, sheet, show } from '~/sheet/engine';
+import { a1, Book, blanked, buildBook, cell, entry, ref, row, sheet, show, table } from '~/sheet/engine';
 import { formatName, FORMATS, withDecimals } from '~/sheet/ui/formats';
 import { inFormat, spoken } from '~/sheet/ui/says';
-import { reveal, Shape, type Sizes } from '~/sheet/ui/shape';
+import { linesOf, reveal, Shape, type Sizes } from '~/sheet/ui/shape';
 import { SheetState, type Told } from '~/sheet/ui/state';
 import { closed, takesRef, wordEnd } from '~/sheet/ui/typing';
 import { chosen, hit, play, sheetOf, shown, stateOf, typed, where, type Cells } from './hands';
@@ -325,5 +325,24 @@ describe('where things are on the screen', () => {
   it('scrolls as little as it can', () => {
     // A window of 100 with 20 of it covered: what is inside stays, what is below comes just into view, what is above goes under the frozen rows.
     expect([reveal(50, 100, 20, 80, 104), reveal(0, 100, 20, 200, 224), reveal(200, 100, 20, 210, 234), reveal(10, 100, 20, 0, 24)]).toEqual([50, 124, 190, 0]);
+  });
+});
+
+describe('a heading of two lines', () => {
+  const long = (t: string): number => t.length, sizes: Sizes = { row: 20, digit: 7, pad: 5, most: 300 };
+  const book = new Book(buildBook({ sheets: [sheet('Model', [cell('tax', 'Tax rate', 0.25, 'percent'), table('pay', 'Payment', [{ key: 'worth', label: 'Years times worth' }, { key: 'paid', label: 'Paid' }], [entry('one', 'First', { worth: 1, paid: 2 }), entry('two', 'Second', { worth: 3, paid: 4 })])])] }).data);
+  it('breaks between words, and a long word gets a line of its own', () => {
+    expect([linesOf('Years times worth', 17, long), linesOf('Years times worth', 11, long), linesOf('Years times worth', 10, long), linesOf('Uncollateralized loans', 5, long), linesOf('', 5, long)]).toEqual([1, 2, 3, 2, 1]);
+  });
+  it('makes its row higher, moves what is below down, and the cell under any place is still the one that is drawn there', () => {
+    const s = new Shape(book, 'Model', sizes), used = book.used('Model')!, rows = s.rows(0, used.bottom + 3), tall = rows.filter((r) => s.rowH(r) > 20);
+    expect(tall).toHaveLength(1);
+    const [r] = tall;
+    expect(book.typed({ sheet: 'Model', row: r, col: 0 })).toBe('Payment');
+    // Lines are 14 apart in a row of 20, so two of them need 34.
+    expect([s.rowH(r), s.rowY(r), s.rowY(r + 1), s.rowY(r + 2)]).toEqual([34, r * 20, r * 20 + 34, r * 20 + 54]);
+    for (let y = 0; y < s.rowY(used.bottom + 2); y++) { const at = s.rowAt(y); expect(y >= s.rowY(at) && y < s.rowY(at) + s.rowH(at), `${y} is in row ${at}`).toBe(true); }
+    expect(s.bands(rows).map((b) => [b.y, b.each])).toEqual([[0, 20], [r * 20, 34], [r * 20 + 34, 20]]);
+    expect(s.bands(rows).reduce((n, b) => n + b.h, 0)).toBe(s.rowY(rows.at(-1)! + 1));
   });
 });
