@@ -8,12 +8,18 @@ import * as sources from '~/content/models/lbo/sources';
 import * as two from '~/content/models/lbo/two-loans';
 import * as from from '~/content/models/lbo/where-from';
 import * as whole from '~/content/models/lbo/whole';
+import * as merger from '~/content/models/ma/_page';
+import * as eps from '~/content/models/ma/accretion';
+import * as purchase from '~/content/models/ma/purchase';
+import * as mergers from '~/content/models/ma/whole';
 import { Rng } from '~/core/rng';
 import { loan, runLbo, solveEntry, valueBridge, type LboInput, type LboResult } from '~/finance/lbo';
+import { runMerger, synergiesToBreakEven, type MergerInput } from '~/finance/merger';
+import { runPurchase } from '~/finance/ppa';
 import { Book, mark } from '~/sheet/engine';
 import { holds, made } from './_all';
 
-holds([...sources.models, ...paper.models, ...two.models, ...from.models, ...highest.models, ...whole.models]);
+holds([...sources.models, ...paper.models, ...two.models, ...from.models, ...highest.models, ...whole.models, ...eps.models, ...purchase.models, ...mergers.models]);
 
 const seeds = (n: number): Rng[] => Array.from({ length: n }, (_, i) => new Rng(`numbers ${i}`));
 
@@ -200,5 +206,77 @@ describe('the buyout with five mistakes', () => {
       expect(run.planted!.filter((p) => p.at.col > 2), 'four sit in a row with other years').toHaveLength(4);
     }
     expect([short, open, price].every((n) => n > 3), `each kind comes up: ${short}, ${open}, ${price}`).toBe(true); expect(sideways).toBe(160);
+  });
+});
+
+describe('accretion and dilution', () => {
+  const inputOf = (o: eps.Offer): MergerInput => ({
+    buyer: { netIncome: o.buyer.income, shares: o.buyer.shares, price: o.buyer.price, taxRate: o.tax }, target: { netIncome: o.target.income, shares: o.target.shares, price: o.target.price, taxRate: o.tax },
+    offer: { premium: o.premium }, mix: { cash: o.cash, stock: o.stock, debt: 1 - o.cash - o.stock }, cashRate: o.cashRate, debtRate: o.debtRate, synergies: { yearly: o.synergies }, years: 1,
+  });
+  it('agrees with our merger engine', () => {
+    for (const rng of seeds(20)) {
+      const o = eps.draw(rng), { n } = reading(eps.build(o)), r = runMerger(inputOf(o));
+      expect(n('price')).toBeCloseTo(r.price.equity, 6); expect(n('issued')).toBeCloseTo(r.funding.newShares, 9); expect(n('debt')).toBeCloseTo(r.funding.debt, 6);
+      expect(n('together')).toBeCloseTo(r.years[0].netIncome, 6); expect(n('eps')).toBeCloseTo(r.years[0].eps, 9); expect(n('change')).toBeCloseTo(r.years[0].percent!, 9); expect(n('owned')).toBeCloseTo(r.ownership.target, 9);
+      expect(n('needed')).toBeCloseTo(synergiesToBreakEven(inputOf(o)).needed, 6);
+      // With exactly that much in synergies, nothing changes.
+      expect(reading(eps.build({ ...o, synergies: n('needed') })).n('change')).toBeCloseTo(0, 9);
+    }
+  });
+  it('raises earnings per share in some draws and lowers them in others', () => {
+    const up = seeds(60).map((rng) => reading(eps.build(eps.draw(rng))).n('change')), good = up.filter((x) => x > 0).length;
+    expect(good).toBeGreaterThan(18); expect(good).toBeLessThan(54); expect(Math.max(...up.map(Math.abs))).toBeLessThan(0.15);
+  });
+});
+
+describe('where the price goes', () => {
+  it('agrees with our purchase accounting, year by year', () => {
+    for (const rng of seeds(20)) {
+      const p = purchase.draw(rng), { n } = reading(purchase.build(p)), r = runPurchase({ price: p.price, bookEquity: purchase.equityOf(p.target), oldGoodwill: p.target.goodwill, writeUps: { intangibles: p.names, years: p.life, ppe: p.up, ppeYears: p.years }, taxRate: p.tax });
+      expect(n('rest')).toBeCloseTo(r.goodwill, 9); expect(-n('dtl')).toBeCloseTo(r.deferredTax, 9); expect(n('fair')).toBeCloseTo(r.netAssets, 9); expect(n('check')).toBe(0);
+      purchase.YEARS.forEach((y, i) => { expect(n('hit', y)).toBeCloseTo(-r.years[i].netIncome, 9); expect(n('left', y)).toBeCloseTo(r.years[i].deferredTax, 9); });
+    }
+  });
+  it('balances for both companies and together, with money left in the bank', () => {
+    for (const rng of seeds(60)) {
+      const p = purchase.draw(rng), { n } = reading(purchase.build(p));
+      expect(n('assets', 'b')).toBeCloseTo(n('claims', 'cb'), 9); expect(n('assets', 't')).toBeCloseTo(n('claims', 'ct'), 9); expect(n('assets', 'x')).toBeCloseTo(n('claims', 'cx'), 9);
+      expect(n('equity', 'cboth')).toBe(purchase.equityOf(p.buyer)); expect(n('equity', 'ct')).toBeGreaterThan(100); expect(n('cash', 'both')).toBeGreaterThan(50); expect(n('rest')).toBeGreaterThan(0); expect(n('left', 2031)).toBeGreaterThan(0);
+      // "A quarter of that back": goodwill is lower by the write-ups less the tax on them.
+      expect(n('rest')).toBeCloseTo(p.price - (purchase.equityOf(p.target) - p.target.goodwill) - 0.75 * (p.names + p.up), 9);
+    }
+  });
+});
+
+describe('a merger over three years', () => {
+  const inputOf = (m: merger.Merger): MergerInput => ({
+    buyer: { netIncome: m.buyer.income, shares: m.buyer.shares, price: m.buyer.price, taxRate: m.tax, ebitda: m.buyer.ebitda, debt: m.buyer.debt }, target: { netIncome: m.target.income, shares: m.target.shares, price: m.target.price, taxRate: m.tax, ebitda: m.target.ebitda, debt: m.target.debt },
+    offer: { premium: m.premium }, mix: { cash: m.cash, stock: m.stock, debt: 1 - m.cash - m.stock }, cashRate: m.cashRate, debtRate: m.debtRate, fees: { deal: m.dealFee, financing: m.loanFee, term: m.feeYears }, synergies: { yearly: m.synergies, reached: m.reached }, writeUps: { intangibles: m.names, years: m.life }, years: 3,
+  });
+  it('agrees with our merger and purchase engines', () => {
+    for (const rng of seeds(20)) {
+      const m = merger.draw(rng), { n } = reading(merger.build(m, 'A', 'B')), r = runMerger(inputOf(m));
+      expect(n('price')).toBeCloseTo(r.price.equity, 6); expect(n('cash')).toBeCloseTo(r.funding.cash + r.funding.fees, 6); expect(n('issued')).toBeCloseTo(r.funding.newShares, 9); expect(n('owned')).toBeCloseTo(r.ownership.target, 9); expect(n('leverage')).toBeCloseTo(r.years[0].leverage!, 9);
+      expect(n('goodwill')).toBeCloseTo(runPurchase({ price: n('price'), bookEquity: m.target.book, writeUps: { intangibles: m.names, years: m.life }, taxRate: m.tax }).goodwill, 6);
+      merger.YEARS.forEach((y, i) => {
+        expect(n('together', y)).toBeCloseTo(r.years[i].netIncome, 6); expect(n('eps', y)).toBeCloseTo(r.years[i].eps, 9); expect(n('change', y)).toBeCloseTo(r.years[i].percent!, 9); expect(n('change_before', y)).toBeCloseTo(r.years[i].cashPercent!, 9);
+        expect(n('needed', y)).toBeCloseTo(synergiesToBreakEven(inputOf(m), i + 1).needed, 6);
+      });
+    }
+  });
+  it('is a deal a board would look at', () => {
+    let turns = 0;
+    for (const rng of seeds(60)) {
+      const { n } = reading(merger.build(merger.draw(rng), 'A', 'B')), change = merger.YEARS.map((y) => n('change', y));
+      expect(n('goodwill')).toBeGreaterThan(0); expect(n('leverage')).toBeGreaterThan(0.8); expect(n('leverage')).toBeLessThan(4); expect(Math.max(...change.map(Math.abs))).toBeLessThan(0.15);
+      expect(change[2], 'it gets better as the synergies arrive').toBeGreaterThan(change[0]);
+      if (change[0] < 0 && change[2] > 0) turns++;
+    }
+    expect(turns, 'draws that start dilutive and turn').toBeGreaterThan(5);
+  });
+  it('shows all four mistakes, three of them in rows', () => {
+    const task = mergers.models.find((m) => m.id === 'ma.careless')!;
+    for (let i = 1; i <= 40; i++) { const run = made(task, i); expect(shows(run), `draw ${i}`).toBe(true); expect(run.planted).toHaveLength(4); expect(new Set(run.planted!.map((p) => `${p.at.row},${p.at.col}`)).size).toBe(4); expect(new Set(run.planted!.slice(1).map((p) => p.at.col)).size, 'a year each').toBe(3); }
   });
 });
