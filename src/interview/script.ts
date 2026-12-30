@@ -63,6 +63,12 @@ export function aloud(ex: Exercise): { ask: string; figures: Figure[] } | null {
   if (ask.split(/\s+/).length > 75 || /undefined|NaN/.test(ask)) return null;
   return { ask, figures: ex.fields.map((f) => ({ label: f.label, unit: f.unit, answer: f.answer, shown: fmt(f.answer, f.unit, { decimals: f.decimals, trim: true, parens: false }) })) };
 }
+/** As many of these sentences as fit, and never half of one. */
+function upTo(max: number, says: readonly string[]): string {
+  let out = '';
+  for (const s of says) { if (out && out.length + 1 + s.length > max) break; out = out ? `${out} ${s}` : s; }
+  return out;
+}
 function fromDrill(d: Drill, level: Level, seed: number): Item | null {
   let ex: Exercise;
   try { ex = build(d, seed, level); } catch { return null; } // one broken drill must not end an interview
@@ -70,7 +76,7 @@ function fromDrill(d: Drill, level: Level, seed: number): Item | null {
   if (!a || !ex.solution.answer) return null;
   const steps = ex.solution.steps.map((s) => plainText(s.say)).filter(Boolean);
   return {
-    id: ex.item, slot: 'tech', lead: '', ask: a.ask, skills: [...ex.skills], level: ex.level, asks: skill(ex.skills[0]).asks, good: [plainText(ex.solution.answer), ...steps].join(' ').slice(0, 900), trap: undefined, follow: [], hints: (ex.hints ?? []).map(plainText), expect: [30, 50, 75][ex.level - 1], seed, figures: a.figures,
+    id: ex.item, slot: 'tech', lead: '', ask: a.ask, skills: [...ex.skills], level: ex.level, asks: skill(ex.skills[0]).asks, good: upTo(900, [plainText(ex.solution.answer), ...steps]), trap: undefined, follow: [], hints: (ex.hints ?? []).map(plainText), expect: [30, 50, 75][ex.level - 1], seed, figures: a.figures,
     points: [...a.figures.map((f, i) => ({ id: `n${i}`, text: `${f.label}: ${f.shown}.`, must: true })), { id: 'how', text: 'Says how they got there, step by step.' }],
   };
 }

@@ -9,6 +9,7 @@ import { decide, stood, weigh, type Call, type Verdict } from './decide';
 import { deliver, pieces, type Delivery, type Measure } from './delivery';
 import { covered, quote, tidy, withoutOrders } from './marks';
 import { isTheme, themeName } from './own';
+import { youDidNot } from './points';
 import { sentences } from './reply';
 import type { Kept } from './tape';
 import type { Note, Tape, Turn } from './types';
@@ -42,7 +43,7 @@ export function because(t: Tape): { helped: string; worry: string } {
   const s = stood(t.turns), best = s.best && notes(s.best).good, fix = s.worry && notes(s.worry).fix, gone = s.worry && missed(s.worry)[0];
   return {
     helped: s.best ? `Your best moment was ${named(s.best)}. ${best?.text ?? (s.best.score! >= 0.95 ? 'You covered everything a good answer needs.' : 'You covered most of what a good answer needs.')}` : '',
-    worry: s.worry ? `What would worry me is ${named(s.worry)}. ${s.worry.blank ? 'You had nothing to say, and it comes up a lot.' : (fix?.text ?? (gone ? `What was missing: ${lower(text(gone.text))}` : 'The answer was thinner than it should be.'))}` : '',
+    worry: s.worry ? `What would worry me is ${named(s.worry)}. ${s.worry.blank ? 'You had nothing to say, and it comes up a lot.' : (fix?.text ?? (gone ? youDidNot(gone.text, s.worry.item.slot) : 'The answer was thinner than it should be.'))}` : '',
   };
 }
 
@@ -115,7 +116,7 @@ const FIT_WORK: Partial<Record<SkillId, { todo: string; link: Work['link'] }>> =
 export function three(t: Tape, d: Delivery): Work[] {
   const work: Work[] = stood(t.turns).gains.filter((g) => g.turns.some((x) => x.score! < 0.75)).map((g) => {
     const worst = [...g.turns].sort((a, b) => a.score! - b.score!)[0], gone = missed(worst)[0], fit = FIT_WORK[g.id], q = `You were asked “${worst.item.ask.length > 110 ? `${worst.item.ask.slice(0, 105).replace(/\s+\S*$/, '')}...` : worst.item.ask}”`;
-    return { id: g.id, title: skill(g.id).name, why: worst.blank ? `${q} and had no answer.` : `${q}${gone ? ` What was missing: ${lower(text(gone.text))}` : ' and the answer was thin.'}`, todo: fit?.todo ?? `Work through ${lower(skill(g.id).name)} until you can ${lower(skill(g.id).can)}`, link: fit?.link ?? { to: 'skill', skill: g.id } };
+    return { id: g.id, title: skill(g.id).name, why: worst.blank ? `${q} and had no answer.` : `${q}${gone ? ` ${youDidNot(gone.text, worst.item.slot)}` : ' and the answer was thin.'}`, todo: fit?.todo ?? `Work through ${lower(skill(g.id).name)} until you can ${lower(skill(g.id).can)}`, link: fit?.link ?? { to: 'skill', skill: g.id } };
   });
   const rank: Record<Measure['state'], number> = { fix: 0, watch: 1, good: 2 }, said = d.measures.filter((m) => m.state !== 'good' && m.todo).sort((a, b) => rank[a.state] - rank[b.state]).map((m): Work => ({ id: m.id, title: m.name, why: `${m.value}. ${m.line}`, todo: m.todo!, link: null }));
   const spoken = said.slice(0, work.length >= 2 ? 1 : 3), first = work.slice(0, 3 - Math.min(1, spoken.length));

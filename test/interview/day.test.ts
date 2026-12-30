@@ -4,7 +4,8 @@ import type { CastId, Question } from '~/core/exercise';
 import { Rng } from '~/core/rng';
 import { skill, topicOf, type SkillId } from '~/core/skills';
 import { MINUTE } from '~/core/time';
-import { allDays, askedFor, canDecide, closing, dayToy, days, decisionAt, didNot, LENGTHS, newDay, nextStart, openDay, OFFER_WORDS, outcome, phoneCall, readTalk, retime, seatPlan, seats, skipFor, talkPrompt, toyId, viewOf, workFrom, worksAsTalk, worries, written, type DayPlan, type Dated, type Length } from '~/interview/day';
+import { allDays, askedFor, canDecide, closing, dayToy, days, decisionAt, LENGTHS, newDay, nextStart, openDay, OFFER_WORDS, outcome, phoneCall, readTalk, retime, seatPlan, seats, skipFor, talkPrompt, toyId, viewOf, workFrom, worksAsTalk, worries, written, type DayPlan, type Dated, type Length } from '~/interview/day';
+import { didNot, youDidNot } from '~/interview/points';
 import type { Offer } from '~/interview/decide';
 import { FIXED } from '~/interview/own';
 import { gather, GROUND, next, wentBadly } from '~/interview/script';
@@ -235,6 +236,9 @@ describe('what they say without Claude', () => {
       ['Goes back to **cash**.', 'they did not go back to cash'], ['Gets to EBIT of $100m and taxes that: $75m after tax.', 'they did not get to EBIT of $100m and tax that'], ['Taxes are paid later.', ''], ['Unlevers each one with its own debt.', 'they did not unlever each one with its own debt'],
       ['Steady, predictable cash flow.', ''], ['Shares rise by 10m.', ''], ['Cash does not change.', ''],
     ]) expect(didNot(point), point).toBe(said);
+    expect(youDidNot('Says what they did themselves, step by step.', 'story')).toBe('You did not say what you did yourself, step by step.');
+    expect(youDidNot('Says who they pay first.', 'tech')).toBe('You did not say who they pay first.');
+    expect(youDidNot('It has to be told to the buyers.', 'judge')).toBe('What was missing: it has to be told to the buyers.');
   });
   it('says “I asked about that too” only when both of them asked a finance question on it', () => {
     let n = 0;

@@ -487,14 +487,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4) var(--s6);
-  padding: var(--s5);
-  background: var(--field);
-  color: var(--on-field);
 }
 .shelf-glass {
   display: grid;
   place-items: center;
   overflow: hidden;
+  padding: var(--s4);
 }
 .shelf-words {
   display: grid;
@@ -502,7 +500,7 @@
   align-content: center;
 }
 .shelf-words > p {
-  color: var(--on-field-2);
+  color: var(--ink-2);
 }
 .shelf-words ul {
   list-style: none;
@@ -518,14 +516,14 @@
   min-block-size: 56px;
   align-content: center;
   padding: 8px 12px;
-  border-block-end: 1px solid var(--field-rule);
+  border-block-end: 1px solid var(--rule);
 }
 .shelf-words li button[aria-pressed='true'] {
-  background: rgb(255 255 255 / 0.14);
+  background: var(--well);
 }
 .shelf-words li span,
 .shelf-words li small {
-  color: var(--on-field-2);
+  color: var(--ink-2);
   font-size: var(--t-s);
 }
 .shelf-words li small {

@@ -96,7 +96,7 @@ function SetUp({ eye, onIn }: { eye: Eye; onIn(): void }) {
   const start = async (camera: boolean) => {
     if (busy) return;
     work(true);
-    small.set({ 'camera.count': rules.count, 'camera.answer': rules.answer, 'camera.again': rules.again } as unknown as Parameters<typeof small.set>[0]);
+    small.set({ 'camera.count': rules.count, 'camera.answer': rules.answer, 'camera.again': rules.again });
     // No sums in one of these, and leaving them out saves building every one in the bank.
     const plan = planFor({ who: 'dana', kind: 'first', minutes: Math.ceil((rules.count * (THINK + rules.answer)) / 60), seed: newSeed() }), items = pickSet(gather(plan, { ...fair(await loadBank(plan)), drills: [] }), rules.count, plan.seed, plan.recent), run = { ...begun(newTape(plan, 'camera', ai.get() !== 'off'), items, rules), camera };
     if (!camera) { onIn(); save(toThink(run)); return; }

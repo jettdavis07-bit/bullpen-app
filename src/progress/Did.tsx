@@ -4,10 +4,11 @@ import { toys, type Done } from '~/core/app';
 import { many, minutes, say } from '~/core/fmt';
 import type { Mind } from '~/core/mastery';
 import { near, shortDay } from '~/core/time';
-import { Glass } from '~/lucite/Glass';
+import { Glass, SHELF } from '~/lucite/Glass';
 import { canDraw } from '~/lucite/render';
 import { Chart } from '~/ui/charts/Chart';
 import { usePhone, useStill } from '~/ui/hooks';
+import { useDark } from '~/ui/Shell';
 import { Part } from './parts';
 import { did, weeks } from './record';
 import { dayAt } from './stand';
@@ -26,11 +27,11 @@ export function Did({ m, things }: { m: Mind; things: (Done & { id: string })[] 
 
 /** One piece of glass at a time, large, with the rest beside it. */
 export function Shelf() {
-  const all = toys.all().sort((a, b) => b.at - a.at), [id, pick] = useState(''), phone = usePhone(), still = useStill(), [drawn] = useState(canDraw), on = all.find((t) => t.id === id) ?? all[0];
+  const all = toys.all().sort((a, b) => b.at - a.at), [id, pick] = useState(''), phone = usePhone(), still = useStill(), [drawn] = useState(canDraw), on = all.find((t) => t.id === id) ?? all[0], wall = useDark() ? SHELF.dark : SHELF.light;
   if (!on) return null;
   return (
-    <section class="shelf-big on-field" aria-label="Your shelf">
-      <div class="shelf-glass"><Glass key={on.id} toy={on} field="#1f33ff" width={phone ? 320 : 460} height={(phone ? 300 : 400) * (on.shape === 'plate' ? 0.68 : 1)} /></div>
+    <section class="shelf-big" aria-label="Your shelf">
+      <div class="shelf-glass" style={{ background: wall }}><Glass key={on.id} toy={on} field={wall} width={phone ? 320 : 460} height={(phone ? 300 : 400) * (on.shape === 'plate' ? 0.68 : 1)} /></div>
       <div class="shelf-words">
         <h2>Your shelf</h2>
         <p>One for each real thing finished.{drawn && !still ? ' Turn it with a finger or the pointer.' : ''}</p>

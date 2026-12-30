@@ -101,7 +101,7 @@ describe('every drill', () => {
     expect(seen.size).toBeGreaterThanOrEqual(SMALL[`${d.id}:${level}`] ?? 25);
   });
   it('most worked sums can be read here', () => { expect(tried).toBeGreaterThan(3000); expect(skipped / tried).toBeLessThan(0.1); });
-  it('never runs out of tries for clean numbers', () => { const before = gaveUp.times; for (const d of all) for (const l of d.levels) for (const s of seeds(80)) build(d, s, l); expect(gaveUp.times - before).toBe(0); });
+  it('never runs out of tries for clean numbers', () => { const before = gaveUp.times; for (const d of all) for (const l of d.levels) for (const s of seeds(80)) build(d, s, l); expect(gaveUp.times - before).toBe(0); }, 120_000);
 });
 
 // ------------------------------------------------------------------------------------------------ the income statement

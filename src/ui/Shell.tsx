@@ -42,6 +42,16 @@ function Show({ name, screen }: { name: string; screen: Screen }) {
 function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
   const [open, set] = useState(false), strip = useRef<HTMLDivElement>(null), on = (s: Sheet) => s.id === at || !!s.also?.includes(at);
   useEffect(() => { strip.current?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [at]);
+  // On a narrow screen the strip fades at an edge while there are tabs past it.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const fade = () => { el.style.setProperty('--before', el.scrollLeft > 2 ? '28px' : '0px'); el.style.setProperty('--after', el.scrollLeft + el.clientWidth < el.scrollWidth - 2 ? '28px' : '0px'); };
+    fade();
+    el.addEventListener('scroll', fade, { passive: true });
+    addEventListener('resize', fade);
+    return () => { el.removeEventListener('scroll', fade); removeEventListener('resize', fade); };
+  }, [sheets]);
   return (
     <nav class="dock" aria-label="Sheets">
       <span class="dock-all">

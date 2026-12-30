@@ -9,10 +9,11 @@ import { go } from '~/core/router';
 import { skill, slug, type SkillId } from '~/core/skills';
 import { inDays, longDay, today, weekday } from '~/core/time';
 import { lessonList } from '~/generated/catalog';
-import { Glass } from '~/lucite/Glass';
+import { Glass, SHELF } from '~/lucite/Glass';
 import { preview, running, startSession } from '~/practice/run';
 import { Button, LinkButton } from '~/ui/controls';
 import { usePhone, useSource, useTitle } from '~/ui/hooks';
+import { useDark } from '~/ui/Shell';
 import { Hallway } from './Hallway';
 
 const TIMES = [5, 10, 20];
@@ -64,12 +65,12 @@ const nextLesson = (id: SkillId): SkillId | undefined => (lessonList.some((l) =>
 
 /** The deals closed and tests passed so far, in glass. Not shown until there is one. */
 function Shelf() {
-  const all = toys.all().sort((a, b) => b.at - a.at);
+  const all = toys.all().sort((a, b) => b.at - a.at), wall = useDark() ? SHELF.dark : SHELF.light;
   if (!all.length) return null;
   return (
     <section class="shelf">
       <div class="spread"><h2>Your shelf</h2><LinkButton onClick={() => go('progress')}>See all {all.length}</LinkButton></div>
-      <div class="shelf-row on-field">{all.slice(0, 5).map((t) => <Glass key={t.id} toy={t} width={170} height={190} field="#1f33ff" />)}</div>
+      <div class="shelf-row" style={{ background: wall }}>{all.slice(0, 5).map((t) => <Glass key={t.id} toy={t} width={170} height={190} field={wall} />)}</div>
     </section>
   );
 }

@@ -18,7 +18,7 @@ import { speaks } from './start';
 import type { Kind, Tape } from './types';
 
 /** Remembers a small choice, like whether the clock is showing. */
-export const prefer = (key: 'clock' | 'sound' | 'kind' | 'minutes', value: string | number | boolean): void => small.set({ [`interview.${key}`]: value } as ReturnType<typeof small.get>);
+export const prefer = (key: 'clock' | 'sound' | 'kind' | 'minutes', value: string | number | boolean): void => small.set({ [`interview.${key}`]: value });
 
 /** A face with a name and a role beside it. `line` goes under them. */
 export function Who({ who, size = 56, line }: { who: CastId; size?: number; line?: ComponentChildren }) {

@@ -16,6 +16,7 @@ import { tidy, withoutOrders } from './marks';
 import { BEHAVE, FIXED, isTheme, themeName, themeOf } from './own';
 import { sentences } from './reply';
 import { missed, three, type Work } from './findings';
+import { didNot } from './points';
 import { GROUND, wentBadly } from './script';
 import type { Kept } from './tape';
 import type { Kind, Plan, Tape, Turn } from './types';
@@ -176,17 +177,6 @@ const LOST: Record<CastId, Say> = {
   hollis: (a, w) => `What stays with me is that I asked ${a}, and ${w || 'I did not hear what I was hoping for'}.`,
 };
 
-/** The marking points say what a good answer does: "Says who gets paid first", "Takes the tax off". Someone who missed one did not say it, or did not take it off. */
-const DOES = 'say|name|give|show|take|add|ask|get|use|check|know|work|compare|mention|put|explain|pick|look|start|divide|turn|count|test|find|keep|discount|go|leave|include|write|raise|offer|value|split|call|see|point|contrast|treat|cover|remember|multiply|run|cut|tie|tell|suggest|record|separate|set|link|note|avoid|measure|build|break|follow|make|subtract|apply|place|bring|aim|weigh|forecast|adjust|describe|estimate|open|move|match|rank|spread|land|arrive|unlever|relever|blend|agree|notice|finish'.split('|');
-const plain = (w: string): string | undefined => { const x = w.toLowerCase(); return DOES.find((v) => x === `${v}s` || x === `${v}es` || (v.endsWith('y') && x === `${v.slice(0, -1)}ies`)); };
-/** "they did not say who gets paid first". Empty when the point is a statement and not something to do. */
-export function didNot(point: string): string {
-  const p = text(point).trim().replace(/\.$/, ''), first = p.split(/\s/)[0], verb = plain(first);
-  if (!verb) return '';
-  // What was to be said is kept whole up to a colon. For anything else the first step is enough, with all of a list if it has one.
-  const rest = p.slice(first.length).split(verb === 'say' ? /[:;] |\. / : /[:;] |\. |, (?=(?:so|because|or|and|with|such|which|not|then|but|usually|about|where|since|as|at|here|less|from|for)\b)/)[0].replace(/\b(and|or|then) ([a-z]+)\b/g, (all, and: string, w: string) => { const v = w === 'taxes' ? 'tax' : plain(w); return v ? `${and} ${v}` : all; });
-  return `they did not ${verb}${rest}`;
-}
 /** As much of a point as someone would say out loud: up to the colon, unless that leaves too little to mean anything. */
 const opening = (point: string): string => { const p = text(point).trim().replace(/\.$/, ''), short = p.split(/[:;] |, or |\. (?=[A-Z])/)[0]; return short.split(' ').length >= 6 ? short : p; };
 /** What went wrong in one answer, as the end of a sentence. Only things that are on the tape. */

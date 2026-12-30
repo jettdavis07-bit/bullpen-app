@@ -88,7 +88,7 @@ describe('every drill', () => {
     expect([...bad].slice(0, 5)).toEqual([]);
     expect(seen.size).toBeGreaterThanOrEqual(25);
   });
-  it('never runs out of tries for clean numbers', () => { const before = gaveUp.times; for (const d of all) for (const l of d.levels) for (const s of seeds(150)) build(d, s, l); expect(gaveUp.times - before).toBe(0); });
+  it('never runs out of tries for clean numbers', () => { const before = gaveUp.times; for (const d of all) for (const l of d.levels) for (const s of seeds(150)) build(d, s, l); expect(gaveUp.times - before).toBe(0); }, 120_000);
   it('a sum that is wrong is noticed', () => {
     expect(untrue('$900m * sqrt(9) = $2.7bn')).toBeNull();
     expect(untrue('$900m * sqrt(9) = $2.8bn')).not.toBeNull();

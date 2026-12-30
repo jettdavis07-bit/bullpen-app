@@ -45,6 +45,7 @@
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--before, 0px), #000 calc(100% - var(--after, 0px)), transparent);
 }
 .dock-strip::-webkit-scrollbar {
   display: none;

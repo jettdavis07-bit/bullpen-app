@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { Mark } from '~/core/check';
 import { fmt, unitParts, type Unit } from '~/core/fmt';
 import { readNumber } from '~/core/parse';
-import { useTouch } from './hooks';
+import { useEvent, useTouch } from './hooks';
 import { keypad } from './pad';
 import { PenTick, Struck } from './Pen';
 
@@ -34,7 +34,11 @@ export function written(typed: string, unit: Unit, o: { decimals?: number; bare?
 
 export function NumberCell({ label, unit, value, onInput, mark, decimals, autoFocus, disabled, onEnter, size = 'mid', bare, placeholder, id }: NumberCellProps) {
   const own = useId(), key = id ?? own, ref = useRef<HTMLInputElement>(null), touch = useTouch(), [on, focus] = useState(false), [a, b] = bare ? ['', ''] : unitParts(unit);
+  // The pad holds on to its "Next" while someone types, so it always gets the newest one.
+  const enter = useEvent(() => onEnter?.()), done = !!mark;
   useEffect(() => { if (autoFocus && !touch) ref.current?.focus({ preventScroll: true }); }, [autoFocus, touch]);
+  // A cell that goes away or turns into a mark lets go of the pad.
+  useEffect(() => { const input = ref.current; return () => keypad.close(input); }, [done]);
   if (mark) {
     const was = value.trim() ? written(value, unit, { bare }) : 'blank';
     return (
@@ -51,7 +55,7 @@ export function NumberCell({ label, unit, value, onInput, mark, decimals, autoFo
         ref={ref} id={key} type="text" aria-label={label} value={value} disabled={disabled} placeholder={placeholder}
         inputMode={touch ? 'none' : 'decimal'} autocomplete="off" spellcheck={false} maxLength={40} size={size === 'line' ? 7 : 9} enterkeyhint={onEnter ? 'next' : 'done'}
         onInput={(e) => onInput(e.currentTarget.value)}
-        onFocus={(e) => { focus(true); if (touch) keypad.open(e.currentTarget, { unit, label, enter: onEnter }); else if (e.currentTarget.value) e.currentTarget.select(); }}
+        onFocus={(e) => { focus(true); if (touch) keypad.open(e.currentTarget, { unit, label, enter: onEnter && enter }); else if (e.currentTarget.value) e.currentTarget.select(); }}
         onBlur={() => { focus(false); keypad.close(ref.current); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); e.stopPropagation(); onEnter(); } }}
       />

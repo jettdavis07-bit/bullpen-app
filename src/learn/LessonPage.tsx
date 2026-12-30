@@ -15,7 +15,6 @@ import { bookmarks } from './bookmarks';
 import { Ending } from './Ending';
 import { GO_ON } from './GoOn';
 import { LessonList } from './LessonList';
-import { usePad } from './pad';
 import { answer, atEnd, begin, bookmark, moveOn, openAt, type Visit } from './place';
 import { Step } from './Step';
 
@@ -43,7 +42,6 @@ function Reader({ lesson }: { lesson: Lesson }) {
   };
   const next = () => { speaker.stop(); tryAgain(null); keep(moveOn(steps, visit)); };
   useTitle(lesson.title);
-  usePad(visit);
   // A lesson has the window to itself, like a session does.
   useEffect(() => { document.documentElement.classList.add('in-lesson'); return () => { document.documentElement.classList.remove('in-lesson'); speaker.stop(); }; }, []);
   useEffect(() => {

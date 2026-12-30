@@ -34,7 +34,7 @@ function Blocks({ of }: { of: BlockNode[] }): JSX.Element {
           case 'p': return <p key={i}><Inlines of={b.c} /></p>;
           case 'h': return <h3 key={i}><Inlines of={b.c} /></h3>;
           case 'ul': return <ul key={i}>{b.items.map((x, j) => <li key={j}><Inlines of={x} /></li>)}</ul>;
-          case 'ol': return <ol key={i}>{b.items.map((x, j) => <li key={j}><Inlines of={x} /></li>)}</ol>;
+          case 'ol': return <ol key={i} start={b.from === 1 ? undefined : b.from}>{b.items.map((x, j) => <li key={j}><Inlines of={x} /></li>)}</ol>;
           case 'math': return <div key={i} class="math-block"><MathLine node={b.v} src={b.src} /></div>;
           case 'table': return (
             <div key={i} class="table-scroll" tabIndex={0} role="group" aria-label="Table">

@@ -13,6 +13,8 @@ import { Face } from '~/ui/Face';
 import { usePhone, useSource, useTitle } from '~/ui/hooks';
 import { unhush } from './aloud';
 import { MANNER } from './lines';
+import { cameraRun, readRun } from './camera';
+import { days, openDay, seats } from './day';
 import { CallWord, carryOn, nameOf, prefer, saved, whenWas } from './parts';
 import { against } from './findings';
 import { KIND_WORDS } from './script';
@@ -92,13 +94,18 @@ function SetUp({ left }: { left: Tape | null }) {
 
 /** The other rooms. */
 function Ways() {
-  useSource(stories);
+  useSource(stories); useSource(days); useSource(past);
+  const set = readRun(useSource(cameraRun).run), day = openDay(), seated = day ? seats(day, pastOnes(), null) : [], seen = seated.filter((s) => s.state === 'done').length, next = seated.find((s) => s.state === 'next');
   const mine = allStories(), covered = grid(mine).filter((g) => g.stories.length).length, of = grid(mine).length;
   const way = (title: string, words: string, press: string, to: string) => <li key={to}><h2>{title}</h2><p>{words}</p><Button onClick={() => go(to)}>{press}</Button></li>;
   return (
     <ul class="iv-ways">
-      {way('Answers to a camera', 'Many banks send a link first. A question appears, you get half a minute to think and two minutes to talk, and nobody is there.', 'Practice with a camera', 'camera')}
-      {way('A superday', 'All four of them, one after another, and then they decide. About 40 minutes, or two hours for the full day.', 'Go to the superday', 'superday')}
+      {set
+        ? way('Answers to a camera', `You stopped at question ${set.at + 1} of ${set.items.length}. It carries on from there.`, 'Carry on', 'camera')
+        : way('Answers to a camera', 'Many banks send a link first. A question appears, you get half a minute to think and two minutes to talk, and nobody is there.', 'Practice with a camera', 'camera')}
+      {day
+        ? way('Your superday', next ? (seen ? `You have seen ${many(seen, 'person', 'people')} of the four. ${CAST[next.who].first} is next.` : `The schedule is printed. ${CAST[next.who].first} is first.`) : 'You have seen all four. They are ready to decide.', 'Go back to it', 'superday')
+        : way('A superday', 'All four of them, one after another, and then they decide. About 40 minutes, or two hours for the full day.', 'Go to the superday', 'superday')}
       {way('Your stories', mine.length ? `You have ${many(mine.length, 'story', 'stories')}, good for ${covered} of the ${of} things people ask about.` : 'Six to eight true stories answer nearly every question about you. Write them down once and use them everywhere.', mine.length ? 'Open your stories' : 'Write the first one', 'stories')}
     </ul>
   );
