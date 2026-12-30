@@ -1,12 +1,10 @@
 /** The quick rules, for when somebody asks without a model at hand: compare the P/Es, turn a price into what it earns, rank the kinds of money, find the highest premium, and say what the rule left out. */
 import { highestPremium, yields, type MergerInput } from '~/finance/merger';
 import { a as an, companyName, companyNames, drill, fact, facts, list, options, pct, ps, roundTo, solution, step, trap, type Drill, type Rich, type Rng } from '~/drills/kit';
-import { blank, cardSteps, draw, each, mx, run, sh, TAX, usd, verdict, way, whole } from './_kit';
+import { blank, cardSteps, draw, each, fine, mx, run, sh, TAX, usd, verdict, way, whole } from './_kit';
 
 const KEEP = 1 - TAX;
 const COST = 'The target has to earn more on the price than the money costs after tax. For new shares, that cost is one divided by the buyer’s P/E.';
-/** 6.25% and 6%, but 6.67% for a sixth of 40. */
-const fine = (x: number): string => pct(roundTo(x, 4), 2);
 
 /** "$4.80", and "$5.106" where cents would hide something. */
 const exact = (x: number): string => (whole(x * 100) ? each(x) : ps(x, 3));

@@ -1,6 +1,6 @@
 /** What the merger drills share: a deal looked at in one year, earnings per share written the way people say them, and two sums that no engine has: a bank's success fee, and what a seller owes for a broken promise. */
-import { fmt } from '~/core/fmt';
-import { sum } from '~/core/num';
+import { fmt, say } from '~/core/fmt';
+import { roundTo, sum } from '~/core/num';
 import type { Rng } from '~/core/rng';
 import { runMerger, type MergerInput, type MergerLineId } from '~/finance/merger';
 
@@ -11,6 +11,11 @@ export { sh } from '~/finance/tvm';
 export const TAX = 0.25;
 /** Earnings of one share, always with both cents: "$2.10". */
 export const each = (x: number): string => fmt(x, 'ps', { parens: false });
+
+/** A percentage with the decimals it needs, up to two: "6%", "6.25%", "1.5%". */
+export const fine = (x: number): string => say(roundTo(x, 4), 'pct', 2);
+/** "$75,000": an amount in millions that is small enough to write out. */
+export const dollars = (millions: number): string => `$${Math.round(millions * 1_000_000).toLocaleString('en-US')}`;
 
 /** A buyer in round numbers: shares in millions, earnings of one share, and how many times earnings it trades at. */
 export function buyer(rng: Rng) {
