@@ -3,15 +3,18 @@
  * pays the tax, what the sellers are really paid at closing, and what it costs to walk away. Money is in millions of dollars, prices are dollars a share.
  */
 import type { ChartSpec, Rich } from '~/core/exercise';
-import { list, say } from '~/core/fmt';
+import { cap, list, say } from '~/core/fmt';
 import { bisect, clamp, mean, range, roundTo, same, sum } from '~/core/num';
-import { $, a, pct } from './events/words';
+import { $, pct } from './events/words';
+import { some } from './lbo/apart';
+import { onlyNumbers, taxRates } from './lbo/sound';
 import { buyerShares as shareOf } from './merger';
 import { TAX_LIFE } from './ppa';
 import { annuity, growthFactor, need, num, plus, presentValue, ps, sh, work, type Working } from './tvm';
 
-const nothing = (x: number): string => (Math.abs(x) < 0.0005 ? 'nothing' : $(x));
 const isShare = (x: number): boolean => x >= 0 && x <= 1;
+/** Smaller than anything a deal is counted in: a tenth of a cent. */
+const HAIR = 1e-9;
 
 // ------------------------------------------------------------------------------------------------ earnouts
 
@@ -25,7 +28,7 @@ export interface EarnoutInput {
   upfront?: number;
   terms: EarnoutTerms;
   scenarios: readonly Scenario[];
-  /** Discount rate for the payments. */
+  /** Discount rate for the payments. A promise that pays only above a goal is riskier than the business itself, so the business’s own rate makes it look worth too much. */
   rate: number;
   /** What the results measure. EBITDA unless you say. */
   measure?: string;
@@ -45,24 +48,26 @@ export interface EarnoutValue {
   steps: Working[];
   say: Rich;
 }
-/** What one year pays. */
-export const earned = (t: EarnoutTerms, result: number): number => (t.kind === 'all' ? (result >= t.over ? t.pay : 0) : clamp(t.share * (result - t.over), 0, t.most ?? Infinity));
-const then = (xs: readonly number[]): string => xs.map(nothing).join(', then ');
+/** What one year pays. A result that reaches the line exactly counts, also when binary rounding leaves it a hair short. */
+export const earned = (t: EarnoutTerms, result: number): number => (t.kind === 'all' ? (result >= t.over - HAIR ? t.pay : 0) : clamp(t.share * (result - t.over), 0, t.most ?? Infinity));
+const then = (xs: readonly number[]): string => xs.map(some).join(', then ');
 
 /** What a promise to pay more later is worth today, given what could happen. */
 export function valueEarnout({ upfront = 0, terms, scenarios, rate, measure = 'EBITDA' }: EarnoutInput): EarnoutValue {
+  onlyNumbers(upfront, terms, scenarios, rate);
   const years = scenarios[0]?.results.length ?? 0, today = (xs: readonly number[]) => sum(xs.map((x, i) => presentValue(x, rate, i + 1)));
   need(years > 0 && scenarios.every((s) => s.results.length === years), 'Every case needs a result for each year of the earnout.');
+  need([upfront, ...(terms.kind === 'all' ? [terms.pay] : [terms.share, terms.most ?? 0])].every((x) => x >= 0), 'What the sellers get, on the day and later, has to be zero or more.');
   need(scenarios.every((s) => isShare(s.chance)) && same(sum(scenarios.map((s) => s.chance)), 1), 'The chances have to add up to 100%.');
   const cases = scenarios.map((s): EarnoutCase => { const payments = s.results.map((x) => earned(terms, x)); return { ...s, payments, total: sum(payments), worth: today(payments) }; });
   const weigh = (f: (c: EarnoutCase) => number): number => sum(cases.map((c) => c.chance * f(c))), expected = weigh((c) => c.total), worth = weigh((c) => c.worth), yearly = terms.kind === 'all' ? terms.pay : terms.most, most = yearly === undefined ? null : yearly * years;
   const steps = [
     ...cases.map((c) => work(c.name, c.worth, 'usdm', `${measure} comes to ${then(c.results)}, so the earnout pays ${c.total === 0 ? 'nothing' : `${then(c.payments)}. That is worth ${$(c.worth)} today`}.`)),
-    work('The earnout today', worth, 'usdm', `Weighted by how likely each case is, the earnout is worth ${nothing(worth)} today.`, `${cases.map((c) => `${pct(c.chance)} * ${$(c.worth)}`).join(' + ')} = ${$(worth)}`),
+    work('The earnout today', worth, 'usdm', `Weighted by how likely each case is, the earnout is worth ${some(worth)} today.`, `${cases.map((c) => `${pct(c.chance)} * ${$(c.worth)}`).join(' + ')} = ${$(worth)}`),
   ];
   return {
     cases, expected, worth, most, atAverage: today(range(years).map((i) => earned(terms, weigh((c) => c.results[i])))), price: upfront + worth, steps,
-    say: `${most === null ? 'There is no limit to what the earnout can pay.' : `The earnout can pay up to ${$(most)}.`} Counting how likely each case is and how long the wait is, it is worth ${nothing(worth)} today.${upfront > 0 ? ` With the ${$(upfront)} paid on the day, the sellers have ${$(upfront + worth)}.` : ''}`,
+    say: `${most === 0 ? 'The earnout can never pay anything, so it is worth nothing.' : `${most === null ? 'There is no limit to what the earnout can pay.' : `The earnout can pay up to ${$(most)}.`} Counting how likely each case is and how long the wait is, it is worth ${some(worth)} today.`}${upfront > 0 ? ` With the ${$(upfront)} paid on the day, the sellers have ${$(upfront + worth)}.` : ''}`,
   };
 }
 
@@ -71,11 +76,12 @@ export interface View { price: number; chance: number }
 export interface GapAnswer { upfront: number; pay: number; say: Rich }
 /** The smallest earnout with which both sides get what they think is fair, paid once if a goal is reached. Null when an earnout cannot do it: they agree on the future, or the gap is too wide for it. */
 export function closeGap(buyer: View, seller: View, { years = 1, rate = 0 }: { years?: number; rate?: number } = {}): GapAnswer | null {
+  onlyNumbers(buyer, seller, years, rate);
   need([buyer, seller].every((v) => isShare(v.chance) && v.price > 0), 'Each side needs a price above zero and a chance between 0% and 100%.');
   if (seller.price <= buyer.price || seller.chance <= buyer.chance) return null;
   const today = (seller.price - buyer.price) / (seller.chance - buyer.chance), pay = today * growthFactor(rate, years), upfront = buyer.price - buyer.chance * today;
-  if (upfront < 0) return null;
-  return { upfront, pay, say: `The buyer pays ${nothing(upfront)} now and ${$(pay)} more if the goal is reached. The buyer sees a chance of ${pct(roundTo(buyer.chance, 3))}, which makes that worth ${$(buyer.price)}. The seller sees ${pct(roundTo(seller.chance, 3))}, which makes it worth ${$(seller.price)}.` };
+  if (upfront < -HAIR) return null;
+  return { upfront: Math.max(0, upfront), pay, say: `The buyer pays ${some(upfront)} now and ${$(pay)} more if the goal is reached. The buyer sees a chance of ${pct(roundTo(buyer.chance, 3))}, which makes that worth ${$(buyer.price)}. The seller sees ${pct(roundTo(seller.chance, 3))}, which makes it worth ${$(seller.price)}.` };
 }
 
 // ------------------------------------------------------------------------------------------------ paying in shares
@@ -84,7 +90,7 @@ export function closeGap(buyer: View, seller: View, { years = 1, rate = 0 }: { y
 export type ExchangeTerms = { kind: 'fixed'; ratio: number } | { kind: 'floating'; value: number } | { kind: 'valueCollar'; value: number; low: number; high: number } | { kind: 'ratioCollar'; ratio: number; low: number; high: number };
 export const EXCHANGE_KINDS: Readonly<Record<ExchangeTerms['kind'], { name: string; how: Rich; risk: Rich }>> = {
   fixed: { name: 'Fixed ratio', how: 'Each target share gets a set number of buyer shares, wherever the price goes before closing.', risk: 'The target’s holders gain and lose with the buyer’s stock. The buyer knows how many shares it will issue.' },
-  floating: { name: 'Fixed value', how: 'Each target share gets a set value in buyer shares, so the number of shares is worked out at closing.', risk: 'The target’s holders know what they will get. When the buyer’s stock falls it has to issue more shares, so its own holders carry the risk.' },
+  floating: { name: 'Fixed value', how: 'Each target share gets a set value in buyer shares, so the number of shares is worked out at closing. It is also called a floating exchange ratio.', risk: 'The target’s holders know what they will get. When the buyer’s stock falls it has to issue more shares, so its own holders carry the risk.' },
   valueCollar: { name: 'Fixed value in a collar', how: 'The value is set while the buyer’s price stays between two limits. Beyond a limit the number of shares stops changing, so the value moves again.', risk: 'The buyer’s holders carry small moves and the target’s holders carry the rest of a large one.' },
   ratioCollar: { name: 'Fixed ratio in a collar', how: 'The number of shares is set while the buyer’s price stays between two limits. Beyond a limit the value stops changing, so the number of shares moves.', risk: 'The target’s holders carry small moves and the buyer’s holders carry the rest of a large one.' },
 };
@@ -123,11 +129,12 @@ function termsAt(t: ExchangeTerms, price: number): { ratio: number; perShare: nu
 }
 /** What both sides have when the buyer’s stock is at a price on the day of closing. */
 export function exchangeAt({ terms, targetShares, buyerShares, signed, walkBelow }: ExchangeInput, price: number): ExchangePoint {
+  onlyNumbers(walkBelow);
   need(price > 0 && signed > 0 && targetShares > 0 && buyerShares > 0, 'Prices and shares have to be above zero.');
   need(('ratio' in terms ? terms.ratio : terms.value) > 0, 'The offer has to be above zero.');
   need(!('low' in terms) || (terms.low > 0 && terms.low <= terms.high), 'A collar needs a lower limit that is above zero and not above the upper one.');
   const { ratio, perShare } = termsAt(terms, price), newShares = ratio * targetShares;
-  return { price, ratio, perShare, newShares, target: newShares * price, buyer: buyerShares * price, targetOwns: newShares / (buyerShares + newShares), change: perShare / termsAt(terms, signed).perShare - 1, walk: walkBelow !== undefined && price < walkBelow };
+  return { price, ratio, perShare, newShares, target: newShares * price, buyer: buyerShares * price, targetOwns: newShares / (buyerShares + newShares), change: perShare / termsAt(terms, signed).perShare - 1, walk: walkBelow !== undefined && price < walkBelow - HAIR };
 }
 /** One price, in words. */
 export function exchangeSay(p: ExchangePoint): Rich {
@@ -148,7 +155,7 @@ export function exchangeChart(input: ExchangeInput, { show = 'perShare', also = 
 export type SellerKind = 'cCorp' | 'sCorp' | 'subsidiary';
 export const SELLERS: Readonly<Record<SellerKind, { name: string; what: Rich }>> = {
   cCorp: { name: 'C corporation', what: 'An asset sale is taxed twice. The company pays tax on the gain, and its owners pay again when they get the money.' },
-  sCorp: { name: 'S corporation', what: 'Only the owners pay tax, and only once. An asset sale costs them more when part of the gain is taxed like ordinary income, as past depreciation is. A 338(h)(10) election is taxed the same way.' },
+  sCorp: { name: 'S corporation', what: 'Only the owners pay tax, and only once. An asset sale costs them more when part of the gain is taxed like ordinary income, as past depreciation on equipment is. A 338(h)(10) election is taxed the same way.' },
   subsidiary: { name: 'Subsidiary', what: 'The parent company pays the corporate rate once, whichever way it sells. A 338(h)(10) election is taxed like an asset sale.' },
 };
 export interface AssetOrStockInput {
@@ -159,7 +166,7 @@ export interface AssetOrStockInput {
   assetBasis: number;
   /** What the owners paid for their shares. */
   stockBasis: number;
-  /** Depreciation taken in the past, which an S corporation’s owners pay ordinary rates on when the assets are sold. */
+  /** Depreciation taken on equipment in the past, which an S corporation’s owners pay ordinary rates on when the assets are sold. Leave buildings out: there the rate stops at 25%. */
   recapture?: number;
   /** 25% unless you say. */
   corporateRate?: number;
@@ -191,50 +198,62 @@ export interface AssetOrStock {
   say: Rich;
 }
 
-/** Losses save nothing here: an owner can only use them against other gains. */
-function sale(d: Required<AssetOrStockInput>, how: 'stock' | 'asset', price: number): Sale {
-  const { seller, assetBasis, stockBasis, corporateRate, gainsRate, ordinaryRate } = d, gain = Math.max(0, price - assetBasis), taxes: Sale['taxes'] = [];
-  const add = (label: string, base: number, rate: number, words: (tax: string) => Rich): number => { const amount = rate * base; if (base > 0) taxes.push({ label, amount, say: words(nothing(amount)) }); return amount; };
-  const company = `The tax return still carries the assets at ${nothing(assetBasis)}, so the company has a gain of ${$(gain)}.`;
-  if (how === 'stock') {
-    const parent = seller === 'subsidiary', rate = parent ? corporateRate : gainsRate, base = Math.max(0, price - stockBasis);
-    add('Tax on the shares', base, rate, (t) => `The ${parent ? 'parent' : 'owners'} paid ${nothing(stockBasis)} for the shares, so the gain is ${$(base)}. Tax at ${pct(rate)} is ${t}.`);
-  } else if (seller === 'sCorp') {
-    const past = Math.min(d.recapture, gain), rest = Math.max(0, price - stockBasis - past);
-    add('Tax on past depreciation', past, ordinaryRate, (t) => `${$(past)} of the gain is depreciation taken in the past, and it is taxed at ${pct(ordinaryRate)} like other income. That is ${t}.`);
-    add('Tax on the rest', rest, gainsRate, (t) => `The rest of the owners’ gain, ${$(rest)}, is taxed at ${pct(gainsRate)}. That is ${t}.`);
-  } else {
-    const first = add(seller === 'cCorp' ? 'Tax on the company' : 'Tax on the subsidiary', gain, corporateRate, (t) => `${company} Tax at ${pct(corporateRate)} is ${t}.`), left = price - first, base = Math.max(0, left - stockBasis);
-    if (seller === 'cCorp') add('Tax on its owners', base, gainsRate, (t) => `${$(left)} is left for the owners, who paid ${nothing(stockBasis)} for their shares. Tax at ${pct(gainsRate)} on that gain of ${$(base)} is ${t}.`);
-  }
-  const tax = sum(taxes.map((t) => t.amount));
+type Terms = Required<AssetOrStockInput>;
+type TaxLine = 'shares' | 'past' | 'rest' | 'company' | 'owners';
+/** What each tax falls on, and its rate. Losses save nothing here: an owner can only use them against other gains. */
+function taxed({ seller, assetBasis, stockBasis, recapture, corporateRate, gainsRate, ordinaryRate }: Terms, how: 'stock' | 'asset', price: number): [line: TaxLine, base: number, rate: number][] {
+  const over = (basis: number): number => Math.max(0, price - basis), gain = over(assetBasis), past = Math.min(recapture, gain);
+  if (how === 'stock') return [['shares', over(stockBasis), seller === 'subsidiary' ? corporateRate : gainsRate]];
+  if (seller === 'sCorp') return [['past', past, ordinaryRate], ['rest', over(stockBasis + past), gainsRate]];
+  return [['company', gain, corporateRate], ...(seller === 'cCorp' ? [['owners', over(corporateRate * gain + stockBasis), gainsRate] as [TaxLine, number, number]] : [])];
+}
+const keeps = (d: Terms, how: 'stock' | 'asset', price: number): number => price - sum(taxed(d, how, price).map(([, base, rate]) => base * rate));
+
+function sale(d: Terms, how: 'stock' | 'asset', price: number): Sale {
+  const all = taxed(d, how, price).filter(([, base]) => base > 0), parent = d.seller === 'subsidiary', cost = some(d.stockBasis), past = all.some(([line]) => line === 'past');
+  const words: Record<TaxLine, [label: string, say: (base: string, rate: string) => Rich]> = {
+    shares: ['Tax on the shares', (base, rate) => `The ${parent ? 'parent' : 'owners'} paid ${cost} for the shares, so the gain is ${base}. Tax at ${rate} is`],
+    past: ['Tax on past depreciation', (base, rate) => `${base} of the gain is depreciation taken on equipment in the past. It is taxed like other income, and ${rate} of it is`],
+    rest: [past ? 'Tax on the rest' : 'Tax on the gain', (base, rate) => `${past ? `The rest of the owners’ gain is ${base}` : `The owners have a gain of ${base}, the same as from selling the shares`}. Tax at ${rate} is`],
+    company: [parent ? 'Tax on the subsidiary' : 'Tax on the company', (base, rate) => `The tax return still carries the assets at ${some(d.assetBasis)}, so the ${parent ? 'subsidiary' : 'company'} has a gain of ${base}. Tax at ${rate} is`],
+    owners: ['Tax on its owners', (base, rate) => `${$(price - d.corporateRate * Math.max(0, price - d.assetBasis))} is left for the owners, who paid ${cost} for their shares. Tax at ${rate} on their gain of ${base} is`],
+  };
+  const taxes = all.map(([line, base, rate]) => { const [label, before] = words[line], amount = base * rate; return { label, amount, say: `${before($(base), pct(rate))} ${some(amount)}.` }; }), tax = sum(taxes.map((t) => t.amount));
   return { price, taxes, tax, net: price - tax };
 }
 
 /** The same business sold as shares and as assets: what the sellers keep, what the tax savings are worth to the buyer, and whether there is a price that suits both. */
-export function assetOrStock(input: AssetOrStockInput): AssetOrStock {
-  const d: Required<AssetOrStockInput> = { recapture: 0, corporateRate: 0.25, gainsRate: 0.2, ordinaryRate: 0.37, buyerRate: 0.25, ...input }, { price, assetBasis, stockBasis, buyerRate, discountRate, corporateRate, gainsRate, ordinaryRate } = d;
-  need(price > 0 && assetBasis >= 0 && stockBasis >= 0 && d.recapture >= 0, 'The price has to be above zero, and what was paid before cannot be below it.');
-  need([corporateRate, gainsRate, ordinaryRate, buyerRate].every((t) => t >= 0 && t < 1), 'A tax rate has to be between 0% and 100%.');
+export function assetOrStock({ seller, price, assetBasis, stockBasis, recapture = 0, corporateRate = 0.25, gainsRate = 0.2, ordinaryRate = 0.37, buyerRate = 0.25, discountRate }: AssetOrStockInput): AssetOrStock {
+  const d: Terms = { seller, price, assetBasis, stockBasis, recapture, corporateRate, gainsRate, ordinaryRate, buyerRate, discountRate };
+  need(price > 0 && assetBasis >= 0 && stockBasis >= 0 && recapture >= 0, 'The price has to be above zero, and what was paid before cannot be below it.');
+  taxRates(corporateRate, gainsRate, ordinaryRate, buyerRate);
   const stock = sale(d, 'stock', price), asset = sale(d, 'asset', price), perDollar = (buyerRate * annuity(1, discountRate, TAX_LIFE)) / TAX_LIFE, stepUp = price - assetBasis, saved = (buyerRate * stepUp) / TAX_LIFE, worth = perDollar * stepUp;
   // What the sellers keep always rises with the price, and no tax can take more than this ceiling allows for
-  const ceiling = stock.net / ((1 - corporateRate) * (1 - Math.max(gainsRate, ordinaryRate))) + 1, sellerLeast = bisect((p) => sale(d, 'asset', p).net - stock.net, 0, ceiling)!;
+  const ceiling = stock.net / ((1 - corporateRate) * (1 - Math.max(gainsRate, ordinaryRate))) + 1, sellerLeast = bisect((p) => keeps(d, 'asset', p) - stock.net, 0, ceiling)!;
   // The buyer pays p for the assets and gets savings that also grow with p: p = price + perDollar * (p - assetBasis)
-  const buyerMost = (price - perDollar * assetBasis) / (1 - perDollar), room = buyerMost - sellerLeast, fair = room > 1e-6 ? (buyerMost + sellerLeast) / 2 : null, cents = `${num(perDollar * 100, 1)} cents`;
-  const kept = (s: Sale, what: string): Rich => `${s.taxes.length ? s.taxes.map((t) => t.say).join(' ') : `There is no gain, so there is no tax.`} The sellers keep ${$(s.net)} from ${what}.`;
+  const buyerMost = (price - perDollar * assetBasis) / (1 - perDollar), room = buyerMost - sellerLeast, fair = room > 1e-6 ? (buyerMost + sellerLeast) / 2 : null, cents = pct(roundTo(perDollar, 3));
+  // The same answer as a formula. It holds as long as everything sells at a gain, so it is shown only when it gives the number that was found
+  const [formula, exact] = seller === 'cCorp' ? [`(${$(price)} - ${pct(corporateRate)} * ${$(assetBasis)}) // (1 - ${pct(corporateRate)})`, (price - corporateRate * assetBasis) / (1 - corporateRate)]
+    : seller === 'sCorp' ? [`${$(price)} + (${pct(ordinaryRate)} - ${pct(gainsRate)}) * ${$(recapture)} // (1 - ${pct(gainsRate)})`, price + ((ordinaryRate - gainsRate) * recapture) / (1 - gainsRate)]
+    : [`${$(price)} + ${pct(corporateRate)} * (${$(stockBasis)} - ${$(assetBasis)}) // (1 - ${pct(corporateRate)})`, price + (corporateRate * (stockBasis - assetBasis)) / (1 - corporateRate)];
+  const [who, keep, needs] = seller === 'subsidiary' ? ['the parent', 'keeps', 'needs'] : ['the sellers', 'keep', 'need'], extra = sellerLeast - price;
+  const kept = (s: Sale, what: string): Working => work(what, s.net, 'usdm', `${s.taxes.length ? s.taxes.map((t) => t.say).join(' ') : 'There is no gain, so there is no tax.'} ${cap(who)} ${keep} ${$(s.net)}.`, s.taxes.length ? `${plus([s.price, ...s.taxes.map((t) => -t.amount)])} = ${$(s.net)}` : undefined);
   const steps = [
-    work('Kept from a stock deal', stock.net, 'usdm', kept(stock, `selling the shares for ${$(price)}`), `${plus([price, ...stock.taxes.map((t) => -t.amount)])} = ${$(stock.net)}`),
-    work('Kept from an asset deal at the same price', asset.net, 'usdm', kept(asset, `selling the assets for ${$(price)}`), `${plus([price, ...asset.taxes.map((t) => -t.amount)])} = ${$(asset.net)}`),
-    work('Seller’s least for the assets', sellerLeast, 'usdm', `To keep the same ${$(stock.net)}, the sellers need ${$(sellerLeast)} for the assets.`),
+    kept(stock, `Kept from selling the shares for ${$(price)}`), kept(asset, `Kept from selling the assets for ${$(price)}`),
+    work('Seller’s least for the assets', sellerLeast, 'usdm', Math.abs(extra) < 0.0005 ? `Selling the assets costs no extra tax, so ${who} ${needs} no more than ${$(price)} for them.` : `To keep the same ${$(stock.net)}, ${who} ${needs} ${$(sellerLeast)} for the assets.`, Math.abs(extra) >= 0.0005 && same(exact, sellerLeast) ? `${formula} = ${$(sellerLeast)}` : undefined),
     ...(stepUp > 0 ? [
-      work('Step-up', stepUp, 'usdm', `If the buyer buys the assets for ${$(price)}, its tax return starts from there in place of ${nothing(assetBasis)}, so it can deduct ${$(stepUp)} more. Over ${TAX_LIFE} years that saves ${$(saved)} of tax a year.`, `${pct(buyerRate)} * ${$(stepUp)} // ${TAX_LIFE} = ${$(saved)}`),
-      work('Worth to the buyer', worth, 'usdm', `Discounted at ${pct(discountRate)}, those savings are worth ${$(worth)} today. That is ${cents} for each dollar of step-up.`),
+      work('Step-up', stepUp, 'usdm', `If the buyer buys the assets for ${$(price)}, its tax return starts from there in place of ${some(assetBasis)}, so it can deduct ${$(stepUp)} more.`, assetBasis > 0 ? `${plus([price, -assetBasis])} = ${$(stepUp)}` : undefined),
+      ...(saved > 0 ? [
+        work('Tax saved each year', saved, 'usdm', `The deductions are spread over ${TAX_LIFE} years. At a tax rate of ${pct(buyerRate)} they save ${$(saved)} a year.`, `${pct(buyerRate)} * ${$(stepUp)} // ${TAX_LIFE} = ${$(saved)}`),
+        work('Worth to the buyer', worth, 'usdm', `Discounted at ${pct(discountRate)}, those savings are worth ${$(worth)} today. That is ${cents} of the step-up.`),
+      ] : [work('Worth to the buyer', 0, 'usdm', 'The buyer pays no tax, so the deductions save it nothing.')]),
     ] : [work('Step-up', stepUp, 'usdm', stepUp === 0 ? 'The tax return already carries the assets at the price, so buying them gives the buyer nothing more to deduct.' : `The tax return carries the assets at ${$(-stepUp)} more than the price, so a buyer of the assets would lose deductions.`)]),
-    work('Buyer’s most for the assets', buyerMost, 'usdm', `The buyer is as well off paying ${$(buyerMost)} for the assets as ${$(price)} for the shares.`),
+    work('Buyer’s most for the assets', buyerMost, 'usdm', buyerMost >= 0.0005 ? `The buyer is as well off paying ${$(buyerMost)} for the assets as ${$(price)} for the shares.` : 'The deductions a buyer of the assets would lose are worth at least as much as the shares cost, so it would pay nothing for the assets.', assetBasis > 0 ? `(${$(price)} - ${cents} * ${$(assetBasis)}) // (1 - ${cents}) = ${$(buyerMost)}` : `${$(price)} // (1 - ${cents}) = ${$(buyerMost)}`),
   ];
   return {
     stock, asset, stepUp, saved, worth, perDollar, sellerLeast, buyerMost, room, price: fair, steps,
-    say: fair === null ? `A stock deal is better. The sellers would need ${$(sellerLeast)} for the assets to keep as much, and the buyer can pay no more than ${$(buyerMost)}.` : `Selling the assets works for both. The sellers need ${$(sellerLeast)}, and the buyer can pay up to ${$(buyerMost)}. At ${$(fair)}, both are better off than with the shares at ${$(price)}.`,
+    say: $(sellerLeast) === $(buyerMost) ? `It makes no difference. ${cap(who)} ${needs} ${$(sellerLeast)} for the assets, and that is also the most the buyer can pay.`
+      : fair === null ? `A stock deal is better. ${cap(who)} would need ${$(sellerLeast)} for the assets to keep as much, and the buyer ${buyerMost >= 0.0005 ? `can pay no more than ${$(buyerMost)}` : 'would pay nothing for them'}.` : `Selling the assets works for both. ${cap(who)} ${needs} ${$(sellerLeast)}, and the buyer can pay up to ${$(buyerMost)}. At ${$(fair)}, both are better off than with the shares at ${$(price)}.`,
   };
 }
 
@@ -254,28 +273,30 @@ export interface ClosingInput {
   /** Past the band only the part beyond it counts. Otherwise all of the difference does. */
   beyondOnly?: boolean;
 }
-export interface ClosingResult { peg: number; difference: number; /** What working capital does to the price. */ adjustment: number; /** For the shares. */ paid: number; steps: Working[]; say: Rich }
+export interface ClosingResult { peg: number; difference: number; /** What working capital does to the price. */ adjustment: number; /** For the shares. Below zero when more comes off the price than there is. */ paid: number; steps: Working[]; say: Rich }
 
 const pegOf = (peg: ClosingInput['peg']): number => (typeof peg === 'number' ? peg : mean(peg));
 const adjust = (difference: number, band: number, beyondOnly: boolean): number => (Math.abs(difference) <= band + 1e-9 ? 0 : beyondOnly ? difference - Math.sign(difference) * band : difference);
 
 /** From the headline price to what the sellers are paid. */
 export function closingPrice({ headline, cash = 0, debt = 0, peg: given, workingCapital, band = 0, beyondOnly = false }: ClosingInput): ClosingResult {
+  onlyNumbers(headline, cash, debt, given, workingCapital, band);
+  need(headline > 0, 'The headline price has to be above zero.');
   need(typeof given === 'number' || given.length > 0, 'A peg needs at least one month to take the average of.');
   need(band >= 0 && cash >= 0 && debt >= 0, 'Cash, debt and the band have to be zero or more.');
-  const peg = pegOf(given), difference = roundTo(workingCapital - peg, 9), adjustment = adjust(difference, band, beyondOnly), paid = headline + cash - debt + adjustment, more = difference > 0;
-  const gap = `On the day there is ${$(workingCapital)}, ${$(Math.abs(difference))} ${more ? 'more' : 'less'} than normal.`;
+  const peg = pegOf(given), off = workingCapital - peg, difference = Math.abs(off) < 0.0005 ? 0 : roundTo(off, 9), adjustment = adjust(difference, band, beyondOnly), paid = headline + cash - debt + adjustment, more = difference > 0, zero = (x: number): boolean => Math.abs(x) < 0.0005;
+  const gap = `On the day there is ${zero(workingCapital) ? 'none' : $(workingCapital)}, ${$(Math.abs(difference))} ${more ? 'more' : 'less'} than normal.`, end = paid <= -0.0005 ? `What comes off is ${$(-paid)} more than the price, so there is nothing for the sellers.` : `The sellers get ${some(paid)} at closing.`;
   const words: Rich = difference === 0 ? 'On the day there is exactly that much, so the price does not change.' : adjustment === 0 ? `${gap} That is inside the ${$(band)} both sides agreed to ignore, so the price does not change.`
     : `${gap} ${band > 0 ? (beyondOnly ? `Only what is beyond the band of ${$(band)} counts, so the price goes ${more ? 'up' : 'down'} by ${$(Math.abs(adjustment))}.` : `That is past the band of ${$(band)}, so all of it counts and the price goes ${more ? 'up' : 'down'} by ${$(Math.abs(adjustment))}.`) : more ? `The buyer pays for the extra, dollar for dollar.` : `The buyer will have to put that in, so the price goes down by the same amount.`}`;
   const steps = [
     work('Headline price', headline, 'usdm', `Both sides agreed on ${$(headline)} for the business without cash or debt, and with a normal amount of working capital in it.`),
     ...(cash > 0 ? [work('Cash', cash, 'usdm', `The company has ${$(cash)} of cash. The buyer gets it, so the buyer pays for it.`)] : []),
     ...(debt > 0 ? [work('Debt', -debt, 'usdm', `The company owes ${$(debt)}. That is repaid out of the price, so the sellers get that much less.`)] : []),
-    work('Normal working capital', peg, 'usdm', typeof given === 'number' ? `Both sides agreed that ${$(peg)} of working capital is normal. That is the peg.` : `Working capital averaged ${$(peg)} over the last ${given.length === 1 ? 'month' : `${given.length} months`}. That is the peg.`),
-    work('Working capital adjustment', adjustment, 'usdm', words, difference === 0 ? undefined : `${plus([workingCapital, -peg])} = ${$(difference)}`),
-    work('Paid for the shares', paid, 'usdm', `The sellers get ${$(paid)} at closing.`, `${plus([headline, ...[cash, -debt, adjustment].filter((x) => x !== 0)])} = ${$(paid)}`),
+    work('Normal working capital', peg, 'usdm', typeof given === 'number' ? `Both sides agreed that ${zero(peg) ? 'no working capital at all' : `${$(peg)} of working capital`} is normal. That is the peg.` : `Working capital averaged ${zero(peg) ? 'zero' : $(peg)} over the last ${given.length === 1 ? 'month' : `${given.length} months`}. That is the peg.`),
+    work('Working capital adjustment', adjustment, 'usdm', words, adjustment === 0 ? undefined : `${plus([workingCapital, -peg, ...(beyondOnly && band > 0 ? [more ? -band : band] : [])])} = ${$(adjustment)}`),
+    work('Paid for the shares', paid, 'usdm', end, cash || debt || adjustment ? `${plus([headline, ...[cash, -debt, adjustment].filter((x) => x !== 0)])} = ${$(paid)}` : undefined),
   ];
-  return { peg, difference, adjustment, paid, steps, say: `The sellers get ${$(paid)} at closing. The headline price was ${$(headline)}${cash || debt || adjustment ? `, and ${list([...(cash ? [`cash adds ${$(cash)}`] : []), ...(debt ? [`debt takes off ${$(debt)}`] : []), ...(adjustment ? [`working capital ${adjustment > 0 ? 'adds' : 'takes off'} ${$(Math.abs(adjustment))}`] : [])])}` : ', and nothing changes it'}.` };
+  return { peg, difference, adjustment, paid, steps, say: `${end} The headline price was ${$(headline)}${cash || debt || adjustment ? `, and ${list([...(cash ? [`cash adds ${$(cash)}`] : []), ...(debt ? [`debt takes off ${$(debt)}`] : []), ...(adjustment ? [`working capital ${adjustment > 0 ? 'adds' : 'takes off'} ${$(Math.abs(adjustment))}`] : [])])}` : ', and nothing changes it'}.` };
 }
 /** Working capital by month against its average. A business that closes in its busy season has more than normal, and the price goes up for no reason but the date. */
 export const pegChart = (months: readonly number[], names: readonly string[] = months.map((_, i) => String(i + 1))): Extract<ChartSpec, { kind: 'line' }> => ({
@@ -300,9 +321,9 @@ export interface BreakUpInput {
 export interface BreakUp {
   equity: number;
   ev: number;
-  /** The fee as a share of what is paid for the shares, as a share of the whole business, and for each share. */
+  /** The fee as a share of what is paid for the shares, as a share of the whole business, and for each share. No share of a business that costs nothing, because its cash is worth as much as the price. */
   ofEquity: number;
-  ofEv: number;
+  ofEv: number | null;
   each: number;
   size: 'low' | 'common' | 'high';
   /** The most another buyer can offer for each share, when the company it buys owes the fee. */
@@ -313,18 +334,23 @@ export interface BreakUp {
 }
 /** How big a break-up fee is, and how high it sets the bar for another buyer. */
 export function breakUp({ perShare, shares, netDebt = 0, fee, rivalWorth }: BreakUpInput): BreakUp {
+  onlyNumbers(perShare, shares, netDebt, fee, rivalWorth);
   need(perShare > 0 && shares > 0 && fee >= 0, 'A break-up fee needs a price, shares, and an amount that is zero or more.');
-  const equity = perShare * shares, ev = equity + netDebt, ofEquity = fee / equity, each = fee / shares, size = ofEquity < COMMON.low - 1e-12 ? 'low' : ofEquity > COMMON.high + 1e-12 ? 'high' : 'common', rivalMost = rivalWorth === undefined ? null : (rivalWorth - fee) / shares, beaten = rivalMost === null ? null : rivalMost > perShare + 1e-9;
+  need((rivalWorth ?? 0) >= 0, 'What another buyer thinks the shares are worth has to be zero or more.');
+  const equity = perShare * shares, ev = equity + netDebt, ofEquity = fee / equity, each = fee / shares, size = ofEquity < COMMON.low - 1e-12 ? 'low' : ofEquity > COMMON.high + 1e-12 ? 'high' : 'common', rivalMost = rivalWorth === undefined ? null : Math.max(0, rivalWorth - fee) / shares, beaten = rivalMost === null ? null : roundTo(rivalMost, 2) > roundTo(perShare, 2);
   const share = pct(roundTo(ofEquity, 4)), range = `${pct(COMMON.low)} to ${pct(COMMON.high)}`;
   const judged = size === 'common' ? `That is inside the ${range} that is common.` : size === 'low' ? `That is below the ${range} that is common, so it does little to hold off other buyers.` : `That is above the ${range} that is common, and a court could find that it keeps other buyers away.`;
   const steps = [
     work('Price for the shares', equity, 'usdm', `${sh(shares)} shares at ${ps(perShare)} come to ${$(equity)}.`, `${sh(shares)} * ${ps(perShare)} = ${$(equity)}`),
-    work('Fee as a share of that', ofEquity, 'pct', `A fee of ${$(fee)} is ${share} of what is paid for the shares. ${judged}`, `${$(fee)} // ${$(equity)} = ${share}`),
-    ...(netDebt !== 0 && ev > 0 ? [work('Fee as a share of the whole business', fee / ev, 'pct', `With ${netDebt > 0 ? `${$(netDebt)} of net debt` : `${$(-netDebt)} more cash than debt`}, the business costs ${$(ev)}, and the fee is ${pct(roundTo(fee / ev, 4))} of that.`, `${$(fee)} // ${$(ev)} = ${pct(roundTo(fee / ev, 4))}`)] : []),
-    work('Fee for each share', each, 'ps', `The fee is ${ps(each)} for each target share. The company pays it, so another buyer has to beat ${ps(perShare)} and take that bill on as well.`, `${$(fee)} // ${sh(shares)} = ${ps(each)}`),
-    ...(rivalMost !== null ? [work('Most another buyer can offer', rivalMost, 'ps', `A buyer that thinks the shares are worth ${$(rivalWorth!)} has ${$(rivalWorth! - fee)} left for them after the fee, which is ${ps(rivalMost)} each. ${beaten ? 'It can still make a better offer.' : `That does not beat ${ps(perShare)}.`}`, `(${$(rivalWorth!)} - ${$(fee)}) // ${sh(shares)} = ${ps(rivalMost)}`)] : []),
+    ...(fee > 0 ? [
+      work('Fee as a share of that', ofEquity, 'pct', `A fee of ${$(fee)} is ${share} of what is paid for the shares. ${judged}`, `${$(fee)} // ${$(equity)} = ${share}`),
+      ...(netDebt !== 0 && ev > 0 ? [work('Fee as a share of the whole business', fee / ev, 'pct', `With ${netDebt > 0 ? `${$(netDebt)} of net debt` : `${$(-netDebt)} more cash than debt`}, the business costs ${$(ev)}, and the fee is ${pct(roundTo(fee / ev, 4))} of that.`, `${$(fee)} // ${$(ev)} = ${pct(roundTo(fee / ev, 4))}`)] : []),
+      work('Fee for each share', each, 'ps', `The fee is ${ps(each)} for each target share. The company pays it, so another buyer has to beat ${ps(perShare)} and take that bill on as well.`, `${$(fee)} // ${sh(shares)} = ${ps(each)}`),
+    ] : []),
+    ...(rivalMost === 0 ? [work('Most another buyer can offer', 0, 'ps', fee > 0 ? `To a buyer that thinks the shares are worth ${some(rivalWorth!)}, the fee of ${$(fee)} leaves nothing to offer.` : 'A buyer that thinks the shares are worth nothing has nothing to offer.')] : []),
+    ...(rivalMost ? [work('Most another buyer can offer', rivalMost, 'ps', `A buyer that thinks the shares are worth ${$(rivalWorth!)} ${fee > 0 ? `has ${$(rivalWorth! - fee)} left for them after the fee, which is ${ps(rivalMost)} each` : `can pay ${ps(rivalMost)} for each`}. ${beaten ? 'It can still make a better offer.' : `That does not beat ${ps(perShare)}.`}`, `${fee > 0 ? `(${$(rivalWorth!)} - ${$(fee)})` : $(rivalWorth!)} // ${sh(shares)} = ${ps(rivalMost)}`)] : []),
   ];
-  return { equity, ev, ofEquity, ofEv: fee / ev, each, size, rivalMost, beaten, steps, say: `The fee of ${$(fee)} is ${share} of what is paid for the shares, or ${ps(each)} for each one. ${judged}` };
+  return { equity, ev, ofEquity, ofEv: ev > 0 ? fee / ev : null, each, size, rivalMost, beaten, steps, say: fee > 0 ? `The fee of ${$(fee)} is ${share} of what is paid for the shares, or ${ps(each)} for each one. ${judged}` : `There is no fee, so another buyer only has to beat ${ps(perShare)} a share.` };
 }
 
 export interface Bid {
@@ -341,10 +367,12 @@ export interface Bid {
 export interface BidWorth { bid: Bid; /** For each share if the deal falls through, fee included. */ ifNot: number; /** For each share today. */ worth: number; say: Rich }
 /** Offers side by side, once the chance that each falls through is counted. Best first. `shares` spreads the reverse fee, and `rate` is for the wait. */
 export function compareBids(bids: readonly Bid[], shares: number, rate = 0): { bids: BidWorth[]; say: Rich } {
+  onlyNumbers(bids, shares, rate);
   need(bids.length > 0 && shares > 0 && bids.every((b) => isShare(b.chance) && b.perShare > 0), 'Every bid needs a price above zero and a chance between 0% and 100%.');
+  need(bids.every((b) => b.fallback >= 0 && (b.reverseFee ?? 0) >= 0 && (b.years ?? 0) >= 0), 'What a share is worth without the deal, the fee and the years have to be zero or more.');
   const all = bids.map((bid): BidWorth => {
     const ifNot = bid.fallback + (bid.reverseFee ?? 0) / shares, worth = presentValue(bid.chance * bid.perShare + (1 - bid.chance) * ifNot, rate, bid.years ?? 0);
     return { bid, ifNot, worth, say: bid.chance === 1 ? `${bid.name} pays ${ps(bid.perShare)} for certain, worth ${ps(worth)} today.` : `${bid.name} offers ${ps(bid.perShare)} with a chance of ${pct(bid.chance)} of closing. If it falls through, a share is worth ${ps(ifNot)}${bid.reverseFee ? `, with ${ps(bid.reverseFee / shares)} of that from the fee the bidder owes` : ''}. Together that is worth ${ps(worth)} today.` };
-  }).sort((x, y) => y.worth - x.worth), best = all[0], top = all.reduce((x, y) => (y.bid.perShare > x.bid.perShare ? y : x));
-  return { bids: all, say: `${best.bid.name} is worth the most, ${ps(best.worth)} a share, once the chance that it falls through is counted.${top.bid === best.bid ? '' : ` ${top.bid.name} offers more, ${ps(top.bid.perShare)}, and that is worth ${ps(top.worth)}.`}` };
+  }).sort((x, y) => y.worth - x.worth), best = all[0], top = all.reduce((x, y) => (roundTo(y.bid.perShare, 2) > roundTo(x.bid.perShare, 2) ? y : x)), level = all.filter((x) => ps(x.worth) === ps(best.worth));
+  return { bids: all, say: `${level.length > 1 ? `${list(level.map((x) => x.bid.name))} come out the same` : `${best.bid.name} comes first`}, at ${ps(best.worth)} a share, once the chance that each deal falls through is counted.${level.includes(top) ? '' : ` ${top.bid.name} offers more, ${ps(top.bid.perShare)}, and that is worth ${ps(top.worth)}.`}` };
 }

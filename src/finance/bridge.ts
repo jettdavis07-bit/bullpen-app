@@ -9,7 +9,7 @@ import type { SkillId } from '~/core/skills';
 import { countShares, diluted, priceFor, solvePrice, type Diluted, type Solved, type Stack } from './dilution';
 import { count, money, price as dollars, rate, TAXED, type Input, type Values } from './events/kit';
 import { $, A, a, pct } from './events/words';
-import { need, ps, times } from './tvm';
+import { need, num, ps, times, work, type Working } from './tvm';
 import type { Capital } from './types';
 
 // ------------------------------------------------------------------------------------------------ the items
@@ -178,8 +178,17 @@ export function land(ev: number, claims: Claims = {}, stack?: Stack): { equity: 
   const price = priceAt(ev, claims, stack);
   return { equity: ev - netClaims(claims) - countShares(stack, price).convertibleDebt, price };
 }
-/** The way down in one line of math: "- $500m + $100m". */
-export const claimWords = (claims: Claims): string => ORDER.filter((id) => claims[id]).map((id) => `${CLAIMS[id].sign > 0 ? '-' : '+'} ${$(claims[id]!)}`).join(' ');
+/** The way down in one line of math: "- $500m + $100m". Give the shares and the price too, so that a convertible bond which stays a bond at that price comes off as well. */
+export function claimWords(claims: Claims, stack?: Stack, price?: number | null): string {
+  const still = stack ? countShares(stack, price ?? 0).convertibleDebt : 0, all = still ? { ...claims, convertibles: (claims.convertibles ?? 0) + still } : claims;
+  return ORDER.filter((id) => all[id]).map((id) => `${CLAIMS[id].sign > 0 ? '-' : '+'} ${$(all[id]!)}`).join(' ');
+}
+/** The last step of any valuation, from equity value to one share. `more` is said after it. */
+export function shareStep(equity: number, price: number, stack: Stack, more: Rich = '', label = 'Price per share'): Working {
+  if (price === 0) return work(label, 0, 'ps', 'Nothing is left for the shares.');
+  const shares = `${num(countShares(stack, price).shares, 2)}m`;
+  return work(label, price, 'ps', `Divide by the ${shares} diluted shares that count at this price. ${more}`.trim(), `${$(equity)} / ${shares} = ${ps(price)}`);
+}
 
 // ------------------------------------------------------------------------------------------------ what an event does to each value
 
@@ -689,7 +698,7 @@ const SPENDING: MoveSpec[] = [
         equity: `The company gave up a building worth ${x} for ${x} of cash, and it will pay a fair rent from now on.`,
         price: FAIR,
         say: `Equity value stays the same and enterprise value falls by ${x}. The company traded a building for cash at a fair price, so shareholders own the same amount. The business now pays rent, so its EBITDA is lower and it is worth less. The new cash comes off in the bridge. Under US rules an operating lease stays out of debt, so nothing goes on to replace it.`,
-        practice: 'In practice this can make a company look less indebted than it is. To compare companies that own with companies that rent, people count the leases as debt and use EBITDAR. Seen that way, nothing changed.',
+        practice: 'In practice this can make a company look less indebted than it is. To compare companies that own with companies that rent, people count the leases as debt and use EBITDAR. Seen that way, little has changed.',
         slips: [{ line: 'ev', value: 0, note: 'You may have counted the lease as debt. Under US rules an operating lease stays out, because the rent is already taken off EBITDA.' }, { line: 'equity', value: n, note: `Shareholders got ${x} of cash and gave up a building worth the same.` }],
       };
     },

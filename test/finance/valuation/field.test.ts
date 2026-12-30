@@ -37,7 +37,7 @@ describe('the football field', () => {
     expect(f.overlap).toEqual({ low: 34, high: 36, by: ['Comps', 'Past deals'], apart: ['DCF'] });
     expect(f.point).toBeCloseTo((32 + 38 + 53) / 3, 12);
     expect(f.say).toBe('Comps and Past deals overlap from $34.00 to $36.00, so start there. Find out why DCF lands somewhere else.');
-    expect(f.steps[3].say).toContain('above the prices that most methods agree on');
+    expect(f.steps[3].say).toContain('above the range where the methods overlap');
   });
   it('says so when nothing agrees, and when two only touch', () => {
     const none = footballField([{ label: 'Comps', low: 10, high: 12 }, { label: 'DCF', low: 14, high: 16 }]);

@@ -20,7 +20,7 @@ export interface Tranche {
   amount?: number;
   /** Interest paid in cash every year: a fixed rate, or a spread over the base rate, which counts as at least `floor`. */
   rate: number | { spread: number; floor?: number };
-  /** Interest added to the loan at the end of every year, on what was owed when it began. */
+  /** Interest added to the loan at the end of every year, on what was owed when it began. It saves tax in that year. A rule that can delay this for long loans with a high yield (AHYDO) is left out. */
   pik?: number;
   /** What has to be repaid every year, as a share of the amount borrowed. */
   repay?: ByYear;
@@ -111,7 +111,7 @@ export interface AddOn {
   year: number;
   ebitda: number;
   multiple: number;
-  /** Left out: the same margin as the business that buys it. */
+  /** Left out: what it takes for the margin the business had on the day of the deal. */
   revenue?: number;
   /** Extra EBITDA from putting the two together. The price does not include it. */
   synergies?: number;

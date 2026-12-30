@@ -222,3 +222,47 @@ export function loanSchedule(loan: Loan): { payment: number; rows: LoanRow[]; in
   }
   return { payment, rows, interest: sum(rows.map((r) => r.interest)) };
 }
+
+// ------------------------------------------------------------------------------------------------ with the working
+
+const fine = (x: number): string => say(x, 'usdm', 2);
+const power = (base: string, n: string): string => (n === '1' ? base : `${base}^${n}`);
+/** What $1 grows to, written out: "(1 + 8%)^5", or "(1 + 8% / 12)^60" for months. */
+const grows = (rate: number, years: number, perYear = 1): string => (perYear === Infinity ? `e^(${pct(rate)} * ${num(years)})` : power(perYear === 1 ? `(1 + ${pct(rate)})` : `(1 + ${pct(rate)} / ${perYear})`, num(years * perYear)));
+const often = (years: number, perYear: number): string => (perYear === 1 ? '' : perYear === Infinity ? ' Interest is added at every moment, which is what the number e is for.' : ` Interest is added ${perYear} times a year, so use the rate over ${perYear}, once for each of the ${num(years * perYear)} periods.`);
+const sooner = (value: number, rate: number): Working => work('With the first one today', value * (1 + rate), 'usdm', 'The first payment is today, so every payment comes one period sooner. Multiply by one plus the rate.', `${fine(value)} * (1 + ${pct(rate)}) = ${fine(value * (1 + rate))}`);
+
+/** The working behind the numbers above, for a drill to show. Each entry takes what the function of that name takes, and its last line is the answer. */
+export const working = {
+  futureValue: (amount: number, rate: number, years: number, perYear = 1): Working[] => { const value = futureValue(amount, rate, years, perYear); return [work('Future value', value, 'usdm', `${perYear === 1 ? 'Multiply by one plus the rate once for each year' : 'Multiply by what $1 would grow to'}, because interest earns interest too.${often(years, perYear)}`, `${fine(amount)} * ${grows(rate, years, perYear)} = ${fine(value)}`)]; },
+  presentValue: (amount: number, rate: number, years: number, perYear = 1): Working[] => { const value = presentValue(amount, rate, years, perYear); return [work('Present value', value, 'usdm', `Divide by what $1 would grow to in the same time.${often(years, perYear)}`, `${fine(amount)} / ${grows(rate, years, perYear)} = ${fine(value)}`)]; },
+  effectiveRate: (nominal: number, perYear: number): Working[] => { const value = effectiveRate(nominal, perYear); return [work('Rate for a whole year', value, 'pct', perYear === 1 ? 'Interest is added once a year, so the two rates are the same.' : `See what $1 grows to in a year when interest is added ${perYear === Infinity ? 'at every moment' : `${perYear} times`}, and take off the $1 you started with.`, perYear === 1 ? undefined : `${perYear === Infinity ? `e^(${pct(nominal)})` : grows(nominal, 1, perYear)} - 1 = ${pct(value)}`)]; },
+  cagr: (from: number, to: number, years: number): Working[] => { const value = cagr(from, to, years); return [work('Growth a year', value, 'pct', years === 1 ? 'Divide the end by the start and take off one.' : 'Divide the end by the start. Raise that to one over the years, which leaves a single year of it, and take off one.', `${years === 1 ? `${fine(to)} / ${fine(from)}` : `(${fine(to)} / ${fine(from)})^(1 / ${num(years)})`} - 1 = ${pct(value)}`)]; },
+  yearsToDouble: (rate: number): Working[] => { const { quick, exact } = yearsToDouble(rate); return [work('Rule of 72', quick, 'years', 'Divide 72 by the rate in percent.', `72 / ${num(rate * 100)} = ${num(quick)}`), work('Exactly', exact, 'years', 'A calculator does it with logarithms.', `ln(2) / ln(1 + ${pct(rate)}) = ${num(exact)}`)]; },
+  perpetuity: (payment: number, rate: number, { growth = 0, due = false }: Payments = {}): Working[] => { const value = perpetuity(payment, rate, { growth }); return [work('Payments forever', value, 'usdm', growth ? 'Divide the first payment by the rate less the growth.' : 'Divide one payment by the rate.', `${fine(payment)} / ${growth ? `(${plus([rate, -growth], pct)})` : pct(rate)} = ${fine(value)}`), ...(due ? [sooner(value, rate)] : [])]; },
+  annuity: (payment: number, rate: number, count: number, { growth = 0, due = false }: Payments = {}): Working[] => {
+    const value = annuity(payment, rate, count, { growth }), steps: Working[] = [], n = num(count);
+    if (rate === growth) steps.push(work('Payments that stop', value, 'usdm', rate ? 'Each payment grows as fast as it is discounted, so all of them are worth the same today.' : 'At a rate of zero, waiting costs nothing, so add the payments up.', `${n} * ${fine(payment)}${rate ? ` / (1 + ${pct(rate)})` : ''} = ${fine(value)}`));
+    else if (rate > growth) {
+      const forever = perpetuity(payment, rate, { growth }), rest = forever - value;
+      steps.push(...working.perpetuity(payment, rate, { growth }), work('The ones that never come', rest, 'usdm', `These payments stop after ${say(count, 'int')}. ${growth ? `By then the rest would have ${growth > 0 ? 'grown' : 'shrunk'}.` : `The rest would still be worth ${fine(forever)} at that point.`} Work out what that is today.`, `${fine(forever)}${growth ? ` * ${power(`(1 + ${pct(growth)})`, n)}` : ''} / ${grows(rate, count)} = ${fine(rest)}`), work('Payments that stop', value, 'usdm', 'Take them off.', `${plus([forever, -rest], fine)} = ${fine(value)}`));
+    } else steps.push(work('Payments that stop', value, 'usdm', 'The payments grow faster than they are discounted, so each one is worth more today than the one before. Use the formula for payments that grow and then stop.', `${fine(payment)} * (${power(`((1 + ${pct(growth)}) / (1 + ${pct(rate)}))`, n)} - 1) / (${plus([growth, -rate], pct)}) = ${fine(value)}`));
+    return due ? [...steps, sooner(value, rate)] : steps;
+  },
+  npv: (rate: number, flows: readonly number[], o: Timing = {}): Working[] => { const { rows, total } = discountTable(rate, flows, o); return [{ ...work('Net present value', total, 'usdm', `Divide each flow by what $1 would grow to by then, and add them up. The first one is today, so it stays as it is.${o.mid ? ' The others come in over the year, so they count from the middle of it.' : ''}`), show: { type: 'table', head: ['', 'Cash', 'Years away', 'Factor', 'Worth today'], rows: rows.map((r, i) => [i ? `Year ${i}` : 'Today', fine(r.flow), num(r.t, 1), num(r.factor, 4), fine(r.value)]) } }]; },
+  irr: (flows: readonly number[]): Working[] => {
+    const { rate, all, say: words } = irrReport(flows), others = all.length > 1 ? ` ${words}` : '';
+    need(rate !== null, words);
+    const { rows } = discountTable(rate, flows), some = rows.filter((r) => r.flow !== 0), [first, end] = some;
+    return [some.length === 2 ? work('IRR', rate, 'pct', 'Only two flows, so this is growth from one to the other.', `${end.t - first.t === 1 ? `${fine(Math.abs(end.flow))} / ${fine(Math.abs(first.flow))}` : `(${fine(Math.abs(end.flow))} / ${fine(Math.abs(first.flow))})^(1 / ${end.t - first.t})`} - 1 = ${pct(rate)}`)
+      : { ...work('IRR', rate, 'pct', `No simple formula gives this, so a spreadsheet tries one rate after another. Discounted at ${pct(rate)}, the flows add up to nothing.${others}`), show: { type: 'table', head: ['', 'Cash', 'Worth today'], rows: rows.map((r, i) => [i ? `Year ${i}` : 'Today', fine(r.flow), fine(r.value)]) } }];
+  },
+  loanPayment: (loan: Loan): Working[] => {
+    const { amount, rate, years, perYear = 12, balloon = 0 } = loan, value = loanPayment(loan), count = Math.round(years * perYear), i = rate / perYear, factor = annuity(1, i, count), each = perYear === 1 ? pct(rate) : `${pct(rate)} / ${perYear}`, late = balloon / growthFactor(i, count);
+    return [
+      ...(balloon ? [work('Paid by the payments', amount - late, 'usdm', `The ${fine(balloon)} left for the end is worth ${fine(late)} today. The payments have to cover the rest.`, `${plus([amount, -late], fine)} = ${fine(amount - late)}`)] : []),
+      ...(rate ? [work('Worth of $1 a payment', factor, 'num', `A row of ${say(count, 'int')} payments of $1 each is worth ${ps(factor)} today.`, `(1 - 1 / ${grows(rate, years, perYear)}) / ${perYear === 1 ? each : `(${each})`} = ${num(factor, 4)}`)] : []),
+      work('Payment', value, 'usdm', rate ? 'Divide what the payments have to cover by that.' : 'There is no interest, so split it evenly.', `${fine(amount - late)} / ${rate ? num(factor, 4) : say(count, 'int')} = ${fine(value)}`),
+    ];
+  },
+};

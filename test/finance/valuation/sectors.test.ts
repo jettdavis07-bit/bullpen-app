@@ -293,7 +293,7 @@ describe('closing down', () => {
 describe('every sector function', () => {
   /** One random call to each function, inside its documented range. */
   const calls = (rng: Rng, i: number): { steps?: Parameters<typeof badWorking>[0]; say?: string }[] => {
-    const money = (hi: number) => rng.step(0, hi, hi / 100), some = (hi: number) => rng.step(hi / 100, hi, hi / 100), claims = { debt: money(900), cash: money(300) }, stack = { basicShares: some(100), options: [{ count: some(5), strike: some(40) }] };
+    const money = (hi: number) => rng.step(0, hi, hi / 100), some = (hi: number) => rng.step(hi / 100, hi, hi / 100), claims = { debt: money(900), cash: money(300) }, stack = { basicShares: some(100), options: [{ count: some(5), strike: some(40) }], convertibles: rng.chance(0.4) ? [{ principal: some(200), conversionPrice: some(80) }] : undefined };
     const ke = rng.step(0.06, 0.2, 0.005), growth = rng.step(-0.05, 0.05, 0.005), names = ['Alder', 'Birch', 'Cedar', 'Elm'];
     return [
       S.bankYear({ interestIncome: 400 + money(400), interestExpense: money(300), earningAssets: some(20000), fees: money(300), costs: money(500), provision: money(400), tangibleEquity: some(2000), tax: rng.pick([0, 0.21, 0.25]) }),

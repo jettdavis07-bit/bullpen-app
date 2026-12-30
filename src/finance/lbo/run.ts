@@ -62,7 +62,7 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
     own *= 1 + growth; boughtRevenue *= 1 + growth; boughtEbitda *= 1 + growth;
     for (const a of addOns) {
       if (a.year !== year) continue;
-      const revenue = a.revenue ?? a.ebitda / margin;
+      const revenue = a.revenue ?? (a.ebitda * input.revenue) / input.ebitda;
       acquired += revenue; boughtRevenue += revenue; boughtEbitda += a.ebitda + (a.synergies ?? 0);
       acquisitions += a.multiple * a.ebitda * (1 + (a.fees ?? 0));
       if (a.borrow) { const i = running.findIndex((r) => r.t.id === a.borrow!.loan), more = a.borrow.turns * a.ebitda; topUp[i] += more; running[i].face += more; }

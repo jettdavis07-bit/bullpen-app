@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { sum } from '~/core/num';
 import type { Rng } from '~/core/rng';
-import { annuity, annuityFuture, cagr, discountTable, effectiveRate, futureValue, growthFactor, irr, irrReport, loanPayment, loanSchedule, nominalRate, npv, num, perpetuity, presentValue, ps, rateToDouble, sh, times, xirr, xnpv, yearsBetween, yearsToDouble, yearsToReach, type Dated } from '~/finance/tvm';
-import { broken, complaint, many, near, sentences } from './helpers';
+import { annuity, annuityFuture, cagr, discountTable, effectiveRate, futureValue, growthFactor, irr, irrReport, loanPayment, loanSchedule, nominalRate, npv, num, perpetuity, presentValue, ps, rateToDouble, sh, times, working, xirr, xnpv, yearsBetween, yearsToDouble, yearsToReach, type Dated, type Working } from '~/finance/tvm';
+import { badWorking, broken, complaint, many, near, sentences } from './helpers';
 
 describe('one amount', () => {
   it('grows and shrinks by hand', () => {
@@ -96,6 +96,10 @@ describe('IRR', () => {
     expect(irr([0, 0, -100, 121])).toBeCloseTo(0.21, 9); // starts late
     expect(irr([-1, 0, 0, 1000])).toBeCloseTo(9, 9);
   });
+  it('gets the three that Microsoft prints for its own function', () => {
+    const shop = [-70000, 12000, 15000, 18000, 21000, 26000];
+    expect([5, 6, 3].map((n) => Math.round(irr(shop.slice(0, n))! * 1000) / 1000)).toEqual([-0.021, 0.087, -0.444]);
+  });
   it('says there is none when there is none', () => {
     for (const flows of [[], [0, 0], [100, 50], [-100, -5], [100, -200, 150]]) expect(irr(flows)).toBeNull();
     expect(irrReport([100, -200, 150]).say).toMatch(/not worth zero at any rate/);
@@ -109,6 +113,8 @@ describe('IRR', () => {
     expect(two.say).toContain('2 answers, 10% and 20%');
     const [a, b, c] = [1.15, 1.19, 1.25], three = [-100, 100 * (a + b + c), -100 * (a * b + a * c + b * c), 100 * a * b * c]; // built to be zero at 15%, 19% and 25%
     expect(irrReport(three).all).toEqual([expect.closeTo(0.15, 7), expect.closeTo(0.19, 7), expect.closeTo(0.25, 7)]);
+    // 5% and 12% solve (y - 1.05)(y - 1.12) = 0. A spreadsheet starts looking from 10%, so the one closer to that is the one to give.
+    expect(irrReport([-100, 217, -117.6])).toMatchObject({ rate: expect.closeTo(0.12, 7), all: [expect.closeTo(0.05, 7), expect.closeTo(0.12, 7)] });
     expect(irrReport([100, -220, 121]).all).toEqual([expect.closeTo(0.1, 5)]); // touches zero at 10% without crossing
   });
   it('agrees with a separate bisection on ordinary investments', () => {
@@ -209,4 +215,31 @@ describe('the edges', () => {
     expect([times(8.5), times(11.24), times(7.43), times(12), ps(42.5), ps(-4), ps(1234.567), num(1.25), num(0.123456, 4), sh(40), sh(12.35)]).toEqual(['8.5x', '11.2x', '7.43x', '12x', '$42.50', '-$4.00', '$1,234.57', '1.25', '0.1235', '40m', '12.35m']);
     expect(sentences([[-100, 110], [100, -200, 150], [1, 2], [-100, 230, -132]].map((f) => irrReport(f).say))).toEqual([]);
   });
+});
+
+describe('the working', () => {
+  const end = (steps: Working[]) => steps[steps.length - 1];
+  it('writes the sums the way a person would', () => {
+    expect(end(working.presentValue(100, 0.1, 5)).math).toBe('$100m / (1 + 10%)^5 = $62.09m');
+    expect(end(working.futureValue(100, 0.12, 5, 12)).math).toBe('$100m * (1 + 12% / 12)^60 = $181.67m');
+    expect(end(working.effectiveRate(0.12, 12)).math).toBe('(1 + 12% / 12)^12 - 1 = 12.68%');
+    expect(end(working.cagr(100, 200, 5)).math).toBe('($200m / $100m)^(1 / 5) - 1 = 14.87%');
+    expect(end(working.irr([-100, 0, 0, 0, 0, 200])).math).toBe('($200m / $100m)^(1 / 5) - 1 = 14.87%');
+    expect(end(working.perpetuity(100, 0.1, { growth: 0.03 })).math).toBe('$100m / (10% - 3%) = $1,428.57m');
+    expect(working.annuity(100, 0.08, 5).map((s) => s.math)).toEqual(['$100m / 8% = $1,250m', '$1,250m / (1 + 8%)^5 = $850.73m', '$1,250m - $850.73m = $399.27m']);
+    expect(working.loanPayment({ amount: 100, rate: 0.08, years: 5, perYear: 1 }).map((s) => s.math)).toEqual(['(1 - 1 / (1 + 8%)^5) / 8% = 3.9927', '$100m / 3.9927 = $25.05m']);
+    expect(working.yearsToDouble(0.08).map((s) => s.math)).toEqual(['72 / 8 = 9', 'ln(2) / ln(1 + 8%) = 9.01']);
+  });
+  it('always ends on the number its function gives, in clean words', () => {
+    expect(many('working', 200, (rng) => {
+      const amount = rng.step(5, 500, 5), rate = rng.step(-0.02, 0.2, 0.005), up = rng.step(0.005, 0.2, 0.005), growth = rng.step(-0.05, 0.1, 0.005), n = rng.int(1, 30), due = rng.chance(0.4), perYear = rng.pick([1, 2, 4, 12, 365, Infinity]), flows = [-amount, ...Array.from({ length: rng.int(1, 8) }, () => rng.step(0, 100, 5)), 60], loan = { amount, rate: rng.chance(0.1) ? 0 : up, years: rng.int(1, 30), perYear: rng.pick([1, 4, 12]), balloon: rng.chance(0.3) ? amount / 5 : 0 };
+      const pairs: [string, Working[], number][] = [
+        ['future', working.futureValue(amount, up, n, perYear), futureValue(amount, up, n, perYear)], ['present', working.presentValue(amount, up, n, perYear), presentValue(amount, up, n, perYear)], ['effective', working.effectiveRate(up, perYear), effectiveRate(up, perYear)],
+        ['cagr', working.cagr(amount, 200, n), cagr(amount, 200, n)], ['double', working.yearsToDouble(up), yearsToDouble(up).exact], ['annuity', working.annuity(amount, rate, n, { growth, due }), annuity(amount, rate, n, { growth, due })], ['level', working.annuity(amount, up, n), annuity(amount, up, n)],
+        ['forever', working.perpetuity(amount, Math.max(growth, 0) + 0.02, { growth, due }), perpetuity(amount, Math.max(growth, 0) + 0.02, { growth, due })], ['npv', working.npv(up, flows, { mid: due }), npv(up, flows, { mid: due })], ['irr', working.irr(flows), irr(flows)!], ['loan', working.loanPayment(loan), loanPayment(loan)],
+      ];
+      return pairs.flatMap(([name, steps, value]) => [...badWorking(steps, name), ...(near(end(steps).value, value, 1e-9) ? [] : [`${name} ends on ${end(steps).value} and the answer is ${value}`])]);
+    })).toEqual([]);
+  });
+  it('has nothing to show when there is no IRR, and says why', () => { expect(complaint(() => working.irr([100, 50]))).toContain('There is no IRR'); });
 });

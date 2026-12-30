@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Rng } from '~/core/rng';
 import { netClaims } from '~/finance/bridge';
-import { apv, breakdown, dcfTable, ECONOMY, fromStatements, gridChart, leveredDcf, project, runDcf, sensitivity, stubOf, tornado, tornadoChart, valueDcf, withVar, type DcfDrivers, type DcfInput, type DcfVar } from '~/finance/dcf';
+import { apv, breakdown, dcfTable, ECONOMY, flowSteps, fromStatements, gridChart, leveredDcf, project, runDcf, sensitivity, stubOf, tornado, tornadoChart, valueDcf, withVar, type DcfDrivers, type DcfInput, type DcfVar } from '~/finance/dcf';
 import { YEAR } from '../statements/helpers';
 import { badWorking, broken, complaint, many, near, sentences } from './helpers';
 
@@ -48,6 +48,20 @@ describe('the forecast', () => {
   it('reads the same lines out of full statements', () => {
     // From the tests of the accounting engine: EBITDA 200, D&A 65, capital spending 90; working capital took 12 + 8 + 1 - 6 - 3 - 4 = 8.
     expect(fromStatements([YEAR], 0.25)[0]).toEqual({ revenue: 1000, ebitda: 200, da: 65, ebit: 135, taxes: 33.75, capex: 90, workingCapital: 8, flow: 68.25 });
+  });
+});
+
+describe('the working of one year', () => {
+  it('writes the sum out', () => {
+    const steps = flowSteps(project(DRIVERS)[0]);
+    expect(steps.map((s) => s.math)).toEqual(['$275m - $55m = $220m', '$220m - $55m = $165m', '$165m + $55m - $66m - $10m = $144m']);
+    expect(steps.map((s) => s.value)).toEqual([220, 165, expect.closeTo(144, 9)]);
+  });
+  it('turns the words around when working capital frees cash or there is no profit', () => {
+    const [y] = project({ ...DRIVERS, growth: [-0.1], ebitMargin: [-0.1] }), steps = flowSteps(y);
+    expect(steps[2].say).toContain('Add the $10m that came out of working capital.');
+    expect(steps[2].math).toBe('-$90m + $45m - $54m + $10m = -$89m');
+    expect(steps[1].say).toBe('There is no profit to tax.');
   });
 });
 
@@ -126,6 +140,14 @@ describe('timing', () => {
     expect(stubOf('2026-09-30', '2026-12-31')).toBeCloseTo(92 / 365, 12);
     expect(stubOf('2027-12-31', '2028-12-31')).toBe(1); // a leap year is still one year
   });
+  it('gets the timing of a published example, with a part year and mid-year cash flows together', () => {
+    // Ten forecast years, valued on April 30 with a December year end: 245 of 365 days are still ahead.
+    const stub = stubOf('2026-04-30', '2026-12-31'), flows = Array.from({ length: 10 }, () => 100), run = (mid: boolean) => valueDcf({ forecast: flows, rate: 0.1, stub, mid, terminal: { growth: 0.02, multiple: 8, metric: 150 } }), three = (x: number) => Math.round(x * 1000) / 1000;
+    expect(stub).toBeCloseTo(245 / 365, 12);
+    expect(run(false).years.slice(0, 3).map((y) => three(y.t))).toEqual([0.671, 1.671, 2.671]);
+    expect(run(true).years.slice(0, 3).map((y) => three(y.t))).toEqual([0.336, 1.171, 2.171]);
+    expect([run(true).byGrowth!.t, run(true).byMultiple!.t].map(three)).toEqual([9.171, 9.671]);
+  });
   it('agrees with adding up two thousand years one at a time', () => {
     expect(many('slow', 150, (rng) => {
       const i = { ...some(rng), terminal: { growth: rng.float(-0.03, 0.03) } }, flows = project(i.forecast as DcfDrivers).map((y) => y.flow), stub = i.stub ?? 1, rate = Math.max(i.rate, 0.055);
@@ -195,6 +217,7 @@ describe('what moves the answer', () => {
     expect(g.values[0][2]).toBeCloseTo(valueDcf({ ...BASE, rate: 0.09, terminal: { growth: 0.04 } }).price!, 12);
     g.values.forEach((r, i) => r.forEach((x, j) => { if (j) expect(x!).toBeGreaterThan(r[j - 1]!); if (i) expect(x!).toBeLessThan(g.values[i - 1][j]!); }));
     expect(sensitivity(BASE, 'rate', [0.09], 'terminalGrowth', [0.02]).at).toBeNull();
+    expect(sensitivity(BASE, 'rate', [0.08, 0.09, 0.1], 'terminalGrowth', [0.03, 0.035]).at).toEqual([2, 0]); // the row first, then the column
   });
   it('leaves a cell empty where growth catches the discount rate', () => {
     const g = sensitivity(BASE, 'rate', [0.03, 0.1], 'terminalGrowth', [0.02, 0.03], 'ev');
@@ -297,7 +320,7 @@ describe('the edges and the words', () => {
     expect(many('any', 150, (rng) => {
       const i = some(rng), r = runDcf(i), d = i.forecast as DcfDrivers, debt = Array.from({ length: rng.int(1, 4) }, () => rng.float(0, 500)), common = { forecast: d, debt, interestRate: rng.float(0, 0.1), growth: 0.02, mid: i.mid, claims: { cash: 20 }, stack: i.stack };
       const l = leveredDcf({ ...common, costOfEquity: rng.float(0.05, 0.25) }), a = apv({ ...common, interestRate: rng.float(0.02, 0.1), unleveredCost: rng.float(0.05, 0.2), distress: rng.chance(0.5) ? { chance: 0.08, cost: 100 } : undefined });
-      return [...broken([r, l, a]), ...badWorking([...r.steps, ...l.steps, ...a.steps]), ...sentences([...r.warnings, ...r.bridge.steps.map((s) => ({ say: s.why }))].map((w) => w.say))];
+      return [...broken([r, l, a]), ...badWorking([...r.steps, ...l.steps, ...a.steps, ...r.years.flatMap((y) => flowSteps(y.lines!))]), ...sentences([...r.warnings, ...r.bridge.steps.map((s) => ({ say: s.why }))].map((w) => w.say))];
     })).toEqual([]);
   });
   it('is quick enough to run while a slider moves', () => {

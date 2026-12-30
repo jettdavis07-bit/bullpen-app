@@ -6,7 +6,7 @@
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { list } from '~/core/fmt';
 import { last, sum } from '~/core/num';
-import { claimWords, land, netClaims, type Claims } from './bridge';
+import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { countShares, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, growthFactor, need, num, plus, ps, times, work, type Working } from './tvm';
@@ -15,7 +15,6 @@ const taxed = (x: number, tax: number): number => x - Math.max(0, x * tax);
 const checkTax = (tax: number): void => need(tax >= 0 && tax < 1, 'A tax rate runs from 0% to under 100%.');
 const positive = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x > 0), words);
 const notBelow = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x >= 0), words);
-const NOTHING: Rich = 'Nothing is left for the shares.';
 /** Today’s share price next to what a share is worth. */
 const against = (price: number, worth: number): Rich => (Math.abs(price / worth - 1) < 0.005 ? 'The shares trade at about that.' : `The shares trade ${about(Math.abs(price / worth - 1))} ${price < worth ? 'below' : 'above'} that.`);
 
@@ -147,7 +146,7 @@ export interface FfoInput {
   impairments?: number;
   /** Spending that keeps the buildings as they are. */
   upkeep?: number;
-  /** Rent counted as revenue and not received yet, because the lease starts cheap and rises. */
+  /** Rent counted as revenue and not received yet, because the lease starts cheap and rises. Below zero when it came in first. */
   unpaidRent?: number;
   /** Diluted, in millions. */
   shares: number;
@@ -161,10 +160,10 @@ export function fundsFromOperations({ netIncome, depreciation, gains = 0, impair
   positive('This needs a share count above zero.', shares);
   need(price === undefined || price > 0, 'A share price has to be above zero.');
   const ffo = netIncome + depreciation - gains + impairments, affo = ffo - upkeep - unpaidRent, perShare = ffo / shares, multiple = price !== undefined && ffo > 0 ? price / perShare : null;
-  const parts = [netIncome, depreciation, ...(gains ? [-gains] : []), ...(impairments ? [impairments] : [])];
+  const parts = [netIncome, depreciation, ...(gains ? [-gains] : []), ...(impairments ? [impairments] : [])], off = [...(upkeep ? ['the spending that keeps the buildings in shape'] : []), ...(unpaidRent > 0 ? ['the rent that has been counted and not received'] : [])];
   return { ffo, affo, perShare, adjustedPerShare: affo / shares, multiple, steps: [
     work('Funds from operations', ffo, 'usdm', `Add back the depreciation of buildings, because a well-kept building does not wear out the way the accounts say.${gains ? ` Take out the ${gains > 0 ? 'gain' : 'loss'} on property sold, because it happens once.` : ''}${impairments ? ' Add back write-downs, which use no cash.' : ''}`, `${plus(parts)} = ${$(ffo)}`),
-    ...(upkeep || unpaidRent ? [work('Adjusted funds from operations', affo, 'usdm', `Take off ${[...(upkeep ? ['the spending that keeps the buildings in shape'] : []), ...(unpaidRent ? ['the rent that has been counted and not received'] : [])].join(', and ')}. This is closer to the cash that can be paid out. Companies do not all work it out the same way.`, `${plus([ffo, ...(upkeep ? [-upkeep] : []), ...(unpaidRent ? [-unpaidRent] : [])])} = ${$(affo)}`)] : []),
+    ...(upkeep || unpaidRent ? [work('Adjusted funds from operations', affo, 'usdm', `${off.length ? `Take off ${off.join(', and ')}. ` : ''}${unpaidRent < 0 ? 'Add the rent that came in before it was counted. ' : ''}This is closer to the cash that can be paid out. Companies do not all work it out the same way.`, `${plus([ffo, ...(upkeep ? [-upkeep] : []), ...(unpaidRent ? [-unpaidRent] : [])])} = ${$(affo)}`)] : []),
     work('Per share', perShare, 'ps', 'Divide by the diluted shares.', `${$(ffo)} / ${num(shares)}m = ${ps(perShare)}`),
     ...(multiple !== null ? [work('Price/FFO', multiple, 'x', 'Divide the share price by it. This is the P/E of the property world.', `${ps(price!)} / ${ps(perShare)} = ${times(multiple)}`)] : []),
   ] };
@@ -186,12 +185,12 @@ export interface NavInput { properties: readonly Property[]; claims?: Claims; st
 export function propertyNav({ properties, claims = {}, stack, price }: NavInput): { rows: { name: string; value: number }[]; assets: number; nav: number; perShare: number | null; /** The cap rate that today’s share price stands for. Null without a price. */ implied: number | null; steps: Working[] } {
   need(properties.length > 0, 'Give at least one property.');
   positive('Every property needs an income and a cap rate above zero.', ...properties.flatMap((p) => [p.noi, p.capRate]));
-  const rows = properties.map((p) => ({ name: p.name, value: p.noi / p.capRate })), assets = sum(rows.map((r) => r.value)), { equity: nav, price: perShare } = land(assets, claims, stack), noi = sum(properties.map((p) => p.noi)), one = properties.length === 1, sells = noi / assets;
+  const rows = properties.map((p) => ({ name: p.name, value: p.noi / p.capRate })), assets = sum(rows.map((r) => r.value)), { equity: nav, price: perShare } = land(assets, claims, stack), noi = sum(properties.map((p) => p.noi)), one = properties.length === 1, sells = noi / assets, walk = claimWords(claims, stack, perShare);
   const now = stack && price !== undefined ? countShares(stack, price) : null, market = now ? price! * now.shares + now.convertibleDebt + netClaims(claims) : 0, implied = market > 0 ? noi / market : null;
   return { rows, assets, nav, perShare, implied, steps: [
     { ...work('Property', assets, 'usdm', one ? 'Divide net operating income by the cap rate that buildings like these sell at.' : `Divide each net operating income by the cap rate that buildings like it sell at, and add them up. Together that is a cap rate of ${about(sells)}.`, one ? `${$(noi)} / ${pct(properties[0].capRate)} = ${$(assets)}` : `${plus(rows.map((r) => r.value))} = ${$(assets)}`), show: { type: 'table', head: ['', 'Income', 'Cap rate', 'Value'], rows: properties.map((p, i) => [p.name, $(p.noi), pct(p.capRate), $(rows[i].value)]) } },
-    work('Net asset value', nav, 'usdm', !claimWords(claims) ? 'Nothing is owed, so all of it belongs to shareholders.' : nav < 0 ? 'Take off what is owed and add the cash. More is owed than the buildings are worth.' : 'Take off what is owed and add the cash. The rest belongs to shareholders.', claimWords(claims) ? `${$(assets)} ${claimWords(claims)} = ${$(nav)}` : undefined),
-    ...(perShare !== null ? [work('Per share', perShare, 'ps', perShare === 0 ? NOTHING : `Divide by the diluted shares.${price !== undefined ? ` ${against(price, perShare)}` : ''}`)] : []),
+    work('Net asset value', nav, 'usdm', !walk ? 'Nothing is owed, so all of it belongs to shareholders.' : nav < 0 ? 'Take off what is owed and add the cash. More is owed than the buildings are worth.' : 'Take off what is owed and add the cash. The rest belongs to shareholders.', walk ? `${$(assets)} ${walk} = ${$(nav)}` : undefined),
+    ...(stack ? [shareStep(nav, perShare!, stack, price !== undefined && perShare! > 0 ? against(price, perShare!) : '', 'Per share')] : []),
     ...(implied !== null ? [work('Implied cap rate', implied, 'pct', `Now turn it around. At ${ps(price!)} a share, the market values the buildings at ${$(market)}, and the income is ${about(implied)} of that. ${Math.abs(implied / sells - 1) < 0.005 ? 'That is what such buildings sell at.' : implied > sells ? 'Such buildings sell at a lower rate, so the shares are the cheaper way to own them.' : 'Such buildings sell at a higher rate, so buying them directly is cheaper than buying the shares.'}`, `${$(noi)} / ${$(market)} = ${pct(implied)}`)] : []),
   ] };
 }
@@ -313,12 +312,12 @@ export function drugValue({ name, stages, profits }: Drug, rate: number): DrugVa
 export function pipeline({ drugs, rate, overhead = 0, claims = {}, stack }: { drugs: readonly Drug[]; rate: number; /** What head office will cost over the years, in today’s money. */ overhead?: number; claims?: Claims; stack?: Stack }): { drugs: DrugValue[]; ev: number; equity: number; price: number | null; steps: Working[] } {
   need(drugs.length > 0, 'Give at least one drug.');
   notBelow('Overhead is an amount of zero or more.', overhead);
-  const each = drugs.map((d) => drugValue(d, rate)), ev = sum(each.map((d) => d.value)) - overhead, { equity, price } = land(ev, claims, stack);
+  const each = drugs.map((d) => drugValue(d, rate)), ev = sum(each.map((d) => d.value)) - overhead, { equity, price } = land(ev, claims, stack), walk = claimWords(claims, stack, price);
   return { drugs: each, ev, equity, price, steps: [
     ...each.map((d, i) => work(drugs[i].name, d.value, 'usdm', drugs[i].stages.length ? `It has ${a(about(d.chance))} chance of reaching the market.` : 'It is approved already.')),
     work('The pipeline', ev, 'usdm', overhead ? 'Add the drugs up and take off what head office will cost.' : 'Add the drugs up.', `${plus([...each.map((d) => d.value), ...(overhead ? [-overhead] : [])])} = ${$(ev)}`),
-    ...(claimWords(claims) ? [work('Equity value', equity, 'usdm', 'Take off what is owed and add the cash. For a company with nothing to sell yet, cash is often a large part of the value.', `${$(ev)} ${claimWords(claims)} = ${$(equity)}`)] : []),
-    ...(price !== null ? [work('Price per share', price, 'ps', price === 0 ? NOTHING : 'Divide by the diluted shares.')] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', 'Take off what is owed and add the cash. For a company with nothing to sell yet, cash is often a large part of the value.', `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }
 
@@ -332,13 +331,13 @@ export function sumOfParts({ parts, overhead, claims = {}, stack, marketEv }: Pa
   need(parts.every((p) => allFinite(p.ebitda, p.multiple) && p.multiple >= 0 && (p.owned ?? 1) > 0 && (p.owned ?? 1) <= 1), 'Every part needs EBITDA, a multiple of zero or more, and a share owned of up to 100%.');
   const held = (p: Part) => p.ebitda * (p.owned ?? 1), earned = sum(parts.map(held)), gross = sum(parts.map((p) => held(p) * p.multiple)), rows = parts.map((p) => ({ name: p.name, value: held(p) * p.multiple }));
   if (overhead) notBelow('Head office cost and its multiple are zero or more.', overhead.cost, overhead.multiple ?? 0);
-  const factor = overhead ? overhead.multiple ?? (earned > 0 ? gross / earned : 0) : 0, drag = overhead ? overhead.cost * factor : 0, ev = gross - drag, { equity, price } = land(ev, claims, stack), left = earned - (overhead?.cost ?? 0), blended = left > 0 && ev > 0 ? ev / left : null, gap = marketEv !== undefined && ev > 0 ? marketEv / ev - 1 : null;
+  const factor = overhead ? overhead.multiple ?? (earned > 0 ? gross / earned : 0) : 0, drag = overhead ? overhead.cost * factor : 0, ev = gross - drag, { equity, price } = land(ev, claims, stack), left = earned - (overhead?.cost ?? 0), blended = left > 0 && ev > 0 ? ev / left : null, gap = marketEv !== undefined && ev > 0 ? marketEv / ev - 1 : null, walk = claimWords(claims, stack, price);
   return { rows, ev, equity, price, blended, chart: { kind: 'waterfall', unit: 'usdm', steps: [...rows.map((r) => ({ label: r.name, value: r.value })), ...(drag ? [{ label: 'Head office', value: -drag }] : []), { label: 'Enterprise value', value: ev, total: true }] }, steps: [
-    ...parts.map((p, i) => work(p.name, rows[i].value, 'usdm', p.owned !== undefined && p.owned < 1 ? `Use the multiple of companies like it, and count only the ${pct(p.owned)} the company owns.` : 'Use the multiple of companies like it.', `${$(p.ebitda)} * ${times(p.multiple)}${p.owned !== undefined && p.owned < 1 ? ` * ${pct(p.owned)}` : ''} = ${$(rows[i].value)}`)),
+    ...parts.map((p, i) => work(p.name, rows[i].value, 'usdm', `Use the multiple of companies like it${p.owned !== undefined && p.owned < 1 ? `, and count only the ${pct(p.owned)} the company owns` : ''}.${p.ebitda < 0 ? ' It loses money, so this takes value away. If it is meant to grow into a profit, value it on revenue instead.' : ''}`, `${$(p.ebitda)} * ${times(p.multiple)}${p.owned !== undefined && p.owned < 1 ? ` * ${pct(p.owned)}` : ''} = ${$(rows[i].value)}`)),
     ...(drag ? [work('Head office', -drag, 'usdm', 'Somebody has to pay for head office, and none of the parts does. Take it off at a multiple too, because the cost comes back every year.', `${$(-overhead!.cost)} * ${times(factor)} = ${$(-drag)}`)] : []),
     work('Enterprise value', ev, 'usdm', `Add them up.${gap === null ? '' : Math.abs(gap) < 0.005 ? ' The company trades at about that.' : ` The company trades ${about(Math.abs(gap))} ${gap < 0 ? 'below that, which people call a conglomerate discount' : 'above that'}.`}`, `${plus([...rows.map((r) => r.value), ...(drag ? [-drag] : [])])} = ${$(ev)}`),
-    ...(claimWords(claims) ? [work('Equity value', equity, 'usdm', 'Take off debt and add cash once, for the whole company.', `${$(ev)} ${claimWords(claims)} = ${$(equity)}`)] : []),
-    ...(price !== null ? [work('Price per share', price, 'ps', price === 0 ? NOTHING : 'Divide by the diluted shares.')] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', 'Take off debt and add cash once, for the whole company.', `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }
 

@@ -69,6 +69,7 @@ describe('a peer group', () => {
   it('summarizes the way Excel does', () => {
     expect(statsOf([6, 7, 8, 9, 20])).toEqual({ count: 5, mean: 10, median: 8, high: 20, low: 6, q1: 7, q3: 9 });
     expect(statsOf([1, 2, 3, 4])).toMatchObject({ median: 2.5, q1: 1.75, q3: 3.25 }); // QUARTILE.INC
+    expect(statsOf([1, 2, 4, 7, 8, 9, 10, 12])).toMatchObject({ low: 1, q1: 3.5, median: 7.5, high: 12 }); // Microsoft’s own example
     complaint(() => statsOf([]));
   });
   it('finds the one that sticks out and says what it does to the average', () => {
@@ -93,7 +94,7 @@ describe('a peer group', () => {
     expect(why({ metrics: { ebitda: 100, revenue: 2000 } })).toContain('Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by such a thin profit makes the multiple look big.');
     expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: 0.3 })).toContain('Its revenue grows 30% a year and the group’s grows 5%, so investors pay more for each dollar.');
     expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: -0.1 }, 300)).toContain('Its revenue shrinks 10% a year and the group’s grows 5%, so investors pay less for each dollar.');
-    expect(why({ metrics: { ebitda: 100, revenue: 200 } }, 300)).toContain('If this was an unusually good year, the multiple looks smaller than it is.');
+    expect(why({ metrics: { ebitda: 100, revenue: 200 } }, 300)).toContain('If this was an unusually good year, that alone makes the multiple look low.');
     expect(why({}, 300)).toContain('Look for a reason, such as a lawsuit');
   });
   it('writes n/m where a multiple means nothing, and says why', () => {

@@ -17,7 +17,7 @@ export function sell(input: LboInput, opening: Opening, years: readonly YearRow[
   const now = years[years.length - 1], year = now.year, { debt = [], management, recap } = input;
   const ev = Math.max(0, multiple * now.ebitda), fees = (input.exit?.fees ?? 0) * ev, owed = now.debt - (now.recap?.borrowed ?? 0);
   const premium = sum(debt.map((t, i) => now.loans[i].closing * callAt(t, year))) + (recap && year > recap.year ? now.loans[debt.length].closing * callAt(recap.loan, year - recap.year) : 0);
-  const left = ev - fees - owed - premium + now.cash, equity = Math.max(0, left), lost = Math.max(0, -left);
+  const left = ev - fees - owed - premium + now.cash, equity = left > 1e-9 ? left : 0, lost = left < -1e-9 ? -left : 0;
 
   const dividends = years.map((y) => (y.year < year && y.recap ? y.recap.dividend : 0)), paid = sum(dividends), part = opening.sponsorShare;
   const warrants = sum(debt.map((t) => t.warrants ?? 0)) * equity;
@@ -49,17 +49,23 @@ export interface LenderReturn {
   irr: number | null;
 }
 /** What each lender earns if the business is sold at the end of a year. When there is too little to go round, whoever is last in line loses first. */
-export function lenders({ input, opening, years, exits, exit: asked }: LboResult, year = asked.year): LenderReturn[] {
+export function lenders({ input, loans, years, exits, exit: asked }: LboResult, year = asked.year): LenderReturn[] {
   const { debt = [], recap } = input, exit = exits[year - 1], seen = years.slice(0, year), all: Tranche[] = [...debt, ...(recap && recap.year < year ? [recap.loan] : [])];
   const shares = sum(debt.map((t) => t.warrants ?? 0)), pool = exit.holders.find((h) => h.id === 'warrants')?.proceeds ?? 0;
   const claims = all.map((t, i) => seen[year - 1].loans[i].closing * (1 + callAt(t, year - (i < debt.length ? 0 : recap!.year)))), lost = all.map(() => 0);
   let loss = exit.lost;
   for (const i of all.map((_, k) => k).sort((a, b) => Number(isSenior(all[a])) - Number(isSenior(all[b])) || b - a)) { lost[i] = Math.min(loss, claims[i]); loss -= lost[i]; }
   return all.map((t, i) => {
-    const later = i >= debt.length, handed = 1 - (t.discount ?? 0), face = later ? 0 : opening.sources.find((s) => s.id === t.id)?.amount ?? 0;
-    const flows = [-face * handed, ...seen.map(({ loans: { [i]: r } }) => r.interest + r.required + r.swept + r.premium - r.added * (later ? handed : 1))];
-    flows[year] += claims[i] - lost[i] + (shares > 0 ? (pool * (t.warrants ?? 0)) / shares : 0);
-    const lent = -sum(flows.filter((x) => x < 0)), back = sum(flows.filter((x) => x > 0));
+    const recapped = i >= debt.length, handed = 1 - (t.discount ?? 0), flows: number[] = new Array(year + 1).fill(0);
+    let lent = 0, back = 0;
+    const out = (at: number, amount: number): void => { flows[at] -= amount; lent += amount; }, home = (at: number, amount: number): void => { flows[at] += amount; back += amount; };
+    out(0, loans[i].face * handed);
+    seen.forEach(({ loans: { [i]: r } }, k) => {
+      // A revolver and a recap lend at the end of a year. An add-on is bought when the year starts, so its loan goes out at the end of the one before, at face value
+      if (recapped) out(k + 1, r.added * handed); else out(t.kind === 'revolver' ? k + 1 : k, r.added);
+      home(k + 1, r.interest + r.required + r.swept + r.premium);
+    });
+    home(year, claims[i] - lost[i] + (shares > 0 ? (pool * (t.warrants ?? 0)) / shares : 0));
     return { id: t.id, name: t.name, lent, back, lost: lost[i], moic: lent > 0 ? back / lent : null, irr: lent > 0 ? (back > 0 ? irr(flows) : -1) : null };
   });
 }

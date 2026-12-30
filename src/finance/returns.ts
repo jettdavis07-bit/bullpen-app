@@ -6,7 +6,7 @@
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { say } from '~/core/fmt';
 import { lerp, roundTo, sum } from '~/core/num';
-import { growthFactor, irr, need, times, work, xirr, type Dated, type Working } from './tvm';
+import { allFinite, growthFactor, irr, need, ps, times, work, xirr, type Dated, type Working } from './tvm';
 
 const rate = (x: number): string => say(x, 'pct');
 const whole = (x: number): string => say(x, 'pct', 0);
@@ -26,6 +26,7 @@ export interface Returns {
 }
 
 function measure(amounts: readonly number[], found: () => number | null): Returns {
+  need(allFinite(...amounts), 'Every cash flow has to be a number.');
   const invested = -sum(amounts.filter((x) => x < 0)), returned = sum(amounts.filter((x) => x > 0));
   return { invested, returned, gain: returned - invested, moic: invested > 0 ? returned / invested : null, irr: invested > 0 && returned === 0 ? -1 : found() };
 }
@@ -43,7 +44,10 @@ export function irrFrom(multiple: number, years: number): number {
   return multiple ** (1 / years) - 1;
 }
 /** What money has to grow to for a yearly return: 25% for 5 years takes 3.05x. */
-export const multipleFrom = (yearly: number, years: number): number => growthFactor(yearly, years);
+export function multipleFrom(yearly: number, years: number): number {
+  need(years >= 0, 'A return needs some time to happen in.');
+  return growthFactor(yearly, years);
+}
 
 /** IRR for every pair of multiple and years, ready to draw. */
 export const irrTable = (multiples: readonly number[] = [1.5, 2, 2.5, 3, 4, 5], years: readonly number[] = [3, 4, 5, 6, 7]): Extract<ChartSpec, { kind: 'heat' }> => ({
@@ -69,9 +73,9 @@ export const RULES: readonly { multiple: number; number: number; does: string }[
 export function explainIrr(multiple: number, years: number): Working[] {
   const exact = irrFrom(multiple, years), rule = RULES.find((r) => r.multiple === multiple), m = times(multiple), n = say(years, 'num');
   return [
-    work('What it means', multiple, 'x', `Growing at the same rate for ${say(years, 'years')} has to turn $1 into $${say(multiple, 'num', 2)}.`, `(1 + IRR)^${n} = ${m}`),
+    work('What it means', multiple, 'x', `Growing at the same rate for ${say(years, 'years')} has to turn $1 into ${Number.isInteger(multiple) ? `$${multiple}` : ps(multiple)}.`, `(1 + IRR)^${n} = ${m}`),
     work('IRR', exact, 'pct', years === 1 ? 'With only one year, the gain is the return.' : `Undo the ${say(years, 'years')} of growth to get one year of it.`, years === 1 ? `${m} - 1 = ${rate(exact)}` : `${m}^(1//${n}) - 1 = ${rate(exact)}`),
-    ...(rule && years > 1 ? [work('Quick check', rule.number / 100 / years, 'pct', `Money ${rule.does} at about ${rule.number} divided by the years.${exact > 0.12 ? ' That runs a little low at high returns.' : ''}`, `${rule.number} // ${n} = ${rate(rule.number / 100 / years)}`)] : []),
+    ...(rule && years > 1 ? [work('Quick check', rule.number / 100 / years, 'pct', `Money ${rule.does} at about ${rule.number}% divided by the years.${exact > 0.12 ? ' That runs a little low at high returns.' : ''}`, `${rule.number}% // ${n} = ${rate(rule.number / 100 / years)}`)] : []),
   ];
 }
 
@@ -107,10 +111,12 @@ export function estimateIrr(multiple: number, years: number): Estimate {
 export type Grade = 'spot on' | 'close' | 'near' | 'far';
 /** How good someone’s guess is. Within one point is good enough to say out loud. `say` tells them, and names the usual mistake when they made it. */
 export function judgeGuess(guess: number, multiple: number, years: number): { exact: number; off: number; grade: Grade; say: Rich } {
-  const exact = irrFrom(multiple, years), off = guess - exact, gap = Math.abs(off), even = (multiple - 1) / years, points = roundTo(gap * 100, 1);
+  need(Number.isFinite(guess), 'A guess has to be a number.');
+  const exact = irrFrom(multiple, years), off = guess - exact, gap = roundTo(Math.abs(off), 9), even = (multiple - 1) / years, points = roundTo(gap * 100, 1);
   const grade: Grade = gap <= 0.005 ? 'spot on' : gap <= 0.01 ? 'close' : gap <= 0.03 ? 'near' : 'far', truth = `${times(multiple)} ${inYears(years)} is ${rate(exact)} a year.`;
   if (grade === 'spot on') return { exact, off, grade, say: `Spot on. ${truth}` };
   if (grade === 'close') return { exact, off, grade, say: `Close enough to say out loud. ${truth}` };
-  if (Math.abs(guess - even) <= 0.005) return { exact, off, grade, say: `You split the gain evenly over ${say(years, 'years')}, which is ${rate(even)} a year. Each year’s gain earns more in the years after it, so ${rate(exact)} is enough.` };
+  const split = `You split the ${multiple < 1 ? 'loss' : 'gain'} evenly over ${say(years, 'years')}, which is ${rate(even)} a year.`;
+  if (roundTo(Math.abs(guess - even), 9) <= 0.005) return { exact, off, grade, say: multiple < 1 ? `${split} The same percent takes less away every year as the money shrinks, so it has to be ${rate(exact)}.` : `${split} Each year’s gain earns more in the years after it, so ${rate(exact)} is enough.` };
   return { exact, off, grade, say: `You are ${say(points, 'num')} ${points === 1 ? 'point' : 'points'} too ${off > 0 ? 'high' : 'low'}. ${truth}` };
 }

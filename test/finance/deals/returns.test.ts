@@ -34,9 +34,10 @@ describe('returns from flows', () => {
   it('solves a dividend on the way', () => near(returnsOf([-100, 60, 55]).irr, 0.1, 1e-9));
   // 50 now and 60 a year later, 121 back after two years: 50 x² + 60 x - 121 = 0 at x = 1.0668
   it('takes money put in twice', () => { const r = returnsOf([-50, -60, 121]); expect(r.moic).toBeCloseTo(1.1, 12); near(r.irr, (-60 + Math.sqrt(3600 + 4 * 50 * 121)) / 100 - 1, 1e-9); });
+  it('works for a single dollar as for a million', () => expect(returnsOf([-0.5, 0.6])).toMatchObject({ invested: 0.5, returned: 0.6, moic: 1.2 }));
   it('knows a total loss from no answer', () => {
     expect(returnsOf([-100, 0, 0])).toMatchObject({ moic: 0, irr: -1, gain: -100 });
-    expect(returnsOf([0, 0, 50])).toMatchObject({ moic: null, irr: null });
+    expect(returnsOf([0, 0, 50])).toMatchObject({ moic: null, irr: null }); expect(returnsOf([0, 0, 0])).toMatchObject({ moic: null, irr: null }); expect(returnsOf([-0.5, 0])).toMatchObject({ moic: 0, irr: -1 });
   });
   it('counts real days over 365, as a spreadsheet does', () => {
     near(returnsDated([{ on: '2025-01-01', amount: -100 }, { on: '2027-01-01', amount: 121 }]).irr, 0.1, 1e-9); // 730 days
@@ -77,17 +78,18 @@ describe('the shortcuts', () => {
 
 describe('explaining and estimating', () => {
   it('writes the line of math with the real numbers', () => {
-    expect(explainIrr(2, 5).map((s) => s.math)).toEqual(['(1 + IRR)^5 = 2x', '2x^(1//5) - 1 = 14.9%', '72 // 5 = 14.4%']);
-    expect(explainIrr(2, 5)[2].say).toBe('Money doubles at about 72 divided by the years. That runs a little low at high returns.');
-    expect(explainIrr(2.2, 5)).toHaveLength(2);
-    expect(explainIrr(1.3, 1).map((s) => s.math)).toEqual(['(1 + IRR)^1 = 1.3x', '1.3x - 1 = 30%']);
+    expect(explainIrr(2, 5).map((s) => s.math)).toEqual(['(1 + IRR)^5 = 2x', '2x^(1//5) - 1 = 14.9%', '72% // 5 = 14.4%']);
+    expect([0.5, 2.5, 3].map((x) => explainIrr(x, 5)[0].say)).toEqual(['$0.50', '$2.50', '$3'].map((to) => `Growing at the same rate for 5 years has to turn $1 into ${to}.`));
+    expect(explainIrr(2, 5).map((s) => s.say)).toEqual(['Growing at the same rate for 5 years has to turn $1 into $2.', 'Undo the 5 years of growth to get one year of it.', 'Money doubles at about 72% divided by the years. That runs a little low at high returns.']);
+    expect(explainIrr(2.2, 5)).toHaveLength(2); expect(explainIrr(4, 2)[2].math).toBe('144% // 2 = 72%');
+    expect(explainIrr(2, 1).map((s) => s.math)).toEqual(['(1 + IRR)^1 = 2x', '2x - 1 = 100%']); expect(explainIrr(2, 1)[1].say).toBe('With only one year, the gain is the return.');
   });
   it('estimates between two known pairs', () => {
     // 2x in 5 years is 15% and 2.5x is 20%; 2.2x is two fifths of the way: 17%.
     const e = estimateIrr(2.2, 5);
     expect([e.irr, e.steps.map((s) => s.value)]).toEqual([0.17, [0.15, 0.2, 0.17, irrFrom(2.2, 5)]]);
     expect(e.steps[2].say).toBe('2.2x is 40% of the way from one to the other, so about 17%.');
-    expect(estimateIrr(3, 5)).toMatchObject({ irr: 0.25 });
+    expect(estimateIrr(5.33, 5).steps[2].say).toBe('5.33x is 7% of the way from one to the other, so about 39%.'); expect(estimateIrr(3, 5)).toMatchObject({ irr: 0.25 });
     expect(estimateIrr(3, 5).steps[0].say).toBe('3x in 5 years is one to know: about 25%.');
     expect(() => estimateIrr(12, 5)).toThrow('The shortcuts run from 0.5x to 10x.');
   });
@@ -103,6 +105,19 @@ describe('explaining and estimating', () => {
     expect(say(0.17)).toEqual(['near', 'You are 2.1 points too high. 2x in 5 years is 14.9% a year.']);
     expect(say(0.2)).toEqual(['far', 'You split the gain evenly over 5 years, which is 20% a year. Each year’s gain earns more in the years after it, so 14.9% is enough.']);
     expect(say(0.1)).toEqual(['far', 'You are 4.9 points too low. 2x in 5 years is 14.9% a year.']);
+    expect([0.0104, 0.02].map((off) => say(irrFrom(2, 5) + off)[1])).toEqual(['You are 1 point too high. 2x in 5 years is 14.9% a year.', 'You are 2 points too high. 2x in 5 years is 14.9% a year.']);
+    // Half the money gone in 5 years: 0.5^(1/5) is 0.871
+    expect(say(0.1, 1.5)).toEqual(['near', 'You split the gain evenly over 5 years, which is 10% a year. Each year’s gain earns more in the years after it, so 8.4% is enough.']);
+    expect(say(-0.1, 0.5)).toEqual(['near', 'You split the loss evenly over 5 years, which is -10% a year. The same percent takes less away every year as the money shrinks, so it has to be -12.9%.']);
+  });
+  it('draws the lines at half a point, one point and three points, on both sides', () => {
+    for (const side of [1, -1]) expect([0.004, 0.006, 0.009, 0.011, 0.029, 0.031].map((off) => judgeGuess(irrFrom(3, 5) + side * off, 3, 5).grade)).toEqual(['spot on', 'close', 'close', 'near', 'near', 'far']);
+  });
+  // Over one year the return is a round number, so a guess can miss it by exactly half a point, one point or three
+  it('counts a guess that is exactly on a line as good enough', () => {
+    for (let m = 105; m <= 200; m += 5) for (const side of [1, -1]) expect([5, 10, 30].map((off) => judgeGuess(((m - 100) * 10 + side * off) / 1000, m / 100, 1).grade), `${m / 100}x`).toEqual(['spot on', 'close', 'near']);
+    // 2x in 4 years is 25% a year split evenly, and 18.9% in truth. Half a point from the 25% still shows how the guess was made
+    for (const guess of [0.245, 0.255]) expect(judgeGuess(guess, 2, 4).say).toMatch(/^You split the gain evenly over 4 years, which is 25% a year\./); for (const guess of [0.244, 0.256]) expect(judgeGuess(guess, 2, 4).say).toMatch(/^You are \d\.\d points too high\./);
   });
   it('writes whole, clean sentences for any pair', () => {
     const rng = new Rng('words'), out: string[] = [];

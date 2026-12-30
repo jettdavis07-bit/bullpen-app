@@ -166,7 +166,7 @@ export function atOffer(stack: Stack, marketPrice: number, premium: number): Off
   const steps = [
     work('Offer price', price, 'ps', premium === 0 ? 'The offer is the market price.' : `The offer is ${pct(Math.abs(premium))} ${premium > 0 ? 'above' : 'below'} ${ps(marketPrice)}.`, `${ps(marketPrice)} * (1 ${premium < 0 ? '-' : '+'} ${pct(Math.abs(premium))}) = ${ps(price)}`),
     work('Shares at the offer', at.shares, 'shares', extraShares > 1e-9
-      ? `Count the shares again at the offer. There are ${sh(extraShares)} more than at the market price, because ${newly.length ? `${list(newly)} ${options.length || newly.length > 1 ? 'are' : 'is'} now in the money` : 'the option money buys back fewer shares'}.`
+      ? `Count the shares again at the offer. There are ${sh(extraShares)} more than at the market price, because ${newly.length ? `${list(newly)} ${options.length || newly.length > 1 ? 'are' : 'is'} now in the money${before.options.some((o) => o.bought > 0) ? ', and the money from the other options buys back fewer shares' : ''}` : 'the option money buys back fewer shares'}.`
       : `Count the shares again at the offer. There are ${extraShares < -1e-9 ? `${sh(-extraShares)} fewer than` : 'as many as'} at the market price.`),
     work('Price for all the stock', at.equityValue, 'usdm', 'Multiply the offer by every share that counts at the offer.', `${ps(price)} * ${sh(at.shares)} = ${$(at.equityValue)}`),
   ];
@@ -202,7 +202,7 @@ export function solvePrice(stack: Stack, value: number): Solved {
       work('First guess', rounds[0].price, 'ps', 'Start with only the shares that count at any price.', `${$(value - start.owed)} / ${sh(start.shares)} = ${ps(rounds[0].price)}`),
       work('Diluted shares', at.shares, 'shares', `More shares count at that price, which lowers it, which changes the count again. It settles at ${ps(price)}, where ${sh(at.shares)} shares count.`),
     ] : []),
-    work('Price per share', price, 'ps', more ? 'Divide what is left by those shares.' : 'Nothing dilutes at this price, so divide by the shares there are.', `${$(left)} / ${sh(at.shares)} = ${ps(price)}`),
+    work('Price per share', price, 'ps', more ? 'Divide what is left by those shares.' : stack.rsus ? 'Only the basic and the restricted shares count at this price, so divide by those.' : 'Nothing dilutes at this price, so divide by the shares there are.', `${$(left)} / ${sh(at.shares)} = ${ps(price)}`),
   ];
   return { price, diluted: at, rounds, steps };
 }

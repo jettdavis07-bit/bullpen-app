@@ -8,8 +8,10 @@ import { cap, list, say } from '~/core/fmt';
 import { range, roundTo } from '~/core/num';
 import { LINES, type BsField } from './accounts';
 import { $, pct } from './events/words';
+import { some } from './lbo/apart';
+import { onlyNumbers, taxRates } from './lbo/sound';
 import { totalBs } from './statements';
-import { allFinite, need, plus, work, type Working } from './tvm';
+import { need, plus, work, type Working } from './tvm';
 import type { BalanceSheet } from './types';
 
 export type DealKind = 'stock' | 'asset' | 'election';
@@ -100,15 +102,14 @@ const tidy = (x: number): number => roundTo(x, 9);
 /** Splits the price into what can be named and what is left over: goodwill. */
 export function runPurchase(input: PurchaseInput): PurchaseResult {
   const { price, earnout = 0, bookEquity, oldGoodwill = 0, oldDeferredTax = 0, taxRate = 0.25, kind = 'stock' } = input, { intangibles = 0, years: life = 10, ppe = 0, ppeYears = 10, inventory = 0 } = input.writeUps ?? {}, taxYears = input.ppeTaxYears ?? ppeYears;
-  need(allFinite(price, earnout, bookEquity, oldGoodwill, oldDeferredTax, intangibles, ppe, inventory), 'Every amount has to be a number.');
+  onlyNumbers(input); taxRates(taxRate);
   need(price >= 0 && earnout >= 0 && oldGoodwill >= 0, 'The price, the earnout and the old goodwill have to be zero or more.');
-  need(taxRate >= 0 && taxRate < 1, 'The tax rate has to be between 0% and 100%.');
-  need([life, ppeYears, taxYears].every((n) => n > 0 && Number.isFinite(n)), 'Say over how many years the write-ups are spread.');
-  const afresh = kind !== 'stock', paid = price + earnout, writeUps = ppe + intangibles + inventory, oldTaxGone = afresh ? oldDeferredTax : 0, worth = bookEquity - oldGoodwill + oldTaxGone + writeUps;
+  need([life, ppeYears, taxYears].every((n) => n > 0), 'Say over how many years the write-ups are spread.');
+  const afresh = kind !== 'stock', paid = price + earnout, writeUps = tidy(ppe + intangibles + inventory), oldTaxGone = afresh ? oldDeferredTax : 0, worth = bookEquity - oldGoodwill + oldTaxGone + writeUps;
   // A stock deal keeps the old tax values, so every write-up opens a gap. When the tax return starts again at the price, it only falls behind the books if the price does
-  const gap = afresh ? Math.max(0, worth - paid) : writeUps, deferredTax = taxRate * gap, netAssets = worth - deferredTax, over = tidy(paid - netAssets), goodwill = Math.max(0, over);
+  const gap = afresh ? Math.max(0, tidy(worth - paid)) : writeUps, deferredTax = taxRate * gap, netAssets = worth - deferredTax, over = tidy(paid - netAssets), goodwill = Math.max(0, over);
   // A low price comes off intangibles first and then PP&E. An earnout can only be deducted once it is paid
-  const cut = Math.min(gap, Math.max(0, intangibles)), deductible = afresh ? { inventory, ppe: ppe - (gap - cut), intangibles: intangibles - cut, goodwill: Math.max(0, goodwill - earnout) } : { inventory: 0, ppe: 0, intangibles: 0, goodwill: 0 }, slow = deductible.intangibles + deductible.goodwill;
+  const cut = Math.min(gap, Math.max(0, intangibles)), deductible = afresh ? { inventory, ppe: tidy(ppe - (gap - cut)), intangibles: intangibles - cut, goodwill: Math.max(0, tidy(goodwill - earnout)) } : { inventory: 0, ppe: 0, intangibles: 0, goodwill: 0 }, slow = deductible.intangibles + deductible.goodwill;
 
   const lives: [amount: number, years: number][] = [[inventory, 1], [ppe, ppeYears], [intangibles, life], [deductible.ppe, taxYears], [slow, TAX_LIFE]];
   let left = writeUps, behind = gap;
@@ -132,27 +133,30 @@ const parts = (r: PurchaseResult): [what: string, amount: number][] => {
 export function purchaseSteps(r: PurchaseResult): Working[] {
   const { input: { price, earnout = 0, bookEquity, oldGoodwill = 0 }, taxRate, paid, writeUps, oldTaxGone, gap, deferredTax, netAssets, goodwill, bargain } = r, rate = pct(taxRate), ups = parts(r), afresh = r.kind !== 'stock', moved = [-oldGoodwill, oldTaxGone, writeUps, -deferredTax].filter((x) => x !== 0);
   const more = list(ups.map(([what, x]) => (what === 'intangibles' && x > 0 ? `intangibles such as customer lists are worth ${$(x)}` : `${what} ${what === 'intangibles' ? 'are' : 'is'} worth ${$(Math.abs(x))} ${x > 0 ? 'more' : 'less'} than the books say`)));
-  const tax: Rich = !afresh ? (gap > 0 ? `The books will write these off over the years, and the tax return will not. Tax at ${rate} on ${$(gap)} is ${$(deferredTax)}, and it goes on as a liability now.` : `The books now show ${$(-gap)} less than the tax return can still deduct. Tax at ${rate} on that is ${$(-deferredTax)} saved later, which is an asset now.`)
+  const tax: Rich = gap && !taxRate ? 'The tax rate is 0%, so there is no deferred tax.' : !afresh ? (gap > 0 ? `The books will write these off over the years, and the tax return will not. Tax at ${rate} on ${$(gap)} is ${$(deferredTax)}, and it goes on as a liability now.` : `The books now show ${$(-gap)} less than the tax return can still deduct. Tax at ${rate} on that is ${$(-deferredTax)} saved later, which is an asset now.`)
     : gap > 0 ? `The price is ${$(gap)} less than all of this is worth, so the tax return starts that far below the books. Tax at ${rate} on it is ${$(deferredTax)}, which is a liability.` : 'The tax return starts again at the same values as the books, so there is no gap between the two and no deferred tax.';
   return [
-    work('Price', paid, 'usdm', earnout > 0 ? `The buyer pays ${$(price)} now and may have to pay more later. That promise is worth ${$(earnout)} today, so the price is ${$(paid)}.` : `The buyer pays ${$(price)}.`, earnout > 0 ? `${$(price)} + ${$(earnout)} = ${$(paid)}` : undefined),
-    work('Book equity', bookEquity, 'usdm', `On the target’s own books, its equity is ${$(bookEquity)}.`),
+    work('Price', paid, 'usdm', earnout > 0 ? `The buyer pays ${some(price)} now and may have to pay more later. That promise is worth ${$(earnout)} today, so the price is ${$(paid)}.` : `The buyer pays ${some(price)}.`, earnout > 0 ? `${$(price)} + ${$(earnout)} = ${$(paid)}` : undefined),
+    work('Book equity', bookEquity, 'usdm', `On the target’s own books, its equity is ${bookEquity === 0 ? 'zero' : $(bookEquity)}.`),
     ...(oldGoodwill ? [work('Old goodwill', -oldGoodwill, 'usdm', `${$(oldGoodwill)} of the target’s assets is goodwill from deals it did itself. The buyer works goodwill out again from its own price, so the old amount comes off.`)] : []),
     ...(oldTaxGone ? [work('Old deferred tax', oldTaxGone, 'usdm', oldTaxGone > 0 ? `The target’s books owe ${$(oldTaxGone)} for tax it put off. The tax return starts again at the price, so the buyer never gets that bill and the amount goes back on.` : `The target was counting on ${$(-oldTaxGone)} of tax savings from its past. They do not pass to the buyer, so they come off.`)] : []),
     ...(ups.length ? [work('Write-ups', writeUps, 'usdm', `The buyer counts everything at what it is worth. ${cap(more)}.`, ups.length > 1 ? `${plus(ups.map(([, x]) => x))} = ${$(writeUps)}` : undefined)] : []),
-    ...(gap || (afresh && ups.length) ? [work('Deferred tax', deferredTax === 0 ? 0 : -deferredTax, 'usdm', tax, gap ? `${rate} * ${$(Math.abs(gap))} = ${$(Math.abs(deferredTax))}` : undefined)] : []),
-    work('Net assets', netAssets, 'usdm', `Everything the buyer can name, less everything the target owes, is worth ${$(netAssets)}.`, moved.length ? `${plus([bookEquity, ...moved])} = ${$(netAssets)}` : undefined),
-    bargain > 0 ? work('Gain', bargain, 'usdm', `The buyer pays ${$(paid)} for net assets worth ${$(netAssets)}. Goodwill cannot be negative, so the ${$(bargain)} is a gain on the income statement that day.`, `${$(netAssets)} - ${$(paid)} = ${$(bargain)}`)
-      : work('Goodwill', goodwill, 'usdm', goodwill > 0 ? `The buyer pays ${$(paid)} for net assets worth ${$(netAssets)}. The other ${$(goodwill)} is goodwill.` : 'The buyer pays exactly what the net assets are worth, so there is no goodwill.', `${plus([paid, -netAssets])} = ${$(goodwill)}`),
+    ...(gap || (afresh && ups.length) ? [work('Deferred tax', deferredTax === 0 ? 0 : -deferredTax, 'usdm', tax, deferredTax ? `${rate} * ${$(Math.abs(gap))} = ${$(Math.abs(deferredTax))}` : undefined)] : []),
+    work('Net assets', netAssets, 'usdm', `Everything the buyer can name, less everything the target owes, is worth ${some(netAssets)}.`, moved.length ? `${plus([bookEquity, ...moved])} = ${$(netAssets)}` : undefined),
+    bargain > 0 ? work('Gain', bargain, 'usdm', `The buyer pays ${some(paid)} for net assets worth ${$(netAssets)}. Goodwill cannot be negative, so the ${$(bargain)} is a gain on the income statement that day.`, paid ? `${$(netAssets)} - ${$(paid)} = ${$(bargain)}` : undefined)
+      : work('Goodwill', goodwill, 'usdm', goodwill === 0 ? 'The buyer pays exactly what the net assets are worth, so there is no goodwill.' : `The buyer pays ${some(paid)} for ${netAssets > 0 ? `net assets worth ${$(netAssets)}. The other ${$(goodwill)} is goodwill.` : netAssets === 0 ? 'net assets worth nothing, so all of it is goodwill.'
+        : `a company that owes ${$(-netAssets)} more than everything it has is worth. ${paid > 0 ? `Both amounts end up in goodwill, ${$(goodwill)} in all.` : 'All of that is goodwill.'}`}`, paid && netAssets ? `${plus([paid, -netAssets])} = ${$(goodwill)}` : undefined),
   ];
 }
 
 /** What happens in the years after, in a few sentences. */
 export function yearsAfter(r: PurchaseResult): Rich {
-  const { years, taxRate, gap, deductible, kind } = r, first = years[0], end = years[years.length - 1], charge = first ? first.cogs + first.depreciation + first.amortization : 0, done = years.find((y) => y.deferredTax === 0)?.year;
+  const { years, taxRate, gap, deductible, kind } = r, first = years[0], end = years[years.length - 1], charge = first ? tidy(first.cogs + first.depreciation + first.amortization) : 0, done = years.find((y) => y.deferredTax === 0)?.year, taxed = taxRate ? ` after tax at ${pct(taxRate)}` : '';
   if (!first) return 'Nothing was written up, and goodwill is not amortized, so the deal adds no costs in the years after.';
-  const books = charge > 0 ? `In year 1 the books write off ${$(charge)} more than the target would have, so net income is ${$(-first.netIncome)} lower after tax at ${pct(taxRate)}.` : charge < 0 ? `In year 1 the books write off ${$(-charge)} less than the target would have, so net income is ${$(first.netIncome)} higher after tax at ${pct(taxRate)}.` : 'Nothing was written up, and goodwill is not amortized, so net income stays as it was.';
-  if (kind === 'stock') return `${books} The tax return does not change, so no cash moves.${gap * charge > 0 ? ` The deferred tax ${gap > 0 ? 'liability' : 'asset'} shrinks by ${$(Math.abs(taxRate * charge))} in year 1${done ? ` and is gone after ${say(done, 'years')}` : ''}.` : ''}`;
+  const books = charge > 0 ? `In year 1 the books write off ${$(charge)} more than the target would have, so net income is ${$(-first.netIncome)} lower${taxed}.` : charge < 0 ? `In year 1 the books write off ${$(-charge)} less than the target would have, so net income is ${$(first.netIncome)} higher${taxed}.`
+    : parts(r).length ? 'Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was.' : 'Nothing was written up, and goodwill is not amortized, so net income stays as it was.';
+  if (kind === 'stock') return `${books} The tax return does not change, so no cash moves.${taxRate && gap * charge > 0 ? ` The deferred tax ${gap > 0 ? 'liability' : 'asset'} shrinks by ${$(Math.abs(taxRate * charge))} in year 1${done ? ` and is gone after ${say(done, 'years')}` : ''}.` : ''}`;
+  if (!taxRate) return `${books} The tax rate is 0%, so deductions save nothing and no cash moves.`;
   const cash = first.deducted > 0 ? `The tax return deducts ${$(first.deducted)} more, which saves ${$(first.saved)} of cash tax.` : first.deducted < 0 ? `The tax return deducts ${$(-first.deducted)} less, which costs ${$(-first.saved)} of cash tax.` : 'The tax return deducts the same as before, so no cash moves.';
   return `${books} ${cash}${deductible.goodwill > 0 ? ` It writes goodwill off over ${TAX_LIFE} years while the books keep it, so a deferred tax liability builds up, to ${$(end.deferredTax)} by year ${end.year}.` : ''}`;
 }
@@ -205,7 +209,7 @@ export function openingBalance(input: OpeningInput): OpeningResult {
   need([buyer, target].every((b) => Math.abs(b.assets - b.claims) < 0.01), 'Both balance sheets have to balance before the deal.');
   need([debt, stock, fees.deal ?? 0, fees.financing ?? 0].every((x) => Number.isFinite(x) && x >= 0), 'New debt, new shares and fees have to be zero or more.');
   const purchase = runPurchase({ price, earnout, writeUps: input.writeUps, taxRate: input.taxRate, kind: input.kind, ppeTaxYears: input.ppeTaxYears, bookEquity: target.equity - target.nci, oldGoodwill: target.goodwill, oldDeferredTax: target.dtl - target.dta });
-  const { goodwill, bargain, gap, deferredTax, kind } = purchase, afresh = kind !== 'stock', dealFee = fees.deal ?? 0, raising = (fees.financing ?? 0) * debt, repaid = refinance ? target.debt + target.revolver : 0, cash = price + repaid + dealFee + raising - debt - stock;
+  const { goodwill, bargain, gap, deferredTax, kind } = purchase, afresh = kind !== 'stock', dealFee = fees.deal ?? 0, raising = (fees.financing ?? 0) * debt, repaid = refinance ? target.debt + target.revolver : 0, cash = tidy(price + repaid + dealFee + raising - debt - stock);
 
   const change: Partial<BalanceSheet> = {
     cash: -cash, inventory, ppe, intangibles, goodwill: goodwill - target.goodwill, dta: Math.max(0, -deferredTax) - (afresh ? target.dta : 0),
@@ -218,8 +222,9 @@ export function openingBalance(input: OpeningInput): OpeningResult {
   /** What happened to a line, one sentence for each thing that did. */
   const and = (...said: [happened: boolean, words: Rich][]): Rich => said.filter(([happened]) => happened).map(([, words]) => words).join(' ');
   const off = (what: string, x: number): [boolean, Rich] => [x !== 0, `${what} worth ${$(Math.abs(x))} ${x > 0 ? 'more' : 'less'} than its books said.`];
+  const raised = stock === 0 ? ['New debt', 'brings', 'does'] : [debt === 0 ? 'New shares' : 'New debt and new shares', 'bring', 'do'];
   const why: Partial<Record<BsField, Rich>> = {
-    cash: and([cash < 0, `New debt and new shares bring in ${$(-cash)} more than the deal costs, and that stays in cash.`], [cash > 0, debt + stock > 0 ? `New debt and new shares do not cover all of it, so ${$(cash)} comes out of cash.` : `All ${$(cash)} is paid in cash.`]),
+    cash: and([cash < 0, `${raised[0]} ${raised[1]} in ${$(-cash)} more than the deal costs, and that stays in cash.`], [cash > 0, debt + stock > 0 ? `${raised[0]} ${raised[2]} not cover all of it, so ${$(cash)} comes out of cash.` : `All ${$(cash)} is paid in cash.`]),
     inventory: and(off('The target’s goods are', inventory)), ppe: and(off('The target’s buildings and equipment are', ppe)),
     intangibles: and(intangibles > 0 ? [true, `Customer lists, brands and the like are worth ${$(intangibles)}, and now they go on the books.`] : off('The target’s intangibles are', intangibles)),
     goodwill: and([target.goodwill > 0, `The target’s old goodwill of ${$(target.goodwill)} goes.`], [goodwill > 0, `The buyer pays ${$(goodwill)} more than the net assets are worth, and that is the new goodwill.`]),

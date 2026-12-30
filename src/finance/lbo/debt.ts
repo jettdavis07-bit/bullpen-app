@@ -52,8 +52,8 @@ export const DEBT_KINDS: Readonly<Record<DebtKind, KindInfo>> = {
   },
 };
 
-/** A loan with the usual terms for its kind and anything you change. The id is the kind unless you give one, which two loans of a kind need. */
-export const loan = (kind: DebtKind, terms: Partial<Omit<Tranche, 'kind'>> = {}): Tranche => ({ id: kind, name: DEBT_KINDS[kind].name, kind, ...DEBT_KINDS[kind].usual, ...terms });
+/** A loan with the usual terms for its kind and anything you change. A term that is undefined stays as usual. The id is the kind unless you give one, which two loans of a kind need. */
+export const loan = (kind: DebtKind, terms: Partial<Omit<Tranche, 'kind'>> = {}): Tranche => ({ id: kind, name: DEBT_KINDS[kind].name, kind, ...DEBT_KINDS[kind].usual, ...Object.fromEntries(Object.entries(terms).filter(([, x]) => x !== undefined)) });
 
 export const wordFor = (t: Pick<Tranche, 'kind' | 'name'>): string => (t.name === DEBT_KINDS[t.kind].name ? DEBT_KINDS[t.kind].word : t.name);
 

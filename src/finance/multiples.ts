@@ -5,7 +5,7 @@
 import type { Block, ChartSpec, Rich } from '~/core/exercise';
 import { fmt, list } from '~/core/fmt';
 import { bisect, mean, median, percentile, sum } from '~/core/num';
-import { claimWords, land, netClaims, type Claims } from './bridge';
+import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { atOffer, countShares, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, need, num, plus, ps, times, work, type Working } from './tvm';
@@ -153,15 +153,16 @@ function reason(p: Peer, id: RatioId, high: boolean, others: readonly Peer[]): R
   const { name } = PAIRS[id], margin = (q: Peer) => (id !== 'revenue' && q.metrics.revenue! > 0 && q.metrics[id]! > 0 ? q.metrics[id]! / q.metrics.revenue! : null);
   const own = margin(p), margins = others.map(margin).filter((x) => x !== null), growths = others.map((q) => q.growth).filter((x) => x !== undefined), usual = median(margins), pace = median(growths);
   if (own !== null && margins.length > 1 && (high ? own < 0.6 * usual : own > 1.6 * usual)) {
-    return `Its ${name} is ${about(own)} of revenue, and for the group that is ${about(usual)}. ${high ? 'Dividing by such a thin profit makes the multiple look big.' : 'If this was an unusually good year, the multiple looks smaller than it is.'}`;
+    return `Its ${name} is ${about(own)} of revenue, and for the group that is ${about(usual)}. ${high ? 'Dividing by such a thin profit makes the multiple look big.' : 'If this was an unusually good year, that alone makes the multiple look low.'}`;
   }
   if (p.growth !== undefined && growths.length > 1 && (high ? p.growth > pace + 0.08 : p.growth < pace - 0.05)) return `Its revenue ${goes(p.growth)} a year and the group’s ${goes(pace)}, so investors pay ${high ? 'more' : 'less'} for each dollar.`;
   return high ? 'Look for a reason, such as a takeover offer in the share price or a bad year for profit.' : 'Look for a reason, such as a lawsuit hanging over it or a one-off gain in its profit.';
 }
-function summary(id: RatioId, all: Stats | null, kept: Stats | null, notes: readonly PeerNote[], peers: readonly Peer[]): Rich {
+function summary(id: RatioId, all: Stats | null, kept: Stats | null, notes: readonly PeerNote[], peers: readonly Peer[], values: readonly (number | null)[]): Rich {
   if (!all || !kept) return `No company in the group has a number for ${PAIRS[id].multiple} that means anything.`;
-  const out = notes.filter((n) => n.kind === 'outlier').map((n) => peers[n.peer].name), mid = times(all.median), gap = all.mean / all.median - 1;
-  if (all.count < ENOUGH) return `Only ${all.count === 1 ? 'one company has' : `${all.count} companies have`} a number, so look at each one. A middle of so few says little.`;
+  const mid = times(all.median), gap = all.mean / all.median - 1, out = notes.filter((n) => n.kind === 'outlier' && (values[n.peer]! > all.median) === (gap > 0)).map((n) => peers[n.peer].name); // only those on the side the mean was pulled to
+  if (all.count === 1) return 'Only one company has a number, so there is no group to compare with.';
+  if (all.count < ENOUGH) return `Only ${all.count} companies have a number, so look at each one. A middle of so few says little.`;
   if (Math.abs(gap) < 0.05) return `The median is ${mid} and the mean is ${times(all.mean)}. They are close, so either one describes the group.`;
   return `Use the median, ${mid}. The mean is ${times(all.mean)}, because ${out.length ? list(out) : `a few ${gap > 0 ? 'high' : 'low'} numbers`} ${out.length === 1 ? 'pulls' : 'pull'} it ${gap > 0 ? 'up' : 'down'}.`;
 }
@@ -185,7 +186,7 @@ export function compsTable(peers: readonly Peer[], ids: readonly RatioId[]): Com
       return [{ peer, kind: 'outlier', say: `${p.name} trades at ${times(x)}, and the middle half of the group runs from ${times(all.q1)} to ${times(all.q3)}. ${reason(p, id, x > all.median, peers.filter((q) => q !== p))}` }];
     });
     const out = new Set(notes.map((n) => n.peer)), left = values.filter((x, i) => x !== null && !out.has(i)) as number[], kept = left.length ? statsOf(left) : null;
-    return { id, values, all, kept, notes, say: summary(id, all, kept, notes, peers) };
+    return { id, values, all, kept, notes, say: summary(id, all, kept, notes, peers, values) };
   });
   const cell = (x: number | null | undefined) => (x == null ? 'n/m' : fmt(x, 'x')), row = (label: string, of: (s: Stats) => number) => [label, ...columns.map((c) => cell(c.all && of(c.all)))];
   const rows = [...peers.map((p, i) => [p.name, ...columns.map((c) => cell(c.values[i]))]), row('High', (s) => s.high), row('75th percentile', (s) => s.q3), row('Mean', (s) => s.mean), row('Median', (s) => s.median), row('25th percentile', (s) => s.q1), row('Low', (s) => s.low)];
@@ -219,13 +220,13 @@ export function applyMultiple(id: RatioId, amount: number, range: Range, { claim
     const equity = multiple * amount, price = stack ? perShare(equity, stack) : null;
     return { multiple, ev: equity + between + (stack ? countShares(stack, price!).convertibleDebt : 0), equity, price };
   });
-  const count = stack ? countShares(stack, mid.price!) : null, value = `${times(mid.multiple)} * ${$(amount)}`;
+  const value = `${times(mid.multiple)} * ${$(amount)}`;
   return { label: `${info.multiple}, ${times(low.multiple)} to ${times(high.multiple)}`, low, mid, high, table: { type: 'table', head: ['', 'Low', 'Middle', 'High'], unit: 'usdm', rows: [[info.multiple, ...[low, mid, high].map((c) => fmt(c.multiple, 'x'))], ...ends([low, mid, high])] }, steps: [
     ...(info.side === 'ev' ? [
       work('Enterprise value', mid.ev, 'usdm', `Multiply ${info.name} by the middle of the range. That gives the value of the whole business.`, `${value} = ${$(mid.ev)}`),
-      ...(mid.equity === mid.ev ? [] : [work('Equity value', mid.equity, 'usdm', 'Walk down the bridge: take off what is owed to everyone who comes before shareholders, and add the cash.', `${$(mid.ev)} ${claimWords({ ...claims, convertibles: (claims.convertibles ?? 0) + (count?.convertibleDebt ?? 0) })} = ${$(mid.equity)}`)]),
+      ...(mid.equity === mid.ev ? [] : [work('Equity value', mid.equity, 'usdm', 'Walk down the bridge: take off what is owed to everyone who comes before shareholders, and add the cash.', `${$(mid.ev)} ${claimWords(claims, stack, mid.price)} = ${$(mid.equity)}`)]),
     ] : [work('Equity value', mid.equity, 'usdm', `Multiply ${info.name} by the middle of the range. ${info.multiple} gives the value of the shares directly, so there is no bridge to walk.`, `${value} = ${$(mid.equity)}`)]),
-    ...(count ? [work('Price per share', mid.price!, 'ps', mid.price === 0 ? 'Nothing is left for the shares.' : `Divide by the ${num(count.shares)}m diluted shares that count at this price.`, mid.price === 0 ? undefined : `${$(mid.equity)} / ${num(count.shares)}m = ${ps(mid.price!)}`)] : []),
+    ...(stack ? [shareStep(mid.equity, mid.price!, stack)] : []),
   ] };
 }
 
@@ -237,7 +238,8 @@ export interface Premiums { day: number; week: number; month: number; /** How fa
 export function dealPremiums({ offer, day, week, month }: OfferPrices): Premiums {
   need(allFinite(offer, day, week, month) && Math.min(offer, day, week, month) > 0, 'Premiums need an offer and three share prices above zero.');
   const over = (p: number) => offer / p - 1, runUp = day / month - 1, line = (label: string, words: string, p: number) => work(label, over(p), 'pct', words, `${ps(offer)} / ${ps(p)} - 1 = ${pct(over(p))}`);
-  const words = runUp > 0.1 ? `The stock rose ${about(runUp)} in the month before the news. The whole market may have risen, or word may have got out. The one-month premium of ${about(over(month))} then says more about what the buyer paid.`
+  const words = offer <= day ? `The offer is ${offer === day ? 'no higher than' : `${about(1 - offer / day)} below`} the last price before the news. Owners rarely accept that unless the company is in trouble or the price had already jumped on rumors of a deal.`
+    : runUp > 0.1 ? `The stock rose ${about(runUp)} in the month before the news. The whole market may have risen, or word may have got out. The one-month premium of ${about(over(month))} then says more about what the buyer paid.`
     : runUp < -0.1 ? `The stock fell ${about(-runUp)} in the month before the news. The one-day premium of ${about(over(day))} looks generous, and against the price a month earlier it is ${about(over(month))}.`
     : 'The stock hardly moved in the month before the news, so the one-day premium is a fair one to quote.';
   return { day: over(day), week: over(week), month: over(month), runUp, say: words, steps: [
@@ -259,7 +261,7 @@ export function applyPremium(price: number, range: Range, { claims = {}, stack }
   const [low, mid, high] = spread(range).map((premium): ByPremium => { const { at } = atOffer(stack, price, premium); return { premium, price: at.price, equity: at.equityValue, ev: at.equityValue + netClaims(claims) + at.convertibleDebt }; });
   const { shares, convertibleDebt } = countShares(stack, mid.price), owed = netClaims(claims) + convertibleDebt;
   return { label: `Premiums paid, ${pct(low.premium)} to ${pct(high.premium)}`, low, mid, high, table: { type: 'table', head: ['', 'Low', 'Middle', 'High'], unit: 'usdm', rows: [['Premium', ...[low, mid, high].map((c) => fmt(c.premium, 'pct'))], ['Offer per share', ...[low, mid, high].map((c) => ps(c.price))], ...ends([low, mid, high]).slice(0, 2)] }, steps: [
-    work('Offer per share', mid.price, 'ps', `Put ${a(pct(mid.premium))} premium on top of today’s price.`, `${ps(price)} * (1 + ${pct(mid.premium)}) = ${ps(mid.price)}`),
+    work('Offer per share', mid.price, 'ps', mid.premium < 0 ? `Take ${pct(-mid.premium)} off today’s price.` : `Put ${a(pct(mid.premium))} premium on top of today’s price.`, `${ps(price)} * (1 + ${pct(mid.premium)}) = ${ps(mid.price)}`),
     work('Equity value', mid.equity, 'usdm', `Multiply by the ${num(shares)}m diluted shares that count at the offer price.`, `${ps(mid.price)} * ${num(shares)}m = ${$(mid.equity)}`),
     ...(owed ? [work('Enterprise value', mid.ev, 'usdm', 'Add what is owed to lenders and everyone else, and take off the cash.', `${plus([mid.equity, owed])} = ${$(mid.ev)}`)] : []),
   ] };
@@ -310,7 +312,7 @@ export function driveMultiple({ growth: g, returns, rate, tax = 0.25, da = 0 }: 
   checkCosts(tax, da);
   const reinvested = g / returns, evEbit = ((1 - tax) * (1 - reinvested)) / (rate - g), evEbitda = evEbit * (1 - da);
   return { reinvested, evEbit, evEbitda, steps: [
-    work('Put back into the business', reinvested, 'pct', g < 0 ? 'A shrinking business needs less, so it frees money instead of using it.' : `To grow ${pct(g)} when each new dollar earns ${pct(returns)}, the business puts back this share of its after-tax profit.`, `${pct(g)} / ${pct(returns)} = ${pct(reinvested)}`),
+    work('Put back into the business', reinvested, 'pct', g < 0 ? 'A shrinking business needs less, so it frees money instead of using it.' : g === 0 ? 'It does not grow, so nothing has to go back in.' : `To grow ${pct(g)} when each new dollar earns ${pct(returns)}, the business puts back this share of its after-tax profit.`, `${pct(g)} / ${pct(returns)} = ${pct(reinvested)}`),
     work('EV/EBIT', evEbit, 'x', 'Take one dollar of next year’s EBIT. Take off tax and what goes back in, and divide what is left by the discount rate less growth.', `(1 - ${pct(tax)}) * (${plus([1, -reinvested], share)}) / (${plus([rate, -g], pct)}) = ${times(evEbit)}`),
     ...(da ? [work('EV/EBITDA', evEbitda, 'x', `D&A takes ${pct(da)} of each dollar of EBITDA, so EBITDA is worth less per dollar than EBIT.`, `${times(evEbit)} * (1 - ${pct(da)}) = ${times(evEbitda)}`)] : []),
   ] };
@@ -320,7 +322,7 @@ export function drivePe({ growth: g, roe, costOfEquity: ke }: { growth: number; 
   checkForever({ growth: g, returns: roe }, ke);
   const payout = 1 - g / roe, pe = payout / (ke - g);
   return { payout, pe, steps: [
-    work('Paid out', payout, 'pct', g < 0 ? 'A shrinking company needs less money in it, so it can pay out more than it earns.' : `To grow ${pct(g)} on a return on equity of ${pct(roe)}, the company keeps ${pct(g / roe)} of its profit and can pay out the rest.`, `${plus([1, -g], share)} / ${pct(roe)} = ${pct(payout)}`),
+    work('Paid out', payout, 'pct', g < 0 ? 'A shrinking company needs less money in it, so it can pay out more than it earns.' : g === 0 ? 'It does not grow, so it can pay out everything it earns.' : `To grow ${pct(g)} on a return on equity of ${pct(roe)}, the company keeps ${pct(g / roe)} of its profit and can pay out the rest.`, `${plus([1, -g], share)} / ${pct(roe)} = ${pct(payout)}`),
     work('P/E', pe, 'x', 'Divide what is paid out of each dollar of profit by the cost of equity less growth. This is on next year’s earnings.', `${pct(payout)} / (${plus([ke, -g], pct)}) = ${times(pe)}`),
   ] };
 }
@@ -332,15 +334,16 @@ function checkStages({ first, years, then, rate }: TwoStage): void {
   checkForever(then, rate);
   need(first.growth <= 1 && Number.isInteger(years) && years >= 1 && years <= 50, 'The first stage runs for 1 to 50 whole years, growing up to 100% a year.');
 }
+const SPENT = 'Growing this fast on such a low return uses up more money than the business will ever make.';
 /** For companies that grow fast for a while and then settle down. With both stages the same it gives the one-stage answer. With the cost of equity, ROE and no tax, `evEbit` is the P/E. */
 export function twoStage(i: TwoStage): StagedMultiple {
   const { tax = 0.25, da = 0 } = i;
   checkStages(i);
   checkCosts(tax, da);
   const { early, later } = worthOfADollar(i.first, i.years, i.then, i.rate), evEbit = (1 - tax) * (early + later), evEbitda = evEbit * (1 - da);
-  need(evEbit > 0, 'Growing this fast on such a low return uses up more money than the business will ever make.');
+  need(evEbit > 0, SPENT);
   return { evEbit, evEbitda, early: early / (early + later), steps: [
-    work('Fast years', (1 - tax) * early, 'x', `For ${i.years === 1 ? 'one year' : `${i.years} years`} profit ${goes(i.first.growth)} a year${i.first.growth > 0 ? `, and ${about(i.first.growth / i.first.returns)} of it goes back in to pay for that` : ''}. What is left, discounted, is worth this many times next year’s EBIT.`),
+    work('Fast years', (1 - tax) * early, 'x', `For ${i.years === 1 ? 'one year' : `${i.years} years`} profit ${goes(i.first.growth)} a year${i.first.growth > 0 ? `, and ${about(i.first.growth / i.first.returns)} of it goes back in to pay for that` : ''}. ${i.first.growth > i.first.returns ? 'That is more than it makes, so these years cost investors money.' : 'What is left, discounted, is worth this many times next year’s EBIT.'}`),
     work('After that', (1 - tax) * later, 'x', `Then profit ${goes(i.then.growth)} a year forever, starting from ${num((1 + i.first.growth) ** i.years, 1)} times what it was.`),
     work('EV/EBIT', evEbit, 'x', 'Add the two. This is on next year’s EBIT.', `${plus([(1 - tax) * early, (1 - tax) * later], times)} = ${times(evEbit)}`),
     ...(da ? [work('EV/EBITDA', evEbitda, 'x', `D&A takes ${pct(da)} of each dollar of EBITDA.`, `${times(evEbit)} * (1 - ${pct(da)}) = ${times(evEbitda)}`)] : []),
@@ -370,12 +373,17 @@ export function compareMultiples(high: Profile, low: Profile, { years = 10, then
   const mixes = Array.from({ length: 16 }, (_, mix) => { const p = (k: number) => (mix & (1 << k) ? high : low)[drivers[k]]; return value({ growth: p(0), returns: p(1), rate: p(2), da: p(3) }); });
   const weight = [6, 2, 2, 6].map((x) => x / 24), size = (mix: number) => [0, 1, 2, 3].filter((k) => mix & (1 << k)).length;
   const part = (k: number) => sum(mixes.map((x, mix) => (mix & (1 << k) ? 0 : weight[size(mix)] * (mixes[mix | (1 << k)] - x))));
-  const more = (a: number, b: number) => (a > b ? 'more' : 'less'), words: Record<Reason['driver'], [label: string, why: Rich]> = {
-    growth: ['Growth', `${high.name} ${goes(high.growth)} a year over the next ${years} years, and ${low.name} ${goes(low.growth)}.`],
-    returns: ['Return on new money', `Each new dollar earns ${high.name} ${pct(high.returns)} a year after tax, and ${low.name} ${pct(low.returns)}. The higher that is, the less has to go back in to grow.`],
-    rate: ['Risk', `Investors ask ${high.name} for ${pct(high.rate)} a year and ${low.name} for ${pct(low.rate)}. The safer one is worth more for each dollar it makes.`],
-    da: ['D&A', `D&A takes ${pct(high.da)} of EBITDA at ${high.name} and ${pct(low.da)} at ${low.name}, so ${high.name} keeps ${more(low.da, high.da)} of each dollar of EBITDA.`],
+  need(mixes[0] > 0 && mixes[15] > 0, SPENT);
+  /** The facts, then what they do in the usual case, and what to say when the driver works the other way. */
+  const words: Record<Reason['driver'], [label: string, better: 1 | -1, facts: Rich, usual: Rich, other: Rich]> = {
+    growth: ['Growth', 1, `${high.name} ${goes(high.growth)} a year over the next ${years} years, and ${low.name} ${goes(low.growth)}.`, '', 'Growing faster lowers the multiple here, because that growth costs more than it is worth.'],
+    returns: ['Return on new money', 1, `Each new dollar earns ${high.name} ${pct(high.returns)} a year after tax, and ${low.name} ${pct(low.returns)}.`, 'The higher that is, the less has to go back in to grow.', 'The higher one is worth less here, because a company that shrinks frees less money when its returns are high.'],
+    rate: ['Risk', -1, `Investors ask ${high.name} for ${pct(high.rate)} a year and ${low.name} for ${pct(low.rate)}.`, 'The safer one is worth more for each dollar it makes.', ''],
+    da: ['D&A', -1, `D&A takes ${pct(high.da)} of EBITDA at ${high.name} and ${pct(low.da)} at ${low.name}, so ${high.name} keeps ${low.da > high.da ? 'more' : 'less'} of each dollar of EBITDA.`, '', ''],
   };
-  const reasons = drivers.flatMap((driver, k): Reason[] => (high[driver] === low[driver] ? [] : [{ driver, label: words[driver][0], change: part(k), why: words[driver][1] }])).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  const reasons = drivers.flatMap((driver, k): Reason[] => {
+    const change = part(k), [label, better, facts, usual, other] = words[driver], gap = high[driver] - low[driver];
+    return gap === 0 ? [] : [{ driver, label, change, why: `${facts} ${better * gap * change < 0 ? other : usual}`.trim() }];
+  }).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
   return { high: mixes[15], low: mixes[0], reasons, chart: { kind: 'waterfall', unit: 'x', steps: [{ label: low.name, value: mixes[0], total: true }, ...reasons.map((r) => ({ label: r.label, value: r.change })), { label: high.name, value: mixes[15], total: true }] } };
 }

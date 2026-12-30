@@ -28,3 +28,25 @@ export function randomDeal(rng: Rng): LboInput {
     addOns: rng.chance(0.35) ? [{ year: from, ebitda: ebitda / 10, multiple: rng.float(4, 8), fees: 0.02, synergies: ebitda / 100, ...(rng.chance(0.5) ? { borrow: { loan: borrowOn, turns: 3 } } : {}) }, { year: from + 1, ebitda: ebitda / 20, multiple: 5, revenue: revenue / 15 }] : undefined,
   };
 }
+/** Deals as people type them in, all of round numbers and many of them zero: no debt, no EBITDA, no tax, a sale for nothing. Amounts then meet exactly, which random ones never do. */
+export function roundDeal(rng: Rng): LboInput {
+  const pick = <T>(...xs: T[]): T => rng.pick(xs), ebitda = pick(10, 50, 100, 120, 250), kinds = rng.some(KINDS, rng.int(0, 3)), listed = { share: pick(20, 50), premium: pick(0, 0.2, 0.25), shares: ebitda / pick(4, 5), debt: pick(0, ebitda), cash: pick(0, ebitda / 2) };
+  return {
+    revenue: ebitda * pick(2, 4, 5, 10), ebitda, price: rng.chance(0.2) ? listed : pick(4, 6, 8, 10, 12.5), minCash: pick(0, 0, 10), dealFees: pick(0, 0, 0.02), rollover: pick(0, 0, ebitda), management: pick(undefined, undefined, { options: { share: pick(0, 0.1), strike: pick(0, 1) } }),
+    debt: [...(rng.chance(0.5) ? [loan('revolver', { limit: pick(0, ebitda / 2) })] : []), ...kinds.map((k) => loan(k, { turns: pick(0, 1, 2, 3, 4), ...(rng.chance(0.4) ? { fee: 0, rate: pick(0, 0.05, 0.1, 0.2), pik: 0 } : {}) }))],
+    plan: {
+      growth: pick(0, 0, 0.05, 0.1, -0.1), margin: pick(undefined, undefined, 0.2, 0.1, 0, -0.05), capex: pick(0, 0.02, 0.05), depreciation: pick(0, 0.02, 0.05), workingCapital: pick(0, 0.1), taxRate: pick(0.25, 0.25, 0), cashRate: pick(0, 0.03),
+      interestLimit: pick('none' as const, 'none' as const, 'ebitda' as const, 'ebit' as const), interestOn: pick('opening' as const, 'average' as const),
+    },
+    exit: { year: pick(1, 3, 5, 7), multiple: pick(undefined, undefined, 0, 5, 8, 10, 12.5), fees: pick(0, 0.02) }, covenants: rng.chance(0.4) ? [{ kind: pick('leverage' as const, 'coverage' as const, 'senior' as const, 'fixedCharge' as const), limit: pick(1, 2, 4, 6) }] : [],
+    recap: rng.chance(0.15) ? { year: pick(1, 2, 3), leverage: pick(0, 3, 5), loan: loan('termB', { id: 'recap', name: 'Recap loan' }) } : undefined, addOns: rng.chance(0.15) ? [{ year: pick(1, 2), ebitda: 10, multiple: pick(5, 10) }] : undefined,
+  };
+}
+/** The same deal a thousand times smaller: every amount of money, and the number of shares. Multiples, rates and years stay. */
+export function smaller(d: LboInput, by = 1000): LboInput {
+  const cut = <T extends object>(x: T, ...keys: (keyof T)[]): T => ({ ...x, ...Object.fromEntries(keys.filter((k) => typeof x[k] === 'number').map((k) => [k, (x[k] as number) / by])) });
+  return {
+    ...cut(d, 'revenue', 'ebitda', 'minCash', 'rollover'), price: typeof d.price === 'number' ? d.price : cut(d.price, 'shares', 'debt', 'cash'), debt: d.debt?.map((t) => cut(t, 'limit', 'amount')),
+    plan: { ...cut(d.plan ?? {}, 'managementFee'), intangibles: d.plan?.intangibles && cut(d.plan.intangibles, 'amount') }, addOns: d.addOns?.map((a) => cut(a, 'ebitda', 'revenue', 'synergies')),
+  };
+}
