@@ -35,7 +35,7 @@ const NEWS: Card[] = [
 export const drills: Drill[] = [
   drill('dcf.capm/cost', 'Cost of equity with CAPM', [1, 2, 3], (rng, level) => {
     if (level === 3) {
-      const [a, b, name] = companyNames(rng, 3), c = draw(rng, (r) => ({ riskFree: r.pick([0.035, 0.04, 0.045]), premium: r.pick([0.045, 0.05, 0.055, 0.06]), low: r.step(0.6, 1, 0.1), high: r.step(1.2, 1.8, 0.1), beta: r.step(0.7, 1.7, 0.1) }), (c) => Math.abs(c.high - c.low - 1) > 0.01 && Math.min(...[c.low, c.high, 1].map((x) => Math.abs(c.beta - x))) > 0.01 && Math.abs(c.beta - (c.low + c.high) / 2) > 0.01 && [c.low, c.high, c.beta].every((x) => even(3, c.riskFree + x * c.premium))), at = (beta: number) => costOfEquity({ ...c, beta });
+      const [a, b, name] = companyNames(rng, 3), c = draw(rng, (r) => ({ riskFree: r.pick([0.035, 0.04, 0.045]), premium: r.pick([0.045, 0.05, 0.055, 0.06]), low: r.step(0.6, 1, 0.1), high: r.step(1.2, 1.8, 0.1), beta: r.step(0.7, 1.7, 0.1) }), (c) => Math.abs(c.high - c.low - 1) > 0.01 && Math.min(...[c.low, c.high, 1].map((x) => Math.abs(c.beta - x))) > 0.01 && Math.abs(c.beta - (c.low + c.high) / 2) > 0.01 && [c.low, c.high, c.beta].every((x) => even(3, c.riskFree + x * c.premium))), at = (beta: number) => costOfEquity({ ...c, beta }), gap = roundTo((at(c.high) - at(c.low)) * 100, 2), apart = gap === 1 ? '1 point' : `${num(gap)} points`;
       return {
         kind: 'number', prompt: `An old model has the cost of equity of two companies, but the inputs are gone. You need them for ${name}, which has a beta of ${num(c.beta)}. Work back to the premium and the risk-free rate, and then get its cost of equity.`,
         show: [{ type: 'table', head: ['In the old model', 'Beta', 'Cost of equity'], rows: [[a, num(c.low), pct(at(c.low))], [b, num(c.high), pct(at(c.high))]] }],
@@ -44,10 +44,10 @@ export const drills: Drill[] = [
           rate('rf', 'Risk-free rate', c.riskFree, [trap(at(c.low) - c.premium, 'You took off one whole premium. Take off beta times the premium.'), trap(at(c.high) - c.premium, 'You took off one whole premium. Take off beta times the premium.')]),
           rate('ke', `Cost of equity of ${name}`, at(c.beta), [trap((at(c.low) + at(c.high)) / 2, 'That is halfway between the two. Its beta is not halfway.'), trap(c.riskFree + c.premium, 'You left out beta.')]),
         ],
-        hints: ['The risk-free rate is the same for both. So the whole gap between them comes from beta.', `${num(roundTo(c.high - c.low, 2))} of beta adds ${num(roundTo((at(c.high) - at(c.low)) * 100, 2))} points. How much does a whole 1 add?`],
+        hints: ['The risk-free rate is the same for both. So the whole gap between them comes from beta.', `${num(roundTo(c.high - c.low, 2))} of beta adds ${apart}. How much does a whole 1 add?`],
         solution: solution(`A premium of ${pct(c.premium)}, a risk-free rate of ${pct(c.riskFree)}, and a cost of equity of ${pct(at(c.beta))}.`, [
           step('Both have the same risk-free rate, so the gap between them is beta’s work.', `(${pct(at(c.high))} - ${pct(at(c.low))}) / (${num(c.high)} - ${num(c.low)}) = ${pct(c.premium)}`), step(`Take beta’s part off ${a}. What is left is the risk-free rate.`, `${pct(at(c.low))} - ${num(c.low)} * ${pct(c.premium)} = ${pct(c.riskFree)}`), equityCost(c.riskFree, c.beta, c.premium, `Now put in the beta of ${name}.`),
-        ], 'Two points on the CAPM line give you the whole line.', `The two companies are ${num(roundTo(c.high - c.low, 2))} apart in beta and ${num(roundTo((at(c.high) - at(c.low)) * 100, 2))} points apart in cost, so the premium is ${pct(c.premium)}. Going back from there, the risk-free rate is ${pct(c.riskFree)}. For a beta of ${num(c.beta)} that makes ${pct(at(c.beta))}.`),
+        ], 'Two points on the CAPM line give you the whole line.', `The two companies are ${num(roundTo(c.high - c.low, 2))} apart in beta and ${apart} apart in cost, so the premium is ${pct(c.premium)}. Going back from there, the risk-free rate is ${pct(c.riskFree)}. For a beta of ${num(c.beta)} that makes ${pct(at(c.beta))}.`),
         seconds: 110,
       };
     }
