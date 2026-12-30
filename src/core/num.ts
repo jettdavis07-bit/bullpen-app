@@ -53,9 +53,11 @@ export function bisect(f: (x: number) => number, lo: number, hi: number, steps =
 export const sigmoid = (x: number): number => 1 / (1 + Math.exp(-x));
 export const logit = (p: number): number => Math.log(p / (1 - p));
 
+/** Two numbers so close that only rounding tells them apart: 0.3 and 0.1 + 0.2. */
+export const flat = (lo: number, hi: number): boolean => !(hi - lo > 1e-9 * Math.max(Math.abs(lo), Math.abs(hi)));
 /** Evenly spaced "nice" axis ticks covering [lo, hi]. */
 export function ticks(lo: number, hi: number, about = 5): number[] {
-  if (!(hi > lo)) return [lo];
+  if (flat(lo, hi)) return [lo];
   const raw = (hi - lo) / Math.max(1, about), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
   const step = (m >= 7.5 ? 10 : m >= 3.5 ? 5 : m >= 2.25 ? 2.5 : m >= 1.5 ? 2 : 1) * p;
   const out: number[] = [];

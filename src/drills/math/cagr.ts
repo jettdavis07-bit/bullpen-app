@@ -131,7 +131,7 @@ export const drills: Drill[] = [
         kind: 'number', prompt: `${what} ${pct(v.g)} a year. What is it after ${v.y} years, and how much has it fallen in all?`,
         fields: [blank('left', `After ${v.y} years`, v.from * left, 'usdm', { traps: [trap(v.from * (1 - v.g * v.y), 'You took the same amount off every year. Each fall is a percentage of a smaller number.'), trap(v.from * (1 - v.g), 'That is after one year.')] }), blank('fall', 'Fallen in all', 1 - left, 'pct', { traps: [trap(v.g * v.y, 'You added the percentages. Each fall is on a smaller number, so in all it is less.'), trap(left, 'That is what is left.')] })],
         hints: [`Each year keeps ${pct(1 - v.g)} of the year before.`],
-        solution: solution(`${$(v.from * left)}, down ${pct(1 - left)}.`, [step('Each year keeps the rest.', `${n(1 - v.g, 2)}^${v.y} = ${n(left, 4)}`), step('Of the start.', `${$(v.from)} * ${n(left, 4)} = ${$(v.from * left)}`), step('What is gone.', `1 - ${n(left, 4)} = ${pct(1 - left)}`)], `Falling compounds too. ${pct(v.g)} a year for ${v.y} years takes less than ${pct(v.g * v.y)}.`),
+        solution: solution(`${$(v.from * left)}, down ${pct(1 - left)}.`, [step('Each year keeps the rest.', `${n(1 - v.g, 2)}^${v.y} = ${n(left, 4)}`), step('Of the start.', `${$(v.from)} * ${n(left, 4)} = ${$(v.from * left)}`), step('What is gone.', `1 - ${n(left, 4)} = ${n((1 - left) * 100, 2)}%`)], `Falling compounds too. ${pct(v.g)} a year for ${v.y} years takes less than ${pct(v.g * v.y)}.`),
         seconds: 50,
       };
     }

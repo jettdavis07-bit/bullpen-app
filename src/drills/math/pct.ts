@@ -3,6 +3,9 @@ import { $, companyName, drill, fact, facts, fmt, n, pct, roundTo, solution, ste
 import { blank, draw, whole } from '../acct/_kit';
 import { about, asked, num, per, ps, round, tricks, usd, type Maker, type Quick } from './_kit';
 
+/** 0.015 is "1.5 points". */
+const points = (x: number): string => `${n(x * 100)} ${n(x * 100) === '1' ? 'point' : 'points'}`;
+
 const p0 = (x: number): string => pct(x, 2);
 const way = (x: number): string => (x < 0 ? 'down' : 'up');
 
@@ -190,8 +193,8 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `${kind.a} has ${kind.say} of ${p0(v.a)} and ${kind.b} ${p0(v.b)}. Together it is ${pct(mix)}. What part of ${noun} is ${kind.b}?`,
       fields: [blank('w', `${kind.b[0].toUpperCase()}${kind.b.slice(1)}, as a part of ${noun}`, v.w, 'pct', { within: { abs: 0.005 }, traps: [trap(1 - v.w, `That is the part for ${kind.a[0].toLowerCase()}${kind.a.slice(1)}. The total is ${v.w > 0.5 ? 'closer to' : 'farther from'} ${p0(v.b)}.`), trap(mix / v.b, 'You divided the total by one of them. Look at where the total lies between the two.')] })],
-      hints: ['Think of a line from the low one to the high one. How far along is the total?', `The whole line is ${n((v.b - v.a) * 100)} points long. The total is ${n((mix - v.a) * 100)} points along.`],
-      solution: solution(`${p0(v.w)}.`, [step('How far the total is from the low one.', `${pct(mix)} - ${p0(v.a)} = ${pct(mix - v.a)}`), step('How far apart the two are.', `${p0(v.b)} - ${p0(v.a)} = ${p0(v.b - v.a)}`), step('One over the other.', `${n((mix - v.a) * 100)} / ${n((v.b - v.a) * 100)} = ${p0(v.w)}`)], 'The share of the high one is how far the total has moved from the low one toward it.', `The total is ${n((mix - v.a) * 100)} points above the low one, and the two are ${n((v.b - v.a) * 100)} points apart. So ${kind.b} is ${p0(v.w)} of ${noun}. The same trick gives you the split of debt from a blended interest rate.`),
+      hints: ['Think of a line from the low one to the high one. How far along is the total?', `The whole line is ${points(v.b - v.a)} long. The total is ${points(mix - v.a)} along.`],
+      solution: solution(`${p0(v.w)}.`, [step('How far the total is from the low one.', `${pct(mix)} - ${p0(v.a)} = ${pct(mix - v.a)}`), step('How far apart the two are.', `${p0(v.b)} - ${p0(v.a)} = ${p0(v.b - v.a)}`), step('One over the other.', `${n((mix - v.a) * 100)} / ${n((v.b - v.a) * 100)} = ${p0(v.w)}`)], 'The share of the high one is how far the total has moved from the low one toward it.', `The total is ${points(mix - v.a)} above the low one, and the two are ${points(v.b - v.a)} apart. So ${kind.b} is ${p0(v.w)} of ${noun}. The same trick gives you the split of debt from a blended interest rate.`),
       seconds: 60,
     };
   }),

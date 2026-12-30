@@ -205,7 +205,9 @@ export interface Ranged<V> { label: string; low: V; mid: V; high: V; /** For the
 /** The price at which every share that counts at that price adds up to this equity value. */
 function perShare(equity: number, stack: Stack): number {
   if (equity <= 0) return 0;
-  return bisect((p) => p * countShares(stack, p).shares - equity, 0, equity / stack.basicShares) ?? 0;
+  // With basic shares alone the answer is the end of the range itself, which rounding can put just outside.
+  const most = equity / stack.basicShares;
+  return bisect((p) => p * countShares(stack, p).shares - equity, 0, most * (1 + 1e-9)) ?? most;
 }
 const spread = (r: Range): [number, number, number] => { const mid = r.mid ?? (r.low + r.high) / 2; need(allFinite(r.low, mid, r.high) && r.low <= mid && mid <= r.high, 'A range runs from low to high, with the middle in between.'); return [r.low, mid, r.high]; };
 const ends = (cells: readonly Valued[]) => [['Enterprise value', ...cells.map((c) => c.ev)], ['Equity value', ...cells.map((c) => c.equity)], ...(cells[0].price === null ? [] : [['Price per share', ...cells.map((c) => ps(c.price!))]])];

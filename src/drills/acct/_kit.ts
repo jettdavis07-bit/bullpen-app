@@ -62,3 +62,5 @@ export function draw<T>(rng: Rng, make: (rng: Rng) => T, ok: (x: T) => boolean, 
   return last;
 }
 export const whole = (...xs: number[]): boolean => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-9);
+/** The parts still add up to the total after each is rounded to what the page prints. Without this a reader finds "$900m + $2,170m = $3,069m". */
+export const addsUp = (decimals: number, total: number, ...parts: number[]): boolean => Math.abs(parts.reduce((a, b) => a + roundTo(b, decimals), 0) - roundTo(total, decimals)) < 1e-9;

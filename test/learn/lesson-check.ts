@@ -9,6 +9,7 @@ import { Rng } from '~/core/rng';
 import { isSkill, topicOf } from '~/core/skills';
 import { markOf, taskFor } from '~/learn/place';
 import { mathProblems, problems } from '../helpers/text';
+import { sumProblems } from '../helpers/sums';
 import { blockProblems, taskProblems } from '../helpers/task';
 
 type Values = Record<string, number>;
@@ -56,6 +57,7 @@ export function lessonProblems(l: Lesson, path?: string): string[] {
 
   l.steps.forEach((s, i) => {
     const at = `step ${i + 1}`;
+    if (s.type !== 'try') out.push(...sumProblems(s, at));
     switch (s.type) {
       case 'text': say(s.text, at); break;
       case 'keep': say(s.text, at); if (sentences(s.text) > 2) out.push(`${at}: the line to keep has ${sentences(s.text)} sentences; one or two can be remembered`); break;

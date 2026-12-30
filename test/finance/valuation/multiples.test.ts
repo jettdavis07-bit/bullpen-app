@@ -136,6 +136,8 @@ describe('from a multiple to a price', () => {
   });
   it('stops at zero when nothing is left', () => {
     expect(applyMultiple('ebitda', 100, { low: 1, high: 3 }, TARGET).mid).toMatchObject({ equity: -50, price: 0 });
+    // With basic shares alone the price is the end of the search itself. 20 times $87m over 50 million shares is $34.80, and it came out as zero once.
+    for (let profit = 50; profit < 150; profit++) for (const shares of [30, 50, 70, 90]) expect(applyMultiple('netIncome', profit, { low: 18, mid: 20, high: 22 }, { stack: { basicShares: shares } }).mid.price).toBeCloseTo((20 * profit) / shares, 6);
     expect(applyMultiple('ebitda', 100, { low: 8, high: 10 }).mid).toMatchObject({ equity: 900, price: null });
     complaint(() => applyMultiple('ebitda', -5, { low: 8, high: 10 }, TARGET));
     complaint(() => applyMultiple('ebitda', 100, { low: 10, high: 8 }, TARGET));

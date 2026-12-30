@@ -95,7 +95,7 @@ export const drills: Drill[] = [
   drill('math.mult/price', 'A price in five seconds', [1, 2, 3], (rng, level) => {
     const name = companyName(rng);
     if (level === 3) {
-      const v = draw(rng, (r) => ({ revenue: r.step(120, 980, 10), margin: r.pick([0.12, 0.15, 0.18, 0.2, 0.22, 0.25, 0.3]), m: r.pick([7, 7.5, 8, 8.5, 9, 9.5, 11, 12]), turns: r.pick([1, 1.5, 2, 2.5, 3]) }), (v) => whole(v.revenue * v.margin * 2, v.revenue * v.margin * v.turns)), e = v.revenue * v.margin, price = e * v.m, debt = e * v.turns;
+      const v = draw(rng, (r) => ({ revenue: r.step(120, 980, 10), margin: r.pick([0.12, 0.15, 0.18, 0.2, 0.22, 0.25, 0.3]), m: r.pick([7, 7.5, 8, 8.5, 9, 9.5, 11, 12]), turns: r.pick([1, 1.5, 2, 2.5, 3]) }), (v) => whole(v.revenue * v.margin, v.revenue * v.margin * v.turns)), e = v.revenue * v.margin, price = e * v.m, debt = e * v.turns;
       return {
         kind: 'number', prompt: `${name} has ${$(v.revenue)} of revenue and ${an(pct(v.margin))} EBITDA margin. Companies like it sell for ${times(v.m)}, and it has ${$(debt)} of net debt. What is the business worth, and what is left for the shareholders? Within 2% counts.`,
         fields: [blank('ev', 'Enterprise value', price, 'usdm', { decimals: 0, within: NEAR, traps: [trap(v.revenue * v.m, 'You put the multiple on revenue. It goes on EBITDA.'), trap(e, 'That is EBITDA. Now the multiple.')] }), blank('eq', 'Left for shareholders', price - debt, 'usdm', { decimals: 0, within: NEAR, traps: [trap(price + debt, 'Lenders are paid first, so net debt comes off.'), trap(price, 'Lenders are paid first.')] })],

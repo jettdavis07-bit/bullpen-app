@@ -1,6 +1,6 @@
 /** The arithmetic behind a chart: a sensible axis, and places to put things on it. */
 import { fmt, type Unit } from '~/core/fmt';
-import { clamp, ticks } from '~/core/num';
+import { flat, ticks } from '~/core/num';
 
 export interface Axis { lo: number; hi: number; ticks: number[]; at(v: number): number }
 
@@ -8,7 +8,7 @@ export interface Axis { lo: number; hi: number; ticks: number[]; at(v: number): 
 export function axis(values: readonly number[], from: number, to: number, o: { zero?: boolean; about?: number; pad?: number } = {}): Axis {
   let lo = Math.min(...values), hi = Math.max(...values);
   if (o.zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
-  if (lo === hi) { const d = Math.abs(lo) * 0.1 || 1; lo -= o.zero && lo === 0 ? 0 : d; hi += d; }
+  if (flat(lo, hi)) { const d = Math.abs(lo) * 0.1 || 1; lo -= o.zero && lo === 0 ? 0 : d; hi += d; }
   const pad = (hi - lo) * (o.pad ?? 0);
   if (!(o.zero && lo === 0)) lo -= pad;
   if (!(o.zero && hi === 0)) hi += pad;
@@ -17,11 +17,13 @@ export function axis(values: readonly number[], from: number, to: number, o: { z
   return { lo: low, hi: high, ticks: all, at: (v) => from + ((v - low) / (high - low || 1)) * (to - from) };
 }
 
+/** The fewest decimals that write a step as it is: 2.5 takes one, 25 takes none. */
+const places = (step: number): number => { for (let d = 0; d < 3; d++) if (Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) < 1e-6) return d; return 3; };
 /** Axis labels are short: "$200m", "12%", "8.5x", with no more decimals than the steps need. */
 export function tickText(v: number, ts: readonly number[], unit: Unit): string {
-  const step = ts.length > 1 ? Math.abs(ts[1] - ts[0]) : Math.abs(v) || 1, s = unit === 'pct' ? step * 100 : step, decimals = clamp(-Math.floor(Math.log10(s) + 1e-9), 0, 3);
-  if (unit === 'usdm' && Math.max(...ts.map(Math.abs)) >= 2000) return fmt(v / 1000, 'usdb', { decimals: step >= 1000 ? 0 : 1, parens: false });
-  return fmt(v, unit, { decimals, parens: false, trim: unit !== 'ps' });
+  const step = ts.length > 1 ? Math.abs(ts[1] - ts[0]) : Math.abs(v) || 1, decimals = places(unit === 'pct' ? step * 100 : step);
+  if (unit === 'usdm' && Math.max(...ts.map(Math.abs)) >= 2000) return fmt(v / 1000, 'usdb', { decimals: places(step / 1000), parens: false });
+  return fmt(v, unit, { decimals: unit === 'ps' && decimals ? 2 : decimals, parens: false, trim: unit !== 'ps' });
 }
 
 /** Moves labels apart so that none overlap, keeping their order and staying inside the space. */
@@ -34,5 +36,9 @@ export function spread(ys: readonly number[], gap: number, lo: number, hi: numbe
   return out;
 }
 export const color = (i: number): string => `var(--c${(i % 6) + 1})`;
-/** Roughly how wide a label is, without asking the browser. */
-export const wide = (s: string, size = 13): number => s.length * size * 0.54;
+/** About how wide a label is in our typeface, without asking the browser. */
+export function wide(s: string, size = 13): number {
+  let ems = 0;
+  for (const c of s) ems += c === ' ' ? 0.2 : /[iljI.,:;'’|!]/.test(c) ? 0.28 : /[ftr()-]/.test(c) ? 0.34 : /[mwMW%@]/.test(c) ? 0.88 : /[A-Z]/.test(c) ? 0.69 : 0.57;
+  return ems * size * 1.04;
+}

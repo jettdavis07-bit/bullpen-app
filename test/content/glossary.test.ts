@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { glossary, searchTerms, term, type Term } from '~/content/glossary';
 import { termId, terms, text } from '~/core/rich';
 import { isSkill } from '~/core/skills';
+import { sumProblems } from '../helpers/sums';
 import { knownTerms, mathProblems, problems } from '../helpers/text';
 
 const headings = readFileSync(new URL('../../docs/terms.md', import.meta.url), 'utf8').split('\n').flatMap((l) => { const m = /^\*\*([^*]+?)\.?\*\* (.*)$/.exec(l); return m ? [{ name: m[1], ids: m[2].split(', ').map((s) => termId(s)) }] : []; });
@@ -50,7 +51,7 @@ describe('the cards', () => {
   });
   it('read like the rest of the app', () => none((t) => [
     ...[t.def, t.example, t.watch].filter((x) => x !== undefined).flatMap((x) => problems(x)),
-    ...(t.formula ? mathProblems(t.formula) : []),
+    ...(t.formula ? mathProblems(t.formula) : []), ...sumProblems([t.def, t.example, t.watch, { math: t.formula }], t.id),
     ...[t.def, t.example ?? '', t.watch ?? ''].flatMap((x) => (terms(x).includes(t.id) ? ['links to itself'] : [])),
     ...[t.def, t.example ?? '', t.watch ?? ''].filter((x) => /(?<=\w)'(?=\w)|"|\bnot (?:just|only) .+ but\b|\bwon't\b|\$\d[\d.,]*MM|\b\d+ (?:percent|times EBITDA)\b/.test(x)).map((x) => `wording: ${x}`),
     ...[t.def, t.example ?? 'x.', t.watch ?? 'x.'].filter((x) => !/[.!?]”?$/.test(x.trim())).map((x) => `does not end like a sentence: ${x}`),

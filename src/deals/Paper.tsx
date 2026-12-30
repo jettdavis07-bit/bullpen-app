@@ -1,7 +1,6 @@
 /** What lies on the desk: letters with a letterhead, pages of a pitch book, and notes on a pad. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FIRM } from '~/core/cast';
-import type { Block } from '~/core/exercise';
 import { many } from '~/core/fmt';
 import { Blocks } from '~/ui/Blocks';
 import { Button } from '~/ui/controls';
@@ -12,18 +11,13 @@ export const KIND: Record<Paper['kind'], string> = { letter: 'Letter', page: 'Pa
 /** What a paper is called in a list. Several letters in one post often have the same title, and then who sent it says more. */
 export const called = (p: Paper): string => (p.kind === 'letter' && p.from ? p.from : p.title);
 
-/** An amount that is already written out: “$159m”, “12.4x”, “$8.1m to $9m”. */
-const AMOUNT = /^[−-]?\$?\d[\d,.]*(%|x|m)?( to [−-]?\$?\d[\d,.]*(%|x|m)?)?$/;
-/** Classes for the columns of a table that hold nothing else, so that they line up on the right. The shared table does that only for amounts that come as numbers. */
-export const lined = (b: Block | undefined): string => (b?.type !== 'table' ? '' : (b.rows[0] ?? []).map((_, c) => (c > 0 && b.rows.every((r) => { const x = r[c]; return typeof x === 'string' && AMOUNT.test(x.trim()); }) ? `deal-r${c + 1}` : '')).filter(Boolean).join(' '));
-
 export function PaperView({ paper: p, day, level = 2 }: { paper: Paper; day: number; /** Which heading its title is. */ level?: 2 | 3 }) {
   const Title = level === 2 ? 'h2' : 'h3';
   return (
     <article class={`deal-paper deal-${p.kind}`} aria-label={`${KIND[p.kind]}: ${p.title}`}>
       {p.kind === 'letter' && <header class="deal-letterhead"><p>{p.from ?? FIRM}</p><span>Day {day}</span></header>}
       <Title class="deal-paper-title">{p.title}</Title>
-      <div class="deal-paper-body">{p.blocks.map((b, i) => (lined(b) ? <div key={i} class={lined(b)}><Blocks of={[b]} /></div> : <Blocks key={i} of={[b]} />))}</div>
+      <div class="deal-paper-body"><Blocks of={p.blocks} /></div>
       {p.kind === 'page' && <footer class="deal-page-foot"><span>{FIRM}</span><span>Confidential</span></footer>}
     </article>
   );

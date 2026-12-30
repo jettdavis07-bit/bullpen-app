@@ -2,6 +2,7 @@
  * A fund is the seller. Corinne has sold nineteen companies, knows every trick, pays us less, and counts what each month costs.
  * It teaches that money has a date on it. A tenth of the price in escrow for a year and a half is a cost, a buyer that a regulator can stop is a cost, and so is a slow month.
  */
+import { many } from '~/core/fmt';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, line, owner, suit, them, type Spec, type State, type Step } from '../model';
@@ -44,7 +45,7 @@ const report: Step = {
   because: ({ move, money, days }) => {
     const how = move.picks![0];
     if (how === 'own') return money > 0.05 ? `It cost ${$(OWN)} and saved less than that this time.` : 'One set of accountants wrote it all down once. The buyers’ people checked their work and did not start again, and the last buyer needed twelve days less alone with the company.';
-    return money > 0.05 ? `${how === 'old' ? 'Nobody trusts a report that is four years old, and it made them wonder why there was no new one.' : 'Every buyer started from an empty page.'} Accountants of our own would have cost ${$(OWN)} and brought the closing ${days < 0 ? `${-days} days closer` : 'no later'}. All in all that was worth about ${$(money)}.` : 'It cost nothing, and this time it did no harm.';
+    return money > 0.05 ? `${how === 'old' ? 'Nobody trusts a report that is four years old, and it made them wonder why there was no new one.' : 'Every buyer started from an empty page.'} Accountants of our own would have cost ${$(OWN)} and brought the closing ${days < 0 ? `${many(-days, 'day')} closer` : 'no later'}. All in all that was worth about ${$(money)}.` : 'It cost nothing, and this time it did no harm.';
   },
 };
 

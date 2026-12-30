@@ -44,7 +44,10 @@ export function close(got: number, want: number, unit: Unit, within?: Within, de
 /** Why a number is wrong: the trap it matches, or one of the slips anyone can make. */
 export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): Rich | undefined {
   const near = (v: number, w?: Within) => close(got, v, f.unit, w ?? f.within, f.decimals);
-  for (const t of f.traps ?? []) if (near(t.value, t.within)) return t.note;
+  // Two mistakes can lead to numbers this close together. The nearer one is named, and both when nothing tells them apart.
+  const hits = (f.traps ?? []).filter((t) => near(t.value, t.within)).map((t) => ({ note: t.note, gap: Math.abs(got - t.value) })).sort((a, b) => a.gap - b.gap);
+  const notes = [...new Set(hits.filter((h) => h.gap - hits[0].gap <= 1e-9 * Math.max(1, Math.abs(got))).map((h) => h.note))];
+  if (notes.length) return notes.length === 1 ? notes[0] : `Two different slips lead to that number. One: ${notes[0]} The other: ${notes[1]}`;
   if (f.answer === 0) return undefined;
   if (near(-f.answer)) return 'Right size, wrong direction. Check the sign.';
   const units: [number, Rich][] = f.unit === 'pct'

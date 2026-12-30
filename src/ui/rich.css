@@ -88,8 +88,12 @@ code {
 }
 
 /* Glossary words */
+.term-wrap {
+  white-space: nowrap;
+}
 .term {
   display: inline;
+  white-space: normal;
   color: inherit;
   text-decoration: underline dotted var(--blue);
   text-decoration-thickness: 1.5px;

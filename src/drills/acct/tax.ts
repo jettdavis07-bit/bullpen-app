@@ -1,7 +1,7 @@
 /** Taxes: the books, the tax return, and what the company really pays. */
 import { list } from '~/core/fmt';
 import { $, chain, companyName, drill, fact, facts, many, n, pct, ps, solution, step, trap, type Block, type Drill } from '~/drills/kit';
-import { a, ask, blank, cardSteps, deal, draw, maker, whole, type Card } from './_kit';
+import { a, addsUp, ask, blank, cardSteps, deal, draw, maker, whole, type Card } from './_kit';
 
 const TAX = 0.25;
 const LIMIT = 0.8;
@@ -111,7 +111,9 @@ export const drills: Drill[] = [
         seconds: 170,
       };
     }
-    const rate = rng.pick([0.08, 0.1, 0.12]), profit = rng.step(50, 250, 25), span = rng.pick([2, 3, 4]), loss = LIMIT * profit * span, save = TAX * LIMIT * profit, sum = save * span, parts = Array.from({ length: span }, (_, i) => save / (1 + rate) ** (i + 1)), worth = total(parts);
+    const saved = (v: { rate: number; profit: number; span: number }): number[] => Array.from({ length: v.span }, (_, i) => (TAX * LIMIT * v.profit) / (1 + v.rate) ** (i + 1));
+    const v = draw(rng, (r) => ({ rate: r.pick([0.08, 0.1, 0.12]), profit: r.step(50, 250, 25), span: r.pick([2, 3, 4]) }), (v) => addsUp(1, total(saved(v)), ...saved(v)));
+    const { rate, profit, span } = v, loss = LIMIT * profit * span, save = TAX * LIMIT * profit, sum = save * span, parts = saved(v), worth = total(parts);
     return {
       kind: 'number', prompt: `You are valuing ${name} with a DCF that taxes every dollar of profit. On top of that, it has ${$(loss)} of losses from earlier years. It expects a taxable profit of ${$(profit)} a year. ${RULE} The tax rate is 25%. What are the losses worth today at ${a(pct(rate))} discount rate, with tax paid at the end of each year?`,
       fields: [

@@ -7,7 +7,7 @@ import { useStill } from '~/ui/hooks';
 import { Rich } from '~/ui/Rich';
 import { Solution, TaskView, type Result } from '~/ui/task/TaskView';
 import { Choose, Decided, GO, Settle } from './Decide';
-import { InHand, lined } from './Paper';
+import { InHand } from './Paper';
 import { sameTask, type Before, type Shown } from './state';
 import { Talk } from './Talk';
 import { STAGES, type Effect, type Move, type Scene } from './types';
@@ -84,7 +84,7 @@ function Work({ slug, now: { scene, past }, ask, before, onMove, onTask }: Scene
   const [gone] = useState(!!past), again = !past && !!before && sameTask(before.task, ask.task) && typeof before.move.score === 'number', [redo, set] = useState(false);
   if (gone) return <div class="deal-decided"><p class="deal-prompt"><Rich text={ask.task.prompt} line /></p><p>{(past?.move.score ?? 0) >= 0.995 ? 'You had all of it right the first time.' : `Your first try got ${plain((past?.move.score ?? 0) * 100, 0)} of 100 points. The deal goes on with the right numbers.`}</p><Solution of={ask.task.solution} open={false} /></div>;
   if (again && !redo) return <div class="deal-decided"><p class="deal-prompt"><Rich text={ask.task.prompt} line /></p><p>You worked this out the last time through, and nothing before it has changed the numbers.</p><div class="row"><Button id={GO} kind="main" onClick={() => onMove({ scene: scene.id, score: before!.move.score })}>Use it again</Button><LinkButton onClick={() => set(true)}>Work it out again</LinkButton></div></div>;
-  return <div class={`deal-task ${lined(ask.task.show?.find((b) => b.type === 'table'))}`}><TaskView key={scene.id} id={`deal-${slug}-${scene.id.replace(/[^a-z0-9]+/gi, '-')}-${hash(ask.task.prompt)}`} task={ask.task} onResult={onTask} /></div>;
+  return <div class="deal-task"><TaskView key={scene.id} id={`deal-${slug}-${scene.id.replace(/[^a-z0-9]+/gi, '-')}-${hash(ask.task.prompt)}`} task={ask.task} onResult={onTask} /></div>;
 }
 
 /** What people say to it, what changed and why, and the way on. */

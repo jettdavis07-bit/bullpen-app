@@ -2,6 +2,7 @@
 import { check, perfect, type Response } from '~/core/check';
 import type { Block, Draft } from '~/core/exercise';
 import { text } from '~/core/rich';
+import { sumProblems } from './sums';
 import { mathProblems, problems } from './text';
 
 const blank = (t: Draft): Response => {
@@ -33,7 +34,7 @@ export function blockProblems(b: Block, at: string): string[] {
 }
 
 export function taskProblems(t: Draft, at = 'task'): string[] {
-  const out: string[] = [...problems(t.prompt, `${at} prompt`)];
+  const out: string[] = [...problems(t.prompt, `${at} prompt`), ...sumProblems(t, at)];
   t.show?.forEach((b, i) => out.push(...blockProblems(b, `${at} show ${i}`)));
   t.hints?.forEach((h, i) => out.push(...problems(h, `${at} hint ${i}`)));
   out.push(...problems(t.solution.answer, `${at} answer`));

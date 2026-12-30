@@ -7,7 +7,6 @@ import type { Draft } from '~/core/exercise';
 import { go, router } from '~/core/router';
 import { DealPage } from '~/deals/DealPage';
 import { Deals } from '~/deals/Deals';
-import { lined } from '~/deals/Paper';
 import { keep, keptOf, standing, type Kept } from '~/deals/shelf';
 import { STAGES, type Deal, type Move } from '~/deals/types';
 import { Dialogs, Toasts } from '~/ui/dialogs';
@@ -340,16 +339,6 @@ describe('on a phone', () => {
     press(button(/^Next$/, document.querySelector('dialog')!)); await waitFor(() => expect(words(document.querySelector('dialog .deal-letterhead'))).toContain(papers[1].from!));
     press(all('dialog button').find((b) => /close/i.test(named(b)))); await waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
     press(button(/^Buyers 4$/)); await waitFor(() => expect(all('dialog .deal-buyer').length).toBe(4));
-  });
-});
-
-describe('tables on paper', () => {
-  it('lines amounts up on the right, also when they come written out, and leaves words alone', () => {
-    const rows = [['Heron Bedding', '$1,145m', '5%', 'March 2026', '17.5x', '$8.1m to $9m'], ['Ridge Boots', '−$3.8m', '11%', '45 days', '6x', '$60m']];
-    expect(lined({ type: 'table', rows })).toBe('deal-r2 deal-r3 deal-r5 deal-r6');
-    expect(lined({ type: 'table', rows: [...rows, ['Alder Tools', 'cash', '7%', '', '9.1x', '$4m']] })).toBe('deal-r3 deal-r5 deal-r6');
-    // Numbers are lined up by the shared table, and a name in the first column never is.
-    expect([lined({ type: 'table', rows: [['2026', 10.5], ['2027', 11]] }), lined({ type: 'table', rows: [] }), lined({ type: 'text', text: '$5m' }), lined(undefined)]).toEqual(['', '', '', '']);
   });
 });
 

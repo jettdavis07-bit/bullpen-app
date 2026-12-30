@@ -8,17 +8,22 @@ import { Term } from './Term';
 
 const CALL: Record<CalloutKind, string> = { tip: 'Tip', trap: 'Watch out', rule: 'Remember', say: 'Say it like this', note: 'Note' };
 
+/** What has to stay on the same line as the word before it. */
+const TAIL = /^[.,:;!?)”’]+/;
+const tailOf = (x: Inline | undefined): string => (x?.t === 'text' ? (TAIL.exec(x.v)?.[0] ?? '') : '');
+
 function Inlines({ of }: { of: Inline[] }): JSX.Element {
   return (
     <>
       {of.map((x, i) => {
         switch (x.t) {
-          case 'text': return minus(x.v);
+          case 'text': return minus(of[i - 1]?.t === 'term' ? x.v.slice(tailOf(x).length) : x.v);
           case 'b': return <strong key={i}><Inlines of={x.c} /></strong>;
           case 'i': return <em key={i}><Inlines of={x.c} /></em>;
           case 'mark': return <mark key={i}><Inlines of={x.c} /></mark>;
           case 'code': return <code key={i}>{x.v}</code>;
-          case 'term': return <Term key={i} id={x.id}><Inlines of={x.c} /></Term>;
+          // A linked word is a button, and a line may break after a button: "enterprise value" on one line and its period on the next.
+          case 'term': return <Term key={i} id={x.id} tail={tailOf(of[i + 1])}><Inlines of={x.c} /></Term>;
           case 'math': return <MathLine key={i} node={x.v} src={x.src} />;
         }
       })}

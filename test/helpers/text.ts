@@ -21,8 +21,10 @@ const BANNED: [RegExp, string][] = [
   // Eight, eleven and eighteen start with a vowel, and so does eighty: "an $8m loan", "a $1.8m loan".
   [/\ba \$?(?:8|1[18](?![\d,]))/i, '"a" where it should be "an"'],
   [/\ban \$?(?!8|1[18](?![\d,]))\d/i, '"an" where it should be "a"'],
+  [/(?:^|[^\d.,$])1 (?:years|months|weeks|days|points|buyers|companies|shares|questions|barrels|wells|others)\b/, 'one of something, written as many'],
   [/\bby (?:only |just |about )?\$?0(?:m|%|bps)?\b(?![.,]\d)/i, 'a change of nothing'],
   [CENTS, 'dollars with one digit of cents'],
+  [/\d\.\d{5}/, 'five decimals or more, which nobody reads'],
 ];
 const OK_DOUBLE = /\b(had had|that that|very very)\b/i;
 

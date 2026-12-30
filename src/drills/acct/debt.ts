@@ -2,7 +2,7 @@
 import { list } from '~/core/fmt';
 import { $, companyName, drill, fact, facts, many, n, options, pct, ps, solution, step, trap, x as times, type Drill } from '~/drills/kit';
 import { annuity } from '~/finance/tvm';
-import { ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
+import { addsUp, ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
 
 const years = (count: number): string[] => ['$ in millions', ...Array.from({ length: count }, (_, i) => `Year ${i + 1}`)];
 /** Principal parts of a loan with equal payments: each is the one before times (1 + rate), so the sums come out even. */
@@ -96,7 +96,7 @@ export const drills: Drill[] = [
         seconds: 90,
       };
     }
-    const v = draw(rng, (r) => ({ loan: r.pick([100, 200, 300, 400, 500]), rate: r.pick([0.1, 0.1, 0.05, 0.2]), span: r.pick([3, 4, 5]), value: r.step(400, 1500, 50) }), (v) => (v.rate !== 0.2 || v.span === 3) && v.value > 1.5 * v.loan * (1 + v.rate) ** v.span && v.value < 5 * v.loan), owed = v.loan * (1 + v.rate) ** v.span, kept = v.loan * v.rate * v.span, a1 = v.value - owed, b1 = v.value - v.loan;
+    const v = draw(rng, (r) => ({ loan: r.pick([100, 200, 300, 400, 500]), rate: r.pick([0.1, 0.1, 0.05, 0.2]), span: r.pick([3, 4, 5]), value: r.step(400, 1500, 50) }), (v) => (v.rate !== 0.2 || v.span === 3) && v.value > 1.5 * v.loan * (1 + v.rate) ** v.span && v.value < 5 * v.loan && addsUp(2, v.value - v.loan * (1 + v.rate) ** v.span, v.value, -v.loan * (1 + v.rate) ** v.span)), owed = v.loan * (1 + v.rate) ** v.span, kept = v.loan * v.rate * v.span, a1 = v.value - owed, b1 = v.value - v.loan;
     return {
       kind: 'number', prompt: `A buyout firm can put ${$(v.loan)} of debt at ${pct(v.rate)} into ${name}. It can pay the interest in cash, or let it add up on the loan. The firm sells in ${v.span} years for an enterprise value of ${$(v.value)} either way. If interest adds up, the cash it does not pay stays in the bank and earns nothing. Which leaves more equity at the sale, and by how much? Leave out tax and all other cash.`,
       fields: [

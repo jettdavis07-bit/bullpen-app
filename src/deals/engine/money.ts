@@ -1,5 +1,6 @@
 /** The money at the end: working capital against its peg, what is held back, what everybody charges, and what reaches the owner. Every line adds up to the wire. */
 import type { Rich } from '~/core/exercise';
+import { many } from '~/core/fmt';
 import { lerp, mean, roundTo, sum } from '~/core/num';
 import { closingPrice, type ClosingResult } from '~/finance/structure';
 import { $, pct } from '~/drills/kit';
@@ -47,7 +48,7 @@ export function wireOf(s: State): { lines: WireLine[]; toOwner: number; onTheDay
     ...(base.debt ? [{ label: 'Debt repaid', amount: off, say: 'The lenders are paid first, out of the price, on the morning of the closing.' }] : []),
     ...(base.cash ? [{ label: 'Cash in the company', amount: base.cash, say: 'It goes to the buyer with the company, so the buyer pays for it.' }] : []),
     ...(adjustment ? [{ label: adjustment > 0 ? 'Working capital above the peg' : 'Working capital below the peg', amount: adjustment, say: `There was ${$(base.onTheDay)} on the day and the peg was ${$(s.peg)}.` }] : []),
-    ...(b.later ? [{ label: 'Part that waits for the goal', amount: -b.later, say: f.kind === 'later' ? `Paid after ${f.years} years, if ${f.goal}.` : undefined }] : []),
+    ...(b.later ? [{ label: 'Part that waits for the goal', amount: -b.later, say: f.kind === 'later' ? `Paid after ${many(f.years, 'year')}, if ${f.goal}.` : undefined }] : []),
     { label: 'Our fee', amount: -fee, say: `${pct(rate)} of the price, paid only because it closed.` },
     { label: 'Lawyers and accountants', amount: -costs, say: 'They are paid whether it closes or not.' },
     ...(policy ? [{ label: 'Insurance for the seller’s promises', amount: -policy, say: 'The insurer pays if a promise turns out to be false, so almost nothing is held back.' }] : []),

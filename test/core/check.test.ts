@@ -17,6 +17,11 @@ describe('numbers', () => {
     expect(type(number(60), '-60').marks[0].note).toMatch(/sign/);
     expect(type(number(60), '60000').marks[0].note).toMatch(/thousand times too big/);
     expect(type(number(60, { traps: [{ value: 100, note: 'You forgot tax.' }] }), '100').marks[0].note).toBe('You forgot tax.');
+    // Two mistakes can land close together: the nearer one is named, and both when they give the same number.
+    const close2 = number(500, { traps: [{ value: 702, note: 'A.' }, { value: 700, note: 'B.' }] });
+    expect([type(close2, '702'), type(close2, '700'), type(close2, '700.5')].map((v) => v.marks[0].note)).toEqual(['A.', 'B.', 'B.']);
+    expect(type(number(60, { traps: [{ value: 40, note: 'A.' }, { value: 40, note: 'B.' }] }), '40').marks[0].note).toBe('Two different slips lead to that number. One: A. The other: B.');
+    expect(type(number(60, { traps: [{ value: 40, note: 'A.' }, { value: 40, note: 'A.' }] }), '40').marks[0].note).toBe('A.');
     expect(type(number(60), '').marks[0].note).toBe('Left blank.');
     expect(type(number(60), 'lots').marks[0].note).toMatch(/could not read/);
   });

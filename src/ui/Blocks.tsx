@@ -37,8 +37,20 @@ export function Facts({ b }: { b: Extract<Block, { type: 'facts' }> }) {
   );
 }
 
+/** An amount that is already written out: "$159m", "(12.4x)", "$8.1m to $9m". */
+const AMOUNT = /^\(?[−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?\)?( to [−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?)?$/, NOTHING = /^(n\/[am])?$/i;
+/** Columns of amounts line up on the right, whether they come as numbers or in words. The first column never does. */
+export function onTheRight(b: Extract<Block, { type: 'table' }>): boolean[] {
+  const width = Math.max(...b.rows.map((r) => r.length), b.head?.length ?? 0);
+  return Array.from({ length: width }, (_, c) => {
+    if (!c) return false;
+    const cells = b.rows.map((r) => r[c] ?? '');
+    return cells.some((x) => typeof x === 'number') || (cells.some((x) => AMOUNT.test(String(x).trim())) && cells.every((x) => AMOUNT.test(String(x).trim()) || NOTHING.test(String(x).trim())));
+  });
+}
+
 export function Table({ b }: { b: Extract<Block, { type: 'table' }> }) {
-  const width = Math.max(...b.rows.map((r) => r.length), b.head?.length ?? 0), right = Array.from({ length: width }, (_, c) => c > 0 && b.rows.some((r) => typeof r[c] === 'number'));
+  const right = onTheRight(b);
   return (
     <figure class="stack" style={{ '--gap': '6px' }}>
       {b.title && <figcaption class="facts-title">{b.title}</figcaption>}

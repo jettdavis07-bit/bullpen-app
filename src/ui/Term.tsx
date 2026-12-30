@@ -8,11 +8,11 @@ import { Popover } from './Popover';
 import { Formula, Rich } from './Rich';
 import { useLoad } from './hooks';
 
-export function Term({ id, children }: { id: string; children: ComponentChildren }) {
+export function Term({ id, tail, children }: { id: string; /** A period or a comma that belongs right behind the word. */ tail?: string; children: ComponentChildren }) {
   const [open, set] = useState(false), pop = useId();
   return (
     <span class="term-wrap">
-      <button type="button" class="term" aria-expanded={open} aria-controls={open ? pop : undefined} onClick={(e) => { e.stopPropagation(); set(!open); }}>{children}</button>
+      <button type="button" class="term" aria-expanded={open} aria-controls={open ? pop : undefined} onClick={(e) => { e.stopPropagation(); set(!open); }}>{children}</button>{tail}
       {open && <Popover id={pop} onClose={() => set(false)} label="What it means"><TermCard id={id} onGo={() => set(false)} /></Popover>}
     </span>
   );

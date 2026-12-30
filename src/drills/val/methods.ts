@@ -4,7 +4,7 @@ import { footballField } from '~/finance/field';
 import { applyMultiple } from '~/finance/multiples';
 import { multipleFrom, SHORTCUTS } from '~/finance/returns';
 import { annuity, perpetuity } from '~/finance/tvm';
-import { companyName, drill, fact, facts, options, ps, solution, step, trap, type Draft, type Drill, type Rich, type Rng } from '~/drills/kit';
+import { a, companyName, drill, fact, facts, options, ps, solution, step, trap, type Draft, type Drill, type Rich, type Rng } from '~/drills/kit';
 import { $, ask, blank, clean, draw, num, pct, places, times, whole } from './_kit';
 
 const WAYS = { comps: 'Comparable companies', deals: 'Past deals', dcf: 'DCF', fund: 'Buyout model, worked backward', parts: 'Sum of the parts', assets: 'What the assets would sell for' } as const;
@@ -110,7 +110,7 @@ const CASES: ((rng: Rng, name: string) => Case)[] = [
       right: ['Rent after running costs, divided by the cap rate, less its debt', 'That is what the buildings would sell for, and they are nearly all it has.'],
       wrong: [['A P/E', 'Depreciation on the buildings pulls net income far down, while many buildings keep their value.'], ['What the buildings stand at on the balance sheet', 'That is what they cost, less depreciation. What they would sell for can be far from it.'], ['Rent after running costs, times the cap rate', `A cap rate is a yearly return, so you divide by it. Times ${pct(v.cap)} would make the buildings worth ${$(v.noi * v.cap)}.`]],
       steps: [{ say: 'Divide the income of the buildings by the cap rate.', math: `${$(v.noi)} / ${pct(v.cap)} = ${$(value)}` }, { say: 'Take off its debt to get to the shares.' }],
-      rule: 'For a company that owns buildings, value the buildings.', say: `${$(v.noi)} at a ${pct(v.cap)} cap rate is ${$(value)} of buildings. Less debt, that is the net asset value, and I would check it against a multiple of FFO.`,
+      rule: 'For a company that owns buildings, value the buildings.', say: `${$(v.noi)} at ${a(pct(v.cap))} cap rate is ${$(value)} of buildings. Less debt, that is the net asset value, and I would check it against a multiple of FFO.`,
     };
   },
   (rng) => {

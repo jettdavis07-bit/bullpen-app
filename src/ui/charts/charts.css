@@ -63,6 +63,13 @@
   font-weight: 600;
   fill: var(--ink);
 }
+/* A number that lies over a line keeps a little space around it. */
+.ax-over {
+  paint-order: stroke;
+  stroke: var(--chart-back, var(--paper));
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
 .ln {
   fill: none;
   stroke-width: 2;

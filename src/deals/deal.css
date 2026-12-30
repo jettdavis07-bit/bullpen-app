@@ -524,6 +524,7 @@
 
 /* ---------------------------------------------------------------- papers */
 .deal-paper {
+  --chart-back: var(--lift);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -581,22 +582,6 @@
 }
 .deal-paper-body .table .r {
   padding-inline: 10px 0;
-}
-/* Amounts line up on the right, also when they come written out. Words after them need room. */
-.deal-r2 tr > :nth-child(3),
-.deal-r3 tr > :nth-child(4),
-.deal-r4 tr > :nth-child(5),
-.deal-r5 tr > :nth-child(6) {
-  padding-inline-start: var(--s4);
-}
-.deal-r2 tr > :nth-child(2),
-.deal-r3 tr > :nth-child(3),
-.deal-r4 tr > :nth-child(4),
-.deal-r5 tr > :nth-child(5),
-.deal-r6 tr > :nth-child(6),
-.deal-r7 tr > :nth-child(7) {
-  padding-inline: 10px 0;
-  text-align: end;
 }
 .deal-page-foot {
   display: flex;

@@ -16,12 +16,15 @@ export function Football({ spec, w }: Drawn<'football'>) {
             <text x={narrow ? 0 : left - edge - 12} y={narrow ? y - 7 : y + 17} text-anchor={narrow ? 'start' : 'end'} class="ax-n">{r.label}</text>
             <rect x={x0} y={y} width={Math.max(3, x1 - x0)} height={24} rx={3} fill="var(--c1)" />
             {r.mark != null && <line x1={a.at(r.mark)} x2={a.at(r.mark)} y1={y + 3} y2={y + 21} stroke="#fff" stroke-width={2} />}
-            <text x={x0 - 6} y={y + 17} text-anchor="end" class="ax-v">{f(r.low)}</text>
-            <text x={x1 + 6} y={y + 17} class="ax-v">{f(r.high)}</text>
           </g>
         );
       })}
       {spec.line && <g><line x1={a.at(spec.line.value)} x2={a.at(spec.line.value)} y1={top - 4} y2={h - 22} stroke="var(--ink)" stroke-width={1.5} stroke-dasharray="4 3" /><text x={Math.min(w - 4, Math.max(4, a.at(spec.line.value)))} y={14} text-anchor={a.at(spec.line.value) > w * 0.7 ? 'end' : a.at(spec.line.value) < w * 0.3 ? 'start' : 'middle'} class="ax-v">{spec.line.label}: {f(spec.line.value)}</text></g>}
+      {/* After the line, so that it stops at a price instead of running through it. */}
+      {spec.rows.map((r, i) => {
+        const y = top + i * row + (narrow ? 24 : 9) + 17;
+        return <g key={r.label}><text x={a.at(r.low) - 6} y={y} text-anchor="end" class="ax-v ax-over">{f(r.low)}</text><text x={a.at(r.high) + 6} y={y} class="ax-v ax-over">{f(r.high)}</text></g>;
+      })}
     </svg>
   );
 }
