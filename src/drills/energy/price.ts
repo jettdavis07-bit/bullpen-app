@@ -56,8 +56,8 @@ export const drills: Drill[] = [
     if (level === 1) {
       const at = rng.step(58, 88, 1), cards = deal(rng, NEWS, { up: rng.int(2, 3), down: 2, flat: 2 });
       return {
-        kind: 'sort', prompt: `Oil is at ${each(at)}. What does each piece of news usually do to that price?`,
-        bins: [{ id: 'up', label: 'Pushes it up' }, { id: 'down', label: 'Pushes it down' }, { id: 'flat', label: 'Hardly moves it' }], cards,
+        kind: 'sort', prompt: `Oil is at ${each(at)}. Which way does each piece of news usually push that price?`,
+        bins: [{ id: 'up', label: 'Up' }, { id: 'down', label: 'Down' }, { id: 'flat', label: 'Hardly moves it' }], cards,
         hints: ['Does it change how much oil there is, or how much people need?', 'What everybody expected is in the price already.'],
         solution: solution('Less supply or more demand pushes the price up. More supply or less demand pushes it down.', cardSteps(cards), 'Ask what it does to supply and to demand, and whether people knew it already.', 'I sort news into supply, demand and what was expected. OPEC cuts, storms and wars take barrels away, so the price rises. A recession takes demand away, so it falls. News that everybody expected does little.'),
         seconds: 45,

@@ -1,6 +1,7 @@
 /** Answer areas that are typed or picked: numbers, choices, statements, tables, words and estimates. */
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { gridKey } from '~/core/check';
+import type { Cell } from '~/core/exercise';
 import { fmt } from '~/core/fmt';
 import { Rng } from '~/core/rng';
 import { useKeys } from '../hooks';
@@ -63,6 +64,9 @@ export function FlowAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
   );
 }
 
+/** A row of whole amounts of $1,000 or more needs no cents: $45,000 and not $45,000.00. */
+const noCents = (row: { cells: readonly Cell[] }): 0 | undefined => (row.cells.every((c) => typeof c !== 'object' || !('given' in c) || (Number.isInteger(c.given) && Math.abs(c.given) >= 1000)) ? 0 : undefined);
+
 export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'grid'>) {
   const root = useRef<HTMLDivElement>(null), wrong = verdict?.marks.filter((m) => !m.ok && m.note) ?? [], cols = Math.max(...task.rows.map((r) => r.cells.length));
   // The same slip in every year is told once.
@@ -80,7 +84,7 @@ export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
                 {row.cells.map((c, i) => {
                   if (typeof c === 'string') return <td key={i} class="r"><Rich text={c} line /></td>;
                   if (typeof c === 'number') return <td key={i} class="r">{fmt(c, task.unit ?? 'num', { decimals: task.decimals, bare: task.unit === 'usdm' })}</td>;
-                  if ('given' in c) return <td key={i} class="r">{fmt(c.given, c.unit ?? task.unit ?? 'num', { decimals: c.decimals ?? task.decimals, bare: (c.unit ?? task.unit) === 'usdm' })}</td>;
+                  if ('given' in c) return <td key={i} class="r">{fmt(c.given, c.unit ?? task.unit ?? 'num', { decimals: c.decimals ?? task.decimals ?? ((c.unit ?? task.unit) === 'usd' ? noCents(row) : undefined), bare: (c.unit ?? task.unit) === 'usdm' })}</td>;
                   const k = gridKey(r, i);
                   return <td key={i} class="r"><NumberCell size="line" label={`${row.label}, ${task.head[i + 1] ?? ''}`} unit={c.unit} decimals={c.decimals} bare={c.unit === 'usdm'} value={value.values[k] ?? ''} onInput={(v) => onChange({ ...value, values: { ...value.values, [k]: v } })} mark={verdict?.marks.find((m) => m.at === k)} onEnter={() => { if (!nextCell(root.current)) onLast(); }} /></td>;
                 })}
