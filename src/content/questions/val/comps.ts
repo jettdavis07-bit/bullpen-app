@@ -16,14 +16,14 @@ export const questions: Question[] = [
     ],
     trap: 'Reciting the steps without using a number. One line, such as 8 times $50m is $400m, shows you know what the steps are for.',
     follow: [
-      { ask: 'Which multiple would you use?', answer: 'EV/EBITDA for most companies, because it compares the businesses whatever debt they have, with P/E next to it. For a bank I would use price to book. For a young company with no profit, EV/revenue.' },
-      { ask: 'Why give a range? Why not one number?', answer: 'Because the peers do not agree with each other, and none of them is exactly our company. The group gives you the range. Where our company belongs in it is a judgment, and that is the part worth talking about.' },
+      { ask: 'Which multiple would you use?', answer: 'EV/EBITDA for most companies, because it compares the businesses whatever debt they have, with P/E next to it. For a bank I’d use price to book. For a young company with no profit, EV/revenue.' },
+      { ask: 'Why give a range? Why not one number?', answer: 'Because the peers don’t agree with each other, and none of them is exactly our company. The group gives you the range. Where our company belongs in it is a judgment, and that’s the part worth talking about.' },
     ],
   },
   {
     id: 'val.comps-02', skills: ['val.comps'], level: 2, asks: 5,
     ask: 'How do you pick the companies that go in the group?',
-    short: 'I start with what the company does and who pays it, because that decides how it grows and what can go wrong. Then I narrow by size, growth, margins and where it works. I would rather have six good ones than fifteen loose ones. Say our client rents cranes to refineries. A company that rents scaffolding to refineries belongs, because it has the same good and bad years. A store that rents drills to homeowners does not. For each one, I should be able to say in a sentence why it is there.',
+    short: 'I start with what the company does and who pays it, because that decides how it grows and what can go wrong. Then I narrow by size, growth, margins and where it works. I’d rather have six good ones than fifteen loose ones. Say our client rents cranes to refineries. A company that rents scaffolding to refineries belongs, because it has the same good and bad years. A store that rents drills to homeowners doesn’t. For each one, I should be able to say in a sentence why it’s there.',
     full: 'If you priced a house, you would look at houses of the same size on nearby streets. A mansion down the road tells you a little. A similar house in another state tells you less.\n\nHere is the client that rents cranes to refineries, with five companies someone has suggested.\n\n| Candidate | In? | Why |\n|---|---|---|\n| Rents cranes to factories | Yes | Same equipment, same kind of contract |\n| Rents scaffolding to refineries | Yes | Same customers, so the same busy years |\n| Makes cranes | No | Sells each one once, and keeps much less of the sale |\n| Rents drills to homeowners | No | Other customers, other reasons to rent |\n| Rents everything, and is 40 times the size | Shown apart | Right business, but size alone can lift its multiple |\n\nThe [[peer group]] decides the answer more than any calculation that follows, so expect to be asked about every name on the page.\n\n> tip: Write the one-line reason next to each company as you pick it. You will need it when the managing director points at one and asks.',
     points: [
       { id: 'business', text: 'Starts from what the company does and who its customers are.', must: true },
@@ -33,14 +33,14 @@ export const questions: Question[] = [
     ],
     trap: 'Going by the industry label alone. Two “rental” companies can have different customers, margins and risks.',
     follow: [
-      { ask: 'Where would you look for names?', answer: 'The company’s own annual report describes its competition. Its proxy statement often lists the peers it uses to set executive pay. Research analysts cover similar companies together. Then I would ask the client, who knows best who they lose work to.' },
-      { ask: 'One of them is 40 times the size. In or out?', answer: 'I would show it and leave it out of the middle of the range. Large companies tend to trade higher, because their shares are easy to sell and one lost contract does not hurt them much. It is worth seeing, and it would pull the figure up.' },
+      { ask: 'Where would you look for names?', answer: 'The company’s own annual report describes its competition. Its proxy statement often lists the peers it uses to set executive pay. Research analysts cover similar companies together. Then I’d ask the client, who knows best who they lose work to.' },
+      { ask: 'One of them is 40 times the size. In or out?', answer: 'I’d show it and leave it out of the middle of the range. Large companies tend to trade higher, because their shares are easy to sell and one lost contract doesn’t hurt them much. It’s worth seeing, and it would pull the figure up.' },
     ],
   },
   {
     id: 'val.comps-03', skills: ['val.comps'], level: 2, asks: 4,
     ask: 'Your client makes $40m of EBITDA. The five peers trade at 7, 8, 8.5, 9 and 25 times. What do you say the company is worth?',
-    short: 'About $340m, which is 8.5 times. That is the middle one, the median. The average is 11.5 times, or $460m, but only because of the 25, and four of the five peers trade well below it. I would find out why that one is at 25. Most often its EBITDA has collapsed for a year, or somebody is trying to buy it. Either way it says little about a normal company. I would keep it on the page with a note. The median hardly moves whether I count it or not.',
+    short: 'About $340m, which is 8.5 times. That’s the middle one, the median. The average is 11.5 times, or $460m, but only because of the 25, and four of the five peers trade well below it. I’d find out why that one is at 25. Most often its EBITDA has collapsed for a year, or somebody is trying to buy it. Either way it says little about a normal company. I’d keep it on the page with a note. The median hardly moves whether I count it or not.',
     full: 'Four friends have $20 each and a fifth has $2,000. On average they have $416, which describes nobody at the table. The one in the middle has $20, which describes nearly everybody.\n\nThe 25 often comes from a normal company having a bad year. Say one is worth $500m.\n\n| | Normal year | This year |\n|---|---|---|\n| EBITDA | $60m | $20m |\n| EV / EBITDA | 8.3x | 25.0x |\n\nA fire closed its plant for eight months. Investors expect it to recover, so the price hardly moved while [[EBITDA]] fell by two thirds. Nobody is paying 25 times for a normal year of that business.\n\nLeave it out, and the other four have an average of 8.1 times and a median of 8.25. So the 8.5 holds up. The average of all five does not.\n\n> say: I would use the median, about 8.5 times, and I would want to know what happened at the one trading at 25.',
     points: [
       { id: 'median', text: 'Uses the middle one, 8.5 times, for about $340m.', must: true },
@@ -50,7 +50,7 @@ export const questions: Question[] = [
     ],
     trap: 'Dropping the 25 without saying so. If the client finds it first, they will wonder what else was left out.',
     follow: [
-      { ask: 'A sixth company lost money, and its multiple comes out at minus 12. What do you do with it?', answer: 'Leave it out and write NM on the page, for not meaningful. A negative multiple does not mean it is cheap. If the loss is only for this year, I could use next year’s EBITDA instead, for all six.' },
+      { ask: 'A sixth company lost money, and its multiple comes out at minus 12. What do you do with it?', answer: 'Leave it out and write NM on the page, for not meaningful. A negative multiple doesn’t mean it’s cheap. If the loss is only for this year, I could use next year’s EBITDA instead, for all six.' },
       { ask: 'When would you use the average?', answer: 'When there are plenty of companies and nothing odd among them. Then the two come out nearly the same. In a group of five, one strange company moves the average a lot and the middle hardly at all.' },
     ],
     options: [
@@ -62,8 +62,8 @@ export const questions: Question[] = [
   },
   {
     id: 'val.comps-04', skills: ['val.comps', 'ev.bridge', 'val.ltm'], level: 2, asks: 3,
-    ask: 'It is nine at night and the associate wants one more company on the comps page. What do you pull, and where from?',
-    short: 'The price and the share count first. Shares are on the cover of the latest 10-Q, and options are in the notes. Debt and cash come from the balance sheet in the same filing. Then the last twelve months of EBITDA from the 10-K and 10-Qs, with one-time items taken out. Say the stock is at $25 with 62 million diluted shares. That is $1.55bn. Add $500m of debt, take off $90m of cash, and enterprise value is $1.96bn. On $245m of EBITDA, that is 8 times.',
+    ask: 'It’s nine at night and the associate wants one more company on the comps page. What do you pull, and where from?',
+    short: 'The price and the share count first. Shares are on the cover of the latest 10-Q, and options are in the notes. Debt and cash come from the balance sheet in the same filing. Then the last twelve months of EBITDA from the 10-K and 10-Qs, with one-time items taken out. Say the stock is at $25 with 62 million diluted shares. That’s $1.55bn. Add $500m of debt, take off $90m of cash, and enterprise value is $1.96bn. On $245m of EBITDA, that’s 8 times.',
     full: 'You are filling in one row of a table, and each number has a home.\n\n| What | Where | Here |\n|---|---|---|\n| Share price | Last close, the same date for every company | $25 |\n| Shares | Cover of the latest [[10-Q]] or [[10-K]], plus options and stock units from the notes | 62m |\n| Debt and cash | Latest balance sheet | $500m and $90m |\n| EBITDA, last twelve months | Annual and quarterly reports, less one-time items | $245m |\n| EBITDA, next year | Average of the research analysts’ estimates | From a data service |\n\nEverything has to be from the same moment. If the company bought a competitor after its last filing, the balance sheet you are looking at is missing the debt it took on to do it. A quick read of its [[8-K]] filings since then will tell you.\n\nBefore you send it, look at the multiple next to the others. If the group is at 7 to 9 and yours is at 14, you have found either something interesting or a typo.',
     points: [
       { id: 'equity', text: 'Share price times diluted shares, with the count from the latest filing.', must: true },
@@ -74,13 +74,13 @@ export const questions: Question[] = [
     trap: 'Copying the whole row from a data service. It is usually close, but when somebody asks which page a number came from, you need an answer.',
     follow: [
       { ask: 'How do you check it before you send it?', answer: 'I compare my figures with a data service and look into any gap of more than a few percent. I see whether the multiple sits near the rest of the group. And I note the filing and the page beside each figure, so anyone can trace it.' },
-      { ask: 'Where does next year’s EBITDA come from?', answer: 'From research analysts. A data service collects their estimates and gives the average, which people call consensus. If only one or two analysts cover the company, I would say so on the page.' },
+      { ask: 'Where does next year’s EBITDA come from?', answer: 'From research analysts. A data service collects their estimates and gives the average, which people call consensus. If only one or two analysts cover the company, I’d say so on the page.' },
     ],
   },
   {
     id: 'val.comps-05', skills: ['val.comps', 'acct.qoe'], level: 2, asks: 4,
     ask: 'One of the peers reports $80m of EBITDA, after a one-time $20m charge for a lawsuit. What do you do?',
-    short: 'I add the $20m back and use $100m. The multiple should show what people pay for a normal year, and investors are already looking past the lawsuit. Say the company is worth $1bn. On $100m, that is 10 times. If I left the charge in, it would be 12.5, and I would end up telling our client too high a number. I would check two things. Is it really a one-off? I would look back a few years. And have I treated every other peer in the same way?',
+    short: 'I add the $20m back and use $100m. The multiple should show what people pay for a normal year, and investors are already looking past the lawsuit. Say the company is worth $1bn. On $100m, that’s 10 times. If I left the charge in, it would be 12.5, and I’d end up telling our client too high a number. I’d check two things. Is it really a one-off? I’d look back a few years. And have I treated every other peer in the same way?',
     full: 'You want to know what this company earns in an ordinary year.\n\n| | As reported | Adjusted |\n|---|---|---|\n| EBITDA | $80m | $80m |\n| Lawsuit added back | $0m | $20m |\n| EBITDA you use | $80m | $100m |\n| Enterprise value | $1,000m | $1,000m |\n| EV / EBITDA | 12.5x | 10.0x |\n\nNow put each one on a client with $40m of [[EBITDA]]. At 12.5 times you tell them $500m. At 10 times you tell them $400m. The extra $100m came from someone else’s lawsuit.\n\nOther [[one-time items]] that people add back: the cost of closing a plant, storm damage, the fees on a deal.\n\nBe careful with companies that have a “one-time” charge every year. If there has been a restructuring in each of the last five years, it is an ordinary cost, and I would leave it in.',
     points: [
       { id: 'add', text: 'Adds the $20m back and uses $100m.', must: true },
@@ -90,9 +90,9 @@ export const questions: Question[] = [
     ],
     trap: 'Adding back whatever the company calls one-time. Look at the last few years: a charge that comes every year is a normal cost.',
     follow: [
-      { ask: 'Another peer is worth $800m and reports $80m of EBITDA, after adding back $30m of stock pay. Do you accept that?', answer: 'I would take the $30m off again. Without the stock, it would have to pay those people more cash. On $50m of EBITDA it is at 16 times, against 10 as reported. Many banks and companies do add stock pay back, so whichever way you go, do the same for the whole group.' },
-      { ask: 'What if there is a $15m gain from selling a warehouse in there?', answer: 'That comes out. It will not happen again, and selling warehouses is not its business. People are quick to add back the bad surprises and slow to take out the good ones, so I look for both.' },
-      { ask: 'The $20m has not been paid yet. Does that change anything?', answer: 'Yes, it is still a bill, so I would count it with the debt. EBITDA is for a normal year, so the charge goes back in there. The bridge is for what the company owes today, so the bill goes in there too.' },
+      { ask: 'Another peer is worth $800m and reports $80m of EBITDA, after adding back $30m of stock pay. Do you accept that?', answer: 'I’d take the $30m off again. Without the stock, it would have to pay those people more cash. On $50m of EBITDA it’s at 16 times, against 10 as reported. Many banks and companies do add stock pay back, so whichever way you go, do the same for the whole group.' },
+      { ask: 'What if there’s a $15m gain from selling a warehouse in there?', answer: 'That comes out. It won’t happen again, and selling warehouses isn’t its business. People are quick to add back the bad surprises and slow to take out the good ones, so I look for both.' },
+      { ask: 'The $20m hasn’t been paid yet. Does that change anything?', answer: 'Yes, it’s still a bill, so I’d count it with the debt. EBITDA is for a normal year, so the charge goes back in there. The bridge is for what the company owes today, so the bill goes in there too.' },
     ],
     options: [
       { text: 'Add it back and use $100m', correct: true, why: 'A multiple should reflect a normal year, and this will not happen again.' },
@@ -104,7 +104,7 @@ export const questions: Question[] = [
   {
     id: 'val.comps-06', skills: ['val.comps', 'val.multiples'], level: 3, asks: 3,
     ask: 'The peers trade at 7 to 11 times. The CEO says her company is as good as the best of them and wants 11. What do you say?',
-    short: 'I would show her what the one at 11 looks like. It grows 12% a year and keeps 25% of its sales as EBITDA. Hers grows 5% and keeps 18%, and that looks most like the one at 8. On $30m of EBITDA, 8 times is $240m, and 11 times would be $330m. Then I would ask what buyers cannot see yet. If she has signed contracts that take growth to 10%, we can argue for more, and we put those contracts in front of every buyer.',
+    short: 'I’d show her what the one at 11 looks like. It grows 12% a year and keeps 25% of its sales as EBITDA. Hers grows 5% and keeps 18%, and that looks most like the one at 8. On $30m of EBITDA, 8 times is $240m, and 11 times would be $330m. Then I’d ask what buyers can’t see yet. If she has signed contracts that take growth to 10%, we can argue for more, and we put those contracts in front of every buyer.',
     full: 'Buyers will make this table on the first day, so it is better that she sees it from you.\n\n| | Growth | EBITDA margin | EV / EBITDA |\n|---|---|---|---|\n| Peer A | 12% | 25% | 11.0x |\n| Peer B | 10% | 24% | 10.0x |\n| Peer C | 7% | 20% | 8.5x |\n| Peer D | 5% | 19% | 8.0x |\n| Peer E | 2% | 15% | 7.0x |\n| **Her company** | **5%** | **18%** | **About 8** |\n\nThe list is sorted by [[multiple]], and growth and margin come out in the same order. That is what buyers are paying for.\n\nThe useful conversation is about how to move up the list. Which contracts are signed? Which costs go away under a new owner? Each of those is something she can prove, and proof is what gets a higher bid.\n\n> say: The market pays 11 times for 12% growth. Let us look at what we can show for yours.',
     points: [
       { id: 'explain', text: 'Explains the range by growth and margins.', must: true },
@@ -114,14 +114,14 @@ export const questions: Question[] = [
     ],
     trap: 'Agreeing to 11 to win the work. When the bids come in around 8, she has lost months and no longer believes you.',
     follow: [
-      { ask: 'She says growth will be 15% next year. Does that change things?', answer: 'Only if a buyer can believe it. It is three times what she did last year, so I would ask what is already signed and how close her past forecasts came. A forecast with nothing behind it makes buyers doubt the rest of her numbers.' },
-      { ask: 'Which matters more for the multiple, growth or margin?', answer: 'In this table they move together, so it cannot tell you. In general it is growth, as long as each new dollar invested earns a good return. A high margin has already made EBITDA bigger, so part of it is paid for before you get to the multiple.' },
+      { ask: 'She says growth will be 15% next year. Does that change things?', answer: 'Only if a buyer can believe it. It’s three times what she did last year, so I’d ask what’s already signed and how close her past forecasts came. A forecast with nothing behind it makes buyers doubt the rest of her numbers.' },
+      { ask: 'Which matters more for the multiple, growth or margin?', answer: 'In this table they move together, so it can’t tell you. In general it’s growth, as long as each new dollar invested earns a good return. A high margin has already made EBITDA bigger, so part of it is paid for before you get to the multiple.' },
     ],
   },
   {
     id: 'val.comps-07', skills: ['val.comps', 'val.precedents'], level: 3, asks: 3,
-    ask: 'Your client is a private company with $12m of EBITDA. Its listed peers trade at 10 times. What is it worth?',
-    short: 'Less than $120m. I would come down from 10 times for two reasons. It is much smaller, so losing one customer hurts it more. And you cannot sell shares in it on an exchange any day you like. One well-known study found that private US companies were bought for 20 to 30% less than similar listed ones. With its size on top of that, I might talk about 6 to 7 times, so $72m to $84m. Then I would check that against real sales of private companies this size.',
+    ask: 'Your client is a private company with $12m of EBITDA. Its listed peers trade at 10 times. What’s it worth?',
+    short: 'Less than $120m. I’d come down from 10 times for two reasons. It’s much smaller, so losing one customer hurts it more. And you can’t sell shares in it on an exchange any day you like. One well-known study found that private US companies were bought for 20 to 30% less than similar listed ones. With its size on top of that, I might talk about 6 to 7 times, so $72m to $84m. Then I’d check that against real sales of private companies this size.',
     full: 'If you own a listed stock and change your mind, you can sell it before lunch. If you own a third of a family company, finding a buyer can take a year. People pay less for something they cannot get out of. That is the [[liquidity discount]].\n\n| | Multiple | On $12m |\n|---|---|---|\n| Listed peers | 10.0x | $120m |\n| 20 to 30% less for being private | 7.0x to 8.0x | $84m to $96m |\n| Less again for being small | 6.0x to 7.0x | $72m to $84m |\n\nThe second row has research behind it. The third is a judgment, and the best evidence for it is [[precedent transactions]]: what buyers have paid for companies with $10m or $15m of EBITDA in the same trade.\n\nOne thing pulls the other way. A buyer of the whole company gets to run it, which somebody buying a few listed shares does not. That is worth paying for, and it is already in the prices of past deals.',
     points: [
       { id: 'less', text: 'Says less than 10 times.', must: true },
@@ -131,7 +131,7 @@ export const questions: Question[] = [
     ],
     trap: 'Giving the owner the full 10 times. They will remember the $120m, and no buyer is likely to offer it.',
     follow: [
-      { ask: 'The owner takes $1.5m a year in pay. A hired manager would cost $500,000. Does that matter?', answer: 'Yes. Under a new owner EBITDA would be $1m higher, so I would add it back. At 6.5 times, that is $6.5m on the price. It is one of the first things to look for in a family business.' },
+      { ask: 'The owner takes $1.5m a year in pay. A hired manager would cost $500,000. Does that matter?', answer: 'Yes. Under a new owner EBITDA would be $1m higher, so I’d add it back. At 6.5 times, that’s $6.5m on the price. It’s one of the first things to look for in a family business.' },
       { ask: 'Could a private company sell for more than the listed multiple?', answer: 'Yes. A competitor might cut enough shared costs to pay more than the market would. If two or three buyers want it badly, the price can go past the listed peers.' },
     ],
     options: [
@@ -144,7 +144,7 @@ export const questions: Question[] = [
   {
     id: 'val.comps-08', skills: ['val.comps'], level: 2, asks: 3,
     ask: 'Your client inspects water towers. Nothing on the stock market does that. How do you build a peer group?',
-    short: 'I look at how it makes money, and find listed companies that make money the same way. Towns need their towers checked on a schedule, in good years and bad. So its real relatives are companies that inspect elevators, test fire alarms or check pipelines. Those might trade at 11 to 13 times. Companies that make water pipes sound closer, but they sell less when building slows, and they might be at 6 or 7. I would show both, say why the first group fits, and lean on a DCF more than usual.',
+    short: 'I look at how it makes money, and find listed companies that make money the same way. Towns need their towers checked on a schedule, in good years and bad. So its real relatives are companies that inspect elevators, test fire alarms or check pipelines. Those might trade at 11 to 13 times. Companies that make water pipes sound closer, but they sell less when building slows, and they might be at 6 or 7. I’d show both, say why the first group fits, and lean on a DCF more than usual.',
     full: 'Ask a few questions about the client, then look for other companies that give the same answers.\n\n| | Water towers | Elevator inspection | Water pipes |\n|---|---|---|---|\n| Why customers pay | It is due | It is due | They are building |\n| In a recession | Little change | Little change | Orders fall |\n| What it needs to buy | Trucks and cameras | Vans and tools | Factories |\n| EV / EBITDA | ? | 11.0x to 13.0x | 6.0x to 7.0x |\n\nThe word “water” links the first and last columns. Everything a buyer cares about links the first two.\n\nThe choice is worth a lot. On $10m of [[EBITDA]], the middle of one group is $120m and the middle of the other is $65m.\n\nYou will not find a perfect match, so check the answer another way. A [[discounted cash flow]] values this company on its own cash, and sales of small inspection companies show what buyers have paid.',
     points: [
       { id: 'how', text: 'Picks companies by how they make money: repeat work, what happens in a recession, what they have to buy.', must: true },
@@ -154,14 +154,14 @@ export const questions: Question[] = [
     ],
     trap: 'Saying there are no comparable companies and stopping there. Something is always close, and the client wants to see that you looked.',
     follow: [
-      { ask: 'How would you show two groups to the client?', answer: 'On one page, the closer group first, with a line under each that says what it has in common with them. I would not average the two. That gives a number that describes neither.' },
-      { ask: 'At what point would you give up on peers?', answer: 'When I cannot say in one sentence why a company is on the page. I would keep the few that pass that test for reference, and let the DCF and past sales carry the answer.' },
+      { ask: 'How would you show two groups to the client?', answer: 'On one page, the closer group first, with a line under each that says what it has in common with them. I wouldn’t average the two. That gives a number that describes neither.' },
+      { ask: 'At what point would you give up on peers?', answer: 'When I can’t say in one sentence why a company is on the page. I’d keep the few that pass that test for reference, and let the DCF and past sales carry the answer.' },
     ],
   },
   {
     id: 'val.comps-09', skills: ['val.comps', 'val.methods'], level: 2, asks: 4,
     ask: 'What are comparable companies good for, and where do they let you down?',
-    short: 'They are good because they are real. Anybody can look up today’s prices, so there is less to argue about than in a DCF, and you can have a first version in a day. They let you down in two ways. No two companies are the same, so it always takes judgment. And they only show what the market will pay today. If everyone is paying too much, your answer is too high as well. $50m of EBITDA is worth $1bn at 20 times and $500m at 10, and the business may not have changed.',
+    short: 'They’re good because they’re real. Anybody can look up today’s prices, so there’s less to argue about than in a DCF, and you can have a first version in a day. They let you down in two ways. No two companies are the same, so it always takes judgment. And they only show what the market will pay today. If everyone is paying too much, your answer is too high as well. $50m of EBITDA is worth $1bn at 20 times and $500m at 10, and the business may not have changed.',
     full: 'It is like pricing your house from what the neighbors got. It is quick, and it is based on what people really paid. If the whole street is overpriced, your number is too.\n\n**Good for**\n\n- A first answer, fast.\n- Evidence. Each price is one that somebody paid that day.\n- Showing what investors reward. Sort the [[peer group]] by multiple, and see which column lines up.\n\n**Weak at**\n\n- Moods. Multiples for the same business can halve in two years.\n- Companies with no close match.\n- Years that are not normal. A steel maker’s best year looks cheap at 5 times and is not.\n- Control. These are prices for a few shares. Someone buying the whole company usually pays more.\n\nThat is why nobody relies on it alone. Put a [[discounted cash flow]] beside it, which looks at the company’s own cash, and [[precedent transactions]], which show what buyers paid for control.',
     points: [
       { id: 'real', text: 'Good: real prices that anybody can check, and quick to do.', must: true },
@@ -171,14 +171,14 @@ export const questions: Question[] = [
     ],
     trap: 'Saying the market is always right, so comps are the true value. They are today’s price for similar things, and that is a different claim.',
     follow: [
-      { ask: 'Multiples in the client’s sector have doubled in two years. What do you do?', answer: 'Find out why first. If faster growth or lower interest rates explain it, the new level may be fair. If nothing does, I would show the average of the last five or ten years next to today’s, and give the DCF more weight.' },
-      { ask: 'How could you tell that a whole sector is priced wrong?', answer: 'Work backward. Take today’s multiple and ask how much growth it needs to make sense. If each of ten companies would have to win half the market, they cannot all be right.' },
+      { ask: 'Multiples in the client’s sector have doubled in two years. What do you do?', answer: 'Find out why first. If faster growth or lower interest rates explain it, the new level may be fair. If nothing does, I’d show the average of the last five or ten years next to today’s, and give the DCF more weight.' },
+      { ask: 'How could you tell that a whole sector is priced wrong?', answer: 'Work backward. Take today’s multiple and ask how much growth it needs to make sense. If each of ten companies would have to win half the market, they can’t all be right.' },
     ],
   },
   {
     id: 'val.comps-10', skills: ['val.comps', 'ma.public'], level: 3, asks: 2,
     ask: 'One of your peers jumped 35% yesterday, because somebody offered to buy it. Does it stay in the group?',
-    short: 'Yes, at its price from before the news. The new price is what one buyer will pay to own all of it, so it has a takeover premium in it and the other peers do not. Say it had a market cap of $600m, $200m of net debt and $80m of EBITDA. That was 10 times. After the jump it is at 12.6. I would use the 10, with a footnote giving the date. The offer itself belongs on the page of past deals.',
+    short: 'Yes, at its price from before the news. The new price is what one buyer will pay to own all of it, so it has a takeover premium in it and the other peers don’t. Say it had a market cap of $600m, $200m of net debt and $80m of EBITDA. That was 10 times. After the jump it’s at 12.6. I’d use the 10, with a footnote giving the date. The offer itself belongs on the page of past deals.',
     full: 'The page is meant to show what investors pay for ordinary shares in companies like this.\n\n| | Before the offer | After it |\n|---|---|---|\n| Market cap | $600m | $810m |\n| Net debt | $200m | $200m |\n| Enterprise value | $800m | $1,010m |\n| EBITDA | $80m | $80m |\n| EV / EBITDA | 10.0x | 12.6x |\n\nNothing about the business changed overnight. Somebody has offered a [[control premium]] for it.\n\nSay the other four trade at 9, 9.5, 10 and 10.5 times. With the old price, the average of the five is 9.8. With the new one it is 10.3, and your client looks worth more because of a deal it has nothing to do with.\n\nBankers call the earlier price the unaffected price: the last close before anybody had a reason to trade on the news.',
     points: [
       { id: 'keep', text: 'Keeps the company, at its price from before the offer.', must: true },
@@ -188,8 +188,8 @@ export const questions: Question[] = [
     ],
     trap: 'Letting the spreadsheet refresh to the latest price and not noticing. Read the news on every peer before you update a comps page.',
     follow: [
-      { ask: 'The stock had been creeping up for two weeks before the news. Which price do you use?', answer: 'One from before it started to move. Word often gets around, and one well-known study found that close to half of the rise in a takeover came before the announcement. I would use the close before the first odd day, and say so in the footnote.' },
-      { ask: 'The rest of the group went up 5% on the same day. What about them?', answer: 'Investors are guessing who will be bought next. I would use their new prices, because that is where they trade, and note how much came from that one day. If no more offers come, some of it may go away.' },
+      { ask: 'The stock had been creeping up for two weeks before the news. Which price do you use?', answer: 'One from before it started to move. Word often gets around, and one well-known study found that close to half of the rise in a takeover came before the announcement. I’d use the close before the first odd day, and say so in the footnote.' },
+      { ask: 'The rest of the group went up 5% on the same day. What about them?', answer: 'Investors are guessing who will be bought next. I’d use their new prices, because that’s where they trade, and note how much came from that one day. If no more offers come, some of it may go away.' },
     ],
     options: [
       { text: 'Yes, at its price from before the offer', correct: true, why: 'That is what investors paid for ordinary shares. The offer goes with the past deals.' },

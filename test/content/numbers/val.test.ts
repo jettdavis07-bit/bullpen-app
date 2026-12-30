@@ -63,15 +63,15 @@ describe('val.comps', () => {
   });
   it('04: one more company', () => {
     const price = 25, shares = 62, D = 500, C = 90, ebitda = 245, E = price * shares;
-    prove('val.comps-04', [ps(price), shares, `${shares}m`, $(D), $(C), $(ebitda), 7, 9, 14], { short: [`That is ${$(E)}`, `enterprise value is ${$(ev(E, D, C))}`, `that is ${n(ev(E, D, C) / ebitda, 0)} times`] });
+    prove('val.comps-04', [ps(price), shares, `${shares}m`, $(D), $(C), $(ebitda), 7, 9, 14], { short: [`That’s ${$(E)}`, `enterprise value is ${$(ev(E, D, C))}`, `that’s ${n(ev(E, D, C) / ebitda, 0)} times`] });
     expect(ev(E, D, C) / ebitda).toBe(8);
   });
   it('05: a one-time charge', () => {
     const told = 80, charge = 20, V = 1000, fair = told + charge, client = 40, peer = { V: 800, told: 80, stock: 30 };
     prove('val.comps-05', [$(told), $(charge), $(V), $(client), $(15), M(0)], {
-      short: [`use ${$(fair)}`, `that is ${n(V / fair, 0)} times`, `it would be ${n(V / told)}`],
+      short: [`use ${$(fair)}`, `that’s ${n(V / fair, 0)} times`, `it would be ${n(V / told)}`],
       full: [row('EBITDA you use', M(told), M(fair)), row('Enterprise value', M(V), M(V)), row('EV / EBITDA', X(V / told), X(V / fair)), `At ${n(V / told)} times you tell them ${$((V / told) * client)}`, `At ${n(V / fair, 0)} times you tell them ${$((V / fair) * client)}`, `The extra ${$((V / told - V / fair) * client)} came`],
-      follow: [`worth ${$(peer.V)} and reports ${$(peer.told)} of EBITDA, after adding back ${$(peer.stock)}`, `On ${$(peer.told - peer.stock)} of EBITDA it is at ${n(peer.V / (peer.told - peer.stock), 0)} times, against ${n(peer.V / peer.told, 0)} as reported`],
+      follow: [`worth ${$(peer.V)} and reports ${$(peer.told)} of EBITDA, after adding back ${$(peer.stock)}`, `On ${$(peer.told - peer.stock)} of EBITDA it’s at ${n(peer.V / (peer.told - peer.stock), 0)} times, against ${n(peer.V / peer.told, 0)} as reported`],
       options: [`use ${$(told - charge)}`, `This would give ${n(V / (told - charge))} times`],
     });
   });
@@ -93,7 +93,7 @@ describe('val.comps', () => {
       ask: [`${$(ebitda)} of EBITDA`],
       short: [`Less than ${$(listed * ebitda)}`, `so ${$(low[0] * ebitda)} to ${$(low[1] * ebitda)}`],
       full: [row('Listed peers', X(listed), $(listed * ebitda)), row('20 to 30% less for being private', `${X(listed * (1 - off[0]))} to ${X(listed * (1 - off[1]))}`, `${$(listed * (1 - off[0]) * ebitda)} to ${$(listed * (1 - off[1]) * ebitda)}`), row('Less again for being small', `${X(low[0])} to ${X(low[1])}`, `${$(low[0] * ebitda)} to ${$(low[1] * ebitda)}`)],
-      follow: [`EBITDA would be ${$(more)} higher`, `At ${n(6.5)} times, that is ${$(6.5 * more)} on the price`],
+      follow: [`EBITDA would be ${$(more)} higher`, `At ${n(6.5)} times, that’s ${$(6.5 * more)} on the price`],
     });
   });
   it('08: two groups, two answers', () => {
@@ -104,7 +104,7 @@ describe('val.comps', () => {
   it('10: a peer with an offer', () => {
     const E = 600, net = 200, ebitda = 80, up = 0.35, others = [9, 9.5, 10, 10.5], before = (E + net) / ebitda, after = (E * (1 + up) + net) / ebitda;
     prove('val.comps-10', [$(E), $(net), $(ebitda), pct(up), pct(0.05), ...others], {
-      short: [`That was ${n(before, 0)} times`, `it is at ${n(after)}`],
+      short: [`That was ${n(before, 0)} times`, `it’s at ${n(after)}`],
       full: [row('Market cap', M(E), M(E * (1 + up))), row('Enterprise value', M(E + net), M(E * (1 + up) + net)), row('EV / EBITDA', X(before), X(after)), `the average of the five is ${n(mean([...others, before]))}`, `With the new one it is ${n(mean([...others, after]))}`],
     });
   });
@@ -140,7 +140,7 @@ describe('val.precedents', () => {
   it('05: defending 12 times', () => {
     const price = 600, ebitda = 50, saves = 25, cost = 30, half = ebitda + saves / 2, others = 9.5;
     prove('val.precedents-05', [$(price), $(ebitda), $(saves), $(cost), 9, 10], {
-      short: [`the price is ${n(price / ebitda, 0)} times`, `On ${$(ebitda + saves)}, the price is ${n(price / (ebitda + saves), 0)} times`, `paying ${$(price + cost)} for ${$(half)}. That is about ${n((price + cost) / half, 0)} times`],
+      short: [`the price is ${n(price / ebitda, 0)} times`, `On ${$(ebitda + saves)}, the price is ${n(price / (ebitda + saves), 0)} times`, `paying ${$(price + cost)} for ${$(half)}. That’s about ${n((price + cost) / half, 0)} times`],
       full: [row('The company as it is', M(price), $(ebitda), X(price / ebitda)), row('With all the savings', M(price), $(ebitda + saves), X(price / (ebitda + saves))), row('With half of them', M(price), $(half), X(price / half)), row('Half, after the cost of getting them', M(price + cost), $(half), X((price + cost) / half))],
       follow: [`At ${others} times, the company alone would be worth ${$(others * ebitda)}`, `another ${$(price - others * ebitda)} on the first day`],
     });
@@ -148,14 +148,14 @@ describe('val.precedents', () => {
   it('06: 7 and 12 in the same year', () => {
     const price = 120, last = 10, normal = 16, later = 30;
     prove('val.precedents-06', [7, 12, $(price), $(last), $(normal), $(later)], {
-      short: [`it made ${$(last)}, that is ${price / last} times`, `the buyer was thinking ${n(price / normal)}`],
+      short: [`it made ${$(last)}, that’s ${price / last} times`, `the buyer was thinking ${n(price / normal)}`],
       trap: [`calling it ${n((7 + 12) / 2)}`],
-      follow: [`${$(price - later)} was certain, which is ${n((price - later) / last, 0)} times`, `It is ${price / last} times if every dollar`],
+      follow: [`${$(price - later)} was certain, which is ${n((price - later) / last, 0)} times`, `It’s ${price / last} times if every dollar`],
     });
   });
   it('07: where the numbers are', () => {
     const paid = 180, D = 45, C = 5, ebitda = 22;
-    prove('val.precedents-07', [$(paid), $(D), $(C), $(ebitda)], { short: [`That is ${$(paid + D - C)}, and on ${$(ebitda)} of EBITDA it is ${n((paid + D - C) / ebitda, 0)} times`] });
+    prove('val.precedents-07', [$(paid), $(D), $(C), $(ebitda)], { short: [`That’s ${$(paid + D - C)}, and on ${$(ebitda)} of EBITDA it’s ${n((paid + D - C) / ebitda, 0)} times`] });
     expect((paid + D - C) / ebitda).toBe(10);
   });
 });
@@ -175,7 +175,7 @@ describe('val.multiples', () => {
   it('02: 15 times and 8 times', () => {
     const a = { cash: 60, r: 0.08, g: 0.04 }, b = { cash: 56, r: 0.09, g: 0.02 }, ebitda = 100, worth = (c: typeof a, g = c.g): number => c.cash / (c.r - g);
     prove('val.multiples-02', [15, 8, $(ebitda), ...[a, b].flatMap((c) => [$(c.cash), pct(c.r), pct(c.g)])], {
-      short: [`worth ${$(worth(a))}, or ${n(worth(a) / ebitda, 0)} times`, `That is ${$(worth(b))}, or ${n(worth(b) / ebitda, 0)} times`],
+      short: [`worth ${$(worth(a))}, or ${n(worth(a) / ebitda, 0)} times`, `That’s ${$(worth(b))}, or ${n(worth(b) / ebitda, 0)} times`],
       full: [row('What investors want', pct(a.r), pct(b.r)), row('Growth for good', pct(a.g), pct(b.g)), row('The gap between them', pct(a.r - a.g), pct(b.r - b.g)), row('Value', M(worth(a)), M(worth(b)))],
       follow: [`from ${pct(a.g)} to ${pct(0.03)}`, `${$(a.cash)} divided by ${pct(a.r - 0.03)} is ${$(worth(a, 0.03))}, so it falls from 15 times to ${n(worth(a, 0.03) / ebitda, 0)}`, `takes off three turns, or ${$(worth(a) - worth(a, 0.03))}`],
     });
@@ -213,7 +213,7 @@ describe('val.multiples', () => {
   it('06: steel in a slump', () => {
     const V = 1000, years = [50, 125, 200], ms = years.map((y) => V / y);
     prove('val.multiples-06', [15, $(V), M(V), ...years.map((y) => $(y))], {
-      short: [`makes ${$(years[0])}, and that shows as ${n(ms[0], 0)} times`, `makes ${$(years[1])}, and it is at ${n(ms[1], 0)}`, `makes ${$(years[2])}, and it is at ${n(ms[2], 0)}`],
+      short: [`makes ${$(years[0])}, and that shows as ${n(ms[0], 0)} times`, `makes ${$(years[1])}, and it’s at ${n(ms[1], 0)}`, `makes ${$(years[2])}, and it’s at ${n(ms[2], 0)}`],
       full: [row('EV / EBITDA', ...ms.map((m) => X(m)))],
       follow: [`goes back to ${$(years[1])}, you have paid ${n(ms[1], 0)} times`],
     });
@@ -221,7 +221,7 @@ describe('val.multiples', () => {
   it('07: a risk the averages hide', () => {
     const now = 50, gone = 20, chance = 0.25, m = 9, hope = now * (1 - chance) + gone * chance;
     prove('val.multiples-07', [pct(0.4), $(now), $(gone), pct(chance), pct(1 - chance), m, pct(0.7)], {
-      short: [`On average they expect ${$(hope)}. At ${m} times, that is ${$(Math.round(hope * m))}, or about ${n((hope * m) / now)} times`],
+      short: [`On average they expect ${$(hope)}. At ${m} times, that’s ${$(Math.round(hope * m))}, or about ${n((hope * m) / now)} times`],
       full: [$(hope), `${m} times ${$(now)}, or ${$(m * now)}. With it, ${$(Math.round(hope * m))}`],
     });
     expect(hope * m).toBe(382.5);
@@ -249,14 +249,14 @@ describe('val.ltm', () => {
   it('02: last year or next year', () => {
     const V = 500, last = 40, next = 50, wrong = (V / last) * next;
     prove('val.ltm-02', [$(V), $(last), $(next), $(70)], {
-      short: [`That is ${n(V / last)} times one and ${n(V / next, 0)} times the other`, `${n(V / last)} times next year’s ${$(next)} is ${$(wrong)}, which is ${$(wrong - V)} too much`],
+      short: [`That’s ${n(V / last)} times one and ${n(V / next, 0)} times the other`, `${n(V / last)} times next year’s ${$(next)} is ${$(wrong)}, which is ${$(wrong - V)} too much`],
       full: [row('Multiple', X(V / last), X(V / next))],
     });
   });
   it('03: a June year end', () => {
     const now = 100, next = 120, V = 1100, by = (month: number): number => (month / 12) * now + (1 - month / 12) * next;
     prove('val.ltm-03', [$(now), $(next), $(V), '3', '6', '9', '12'], {
-      short: [`${$(by(6))}. This calendar year`, `half of each: ${$(now / 2)} plus ${$(next / 2)}`, `it is at ${n(V / by(6), 0)} times`, `it would look like ${n(V / now, 0)} times`],
+      short: [`${$(by(6))}. This calendar year`, `half of each: ${$(now / 2)} plus ${$(next / 2)}`, `it’s at ${n(V / by(6), 0)} times`, `it would look like ${n(V / now, 0)} times`],
       full: [`= ${$(by(6))}`, ...([['March', 3], ['June', 6], ['September', 9]] as const).map(([name, m]) => row(name, `${m} months of 12`, `${12 - m} months of 12`))],
       follow: [`${$(by(3))}. Three of the twelve months`],
       options: [$(by(3))],
@@ -265,17 +265,17 @@ describe('val.ltm', () => {
   it('04: a competitor bought three months ago', () => {
     const told = 88, theirs = 16, months = 3, inside = (theirs * months) / 12, full = told + theirs - inside, V = 1000;
     prove('val.ltm-04', [$(told), $(theirs), $(V), $(10)], {
-      short: [`${$(inside)} of that is already in, so I add ${$(theirs - inside)} and get ${$(full)}`, `that is ${n(V / full, 0)} times. Without the fix it looks like ${n(V / told)}`],
+      short: [`${$(inside)} of that is already in, so I add ${$(theirs - inside)} and get ${$(full)}`, `that’s ${n(V / full, 0)} times. Without the fix it looks like ${n(V / told)}`],
       full: [row('The company itself', $(told - inside), $(told - inside)), row('EBITDA', $(told), $(full)), row('Enterprise value', M(V), M(V)), row('EV / EBITDA', X(V / told), X(V / full))],
     });
   });
   it('05: a quarter times four', () => {
     const toys = [20, 20, 20, 60], soft = [10, 12, 15, 18], sum = (xs: number[]): number => xs.reduce((a, b) => a + b, 0);
     prove('val.ltm-05', [...toys, ...soft].map((x) => $(x)).concat('$900', $(50)), {
-      ask: [`that is ${$(toys[3] * 4)} a year`],
+      ask: [`that’s ${$(toys[3] * 4)} a year`],
       short: [`The year is ${$(sum(toys))}`],
       full: [usd(900 * 52), row('Last twelve months', $(sum(toys)), $(sum(soft))), row('Last quarter times four', $(toys[3] * 4), $(soft[3] * 4))],
-      follow: [`that is ${pct(60 / 50 - 1)} growth`],
+      follow: [`that’s ${pct(60 / 50 - 1)} growth`],
     });
     expect(sum(toys) / (toys[3] * 4)).toBe(0.5); // "half of what my teammate said"
   });
@@ -332,7 +332,7 @@ describe('val.methods', () => {
   it('07: what a fund could pay', () => {
     const now = 100, then = 150, m = 8, left = 200, lent = 400, gets = m * then - left, need = (r: number): number => gets / (1 + r) ** 5, round = (v: number): number => Math.round(v / 100) * 100;
     prove('val.methods-07', [$(now), $(then), m, $(left), $(lent), pct(0.2), pct(0.15), '1.2'], {
-      short: [`that is ${$(m * then)}`, `the fund gets ${$(gets)}`, `about ${n(1.2 ** 5)} times its money, so it can put in ${$(round(need(0.2)))}`, `it can pay ${$(round(need(0.2)) + lent)}`, `that is ${n((round(need(0.2)) + lent) / now, 0)} times`],
+      short: [`that’s ${$(m * then)}`, `the fund gets ${$(gets)}`, `about ${n(1.2 ** 5)} times its money, so it can put in ${$(round(need(0.2)))}`, `it can pay ${$(round(need(0.2)) + lent)}`, `that’s ${n((round(need(0.2)) + lent) / now, 0)} times`],
       full: [row('Sold at 8 times', M(m * then)), row('Less debt still owed', M(-left)), row('What the fund gets', M(gets))],
       follow: [`it can put in ${$(round(need(0.15)))} and pay ${$(round(need(0.15)) + lent)}, or ${n((round(need(0.15)) + lent) / now, 0)} times`],
     });
@@ -344,7 +344,7 @@ describe('val.methods', () => {
   it('08: two businesses in one company', () => {
     const pipes = { e: 100, m: 7 }, soft = { e: 50, m: 16 }, office = 10, sum = pipes.e * pipes.m + soft.e * soft.m, blend = sum / (pipes.e + soft.e), V = sum - office * blend, market = 1200;
     prove('val.methods-08', [$(pipes.e), pipes.m, $(soft.e), soft.m, $(office), $(market)], {
-      short: [`so ${$(pipes.e * pipes.m)}`, `so ${$(soft.e * soft.m)}. That is ${$(sum)}`, `At ${n(blend, 0)} times, that is ${$(office * blend)}. So about ${$(V)}`],
+      short: [`so ${$(pipes.e * pipes.m)}`, `so ${$(soft.e * soft.m)}. That’s ${$(sum)}`, `At ${n(blend, 0)} times, that’s ${$(office * blend)}. So about ${$(V)}`],
       full: [row('Pipes', M(pipes.e), X(pipes.m), M(pipes.e * pipes.m)), row('Software', M(soft.e), X(soft.m), M(soft.e * soft.m)), row('Head office', M(-office), X(blend), M(-office * blend)), row('Total', M(pipes.e + soft.e - office), X(V / (pipes.e + soft.e - office)), M(V)), `${M(sum)} over ${$(pipes.e + soft.e)}`],
       follow: [`the ${$(V - market)} gap`],
       options: [`is ${n((pipes.m + soft.m) / 2)}`],
@@ -353,9 +353,9 @@ describe('val.methods', () => {
   it('09: a car wash', () => {
     const sales = 900_000, costs = 600_000, manager = 80_000, m = 4, earns = sales - costs - manager, off = 45_000, left = earns - 2 * off, rent = 50_000, land = 700_000;
     prove('val.methods-09', [usd(sales), usd(costs), usd(manager), m, usd(off), usd(land), usd(rent)], {
-      short: [`takes in ${usd(sales)} a year and costs ${usd(costs)} to run`, `A manager would cost ${usd(manager)}, so a buyer earns ${usd(earns)}`, `for about ${m} times, that is ${usd(earns * m)}`, `If ${usd(left)} is left`, `about ${pct(left / (earns * m), 0)} a year`],
+      short: [`takes in ${usd(sales)} a year and costs ${usd(costs)} to run`, `A manager would cost ${usd(manager)}, so a buyer earns ${usd(earns)}`, `for about ${m} times, that’s ${usd(earns * m)}`, `If ${usd(left)} is left`, `about ${pct(left / (earns * m), 0)} a year`],
       full: [row('Sales', usd(sales)), row('Costs', `(${usd(costs)})`), row('Pay for a manager', `(${usd(manager)})`), row('What a buyer earns', usd(earns)), row(`At ${m} times`, usd(earns * m)), `Tax might take ${usd(off)} a year and new equipment ${usd(off)} more`, `That leaves ${usd(left)}, which is about ${pct(left / (earns * m), 0)}`],
-      follow: [`it is worth ${usd(land)}`, `rent the site for ${usd(rent)} a year`, `it would earn ${usd(earns - rent)} and be worth ${usd((earns - rent) * m)}`, `the total is $${n(((earns - rent) * m + land) / 1e6, 2)}m`],
+      follow: [`it’s worth ${usd(land)}`, `rent the site for ${usd(rent)} a year`, `it would earn ${usd(earns - rent)} and be worth ${usd((earns - rent) * m)}`, `the total is $${n(((earns - rent) * m + land) / 1e6, 2)}m`],
     });
     // $45,000 of tax is 25% of what it earns after $40,000 of depreciation.
     expect((earns - 40_000) * 0.25).toBe(off);
@@ -379,7 +379,7 @@ describe('val.sectors', () => {
   it('02: buildings', () => {
     const cap = 0.06, one = 6, rents = 30, D = 200, shares = 20, ffo = { ni: 8, dep: 14, gain: 2 }, up = 0.07, loan = 60, sum = ffo.ni + ffo.dep - ffo.gain, m = 15;
     prove('val.sectors-02', [$(one), pct(cap), pct(up), $(rents), shares, $(ffo.ni), $(ffo.dep), $(ffo.gain), m, $(loan)], {
-      short: [`it is worth ${$(one / cap)}`],
+      short: [`it’s worth ${$(one / cap)}`],
       full: [row('$30m at a 6% cap rate', $(rents / cap)), row('Less debt', `(${$(D)})`), row('Net asset value', $(rents / cap - D)), row('Per share', ps((rents / cap - D) / shares)), row('FFO', $(sum)), `That is ${ps(sum / shares)} a share`, `worth ${ps((m * sum) / shares)} a share`],
       follow: [`worth about ${$(Math.round(one / up))}, so it falls ${pct(1 - cap / up, 0)}`, `the owner’s ${$(one / cap - loan)} has become about ${$(Math.round(one / up - loan))}`],
     });
@@ -409,7 +409,7 @@ describe('val.sectors', () => {
   it('05: own or rent', () => {
     const before = 100, rent = 40, owns = 950, rents = 450, sites = 500, after = before - rent;
     prove('val.sectors-05', [$(before), $(rent), $(owns), $(rents), $(sites), M(0), 8], {
-      short: [`it is at ${n(owns / before)} times. The renter makes ${$(after)} after ${$(rent)} of rent, and at ${$(rents)} it is at ${n(rents / after)}`, `it is ${$(rents + sites)} over ${$(before)}`],
+      short: [`it’s at ${n(owns / before)} times. The renter makes ${$(after)} after ${$(rent)} of rent, and at ${$(rents)} it’s at ${n(rents / after)}`, `it’s ${$(rents + sites)} over ${$(before)}`],
       full: [row('EBITDA', $(before), $(after)), row('Total', $(owns), $(rents + sites)), row('Multiple', X(owns / before), X((rents + sites) / before)), `That is ${$(owns - sites)} over ${$(before - rent)}, or ${n((owns - sites) / (before - rent))} times`],
       follow: [`${$(rent)} of rent on ${$(sites)} is ${pct(rent / sites)}`, `gives only ${$(8 * rent)}`],
     });
@@ -433,7 +433,7 @@ describe('against the engines', () => {
     says(all, 'val.precedents-02', { full: [row('EV / EBITDA', X(c.before), X(c.after)), `That is ${$(c.paid)} more than the market said`, `the whole business ${pct(c.onEv)} more`] });
     expect(c.savings).toBeLessThan(25); // the $25m a year in the answer covers the premium
     says(all, 'val.precedents-04', { short: [`it was ${$(3000)}, or ${n(d.before)} times`, `goes up by ${pct(d.onEv)}`, `and ${n(d.after)} times`] });
-    says(all, 'val.precedents-07', { short: [`That is ${$(walkUp({ equity: 180, debt: 45, cash: 5 }).ev)}`] });
+    says(all, 'val.precedents-07', { short: [`That’s ${$(walkUp({ equity: 180, debt: 45, cash: 5 }).ev)}`] });
   });
   it('what drives a multiple', () => {
     const fast = driveMultiple({ growth: 0.05, returns: 0.08, rate: 0.1 }), slow = driveMultiple({ growth: 0.03, returns: 0.2, rate: 0.1 }), flat = driveMultiple({ growth: 0, returns: 0.1, rate: 0.1 });
@@ -459,7 +459,7 @@ describe('against the engines', () => {
     for (const [growth, margin] of [[0.35, 0.05], [0.4, 0], [0.1, 0.3]]) expect(ruleOf40({ growth, margin })).toMatchObject({ passes: true });
     expect(ruleOf40({ growth: 0.08, margin: 0.1 }).passes).toBe(false);
     const rents = leaseAdjusted({ ev: 450, ebitda: 60, rent: 40, leases: 500 }), both = ownOrRent({ ebitdar: 100, ev: 950, rent: 40, leases: 500 });
-    says(all, 'val.sectors-05', { short: [`at ${$(450)} it is at ${n(rents.plain!)}`], full: [row('Multiple', X(both.owns.adjusted), X(both.rents.adjusted))] });
+    says(all, 'val.sectors-05', { short: [`at ${$(450)} it’s at ${n(rents.plain!)}`], full: [row('Multiple', X(both.owns.adjusted), X(both.rents.adjusted))] });
     expect(both.rents.plain).toBeCloseTo(rents.plain!);
   });
 });

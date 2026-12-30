@@ -15,8 +15,8 @@ export const questions: Question[] = [
     ],
     trap: 'Listing EBITDA, P/E and book value as methods. Those are figures that go into a method.',
     follow: [
-      { ask: 'What is the real difference between the first two and the DCF?', answer: 'The first two compare: they price this company next to others. A DCF rests on its own forecast. If the whole market is too high, the first two are too high with it. The DCF is not, but it is only as good as the forecast.' },
-      { ask: 'You have ten minutes before a meeting. Which do you do?', answer: 'Comps and past deals, because the figures can be looked up. A ten-minute DCF is mostly guesses. I would rather bring two numbers I can explain.' },
+      { ask: 'What’s the real difference between the first two and the DCF?', answer: 'The first two compare: they price this company next to others. A DCF rests on its own forecast. If the whole market is too high, the first two are too high with it. The DCF isn’t, but it’s only as good as the forecast.' },
+      { ask: 'You have ten minutes before a meeting. Which do you do?', answer: 'Comps and past deals, because the figures can be looked up. A ten-minute DCF is mostly guesses. I’d rather bring two numbers I can explain.' },
     ],
     options: [
       { text: 'Comparable companies, past deals and a DCF', correct: true, why: 'Two compare it with others. The third looks at its own cash.' },
@@ -28,7 +28,7 @@ export const questions: Question[] = [
   {
     id: 'val.methods-02', skills: ['val.methods'], level: 2, asks: 5,
     ask: 'Which method usually gives the highest value, and which gives the lowest?',
-    short: 'Past deals are often the highest, because buyers pay extra for control. A DCF can land anywhere, though forecasts tend to be hopeful, so it is often high too. Trading comps come below that. A buyout model is often the lowest, because a fund needs something like 20% a year. For a company with $50m of EBITDA, that could be $480m, $460m, $400m and $350m. The order is not fixed. If stocks have just run up, comps can pass past deals, and one more point of growth can put the DCF on top.',
+    short: 'Past deals are often the highest, because buyers pay extra for control. A DCF can land anywhere, though forecasts tend to be hopeful, so it’s often high too. Trading comps come below that. A buyout model is often the lowest, because a fund needs something like 20% a year. For a company with $50m of EBITDA, that could be $480m, $460m, $400m and $350m. The order isn’t fixed. If stocks have just run up, comps can pass past deals, and one more point of growth can put the DCF on top.',
     full: 'One company, four methods, and what could change each.\n\n| Method | Here | What could move it |\n|---|---|---|\n| Past deals, 9.6 times | $480m | Deals done in a weak market would be lower |\n| DCF | $460m | 4% growth for 3% gives $575m |\n| Trading comps, 8 times | $400m | A rally to 11 times gives $550m |\n| Buyout model | $350m | Cheap debt lets a fund pay more |\n\nThe DCF expects $23m of cash next year, an 8% return and 3% growth: $23m over 5% is $460m. With 4% growth it is $23m over 4%.\n\nSo learn the reasons and let the order follow. Past deals include a [[control premium]]. Comps are the price of a few shares. A fund’s price is limited by the return it needs and what lenders will give it.\n\n> say: Usually past deals on top and a buyout model at the bottom. The DCF depends most on what I assume.',
     points: [
       { id: 'high', text: 'Past deals are often highest, because of the premium for control.', must: true },
@@ -39,7 +39,7 @@ export const questions: Question[] = [
     trap: 'Reciting an order as a rule. The next question is always “and when is that not true?”',
     follow: [
       { ask: 'Why is the buyout model so often the lowest?', answer: 'The fund works backward from the return it needs, and it usually has no other business to cut costs with. That makes it a useful floor. If nobody else turns up, a fund might still pay that much.' },
-      { ask: 'Where does liquidation value fit?', answer: 'Below all of them, for a healthy company. It is what the trucks and buildings would fetch if it closed. It starts to matter when a company loses money every year and nobody can fix it.' },
+      { ask: 'Where does liquidation value fit?', answer: 'Below all of them, for a healthy company. It’s what the trucks and buildings would fetch if it closed. It starts to matter when a company loses money every year and nobody can fix it.' },
     ],
     options: [
       { text: 'Often past deals highest and a buyout model lowest, but it can change', correct: true, why: 'Control lifts one, and the return a fund needs holds down the other. Markets can reverse it.' },
@@ -50,8 +50,8 @@ export const questions: Question[] = [
   },
   {
     id: 'val.methods-03', skills: ['val.methods'], level: 1, asks: 4,
-    ask: 'What is a football field, and how do you read one?',
-    short: 'It is a chart with a bar for each way of valuing the company, and each bar runs from a low price to a high one. I look for where the bars overlap, and then ask which method deserves the most weight. Say comps give $28 to $36 a share, past deals $34 to $42, and a DCF $32 to $44. All three cover $34 to $36, so I would start there. Then I look at today’s share price. If it is $30, only the comps say that is fair.',
+    ask: 'What’s a football field, and how do you read one?',
+    short: 'It’s a chart with a bar for each way of valuing the company, and each bar runs from a low price to a high one. I look for where the bars overlap, and then ask which method deserves the most weight. Say comps give $28 to $36 a share, past deals $34 to $42, and a DCF $32 to $44. All three cover $34 to $36, so I’d start there. Then I look at today’s share price. If it’s $30, only the comps say that’s fair.',
     full: 'Three friends guess the price of a used car. One says $9,000 to $11,000, one says $10,000 to $13,000, one says $8,000 to $10,500. You would start with the numbers all three could accept.\n\nA [[football field]] does this with methods. The company here makes $100m of [[EBITDA]], has no debt and has 25 million shares, so each turn of EBITDA is worth $4 a share.\n\n| Bar | Low | High |\n|---|---|---|\n| Comps, 7 to 9 times | $28 | $36 |\n| Past deals, 8.5 to 10.5 times | $34 | $42 |\n| DCF, two sets of inputs | $32 | $44 |\n\nWhat to look at, in order:\n\n1. **Overlap.** $34 to $36 is inside all three.\n2. **Width.** The DCF bar is $12 wide. A wide bar means that method is less sure.\n3. **Today’s price,** drawn as a line down the page.\n4. **What sits behind each end.** Someone will ask what gets you to $44.',
     points: [
       { id: 'what', text: 'One bar for each method, from low to high.', must: true },
@@ -61,9 +61,9 @@ export const questions: Question[] = [
     ],
     trap: 'Taking the middle of the chart as the answer. Each bar is only as good as what was put into it, so be ready to explain both ends.',
     follow: [
-      { ask: 'How would you get from the bars to one number?', answer: 'By giving the methods weights and saying why. If comps get half because the peers are close, and the other two a quarter each, midpoints of $32, $38 and $38 come to $35. I would still show the range, because the weights are an opinion.' },
-      { ask: 'What if the bars do not overlap at all?', answer: 'I would find out why before anybody else sees it. Usually one of them rests on something odd, such as a hopeful forecast or peers that do not fit. If the gap is real, the page has to explain it.' },
-      { ask: 'What else goes on the chart for a listed company?', answer: 'The range its stock has traded in over the last 52 weeks, and the price targets of research analysts. They are not valuation methods, but every shareholder will hold an offer up against them.' },
+      { ask: 'How would you get from the bars to one number?', answer: 'By giving the methods weights and saying why. If comps get half because the peers are close, and the other two a quarter each, midpoints of $32, $38 and $38 come to $35. I’d still show the range, because the weights are an opinion.' },
+      { ask: 'What if the bars don’t overlap at all?', answer: 'I’d find out why before anybody else sees it. Usually one of them rests on something odd, such as a hopeful forecast or peers that don’t fit. If the gap is real, the page has to explain it.' },
+      { ask: 'What else goes on the chart for a listed company?', answer: 'The range its stock has traded in over the last 52 weeks, and the price targets of research analysts. They aren’t valuation methods, but every shareholder will hold an offer up against them.' },
     ],
     options: [
       { text: 'Find where the bars overlap, then ask which method to trust most', correct: true, why: 'The overlap is where the methods agree. The weights are your judgment.' },
@@ -75,7 +75,7 @@ export const questions: Question[] = [
   {
     id: 'val.methods-04', skills: ['val.methods', 'dcf.discount'], level: 2, asks: 4,
     ask: 'If you could only use one method, which would you pick?',
-    short: 'Comps, if it had to be one for every company. The prices are real, they are from today, and anybody can check them. But I would rather choose by company. For a toll road with a 40-year contract, I would use a DCF, because the cash is easy to predict and no two roads are alike. If I were selling a whole company and three of its rivals had sold last year, I would use those deals. In each case I want the method where I have to guess the least.',
+    short: 'Comps, if it had to be one for every company. The prices are real, they’re from today, and anybody can check them. But I’d rather choose by company. For a toll road with a 40-year contract, I’d use a DCF, because the cash is easy to predict and no two roads are alike. If I were selling a whole company and three of its rivals had sold last year, I’d use those deals. In each case I want the method where I have to guess the least.',
     full: 'Every method needs something you may not have. Ask what you know most about.\n\n| Company | Method | What you know well |\n|---|---|---|\n| Ordinary, with six good peers | Comps | What investors pay today |\n| Toll road on a long contract | DCF | The cash, year by year |\n| One of four rivals, three just sold | Past deals | What buyers will pay |\n| A mine with ten years of ore left | DCF of the mine | How much is in the ground |\n\nTake the toll road. It should bring in $30m a year for 40 years. If investors want 7%, that is worth about $400m today. At 8% it is about $358m. You are arguing about one number, and it is a number people can discuss.\n\nNow try that on a company launching its first product. You would be guessing sales, margins and growth for ten years, and the answer would look just as exact.\n\n> say: Pick first, then say when you would change your mind. An interviewer who asks for one wants to hear a choice.',
     points: [
       { id: 'pick', text: 'Picks one, with a reason.', must: true },
@@ -84,14 +84,14 @@ export const questions: Question[] = [
     ],
     trap: 'Stopping at “it depends”. It does, and the interviewer knows that. Pick one, and then say what would change your mind.',
     follow: [
-      { ask: 'When is a DCF the wrong tool?', answer: 'When the cash cannot be forecast, such as a young company with no product yet. Also for a bank, where borrowing is the business, so cash flow before interest means very little.' },
+      { ask: 'When is a DCF the wrong tool?', answer: 'When the cash can’t be forecast, such as a young company with no product yet. Also for a bank, where borrowing is the business, so cash flow before interest means very little.' },
       { ask: 'Is a DCF not the most correct one, in theory?', answer: 'In theory, yes. A company is worth the cash it will pay out. In practice, often well over half of the answer comes from the years after the forecast. A small change there can move it by more than the gap between the other methods.' },
     ],
   },
   {
     id: 'val.methods-05', skills: ['val.methods', 'ev.pairs'], level: 2, asks: 4,
     ask: 'How would you value a company with no profits?',
-    short: 'I would first ask why there are none. If it is young and spending to grow, I would use revenue. Say it has $50m of sales and similar companies trade at 4 times, so $200m. Then I would test it. If it could keep 25% of its sales one day, $200m is 16 times the EBITDA on today’s sales, so it has to grow a lot. If it just had a bad year, I would use a normal one. If the business does not work, I would look at what its assets would sell for.',
+    short: 'I’d first ask why there are none. If it’s young and spending to grow, I’d use revenue. Say it has $50m of sales and similar companies trade at 4 times, so $200m. Then I’d test it. If it could keep 25% of its sales one day, $200m is 16 times the EBITDA on today’s sales, so it has to grow a lot. If it just had a bad year, I’d use a normal one. If the business doesn’t work, I’d look at what its assets would sell for.',
     full: 'A medical student earns nothing. So does somebody whose shop is about to close. You would not lend them the same amount.\n\n| Why there is no profit | What to use |\n|---|---|\n| Young, and spending to grow | A multiple of revenue, or a DCF that runs until it makes money |\n| One bad year | [[EBITDA]] in a normal year |\n| Waiting on one event | What it is worth if it works, times the chance that it does |\n| The business is failing | What the assets would sell for, less what it owes |\n\nThe third one is how people think about a small drug company. If its drug gets approved, it might be worth $1bn. If the chance is 20%, that is $200m today, less whatever it still has to spend to find out.\n\nIn all four, you are looking for the point where the company looks normal, and working back from there. A [[multiple]] of revenue is a shortcut for the same thing.',
     points: [
       { id: 'why', text: 'Asks why there is no profit before choosing.', must: true },
@@ -101,8 +101,8 @@ export const questions: Question[] = [
     ],
     trap: 'Jumping straight to a revenue multiple. It works for a company that will make money later, and it flatters one that never will.',
     follow: [
-      { ask: 'Could you do a DCF on it?', answer: 'Yes, if I carry the forecast to the year when it earns a normal profit. The early years are negative, so nearly all of the value sits at the end. I would show how the answer changes with the final margin and the growth, because those two decide it.' },
-      { ask: 'What else would you look at in a company that is losing money?', answer: 'How long its cash lasts. If it has $30m and loses $5m a month, it has six months. Whoever puts in the next money will set the price, and they will know that.' },
+      { ask: 'Could you do a DCF on it?', answer: 'Yes, if I carry the forecast to the year when it earns a normal profit. The early years are negative, so nearly all of the value sits at the end. I’d show how the answer changes with the final margin and the growth, because those two decide it.' },
+      { ask: 'What else would you look at in a company that’s losing money?', answer: 'How long its cash lasts. If it has $30m and loses $5m a month, it has six months. Whoever puts in the next money will set the price, and they will know that.' },
     ],
     options: [
       { text: 'Ask why there are none, then choose: revenue, a normal year, or the assets', correct: true, why: 'A young company, a bad year and a failing business need different answers.' },
@@ -114,7 +114,7 @@ export const questions: Question[] = [
   {
     id: 'val.methods-06', skills: ['val.methods', 'dcf.sens'], level: 3, asks: 3,
     ask: 'Your DCF says $50 a share and your comps say $35. What do you do?',
-    short: 'I find out what my DCF believes that the market does not. First I turn it into a multiple. $50 a share works out to 11 times EBITDA here, and the peers are at 8. So my forecast is saying this company is much better than they are. Then I test the two inputs that matter most. If I take long-run growth from 4% to 3%, and the discount rate from 9% to 10%, the $50 becomes about $34. If I cannot defend the first pair, the comps were telling me something.',
+    short: 'I find out what my DCF believes that the market doesn’t. First I turn it into a multiple. $50 a share works out to 11 times EBITDA here, and the peers are at 8. So my forecast is saying this company is much better than they are. Then I test the two inputs that matter most. If I take long-run growth from 4% to 3%, and the discount rate from 9% to 10%, the $50 becomes about $34. If I can’t defend the first pair, the comps were telling me something.',
     full: 'Put both answers in the same units. There are 20 million shares, $100m of net debt and $100m of [[EBITDA]].\n\n| | Comps | DCF |\n|---|---|---|\n| Per share | $35 | $50 |\n| Equity value | $700m | $1,000m |\n| Plus net debt | $100m | $100m |\n| Enterprise value | $800m | $1,100m |\n| EV / EBITDA | 8.0x | 11.0x |\n\nNow the question is a clear one. Why would this company deserve 11 when its peers get 8?\n\nLook here first:\n\n- **Growth after the forecast.** 4% a year for good is a lot to ask of any company.\n- **The discount rate.** Is it too low for how risky the business is?\n- **Margins** that rise every year with no reason given.\n- **The peers.** They may be slower companies, or all in a slump.\n\nHere the DCF was $55m of cash over 9% less 4%, which is $1,100m. With 10% less 3%, it is about $786m. After debt, that is about $34 a share.',
     points: [
       { id: 'why', text: 'Looks for the reason for the gap before choosing.', must: true },
@@ -124,14 +124,14 @@ export const questions: Question[] = [
     ],
     trap: 'Changing the DCF inputs quietly until it says $35. Then you have one method, shown twice.',
     follow: [
-      { ask: 'Why not take the average, $42.50?', answer: 'Because it hides the problem. If one of them is wrong, the average is wrong too. I would rather show both, and say in one line why they differ.' },
+      { ask: 'Why not take the average, $42.50?', answer: 'Because it hides the problem. If one of them is wrong, the average is wrong too. I’d rather show both, and say in one line why they differ.' },
       { ask: 'The stock trades at $34. Does that settle it?', answer: 'It says investors see it the way they see its peers. They can be wrong. But I should be able to name what they are missing, such as a new plant that opens next year, and say what it adds.' },
     ],
   },
   {
     id: 'val.methods-07', skills: ['val.methods', 'lbo.returns'], level: 2, asks: 3,
     ask: 'How can a buyout model tell you what a company is worth?',
-    short: 'It tells you the most a fund could pay and still make its return. You work backward. Say the company will make $150m of EBITDA in five years. Sold at 8 times, that is $1.2bn. If $200m of debt is left, the fund gets $1bn. To earn 20% a year it needs about 2.5 times its money, so it can put in $400m. If lenders give it another $400m, it can pay $800m. On today’s $100m of EBITDA, that is 8 times.',
+    short: 'It tells you the most a fund could pay and still make its return. You work backward. Say the company will make $150m of EBITDA in five years. Sold at 8 times, that’s $1.2bn. If $200m of debt is left, the fund gets $1bn. To earn 20% a year it needs about 2.5 times its money, so it can put in $400m. If lenders give it another $400m, it can pay $800m. On today’s $100m of EBITDA, that’s 8 times.',
     full: 'You want to buy a house, fix it up and sell it in five years. You decide what you need to make, guess what it will sell for, and that tells you the most you can offer today.\n\n| | |\n|---|---|\n| [[EBITDA]] in year five | $150m |\n| Sold at 8 times | $1,200m |\n| Less debt still owed | ($200m) |\n| **What the fund gets** | **$1,000m** |\n| Divided by 2.5, for 20% a year | $400m |\n| Plus what lenders will give | $400m |\n| **The most it can pay** | **$800m** |\n\n20% a year for five years is 1.2 multiplied by itself five times, which is about 2.5.\n\nIt is often the lowest bar on the page, and that makes it useful. A fund needs no special reason to own this company. If the price falls to where a fund can make its 20%, funds will start to bid.',
     points: [
       { id: 'most', text: 'Says it gives the most a fund could pay and still earn its return.', must: true },
@@ -141,14 +141,14 @@ export const questions: Question[] = [
     ],
     trap: 'Calling it what the company is worth to everybody. It is what it is worth to a buyer who borrows heavily and needs 20%.',
     follow: [
-      { ask: 'What if the fund would accept 15%?', answer: 'Then it needs about twice its money, so it can put in $500m and pay $900m, or 9 times. When funds have a lot of money to spend and few companies to buy, that is how prices go up.' },
-      { ask: 'When does this tell you nothing?', answer: 'When no fund could buy the company that way. A young company without steady cash cannot carry the debt, and a very large one may cost more than any fund can write a check for.' },
+      { ask: 'What if the fund would accept 15%?', answer: 'Then it needs about twice its money, so it can put in $500m and pay $900m, or 9 times. When funds have a lot of money to spend and few companies to buy, that’s how prices go up.' },
+      { ask: 'When does this tell you nothing?', answer: 'When no fund could buy the company that way. A young company without steady cash can’t carry the debt, and a very large one may cost more than any fund can write a check for.' },
     ],
   },
   {
     id: 'val.methods-08', skills: ['val.methods', 'val.comps'], level: 2, asks: 3,
     ask: 'A company has two very different businesses in it. How do you value it?',
-    short: 'I value each one against its own peers and add them up. That is a sum of the parts. Say one makes pipes and the other sells software. Pipes make $100m of EBITDA, and pipe makers trade at 7 times, so $700m. The software makes $50m, and software companies trade at 16 times, so $800m. That is $1.5bn. Then I take off the head office, which costs $10m a year and belongs to neither. At 10 times, that is $100m. So about $1.4bn before debt.',
+    short: 'I value each one against its own peers and add them up. That’s a sum of the parts. Say one makes pipes and the other sells software. Pipes make $100m of EBITDA, and pipe makers trade at 7 times, so $700m. The software makes $50m, and software companies trade at 16 times, so $800m. That’s $1.5bn. Then I take off the head office, which costs $10m a year and belongs to neither. At 10 times, that’s $100m. So about $1.4bn before debt.',
     full: 'Think of a building with a restaurant downstairs and apartments above. You would price the restaurant’s rent one way and the apartments another. One average rate would be wrong for both.\n\n| | EBITDA | Multiple | Value |\n|---|---|---|---|\n| Pipes | $100m | 7.0x | $700m |\n| Software | $50m | 16.0x | $800m |\n| Head office | ($10m) | 10.0x | ($100m) |\n| **Total** | **$140m** | **10.0x** | **$1,400m** |\n\nThe 10 times for the head office is the average of the two businesses together: $1,500m over $150m.\n\nYou will find each business’s profit in the notes to the [[10-K]], under segments. Listed companies have to report it.\n\nThe [[sum of the parts]] is the starting point for one question boards get asked a lot: would these two be worth more apart?',
     points: [
       { id: 'parts', text: 'Values each business separately, on its own peers.', must: true },
@@ -171,7 +171,7 @@ export const questions: Question[] = [
   {
     id: 'val.methods-09', skills: ['val.methods', 'val.multiples'], level: 2, asks: 3,
     ask: 'How would you value a car wash?',
-    short: 'I would work out what a buyer would really earn from it. Say it takes in $900,000 a year and costs $600,000 to run, with the owner managing it for free. A manager would cost $80,000, so a buyer earns $220,000. If small businesses like this sell for about 4 times, that is $880,000. Then I would check what return that gives. If $130,000 is left after tax and new equipment, the buyer earns about 15% a year, which seems fair for the risk. Last, I would ask who owns the land.',
+    short: 'I’d work out what a buyer would really earn from it. Say it takes in $900,000 a year and costs $600,000 to run, with the owner managing it for free. A manager would cost $80,000, so a buyer earns $220,000. If small businesses like this sell for about 4 times, that’s $880,000. Then I’d check what return that gives. If $130,000 is left after tax and new equipment, the buyer earns about 15% a year, which seems fair for the risk. Last, I’d ask who owns the land.',
     full: 'It is the same job as valuing a large company, with smaller numbers and worse records.\n\n| | |\n|---|---|\n| Sales | $900,000 |\n| Costs | ($600,000) |\n| Pay for a manager | ($80,000) |\n| **What a buyer earns** | **$220,000** |\n| At 4 times | $880,000 |\n\nThe manager’s pay is the line people miss. The owner works there six days a week and takes no salary, so the books look better than the business is.\n\nNow the check. Tax might take $45,000 a year and new equipment $45,000 more. That leaves $130,000, which is about 15% of the price.\n\nThen ask what else comes with it:\n\n- **The site.** Owned or rented? If rented, how long is left on the lease?\n- **The equipment.** An old wash tunnel takes money off the price.\n- **The road.** Is anyone building another car wash nearby?\n\nThe [[multiple]] is low because one person’s work, one location and one broken machine can each change the answer.',
     points: [
       { id: 'earn', text: 'Works out what a buyer would earn, including pay for someone to run it.', must: true },
@@ -181,14 +181,14 @@ export const questions: Question[] = [
     ],
     trap: 'Putting a listed company’s multiple on it. A business this size, run by its owner, sells for far less for each dollar it earns.',
     follow: [
-      { ask: 'The owner has the land too, and it is worth $700,000. What now?', answer: 'Price the two separately. If the business had to rent the site for $50,000 a year, it would earn $170,000 and be worth $680,000. Add the land, and the total is $1.38m. If I leave out the rent, I count the land twice.' },
+      { ask: 'The owner has the land too, and it’s worth $700,000. What now?', answer: 'Price the two separately. If the business had to rent the site for $50,000 a year, it would earn $170,000 and be worth $680,000. Add the land, and the total is $1.38m. If I leave out the rent, I count the land twice.' },
       { ask: 'How would you check that the sales are real?', answer: 'Tax returns and bank statements first. Then the water bill. Every wash uses about the same amount of water, so the bill tells you roughly how many cars came through.' },
     ],
   },
   {
     id: 'val.methods-10', skills: ['val.methods', 'val.precedents', 'ma.process'], level: 3, asks: 3,
-    ask: 'The owner of a company with $5m of EBITDA says he will only sell for 10 times. You think it is worth 6 to 7. What do you do?',
-    short: 'I would ask where the 10 came from. There is usually a story behind it, such as a friend’s sale, or what he needs to retire on. Then I would show him what companies like his have sold for. 6 to 7 times is $30m to $35m, and he has $50m in mind. I would also show him what the ones at 10 times had that his does not. If he still wants $50m, I would tell him plainly that I do not think we can get it, even if that costs us the work.',
+    ask: 'The owner of a company with $5m of EBITDA says he will only sell for 10 times. You think it’s worth 6 to 7. What do you do?',
+    short: 'I’d ask where the 10 came from. There’s usually a story behind it, such as a friend’s sale, or what he needs to retire on. Then I’d show him what companies like his have sold for. 6 to 7 times is $30m to $35m, and he has $50m in mind. I’d also show him what the ones at 10 times had that his doesn’t. If he still wants $50m, I’d tell him plainly that I don’t think we can get it, even if that costs us the work.',
     full: 'He will probably do this only once. The price is also what somebody is telling him thirty years of work was worth, so go gently.\n\nSay the friend did get “$50m” for a company like his. When you read the deal, it was $35m in cash and $15m that would only be paid if sales doubled. That is 7 times for certain, and 10 times if everything went right.\n\nThere are honest ways to get him closer:\n\n- **An [[earnout]].** The buyer pays more later if results come through.\n- **Keep a share.** Sell 70% now and the rest in a few years, when it may be worth more.\n- **Wait two years,** and fix what is holding the [[multiple]] down.\n\n> say: Here is what buyers have paid. Here is what would have to change for someone to pay ten.',
     points: [
       { id: 'ask', text: 'Asks where the 10 came from.', must: true },
@@ -198,8 +198,8 @@ export const questions: Question[] = [
     ],
     trap: 'Saying yes to win the work, and talking him down later. He finds out when the first bids arrive, and by then he has spent months on it.',
     follow: [
-      { ask: 'He says another bank told him 10 would be easy. What do you say?', answer: 'I would ask him to find out which sales that was based on, and how many companies his size they have sold at 10. Some advisers promise a high price to get hired. If they have the evidence, I would like to see it too.' },
-      { ask: 'Why not ask $50m and see what happens?', answer: 'I would rather go out with no asking price, so that buyers say what they think. If we ask $50m, many of those who would pay $35m never call. And if it does not sell, everyone in the industry knows it was for sale.' },
+      { ask: 'He says another bank told him 10 would be easy. What do you say?', answer: 'I’d ask him to find out which sales that was based on, and how many companies his size they have sold at 10. Some advisers promise a high price to get hired. If they have the evidence, I’d like to see it too.' },
+      { ask: 'Why not ask $50m and see what happens?', answer: 'I’d rather go out with no asking price, so that buyers say what they think. If we ask $50m, many of those who would pay $35m never call. And if it doesn’t sell, everyone in the industry knows it was for sale.' },
     ],
   },
 ];

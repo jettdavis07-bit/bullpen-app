@@ -88,7 +88,7 @@ describe('ev.bridge', () => {
   it('06: from a multiple to a share price', () => {
     const ebitda = 150, mult = 8, D = 450, C = 50, shares = 40, net = D - C, V = mult * ebitda, E = V - net, up = (mult + 1) * ebitda, E9 = up - net, at = 24;
     prove('ev.bridge-06', [n(mult), $(ebitda), $(D), $(C), shares], {
-      short: [`${ps(E / shares)} a share`, `Eight times ${$(ebitda)} is ${$(V)}`, `leaves ${$(E)} for the shareholders`, `that is ${ps(E / shares)} each`],
+      short: [`${ps(E / shares)} a share`, `Eight times ${$(ebitda)} is ${$(V)}`, `leaves ${$(E)} for the shareholders`, `that’s ${ps(E / shares)} each`],
       full: [`${X(mult)} times`, M(V), M(-D), M(C), M(E), PS(E / shares), `At ${mult + 1} times, enterprise value is ${M(up)}`, `the extra ${$(ebitda)}`, `They have ${$(E9)}, or ${ps(E9 / shares)} a share`, `went up by ${pct(up / V - 1)} and the share price by ${pct(E9 / E - 1, 0)}`],
       trap: [`gives ${ps(V / shares)}`],
       points: [`${n(mult)} times ${$(ebitda)}, or ${$(V)}`, `get ${$(E)} of equity value`, `to get ${ps(E / shares)}`],
@@ -116,7 +116,7 @@ describe('ev.bridge', () => {
   it('10: debt at market or at face', () => {
     const owed = 500, price = 0.6, E = 50, ebitda = 50, market = E + owed * price, face = E + owed;
     prove('ev.bridge-10', [price * 100, $(owed), $(E), $(ebitda), '101%'], {
-      short: [`At market prices enterprise value is ${$(market)}`, `At face value it is ${$(face)}`],
+      short: [`At market prices enterprise value is ${$(market)}`, `At face value it’s ${$(face)}`],
       full: [`${price * 100} cents`, `pay ${ps(100 * price)} today for a bond that promises ${ps(100)}`, $(owed * price), $(owed), $(market), $(face), X(market / ebitda), X(face / ebitda), `trade at ${n(market / ebitda)} times`, `worth ${$(market)}, and it owes ${$(owed)}`],
       trap: [`at ${n(face / ebitda)} times EBITDA`, `it is at ${n(market / ebitda)}`],
       points: [`${$(market)} at market prices against ${$(face)}`],
@@ -126,7 +126,7 @@ describe('ev.bridge', () => {
   it('11: what a buyer really spends', () => {
     const shares = 35, price = 20, offer = 26, D = 400, C = 100, fees = 30, E = shares * price, paid = shares * offer, V = ev(E, D, C), deal = ev(paid, D, C);
     prove('ev.bridge-11', [shares, ps(price), ps(offer), $(D), $(C), $(fees), M(0)], {
-      short: [`enterprise value is ${$(V)} today: ${$(E)} of shares and ${$(D - C)} of net debt`, `offer ${pct(offer / price - 1)} more, so the shares cost ${$(paid)}`, `that is ${$(deal)}`],
+      short: [`enterprise value is ${$(V)} today: ${$(E)} of shares and ${$(D - C)} of net debt`, `offer ${pct(offer / price - 1)} more, so the shares cost ${$(paid)}`, `that’s ${$(deal)}`],
       full: [M(E), M(paid), M(D), M(-C), M(V), M(deal), M(fees), M(deal + fees)],
     });
   });
@@ -178,7 +178,7 @@ describe('ev.diluted', () => {
   it('05: counting at the offer price', () => {
     const basic = 100, price = 20, offer = 30, a = [10, 12] as const, b = [5, 24] as const, before = basic + tsm(...a, price) + tsm(...b, price), after = basic + tsm(...a, offer) + tsm(...b, offer);
     prove('ev.diluted-05', [basic, ps(price), ps(offer), a[0], ps(a[1]), b[0], ps(b[1]), '100m'], {
-      short: [`${after} million`, `the ${ps(a[1])} options bring in ${$(a[0] * a[1])}, which buys back ${n((a[0] * a[1]) / offer)} million shares, so they add ${n(tsm(...a, offer))} million`, `They also bring in ${$(b[0] * b[1])} and buy back ${n((b[0] * b[1]) / offer)} million, so they add ${n(tsm(...b, offer))} million`, `or ${$(after * offer)}`, `the old count of ${before} million and you are ${$((after - before) * offer)} short`],
+      short: [`${after} million`, `the ${ps(a[1])} options bring in ${$(a[0] * a[1])}, which buys back ${n((a[0] * a[1]) / offer)} million shares, so they add ${n(tsm(...a, offer))} million`, `They also bring in ${$(b[0] * b[1])} and buy back ${n((b[0] * b[1]) / offer)} million, so they add ${n(tsm(...b, offer))} million`, `or ${$(after * offer)}`, `the old count of ${before} million and you’re ${$((after - before) * offer)} short`],
       full: [`${n(tsm(...a, price))}m`, `${n(tsm(...a, offer))}m`, `${n(tsm(...b, price))}m`, `${n(tsm(...b, offer))}m`, `${before}m`, `${after}m`, M(before * price), M(after * offer), `${pct(offer / price - 1)} above the share price`, `bill is ${pct((after * offer) / (before * price) - 1, 0)} higher`, `${ps(offer)} less ${ps(a[1])}, or ${ps(offer - a[1])}`, `cost ${$(a[0] * (offer - a[1]))}`],
       points: [`${n(tsm(...a, offer))} million shares`, `add ${n(tsm(...b, offer))} million`, `${after} million shares, or ${$(after * offer)}`],
       options: [`${after} million`, `${before} million`, `${n(basic + tsm(...a, offer))} million`, `${basic + a[0] + b[0]} million`],
@@ -249,7 +249,7 @@ describe('ev.moves', () => {
   it('06: the shares go up by a tenth', () => {
     const E = 600, net = 400, up = 0.1, gain = E * up, V = E + net, business = 1000, more = business * up, cash = 200;
     prove('ev.moves-06', [pct(up), $(E), $(net), $(800), $(cash)], {
-      short: [`enterprise value is ${$(V)}`, `which is ${$(gain)}`, `up by ${$(gain)}, to ${$(V + gain)}. That is ${pct(gain / V)}`],
+      short: [`enterprise value is ${$(V)}`, `which is ${$(gain)}`, `up by ${$(gain)}, to ${$(V + gain)}. That’s ${pct(gain / V)}`],
       full: [`worth ${$(business)}`, `which is ${$(more)}`, ...[0, 400, 800].flatMap((d) => [M(business - d), M(business - d + more), pct(more / (business - d), 0)]), `mean a business worth ${$(E - cash)}`, `is ${$(gain)}, and that is ${pct(gain / (E - cash))} of ${$(E - cash)}`],
       points: [`here ${$(gain)}`, `${pct(gain / V)} here`],
     });
@@ -321,7 +321,7 @@ describe('ev.pairs', () => {
   it('03: EBIT or EBITDA', () => {
     const V = 800, ebitda = 100, da = [5, 60];
     prove('ev.pairs-03', ['$1,000', $(ebitda), n(V / ebitda, 0), ...da.map((d) => $(d))], {
-      short: [`it is at ${n(V / (ebitda - da[0]))} times EBIT`, `it is at ${n(V / (ebitda - da[1]), 0)} times`],
+      short: [`it’s at ${n(V / (ebitda - da[0]))} times EBIT`, `it’s at ${n(V / (ebitda - da[1]), 0)} times`],
       full: [...da.flatMap((d) => [M(-d), M(ebitda - d), X(V / (ebitda - d))]), M(V), X(V / ebitda)],
     });
   });
@@ -336,7 +336,7 @@ describe('ev.pairs', () => {
   it('05: a multiple of revenue', () => {
     const m = 2, keep = [0.4, 0.1], sales = 200_000, high = 5, later = 0.3, g = 0.3, years = 3, grown = (1 + g) ** years;
     prove('ev.pairs-05', [m, '40', '10', pct(later), pct(g), $(100), pct(0.1), '5'], {
-      short: [`it is at ${n(m / keep[0], 0)} times EBITDA`, `it is at ${n(m / keep[1], 0)} times`],
+      short: [`it’s at ${n(m / keep[0], 0)} times EBITDA`, `it’s at ${n(m / keep[1], 0)} times`],
       full: [usd(sales), usd(sales * m), `keeps ${usd(sales * keep[0])} of it`, `keeps ${usd(sales * keep[1])}`, `that is ${n(high / later)} times`, `Sales are ${n(grown)} times as large, and today’s price is about ${n(high / (grown * later))} times`],
       follow: [`Usually ${$(100 * 0.1)}, the fee, because the other ${$(100 * 0.9)} goes`],
     });
@@ -352,7 +352,7 @@ describe('ev.pairs', () => {
   it('07: from 9 times EBITDA to a P/E', () => {
     const m = 9, ebitda = 100, V = m * ebitda, da = ebitda / 5, a = ni(ebitda, da), cash = 90, b = { V: 500, D: 300, r: 0.08, da: 10 }, low = ni(ebitda, b.da, b.D * b.r);
     prove('ev.pairs-07', [m, $(ebitda), pct(tax), '0.8', '0.75', $(cash)], {
-      short: [`worth ${$(V)}`, `there is ${$(ebitda - da)} left`, `takes ${$((ebitda - da) * tax)}, so net income is ${$(a)}`, `${$(V)} over ${$(a)} is ${n(V / a, 0)} times`],
+      short: [`worth ${$(V)}`, `there’s ${$(ebitda - da)} left`, `takes ${$((ebitda - da) * tax)}, so net income is ${$(a)}`, `${$(V)} over ${$(a)} is ${n(V / a, 0)} times`],
       full: [row('EBITDA', $(ebitda), X(V / ebitda)), X(V / (ebitda - da), 2), X(V / a), `9 / (0.8 * 0.75) = ${n(m / (0.8 * 0.75), 0)}`],
       trap: [`Stopping at ${n(V / (ebitda - da), 2)} times`],
       follow: [`Equity value is ${$(V + cash)}, so ${n((V + cash) / a)} times`, `Say EBITDA is ${$(ebitda)}, enterprise value is ${$(b.V)}, and ${$(b.D)} of that is debt at ${pct(b.r)}`, `After ${$(b.da)} of depreciation, ${$(b.D * b.r)} of interest and ${pct(tax)} tax, net income is ${$(low)}`, `worth ${$(b.V - b.D)}, so the P/E is about ${n((b.V - b.D) / low, 0)} and EV/EBITDA is ${b.V / ebitda}`],
@@ -372,7 +372,7 @@ describe('ev.other', () => {
   it('02: a stake in someone else’s business', () => {
     const cap = 950, theirs = 500, share = 0.3, stake = theirs * share, ebitda = 100, V = cap - stake;
     prove('ev.other-02', [$(cap), pct(share), $(ebitda), $(60), '80%', '20%', '50%'], {
-      short: [`the stake is worth ${$(stake)}`, `worth ${$(V)}`, `that is ${n(V / ebitda)} times`, `it would look like ${n(cap / ebitda)}`],
+      short: [`the stake is worth ${$(stake)}`, `worth ${$(V)}`, `that’s ${n(V / ebitda)} times`, `it would look like ${n(cap / ebitda)}`],
       full: [`worth ${$(theirs)}, so ${pct(share)} of it is ${$(stake)}`, row('Less the 30% stake', M(-stake)), row('Enterprise value', M(V)), row('EV / EBITDA', X(V / ebitda))],
       follow: [`The ${$(stake)}, because`],
     });
@@ -380,7 +380,7 @@ describe('ev.other', () => {
   it('03: a pension plan that is short', () => {
     const owed = 2000, pot = 1600, short = owed - pot, tax = 0.25, add = short * (1 - tax), V = 2000, ebitda = 250;
     prove('ev.other-03', [$(short), pct(tax), $(V), $(ebitda), M(owed), '30', '401', $(100)], {
-      short: [`the real cost is ${$(add)}`, `that was ${n(V / ebitda, 0)} times, and now it is ${n((V + add) / ebitda)}`],
+      short: [`the real cost is ${$(add)}`, `that was ${n(V / ebitda, 0)} times, and now it’s ${n((V + add) / ebitda)}`],
       full: [`Here the pot holds ${M(pot)}`, `is ${M(owed)}`, row('Less tax saved, at 25%', M(-short * tax)), row('What to add', M(add))],
       follow: [`the extra ${$(100)} costs shareholders about ${$(100 * (1 - tax))}`],
     });
@@ -448,7 +448,7 @@ describe('what moves each value, against the engine', () => {
   });
   it('06: a jump in the shares moves both by the same dollars', () => {
     const m = run('beats-earnings', { equity: 600, jump: 0.1 }), t = days({ equity: 600, debt: 400 }, m);
-    says(all, 'ev.moves-06', { short: [`which is ${$(m.equity)}`, `enterprise value also goes up by ${$(m.ev)}, to ${$(t.after.ev)}. That is ${pct(m.ev / t.before.ev)}`] });
+    says(all, 'ev.moves-06', { short: [`which is ${$(m.equity)}`, `enterprise value also goes up by ${$(m.ev)}, to ${$(t.after.ev)}. That’s ${pct(m.ev / t.before.ev)}`] });
     expect(m.ev).toBe(m.equity);
     // The same good news about one business, paid for in three ways. The engine's event for it is a cost cut that investors pay for.
     const news = run('cuts-costs', { saved: 10, multiple: 10 }), three = [0, 400, 800].map((debt) => days({ equity: 1000 - debt, debt }, news));
@@ -513,7 +513,7 @@ describe('the bridge, share counts and multiples, against the engine', () => {
     near((2000 + (up(0, { pension: 300 }) - up(0, {}))) / 250, 9.2);
     const gap = moveById('pension-gap').result({ amount: 100 });
     expect([gap.ev, gap.equity, gap.price.way]).toEqual([0, -100, 'down']); // before the tax it saves, as the event says itself
-    says(all, 'ev.other-03', { short: ['now it is 9.2'], follow: ['Equity value falls and enterprise value stays the same'] });
+    says(all, 'ev.other-03', { short: ['now it’s 9.2'], follow: ['Equity value falls and enterprise value stays the same'] });
     const l = leaseAdjusted({ ev: 800, ebitda: 100, rent: 50, leases: 300 });
     says(all, 'ev.other-04', { full: [row('EBITDA', M(100), M(l.ebitdar)), row('Enterprise value', M(800), M(l.adjustedEv)), row('EV / EBITDA', X(l.plain!), X(l.multiple))] });
     says(all, 'ev.other-05', { points: [`leaves ${$(bridgeBack(60, { owed: 5 }).equity)}`] });

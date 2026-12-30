@@ -28,7 +28,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-02', skills: ['ev.moves', 'ev.bridge'], level: 2, asks: 5,
     ask: 'A company sells $100m of new shares and keeps the cash. What happens to enterprise value and equity value?',
-    short: 'Equity value goes up by $100m and enterprise value stays the same. The company has $100m more cash, and this time nobody has to be paid back, so it all belongs to the shareholders. In the bridge, equity is up $100m and cash is up $100m, and they cancel. The business is the same as yesterday. If the new shares are sold at the market price, the share price holds too: there is more value, and there are more shares to spread it over.',
+    short: 'Equity value goes up by $100m and enterprise value stays the same. The company has $100m more cash, and this time nobody has to be paid back, so it all belongs to the shareholders. In the bridge, equity is up $100m and cash is up $100m, and they cancel. The business is the same as yesterday. If the new shares are sold at the market price, the share price holds too: there’s more value, and there are more shares to spread it over.',
     full: 'Compare it with a loan. A loan brings in cash that belongs to the lenders, so [[equity value]] does not move. New shares bring in cash that belongs to the shareholders, so it does.\n\nSay the company sells 5 million new shares at today’s $20.\n\n| | Before | After |\n|---|---|---|\n| Shares | 40m | 45m |\n| Share price | $20.00 | $20.00 |\n| Equity value | $800m | $900m |\n| Plus debt | $200m | $200m |\n| Less cash | ($100m) | ($200m) |\n| Enterprise value | $900m | $900m |\n\nIn practice, new shares are usually sold a little below the market price, and the stock often dips on the news. Investors wonder what the money is for, and why management thinks this is a good time to sell.',
     points: [
       { id: 'equity', text: 'Equity value rises by $100m.', must: true },
@@ -61,8 +61,8 @@ export const questions: Question[] = [
     ],
     trap: 'Saying enterprise value falls because money left the company. The company has less cash. The business is worth what it was.',
     follow: [
-      { ask: 'What if it borrows the $100m to pay it?', answer: 'Equity value still falls by $100m. Debt is up by $100m, so enterprise value is the same again. Buyout funds do this to get money out of a company they still own. It is called a dividend recap.' },
-      { ask: 'Then why do shares often go up when a company raises its dividend?', answer: 'Because of what it says about the future. Management would not promise a bigger payment every quarter unless it expected the cash to keep coming. That changes what investors think the business is worth, which is separate from the payment itself.' },
+      { ask: 'What if it borrows the $100m to pay it?', answer: 'Equity value still falls by $100m. Debt is up by $100m, so enterprise value is the same again. Buyout funds do this to get money out of a company they still own. It’s called a dividend recap.' },
+      { ask: 'Then why do shares often go up when a company raises its dividend?', answer: 'Because of what it says about the future. Management wouldn’t promise a bigger payment every quarter unless it expected the cash to keep coming. That changes what investors think the business is worth, which is separate from the payment itself.' },
     ],
     options: [
       { text: 'Equity value and the share price fall; enterprise value holds', correct: true, why: 'Equity and cash fall by the same $100m, so they cancel in the bridge.' },
@@ -74,7 +74,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-04', skills: ['ev.moves', 'ev.bridge'], level: 2, asks: 4,
     ask: 'A company borrows $200m and buys back its own stock. It had 50 million shares at $20. Walk me through equity value, enterprise value and the share price.',
-    short: 'Equity value falls by $200m, enterprise value stays the same, and in theory so does the share price. It starts with 50 million shares at $20, so $1bn. $200m buys 10 million of them. That leaves 40 million shares and $800m, which is still $20 each. The lenders now have a claim on $200m that used to belong to shareholders, and the business has not changed. What has changed is the risk: the same business carries more debt.',
+    short: 'Equity value falls by $200m, enterprise value stays the same, and in theory so does the share price. It starts with 50 million shares at $20, so $1bn. $200m buys 10 million of them. That leaves 40 million shares and $800m, which is still $20 each. The lenders now have a claim on $200m that used to belong to shareholders, and the business hasn’t changed. What has changed is the risk: the same business carries more debt.',
     full: 'Follow the earnings as well, because this is where people get confused. Say net income was $80m, the loan costs 6%, and tax is 25%.\n\n| | Before | After |\n|---|---|---|\n| Equity value | $1,000m | $800m |\n| Plus net debt | $200m | $400m |\n| Enterprise value | $1,200m | $1,200m |\n| Shares | 50m | 40m |\n| Share price | $20.00 | $20.00 |\n| Net income | $80m | $71m |\n| Earnings per share | $1.60 | $1.78 |\n| P/E | 12.5x | 11.3x |\n\nInterest is $12m a year, or $9m after tax. [[Earnings per share]] still go up by 11%, because there are a fifth fewer shares.\n\nNobody is richer. Each share earns more and has more debt ranking ahead of it, so investors pay a lower multiple of its earnings. The two effects cancel, and the price stays at $20.',
     points: [
       { id: 'equity', text: 'Equity value falls by $200m, to $800m.', must: true },
@@ -97,7 +97,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-05', skills: ['ev.moves', 'ev.bridge'], level: 2, asks: 4,
     ask: 'A company spends $200m of its cash on a new factory. What happens to enterprise value and equity value?',
-    short: 'Enterprise value goes up by $200m, and equity value stays the same if the factory is worth what it cost. Cash is down by $200m, so less comes off in the bridge. The shareholders have swapped $200m of cash for a $200m factory, so they are no better or worse off. If investors think the factory is worth $260m, equity value goes up by the extra $60m and enterprise value by the full $260m. Finding projects like that is how a company makes its owners richer.',
+    short: 'Enterprise value goes up by $200m, and equity value stays the same if the factory is worth what it cost. Cash is down by $200m, so less comes off in the bridge. The shareholders have swapped $200m of cash for a $200m factory, so they’re no better or worse off. If investors think the factory is worth $260m, equity value goes up by the extra $60m and enterprise value by the full $260m. Finding projects like that is how a company makes its owners richer.',
     full: 'Spare cash sits outside the business. A factory is part of it. Turning one into the other makes the business bigger, and the business is what [[enterprise value]] measures.\n\nWhether the shareholders gain depends on what the factory is really worth: the cash it will bring in over the years, in today’s money.\n\n| The factory is worth | Equity value | Enterprise value |\n|---|---|---|\n| $200m, what it cost | No change | +$200m |\n| $260m | +$60m | +$260m |\n| $150m | -$50m | +$150m |\n\nSay it brings in $26m a year after tax for good, and investors want 10% a year. That is worth $26m divided by 10%, or $260m. If it only brings in $15m a year, it is worth $150m, and $50m has been wasted.\n\n> say: Give the simple answer first: enterprise value up, equity value the same. Then say it depends on whether the factory is worth what it cost.',
     points: [
       { id: 'ev', text: 'Enterprise value goes up by $200m, because cash falls.', must: true },
@@ -107,7 +107,7 @@ export const questions: Question[] = [
     trap: 'Saying nothing changes because one asset replaced another. That is right for total assets on the balance sheet. In the bridge, cash comes off and a factory does not.',
     follow: [
       { ask: 'What if it borrows the $200m to build it?', answer: 'The same answers. Debt goes up by $200m where cash would have gone down. Enterprise value is up by $200m, and equity value holds if the factory is worth what it cost.' },
-      { ask: 'What happens to EV/EBITDA that day?', answer: 'It goes up, because the value is in at once and the earnings are not. If enterprise value was $1bn on $100m of EBITDA, the multiple goes from 10 to 12 times until the factory starts to earn.' },
+      { ask: 'What happens to EV/EBITDA that day?', answer: 'It goes up, because the value is in at once and the earnings aren’t. If enterprise value was $1bn on $100m of EBITDA, the multiple goes from 10 to 12 times until the factory starts to earn.' },
     ],
     options: [
       { text: 'Enterprise value rises by $200m; equity value holds if the factory is worth its cost', correct: true, why: 'Cash went down, and the business got bigger by the same amount.' },
@@ -119,7 +119,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-06', skills: ['ev.moves', 'ev.bridge'], level: 2, asks: 3,
     ask: 'A company’s shares go up by 10%. Does its enterprise value go up by 10% too?',
-    short: 'Only if it has no net debt. The gain in dollars is the same, and the percentage is different. Say the shares are worth $600m and net debt is $400m, so enterprise value is $1bn. The shares go up by 10%, which is $60m. Net debt has not moved, so enterprise value also goes up by $60m, to $1.06bn. That is 6%. If the company had net cash, enterprise value would go up by more than 10%.',
+    short: 'Only if it has no net debt. The gain in dollars is the same, and the percentage is different. Say the shares are worth $600m and net debt is $400m, so enterprise value is $1bn. The shares go up by 10%, which is $60m. Net debt hasn’t moved, so enterprise value also goes up by $60m, to $1.06bn. That’s 6%. If the company had net cash, enterprise value would go up by more than 10%.',
     full: 'Turn it round, and it shows why debt makes a stock swing.\n\nTake three companies, each with a business worth $1bn. Each business becomes worth 10% more, which is $100m. The lenders are owed what they were owed before, so the shareholders get all of it.\n\n| | No debt | $400m of debt | $800m of debt |\n|---|---|---|---|\n| Equity value before | $1,000m | $600m | $200m |\n| Equity value after | $1,100m | $700m | $300m |\n| The shares gain | 10% | 17% | 50% |\n\nIt works the same way down. If the business loses 10%, the third company’s shares lose half their value.\n\nWith [[net debt]] below zero, so more cash than debt, the shares swing less than the business. Shares worth $600m with $200m of net cash mean a business worth $400m. A 10% gain on the shares is $60m, and that is 15% of $400m.',
     points: [
       { id: 'dollars', text: 'Enterprise value goes up by the same dollars as equity value, here $60m.', must: true },
@@ -130,7 +130,7 @@ export const questions: Question[] = [
     trap: 'Raising enterprise value by 10% as well. That would give the lenders a gain, and they are owed the same as before.',
     follow: [
       { ask: 'Does the value of the debt really stay the same?', answer: 'Almost. When a company does better its bonds get safer, and they may trade up a little. For a healthy company the change is small, so we leave debt at its balance sheet number.' },
-      { ask: 'So is the stock of a company with a lot of debt the better one to own?', answer: 'It goes up more in good times and down more in bad ones. You should be paid for that risk over the years, if you can sit through it. The debt has not made the business any better.' },
+      { ask: 'So is the stock of a company with a lot of debt the better one to own?', answer: 'It goes up more in good times and down more in bad ones. You should be paid for that risk over the years, if you can sit through it. The debt hasn’t made the business any better.' },
     ],
     options: [
       { text: 'No: the same dollars, but a smaller percentage if it has net debt', correct: true, why: 'The debt has not changed, so the gain is spread over a bigger number.' },
@@ -159,7 +159,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-08', skills: ['ev.moves', 'acct.gw'], level: 2, asks: 3,
     ask: 'A company writes down $300m of goodwill. What happens to its enterprise value?',
-    short: 'The write-down itself does nothing to it. It is an accounting entry. Goodwill and book equity fall by $300m, and no cash moves. Enterprise value starts from the market value of the shares, adds debt and takes off cash, and the entry touches none of those. The share price can still fall that day, if the news tells investors that an acquisition went badly. Often they had worked that out already, and the stock barely moves.',
+    short: 'The write-down itself does nothing to it. It’s an accounting entry. Goodwill and book equity fall by $300m, and no cash moves. Enterprise value starts from the market value of the shares, adds debt and takes off cash, and the entry touches none of those. The share price can still fall that day, if the news tells investors that an acquisition went badly. Often they had worked that out already, and the stock barely moves.',
     full: 'Say a company bought a business for $800m, and $500m of that was [[goodwill]]: the part of the price above the value of everything it could put on a list. The business has done badly, and the accountants now put the goodwill at $200m.\n\n| | Before | After |\n|---|---|---|\n| Goodwill | $500m | $200m |\n| Book equity | $1,200m | $900m |\n| Market cap | $2,000m | $2,000m |\n| Plus net debt | $400m | $400m |\n| Enterprise value | $2,400m | $2,400m |\n\nInvestors set the market cap by guessing at future cash. The write-down records, after the fact, what most of them had already seen.\n\n> tip: Add the write-down back before you work out a P/E. It is a one-time charge that used no cash, and it can make an ordinary company look very expensive.',
     points: [
       { id: 'nothing', text: 'Says the write-down itself does not change enterprise value.', must: true },
@@ -169,7 +169,7 @@ export const questions: Question[] = [
     ],
     trap: 'Taking the $300m off enterprise value because the company owns less. Book value fell. Enterprise value is built from market values.',
     follow: [
-      { ask: 'So why does anyone care about a write-down?', answer: 'Because it is an admission. Management paid too much, or the business has got worse, and now it is in writing. Investors use it to judge whether to trust the next deal.' },
+      { ask: 'So why does anyone care about a write-down?', answer: 'Because it’s an admission. Management paid too much, or the business has got worse, and now it’s in writing. Investors use it to judge whether to trust the next deal.' },
       { ask: 'Could it ever cost the company real money?', answer: 'It can. Some loans test how much book equity a company has, and a big write-down can break the test. Then the lenders have a say, and they may charge for it.' },
     ],
     options: [
@@ -182,7 +182,7 @@ export const questions: Question[] = [
   {
     id: 'ev.moves-09', skills: ['ev.moves', 'ev.bridge'], level: 3, asks: 3,
     ask: 'Name something that changes equity value and leaves enterprise value alone. Then something that does the opposite.',
-    short: 'Paying a dividend, and buying a machine. A $50m dividend leaves the shares worth $50m less, and the business is the same as before. Selling stock or buying it back works that way too. For the opposite, say it spends $50m of cash on a machine that is worth $50m. The business is bigger, so enterprise value is up by $50m, and the shareholders own the same total. I ask two things: did the business change, and did the shareholders put money in or take it out?',
+    short: 'Paying a dividend, and buying a machine. A $50m dividend leaves the shares worth $50m less, and the business is the same as before. Selling stock or buying it back works that way too. For the opposite, say it spends $50m of cash on a machine that’s worth $50m. The business is bigger, so enterprise value is up by $50m, and the shareholders own the same total. I ask two things: did the business change, and did the shareholders put money in or take it out?',
     full: 'Two questions settle nearly all of these.\n\n1. **Did the business change?** If it got bigger, or its future looks better, [[enterprise value]] goes up.\n2. **Did the shareholders put money in, take money out, or get richer or poorer?** Then [[equity value]] changes.\n\n| What happens, for $50m | Equity value | Enterprise value |\n|---|---|---|\n| Borrows and keeps the cash | Same | Same |\n| Sells stock and keeps the cash | Up | Same |\n| Pays a dividend | Down | Same |\n| Buys a machine at a fair price | Same | Up |\n| Sells a warehouse at a fair price | Same | Down |\n| Wins a contract nobody expected | Up | Up |\n\nThe bridge has to agree. Take the dividend: equity value is down $50m and cash is down $50m, so enterprise value is where it was. If your two questions and the bridge disagree, you have forgotten where some of the money went.',
     points: [
       { id: 'equity', text: 'Gives one that moves equity value only: a dividend, a buyback or a share sale.', must: true },
@@ -192,13 +192,13 @@ export const questions: Question[] = [
     trap: 'Giving “raises debt” for either one. New debt that is kept as cash changes neither.',
     follow: [
       { ask: 'And something that changes both by the same amount?', answer: 'News about the business itself. If it wins a contract worth $80m in today’s money, both go up by $80m, because the lenders are owed what they were owed before.' },
-      { ask: 'What if it collects $30m that customers owed it?', answer: 'Enterprise value goes down by $30m and equity value stays the same. Money owed by customers is working capital, which is part of the business. Now it is cash, which is outside it.' },
+      { ask: 'What if it collects $30m that customers owed it?', answer: 'Enterprise value goes down by $30m and equity value stays the same. Money owed by customers is working capital, which is part of the business. Now it’s cash, which is outside it.' },
     ],
   },
   {
     id: 'ev.moves-10', skills: ['ev.moves', 'dcf.wacc'], level: 3, asks: 3,
-    ask: 'If borrowing does not change enterprise value, why does anyone care how much debt a company has?',
-    short: 'Because that is the simple version, and it leaves out two things. One is tax. Interest is deductible, so a company that keeps $400m of debt at 6% saves $6m a year at a 25% tax rate. If that goes on for good, it is worth about $100m today. The other is trouble. With too much debt, customers leave, good projects get skipped, and in the end the lenders can take over. So some debt adds value, and too much destroys it.',
+    ask: 'If borrowing doesn’t change enterprise value, why does anyone care how much debt a company has?',
+    short: 'Because that’s the simple version, and it leaves out two things. One is tax. Interest is deductible, so a company that keeps $400m of debt at 6% saves $6m a year at a 25% tax rate. If that goes on for good, it’s worth about $100m today. The other is trouble. With too much debt, customers leave, good projects get skipped, and in the end the lenders can take over. So some debt adds value, and too much destroys it.',
     full: 'With no taxes and no bankruptcies, the way you pay for a business would not change what it is worth. That idea is called Modigliani-Miller, after the two economists who worked it out. Real life has both.\n\n**The tax saving.**\n\n- $400m of debt at 6% is $24m of interest a year.\n- At a 25% tax rate, that saves $6m of tax a year.\n- Saved every year for good, and discounted at the same 6%, it is worth $100m. The shortcut is debt times the tax rate.\n\n**The cost of trouble.** The more a company owes, the more likely it is that one bad year means it cannot pay. Suppliers ask for cash up front, good people leave, and there is nothing left over to invest.\n\nAt some point, one more dollar of debt costs more in risk than it saves in tax. That point is high for a business with steady cash, like a water company. It is low for one that depends on a single new drug.',
     points: [
       { id: 'tax', text: 'Interest is deductible, so debt saves tax, and that is real value.', must: true },
@@ -209,13 +209,13 @@ export const questions: Question[] = [
     trap: 'Saying debt is always good because it is cheaper than equity. Each extra dollar of debt makes the rest of the debt and the equity riskier, so both cost more.',
     follow: [
       { ask: 'What does more debt do to WACC?', answer: 'It goes down at first, because debt is cheaper than equity and its interest is deductible. Past a point, lenders and shareholders both ask for more to make up for the risk, and it goes back up.' },
-      { ask: 'Then why do people say that raising debt changes nothing?', answer: 'Because that question is about the day the money comes in. Debt and cash go up together and the business is the same. The tax saving and the risk come from keeping the debt for years, so I would mention them second.' },
+      { ask: 'Then why do people say that raising debt changes nothing?', answer: 'Because that question is about the day the money comes in. Debt and cash go up together and the business is the same. The tax saving and the risk come from keeping the debt for years, so I’d mention them second.' },
     ],
   },
   {
     id: 'ev.moves-11', skills: ['ev.moves', 'val.methods'], level: 3, asks: 2,
     ask: 'A company sells a division for $300m in cash. The market had been valuing that division at $250m. What happens to equity value and enterprise value?',
-    short: 'Equity value goes up by $50m and enterprise value goes down by $250m. The company has lost a piece of its business that the market had at $250m, so that much leaves enterprise value. In its place there is $300m of cash. The shareholders are better off by the $50m difference. I would also ask about tax. If the sale brings a $30m tax bill, only $270m is left, and the shareholders gain $20m.',
+    short: 'Equity value goes up by $50m and enterprise value goes down by $250m. The company has lost a piece of its business that the market had at $250m, so that much leaves enterprise value. In its place there’s $300m of cash. The shareholders are better off by the $50m difference. I’d also ask about tax. If the sale brings a $30m tax bill, only $270m is left, and the shareholders gain $20m.',
     full: 'Put both days through the bridge.\n\n| | Before | After |\n|---|---|---|\n| Equity value | $900m | $950m |\n| Plus debt | $200m | $200m |\n| Less cash | ($100m) | ($400m) |\n| Enterprise value | $1,000m | $750m |\n\nWhat was sold leaves [[enterprise value]] at what the market thought it was worth. The surprise, $50m more than that, goes to the shareholders.\n\nNow look at the multiple. The whole company made $125m of [[EBITDA]], so it traded at 8 times. The division made $25m of that, and the market had it at 10 times. What is left makes $100m and is worth $750m, which is 7.5 times.\n\nSo the multiple went down on a day when the shareholders got $50m richer. The company sold a piece that was valued more highly than the rest, and the average of what remains is lower. A falling multiple is not always bad news.',
     points: [
       { id: 'ev', text: 'Enterprise value falls by $250m, what the market had the division at.', must: true },
@@ -226,7 +226,7 @@ export const questions: Question[] = [
     trap: 'Saying equity value goes up by the whole $300m. The company has $300m more cash, and it no longer has the division.',
     follow: [
       { ask: 'What if it then pays the $300m out to its shareholders?', answer: 'Equity value falls by $300m, because the cash has left. Enterprise value stays at its new, lower number. The shareholders have the money.' },
-      { ask: 'Why would a buyer pay $300m for something the market has at $250m?', answer: 'It may be able to do more with it, for example by cutting costs that both of them carry. Or investors in a big company were not paying attention to one small part of it, and the buyer was.' },
+      { ask: 'Why would a buyer pay $300m for something the market has at $250m?', answer: 'It may be able to do more with it, for example by cutting costs that both of them carry. Or investors in a big company weren’t paying attention to one small part of it, and the buyer was.' },
     ],
     options: [
       { text: 'Equity value rises by $50m and enterprise value falls by $250m', correct: true, why: 'A $250m piece left the business, and $300m of cash came in.' },
