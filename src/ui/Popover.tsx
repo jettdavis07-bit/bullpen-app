@@ -7,14 +7,23 @@ import { usePhone } from './hooks';
 interface Props { id?: string; label: string; onClose(): void; children: ComponentChildren; /** Lines up with this edge of what opened it. */ align?: 'start' | 'end'; width?: number; /** Menus take the arrow keys. */ role?: 'dialog' | 'menu' }
 
 export function Popover({ id, label, onClose, children, align = 'start', width = 320, role = 'dialog' }: Props) {
-  const spot = useRef<HTMLSpanElement>(null), box = useRef<HTMLDivElement>(null), phone = usePhone(), [at, place] = useState<{ x: number; y: number; above: boolean } | null>(null);
+  const spot = useRef<HTMLSpanElement>(null), box = useRef<HTMLDivElement>(null), phone = usePhone(), [at, place] = useState<{ x: number; y: number } | null>(null);
+  // Placed again whenever its size changes: a glossary card is one line high until its words have loaded.
   useLayoutEffect(() => {
-    if (phone) return;
-    const from = spot.current?.parentElement?.getBoundingClientRect(), b = box.current;
-    if (!from || !b) return;
-    const w = Math.min(width, innerWidth - 24), h = b.offsetHeight, room = innerHeight - from.bottom, above = room < h + 16 && from.top > room;
-    const x = Math.max(12, Math.min(innerWidth - w - 12, align === 'end' ? from.right - w : from.left - 8));
-    place({ x, y: above ? Math.max(12, from.top - h - 8) : from.bottom + 8, above });
+    const b = box.current;
+    if (phone || !b) return;
+    const put = () => {
+      const from = spot.current?.parentElement?.getBoundingClientRect();
+      if (!from) return;
+      const w = Math.min(width, innerWidth - 24), h = b.offsetHeight, room = innerHeight - from.bottom, above = room < h + 16 && from.top > room;
+      const x = Math.max(12, Math.min(innerWidth - w - 12, align === 'end' ? from.right - w : from.left - 8)), y = above ? from.top - h - 8 : from.bottom + 8;
+      place({ x, y: Math.max(12, Math.min(y, innerHeight - h - 12)) });
+    };
+    put();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(put);
+    watch.observe(b);
+    return () => watch.disconnect();
   }, [phone, children]);
   useEffect(() => {
     const opener = spot.current?.parentElement?.querySelector<HTMLElement>('button, [tabindex]') ?? null, first = box.current?.querySelector<HTMLElement>('[data-first], button, a, input') ?? box.current;

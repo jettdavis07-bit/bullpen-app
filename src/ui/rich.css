@@ -82,6 +82,10 @@ code {
   padding-inline: 14px 0;
   white-space: nowrap;
 }
+/* Words that follow a number need room, or the two columns touch. */
+.table .r + :not(.r) {
+  padding-inline-start: var(--s4);
+}
 
 /* Glossary words */
 .term {
@@ -126,6 +130,11 @@ code {
   padding-block: 0.35em;
   font-size: 1.0625rem;
 }
+/* On its own line a long formula goes on below instead of running off a phone. */
+.math-block > .math > span {
+  flex-wrap: wrap;
+  row-gap: 0.4em;
+}
 .mn,
 .mnum {
   font-stretch: 96%;
@@ -154,7 +163,14 @@ code {
   padding: 0.12em 0.4em;
 }
 .mfrac > span:first-child {
+  justify-self: stretch;
+  justify-content: center;
   border-block-end: 1.25px solid currentColor;
+}
+/* A power or a small letter belongs to what it stands on, not to the tallest thing in the line. */
+.mscript {
+  display: inline-flex;
+  align-items: center;
 }
 .mparen {
   display: inline-flex;

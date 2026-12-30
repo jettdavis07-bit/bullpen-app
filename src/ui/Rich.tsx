@@ -74,8 +74,8 @@ function M({ n, first = false }: { n: MathNode; first?: boolean }): JSX.Element 
     case 'num': return <span class="mnum">{n.v}</span>;
     case 'op': return <span class={SPACED.has(n.v) && !(first && (n.v === '−' || n.v === '+')) ? 'mop' : n.v === ',' ? 'mcomma' : undefined}>{n.v}</span>;
     case 'frac': return <span class="mfrac"><span><M n={n.a} /></span><span><M n={n.b} /></span></span>;
-    case 'sup': return <><M n={n.a} /><sup><M n={n.b} first /></sup></>;
-    case 'sub': return <><M n={n.a} /><sub><M n={n.b} first /></sub></>;
+    case 'sup': return <span class="mscript"><M n={n.a} /><sup><M n={n.b} first /></sup></span>;
+    case 'sub': return <span class="mscript"><M n={n.a} /><sub><M n={n.b} first /></sub></span>;
     case 'paren': return <span class="mparen"><span class={tall(n.c) ? 'mbig' : undefined}>{n.open}</span><M n={n.c} first /><span class={tall(n.c) ? 'mbig' : undefined}>{n.close}</span></span>;
     case 'sqrt': return <span class="msqrt"><span>√</span><span><M n={n.c} first /></span></span>;
     case 'sum': return <span class="msum"><span class="msum-top"><M n={n.to} first /></span><span class="msum-sign">∑</span><span class="msum-top"><M n={n.from} first /></span><span class="msum-body"><M n={n.c} first /></span></span>;
