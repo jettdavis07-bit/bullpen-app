@@ -96,7 +96,11 @@ export function money(dollars: number, decimals?: number): string {
 /** Millions at a sensible scale, for prose: 1250 is "$1.25bn", 48 is "$48m". */
 export const millions = (m: number, decimals?: number): string => money(m * 1e6, decimals);
 
-export const many = (n: number, one: string, more = one + 's'): string => `${plain(n, 0)} ${n === 1 ? one : more}`;
+/** "1 year", "3 years", "1.5 years": the number with at most one decimal, and the word that goes with it. */
+export const many = (n: number, one: string, more = one + 's'): string => {
+  const shown = roundTo(n, 1);
+  return `${plain(shown, 1, true)} ${shown === 1 ? one : more}`;
+};
 export const ordinal = (n: number): string => { const t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'); };
 export const list = (xs: readonly string[], and = 'and'): string => (xs.length < 2 ? xs.join('') : xs.length === 2 ? `${xs[0]} ${and} ${xs[1]}` : `${xs.slice(0, -1).join(', ')}, ${and} ${xs[xs.length - 1]}`);
 /** A name in the middle of a sentence: "free cash flow", but "EBITDAX and producer multiples". */

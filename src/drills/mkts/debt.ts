@@ -1,6 +1,6 @@
 /** Raising debt: a loan or a bond, which product fits, what it costs to leave early, what a loan really costs, fixed or floating, and what a bank risks when it promises the money. */
 import { rateChange, swapFlows } from '~/finance/credit/rates';
-import { companyName, drill, many, n, pct, ps, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
+import { a as an, companyName, drill, many, n, pct, ps, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
 import { allIn, ask, blank, cardSteps, deal, draw, fine, move, mx, usd, whole, type Card } from './_kit';
 
 /** What a loan and a bond of a company below investment grade usually look like. */
@@ -65,26 +65,26 @@ export const drills: Drill[] = [
         (v) => { const even = (v.leaveBond - v.leaveLoan) / (v.loan - v.bond), a = v.size * (v.loan * v.years + v.leaveLoan), b = v.size * (v.bond * v.years + v.leaveBond); return whole(even * 2, a * 2, b * 2, v.size * v.leaveBond * 2, v.size * v.loan * 2, v.size * v.bond * 2) && even > 1 && even <= 6 && Math.abs(a - b) >= 0.005 * v.size; });
       const a = v.size * v.loan * v.years, b = v.size * v.bond * v.years, outA = v.size * v.leaveLoan, outB = v.size * v.leaveBond, better = a + outA < b + outB, even = (v.leaveBond - v.leaveLoan) / (v.loan - v.bond), time = many(v.years, 'year');
       return {
-        kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${name} needs ${usd(v.size)} and expects to repay it after ${time}, when it is sold. A loan costs ${fine(v.loan)} a year and ${v.leaveLoan ? `${fine(v.leaveLoan)} to repay early` : 'nothing to repay early'}. A bond costs ${fine(v.bond)} a year and ${fine(v.leaveBond)} to repay early. Which one is cheaper?`,
-        head: ['$ in millions', 'Loan', 'Bond'],
+        kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${name} needs ${usd(v.size)} and expects to repay it early, after ${time}, when the company is sold. Lender A charges ${fine(v.loan)} a year and ${v.leaveLoan ? `${fine(v.leaveLoan)} of the loan` : 'nothing'} for repaying early. Lender B charges ${fine(v.bond)} a year and ${fine(v.leaveBond)} of the loan for repaying early. Which one is cheaper?`,
+        head: ['$ in millions', 'Lender A', 'Lender B'],
         rows: [
           { label: v.years === 1 ? 'Interest for the year' : `Interest over ${time}`, cells: [ask(a, 'usdm', { decimals: 1, traps: [trap(v.size * v.loan, `That is one year. It runs for ${time}.`)] }), ask(b, 'usdm', { decimals: 1, traps: [trap(v.size * v.bond, `That is one year. It runs for ${time}.`)] })] },
-          { label: 'Premium for leaving early', cells: [outA ? ask(outA, 'usdm', { decimals: 1 }) : 0, ask(outB, 'usdm', { decimals: 1, traps: [trap(outB * v.years, 'The premium is paid once.')] })] },
+          { label: 'Premium for repaying early', cells: [outA ? ask(outA, 'usdm', { decimals: 1 }) : 0, ask(outB, 'usdm', { decimals: 1, traps: [trap(outB * v.years, 'The premium is paid once.')] })] },
           { label: 'In all', total: true, cells: [ask(a + outA, 'usdm', { decimals: 1 }), ask(b + outB, 'usdm', { decimals: 1 })] },
         ],
-        hints: ['The interest comes every year, and the premium once.', `The bond saves ${fine(roundTo(v.loan - v.bond, 4))} a year and costs ${fine(roundTo(v.leaveBond - v.leaveLoan, 4))} more on the way out.`],
-        solution: solution(`The ${better ? 'loan' : 'bond'} is cheaper by ${usd(Math.abs(a + outA - b - outB))}.`, [
-          step('The loan.', `${usd(v.size)} * ${fine(v.loan)} * ${v.years}${outA ? ` + ${usd(v.size)} * ${fine(v.leaveLoan)}` : ''} = ${usd(a + outA)}`), step('The bond.', `${usd(v.size)} * ${fine(v.bond)} * ${v.years} + ${usd(v.size)} * ${fine(v.leaveBond)} = ${usd(b + outB)}`),
-          step('After how many years are they the same? Divide the difference in premiums by what the bond saves a year.', `(${fine(v.leaveBond)} - ${fine(v.leaveLoan)}) // (${fine(v.loan)} - ${fine(v.bond)}) = ${many(even, 'year')}`),
-        ], 'A lower rate only pays if you stay long enough to earn back the premium.', `Over ${time} the loan costs ${usd(a + outA)} and the bond ${usd(b + outB)}, so I would take the ${better ? 'loan' : 'bond'}. The bond saves ${fine(roundTo(v.loan - v.bond, 4))} a year, so it needs ${many(even, 'year')} to make up for its premium. ${better ? 'If the sale takes longer than planned, that could change.' : 'If the company is sold sooner than planned, that could change.'}`),
+        hints: ['The interest comes every year, and the premium once.', `Lender B saves ${fine(roundTo(v.loan - v.bond, 4))} a year and costs ${fine(roundTo(v.leaveBond - v.leaveLoan, 4))} more at the end.`],
+        solution: solution(`Lender ${better ? 'A' : 'B'} is cheaper by ${usd(Math.abs(a + outA - b - outB))}.`, [
+          step('Lender A.', `${usd(v.size)} * ${fine(v.loan)} * ${v.years}${outA ? ` + ${usd(v.size)} * ${fine(v.leaveLoan)}` : ''} = ${usd(a + outA)}`), step('Lender B.', `${usd(v.size)} * ${fine(v.bond)} * ${v.years} + ${usd(v.size)} * ${fine(v.leaveBond)} = ${usd(b + outB)}`),
+          step(`After how many years are they the same? Divide the ${v.leaveLoan ? 'difference in premiums' : 'premium'} by what B saves a year.`, `${v.leaveLoan ? `(${fine(v.leaveBond)} - ${fine(v.leaveLoan)})` : fine(v.leaveBond)} // (${fine(v.loan)} - ${fine(v.bond)}) = ${many(even, 'year')}`),
+        ], 'A lower rate only pays if you stay long enough to earn back the premium.', `Over ${time} A costs ${usd(a + outA)} and B ${usd(b + outB)}, so I would take ${better ? 'A' : 'B'}. B saves ${fine(roundTo(v.loan - v.bond, 4))} a year, so it needs ${many(even, 'year')} to make up for its premium. ${better ? 'If the sale takes longer than planned, that could change.' : 'If the company is sold sooner than planned, that could change.'}`),
         seconds: 110,
       };
     }
     const v = draw(rng, (r) => { const old = r.pick([0.08, 0.085, 0.09, 0.095, 0.1, 0.105, 0.11]); return { size: r.step(100, 600, 50), old, next: roundTo(old - r.pick([0.01, 0.015, 0.02, 0.025, 0.03]), 4), out: roundTo(old / r.pick([2, 4]), 5), fees: r.pick([0.01, 0.015, 0.02]), left: r.pick([3, 4, 5]) }; },
       (v) => { const once = v.size * (v.out + v.fees), a = v.size * (v.old - v.next); return whole(once * 10, a * 2, (once / a) * 10, (a * v.left - once) * 10, v.size * v.out * 10) && Math.abs(a * v.left - once) >= 1 && once / a >= 1; });
-    const premium = v.size * v.out, fees = v.size * v.fees, once = premium + fees, a = v.size * (v.old - v.next), gain = a * v.left - once, yes = gain > 0;
+    const premium = v.size * v.out, fees = v.size * v.fees, once = premium + fees, a = v.size * (v.old - v.next), gain = a * v.left - once, yes = gain > 0, back = many(roundTo(once / a, 1), 'year');
     return {
-      kind: 'number', prompt: `${name} has a ${usd(v.size)} bond at ${fine(v.old)} that runs for ${n(v.left)} more years. It may repay it now for a premium of ${fine(v.out)}. A new bond would cost ${fine(v.next)}, and ${fine(v.fees)} in fees. Should it switch? Leave out taxes, and count a dollar the same in every year. Put a minus in front of a loss.`,
+      kind: 'number', prompt: `${name} has ${an(usd(v.size))} bond at ${fine(v.old)} that runs for ${n(v.left)} more years. It may repay it now for a premium of ${fine(v.out)}. A new bond would cost ${fine(v.next)}, and ${fine(v.fees)} in fees. Should it switch? Leave out taxes, and count a dollar the same in every year. Put a minus in front of a loss.`,
       fields: [
         blank('once', 'Paid once to switch', once, 'usdm', { decimals: 1, traps: [trap(premium, 'The new bond has fees as well.'), trap(fees, 'Leaving the old bond costs a premium as well.')] }),
         blank('year', 'Interest saved a year', a, 'usdm', { decimals: 1 }),
@@ -92,10 +92,10 @@ export const drills: Drill[] = [
         blank('gain', `Ahead after ${n(v.left)} years`, gain, 'usdm', { decimals: 1, traps: [trap(a * v.left, `Take off the ${usd(once)} it costs to switch.`), trap(-gain, 'The size is right. Check whether it comes out ahead or behind.')] }),
       ],
       hints: ['Put what is paid once on one side and what is saved every year on the other.', `Switching costs ${fine(v.out)} and ${fine(v.fees)} of ${usd(v.size)}, and saves ${fine(roundTo(v.old - v.next, 4))} a year.`],
-      solution: solution(yes ? `Yes. It pays for itself in ${many(roundTo(once / a, 1), 'year')} and leaves the company ${usd(gain)} ahead.` : `No. It would take ${many(roundTo(once / a, 1), 'year')} to pay for itself, and the old bond runs for only ${n(v.left)}.`, [
+      solution: solution(yes ? `Yes. It pays for itself in ${back} and leaves the company ${usd(gain)} ahead.` : `No. It would take ${back} to pay for itself, and the old bond runs for only ${n(v.left)}.`, [
         step('What it costs once.', `${usd(v.size)} * (${fine(v.out)} + ${fine(v.fees)}) = ${usd(once)}`), step('What it saves a year.', `${usd(v.size)} * (${fine(v.old)} - ${fine(v.next)}) = ${usd(a)}`), step('Years until the two are the same.', `${usd(once)} // ${usd(a)} = ${n(roundTo(once / a, 1), 1)}`),
         step('Over the time that the old bond had left.', `${v.left} * ${usd(a)} - ${usd(once)} = ${usd(gain)}`),
-      ], 'Refinancing pays when the yearly saving makes up for the premium and the fees before the old debt would have ended.', `Switching costs ${usd(once)} once and saves ${usd(a)} a year, so it pays for itself in ${many(roundTo(once / a, 1), 'year')}. The old bond has ${n(v.left)} years left, so the company comes out ${yes ? 'ahead' : 'behind'} by ${usd(Math.abs(gain))}. ${yes ? 'It also gets more time to repay, which may matter more than the money.' : 'It might still do it to get more time, if the old bond falls due at a bad moment.'}`),
+      ], 'Refinancing pays when the yearly saving makes up for the premium and the fees before the old debt would have ended.', `Switching costs ${usd(once)} once and saves ${usd(a)} a year, so it pays for itself in ${back}. The old bond has ${n(v.left)} years left, so the company comes out ${yes ? 'ahead' : 'behind'} by ${usd(Math.abs(gain))}. ${yes ? 'It also gets more time to repay, which may matter more than the money.' : 'It might still do it to get more time, if the old bond falls due at a bad moment.'}`),
       seconds: 150,
     };
   }),
@@ -106,7 +106,7 @@ export const drills: Drill[] = [
       const v = draw(rng, (r) => ({ size: r.step(100, 800, 50), base: r.step(3, 5.5, 0.25) / 100, margin: r.step(2.5, 6.5, 0.25) / 100, price: r.pick([95, 96, 97, 98, 99]), life: 4 }), (v) => whole(v.size * (v.base + v.margin) * 10, (v.size * (100 - v.price)) / 100));
       const t = allIn(v), gets = (v.size * v.price) / 100;
       return {
-        kind: 'number', prompt: `${name} takes a ${usd(v.size)} loan. It pays the base rate, which is ${fine(v.base)}, plus ${fine(v.margin)}. Lenders pay ${ps(v.price)} for every $100 of it, and the company owes the full amount. People in the market spread that discount over four years. How much does the company get, what is its interest rate, and what do the lenders earn a year?`,
+        kind: 'number', prompt: `${name} takes ${an(usd(v.size))} loan. It pays the base rate, which is ${fine(v.base)}, plus ${fine(v.margin)}. Lenders pay ${ps(v.price)} for every $100 of it, and the company owes the full amount. People in the market spread that discount over four years. How much does the company get, what is its interest rate, and what do the lenders earn a year?`,
         fields: [
           blank('gets', 'The company gets', gets, 'usdm', { traps: [trap(v.size, `Lenders pay only ${ps(v.price)} for each $100.`)] }),
           blank('rate', 'Interest rate it pays', t.interest, 'pct', { decimals: 2, within: { abs: 0.0002 }, traps: [trap(v.margin, 'Add the base rate.')] }),
@@ -115,14 +115,14 @@ export const drills: Drill[] = [
         hints: ['Two parts: the interest, and what the lenders gain because they paid less than $100.', `They paid ${ps(v.price)} and get $100 back. That is ${n(100 - v.price)}% over four years.`],
         solution: solution(`The company gets ${usd(gets)} and pays ${fine(t.interest)}. The lenders earn about ${fine(t.total)}.`, [
           step('What comes in.', `${usd(v.size)} * ${v.price}% = ${usd(gets)}`), step('The interest rate.', `${fine(v.base)} + ${fine(v.margin)} = ${fine(t.interest)}`), step('The discount, spread over four years.', `(100% - ${v.price}%) // 4 = ${fine(t.spread)}`), step('Both together.', `${fine(t.interest)} + ${fine(t.spread)} = ${fine(t.total)}`),
-        ], 'A discount is interest paid up front. On loans, one point of discount counts as a quarter of a point a year.', `The base rate and the margin make ${fine(t.interest)}. The lenders pay ${ps(v.price)}, so they gain another ${n(100 - v.price)} points, or about ${fine(t.spread)} a year over four years. So they earn about ${fine(t.total)}. Loans often run for seven years, but people count on four, because most are repaid early.`),
+        ], 'A discount is interest paid up front. On loans, one point of discount counts as a quarter of a point a year.', `The base rate and the margin make ${fine(t.interest)}. The lenders pay ${ps(v.price)}, so they gain another ${many(100 - v.price, 'point')}, or about ${fine(t.spread)} a year over four years. So they earn about ${fine(t.total)}. Loans often run for seven years, but people count on four, because most are repaid early.`),
         seconds: 85,
       };
     }
     const v = draw(rng, (r) => ({ size: r.step(100, 800, 50), base: r.step(0.25, 1.75, 0.25) / 100, floor: r.pick([0.0075, 0.01, 0.015, 0.02]), margin: r.step(3.5, 7, 0.25) / 100, price: r.pick([95, 96, 97, 98, 99]), fee: r.pick([0.01, 0.015, 0.02]), life: 4 }), (v) => v.base < v.floor && whole(v.size * (v.floor + v.margin) * 10, (v.size * (100 - v.price)) / 100, v.size * v.fee * 2) && whole(((v.price / 100 - v.fee) * 100) * 2));
     const t = allIn(v), gets = v.size * (v.price / 100 - v.fee), bill = v.size * t.interest, cost = t.total + v.fee / v.life;
     return {
-      kind: 'number', prompt: `${name} takes a ${usd(v.size)} loan. It pays the base rate plus ${fine(v.margin)}. The base rate is ${fine(v.base)}, and the contract says that it counts as at least ${fine(v.floor)}. Lenders pay ${ps(v.price)} for every $100, and the bank that arranges it keeps ${fine(v.fee)} of the loan. Spread what is paid once over four years. How much cash does the company end up with, what is a year of interest, and what does the loan cost it a year, all in?`,
+      kind: 'number', prompt: `${name} takes ${an(usd(v.size))} loan. It pays the base rate plus ${fine(v.margin)}. The base rate is ${fine(v.base)}, and the contract says that it counts as at least ${fine(v.floor)}. Lenders pay ${ps(v.price)} for every $100, and the bank that arranges it keeps ${fine(v.fee)} of the loan. Spread what is paid once over four years. How much cash does the company end up with, what is a year of interest, and what does the loan cost it a year, all in?`,
       fields: [
         blank('gets', 'Cash in the company’s account', gets, 'usdm', { decimals: 1, traps: [trap((v.size * v.price) / 100, `The bank keeps ${fine(v.fee)} as well.`), trap(v.size, 'Take off the discount and the bank’s fee.')] }),
         blank('bill', 'Interest in the first year', bill, 'usdm', { decimals: 1, within: { abs: 0.06 }, traps: [trap(v.size * (v.base + v.margin), `The base rate counts as at least ${fine(v.floor)}.`), trap((bill * v.price) / 100, 'Interest is paid on the full amount of the loan.')] }),
@@ -132,7 +132,7 @@ export const drills: Drill[] = [
       solution: solution(`It gets ${usd(gets)}, pays ${usd(bill)} of interest a year, and the loan costs it about ${fine(cost)} a year.`, [
         step('Cash that arrives.', `${usd(v.size)} * (${v.price}% - ${fine(v.fee)}) = ${usd(gets)}`), step(`The base rate is below ${fine(v.floor)}, so ${fine(v.floor)} counts.`, `${usd(v.size)} * (${fine(v.floor)} + ${fine(v.margin)}) = ${usd(bill)}`), step('What is paid once, spread over four years.', `(100% - ${v.price}% + ${fine(v.fee)}) // 4 = ${pct(cost - t.interest, 3)}`),
         step('All in.', `${fine(t.interest)} + ${pct(cost - t.interest, 3)} = ${pct(cost, 3)}`),
-      ], 'All-in cost: the higher of base rate and floor, plus the margin, plus what is paid once over four years.', `The floor counts, so the rate is ${fine(t.interest)}, or ${usd(bill)} a year. The company gets ${usd(gets)} for a ${usd(v.size)} loan, and that gap over four years adds about ${fine(roundTo(cost - t.interest, 4))}. So it costs roughly ${pct(cost, 1)} a year. When I compare two offers, I look at that number, because a low margin can hide a low price.`),
+      ], 'All-in cost: the higher of base rate and floor, plus the margin, plus what is paid once over four years.', `The floor counts, so the rate is ${fine(t.interest)}, or ${usd(bill)} a year. The company gets ${usd(gets)} for ${an(usd(v.size))} loan, and that gap over four years adds about ${fine(roundTo(cost - t.interest, 4))}. So it costs roughly ${pct(cost, 1)} a year. When I compare two offers, I look at that number, because a low margin can hide a low price.`),
       seconds: 160,
     };
   }),
@@ -176,7 +176,7 @@ export const drills: Drill[] = [
     const v = draw(rng, (r) => { const fixed = r.step(3, 4.75, 0.25) / 100; return { size: r.step(100, 500, 50), margin: r.step(2.5, 5, 0.25) / 100, fixed, high: roundTo(fixed + r.pick([0.01, 0.015, 0.02, 0.025]), 4), low: roundTo(fixed - r.pick([0.01, 0.015, 0.02, 0.025]), 4) }; }, (v) => whole(v.size * (v.high + v.margin) * 10, v.size * (v.low + v.margin) * 10, v.size * (v.high - v.fixed) * 10, v.size * (v.fixed - v.low) * 10));
     const s = swapFlows({ notional: v.size, fixed: v.fixed, bases: [v.high, v.low], margin: v.margin }), [p, q] = s.rows;
     return {
-      kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${name} has a ${usd(v.size)} loan at the base rate plus ${fine(v.margin)}. It wants a fixed rate, so it signs a swap on ${usd(v.size)}: each year it pays a bank ${fine(v.fixed)} and gets the base rate. Only the difference is paid. What happens in a year with a base rate of ${fine(v.high)}, and in one with ${fine(v.low)}? Put a minus in front of what the company pays on the swap.`,
+      kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${name} has ${an(usd(v.size))} loan at the base rate plus ${fine(v.margin)}. It wants a fixed rate, so it signs a swap on ${usd(v.size)}: each year it pays a bank ${fine(v.fixed)} and gets the base rate. Only the difference is paid. What happens in a year with a base rate of ${fine(v.high)}, and in one with ${fine(v.low)}? Put a minus in front of what the company pays on the swap.`,
       head: ['$ in millions', `Base rate ${fine(v.high)}`, `Base rate ${fine(v.low)}`],
       rows: [
         { label: 'Interest on the loan', cells: [ask(p!.loan, 'usdm', { decimals: 1, traps: [trap(v.size * v.high, 'Add the margin.')] }), ask(q!.loan, 'usdm', { decimals: 1, traps: [trap(v.size * v.low, 'Add the margin.')] })] },
@@ -198,7 +198,7 @@ export const drills: Drill[] = [
       const v = draw(rng, (r) => ({ size: r.step(100, 900, 50), pays: r.pick([98, 99, 100]), fee: r.pick([0.015, 0.02, 0.0225, 0.025]), funds: r.pick([92, 93, 94, 95, 96, 97]) }), (v) => whole(v.size * v.fee * 10, (v.size * v.pays) / 100, (v.size * v.funds) / 100) && Math.abs(v.funds - v.pays + v.fee * 100) >= 0.5);
       const out = (v.size * v.pays) / 100, back = (v.size * v.funds) / 100, fee = v.size * v.fee, result = back + fee - out, even = v.pays - v.fee * 100;
       return {
-        kind: 'number', prompt: `Your bank promised ${name} a ${usd(v.size)} loan for a buyout. On the day of the closing it pays out ${ps(v.pays)} for every $100, and it keeps a fee of ${fine(v.fee)} of the loan. It meant to sell the loan to funds at the same price. Then the market turned, and the funds pay only ${ps(v.funds)}. What does the bank make or lose? Put a minus in front of a loss.`,
+        kind: 'number', prompt: `Your bank promised ${name} ${an(usd(v.size))} loan for a buyout. On the day of the closing it pays out ${ps(v.pays)} for every $100, and it keeps a fee of ${fine(v.fee)} of the loan. It meant to sell the loan to funds at the same price. Then the market turned, and the funds pay only ${ps(v.funds)}. What does the bank make or lose? Put a minus in front of a loss.`,
         fields: [
           blank('fee', 'Fee', fee, 'usdm', { decimals: 1 }),
           blank('gap', 'Lost on selling the loan', out - back, 'usdm', { decimals: 1, traps: [trap(v.size - back, `The bank paid out ${ps(v.pays)} for each $100, so count from there.`)] }),
@@ -214,7 +214,7 @@ export const drills: Drill[] = [
     const v = draw(rng, (r) => ({ size: r.step(200, 900, 50), pays: r.pick([98, 98.5, 99]), fee: r.pick([0.02, 0.0225, 0.025]), funds: r.pick([90, 91, 92, 93, 94, 95]), flex: r.pick([1, 1.5, 2, 2.5, 3]) }), (v) => whole(v.size * v.fee * 10, (v.size * v.pays) / 50, (v.size * v.funds) / 50, (v.size * v.flex) / 50) && v.pays - v.flex > v.funds && Math.abs(v.funds - (v.pays - v.flex) + v.fee * 100) >= 0.5);
     const fee = v.size * v.fee, without = (v.size * (v.funds - v.pays)) / 100 + fee, cost = (v.size * v.flex) / 100, withIt = without + cost, even = v.pays - v.flex - v.fee * 100;
     return {
-      kind: 'number', prompt: `Your bank promised ${name} a ${usd(v.size)} loan at a price of ${ps(v.pays)} for every $100, with a fee of ${fine(v.fee)} of the loan. The contract lets the bank take up to ${n(v.flex, 1)} points more off that price if it cannot sell the loan. Bankers call that flex. Funds now pay ${ps(v.funds)}. What is the bank’s result without the flex and with all of it, and what does the flex cost the company? Put a minus in front of a loss.`,
+      kind: 'number', prompt: `Your bank promised ${name} ${an(usd(v.size))} loan at a price of ${ps(v.pays)} for every $100, with a fee of ${fine(v.fee)} of the loan. The contract lets the bank take up to ${many(v.flex, 'point')} more off that price if it cannot sell the loan. Bankers call that flex. Funds now pay ${ps(v.funds)}. What is the bank’s result without the flex and with all of it, and what does the flex cost the company? Put a minus in front of a loss.`,
       fields: [
         blank('without', 'The bank’s result without flex', without, 'usdm', { decimals: 1, traps: [trap(without - fee, 'It keeps the fee.')] }),
         blank('with', 'The bank’s result with flex', withIt, 'usdm', { decimals: 1, traps: [trap(without - cost, 'The bank pays the company less, so its result gets better.')] }),
@@ -224,7 +224,7 @@ export const drills: Drill[] = [
       hints: ['Work for each $100 first: what the bank pays out, what it gets, and the fee.', `Without flex: ${ps(v.funds)} in, ${ps(v.pays)} out, and ${ps(v.fee * 100)} of fee. With flex it pays out ${ps(v.pays - v.flex)}.`],
       solution: solution(`${withIt >= 0 ? `With flex the bank makes ${usd(withIt)}` : `With flex the bank loses ${usd(-withIt)}`}, and ${without >= 0 ? `without it ${usd(without)}` : `without it it would lose ${usd(-without)}`}. The company gets ${usd(cost)} less.`, [
         step('Without flex.', `${usd(v.size)} * (${v.funds}% - ${v.pays}%) + ${usd(fee)} = ${usd(without)}`), step('What the flex takes from the company.', `${usd(v.size)} * ${v.flex}% = ${usd(cost)}`), step('With flex.', `${usd(without)} + ${usd(cost)} = ${usd(withIt)}`), step('The price at which it comes out even, for each $100.', `${ps(v.pays)} - ${ps(v.flex)} - ${ps(v.fee * 100)} = ${ps(even)}`),
-      ], 'Flex moves the first part of the loss to the borrower. What is beyond it is the bank’s.', `For each $100 the bank gets ${ps(v.funds)} and pays out ${ps(v.pays)}, and it has ${ps(v.fee * 100)} of fee. The flex takes another ${n(v.flex, 1)} points from the company, or ${usd(cost)}. So the bank ends up at ${usd(withIt)} instead of ${usd(without)}. It loses nothing down to ${ps(even)}. That is why a borrower fights over the flex as hard as over the rate.`),
+      ], 'Flex moves the first part of the loss to the borrower. What is beyond it is the bank’s.', `For each $100 the bank gets ${ps(v.funds)} and pays out ${ps(v.pays)}, and it has ${ps(v.fee * 100)} of fee. The flex takes another ${many(v.flex, 'point')} from the company, or ${usd(cost)}. So the bank ends up at ${usd(withIt)} instead of ${usd(without)}. It loses nothing down to ${ps(even)}. That is why a borrower fights over the flex as hard as over the rate.`),
       seconds: 160,
     };
   }),

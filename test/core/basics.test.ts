@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bisect, percentile, roundTo, ticks } from '~/core/num';
-import { delta, fmt, list, millions, ordinal, say, uncap } from '~/core/fmt';
+import { delta, fmt, list, many, millions, ordinal, say, uncap } from '~/core/fmt';
 import { arithmetic, readNumber } from '~/core/parse';
 import { Rng } from '~/core/rng';
 import { addDays, daysBetween, inDays, weekOf } from '~/core/time';
@@ -36,6 +36,14 @@ describe('writing numbers', () => {
     expect(millions(1250)).toBe('$1.25bn');
     expect(list(['a', 'b', 'c'])).toBe('a, b, and c');
     expect([1, 2, 3, 11, 12, 21].map(ordinal)).toEqual(['1st', '2nd', '3rd', '11th', '12th', '21st']);
+  });
+});
+
+describe('counting things', () => {
+  it('keeps a half, and says one only for one', () => {
+    expect([1, 0, 2, 1.5, 0.5, 2.04, 1.04].map((n) => many(n, 'year'))).toEqual(['1 year', '0 years', '2 years', '1.5 years', '0.5 years', '2 years', '1 year']);
+    expect(many(1200, 'share')).toBe('1,200 shares');
+    expect(many(2, 'company', 'companies')).toBe('2 companies');
   });
 });
 
