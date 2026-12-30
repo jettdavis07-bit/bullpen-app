@@ -63,7 +63,7 @@ export const REVENUE: EventKind[] = [
         ask: (v) => `At the start of the year a gym chain owed its members ${$((v.amount * (12 - v.months)) / 12)} of memberships they had already paid for. It has now delivered them. The tax is due now, at ${pct(v.tax)}. What moves this year?`,
         entry: (v) => { const rest = (v.amount * (12 - v.months)) / 12; return { postings: [dr('deferredRevenue', rest), cr('revenue', rest)], tax: v.tax }; },
         why: (v, c) => ({
-          'is.revenue': `The gym delivered the last ${left(v)}, so the ${$(c.of('is.revenue'))} paid for it counts now.`,
+          'is.revenue': `The gym delivered the memberships it still owed, so the ${$(c.of('is.revenue'))} paid for them counts now.`,
           'bs.deferredRevenue': `The gym no longer owes the ${$(c.of('is.revenue'))} of memberships.`,
         }),
         say: (v, c) => `The last ${$(c.of('is.revenue'))} has been earned, so it moves from deferred revenue to revenue. Net income is ${by(c.ni)}. No customer pays anything this year, so on the cash flow statement the ${$(c.of('is.revenue'))} fall in deferred revenue comes off, and cash is ${by(c.cash)}${c.cash ? ', which is the tax' : ''}. On the balance sheet, deferred revenue is down ${$(c.of('is.revenue'))}, retained earnings are ${by(c.ni)}, and cash accounts for the rest.`,
@@ -162,13 +162,13 @@ export const REVENUE: EventKind[] = [
     stages: [
       {
         name: 'The signing',
-        ask: (v) => `A consulting firm signs ${a(v.years)}-year, ${$(v.total)} contract today. No work has been done and no money has changed hands. Walk me through the three statements.`,
+        ask: (v) => `A consulting firm signs ${a(v.years)}-year, ${$(v.total)} contract today. No work has been done, no money has changed hands, and nothing is due from the client yet. Walk me through the three statements.`,
         entry: () => ({ postings: [] }),
         say: () => 'Nothing moves on any of the three statements. A signed contract is a promise on both sides. The firm has done no work, so there is no revenue. The client has not paid and owes nothing yet, so there is no cash, no receivable and no deferred revenue. I would still want to know about it, because it changes what I expect for the next few years.',
         slips: (v) => [
           { line: 'is.revenue', value: v.total, note: 'Signing earns nothing. Revenue comes as the work is done.' },
-          { line: 'bs.receivables', value: v.total, note: 'The client owes nothing until the firm has done some work.' },
-          { line: 'bs.deferredRevenue', value: v.total, note: 'Deferred revenue needs cash that has already come in. None has.' },
+          { line: 'bs.receivables', value: v.total, note: 'Nothing is due from the client yet. The client would owe the money now only if the contract made it due at signing.' },
+          { line: 'bs.deferredRevenue', value: v.total, note: 'Deferred revenue is recorded when the client pays, or when payment is due, before the work is done. Here nothing has been paid and nothing is due.' },
         ],
         still: () => ({ 'is.revenue': 'No work has been done.', 'bs.receivables': 'The client owes nothing until some work is done.', 'bs.deferredRevenue': 'The client has not paid anything ahead of time.' }),
       },
@@ -188,7 +188,7 @@ export const REVENUE: EventKind[] = [
     id: 'builder-contract', group, name: 'Is partway through a building job', level: 3, skill: 'acct.accrual',
     inputs: [money('total', 'Contract price', 200, 200, 400, 50), rate('done', 'Share of the job done', 0.4, 0.3, 0.6, 0.1), rate('cost', 'Cost, share of price', 0.8, 0.7, 0.9, 0.05), money('paid', 'Paid by the customer so far', 50, 20, 50, 10), TAX],
     stages: [{
-      ask: (v) => `A builder has ${a($(v.total))} contract. At year end the job is ${pct(v.done)} done and has cost ${$(v.total * v.done * v.cost)} in cash so far. The customer has paid ${$(v.paid)}. The tax rate is ${pct(v.tax)}. What do the builder’s statements show?`,
+      ask: (v) => `A builder has ${a($(v.total))} contract. At year end the job is ${pct(v.done)} done and has cost ${$(v.total * v.done * v.cost)} in cash so far. The customer has paid ${$(v.paid)}. The customer controls the work as it is built, the share done measures the progress, and the builder has an unconditional right to be paid for the work done, so the unpaid part is a receivable. The tax rate is ${pct(v.tax)}. What do the builder’s statements show?`,
       entry: (v) => {
         const earned = v.total * v.done, cost = earned * v.cost;
         return { postings: [cr('revenue', earned), dr('cogs', cost), dr('receivables', earned - v.paid), dr('cash', v.paid - cost)], tax: v.tax };
@@ -222,7 +222,7 @@ export const REVENUE: EventKind[] = [
           'bs.payables': `It owes the sellers ${$(c.of('bs.payables'))}.`,
         }),
         say: (v, c) => `Revenue is only the fee, ${$(c.of('is.revenue'))}, because the goods belong to the sellers and the marketplace just connects the two sides. Net income is ${by(c.ni)}. On the cash flow statement, the ${$(c.of('bs.payables'))} it owes the sellers is still in its account, so cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, payables are up ${$(c.of('bs.payables'))}, and retained earnings are ${by(c.ni)}. Most of that cash leaves next week.`,
-        slips: (v) => [{ line: 'is.revenue', value: v.sales, note: 'That is what shoppers spent. The marketplace never owned the goods, so only its fee is revenue.' }],
+        slips: (v) => [{ line: 'is.revenue', value: v.sales, note: 'That is what shoppers spent. The marketplace only arranges the sale and never controls the goods before they reach the shopper, so only its fee is revenue.' }],
         still: () => ({ 'is.cogs': 'The marketplace never owned the goods, so it has no cost of goods sold.', 'bs.inventory': 'The goods belong to the sellers.' }),
       },
       {

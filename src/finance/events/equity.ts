@@ -48,7 +48,7 @@ export const EQUITY: EventKind[] = [
       ask: (v) => `A company spends ${$(v.amount)} of cash buying back its own shares. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('commonStock', v.amount, 'buybacks'), cr('cash', v.amount)] }),
       why: (v) => ({ 'bs.commonStock': `The ${$(v.amount)} of shares comes off equity. Many companies show it on a line of its own, called treasury stock.` }),
-      say: (v) => `Nothing happens on the income statement, because buying your own shares is not an expense. On the cash flow statement, ${$(v.amount)} goes out under financing. On the balance sheet, cash is down ${$(v.amount)} and equity is down ${$(v.amount)}, often shown as treasury stock. Net income stays the same while the share count falls, so earnings per share go up. The company does lose whatever that cash would have earned. A listed US company also owes a 1% tax on net buybacks, which comes off equity too.`,
+      say: (v) => `Nothing happens on the income statement, because a buyback is not an expense. On the cash flow statement, ${$(v.amount)} goes out under financing. On the balance sheet, cash is down ${$(v.amount)} and equity is down ${$(v.amount)}, often called treasury stock. If net income is positive and stays the same while the weighted share count falls, earnings per share go up. If the company is losing money, fewer shares make the loss per share worse. Some large US companies also owe a 1% excise tax on net buybacks.`,
       slips: (v) => [
         { line: 'cf.cfi', value: -v.amount, note: 'Buying another company’s shares is investing. Buying your own gives money back to owners, so it is financing.' },
         { line: 'bs.investments', value: v.amount, note: 'A company’s own shares are not an asset. They come off equity.' },
@@ -90,7 +90,7 @@ export const EQUITY: EventKind[] = [
     id: 'dividend-paid', group, name: 'Pays a dividend', level: 1, skill: 'acct.cf',
     inputs: [money('amount', 'Dividend', 20, 5, 100, 5)],
     stages: [{
-      ask: (v) => `A company pays ${a($(v.amount))} dividend in cash. Walk me through the three statements.`,
+      ask: (v) => `A company declares ${a($(v.amount))} dividend and pays it in cash in the same period. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('retained', v.amount, 'dividends'), cr('cash', v.amount)] }),
       why: (v) => ({ 'bs.retained': `A dividend is past profit handed to the owners, so retained earnings are down ${$(v.amount)}.` }),
       say: (v) => `Nothing happens on the income statement. A dividend is a share of the profit handed to the owners, and handing it over is not a cost of making it. On the cash flow statement, ${$(v.amount)} goes out under financing. On the balance sheet, cash is down ${$(v.amount)} and retained earnings are down ${$(v.amount)}, so it balances. There is no tax saving either, because dividends are not deductible.`,
@@ -182,7 +182,7 @@ export const EQUITY: EventKind[] = [
     stages: [
       {
         name: 'The shares are sold',
-        ask: (v) => `A company sells ${$(v.amount)} of preferred stock that pays ${pct(v.rate)} a year. Walk me through the day it is sold.`,
+        ask: (v) => `A company sells ${$(v.amount)} of preferred stock that pays ${pct(v.rate)} a year and does not have to be redeemed. Walk me through the day it is sold.`,
         entry: (v) => ({ postings: [dr('cash', v.amount), cr('preferred', v.amount, 'stockIssued')] }),
         why: (v) => ({ 'cf.stockIssued': `Investors paid ${$(v.amount)} of cash for the preferred shares.`, 'bs.preferred': `Preferred holders put in ${$(v.amount)}, and it has its own line in equity.` }),
         say: (v) => `Selling stock is not income, so the income statement does not move. On the cash flow statement, ${$(v.amount)} comes in under financing. On the balance sheet, cash is up ${$(v.amount)} and preferred stock is up ${$(v.amount)}. It sits in equity, but its holders get paid before common shareholders. That is why I add preferred stock, like debt, when I go from equity value to enterprise value.`,

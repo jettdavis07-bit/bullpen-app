@@ -11,7 +11,7 @@ export const WRITEDOWNS: EventKind[] = [
       ask: (v) => `A company once bought all the shares of another. Now it writes down ${$(v.amount)} of the goodwill from that deal. The charge is not deductible. The tax rate is ${pct(v.tax)}. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('writeDowns', v.amount), cr('goodwill', v.amount, 'writeDowns')], tax: { rate: v.tax, taxable: 0 } }),
       why: (v) => ({
-        'is.writeDowns': `The company it bought is worth ${$(v.amount)} less than the books say, and the loss counts all at once.`,
+        'is.writeDowns': `The reporting unit is worth less than its carrying amount on the books, and the loss is limited to its goodwill. The ${$(v.amount)} charge counts all at once.`,
         'is.netIncome': `The charge is not deductible, so no tax is saved and net income is down the full ${$(v.amount)}.`,
         'cf.writeDowns': `The money was spent when the company was bought, so the whole ${$(v.amount)} goes back.`,
         'bs.goodwill': `Goodwill is carried at ${$(v.amount)} less from now on. US rules never let it go back up.`,
@@ -37,7 +37,7 @@ export const WRITEDOWNS: EventKind[] = [
         'is.taxDeferred': `The ${$(v.amount)} will still be deducted in later years, and at ${pct(v.tax)} that saves ${$(-c.tax)}. The books count it now.`,
         'cf.writeDowns': `The money was spent when the business was bought, so the whole ${$(v.amount)} goes back.`,
         'cf.deferredTax': `The ${$(-c.tax)} tax saving in net income has not come in as cash, so it comes off.`,
-        'bs.goodwill': `The business is worth ${$(v.amount)} less than the books said.`,
+        'bs.goodwill': `The goodwill failed its impairment test and is written down by ${$(v.amount)}. With the deferred tax asset up ${$(-c.tax)}, net assets fall by ${$(v.amount + c.tax)}.`,
         'bs.dta': `Deductions the company has yet to take are worth ${$(-c.tax)}, and that is an asset.`,
       }),
       say: (v, c) => `The books take the whole ${$(v.amount)} loss now, but the tax return keeps deducting the goodwill over 15 years, so this year’s tax bill does not move. The saving is real and comes later, so it shows up as deferred tax: ${pct(v.tax)} of ${$(v.amount)}, or ${$(-c.tax)}. Net income is ${by(c.ni)}. On the cash flow statement I add back the ${$(v.amount)} and take off the ${$(-c.tax)}, so cash does not change. On the balance sheet, goodwill is down ${$(v.amount)} and the deferred tax asset is up ${$(-c.tax)}.`,
@@ -61,7 +61,7 @@ export const WRITEDOWNS: EventKind[] = [
         'cf.writeDowns': `The plant was paid for years ago, so the whole ${$(v.amount)} goes back.`,
         'bs.ppe': `The plant is carried at ${$(v.amount)} less, and future depreciation will be lower.`,
       }),
-      say: (v, c) => `Pre-tax income is down ${$(v.amount)}, and net income is ${by(c.ni)}. EBITDA does not move. No cash left, so on the cash flow statement I add back the full ${$(v.amount)}, and cash is ${by(c.cash)}${c.cash ? ' from the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.amount)} and retained earnings are ${by(c.ni)}. In practice the deduction often waits until the plant is sold or scrapped. Then the tax saving would be deferred and cash would not move.`,
+      say: (v, c) => `Pre-tax income is down ${$(v.amount)}, and net income is ${by(c.ni)}. Adjusted EBITDA does not move, because bankers leave this write-down out. No cash left, so on the cash flow statement I add back the full ${$(v.amount)}, and cash is ${by(c.cash)}${c.cash ? ' from the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.amount)} and retained earnings are ${by(c.ni)}. In practice the deduction often waits until the plant is sold or scrapped. Then the tax saving would be deferred and cash would not move.`,
       slips: (v) => [
         { line: 'is.depreciation', value: v.amount, note: 'Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.' },
         { line: 'cf.capex', value: v.amount, note: 'Nothing was bought or sold. The add-back belongs under operations.' },
@@ -99,7 +99,7 @@ export const WRITEDOWNS: EventKind[] = [
     stages: [
       {
         name: 'The goods are written down',
-        ask: (v) => `A company has ${$(v.cost)} of goods that it can now sell for only ${$(v.cost - v.loss)}, so it writes them down. Assume the loss is deductible now at ${pct(v.tax)}. What happens on the three statements?`,
+        ask: (v) => `A company has ${$(v.cost)} of goods, carried at cost under FIFO or average cost, and their net realizable value is now only ${$(v.cost - v.loss)}, so it writes them down. Assume the loss is deductible now at ${pct(v.tax)}. What happens on the three statements?`,
         entry: (v) => ({ postings: [dr('cogs', v.loss), cr('inventory', v.loss)], tax: v.tax }),
         why: (v) => ({
           'is.cogs': `Goods that cost ${$(v.cost)} will bring in only ${$(v.cost - v.loss)}, so the ${$(v.loss)} loss counts now. It goes in cost of goods sold, where the goods would have gone.`,
@@ -157,7 +157,7 @@ export const WRITEDOWNS: EventKind[] = [
         name: 'One of them goes under',
         ask: (v) => `A company set up ${a($(v.owed * v.share))} allowance for bad debts last year and deducted it then. Now a customer who owes ${$((v.owed * v.share) / 2)} goes under and will never pay. The company takes that customer off its books. What happens on the three statements?`,
         entry: () => ({ postings: [] }),
-        say: (v) => `Nothing moves. The loss was charged last year, when the company set up the ${$(v.owed * v.share)} allowance. Now it uses ${$((v.owed * v.share) / 2)} of it. What customers owe falls by ${$((v.owed * v.share) / 2)}, and the allowance taken off against it falls by the same ${$((v.owed * v.share) / 2)}, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes only if losses turn out bigger than the allowance.`,
+        say: (v) => `Nothing moves. The loss was charged last year, when the company set up the ${$(v.owed * v.share)} allowance. Now it uses ${$((v.owed * v.share) / 2)} of it. What customers owe falls by ${$((v.owed * v.share) / 2)}, and the allowance taken off against it falls by the same ${$((v.owed * v.share) / 2)}, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.`,
         slips: (v) => [
           { line: 'is.sga', value: (v.owed * v.share) / 2, note: 'The loss was charged when the allowance was set up. Charging it again would count it twice.' },
           { line: 'bs.receivables', value: -(v.owed * v.share) / 2, note: 'Receivables are shown less the allowance, and both fell by the same amount.' },

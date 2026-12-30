@@ -101,7 +101,7 @@ export const ACQUISITIONS: EventKind[] = [
           'cf.da': `The equipment was paid for with the company, so the ${$(v.equipment / LIFE)} of depreciation used no cash and goes back.`,
           'bs.ppe': `One year of ${LIFE} is used up, so the equipment is carried at ${$(v.equipment / LIFE)} less.`,
         }),
-        say: (v, c) => `The business adds ${$(v.revenue - v.costs)} of EBITDA. Take off ${$(v.equipment / LIFE)} of depreciation and ${$(v.price * v.rate)} of interest, and pre-tax income is ${by(c.pre)}. After tax, net income is ${by(c.ni)}. I add back the depreciation, so cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment / LIFE)} and retained earnings are ${by(c.ni)}. No new shares were sold, so all of that profit adds to earnings per share.`,
+        say: (v, c) => `The business adds ${$(v.revenue - v.costs)} of EBITDA. Take off ${$(v.equipment / LIFE)} of depreciation and ${$(v.price * v.rate)} of interest, and pre-tax income is ${by(c.pre)}. After tax, net income is ${by(c.ni)}. I add back the depreciation, so cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment / LIFE)} and retained earnings are ${by(c.ni)}. No new shares were sold, so all of that profit adds to earnings per share. As in most interviews, all the interest is deducted, though US law can limit that.`,
         slips: (v) => [
           { line: 'is.preTax', value: v.revenue - v.costs - v.equipment / LIFE, note: `You left out the interest. The deal was paid for with debt, and that costs ${$(v.price * v.rate)} a year.` },
           { line: 'is.amortization', value: (v.price - v.equipment) / LIFE, note: 'Public companies do not amortize goodwill. It stays where it is unless it is written down.' },
@@ -252,7 +252,7 @@ export const ACQUISITIONS: EventKind[] = [
         ask: (v) => `A buyer put ${a($(v.expected))} earnout on its books when it bought a target. The target is doing better than planned, so the buyer now expects to pay ${$(v.expected + v.rise)}. The change is not deductible. What happens on the three statements?`,
         entry: (v) => ({ postings: [dr('sga', v.rise), cr('accrued', v.rise)] }),
         why: (v) => ({
-          'is.sga': `The buyer expects to pay ${$(v.rise)} more, and changes after the deal go through the income statement.`,
+          'is.sga': `The fair value of the earnout liability increases by ${$(v.rise)}, and changes in that fair value after the deal go through the income statement.`,
           'cf.accrued': `The extra ${$(v.rise)} has not been paid, so it goes back.`,
           'bs.accrued': `The buyer now expects to owe ${$(v.expected + v.rise)}, which is ${$(v.rise)} more than before.`,
         }),

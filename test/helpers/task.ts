@@ -24,10 +24,10 @@ const OWN: Record<Draft['kind'], string[]> = {
   recall: ['points', 'talk', 'follow'], estimate: ['label', 'unit', 'answer', 'factor'], rapid: ['items'], word: ['label', 'accept'],
 };
 const unknown = (thing: object, known: string[], at: string): string[] => Object.keys(thing).filter((k) => !known.includes(k)).map((k) => `${at}: nothing reads "${k}"`);
-const FIELD = ['id', 'label', 'unit', 'answer', 'within', 'decimals', 'traps'], names = (t: Draft, at: string): string[] => [
+const FIELD = ['id', 'label', 'unit', 'answer', 'within', 'decimals', 'traps', 'also'], names = (t: Draft, at: string): string[] => [
   ...unknown(t, [...SHARED, ...OWN[t.kind]], at), ...unknown(t.solution, ['answer', 'steps', 'rule', 'say'], `${at} solution`), ...t.solution.steps.flatMap((s) => unknown(s, ['say', 'math', 'show', 'label', 'value', 'unit'], `${at} step`)),
   ...(t.kind === 'number' ? t.fields.flatMap((f) => unknown(f, FIELD, `${at} field`)) : t.kind === 'choice' ? t.options.flatMap((o) => unknown(o, ['text', 'correct', 'why'], `${at} option`)) : t.kind === 'sort' ? t.cards.flatMap((c) => unknown(c, ['text', 'bin', 'why'], `${at} card`)) : t.kind === 'match' ? t.pairs.flatMap((p) => unknown(p, ['left', 'right'], `${at} pair`))
-    : t.kind === 'flow' ? t.lines.flatMap((l) => unknown(l, ['id', 'part', 'label', 'answer', 'ask', 'total', 'note'], `${at} line`)) : t.kind === 'recall' ? t.points.flatMap((p) => unknown(p, ['id', 'text', 'must'], `${at} point`)) : t.kind === 'rapid' ? t.items.flatMap((q) => unknown(q, ['ask', 'answer', 'unit', 'within'], `${at} item`))
+    : t.kind === 'flow' ? t.lines.flatMap((l) => unknown(l, ['id', 'part', 'label', 'answer', 'ask', 'total', 'note', 'also'], `${at} line`)) : t.kind === 'recall' ? t.points.flatMap((p) => unknown(p, ['id', 'text', 'must'], `${at} point`)) : t.kind === 'rapid' ? t.items.flatMap((q) => unknown(q, ['ask', 'answer', 'unit', 'within'], `${at} item`))
     : t.kind === 'grid' ? t.rows.flatMap((r) => [...unknown(r, ['label', 'cells', 'total', 'head'], `${at} row`), ...r.cells.flatMap((c) => (typeof c === 'object' ? unknown(c, [...FIELD, 'ask', 'given'], `${at} cell`) : []))]) : []),
 ];
 const finite = (...xs: (number | undefined)[]): boolean => xs.every((x) => x === undefined || Number.isFinite(x));

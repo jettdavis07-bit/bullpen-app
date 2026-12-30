@@ -55,7 +55,7 @@ export const OPERATIONS: EventKind[] = [
     id: 'cash-cost', group, name: 'Spends more on advertising', level: 1, skill: 'acct.is',
     inputs: [money('amount', 'Extra advertising', 10, 2, 50, 2), TAX],
     stages: [{
-      ask: (v) => `A company spends an extra ${$(v.amount)} on advertising and pays in cash. The tax rate is ${pct(v.tax)}. Walk me through the three statements.`,
+      ask: (v) => `A company spends an extra ${$(v.amount)} on advertising that runs this year, and pays in cash. The tax rate is ${pct(v.tax)}. Walk me through the three statements.`,
       entry: (v) => ({ postings: [dr('sga', v.amount), cr('cash', v.amount)], tax: v.tax }),
       why: (v) => ({ 'is.sga': `Advertising is a cost of the year it runs in, so the whole ${$(v.amount)} counts now.` }),
       say: (v, c) => `SG&A is up ${$(v.amount)}, so pre-tax income is down ${$(v.amount)}. At ${a(pct(v.tax))} tax rate, net income is ${by(c.ni)}. It was paid in cash, so there is nothing to add back, and cash is ${by(c.cash)} as well${c.tax ? `: the ${$(v.amount)} spent, less ${$(-c.tax)} of tax saved` : ''}. On the balance sheet, cash and retained earnings are both ${by(c.ni)}, so it balances.`,
@@ -99,7 +99,7 @@ export const OPERATIONS: EventKind[] = [
     id: 'customers-pay-later', group, name: 'Customers take longer to pay', level: 2, skill: 'acct.wc',
     inputs: [money('revenue', 'Sales a year', 365, 73, 1460, 73), days('days', 'Extra days to pay', 10, 5, 30, 5)],
     stages: [{
-      ask: (v) => `A company has ${$(v.revenue)} of sales a year. Its customers start taking ${v.days} days longer to pay. Sales stay the same. What happens on the three statements?`,
+      ask: (v) => `A company has ${$(v.revenue)} of credit sales a year, spread evenly. Its customers start taking ${v.days} days longer to pay. Sales stay the same. What happens on the three statements?`,
       entry: (v) => ({ postings: [dr('receivables', (v.revenue / 365) * v.days), cr('cash', (v.revenue / 365) * v.days)] }),
       why: (v, c) => ({
         'cf.receivables': `Another ${v.days} days of sales, ${$(-c.cash)}, are waiting to be collected, so that cash is missing.`,
@@ -118,7 +118,7 @@ export const OPERATIONS: EventKind[] = [
     id: 'pays-suppliers-later', group, name: 'Takes longer to pay suppliers', level: 2, skill: 'acct.wc',
     inputs: [money('cogs', 'Cost of goods sold a year', 730, 73, 1460, 73), days('days', 'Extra days to pay', 5, 5, 30, 5)],
     stages: [{
-      ask: (v) => `Cost of goods sold runs at ${$(v.cogs)} a year. The company starts paying its suppliers ${v.days} days later than it used to. What happens to profit, to cash, and to the balance sheet?`,
+      ask: (v) => `Cost of goods sold runs at ${$(v.cogs)} a year, and that is also what it buys from suppliers on credit, spread evenly. The company starts paying its suppliers ${v.days} days later than it used to. What happens to profit, to cash, and to the balance sheet?`,
       entry: (v) => ({ postings: [dr('cash', (v.cogs / 365) * v.days), cr('payables', (v.cogs / 365) * v.days)] }),
       why: (v, c) => ({
         'cf.payables': `Another ${v.days} days of bills, ${$(c.cash)}, are still unpaid, so that cash is still here.`,
@@ -140,7 +140,7 @@ export const OPERATIONS: EventKind[] = [
       rate('inventory', 'Inventory, share of new sales', 0.1, 0.1, 0.3, 0.05), rate('payables', 'Payables, share of new sales', 0.05, 0.05, 0.1, 0.05), TAX,
     ],
     stages: [{
-      ask: (v) => `A company adds ${$(v.sales)} of sales and keeps ${pct(v.margin)} of them as pre-tax profit. Receivables grow by ${pct(v.receivables)} of the new sales, inventory by ${pct(v.inventory)}, and payables by ${pct(v.payables)}. The tax rate is ${pct(v.tax)}. What happens to profit, and what happens to cash?`,
+      ask: (v) => `A company adds ${$(v.sales)} of sales and keeps ${pct(v.margin)} of them as pre-tax profit. Receivables grow by ${pct(v.receivables)} of the new sales, inventory by ${pct(v.inventory)}, and payables by ${pct(v.payables)}. All of the expenses on the new sales are cost of sales, and there are no noncash charges. The tax rate is ${pct(v.tax)}. What happens to profit, and what happens to cash?`,
       entry: (v) => {
         const cost = v.sales * (1 - v.margin), owed = v.sales * v.receivables, goods = v.sales * v.inventory, bills = v.sales * v.payables;
         return { postings: [cr('revenue', v.sales), dr('cogs', cost), dr('receivables', owed), dr('inventory', goods), cr('payables', bills), dr('cash', v.sales - cost - owed - goods + bills)], tax: v.tax };
@@ -170,7 +170,7 @@ export const OPERATIONS: EventKind[] = [
         'bs.receivables': `The bank now collects the ${$(v.amount)}, so it leaves the balance sheet.`,
       }),
       say: (v, c) => `The bank keeps ${$(v.amount * v.discount)}, which is a loss on the sale, so net income is ${by(c.ni)}. On the cash flow statement, receivables fall by ${$(v.amount)}, so cash is ${by(c.cash)}. On the balance sheet, receivables are down ${$(v.amount)} and cash is ${by(c.cash)}, so both sides are ${by(c.assets)}. If the bank could come back to the company for every unpaid bill, it would usually count as a loan: debt would go up and the receivables would stay.`,
-      slips: (v) => [{ line: 'bs.debt', value: v.amount * (1 - v.discount), note: 'That would usually be right if the bank could ask for its money back. Here it takes the risk, so this is a sale.' }],
+      slips: (v) => [{ line: 'bs.debt', value: v.amount * (1 - v.discount), note: 'That would usually be right if the bank could ask for its money back. Here the company gives up control of the receivables: they are beyond the reach of its creditors, the bank can pledge or sell them, and the company keeps no control over them. So this is a sale.' }],
       still: () => ({ 'bs.debt': 'The bank bought the receivables and took the risk, so there is nothing to pay back.', 'cf.debtIssued': 'The bank bought the receivables. Collecting on sales is part of operations, whoever pays.', 'cf.gains': 'Selling receivables is already under operations, so the loss stays there.', 'is.revenue': 'The sales were counted when the goods were delivered.' }),
     }],
   }),
@@ -200,7 +200,7 @@ export const OPERATIONS: EventKind[] = [
         'cf.writeDowns': `Only the severance took cash. The ${$(v.equipment)} write-off did not, so it goes back.`,
         'bs.ppe': `The ${$(v.equipment)} of equipment comes off the books.`,
       }),
-      say: (v, c) => `Together that is ${$(-c.pre)} of charges, so net income is ${by(c.ni)}. The write-off used no cash, so I add back ${$(v.equipment)} on the cash flow statement. Cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment)}, and retained earnings are ${by(c.ni)}. Reported EBITDA is down by the ${$(v.severance)} of severance. A banker would usually add that back as a one-time cost, and ask whether it really is one.`,
+      say: (v, c) => `That is ${$(-c.pre)} of charges, so net income is ${by(c.ni)}. The write-off used no cash, so I add back ${$(v.equipment)}. Cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment)}, and retained earnings are ${by(c.ni)}. EBITDA is down by the ${$(v.severance)} of severance and the ${$(v.equipment)} write-off, ${$(v.severance + v.equipment)} in all. Leaving the write-off out gives adjusted EBITDA, which is down by the ${$(v.severance)} of severance. A banker would usually add the severance back as a one-time cost.`,
       slips: (v) => [
         { line: 'is.ebitda', value: -(v.severance + v.equipment), note: `Bankers leave write-offs out of EBITDA, and so do our statements. Only the ${$(v.severance)} of severance comes off it here.` },
         { line: 'cf.writeDowns', value: v.severance + v.equipment, note: `The severance was paid in cash, so only the ${$(v.equipment)} write-off goes back.` },

@@ -29,6 +29,8 @@ export interface NumberField {
   within?: Within;
   decimals?: number;
   traps?: Trap[];
+  /** Other values that also count, such as the answer worked from figures the question prints rounded. */
+  also?: number[];
 }
 
 export interface Option { text: Rich; correct?: boolean; /** Shown once answered: why this is right, or what makes it tempting. */ why?: Rich }
@@ -45,6 +47,8 @@ export interface FlowLine {
   total?: boolean;
   /** The why for this line. Shown in red pen when it is wrong, and in the worked answer. */
   note?: Rich;
+  /** Other values that also count, such as the answer worked from figures the question prints rounded. */
+  also?: number[];
 }
 
 export type Cell = string | number | { given: number; unit?: Unit; decimals?: number } | (Omit<NumberField, 'label' | 'id'> & { ask: true });

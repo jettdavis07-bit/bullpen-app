@@ -82,7 +82,7 @@ export const INVENTORY: EventKind[] = [
       },
       {
         name: 'The customer pays',
-        ask: (v) => `The customer pays the wholesaler the ${$(v.price)} it owes. What moves, and what does the whole cycle add up to?`,
+        ask: (v) => `The customer pays the wholesaler the ${$(v.price)} it owes. The goods cost ${$(v.cost)}, and the tax rate is ${pct(v.tax)}. What moves, and what does the whole cycle add up to?`,
         entry: (v) => ({ postings: [dr('cash', v.price), cr('receivables', v.price)] }),
         why: (v) => ({ 'bs.receivables': `The customer’s ${$(v.price)} has come in.` }),
         say: (v) => `The profit was counted at the sale, so the income statement does not move. Receivables are down ${$(v.price)} and cash is up ${$(v.price)}, so total assets stay the same. Over the whole cycle, the wholesaler paid ${$(v.cost)}${v.tax ? `, collected ${$(v.price)} and paid ${$((v.price - v.cost) * v.tax)} of tax` : ` and collected ${$(v.price)}`}, so it ends with ${$((v.price - v.cost) * (1 - v.tax))} more cash. That is exactly its net income. Profit and cash differ along the way and meet at the end.`,
@@ -180,7 +180,7 @@ export const INVENTORY: EventKind[] = [
       why: (v) => ({
         'is.cogs': `LIFO charges the newest goods first, and those cost the most, so cost of goods sold is ${$(v.gap)} higher.`,
         'cf.inventory': `The extra ${$(v.gap)} of cost came out of inventory and took no cash with it, so it goes back.`,
-        'bs.inventory': `The older, cheaper goods are the ones left on the books, so inventory is ${$(v.gap)} lower.`,
+        'bs.inventory': `The older, cheaper goods are the ones left on the books, so this year’s inventory is ${$(v.gap)} lower than it would be under FIFO.`,
       }),
       say: (v, c) => `LIFO charges the newest goods first, and when costs are rising those are the most expensive ones. Cost of goods sold is up ${$(v.gap)}, so net income is ${by(c.ni)}. On the cash flow statement, the ${$(v.gap)} lower inventory goes back, so cash is ${by(c.cash)}, all of it tax saved. On the balance sheet, inventory is down ${$(v.gap)} and retained earnings are ${by(c.ni)}. The profit looks worse and the cash is better. IFRS does not allow LIFO.`,
       slips: (v) => [

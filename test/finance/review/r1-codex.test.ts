@@ -165,9 +165,9 @@ describe('R1 accounting checks', () => {
   });
 });
 
-// Each case below fails on the reviewed revision. Use R1_STRICT=1 to see the failures.
+// Each case below failed on the reviewed revision. The fixes make them pass, so they now run as ordinary tests.
 describe('R1 counterexamples', () => {
-  const finding = process.env.R1_STRICT === '1' ? it : it.fails;
+  const finding = it;
   finding('accepts a one-decimal cash answer calculated from the lease payment in the question', () => {
     const response = perfect(equipmentLease);
     if (response.kind !== 'flow') throw Error('Expected a statement drill');
