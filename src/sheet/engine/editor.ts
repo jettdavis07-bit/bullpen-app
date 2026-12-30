@@ -94,6 +94,14 @@ export class Editor {
     return null;
   }
 
+  /** For a command that put a formula in by another way than typing: gives the cell the format that typing it there would have. */
+  borrowFormat(at: Ref): void {
+    const sheet = this.sheet(at.sheet), c = contentAt(sheet, at.row, at.col);
+    if (!c?.formula || c.look.num) return;
+    const num = this.borrowed(sheet, c.formula.tree);
+    if (num) this.put(sheet, at.row, at.col, { ...c, look: restyled(c.look, { num }) }, true);
+  }
+
   /** Exactly this value or formula, no guessing. Text with an equals sign in front is a formula. An apostrophe in front keeps it text. */
   set(at: Ref, v: Typed): void {
     const sheet = this.sheet(at.sheet);
