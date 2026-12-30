@@ -82,7 +82,7 @@ function totalReason(l: LineInfo, m: Moves): Rich {
     if (ps.length === 1) return ps[0].total ? `${l.name} ${is(l)} ${by(x)}, the same as ${ps[0].word}, because nothing in between moves.` : `${l.name} ${is(l)} ${by(x)}, because ${phrase(ps[0])}.`;
     return `${cap(list(ps.map(phrase)))}, so ${l.word} ${is(l)} ${by(x)}.`;
   }
-  if (ps.length === 1 && l.id === 'cf.change') return `Only ${ps[0].word} moves, so cash changes by ${signed(x)}.`;
+  if (ps.length === 1 && l.id === 'cf.change') return `Only ${ps[0].word} moves, so cash is ${by(x)}.`;
   if (ps.length === 1) return `Only one line moves ${isSide(l.id) ? 'on this side' : 'in this section'}: ${ps[0].word}, ${signed(m[ps[0].id])}${end}.`;
   return `${cap(printed(ps, m))} add up to ${signed(x)}${end}.`;
 }

@@ -4,12 +4,14 @@ import type { Exercise } from './exercise';
 import type { Verdict } from './check';
 import { pack, think, unpack, type Mind, type Packed, type Start, type Sure, type Where } from './mastery';
 import { use as capability } from './platform';
-import { deviceDisk, kit as makeKit, Store, type Source } from './store';
+import { deviceDisk, kit as makeKit, Store, type Source, type SyncState } from './store';
 import type { SkillId, TopicId } from './skills';
 import { dayOf, HOUR, now, today, type Day } from './time';
 
 export const store = new Store();
 export const kit = makeKit(store);
+/** Where the last change is: on this device, on its way to the account, or saved there. */
+export const syncState: Source<SyncState> = { get: () => store.state, on: (f) => store.on('$state', f) };
 
 // ------------------------------------------------------------------------------------------------ the person
 

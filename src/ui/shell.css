@@ -1,0 +1,142 @@
+/* The workbook: a page, and the sheet tabs under it. */
+:root {
+  --dock: 48px;
+}
+.no-dock {
+  --dock: 0px;
+}
+#main {
+  min-block-size: 100dvh;
+  padding-block-end: calc(var(--dock) + env(safe-area-inset-bottom, 0px));
+  outline: none;
+}
+.skip {
+  position: fixed;
+  z-index: 90;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  padding: 10px 16px;
+  background: var(--mark);
+  color: var(--on-mark);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.dock {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  block-size: calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline: max(4px, env(safe-area-inset-left, 0px)) max(4px, env(safe-area-inset-right, 0px));
+  background: var(--well);
+  border-block-start: 1px solid var(--rule-2);
+}
+.dock-all {
+  display: grid;
+  align-items: center;
+}
+.dock-strip {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-strip::-webkit-scrollbar {
+  display: none;
+}
+/* The tab you are on is cut from the same paper as the page above it. */
+.tab {
+  position: relative;
+  flex: none;
+  padding-inline: 18px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  font-weight: 500;
+  border-inline-end: 1px solid var(--rule-2);
+}
+.tab:first-child {
+  border-inline-start: 1px solid var(--rule-2);
+}
+.tab[aria-current] {
+  background: var(--paper);
+  color: var(--blue);
+  font-weight: 650;
+  margin-block-start: -1px;
+  box-shadow: inset 0 -3px 0 var(--blue-fill);
+}
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .tab:not([aria-current]):hover {
+    color: var(--blue);
+    background: color-mix(in oklab, var(--paper) 55%, transparent);
+  }
+}
+.dock-status {
+  align-self: center;
+  padding-inline: 12px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+.dock-status.stuck {
+  color: var(--red);
+}
+@media (max-width: 719px) {
+  .dock-status:not(.stuck) {
+    display: none;
+  }
+}
+.pad-up .dock {
+  display: none;
+}
+.pop hr {
+  margin-block: 6px;
+}
+.menu-item.on {
+  font-weight: 650;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  margin-block-end: var(--s5);
+}
+.page-tools {
+  flex: 0 1 280px;
+}
+.lead {
+  font-size: 1.125rem;
+  max-inline-size: 36rem;
+  margin-block-end: var(--s6);
+}
+.skill-head {
+  display: grid;
+  gap: var(--s3);
+  margin-block-start: var(--s4);
+}
+.skill-head .lead {
+  margin: 0;
+}
+.q-short {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.prefs {
+  display: grid;
+  gap: var(--s6);
+}
+.prefs > section {
+  display: grid;
+  gap: var(--s3);
+  padding-block-start: var(--s4);
+  border-block-start: 1px solid var(--rule);
+}

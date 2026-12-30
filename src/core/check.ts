@@ -54,7 +54,7 @@ export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | '
   return undefined;
 }
 
-const show = (f: Pick<NumberField, 'answer' | 'unit' | 'decimals'>): string => fmt(f.answer, f.unit, { decimals: f.decimals });
+const show = (f: Pick<NumberField, 'answer' | 'unit' | 'decimals'>): string => fmt(f.answer, f.unit, { decimals: f.decimals, trim: f.decimals == null });
 
 function verdict(marks: Mark[], score: number, right = score >= 0.999, note?: Rich): Verdict {
   const wrong = marks.filter((m) => !m.ok).length;
@@ -77,7 +77,7 @@ function number(t: NumberTask, values: Record<string, string>): Verdict {
 
 function choice(t: ChoiceTask, picked: number[]): Verdict {
   const set = new Set(picked);
-  const marks: Mark[] = t.options.map((o, i) => ({ at: String(i), ok: !!o.correct === set.has(i), note: set.has(i) || o.correct ? o.why : undefined })).filter((m) => set.has(+m.at) || t.options[+m.at].correct);
+  const marks: Mark[] = t.options.map((o, i) => ({ at: String(i), ok: !!o.correct === set.has(i), note: o.why })).filter((m) => set.has(+m.at) || t.options[+m.at].correct || !!m.note);
   const good = t.options.filter((o) => o.correct).length, hits = picked.filter((i) => t.options[i]?.correct).length, bad = picked.length - hits;
   const score = t.many ? Math.max(0, (hits - bad) / Math.max(1, good)) : hits ? 1 : 0;
   const right = hits === good && bad === 0;
@@ -88,7 +88,7 @@ function flow(t: FlowTask, values: Record<string, string>): Verdict {
   const unit = t.unit ?? 'usdm';
   const marks = t.lines.filter((l) => l.ask).map((l) => {
     const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point
-    const m = field(typed, { answer: l.answer, unit, decimals: 1 }, l.id);
+    const f = { answer: l.answer, unit, decimals: 1 }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) };
     if (!m.ok && !values[l.id]?.trim()) return { ...m, note: l.note ?? 'This line moves.' };
     return m.ok ? m : { ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) };
   });
@@ -155,7 +155,8 @@ function rapid(t: RapidTask, values: string[]): Verdict {
 export const tidy = (s: string): string => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9%/ ]+/g, ' ').replace(/\b(the|a|an|its|of|to)\b/g, ' ').replace(/\s+/g, ' ').trim();
 function word(t: WordTask, value: string): Verdict {
   const v = tidy(value), right = !!v && t.accept.some((a) => tidy(a) === v || (v.length > 5 && distance(tidy(a), v) <= (v.length > 9 ? 2 : 1)));
-  return { score: right ? 1 : 0, right, headline: right ? 'Right.' : 'Not that word.', marks: [{ at: 'value', ok: right, want: right ? undefined : t.accept[0] }] };
+  const exact = t.accept.some((a) => tidy(a) === v);
+  return { score: right ? 1 : 0, right, headline: !right ? 'Not that word.' : exact ? 'Right.' : `Right. It is written “${t.accept[0]}”.`, marks: [{ at: 'value', ok: right, want: right ? undefined : t.accept[0] }] };
 }
 function distance(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 3) return 9;

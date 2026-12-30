@@ -62,6 +62,9 @@ export function fmt(x: number | null | undefined, unit: Unit = 'num', o: FmtOpti
 /** For sentences: no trailing zeros, a minus sign and not parentheses. `say(12, 'usdm')` is "$12m". */
 export const say = (x: number, unit: Unit = 'num', decimals?: number): string => fmt(x, unit, { trim: true, parens: false, decimals });
 
+/** For drawing: "-$40m" and "5 - 3" with a real minus sign that stays with its number. Hyphens inside words are left alone. */
+export const minus = (s: string): string => s.replace(/(^|[\s(=:/])-(?=[$.\d])/g, '$1−\u2060').replace(/ - /g, ' − ');
+
 /** A change, with its sign: "+$10m", "-$4m", "no change". */
 export function delta(x: number, unit: Unit = 'usdm', decimals?: number): string {
   return roundTo(x, (decimals ?? DECIMALS[unit]) + (unit === 'pct' ? 2 : 0)) === 0 ? 'no change' : fmt(x, unit, { trim: true, sign: true, decimals });
@@ -89,6 +92,7 @@ export function clock(seconds: number): string {
 }
 /** 4 as "4 min", 95 as "1 h 35 min". */
 export function minutes(min: number): string {
+  if (min > 0 && min < 0.75) return 'under a minute';
   const m = Math.max(0, Math.round(min)), h = Math.floor(m / 60);
   return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 }

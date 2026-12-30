@@ -9,7 +9,7 @@ async function walk(dir) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) out.push(...(await walk(p)));
+    if (e.isDirectory()) { if (e.name !== 'generated') out.push(...(await walk(p))); } // what a script writes is not counted
     else if (/\.(tsx?|css|html|mjs)$/.test(e.name)) out.push(p);
   }
   return out;

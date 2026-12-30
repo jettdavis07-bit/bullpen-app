@@ -1,0 +1,75 @@
+/** The first screen. One button, the truth about where you stand, and what is coming up. */
+import { useMemo, useState } from 'preact/hooks';
+import { dates, isDone, me, mindSource, nextDate, toys } from '~/core/app';
+import { list, many, minutes, plain } from '~/core/fmt';
+import { readiness } from '~/core/mastery';
+import { nextSkill } from '~/core/planner';
+import { hash } from '~/core/rng';
+import { go } from '~/core/router';
+import { skill, slug, type SkillId } from '~/core/skills';
+import { inDays, longDay, today, weekday } from '~/core/time';
+import { lessonList } from '~/generated/catalog';
+import { Glass } from '~/lucite/Glass';
+import { preview, running, startSession } from '~/practice/run';
+import { Button, LinkButton } from '~/ui/controls';
+import { usePhone, useSource, useTitle } from '~/ui/hooks';
+import { Hallway } from './Hallway';
+
+const TIMES = [5, 10, 20];
+
+export function Today() {
+  const who = useSource(me), mind = useSource(mindSource), run = useSource(running), phone = usePhone(), day = today();
+  useSource(dates); useSource(toys);
+  useTitle('Today');
+  const [length, setLength] = useState(who.minutes), seed = hash(`${day}${mind.attempts.length}${length}`);
+  const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
+  const r = useMemo(() => readiness(mind, who.also), [mind, who.also]);
+  const next = nextDate(), first = !mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0;
+  const about = [...new Set(plan.map((p) => skill(p.item.skills[0]).name.toLowerCase()))], secs = plan.reduce((a, p) => a + p.seconds, 0);
+  const lesson = lessonList.find((l) => l.id === nextLesson(nextSkill(mind, who.also)));
+  return (
+    <div class="today">
+      <section class="hero on-field">
+        <div class="hero-inner">
+          <div class="hero-words">
+            <p class="hero-day">{next ? <>{weekday(day)}. {next.title}{next.firm ? ` with ${next.firm}` : ''} is {inDays(next.day)}.</> : <>{longDay(day)}.</>}</p>
+            <h1>{first ? 'Let’s see where you stand.' : r.known ? <>If the interview were today, you would get about <span class="hero-n">{plain(r.expect, 0)} of {r.of}</span>.</> : 'You are on your way.'}</h1>
+            {!first && !r.known && <p class="hero-sub">After a couple more sessions this page will tell you how an interview would go.</p>}
+            {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {r.gains[0] ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(r.gains[0].id))}>{skill(r.gains[0].id).name.toLowerCase()}</button>.</> : null}</p>}
+            {run && left > 0 && left < run.lines.length ? (
+              <div class="hero-go"><Button kind="main" size="l" onClick={() => go('session')}>Carry on, {left} left</Button><Button size="l" onClick={() => startSession({ minutes: length, seed })}>Start fresh</Button></div>
+            ) : (
+              <div class="hero-go"><Button kind="main" size="l" disabled={!plan.length} onClick={() => startSession({ minutes: length, seed, look: first, title: first ? 'Where you stand' : 'Warm-up' })}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(length)}`}</Button>
+                {!first && <span class="hero-times" role="group" aria-label="How long">{TIMES.map((t) => <button key={t} type="button" aria-pressed={t === length} onClick={() => setLength(t)}>{t} min</button>)}</span>}</div>
+            )}
+            {plan.length > 0 && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list(about.slice(0, 3))}${about.length > 3 ? ` and ${many(about.length - 3, 'more topic', 'more topics')}` : ''}` : ''}.</p>}
+          </div>
+          <div class="hero-glass"><Glass field="#1f33ff" width={phone ? 300 : 420} height={phone ? 190 : 270} toy={{ shape: 'plate', title: who.name || 'Your name', line: who.target || 'Summer analyst', tint: 0, seed: who.plate }} /></div>
+        </div>
+      </section>
+      <div class="page today-rest">
+        <Hallway />
+        {lesson && (
+          <section class="today-row">
+            <div><h2>{lesson.title}</h2><p class="soft">{lesson.blurb}</p></div>
+            <Button icon="book" onClick={() => go('lesson', slug(lesson.id))}>Lesson, {minutes(lesson.minutes)}</Button>
+          </section>
+        )}
+        <Shelf />
+      </div>
+    </div>
+  );
+}
+const nextLesson = (id: SkillId): SkillId | undefined => (lessonList.some((l) => l.id === id) && !isDone('lesson', id) ? id : lessonList.find((l) => !isDone('lesson', l.id))?.id);
+
+/** The deals closed and tests passed so far, in glass. Not shown until there is one. */
+function Shelf() {
+  const all = toys.all().sort((a, b) => b.at - a.at);
+  if (!all.length) return null;
+  return (
+    <section class="shelf">
+      <div class="spread"><h2>Your shelf</h2><LinkButton onClick={() => go('progress')}>See all {all.length}</LinkButton></div>
+      <div class="shelf-row on-field">{all.slice(0, 5).map((t) => <Glass key={t.id} toy={t} width={170} height={190} field="#1f33ff" />)}</div>
+    </section>
+  );
+}

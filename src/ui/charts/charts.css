@@ -1,0 +1,135 @@
+.chart {
+  display: grid;
+  gap: var(--s2);
+  min-inline-size: 0;
+}
+.chart-title {
+  font-weight: 650;
+  font-size: var(--t-s);
+  font-stretch: 106%;
+}
+.chart-box {
+  position: relative;
+  min-inline-size: 0;
+}
+.chart-box svg {
+  max-inline-size: none;
+  touch-action: pan-y;
+}
+.chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s4);
+  list-style: none;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i,
+.tip i {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+}
+.ax {
+  stroke: var(--rule);
+}
+.ax-0 {
+  stroke: var(--rule-2);
+}
+.ax-t,
+.ax-n,
+.ax-v {
+  font: 400 12px var(--sans);
+  fill: var(--ink-3);
+}
+.ax-n {
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+.ax-v {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.ln {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dot {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--lift);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.tip b {
+  color: var(--ink);
+}
+.heat {
+  font-size: var(--t-s);
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.heat caption {
+  text-align: start;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  padding-block-end: 4px;
+}
+.heat th,
+.heat td {
+  padding: 8px 10px;
+  text-align: end;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.heat th {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.heat th.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+.heat-corner {
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  text-align: start !important;
+}
+.heat-at {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+  font-weight: 700 !important;
+}

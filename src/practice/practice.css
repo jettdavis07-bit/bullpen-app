@@ -1,0 +1,263 @@
+/* A session, and the lists that lead to one. */
+.session {
+  min-block-size: 100dvh;
+  outline: none;
+}
+.session-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: 4px var(--gutter) 4px calc(var(--gutter) - 12px);
+  background: var(--paper);
+}
+.session-steps {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+}
+.session-steps li {
+  flex: 1;
+  block-size: 6px;
+  background: var(--rule);
+}
+.session-steps .now {
+  background: var(--blue-fill);
+}
+.session-steps .done {
+  background: var(--ink-3);
+}
+.session-steps .ok {
+  background: var(--green);
+}
+.session-count {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.session-body {
+  max-inline-size: calc(1120px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(20px, 5vh, 56px) var(--gutter) var(--s8);
+}
+.session-what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s4);
+  margin-block-end: var(--s4);
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.session-what > span:first-child {
+  font-weight: 600;
+}
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s5);
+  padding-block-start: var(--s3);
+  border-block-start: 1px solid var(--rule);
+}
+.retry {
+  display: grid;
+  gap: var(--s4);
+  padding-block-start: var(--s5);
+  border-block-start: 1px solid var(--rule);
+}
+.ask {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: var(--read);
+}
+.ask-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s2);
+  align-items: end;
+}
+.say {
+  display: grid;
+  gap: var(--s3);
+}
+.say > div {
+  display: grid;
+  gap: 0.6em;
+}
+.say-assistant {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.say-user > div {
+  justify-self: end;
+  max-inline-size: 85%;
+  padding: 9px 14px;
+  background: var(--blue-soft);
+  border-radius: var(--r);
+}
+.end-field {
+  background: var(--field);
+  color: var(--on-field);
+  padding: clamp(40px, 12vh, 120px) var(--gutter);
+}
+.end-inner {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+.end-inner h1 {
+  font-size: var(--t-3xl);
+}
+.end-inner p {
+  font-size: 1.1875rem;
+  color: var(--on-field-2);
+  max-inline-size: 36rem;
+}
+.end-inner strong {
+  color: var(--on-field);
+}
+.end-list,
+.end-lines {
+  list-style: none;
+  padding: 0;
+  margin-block-start: var(--s3);
+}
+.end-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  min-block-size: var(--tap);
+  border-block-end: 1px solid var(--rule);
+}
+.end-lines li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--s2);
+  align-items: baseline;
+  padding-block: 9px;
+  border-block-end: 1px solid var(--rule);
+}
+
+/* How well someone knows a skill: four cells that fill up. The word is always beside them. */
+.stand {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.stand-untried {
+  color: var(--ink-3);
+}
+.stand-strong,
+.stand-solid {
+  color: var(--green);
+}
+.stand-cells {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 12px);
+  gap: 2px;
+}
+.stand-cells i {
+  block-size: 12px;
+  border: 1px solid var(--rule-2);
+}
+.stand-cells i.on {
+  background: var(--blue-fill);
+  border-color: var(--blue-fill);
+}
+
+/* Practice: topics as sections, skills as rows */
+.topics {
+  display: grid;
+  gap: var(--s7);
+}
+.topic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding-block-end: var(--s3);
+  border-block-end: 1.5px solid var(--ink);
+}
+.topic-head p {
+  color: var(--ink-2);
+  max-inline-size: 34rem;
+}
+.skill-rows {
+  list-style: none;
+  padding: 0;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px var(--s4);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--rule);
+}
+.skill-row strong {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+.skill-row small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.skill-row .stand {
+  min-inline-size: 7.5em;
+}
+@media (hover: hover) {
+  .skill-row:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (max-width: 639px) {
+  .skill-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .skill-row .stand {
+    display: none;
+  }
+}
+.q-list {
+  list-style: none;
+  padding: 0;
+}
+.q-list > li {
+  border-block-end: 1px solid var(--rule);
+}
+.q-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: baseline;
+  padding-block: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.q-list summary::-webkit-details-marker {
+  display: none;
+}
+.q-list summary .icon {
+  color: var(--blue);
+  transition: transform 0.15s;
+}
+.q-list details[open] summary .icon {
+  transform: rotate(180deg);
+}
+.q-body {
+  display: grid;
+  gap: var(--s4);
+  padding-block: 0 var(--s5);
+  max-inline-size: var(--read);
+}

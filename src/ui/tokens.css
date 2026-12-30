@@ -1,0 +1,146 @@
+/*
+ * Colors, type and space. Everything else uses these names and never a raw color.
+ *
+ * The one rule: blue is yours. Blue text is something you typed or can press; black is worked out for you; green came from somewhere else
+ * and ties out. Red is the pen: it only ever corrects. Yellow marks the one thing to look at.
+ */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; /*       the page */
+  --well: #f4f5f9; /*        sunk areas: inputs, table heads, the tab strip */
+  --lift: #ffffff; /*        things that float: dialogs, menus, cards over the page */
+  --ink: #0c0d12;
+  --ink-2: #474b59; /*       second-rank words */
+  --ink-3: #696e7d; /*       labels and units, still easy to read */
+  --rule: #e2e4eb; /*        hairlines */
+  --rule-2: #c3c7d3; /*      edges of things you can press or type in */
+  --blue: #1f33ff; /*        words and edges */
+  --blue-fill: #1f33ff; /*   behind white words */
+  --blue-press: #1524cc;
+  --blue-soft: #eceeff; /*   chosen, hovered */
+  --field: #1f33ff; /*       the big blue */
+  --on-field: #ffffff;
+  --on-field-2: #ccd2ff;
+  --field-rule: rgb(255 255 255 / 0.26);
+  --mark: #ffe83d;
+  --on-mark: #0c0d12;
+  --mark-soft: #fff6b3; /*   behind highlighted words */
+  --red: #d1192b;
+  --red-soft: #fdecee;
+  --green: #0a7440;
+  --green-soft: #e4f4eb;
+  --shadow: 0 1px 2px rgb(12 13 18 / 0.06), 0 12px 32px -8px rgb(12 13 18 / 0.2);
+
+  /* Charts. These six stay apart for every kind of color sight, but only in this order. A seventh series is grouped into "Other". */
+  --c1: #1f33ff;
+  --c2: #f47230;
+  --c3: #00a383;
+  --c4: #f2a600;
+  --c5: #d6409f;
+  --c6: #008a17;
+  --heat-lo: #ffffff;
+  --heat-hi: #1f33ff;
+
+  --sans: 'Archivo', 'Arial Nova', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --pen: 'Kalam', 'Segoe Print', 'Bradley Hand', cursive;
+  --engrave: 'Libre Caslon Display', 'Libre Caslon Text', Georgia, serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+
+  --t-xs: 0.8125rem; /* 13 */
+  --t-s: 0.9375rem; /*  15 */
+  --t-m: 1rem;
+  --t-l: 1.1875rem; /*  19 */
+  --t-xl: 1.5rem; /*    24 */
+  --t-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem);
+  --t-3xl: clamp(2rem, 1.4rem + 2.6vw, 3.125rem);
+  --t-hero: clamp(2.5rem, 1.5rem + 5vw, 5.25rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+
+  --r: 4px; /*  corners are nearly square, like cells */
+  --tap: 44px;
+  --page: 1080px; /*  widest a screen gets */
+  --read: 41rem; /*   widest a paragraph gets */
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #101116;
+    --well: #191b22;
+    --lift: #1d1f28;
+    --ink: #f0f1f6;
+    --ink-2: #b9bdca;
+    --ink-3: #9095a4;
+    --rule: #282b35;
+    --rule-2: #474c5b;
+    --blue: #9aa5ff;
+    --blue-fill: #3b4dff;
+    --blue-press: #5364ff;
+    --blue-soft: #1e2350;
+    --field: #1a2cdb;
+    --on-field: #ffffff;
+    --on-field-2: #c6cdff;
+    --field-rule: rgb(255 255 255 / 0.24);
+    --mark: #ffe83d;
+    --on-mark: #0c0d12;
+    --mark-soft: #4a4413;
+    --red: #ff7a7a;
+    --red-soft: #3a1a20;
+    --green: #56cf90;
+    --green-soft: #12301f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+    --c1: #6474ff;
+    --c2: #e76624;
+    --c3: #00a888;
+    --c4: #d28e05;
+    --c5: #e24d8b;
+    --c6: #0aac23;
+    --heat-lo: #191b22;
+    --heat-hi: #5364ff;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #101116;
+  --well: #191b22;
+  --lift: #1d1f28;
+  --ink: #f0f1f6;
+  --ink-2: #b9bdca;
+  --ink-3: #9095a4;
+  --rule: #282b35;
+  --rule-2: #474c5b;
+  --blue: #9aa5ff;
+  --blue-fill: #3b4dff;
+  --blue-press: #5364ff;
+  --blue-soft: #1e2350;
+  --field: #1a2cdb;
+  --on-field: #ffffff;
+  --on-field-2: #c6cdff;
+  --field-rule: rgb(255 255 255 / 0.24);
+  --mark: #ffe83d;
+  --on-mark: #0c0d12;
+  --mark-soft: #4a4413;
+  --red: #ff7a7a;
+  --red-soft: #3a1a20;
+  --green: #56cf90;
+  --green-soft: #12301f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+  --c1: #6474ff;
+  --c2: #e76624;
+  --c3: #00a888;
+  --c4: #d28e05;
+  --c5: #e24d8b;
+  --c6: #0aac23;
+  --heat-lo: #191b22;
+  --heat-hi: #5364ff;
+}

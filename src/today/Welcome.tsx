@@ -1,0 +1,54 @@
+/** The first visit: three short questions, then straight into five minutes of work. Everything can be changed later. */
+import { useState } from 'preact/hooks';
+import { dates, me } from '~/core/app';
+import type { Start } from '~/core/mastery';
+import { newId, newSeed } from '~/core/rng';
+import { isDay, today } from '~/core/time';
+import { Glass } from '~/lucite/Glass';
+import { startSession } from '~/practice/run';
+import { Button, Check, TextInput } from '~/ui/controls';
+import { useTitle } from '~/ui/hooks';
+
+const STARTS: { id: Start; name: string; note: string }[] = [
+  { id: 'new', name: 'New to this', note: 'I have heard of a DCF and could not build one.' },
+  { id: 'some', name: 'I know some of it', note: 'I have taken accounting or finance, and it comes and goes.' },
+  { id: 'ready', name: 'I have been studying', note: 'I can walk through the statements and a DCF. I want to find the gaps.' },
+];
+
+export function Welcome() {
+  const [step, go] = useState(0), [name, setName] = useState(''), [target, setTarget] = useState(''), [day, setDay] = useState(''), [energy, setEnergy] = useState(false);
+  useTitle('Welcome');
+  const done = (start: Start) => {
+    me.set({ name: name.trim(), target: target.trim(), start, also: energy ? ['energy'] : [], since: Date.now(), plate: newSeed() % 997 });
+    if (isDay(day) && day >= today()) dates.put(newId('d'), { kind: 'interview', title: 'Interview', day });
+    startSession({ minutes: 5, look: true, title: 'Where you stand' });
+  };
+  return (
+    <main class="welcome on-field">
+      {step === 0 ? (
+        <form class="welcome-in" onSubmit={(e) => { e.preventDefault(); go(1); }}>
+          <h1>Get ready for banking interviews, five minutes at a time.</h1>
+          <p>Bullpen works out what to ask you next, checks your answer line by line, and shows you where it went wrong.</p>
+          <TextInput label="What should the name plate say?" value={name} onInput={setName} max={24} placeholder="Your first name" autoFocus complete="given-name" />
+          <Glass field="#1f33ff" width={340} height={200} toy={{ shape: 'plate', title: name.trim() || 'Your name', line: 'Summer analyst', tint: 0, seed: 1 }} />
+          <div class="row"><Button kind="main" size="l" type="submit">Next</Button></div>
+        </form>
+      ) : step === 1 ? (
+        <form class="welcome-in" onSubmit={(e) => { e.preventDefault(); go(2); }}>
+          <h1>What are you going for?</h1>
+          <TextInput label="The seat you want" value={target} onInput={setTarget} max={40} placeholder="Summer analyst, energy" note="It goes on your name plate, and shapes the practice interviews." />
+          <TextInput label="Your next interview, if you have one" type="date" value={day} onInput={setDay} />
+          <Check checked={energy} onChange={setEnergy}>I am interviewing with energy groups. Add oil and gas.</Check>
+          <div class="row"><Button kind="main" size="l" type="submit">Next</Button><Button size="l" onClick={() => go(0)}>Back</Button></div>
+        </form>
+      ) : (
+        <div class="welcome-in">
+          <h1>Where are you starting from?</h1>
+          <p>This only sets the first few questions. After that, your answers decide.</p>
+          <div class="big-choices">{STARTS.map((s) => <button key={s.id} type="button" class="big-choice" onClick={() => done(s.id)}><strong>{s.name}</strong><span>{s.note}</span></button>)}</div>
+          <div class="row"><Button size="l" onClick={() => go(1)}>Back</Button></div>
+        </div>
+      )}
+    </main>
+  );
+}

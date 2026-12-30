@@ -1,0 +1,40 @@
+/** A glossary word in the text. Press it for a small card with what it means. */
+import type { ComponentChildren } from 'preact';
+import { useId, useState } from 'preact/hooks';
+import { loadGlossary } from '~/generated/glossary';
+import { go } from '~/core/router';
+import { slug } from '~/core/skills';
+import { Popover } from './Popover';
+import { Formula, Rich } from './Rich';
+import { useLoad } from './hooks';
+
+export function Term({ id, children }: { id: string; children: ComponentChildren }) {
+  const [open, set] = useState(false), pop = useId();
+  return (
+    <span class="term-wrap">
+      <button type="button" class="term" aria-expanded={open} aria-controls={open ? pop : undefined} onClick={(e) => { e.stopPropagation(); set(!open); }}>{children}</button>
+      {open && <Popover id={pop} onClose={() => set(false)} label="What it means"><TermCard id={id} onGo={() => set(false)} /></Popover>}
+    </span>
+  );
+}
+
+export function TermCard({ id, onGo }: { id: string; onGo?: () => void }) {
+  const [at, move] = useState(id), { value: g, error } = useLoad(loadGlossary, []);
+  if (error) return <p class="soft">The glossary did not load. Check your connection and try again.</p>;
+  if (g === undefined) return <p class="dim">Looking it up…</p>;
+  const t = g?.term(at);
+  if (!t) return <p class="soft">This word is not in the glossary yet.</p>;
+  return (
+    <div class="term-card">
+      <h3>{t.name}</h3>
+      <Rich text={t.def} />
+      {t.formula && <Formula src={t.formula} big />}
+      {t.example && <div class="term-example"><Rich text={t.example} /></div>}
+      {t.watch && <div class="soft small"><Rich text={t.watch} /></div>}
+      <div class="row term-see">
+        {t.see.map((s) => { const o = g?.term(s); return o && <button key={s} type="button" class="link small" onClick={() => move(s)}>{o.name}</button>; })}
+        <button type="button" class="link small" onClick={() => { onGo?.(); go('skill', slug(t.skill)); }}>Practice this</button>
+      </div>
+    </div>
+  );
+}

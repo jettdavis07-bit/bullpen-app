@@ -75,7 +75,7 @@ describe('what is left blank', () => {
     expect(check(t, { kind: 'flow', values: { 'is.netIncome': '-7.5', 'bs.cash': '2.5', 'bs.ppe': '-10' } }).right).toBe(true);
     const wrong = check(t, { kind: 'flow', values: { 'is.netIncome': '-7.5', 'bs.cash': '2.5', 'bs.ppe': '-7.5' } });
     expect(wrong.right).toBe(false);
-    expect(wrong.marks.find((m) => !m.ok)).toMatchObject({ at: 'bs.ppe', want: '($10.0m)', note: depreciation.why['bs.ppe'] });
+    expect(wrong.marks.find((m) => !m.ok)).toMatchObject({ at: 'bs.ppe', want: '(10)', note: depreciation.why['bs.ppe'] });
   });
 });
 

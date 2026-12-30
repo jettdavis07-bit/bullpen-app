@@ -10,12 +10,15 @@ const all = Object.entries(files).flatMap(([path, m]) => (m.drills ?? []).map((d
 
 it('has no two drills with the same id', () => { const ids = all.map((x) => x.d.id); expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]); });
 
+/** Files that make drills for several topics from one engine. The index puts each drill under its own topic. */
+const SHARED = ['/drills/acct/events.ts'];
+
 for (const { d, path } of all.filter((x) => x.d.id.startsWith(only))) describe(d.id, () => {
   it('is filed where it belongs', () => {
     expect(d.id).toMatch(/^[a-z]+\.[a-z]+\/[a-z0-9-]+$/);
     expect(d.skills[0]).toBe(d.id.split('/')[0]);
     expect(d.skills.every(isSkill)).toBe(true);
-    expect(path).toContain(`/drills/${topicOf(d.skills[0] as SkillId)}/`);
+    if (!SHARED.some((f) => path.endsWith(f))) expect(path).toContain(`/drills/${topicOf(d.skills[0] as SkillId)}/`);
     expect(d.levels.length).toBeGreaterThan(0);
   });
   for (const level of d.levels) it(`level ${level} holds up`, () => {

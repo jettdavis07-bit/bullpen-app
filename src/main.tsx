@@ -1,0 +1,37 @@
+/** Where it starts: open the store, load the list of questions, draw the first screen, then look for Claude and a voice. */
+import { render } from 'preact';
+import { openStore, setCatalog } from '~/core/app';
+import { findClaude } from '~/core/ai';
+import { readCatalog } from '~/core/catalog';
+import { onReload, startWith } from '~/core/platform';
+import { startRouter } from '~/core/router';
+import { findVoice } from '~/core/voice';
+import { rows } from '~/generated/catalog';
+import { Today } from '~/today/Today';
+import { Welcome } from '~/today/Welcome';
+import { Shell, type Screen, type Sheet } from '~/ui/Shell';
+import { draftNow, putDraft } from '~/ui/task/draft';
+
+const SHEETS: Sheet[] = [
+  { id: 'today', name: 'Today' },
+  { id: 'practice', name: 'Practice', also: ['skill', 'lesson'] },
+];
+const SCREENS: Record<string, Screen> = {
+  today: { load: async () => Today },
+  practice: { load: async () => (await import('~/practice/Practice')).Practice },
+  skill: { load: async () => (await import('~/practice/SkillPage')).SkillPage },
+  session: { load: async () => (await import('~/practice/Session')).Session, full: true },
+  preferences: { load: async () => (await import('~/settings/Preferences')).Preferences },
+};
+
+onReload(draftNow);
+startWith((data) => {
+  putDraft(data);
+  setCatalog(readCatalog(rows));
+  startRouter();
+  void openStore().then(() => {
+    render(<Shell sheets={SHEETS} screens={SCREENS} welcome={Welcome} />, document.getElementById('app')!);
+    void findClaude();
+    findVoice();
+  });
+});

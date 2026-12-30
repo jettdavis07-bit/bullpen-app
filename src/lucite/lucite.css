@@ -1,0 +1,22 @@
+.glass {
+  touch-action: pan-y;
+  max-inline-size: none;
+}
+/* Where the browser cannot draw glass: a plain plate with the same words. */
+.glass-plain {
+  display: grid;
+  gap: 6px;
+  place-content: center;
+  text-align: center;
+  padding: 28px 20px;
+  color: #fff;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 42%, rgb(255 255 255 / 0.2));
+  border: 1px solid rgb(255 255 255 / 0.5);
+  box-shadow: 0 18px 30px -12px rgb(0 0 40 / 0.45);
+}
+.glass-plain strong {
+  font: 400 1.75rem / 1.1 var(--engrave);
+}
+.glass-plain span {
+  font-size: var(--t-xs);
+}

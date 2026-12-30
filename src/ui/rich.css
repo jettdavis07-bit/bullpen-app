@@ -1,0 +1,424 @@
+/* Text with markup, math, glossary words, and the red pen. */
+.rich {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75em;
+}
+.rich ul,
+.rich ol {
+  display: grid;
+  gap: 0.4em;
+  padding-inline-start: 1.35em;
+}
+.rich li::marker {
+  color: var(--ink-3);
+}
+.rich h3 {
+  margin-block-start: 0.4em;
+}
+strong {
+  font-weight: 650;
+}
+mark {
+  background: linear-gradient(transparent 12%, var(--mark-soft) 12% 90%, transparent 90%);
+  color: inherit;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 0.08em 0.32em;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+.call {
+  display: grid;
+  gap: 0.35em;
+  padding: var(--s3) var(--s4);
+  background: var(--well);
+  border-radius: var(--r);
+}
+.call-head {
+  font-size: var(--t-s);
+  font-stretch: 106%;
+}
+.call-trap .call-head {
+  color: var(--red);
+}
+.call-say {
+  background: none;
+  border: 1px solid var(--rule-2);
+}
+.call-rule {
+  background: var(--mark-soft);
+}
+.table-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.table {
+  min-inline-size: min(100%, 20rem);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.table th,
+.table td {
+  padding: 7px 14px 7px 0;
+  text-align: start;
+  vertical-align: baseline;
+  border-block-end: 1px solid var(--rule);
+}
+.table th {
+  font-weight: 600;
+  color: var(--ink-2);
+  border-block-end-color: var(--ink);
+  font-size: var(--t-xs);
+}
+.table .r {
+  text-align: end;
+  padding-inline: 14px 0;
+  white-space: nowrap;
+}
+
+/* Glossary words */
+.term {
+  display: inline;
+  color: inherit;
+  text-decoration: underline dotted var(--blue);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-align: start;
+}
+.term:hover,
+.term[aria-expanded='true'] {
+  color: var(--blue);
+}
+.term-card {
+  display: grid;
+  gap: var(--s3);
+}
+.term-example {
+  padding: var(--s3);
+  background: var(--well);
+  border-radius: var(--r);
+}
+.term-see {
+  gap: 2px var(--s4);
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--s2);
+}
+
+/* Math */
+.math {
+  white-space: nowrap;
+}
+.math > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  vertical-align: middle;
+}
+.math-block {
+  overflow-x: auto;
+  padding-block: 0.35em;
+  font-size: 1.0625rem;
+}
+.mn,
+.mnum {
+  font-stretch: 96%;
+}
+.mv {
+  font-family: 'Libre Caslon Text', Georgia, serif;
+  font-style: italic;
+  font-size: 0.98em;
+}
+.mop {
+  margin-inline: 0.22em;
+  color: var(--ink-2);
+}
+.mcomma {
+  margin-inline-end: 0.2em;
+}
+.mfrac {
+  display: inline-grid;
+  justify-items: center;
+  line-height: 1.3;
+}
+.mfrac > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  padding: 0.12em 0.4em;
+}
+.mfrac > span:first-child {
+  border-block-end: 1.25px solid currentColor;
+}
+.mparen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+}
+.mbig {
+  font-size: 1.9em;
+  font-weight: 250;
+  line-height: 1;
+}
+.math sup,
+.math sub {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72em;
+  line-height: 1;
+}
+.math sup {
+  align-self: flex-start;
+}
+.math sub {
+  align-self: flex-end;
+}
+.msqrt {
+  display: inline-flex;
+}
+.msqrt > span:last-child {
+  border-block-start: 1.25px solid currentColor;
+  padding-inline: 0.15em;
+}
+.msum {
+  display: inline-grid;
+  grid-template: auto auto auto / auto auto;
+  align-items: center;
+  justify-items: center;
+}
+.msum-top {
+  font-size: 0.7em;
+  line-height: 1.2;
+  display: inline-flex;
+  grid-column: 1;
+}
+.msum-sign {
+  font-size: 1.5em;
+  line-height: 1;
+  grid-column: 1;
+}
+.msum-body {
+  grid-area: 1 / 2 / 4 / 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  padding-inline-start: 0.25em;
+}
+.mblank {
+  display: inline-block;
+  min-inline-size: 1.6em;
+  text-align: center;
+  color: var(--blue);
+  border-block-end: 2px solid var(--blue);
+}
+
+/* The red pen */
+.pen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pen svg {
+  overflow: visible;
+  max-inline-size: none;
+}
+.pen path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.42s cubic-bezier(0.5, 0.1, 0.3, 1) forwards;
+}
+.pen-green path {
+  stroke: var(--green);
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pen-tick {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.12em;
+}
+.struck {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 0.55em;
+}
+.struck-was {
+  position: relative;
+  text-decoration: none;
+  color: var(--ink-2);
+}
+.struck-want {
+  text-decoration: none;
+  font: 400 1.14em / 1.1 var(--pen);
+  color: var(--red);
+  white-space: nowrap;
+}
+.pen-note {
+  font: 400 1.0625rem / 1.35 var(--pen);
+  color: var(--red);
+}
+.pen-note-green {
+  color: var(--green);
+}
+.pen-note .rich {
+  gap: 0.4em;
+}
+
+/* Cells */
+.cell {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px;
+  min-block-size: var(--tap);
+  padding: 9px 12px;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  color: var(--blue);
+  cursor: text;
+}
+.cell input {
+  min-inline-size: 2.5ch;
+  inline-size: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 1rem;
+  font-weight: 550;
+  text-align: end;
+  outline: none;
+}
+.cell .unit {
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.cell-full .unit {
+  color: var(--blue);
+}
+.cell-on {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.cell-handle {
+  display: none;
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-end: -4px;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--blue-fill);
+  border: 1.5px solid var(--paper);
+}
+.cell-on .cell-handle {
+  display: block;
+}
+.cell-big {
+  min-block-size: 64px;
+  padding: 12px 18px;
+  font-size: 1.75rem;
+  align-items: baseline;
+}
+.cell-big input {
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-stretch: 104%;
+}
+.cell-line {
+  min-block-size: 36px;
+  padding: 5px 8px;
+}
+.cell-done {
+  border-color: transparent;
+  background: none;
+  cursor: auto;
+  padding-inline: 0;
+}
+.cell-ok {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+}
+@media (pointer: coarse) {
+  .cell-line {
+    min-block-size: 42px;
+  }
+}
+
+/* The number pad */
+.pad {
+  position: fixed;
+  z-index: 55;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 6px;
+  max-inline-size: 560px;
+  margin-inline: auto;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--well);
+  border-block-start: 1px solid var(--rule-2);
+  touch-action: manipulation;
+  user-select: none;
+  animation: rise 0.16s var(--ease);
+}
+.pad-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pad-side {
+  display: grid;
+  grid-template-rows: 1fr 1fr 2fr;
+  gap: 6px;
+}
+.pad-key {
+  display: grid;
+  place-items: center;
+  min-block-size: 48px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--lift);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 550;
+}
+.pad-key:active {
+  background: var(--blue-soft);
+}
+.pad-small {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.pad-go {
+  background: var(--blue-fill);
+  border-color: var(--blue-fill);
+  color: #fff;
+  font-size: 1.0625rem;
+}
+.pad-up {
+  --dock: 0px;
+}
+.pad-up body {
+  padding-block-end: 250px;
+}
