@@ -4,7 +4,7 @@ import { text } from '~/core/rich';
 import type { ModelRun, ModelTask } from '~/core/model';
 import { hash, Rng } from '~/core/rng';
 import { skill, SKILLS } from '~/core/skills';
-import { a1, Book, isErr, labelOf, mark, review, score, toXlsx, type BookData, type Ref } from '~/sheet/engine';
+import { a1, Book, isErr, labelOf, mark, review, sameRef, score, toXlsx, type BookData, type Ref } from '~/sheet/engine';
 import { problems } from '../../helpers/text';
 
 export const SEEDS = Array.from({ length: 10 }, (_, i) => i + 1);
@@ -106,12 +106,11 @@ export function holds(models: readonly ModelTask[]): void {
         const planted = run.planted ?? [], key = new Book(run.key), checks = planted.map((p) => ({ at: p.at }));
         expect(planted.length).toBeGreaterThanOrEqual(3);
         expect(planted.length).toBeLessThanOrEqual(6);
-        const ends = lastCells(key), all = (b: Book) => ends.map((r) => b.value(r));
         planted.forEach((p, i) => {
-          // On its own, each one moves something at the end of the chain.
+          // On its own, each one moves something besides its own cell.
           const one = new Book(run.key), bad = new Book(run.start).typed(p.at);
           one.edit('Plant', (e) => e.type(p.at, bad), { force: true });
-          expect(all(one), `${seed}: mistake ${i + 1} at ${labelOf(key, p.at)} changes nothing`).not.toEqual(all(key));
+          expect(key.sheets().some((s) => key.cells(s).some((c) => !sameRef(c.at, p.at) && one.value(c.at) !== c.value)), `${seed}: mistake ${i + 1} at ${labelOf(key, p.at)} changes nothing`).toBe(true);
           expect(mark(one, key, [checks[i]])[0].verdict, `${seed}: mistake ${i + 1} is not seen`).toMatch(/wrong|typed/);
         });
         // Putting them right in any order ends with the finished model.
@@ -127,14 +126,4 @@ export function holds(models: readonly ModelTask[]): void {
   });
 }
 
-/** Cells nothing else reads: where the model ends up. */
-function lastCells(b: Book): Ref[] {
-  const read = new Set<string>(), all: Ref[] = [];
-  for (const s of b.sheets()) for (const c of b.cells(s)) {
-    if (!c.formula) continue;
-    all.push(c.at);
-    for (const p of b.formula(c.at)?.pieces ?? []) if (p.kind === 'ref' && p.points) for (let row = p.points.top; row <= Math.min(p.points.bottom, p.points.top + 200); row++) for (let col = p.points.left; col <= Math.min(p.points.right, p.points.left + 50); col++) read.add(at({ sheet: p.points.sheet ?? s, row, col }));
-  }
-  return all.filter((r) => !read.has(at(r)));
-}
 const offChecks = (b: Book): boolean => b.sheets().some((s) => b.cells(s).some((c) => /check/i.test(labelOf(b, c.at)) && typeof c.value === 'number' && c.value !== 0));

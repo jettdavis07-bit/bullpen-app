@@ -68,8 +68,11 @@ export interface Mistake {
   say: Rich;
   hint: Rich;
 }
-/** The address of a cell for a formula on the sheet `from`: "D12", or "Inputs!D12" from another sheet. */
-export const cellIn = (w: Written, from: string) => (key: string, column?: Label): string => { const at = w.at(key, column); return a1(at, { sheet: at.sheet !== from }); };
+/** The address of a cell for a formula on the sheet `from`: "D12", or "Inputs!D12" from another sheet. A cell without a year is there once, so it comes with dollar signs. */
+export const cellIn = (w: Written, from: string) => (key: string, column?: Label): string => {
+  const at = w.at(key, column), text = a1(at, { sheet: at.sheet !== from });
+  return column === undefined ? text.replace(/([A-Z]+)(\d+)$/, '$$$1$$$2') : text;
+};
 /** Somebody else's model, with mistakes in it. Everything can be changed, as in real life. */
 export function broken(w: Written, mistakes: readonly Mistake[], answer: Rich): ModelRun {
   const key = new Book(w.data);
