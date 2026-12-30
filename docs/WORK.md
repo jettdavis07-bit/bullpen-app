@@ -45,10 +45,11 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | DL1, DL2 | The deal simulator: eight written deals, and new ones made up on the spot | `docs/reports/dl1.md`, `dl2.md` |
 | L2 to L4 | 38 lessons: enterprise value, valuation, discounted cash flow, buyouts, mergers, markets | `docs/reports/l2.md` to `l4.md` |
 | D2 to D5, D7 | 211 drills: enterprise value, valuation, discounted cash flow, buyouts, mergers, markets | `docs/reports/d2.md` to `d5.md`, `d7.md` |
+| L5 to L7 | 32 lessons: oil and gas, founder finance, mental math, fit, life on the desk | `docs/reports/l5.md` to `l7b.md` |
+| D6, D8 to D10 | 174 drills on the same subjects | `docs/reports/d6.md`, `d6b.md`, `d8.md` to `d10.md` |
 
 ## Claude, now and next
 
-| Part | What it is | Brief |
-|---|---|---|
-| D6, D8, D9 | Drills for oil and gas, founders, life on the desk and fit | `docs/briefs/d2-drills.md` |
-| L5 to L7 | Lessons for oil and gas, founders, mental math, fit and life on the desk | `docs/briefs/l2-lessons.md` |
+| Part | What it is |
+|---|---|
+| Checks | A pass through the whole app on a phone and a laptop, and whatever the reviews find |

@@ -13,7 +13,7 @@ import { sumProblems } from '../helpers/sums';
 import { blockProblems, taskProblems } from '../helpers/task';
 
 type Values = Record<string, number>;
-const DRAWS = 20, SETTINGS = 60, SEARCH = 20_000;
+const DRAWS = Number(process.env.DRAWS ?? 20), SETTINGS = 60, SEARCH = 20_000;
 /** Steps where the reader has something to do. A line-by-line working and a conversation are both reading. */
 const DOING: ReadonlySet<LessonStep['type']> = new Set(['try', 'play']);
 const seeds = Array.from({ length: DRAWS }, (_, i) => i + 1);

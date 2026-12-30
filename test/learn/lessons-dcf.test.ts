@@ -225,10 +225,10 @@ describe('discounting: $700 or $1,000, and the laundromats', () => {
   });
   it('puts a year of daily cash in the middle of the year', () => {
     const daily = (r: number) => { const q = (1 + r) ** (-1 / 365); return ((120 / 365) * q * (1 - 1 / (1 + r))) / (1 - q); };
-    shows(year, {}, [114.44, 109.09, -5.4]); // 120 / 1.1
+    shows(year, {}, [114.44, 109.09, -5.3]); // 120 / 1.1, and the difference of the two as printed: 109.1 - 114.4
     shows(year, { month: 6 }, [114.44, 114.42, 0]); // 120 / 1.1^0.5
     shows(year, { month: 0 }, [114.44, 120, 5.6]);
-    everywhere(year, 91, ({ month, rate }) => { const right = daily(rate), yours = 120 / (1 + rate) ** (month / 12); return [right, yours, Math.round((yours - right) * 10) / 10 || 0]; }, (s, { month }, [, , off]) => {
+    everywhere(year, 91, ({ month, rate }) => { const right = daily(rate), yours = 120 / (1 + rate) ** (month / 12); return [right, yours, Math.round((Math.round(yours * 10) / 10 - Math.round(right * 10) / 10) * 10) / 10 || 0]; }, (s, { month }, [, , off]) => {
       if (month === 6) { fits(s); return expect(s).toMatch(/even out/); }
       fits(s, ...(month ? [month] : []), Math.abs(off)); expect(/too low/.test(s)).toBe(month > 6); expect(/too high/.test(s)).toBe(month < 6);
     });
