@@ -3,16 +3,17 @@ import { glossary } from '~/content/glossary';
 import { readCatalog, type CatalogItem } from '~/core/catalog';
 import { placeOf } from '~/core/router';
 import { screens as firms } from '~/firms/screens';
-import { lessonList, rows } from '~/generated/catalog';
+import { lessonList, modelList, rows } from '~/generated/catalog';
 import { screens as interviews } from '~/interview/screens';
+import { screens as models } from '~/models/screens';
 import { screens as progress } from '~/progress/screens';
 import { screens as puzzle } from '~/puzzle/screens';
 import { screens as wordScreens } from '~/words/screens';
-import { lessons, look, pages, practice, skills, words, type Entry } from '~/find/entries';
+import { lessons, look, models as modelEntries, pages, practice, skills, words, type Entry } from '~/find/entries';
 import { problems } from '../helpers/text';
 
 const started: CatalogItem[] = [], catalog = readCatalog(rows);
-const all: Entry[] = [...pages, ...words(glossary), ...skills, ...lessons(lessonList), ...practice(catalog, (c) => started.push(c))];
+const all: Entry[] = [...pages, ...words(glossary), ...skills, ...lessons(lessonList), ...modelEntries(modelList), ...practice(catalog, (c) => started.push(c))];
 const ids = (q: string): string[] => look(all, q).map((e) => e.id), first = (q: string): string | undefined => ids(q)[0];
 
 describe('find anything', () => {
@@ -20,7 +21,8 @@ describe('find anything', () => {
     expect(['net debt', 'Net Debt', 'nwc', 'ebitda', 'goodwill', 'wacc', 'accretion', 'covenant'].map(first)).toEqual(['word:net-debt', 'word:net-debt', 'word:net-working-capital', 'word:ebitda', 'word:goodwill', 'word:wacc', expect.stringMatching(/^word:accreti/), 'word:covenant']);
   });
   it('knows a page by what people call it', () => {
-    expect(['mock interview', 'settings', 'dark mode', 'behavioral questions', 'glossary', 'mistakes', 'networking', 'puzzle', 'camera'].map(first)).toEqual(['page:interviews', 'page:preferences', 'page:preferences', 'page:stories', 'page:words', 'page:missed', 'page:firms', 'page:puzzle', 'page:interviews']);
+    expect(['mock interview', 'settings', 'dark mode', 'behavioral questions', 'glossary', 'mistakes', 'networking', 'puzzle', 'camera', 'excel', 'modeling test'].map(first)).toEqual(['page:interviews', 'page:preferences', 'page:preferences', 'page:stories', 'page:words', 'page:missed', 'page:firms', 'page:puzzle', 'page:interviews', 'page:models', 'page:models']);
+    expect(ids('modeling test')).toContain('model:acct.five-years'); expect(ids('balance sheet does not balance')[0]).toBe('model:acct.unbalanced');
   });
   it('brings both the topic and the place to write it down', () => { expect(ids('tell me about yourself')).toEqual(expect.arrayContaining(['skill:fit.story', 'page:stories'])); });
   it('forgives a typo', () => { expect(['goodwil', 'mock intervew', 'covenent'].map(first)).toEqual(['word:goodwill', 'page:interviews', 'word:covenant']); });
@@ -41,7 +43,7 @@ describe('find anything', () => {
   });
   it('lists everything once, and every page leads somewhere', () => {
     expect(new Set(all.map((e) => e.id)).size).toBe(all.length);
-    const there = new Set(['today', 'practice', 'preferences', ...[firms, interviews, progress, puzzle, wordScreens].flatMap(Object.keys)]);
+    const there = new Set(['today', 'practice', 'preferences', ...[firms, interviews, models, progress, puzzle, wordScreens].flatMap(Object.keys)]);
     for (const p of pages) { expect(there.has(placeOf(`#${p.id.slice(5)}`).screen), p.id).toBe(true); expect(problems(`${p.note}`)).toEqual([]); }
   });
   it('starts the drill or the question that was picked', () => {

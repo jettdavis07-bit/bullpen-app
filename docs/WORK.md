@@ -36,12 +36,14 @@ A model that did not write something sees the mistakes its author cannot. A stud
 | G1 | Glossary: 491 terms | `docs/reports/g1.md` |
 | F4 | Oil, gas and power engines | `docs/reports/f4.md` |
 | F5 | Bonds, credit, share sales, cap tables, unit economics | `docs/reports/f5.md` |
+| M1 | The screens for building models: step by step, against the clock, somebody else’s mistakes | `docs/reports/m1.md` |
+| M2 | Eight accounting models | `docs/reports/m2.md` |
 
 ## Claude, now and next
 
 | Part | What it is | Brief |
 |---|---|---|
-| M1 to M5 | Models to build, tests against the clock, models with mistakes in them | `docs/briefs/m-models.md` |
+| M3 to M5 | Models to build for valuation, buyouts, mergers, energy, markets and founders | `docs/briefs/m-models.md` |
 | K1 | The keyboard trainer | `docs/briefs/m-models.md` |
 | DL1, DL2 | The deal simulator | `docs/briefs/dl-deals.md` |
 | L2 to L7 | Lessons for the other eleven topics | `docs/briefs/l2-lessons.md` |

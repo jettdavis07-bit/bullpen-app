@@ -231,7 +231,7 @@ function NameBox({ s, focus }: { s: SheetState; focus(): void }) {
     }
     focus();
   };
-  return <input class="sh-name" type="text" aria-label="Active cell. Type an address to go there, or a name for what is selected" title="Type an address to go there, or a name for what is selected" autocomplete="off" spellcheck={false} value={text ?? now} onFocus={(e) => { if (s.typing && !s.settle()) { focus(); return; } set(now); const el = e.currentTarget; requestAnimationFrame(() => el.select()); }} onInput={(e) => set(e.currentTarget.value)} onBlur={() => set(null)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } if (e.key === 'Escape') { e.preventDefault(); set(null); focus(); } }} />;
+  return <input class="sh-name" type="text" aria-label="Active cell. Type an address to go there, or a name for what is selected" title="Type an address to go there, or a name for what is selected" autocomplete="off" spellcheck={false} value={text ?? now} onFocus={(e) => { if (s.typing && !s.settle()) { focus(); return; } set(now); const el = e.currentTarget; requestAnimationFrame(() => { if (document.activeElement === el) el.select(); }); }} onInput={(e) => set(e.currentTarget.value)} onBlur={() => set(null)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } if (e.key === 'Escape') { e.preventDefault(); set(null); focus(); } }} />;
 }
 
 const keep = (e: Event) => e.preventDefault();

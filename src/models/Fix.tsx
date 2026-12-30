@@ -40,9 +40,9 @@ export function Fix({ desk }: { desk: Desk }) {
     </section>
   );
   const side = !k.begun ? (
-    <Note desk={desk}><div class="row"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Look for them</Button></div></Note>
+    <Note desk={desk}><div class="row model-foot"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Look for them</Button></div></Note>
   ) : over ? (
-    <Ending desk={desk} just={ended} score={[planted.length - k.shown.length, `of ${planted.length} found by you`]} title={`All ${planted.length} are put right.`}>{stories}{changed}</Ending>
+    <Ending desk={desk} just={ended} score={k.shown.length === planted.length ? 'This time every one of them was shown to you' : [planted.length - k.shown.length, `of ${planted.length} found by you`]} title={`All ${planted.length} are put right.`}>{stories}{changed}</Ending>
   ) : (
     <section class="stack model-step">
       <h2>{found ? `${many(left, 'mistake')} to go` : `There are ${planted.length} mistakes in here`}</h2>

@@ -38,8 +38,8 @@ export function nameOf(book: Book, at: Ref, from?: Ref): string {
   const label = titleOf(book, at), place = `\`${a1(at, { sheet: !!from && from.sheet !== at.sheet })}\``;
   return label.startsWith('cell ') ? place : `${label} (${place})`;
 }
-/** A value the way its cell shows it. */
-export const shown = (v: Value, look: Look): string => (v === null ? 'nothing' : show(v, look.num).text.trim());
+/** A value the way its cell shows it, except that the dash for zero in a column of numbers is a zero in a sentence. */
+export const shown = (v: Value, look: Look): string => (v === null ? 'nothing' : show(v, look.num).text.trim().replace(/^[-–—]$/, '0'));
 const code = (s: string): string => `\`${s.replace(/`/g, "'")}\``;
 const placed = (r: Range, home: string): string => code(a1(r, { sheet: r.sheet !== home }));
 

@@ -12,11 +12,14 @@ function short(label: string, own: string): string {
   return year && label.endsWith(`, ${year}`) ? label.slice(0, -year.length - 2) : label;
 }
 
+/** An amount as the sheet shows it. The dash that stands for zero in a column is a zero in a sentence. */
+const amount = (text: string): string => text.trim().replace(/^[-–—]?$/, '0');
+
 export function reading(book: Book, at: Ref): Reading | null {
   const f = book.formula(at);
   if (!f) return null;
   const own = labelOf(book, at), parts: Said[] = [], names = book.names();
-  const cell = (r: Ref): Said => ({ kind: 'ref', words: short(labelOf(book, r), own), number: book.text(r).trim() || '0', at: r });
+  const cell = (r: Ref): Said => ({ kind: 'ref', words: short(labelOf(book, r), own), number: amount(book.text(r)), at: r });
   const say = (p: Piece): Said | null => {
     if (p.kind === 'space') return null;
     if (p.kind === 'ref' && p.points) {
@@ -29,5 +32,5 @@ export function reading(book: Book, at: Ref): Reading | null {
     return { kind: 'sign', words: SIGNS[p.text] ?? (p.kind === 'comma' ? ', ' : p.text), number: SIGNS[p.text] ?? (p.kind === 'comma' ? ', ' : p.text) };
   };
   for (const p of f.pieces) { const s = say(p); if (s) parts.push(s); }
-  return { label: own, parts, result: book.text(at).trim() };
+  return { label: own, parts, result: amount(book.text(at)) };
 }

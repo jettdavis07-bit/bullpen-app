@@ -31,6 +31,8 @@ const ants = (r: Rect, color?: number) => (r.w > 0 && r.h > 0 ? <svg class={`sh-
 export function Over({ shape, view, on }: { shape: Shape; view: Rect; on: Layers }) {
   const box = (r: Omit<Range, 'sheet'>): Rect => cut(shape.rect(r), view), cell = (r: { row: number; col: number }): Rect => shape.rect({ top: r.row, bottom: r.row, left: r.col, right: r.col });
   const { range } = on, sel = box(range), act = cell(on.active), many = range.top !== range.bottom || range.left !== range.right, whole = shape.rect(range);
+  // The pen takes a moment between marks. A whole page of them still takes about a second.
+  const pace = Math.min(60, 1000 / Math.max(1, on.marks.length));
   return (
     <div class="sh-over" aria-hidden="true">
       {on.wanted.map((w) => { const r = cell(w); return r.w && r.h && !w.filled ? <span key={`${w.row},${w.col}`} class="sh-want" style={css({ x: r.x, y: r.y, w: r.w - 1, h: r.h - 1 })} /> : null; })}
@@ -43,9 +45,9 @@ export function Over({ shape, view, on }: { shape: Shape; view: Rect; on: Layers
       {on.marks.map((m, i) => {
         const r = cell(m.at), key = `${m.at.row},${m.at.col}`;
         if (!r.w || !r.h) return null;
-        if (m.look === 'circle') return <span key={key} class="sh-pen" style={css({ x: r.x + 3, y: r.y + 3, w: r.w - 7, h: r.h - 6 })}><PenMark kind="circle" seed={key} delay={i * 60} /></span>;
+        if (m.look === 'circle') return <span key={key} class="sh-pen" style={css({ x: r.x + 3, y: r.y + 3, w: r.w - 7, h: r.h - 6 })}><PenMark kind="circle" seed={key} delay={i * pace} /></span>;
         const size = Math.min(16, r.h - 8), x = on.right(m.at) ? r.x + 4 : r.x + r.w - size - 5;
-        return <span key={key} class="sh-pen" style={css({ x, y: r.y + (r.h - size) / 2 - 1, w: size, h: size })}>{m.look === 'half' ? <b class="sh-half">½</b> : <PenMark kind={m.look === 'right' ? 'tick' : 'cross'} color={m.look === 'right' ? 'green' : 'red'} seed={key} delay={i * 60} />}</span>;
+        return <span key={key} class="sh-pen" style={css({ x, y: r.y + (r.h - size) / 2 - 1, w: size, h: size })}>{m.look === 'half' ? <b class="sh-half">½</b> : <PenMark kind={m.look === 'right' ? 'tick' : 'cross'} color={m.look === 'right' ? 'green' : 'red'} seed={key} delay={i * pace} />}</span>;
       })}
       {/* They start and end at the left of the cells, where they cover the fewest digits. */}
       {on.arrows.length > 0 && (

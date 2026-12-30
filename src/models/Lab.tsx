@@ -45,10 +45,11 @@ export function Lab({ desk }: { desk: Desk }) {
   };
 
   const buttons = look?.done ? <Button kind="main" after="right" onClick={next}>Next step</Button> : <Button kind="main" hot="F9" onClick={check}>Check this step</Button>;
+  const alone = all.filter((c) => !k.shown.includes(place(c))).length;
   const side = !k.begun ? (
-    <Note desk={desk}><div class="row"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Start with the first step</Button></div></Note>
+    <Note desk={desk}><div class="row model-foot"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Start with the first step</Button></div></Note>
   ) : over ? (
-    <Ending desk={desk} just={ended} score={[all.length - all.filter((c) => k.shown.includes(place(c))).length, `of ${all.length} cells done by you`]} first={steps.at(-1)?.after} />
+    <Ending desk={desk} just={ended} score={alone ? [alone, `of ${all.length} cells done by you`] : `This time all ${all.length} cells were filled in for you`} first={steps.at(-1)?.after} />
   ) : (
     <section class="stack model-step" key={n}>
       <h2>Step {n + 1} of {steps.length}</h2>
@@ -84,11 +85,13 @@ function Verdict({ desk, look, total }: { desk: Desk; look: Checked; total: numb
     </div>
   );
 }
+/** What a mark says without its cells, years and amounts. Two cells with the same bare words have the same fault. */
+const bare = (say: string): string => say.replace(/`[^`]*`/g, '`').replace(/\(?-?[$\d][\d.,]*[AE%x]?\)?|[-–]/g, '#');
 /** One mark for each line: when a whole row has the same fault, saying it once is enough. */
 export function rows(marks: readonly Mark[]): (Mark & { more: number })[] {
   const out: (Mark & { more: number })[] = [];
   for (const m of marks) {
-    const same = out.find((x) => x.at.sheet === m.at.sheet && x.at.row === m.at.row && x.verdict === m.verdict);
+    const same = out.find((x) => x.at.sheet === m.at.sheet && x.at.row === m.at.row && x.verdict === m.verdict && bare(x.say) === bare(m.say));
     if (same) same.more++; else out.push({ ...m, more: 0 });
   }
   return out;

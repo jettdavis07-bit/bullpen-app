@@ -83,7 +83,7 @@ export interface View {
   /** F9 was pressed. */
   onCheck?(): void;
   more?: (MenuItem | false | null | undefined)[];
-  /** No reading of formulas during a test. */
+  /** During a test: no reading of formulas, and the note is on the page already. */
   silent?: boolean;
 }
 const NONE: readonly Drawn[] = [], NOWHERE: readonly Ref[] = [];
@@ -124,7 +124,7 @@ export function Frame({ desk, view }: { desk: Desk; view: View }) {
               {narrow && <div class="model-shut"><Button size="s" kind="quiet" after="down" onClick={() => set(false)}>Back to the sheet</Button></div>}
               {view.side}
               {!view.silent && desk.kept.begun && <Explain book={table} at={at} turn={desk.turn} />}
-              {desk.kept.begun && (
+              {desk.kept.begun && !view.silent && (
                 <details class="model-note-again">
                   <summary>What {from.first} wrote</summary>
                   <Rich text={task.note} />

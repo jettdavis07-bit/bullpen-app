@@ -8,7 +8,10 @@ import { Rich } from '~/ui/Rich';
 import { CellList, Frame, Note, type Desk } from './Desk';
 import { Ending } from './Ending';
 import { rows } from './Lab';
-import { drawn, handIn, unfilled, type Result } from './work';
+import { drawn, handIn, holds, unfilled, type Result } from './work';
+
+/** For a sentence. The clock and the lists have the short form. */
+const inWords = (min: number): string => (min === 60 ? 'an hour' : `${min} minutes`);
 
 export function Test({ desk }: { desk: Desk }) {
   const { work: { run, key, book, task }, kept: k, control } = desk, over = !!k.doneAt, limit = task.minutes * 60;
@@ -33,7 +36,7 @@ export function Test({ desk }: { desk: Desk }) {
   );
   const button = <Button kind="main" onClick={() => void hand()}>Hand it in</Button>;
   const side = !k.begun ? (
-    <Note desk={desk}><p class="soft">You have {minutes(task.minutes)}. The clock starts with your first change, and you can stop it.</p><div class="row"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Start the clock</Button></div></Note>
+    <Note desk={desk}><p class="soft">You have {inWords(task.minutes)}. The clock starts with your first change, and you can stop it.</p><div class="row model-foot"><Button kind="main" size="l" onClick={() => { desk.set({ begun: true }); requestAnimationFrame(() => control.current?.focus()); }}>Start the clock</Button></div></Note>
   ) : over && result ? (
     <Ending desk={desk} just={ended} score={[Math.round((k.score ?? 0) * 100), 'of 100 points']} title={(k.score ?? 0) >= 0.995 ? 'Every cell is right.' : (k.score ?? 0) >= 0.8 ? 'You would pass with this.' : 'Here is how it went.'}>
       <Marks desk={desk} result={result} finished={finished} />
@@ -49,7 +52,7 @@ export function Test({ desk }: { desk: Desk }) {
       {left < 0 && <p>In a real test you would stop here. Hand it in as it is, or finish it without the clock. Both are worth doing.</p>}
       <Rich text={task.note} />
       <p class="soft">{empty ? `${many(empty, 'cell that counts is', 'cells that count are')} still empty.` : 'Everything that counts is filled in.'}</p>
-      <div class="row">{button}</div>
+      <div class="row model-foot">{button}</div>
     </section>
   );
   return (
@@ -67,12 +70,12 @@ const also = (m: Mark & { more: number }): string | undefined => (m.more ? `The 
 const where = (r: Ref): string => a1(r, { sheet: true });
 
 function Marks({ desk, result, finished }: { desk: Desk; result: Result; finished: boolean }) {
-  const off = rows(result.marks.filter((m) => m.verdict !== 'right')), right = result.marks.filter((m) => m.verdict === 'right').length, [all, show] = useState(false), some = all ? off : off.slice(0, 6), flaws = result.moved?.flaws ?? [];
+  const off = rows(result.marks.filter((m) => !holds(m))), late = result.marks.filter((m) => m.verdict === 'carried').length, right = result.marks.filter((m) => m.verdict === 'right').length, [all, show] = useState(false), some = all ? off : off.slice(0, 6), flaws = result.moved?.flaws ?? [];
   return (
     <>
       <section class="stack">
-        <h3>{off.length ? 'What went wrong' : 'The marks'}</h3>
-        <p>{right} of {result.marks.length} cells are right{finished ? ', and this is the finished model' : ''}.</p>
+        <h3>{off.length ? 'What to look at' : 'The marks'}</h3>
+        <p>{right} of {result.marks.length} cells are right{finished ? ', and this is the finished model' : ''}.{late > 0 && <> Another {late === 1 ? 'one has the right formula and a number that is off' : `${late} have the right formula and a number that is off`} because of another cell. {late === 1 ? 'It keeps its point.' : 'They keep their points.'}</>}</p>
         {some.length > 0 && <CellList desk={desk} items={some.map((m) => ({ at: m.at, say: m.say, look: m.verdict === 'wrong' || m.verdict === 'blank' ? 'wrong' : 'half', more: also(m) }))} />}
         {!all && off.length > some.length && <p class="small"><LinkButton onClick={() => show(true)}>Show the other {off.length - some.length}</LinkButton></p>}
       </section>

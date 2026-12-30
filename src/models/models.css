@@ -110,6 +110,17 @@
   padding-block: var(--s2);
 }
 
+/* The button that starts it or hands it in stays in reach, however long the words above it are. */
+.model-foot {
+  position: sticky;
+  inset-block-end: 0;
+  padding-block: var(--s3) var(--s4);
+  background: var(--paper);
+}
+.model-side:has(.model-foot) {
+  padding-block-end: 0;
+}
+
 /* A step, and what the pen says about it */
 .model-hint {
   padding: var(--s3) var(--s4);
@@ -249,13 +260,8 @@
     background: var(--paper);
     border-block-end: 1px solid var(--rule);
   }
-  /* The button stays in reach however long the note is. */
-  .model-note > .row:last-child {
-    position: sticky;
-    inset-block-end: 0;
-    margin-block-end: calc(-1 * var(--s5) - env(safe-area-inset-bottom, 0px));
-    padding-block: var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
-    background: var(--paper);
+  .model-foot {
+    padding-block-end: calc(var(--s3) + env(safe-area-inset-bottom, 0px));
   }
   .model-strip {
     display: grid;

@@ -39,7 +39,7 @@ export const repaired = (book: Book, key: Book, planted: readonly Planted[]): bo
 export function strays(book: Book, key: Book, planted: readonly Planted[]): Ref[] {
   const out: Ref[] = [];
   for (const s of key.sheets()) for (const c of key.cells(s)) {
-    if (planted.some((p) => sameRef(p.at, c.at)) || book.typed(c.at) === key.typed(c.at)) continue;
+    if (book.typed(c.at) === key.typed(c.at) || planted.some((p) => sameRef(p.at, c.at))) continue;
     // A formula written another way is no harm. A number typed over one is, even when it is the right number.
     if (!c.formula ? book.value(c.at) !== c.value : !holds(mark(book, key, [{ at: c.at }])[0])) out.push(c.at);
   }

@@ -13,13 +13,13 @@ import { Rich } from '~/ui/Rich';
 import { takeFile, type Desk } from './Desk';
 import { nextModel, PASS, slugOf } from './state';
 
-export function Ending({ desk, just, score, title = 'That is the whole model.', first, children }: { desk: Desk; /** It was finished a moment ago, so the reader lands here. */ just: boolean; /** What they managed: the number, and what it is out of. */ score: readonly [number, string]; title?: string; /** The first thing to notice. */ first?: RichText; children?: ComponentChildren }) {
+export function Ending({ desk, just, score, title = 'That is the whole model.', first, children }: { desk: Desk; /** It was finished a moment ago, so the reader lands here. */ just: boolean; /** What they managed: the number and what it is out of, or a sentence. */ score: readonly [number, string] | string; title?: string; /** The first thing to notice. */ first?: RichText; children?: ComponentChildren }) {
   const { work: { task, run, book }, kept: k } = desk, next = nextModel(modelList, task.id), head = useRef<HTMLHeadingElement>(null), dark = useDark(), toy = task.kind === 'test' && (k.score ?? 0) >= PASS ? toys.one(`sheet:${task.id}`) : undefined;
   useEffect(() => { if (just) head.current?.focus({ preventScroll: true }); }, [just]);
   return (
     <section class="stack model-end">
       <h2 ref={head} tabIndex={-1}>{title}</h2>
-      <p class="model-score"><strong>{score[0]}</strong> {score[1]}, in {minutes(k.ms / 60_000)}</p>
+      {typeof score === 'string' ? <p>{score}, in {minutes(k.ms / 60_000)}.</p> : <p class="model-score"><strong>{score[0]}</strong> {score[1]}, in {minutes(k.ms / 60_000)}</p>}
       {toy && <div class="model-toy" style={{ background: dark ? SHELF.dark : SHELF.light }}><Glass toy={toy} width={300} height={260} field={dark ? SHELF.dark : SHELF.light} /></div>}
       {first && <Rich text={first} />}
       <Rich text={run.answer} />
