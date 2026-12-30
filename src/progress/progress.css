@@ -189,6 +189,11 @@
 .raise > li > div:first-child {
   flex: 1 1 15rem;
 }
+@media (max-width: 34rem) {
+  .raise > li > div:first-child {
+    flex-basis: 100%;
+  }
+}
 .raise-name {
   font-weight: 600;
   text-decoration: none;
