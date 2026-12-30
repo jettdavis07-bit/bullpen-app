@@ -46,7 +46,7 @@ const VOTERS: { who: string; heads: readonly [number, number]; owed: readonly [n
 ];
 type Vote = { owed: number; voted: number; yes: number; heads: number; ayes: number };
 /** A group accepts when those who say yes hold at least two-thirds of the money that votes and are more than half of the voters. */
-const accepts = (v: Vote): boolean => v.yes * 3 >= v.voted * 2 - 1e-9 && v.ayes * 2 > v.heads;
+const enoughMoney = (v: Vote): boolean => v.yes * 3 >= v.voted * 2, enoughVoters = (v: Vote): boolean => v.ayes * 2 > v.heads;
 /** Six ways a vote can go. In half of them the group accepts. */
 const VOTES: Record<string, (v: Vote) => boolean> = {
   clear: (v) => v.yes >= 0.72 * v.voted && v.yes <= 0.95 * v.voted && v.ayes >= 0.56 * v.heads && v.ayes < v.heads,
@@ -58,9 +58,9 @@ const VOTES: Record<string, (v: Vote) => boolean> = {
 };
 function ballot(rng: Rng, who: (typeof VOTERS)[number], how: string) {
   const v = draw(rng, (r) => { const owed = r.int(who.owed[0], who.owed[1]), voted = how === 'absent' ? Math.round(owed * r.step(0.4, 0.7, 0.05)) : Math.round(owed * r.step(0.8, 1, 0.05)), heads = r.int(who.heads[0], who.heads[1]); return { owed, voted, yes: r.int(Math.floor(voted / 2), voted), heads, ayes: r.int(Math.floor(heads * 0.3), heads) }; }, (v) => v.voted < v.owed && VOTES[how](v));
-  const money = v.yes * 3 === v.voted * 2 ? 'exactly two-thirds' : pct(v.yes / v.voted, 0), enough = v.yes * 3 >= v.voted * 2, most = v.ayes * 2 > v.heads;
+  const money = v.yes * 3 === v.voted * 2 ? 'exactly two-thirds' : pct(v.yes / v.voted, 0), enough = enoughMoney(v), most = enoughVoters(v);
   return {
-    text: `${who.who} are owed ${usd(v.owed)}. ${usd(v.voted)} of that votes, and ${usd(v.yes)} says yes. In all, ${v.ayes} of ${v.heads} voters say yes`, bin: accepts(v) ? 'yes' : 'no',
+    text: `${who.who} are owed ${usd(v.owed)}. ${usd(v.voted)} of that votes, and ${usd(v.yes)} says yes. In all, ${v.ayes} of ${v.heads} voters say yes`, bin: enough && most ? 'yes' : 'no',
     why: `${money.charAt(0).toUpperCase()}${money.slice(1)} of the money that voted says yes${enough ? '' : ', which is less than two-thirds'}. ${v.ayes} of ${v.heads} voters is ${most ? 'more than half' : v.ayes * 2 === v.heads ? 'exactly half, and it has to be more than half' : 'less than half'}.${how === 'absent' ? ` The ${usd(v.owed - v.voted)} that stayed away does not count.` : ''}`,
   };
 }

@@ -383,6 +383,8 @@ describe('companies that cannot pay', () => {
       expect(voted < owed && yes < voted && ayes < heads, String(c.text)).toBe(true);
       // At least two-thirds of the money that voted, and more than half of the voters. Whole numbers, so there is nothing to round.
       expect(c.bin, String(c.text)).toBe(3 * yes >= 2 * voted && 2 * ayes > heads ? 'yes' : 'no');
+      // The reason has to say the same as the answer.
+      expect(/less than|has to be more than half/.test(String(c.why)), `${c.text} | ${c.why}`).toBe(c.bin === 'no');
     }
   });
   it('weeks of cash', () => {

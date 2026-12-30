@@ -133,7 +133,7 @@ export const drills: Drill[] = [
   drill('mkts.macro/news', 'What does the ten-year yield do?', [1], (rng) => {
     const name = companyName(rng), cards = deal(rng, NEWS, { up: 2, down: 2, flat: 2 });
     return {
-      kind: 'sort', prompt: `${name} will sell a bond this month, and its coupon depends on the ten-year Treasury yield. What does each piece of news do to that yield?`,
+      kind: 'sort', prompt: `${name} will sell a bond this month, and its coupon depends on the ten-year Treasury yield. What does each piece of news usually do to that yield?`,
       bins: [{ id: 'up', label: 'It goes up' }, { id: 'down', label: 'It goes down' }, { id: 'flat', label: 'It hardly moves' }], cards,
       hints: ['Ask what the news does to the rates people expect over the next ten years. Then ask whether they knew it already.', 'Strong economy or more inflation: up. Weak economy or fear: down. No surprise: no move.'],
       solution: solution('Strong news and inflation lift the ten-year yield. Weak news and fear bring it down. What everybody expected does nothing.', cardSteps(cards), 'The ten-year yield moves on surprises about growth, inflation and how much the government borrows.', 'I ask two things. Does the news make people expect higher short rates over the next years? And did they know it already? A strong jobs report lifts the ten-year yield, a scare brings it down, and a cut that everybody expected does nothing.'),
