@@ -32,7 +32,7 @@ describe('the decision', () => {
   });
   it('says what helped and what would worry them, from what happened', () => {
     const w = because(full);
-    expect(w.helped).toBe('Your best moment was your answer on what moves each value. The answer came first and the reason second.');
+    expect(w.helped).toBe('Your best moment was your answer on what moves enterprise value. The answer came first and the reason second.');
     expect(w.worry).toBe('What would worry me is your answer on WACC. You had nothing to say, and it comes up a lot.');
     expect(because(tape(da, story)).helped).toBe('Your best moment was how you introduced yourself. You began with something that is only true of you.');
     expect(because(tape(da, story)).worry).toBe('What would worry me is your answer on depreciation and capex. Take the tax off first: $10m times one minus 25% is $7.5m.');
@@ -41,7 +41,7 @@ describe('the decision', () => {
   });
   it('puts the worry first when it is not a yes, and says nothing it cannot back when it was too short', () => {
     const v = (call: Call): Verdict => ({ call, all: 0.5, tech: 0.5, fit: 0.5, marked: 5 });
-    expect(written(full, v('yes'))).toMatch(/^Your best moment.*Here is what I would still watch\. What would worry me/);
+    expect(written(full, v('yes'))).toMatch(/^Your best moment.*What I would still watch is your answer/);
     expect(written(full, v('no'))).toMatch(/^What would worry me.*Your best moment/);
     expect(written(tape(turn('q:acct.da-01', null, you('x'))), v('short'))).toBe('');
   });

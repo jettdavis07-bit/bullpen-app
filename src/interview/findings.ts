@@ -51,7 +51,7 @@ export function because(t: Tape): { helped: string; worry: string } {
 export function written(t: Tape, v: Verdict): string {
   const w = because(t);
   if (v.call === 'short') return w.helped;
-  const order = v.call === 'yes' ? [w.helped, w.worry && `Here is what I would still watch. ${w.worry}`] : [w.worry, w.helped];
+  const order = v.call === 'yes' ? [w.helped, w.worry.replace(/^What would worry me is/, 'What I would still watch is')] : [w.worry, w.helped];
   return order.filter(Boolean).join(' ');
 }
 

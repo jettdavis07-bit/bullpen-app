@@ -174,7 +174,7 @@ function Evening({ day, rows, onSit, onRead }: { day: Dated; rows: Seat[]; onSit
     <div class="sd-in">
       <div class="sd-words">
         <Head>{mark ? 'Mark your answers, and they can decide.' : 'They did not hear enough to decide.'}</Head>
-        <p>{mark ? 'Claude was not there to mark them, so you do it. Each question shows what a good answer covers. Tick what you said and be honest: they decide from this and nothing else.' : `${list(thin.map((t) => CAST[t.plan.who].first))} saw too little of you to have a view. Sit down again and the day goes on from there.`}</p>
+        <p>{mark ? `${open.some((t) => t.live) ? 'The marks did not come through' : 'Claude was not there to mark them'}, so you do it. Each question shows what a good answer covers. Tick what you said and be honest: they decide from this and nothing else.` : `${list(thin.map((t) => CAST[t.plan.who].first))} saw too little of you to have a view. Sit down again and the day goes on from there.`}</p>
         <ul class="sd-todo">
           {(mark ? open : thin).map((t, i) => <li key={t.id}><Face who={t.plan.who} size={44} /><span><strong>{CAST[t.plan.who].first}</strong><small>{mark ? `${many(left(t), 'answer')} to mark` : 'Ended early'}</small></span><Button kind={i ? 'plain' : 'main'} onClick={() => (mark ? onRead(t.id) : onSit(t.plan.who))}>{mark ? 'Mark them' : 'Go back in'}</Button></li>)}
         </ul>

@@ -63,7 +63,7 @@ function Opened({ from, top, after, back = `debrief-${from.id}` }: ReportProps &
               <h1>{waits ? 'Your answers still need marking.' : callLine(who, r.verdict.call)}</h1>
               {waits ? (
                 <>
-                  <p>Nobody has judged {many(open.length, 'answer')} yet, because Claude was not there. For each one you see a strong answer and tick what you really said. Then {me.first} gives you the decision.</p>
+                  <p>{tape.live ? `The marks for ${many(open.length, 'answer')} did not come through, so you give them yourself.` : `Nobody has judged ${many(open.length, 'answer')} yet, because Claude was not there.`} For each one you see a strong answer and tick what you really said. Then {me.first} gives you the decision.</p>
                   <div class="row"><Button kind="main" size="l" onClick={() => mark(open)}>Mark {many(open.length, 'answer')}</Button></div>
                 </>
               ) : busy ? <p role="status">{me.first} is finding the words<span class="btn-dots" aria-hidden="true"><i /><i /><i /></span></p> : words && <p>{neat(words)}</p>}
