@@ -488,7 +488,7 @@ export class SheetState {
       const clip = this.book.clip(rangeOf(first));
       for (const r of cells) if (!sameRef(r, first)) { if (made) e.paste(clip, r, 'formulas'); else e.type(r, closed(t.text)); }
       // In order and after all are in, so that one that reads the cell above finds its format.
-      for (const r of cells) e.borrowFormat(r);
+      e.borrowFormat(cells);
     });
     this.tell();
   }
@@ -564,9 +564,10 @@ export class SheetState {
     const empty = (at: Ref) => this.book.typed(at) === '', last = cells.filter((c) => c.row === r.bottom), under = r.top < r.bottom && last.every(empty), blank = cells.every(empty);
     const row = under || r.bottom === LAST_ROW ? r.bottom : r.bottom + 1;
     this.edit('Sum', (e) => {
-      const total = (at: Ref, of: Range) => { e.set(at, `=SUM(${a1(of)})`); e.borrowFormat(at); };
-      if (blank) { for (const at of cells) { const s = sumFor(this.book, at); if (s) total(at, s); } return; }
-      for (const { col } of last) { const at = { sheet: this.sheet, row, col }; if (empty(at)) total(at, { sheet: this.sheet, top: r.top, bottom: row - 1, left: col, right: col }); }
+      const totals: Ref[] = [], total = (at: Ref, of: Range) => { e.set(at, `=SUM(${a1(of)})`); totals.push(at); };
+      if (blank) for (const at of cells) { const s = sumFor(this.book, at); if (s) total(at, s); }
+      else for (const { col } of last) { const at = { sheet: this.sheet, row, col }; if (empty(at)) total(at, { sheet: this.sheet, top: r.top, bottom: row - 1, left: col, right: col }); }
+      e.borrowFormat(totals);
     });
     this.tell();
   }

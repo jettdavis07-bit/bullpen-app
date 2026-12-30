@@ -86,7 +86,7 @@ export class Editor {
     if (entry.formula) {
       const f = readFormula(entry.value as string);
       if (isTrouble(f)) return f;
-      const num = borrow && !look.num ? this.borrowed(sheet, f.tree) : undefined;
+      const num = borrow && !look.num ? this.borrowed(sheet, f.tree, this.settleOnce()) : undefined;
       this.put(sheet, at.row, at.col, contentFrom(entry.value, num ? restyled(look, { num }) : look, this.tidy));
       return null;
     }
@@ -94,12 +94,19 @@ export class Editor {
     return null;
   }
 
-  /** For a command that put a formula in by another way than typing: gives the cell the format that typing it there would have. */
-  borrowFormat(at: Ref): void {
-    const sheet = this.sheet(at.sheet), c = contentAt(sheet, at.row, at.col);
-    if (!c?.formula || c.look.num) return;
-    const num = this.borrowed(sheet, c.formula.tree);
-    if (num) this.put(sheet, at.row, at.col, { ...c, look: restyled(c.look, { num }) }, true);
+  /**
+   * For a command that put formulas in by another way than typing: gives each cell the format that typing it there would have, one after the other.
+   * With =B2 filled into B1:B3 and only B4 formatted, the upper cells look before the lower ones have a format and so get none, which we accept.
+   */
+  borrowFormat(cells: readonly Ref[]): void {
+    // New looks leave no number stale, so the whole list needs the book worked out only once.
+    const settle = this.settleOnce();
+    for (const at of cells) {
+      const sheet = this.sheet(at.sheet), c = contentAt(sheet, at.row, at.col);
+      if (!c?.formula || c.look.num) continue;
+      const num = this.borrowed(sheet, c.formula.tree, settle);
+      if (num) this.put(sheet, at.row, at.col, { ...c, look: restyled(c.look, { num }) }, true);
+    }
   }
 
   /** Exactly this value or formula, no guessing. Text with an equals sign in front is a formula. An apostrophe in front keeps it text. */
@@ -370,12 +377,14 @@ export class Editor {
     if (!s) throw new Error(`There is no sheet called ${name}.`);
     return s;
   }
-  /** The number format a formula typed on this sheet takes over. */
-  private borrowed(on: Sheet, tree: Node): string | undefined {
-    const find = (name: string) => this.find(name);
-    // Once is enough, since nothing changes while the cells are read. Each time does the volatile formulas again.
+  /** Works the book out the first time it is called and not again, because each time does the volatile formulas over. */
+  private settleOnce(): () => void {
     let settled = false;
-    const settle = () => { if (!settled) this.settle(); settled = true; };
+    return () => { if (!settled) this.settle(); settled = true; };
+  }
+  /** The number format a formula typed on this sheet takes over. */
+  private borrowed(on: Sheet, tree: Node, settle: () => void): string | undefined {
+    const find = (name: string) => this.find(name);
     return borrowedFormat(tree, {
       named: (name) => this.world.names.get(name.toLowerCase())?.tree,
       *inside(p) {

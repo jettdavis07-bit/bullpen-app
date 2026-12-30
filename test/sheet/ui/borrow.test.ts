@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { range, ref } from '~/sheet/engine';
 import type { SheetState } from '~/sheet/ui/state';
 import { play, shown, stateOf, typed, type Cells } from './hands';
@@ -56,6 +56,32 @@ describe('Alt and = over several cells gives each total the format it adds up', 
   it('leaves a total that has a format', () => {
     const s = play(sheetWith(block, { ...given, A3: PCT }, 'A3'), 'Shift+Right Alt+=');
     expect(formats(s, 'A3', 'B3')).toEqual([PCT, TENTHS]);
+  });
+});
+
+describe('filling a long block stays quick', () => {
+  /** Ctrl+Enter of =A1 down column B, beside `rows` values in column A. */
+  const block = (rows: number, value: (row: number) => string | number) => {
+    const s = sheetWith(Object.fromEntries(Array.from({ length: rows }, (_, i) => [`A${i + 1}`, value(i)])), { [`A1:A${rows}`]: DOLLARS }, 'B1');
+    s.select(range(`B1:B${rows}`, 'Model'));
+    return play(s, '=A1');
+  };
+  it('looks only at the cells a formula reads, and not down the whole column for each one', () => {
+    const rows = 300, s = block(rows, (i) => i), sheet = s.book.calc.sheetNamed('Model')!;
+    let looked = 0;
+    sheet.columns[0] = new Proxy(sheet.columns[0], { get: (column, key) => { if (typeof key === 'string' && /^\d+$/.test(key)) looked++; return Reflect.get(column, key); } });
+    play(s, 'Ctrl+Enter');
+    expect(formats(s, `B${rows}`)).toEqual([DOLLARS]);
+    expect(looked).toBeLessThan(rows * 20);
+  });
+  it('works the book out as often for a long block as for a short one', () => {
+    const times = (rows: number) => {
+      const s = block(rows, () => '=TODAY()'), run = vi.spyOn(s.book.calc, 'run');
+      play(s, 'Ctrl+Enter');
+      expect(formats(s, `B${rows}`)).toEqual([DOLLARS]);
+      return run.mock.calls.length;
+    };
+    expect(times(60)).toBe(times(3));
   });
 });
 

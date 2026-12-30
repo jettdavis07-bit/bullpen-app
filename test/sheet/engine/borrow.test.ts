@@ -105,4 +105,29 @@ describe('a typed formula takes over the number format of what it adds', () => {
     expect(['C1', 'C2', 'D1', 'E1'].map((c) => b.look(at(c)).num)).toEqual([undefined, undefined, undefined, undefined]);
     expect(b.value(at('E1'))).toBe(5);
   });
+  it('takes the format of the answers of a sensitivity table, also of one made a moment earlier', () => {
+    // A2 = A1 * 10, worked out again for 2 and 3 in place of A1.
+    const b = bookOf({ A1: 1, A2: '=A1*10', B4: '=A2', A5: 2, A6: 3 }, { 'B5:B6': TENTHS });
+    b.edit('Table', (e) => { e.table(block('A4:B6'), null, at('A1')); e.type(at('D1'), '=SUM(B5:B6)'); });
+    expect([b.value(at('D1')), b.look(at('D1')).num]).toEqual([50, TENTHS]);
+    expect(enter(b, 'D2', '=B5')).toBe(TENTHS);
+  });
+  it('takes one step back where a loop that settles was worked out in the middle of the edit', () => {
+    // B1 = C1 / 2 + D1 and C1 = B1 come to rest at twice D1.
+    const b = bookOf({ B1: '=C1/2+D1', C1: '=B1', D1: 1 }, { 'B1:D1': TENTHS }, { iterate: { max: 100, change: 0.001 } });
+    b.edit('Type', (e) => { e.set(at('D1'), 5); e.type(at('E1'), '=B1'); });
+    expect(b.value(at('E1'))).toBeCloseTo(10, 2);
+    expect(b.look(at('E1')).num).toBe(TENTHS);
+    b.undo();
+    expect([b.typed(at('D1')), b.typed(at('E1')), b.look(at('E1'))]).toEqual(['1', '', {}]);
+    expect(b.value(at('B1'))).toBeCloseTo(2, 2);
+    expect(b.value(at('C1'))).toBeCloseTo(2, 2);
+  });
+  it('takes the whole edit back when it is refused after the book was worked out in the middle of it', () => {
+    const b = bookOf({ A1: 1, B1: '=A1*2', D1: 7 }, { B1: DOLLARS });
+    b.edit('Lock', (e) => e.lock(M, ['D1']), { force: true });
+    const change = b.edit('Type', (e) => { e.set(at('A1'), 10); e.type(at('C1'), '=B1'); e.set(at('D1'), 0); });
+    expect(change.refused).toBe('D1 is fixed for the test and cannot be changed.');
+    expect([b.value(at('A1')), b.value(at('B1')), b.typed(at('C1')), b.look(at('C1'))]).toEqual([1, 2, '', {}]);
+  });
 });
