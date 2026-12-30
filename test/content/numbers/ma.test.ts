@@ -371,8 +371,8 @@ describe('paying for it', () => {
 
 describe('how a sale runs', () => {
   it('01: the stages and how long they take', () => {
-    const weeks = [[4, 8], [4, 6], [4, 6], [4, 8]], least = weeks.reduce((t, w) => t + w[0], 0) / 4.345, most = weeks.reduce((t, w) => t + w[1], 0) / 4.345 + 3;
-    figures('ma.process-01', '4 to 8 weeks, 4 to 6 weeks, up to 3 months');
+    const weeks = [[4, 12], [4, 6], [4, 6], [4, 8]], least = weeks.reduce((t, w) => t + w[0], 0) / 4.345, most = weeks.reduce((t, w) => t + w[1], 0) / 4.345 + 3;
+    figures('ma.process-01', '4 to 12 weeks, 4 to 8 weeks, 4 to 6 weeks, up to 3 months');
     expect(least).toBeLessThan(6);
     expect(most).toBeGreaterThan(9);
   });
