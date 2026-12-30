@@ -10,7 +10,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { a1, hintAt, nameTrouble, sameRef, type Book, type Hint, type Range, type Ref } from '~/sheet/engine';
+import { a1, hintAt, labelOf, nameTrouble, sameRef, type Book, type Hint, type Range, type Ref } from '~/sheet/engine';
 import { Icon } from '~/ui/Icon';
 import { useEvent, useSize, useTouch } from '~/ui/hooks';
 import { PenNote } from '~/ui/Pen';
@@ -189,6 +189,8 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
     : tight && !still ? <p>The column is too narrow for this number. <button type="button" class="link" onMouseDown={keep} onClick={() => give('fit-column')}>Fit the column</button></p>
     : note ? <p>{note}</p> : null;
   const refs = colored(book, t?.text ?? '', at.sheet);
+  // On a phone the first column is cut off, and two rows can look the same. An empty cell says there what it is for.
+  const name = narrow && !t && !typed && !/^cell /.test(labelOf(book, at)) ? labelOf(book, at) : '';
 
   const [keyboard, setKeyboard] = useState<'text' | 'decimal'>('text'), hold = useRef<HTMLDivElement>(null), [strip, setStrip] = useState(0), lift = useKeyboard(touch && !!t);
   useLayoutEffect(() => { setStrip(hold.current?.offsetHeight ?? 0); });
@@ -201,7 +203,7 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
         <NameBox s={s} focus={focus} />
         {t && <><button type="button" class="sh-do" aria-label="Throw it away" title="Throw it away (Esc)" onMouseDown={(e) => e.preventDefault()} onClick={() => { s.cancel(); focus(); }}><Icon name="close" size={16} /></button><button type="button" class="sh-do" aria-label="Put it down" title="Put it down (Enter)" onMouseDown={(e) => e.preventDefault()} onClick={() => { s.settle(); focus(); }}><Icon name="check" size={16} /></button></>}
         <div class="sh-fx">
-          <TypingBox box={bar} label={`What is in ${a1(at)}`} text={t ? t.text : typed} caret={t?.bar ? t : null} refs={refs} trouble={t?.trouble} mode={keyboard} locked={still}
+          <TypingBox box={bar} label={`What is in ${a1(at)}`} text={t ? t.text : typed} empty={name} caret={t?.bar ? t : null} refs={refs} trouble={t?.trouble} mode={keyboard} locked={still}
             onInput={(text, from, to) => { if (t) s.input(text, from, to); else if (s.begin('edit', text, { bar: true, caret: from })) s.caret(from, to); else redraw((n) => n + 1); }}
             onFocus={() => setTimeout(() => { const b = bar.current; if (!b || document.activeElement !== b) return; if (s.typing) { s.typing.bar = true; s.caret(b.selectionStart, b.selectionEnd); s.tell(); } else if (!still && !s.begin('edit', undefined, { bar: true, caret: b.selectionStart })) focus(); })} />
         </div>

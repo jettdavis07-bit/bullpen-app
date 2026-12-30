@@ -2,7 +2,7 @@
 import { Component, type ComponentChildren, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { me, syncState } from '~/core/app';
-import { go, router } from '~/core/router';
+import { go, landing, router } from '~/core/router';
 import type { SyncState } from '~/core/store';
 import { useKeys, useLoad, useMedia, useSource } from './hooks';
 import { Button, Waiting } from './controls';
@@ -12,7 +12,7 @@ import { Keypad } from './Keypad';
 import { Popover } from './Popover';
 
 export interface Sheet { id: string; name: string; /** Other screens that belong to this tab. */ also?: string[] }
-export interface Screen { load(): Promise<ComponentType>; /** Fills the window: no tabs. */ full?: boolean }
+export interface Screen { load(): Promise<ComponentType>; /** Fills the window: no tabs. */ full?: boolean; /** Stays on the page while the second half of the address changes, so that a search box keeps what is typed in it. */ stays?: boolean }
 
 /** Loads with the first use: most visits never need it. */
 const find = (): void => { void import('~/find/Find').then((m) => m.openFind()); };
@@ -22,24 +22,39 @@ async function load(name: string, s: Screen): Promise<ComponentType> { const c =
 
 export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly Sheet[]; screens: Record<string, Screen>; welcome: ComponentType }) {
   const place = useSource(router), who = useSource(me), name = screens[place.screen] ? place.screen : 'today', screen = screens[name];
+  const address = `${name}-${(!screen.stays && place.arg) || ''}`, before = useRef(address);
   useTheme(who.theme);
   useEffect(() => { document.documentElement.classList.toggle('no-dock', !!screen.full || !who.since); }, [screen, who.since]);
+  // Whoever moves with the keyboard starts at the top of the new page, and not in the tabs they came from. A page that puts the focus somewhere itself has done so by now.
+  useEffect(() => {
+    if (before.current === address) return;
+    before.current = address;
+    const at = document.activeElement;
+    if (!at || at === document.body || at.closest('.dock')) document.getElementById('main')?.focus({ preventScroll: true });
+  }, [address]);
   // Not in the middle of an interview or a test: those fill the window.
   useKeys((k, e) => { if (k === '/' || (k.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey)) { find(); return true; } }, !screen.full && !!who.since);
   if (!who.since) return <><Welcome /><Dialogs /><Toasts /><Keypad /></>;
   return (
     <>
       <a class="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the page</a>
-      <main id="main" tabIndex={-1}><Boundary key={`${name}-${place.arg ?? ''}`}><Show name={name} screen={screen} /></Boundary></main>
+      <main id="main" tabIndex={-1}><Boundary key={address}><Show name={name} screen={screen} address={address} /></Boundary></main>
       {!screen.full && <Tabs sheets={sheets} at={name} />}
       <Keypad /><Dialogs /><Toasts />
     </>
   );
 }
 
-function Show({ name, screen }: { name: string; screen: Screen }) {
+function Show({ name, screen, address }: { name: string; screen: Screen; address: string }) {
   const { value: Page, error, again } = useLoad(() => load(name, screen), [name]), Now = loaded.get(name) ?? Page;
-  useEffect(() => { scrollTo(0, 0); }, [name]);
+  // What fills the page can still be on its way, so it is tried again for a moment.
+  useEffect(() => {
+    const y = landing();
+    let left = 40, id = 0;
+    const land = () => { scrollTo(0, y); if (scrollY < y - 2 && left-- > 0) id = requestAnimationFrame(land); };
+    land();
+    return () => cancelAnimationFrame(id);
+  }, [address]);
   if (error) return <div class="page read stack"><h1>This page did not load</h1><p>Check your connection and try again. Your work is safe on this device.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button></div></div>;
   return Now ? <Now /> : <div class="page"><Waiting>Opening</Waiting></div>;
 }

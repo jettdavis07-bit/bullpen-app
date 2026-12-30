@@ -24,8 +24,9 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
   const free = (r: Map<number, Drawn>, col: number): boolean => { const c = r.get(col); return !c || (c.value === null && !c.formula); };
   return rows.map((row) => {
     const cells = byRow.get(row), y = shape.rowY(row), full = shape.rowH(row);
-    if (!cells) return <div key={row} role="row" aria-rowindex={row + 1} />;
+    if (!cells) return <div key={row} />;
     const out: JSX.Element[] = [];
+    let real = false; // a row is one for whoever listens only when it has a cell of its own here
     for (const [col, c] of cells) {
       let x = shape.colX(col), w = shape.colW(col);
       if (!w) continue;
@@ -39,6 +40,7 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
         if (!inside && (b < left || a > right || !text)) continue;
       } else if (!inside) continue;
       const ink = c.ink ?? look.ink;
+      real ||= inside;
       out.push(
         <div key={col} role={inside ? 'gridcell' : undefined} aria-colindex={inside ? col + 1 : undefined} aria-hidden={inside ? undefined : true} data-at={inside ? `${colName(col)}${row + 1}` : undefined}
           class={`sh-c sh-${where}${ink ? ` ink-${ink}` : ''}${look.bold ? ' is-bold' : ''}${look.italic ? ' is-italic' : ''}${look.underline ? ' is-under' : ''}${c.split !== undefined && !formulas ? ' is-split' : ''}${text.startsWith('##') ? ' is-tight' : ''}${w > shape.colW(col) ? ' is-over' : ''}${wraps ? ' is-wrap' : ''}`}
@@ -50,7 +52,7 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
         out.unshift(<b key={`b${col}`} class={`sh-b${look.fill ? ` fill-${look.fill}` : ''}${look.box ? ' line-box' : ''}${look.top ? ` line-top-${look.top}` : ''}${look.bottom ? ` line-bottom-${look.bottom}` : ''}`} style={{ left: `${shape.colX(col) - 1}px`, top: `${y - 1}px`, inlineSize: `${shape.colW(col) + 1}px`, blockSize: `${full + 1}px` }} />);
       }
     }
-    return <div key={row} role="row" aria-rowindex={row + 1}>{out}</div>;
+    return <div key={row} role={real ? 'row' : undefined} aria-rowindex={real ? row + 1 : undefined}>{out}</div>;
   });
 }
 
@@ -74,11 +76,11 @@ export function RowHeads({ shape, rows, chosen, groups }: { shape: Shape; rows: 
   return (
     <>
       {rows.map((r) => (
-        <div key={r} role="rowheader" aria-rowindex={r + 1} data-do="row" data-i={r} class={`sh-h${r >= chosen[0] && r <= chosen[1] ? ' on' : ''}`} style={{ top: `${shape.rowY(r)}px`, blockSize: `${shape.rowH(r)}px` }}>
+        <div key={r} role="row" aria-rowindex={r + 1} class="sh-as"><div role="rowheader" data-do="row" data-i={r} class={`sh-h${r >= chosen[0] && r <= chosen[1] ? ' on' : ''}`} style={{ top: `${shape.rowY(r)}px`, blockSize: `${shape.rowH(r)}px` }}>
           {groups.some(([a, b, shut]) => !shut && r >= a && r <= b) && <u />}
           {r + 1}
           {groups.map(([a, b, shut]) => (b + 1 === r ? <button key={`${a}`} type="button" tabIndex={-1} class="sh-fold" data-do="fold" data-axis="rows" data-a={a} data-b={b} aria-label={`${shut ? 'Open' : 'Fold away'} rows ${a + 1} to ${b + 1}`}>{shut ? '+' : '−'}</button> : null))}
-        </div>
+        </div></div>
       ))}
     </>
   );

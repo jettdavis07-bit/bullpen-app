@@ -68,7 +68,7 @@ function Home() {
         <p class="soft">{xs.length ? 'Press a square when a story can answer that kind of question. Press a name on the left to practice it.' : 'Each row is a kind of question. Start with the one you can answer already.'}</p>
         <div class="st-scroll">
           <table class="st-grid" onKeyDown={move} aria-describedby={xs.length > 1 ? 'st-keys' : undefined}>
-            {xs.length > 0 && <thead><tr><th scope="col"><span class="vh">What they ask for</span></th>{xs.map((s, i) => <th key={s.id} scope="col"><button type="button" onClick={() => go('stories', s.id)} aria-label={`Story ${i + 1}: ${s.title || 'untitled'}`}><b>{i + 1}</b><span>{s.title || 'Untitled'}</span></button></th>)}</tr></thead>}
+            {xs.length > 0 && <thead><tr><th scope="col"><span class="vh">What they ask for</span></th>{xs.map((s, i) => <th key={s.id} scope="col"><button type="button" onClick={() => go('stories', s.id)} aria-label={`Story ${i + 1} ${s.title || 'Untitled'}`}><b>{i + 1}</b> <span>{s.title || 'Untitled'}</span></button></th>)}</tr></thead>}
             <tbody>
               {rows.map((g, r) => (
                 <tr key={g.id} class={xs.length && g.id === open[0]?.id ? 'next' : undefined}>

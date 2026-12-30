@@ -1,5 +1,5 @@
 /** Every word in the glossary, to look up or to be asked. On a wide screen the card stands beside the list; on a phone it is a page of its own. */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { many, plain } from '~/core/fmt';
 import { back, go, router } from '~/core/router';
 import { TOPICS, topicOf, type TopicId } from '~/core/skills';
@@ -16,6 +16,8 @@ import { known } from './asking';
 const QUIZ = 'quiz';
 /** Kept while the app is open, so that coming back from a card finds the list as it was. */
 let kept: { query: string; topic: TopicId | '' } = { query: '', topic: '' };
+/** On a phone a card takes the place of the list. This is how far down the list they were. */
+let left = 0;
 
 export function Words() {
   const { arg } = useSource(router), { value: g, error, again } = useLoad(loadGlossary, []), wide = useMedia('(min-width: 900px)');
@@ -27,6 +29,7 @@ export function Words() {
   const chosen = arg && arg !== QUIZ ? g?.term(arg) : undefined, now = chosen ?? (wide ? shown[0] : undefined);
   useTitle(arg === QUIZ ? 'Which word is it?' : chosen?.name ?? 'Words');
   useEffect(() => { if (chosen && wide) list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [chosen?.id, wide]);
+  useLayoutEffect(() => { if (wide) return; if (arg) scrollTo(0, 0); else if (left) { scrollTo(0, left); left = 0; } }, [arg, wide, !!g]);
   if (error) return <div class="page read stack"><h1>Words</h1><p>The glossary did not load. Check your connection and try again.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button></div></div>;
   if (!g) return <div class="page"><Waiting>Opening the glossary</Waiting></div>;
   if (arg === QUIZ) return <div class="page read"><LinkButton onClick={() => go('words')}><Icon name="left" size={16} />Words</LinkButton><Quiz from={here} all={g.glossary} title={topic ? TOPICS.find((t) => t.id === topic)!.name : 'All topics'} onDone={() => go('words')} /></div>;
@@ -34,7 +37,7 @@ export function Words() {
     return (
       <div class="page read words-one">
         <LinkButton onClick={() => back('words')}><Icon name="left" size={16} />Back</LinkButton>
-        {chosen ? <TermCard key={chosen.id} id={chosen.id} onSee={(id) => go('words', id)} /> : <><h1>There is no word by that name</h1><div class="row"><Button onClick={() => go('words')}>See all words</Button></div></>}
+        {chosen ? <TermCard key={chosen.id} id={chosen.id} as="h1" onSee={(id) => go('words', id)} /> : <><h1>There is no word by that name</h1><div class="row"><Button onClick={() => go('words')}>See all words</Button></div></>}
       </div>
     );
   }
@@ -49,10 +52,10 @@ export function Words() {
       <div class="spread words-tools"><p class="soft">{query.trim() ? `${many(shown.length, 'word')} for “${query.trim()}”` : <Standing of={here} />}</p><Button icon="dice" onClick={() => go('words', QUIZ)}>Ask me {Math.min(10, here.length)} of them</Button></div>
       <div class="words-in">
         <ul class="words-list" ref={list}>
-          {shown.map((t) => <li key={t.id}><button type="button" aria-current={now?.id === t.id ? 'true' : undefined} onClick={() => go('words', t.id, { replace: wide && !!arg })}><strong>{t.name}</strong><span><Rich text={t.def} line /></span></button></li>)}
+          {shown.map((t) => <li key={t.id}><button type="button" aria-current={now?.id === t.id ? 'true' : undefined} onClick={() => { left = scrollY; go('words', t.id, { replace: wide && !!arg }); }}><strong>{t.name}</strong><span><Rich text={t.def} line /></span></button></li>)}
         </ul>
         {!shown.length && <p class="soft">Nothing is called “{query.trim()}”{topic ? ' in this topic' : ''}. Try a shorter word, or one that means about the same.</p>}
-        {wide && now && <aside class="words-card" aria-live="polite"><TermCard key={now.id} id={now.id} onSee={(id) => go('words', id)} /></aside>}
+        {wide && now && <aside class="words-card" aria-live="polite"><TermCard key={now.id} id={now.id} as="h2" onSee={(id) => go('words', id)} /></aside>}
       </div>
     </div>
   );

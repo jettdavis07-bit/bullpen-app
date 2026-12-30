@@ -6,7 +6,7 @@ import type { Rich } from '~/core/exercise';
 import { many, plain } from '~/core/fmt';
 import { range, sum } from '~/core/num';
 import { Rng } from '~/core/rng';
-import { companyName } from '~/drills/kit';
+import { companyName, type Sector } from '~/drills/kit';
 
 /** How the number went wrong: two digits the wrong way round, a finger on the next key, the line above copied down, or a total that misses a row. */
 export type SlipId = 'swapped' | 'next-key' | 'line-above' | 'one-short';
@@ -27,14 +27,14 @@ export interface Foot {
 }
 
 /** What the table is about. The rows of each are listed from large to small. */
-const PAGES: readonly { title(name: string): string; unit: string; rows: readonly string[]; cols: readonly string[]; from: number }[] = [
+const PAGES: readonly { title(name: string): string; unit: string; rows: readonly string[]; cols: readonly string[]; from: number; /** What kind of company would have this table. */ of?: Sector }[] = [
   { title: (n) => `${n}, sales by region`, unit: 'in millions of dollars', rows: ['South', 'West', 'Midwest', 'East', 'Abroad'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 90 },
-  { title: (n) => `${n}, sales by product`, unit: 'in millions of dollars', rows: ['Pumps', 'Valves', 'Fittings', 'Meters', 'Repairs'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 120 },
+  { title: (n) => `${n}, sales by product`, unit: 'in millions of dollars', rows: ['Pumps', 'Valves', 'Fittings', 'Meters', 'Repairs'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 120, of: 'industrial' },
   { title: () => 'Wells drilled, by county', unit: 'number of wells', rows: ['Midland', 'Martin', 'Howard', 'Reeves', 'Ward'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 60 },
-  { title: (n) => `${n}, people by office`, unit: 'at the end of the year', rows: ['Houston', 'Dallas', 'Tulsa', 'Denver', 'Midland'], cols: ['Sales', 'Shop', 'Drivers', 'Admin'], from: 70 },
-  { title: (n) => `${n}, capital spending`, unit: 'in thousands of dollars', rows: ['Machines', 'Trucks', 'Roofs', 'Software', 'Other'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 240 },
+  { title: (n) => `${n}, people by office`, unit: 'at the end of the year', rows: ['Houston', 'Dallas', 'Tulsa', 'Denver', 'Midland'], cols: ['Sales', 'Shop', 'Drivers', 'Admin'], from: 70, of: 'industrial' },
+  { title: (n) => `${n}, capital spending`, unit: 'in thousands of dollars', rows: ['Machines', 'Trucks', 'Roofs', 'Software', 'Other'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 240, of: 'industrial' },
   { title: () => 'Fees by group', unit: 'in millions of dollars', rows: ['Energy', 'Industry', 'Health', 'Consumer', 'Software'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 80 },
-  { title: (n) => `${n}, cost of the new plant`, unit: 'in thousands of dollars', rows: ['Building', 'Machines', 'Wiring', 'Permits', 'Repairs'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 300 },
+  { title: (n) => `${n}, cost of the new plant`, unit: 'in thousands of dollars', rows: ['Building', 'Machines', 'Wiring', 'Permits', 'Repairs'], cols: ['Q1', 'Q2', 'Q3', 'Q4'], from: 300, of: 'industrial' },
 ];
 
 const digits = (x: number): string[] => [...String(x)];
@@ -64,7 +64,7 @@ export function makeFoot(seed: number): Foot {
     const wrong = options.filter((w) => slip === 'swapped' || (w - right) % 9 !== 0);
     if (!wrong.length) continue;
     const it = at.pick(wrong);
-    return { seed, title: page.title(companyName(at)), unit: page.unit, rows: [...page.rows, 'Total'], cols: [...page.cols, nc === 4 && page.cols[0] === 'Q1' ? 'Year' : 'Total'], cells: cells.map((r, i) => r.map((x, j) => (i === row && j === col ? it : x))), at: [row, col], right, slip };
+    return { seed, title: page.title(companyName(at, page.of)), unit: page.unit, rows: [...page.rows, 'Total'], cols: [...page.cols, nc === 4 && page.cols[0] === 'Q1' ? 'Year' : 'Total'], cells: cells.map((r, i) => r.map((x, j) => (i === row && j === col ? it : x))), at: [row, col], right, slip };
   }
 }
 

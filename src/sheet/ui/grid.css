@@ -180,6 +180,11 @@
   padding: 0 10px;
 }
 
+/* Rows and cells for whoever listens to the page. They take no room of their own. */
+.sh-as {
+  display: contents;
+}
+
 /* A text box over a drawn copy of its own words. Both have to break their lines at the same places. */
 .sh-type {
   position: relative;
@@ -218,6 +223,10 @@
   caret-color: var(--ink);
   outline: none;
   cursor: text;
+}
+.sh-text::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
 }
 .sh-text::selection {
   background: color-mix(in srgb, var(--blue) 28%, transparent);

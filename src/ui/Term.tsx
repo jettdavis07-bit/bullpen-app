@@ -19,7 +19,7 @@ export function Term({ id, tail, children }: { id: string; /** A period or a com
 }
 
 /** `onSee` takes the related words somewhere else than into this card. */
-export function TermCard({ id, onGo, onSee }: { id: string; onGo?: () => void; onSee?: (id: string) => void }) {
+export function TermCard({ id, onGo, onSee, as: Head = 'h3' }: { id: string; onGo?: () => void; onSee?: (id: string) => void; as?: 'h1' | 'h2' | 'h3' }) {
   const [at, move] = useState(id), { value: g, error } = useLoad(loadGlossary, []);
   if (error) return <p class="soft">The glossary did not load. Check your connection and try again.</p>;
   if (g === undefined) return <p class="dim">Looking it up…</p>;
@@ -27,7 +27,7 @@ export function TermCard({ id, onGo, onSee }: { id: string; onGo?: () => void; o
   if (!t) return <p class="soft">This word is not in the glossary yet.</p>;
   return (
     <div class="term-card">
-      <h3>{t.name}</h3>
+      <Head class="term-name">{t.name}</Head>
       <Rich text={t.def} />
       {t.formula && <Formula src={t.formula} big />}
       {t.example && <div class="term-example"><Rich text={t.example} /></div>}

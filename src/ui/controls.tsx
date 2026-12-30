@@ -168,7 +168,7 @@ export function Menu({ label, icon = 'more', items, children, align = 'end' }: {
   const [open, set] = useState(false);
   return (
     <span class="menu">
-      {children ? <button type="button" class="menu-words" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => set(!open)}>{children}<Icon name="down" size={14} /></button> : <button type="button" class="icon-btn" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onClick={() => set(!open)}><Icon name={icon} /></button>}
+      {children ? <button type="button" class="menu-words" aria-haspopup="menu" aria-expanded={open} onClick={() => set(!open)}><span class="vh">{label}: </span>{children}<Icon name="down" size={14} /></button> : <button type="button" class="icon-btn" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onClick={() => set(!open)}><Icon name={icon} /></button>}
       {open && (
         <Popover role="menu" label={label} onClose={() => set(false)} align={align} width={248}>
           {items.filter((i): i is MenuItem => !!i).map((i) => (

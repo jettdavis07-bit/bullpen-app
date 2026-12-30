@@ -13,8 +13,8 @@ export function Foot({ s, give, again }: { s: SheetState; give(id: CommandId): v
   const look: Look = sum.count > 1 && typeof book.value(s.at) !== 'number' ? (book.cells(s.sheet).find((c) => typeof c.value === 'number' && within(s.range, c.at))?.look ?? {}) : book.look(s.at);
   return (
     <div class="sh-foot">
-      <div class="sh-tabs" role="tablist" aria-label="Sheets" ref={strip}>
-        {book.sheets().map((name) => <button key={name} type="button" role="tab" tabIndex={-1} class="sh-tab" aria-selected={name === s.sheet} onMouseDown={(e) => e.preventDefault()} onClick={() => { s.openSheet(name); again(); }} onDblClick={() => { if (!t && !s.still) give('rename-sheet'); }}>{name}</button>)}
+      <div class="sh-tabs" ref={strip}>
+        <div class="sh-as" role="tablist" aria-label="Sheets">{book.sheets().map((name) => <button key={name} type="button" role="tab" tabIndex={-1} class="sh-tab" aria-selected={name === s.sheet} onMouseDown={(e) => e.preventDefault()} onClick={() => { s.openSheet(name); again(); }} onDblClick={() => { if (!t && !s.still) give('rename-sheet'); }}>{name}</button>)}</div>
         {!s.still && <button type="button" class="sh-tab sh-plus" tabIndex={-1} aria-label="New sheet" title="New sheet" onMouseDown={(e) => e.preventDefault()} onClick={() => give('new-sheet')}><Icon name="plus" size={16} /></button>}
       </div>
       <div class="sh-status">

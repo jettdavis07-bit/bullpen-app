@@ -182,7 +182,7 @@ export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus
   const used = book.used(sheet);
   return (
     <div class="sh-grid" ref={ref} role="grid" aria-label={label} aria-rowcount={Math.max((used?.bottom ?? 0) + 1, 100)} aria-colcount={Math.max((used?.right ?? 0) + 1, 26)} aria-multiselectable="true" aria-readonly={s.still || undefined}>
-      <div class="sh-scroll" ref={scroller} tabIndex={-1} onScroll={(e) => { const { scrollLeft, scrollTop } = e.currentTarget; setScroll((p) => (p.x === scrollLeft && p.y === scrollTop ? p : { x: scrollLeft, y: scrollTop })); }}
+      <div class="sh-scroll" ref={scroller} role="rowgroup" tabIndex={-1} onScroll={(e) => { const { scrollLeft, scrollTop } = e.currentTarget; setScroll((p) => (p.x === scrollLeft && p.y === scrollTop ? p : { x: scrollLeft, y: scrollTop })); }}
         onPointerDown={down} onPointerMove={(e) => { if (drag.current) { pointer.current = { x: e.clientX, y: e.clientY, kind: e.pointerType }; follow(); } }} onPointerUp={(e) => release(e, true)} onPointerCancel={(e) => release(e, false)} onClick={click} onDblClick={twice}
         onMouseDown={(e) => { if (!(e.target as Element).closest('.sh-editor')) e.preventDefault(); }}>
         <div class="sh-size" style={{ inlineSize: `${full.w}px`, blockSize: `${full.h}px` }}>
@@ -197,15 +197,15 @@ export function GridView({ s, label, marks, touch, sizes, keyboard, input, focus
           </div>
           <div class="sh-stick to-top to-left">
             {fr > 0 && fc > 0 && <div class="sh-clip edge-b edge-r" style={{ left: `${head.w}px`, top: `${head.h}px`, inlineSize: `${held.w}px`, blockSize: `${held.h}px` }}>{paneOf('both')}</div>}
-            {fc > 0 && <div class="sh-heads across edge-r" style={{ left: `${head.w}px`, inlineSize: `${held.w}px`, blockSize: `${head.h}px` }}><span class="sh-zero"><ColumnHeads shape={shape} cols={panes.heldCols} chosen={chosen.cols} groups={groups.cols ?? []} still={s.still} /></span></div>}
+            {fc > 0 && <div class="sh-heads across edge-r" role="row" style={{ left: `${head.w}px`, inlineSize: `${held.w}px`, blockSize: `${head.h}px` }}><span class="sh-zero"><ColumnHeads shape={shape} cols={panes.heldCols} chosen={chosen.cols} groups={groups.cols ?? []} still={s.still} /></span></div>}
             {fr > 0 && <div class="sh-heads down edge-b" style={{ top: `${head.h}px`, inlineSize: `${head.w}px`, blockSize: `${held.h}px` }}><span class="sh-zero"><RowHeads shape={shape} rows={panes.heldRows} chosen={chosen.rows} groups={groups.rows ?? []} /></span></div>}
-            <button type="button" tabIndex={-1} class="sh-corner" data-do="all" aria-label="Select everything" style={{ inlineSize: `${head.w}px`, blockSize: `${head.h}px` }} />
+            <div role="row" class="sh-as"><div role="columnheader" class="sh-as"><button type="button" tabIndex={-1} class="sh-corner" data-do="all" aria-label="Select everything" style={{ inlineSize: `${head.w}px`, blockSize: `${head.h}px` }} /></div></div>
           </div>
           {pull && <div class="sh-pull" aria-hidden="true" style={{ left: `${head.w + shape.colX(pull.col) + pull.w}px`, blockSize: `${full.h}px` }} />}
-          <div class={`sh-editor${t && onPage ? ' open' : ''}${t && !onPage ? ' away' : ''}${low ? ' low' : ''}${x - scroll.x > room.w - 320 ? ' far' : ''}`} style={{ left: `${x}px`, top: `${y}px`, minInlineSize: `${shape.colW(at.col) - 1}px`, minBlockSize: `${(shape.rowH(at.row) || sizes.row) - 1}px`, maxInlineSize: `${room2}px` }}>
+          <div role="row" class="sh-as"><div role="gridcell" class="sh-as"><div class={`sh-editor${t && onPage ? ' open' : ''}${t && !onPage ? ' away' : ''}${low ? ' low' : ''}${x - scroll.x > room.w - 320 ? ' far' : ''}`} style={{ left: `${x}px`, top: `${y}px`, minInlineSize: `${shape.colW(at.col) - 1}px`, minBlockSize: `${(shape.rowH(at.row) || sizes.row) - 1}px`, maxInlineSize: `${room2}px` }}>
             <TypingBox box={input} label={`${label}, spreadsheet`} text={t ? t.text : ''} caret={t && !t.bar ? t : null} refs={refs} trouble={t?.trouble} mode={keyboard} onInput={(text, from, to) => s.input(text, from, to)} />
             {t && !touch && under && <div class="sh-under">{under}</div>}
-          </div>
+          </div></div></div>
         </div>
       </div>
       {word && !t && <div class="sh-word">{word}</div>}

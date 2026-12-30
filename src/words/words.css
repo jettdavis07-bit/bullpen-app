@@ -74,8 +74,8 @@
   display: grid;
   gap: var(--s5);
 }
-.words-one .term-card h3,
-.words-card .term-card h3 {
+.words-one .term-name,
+.words-card .term-name {
   font-size: var(--t-xl);
 }
 

@@ -103,12 +103,12 @@ function Longer() {
 
 /** The deals closed and tests passed so far, in glass. Not shown until there is one. */
 function Shelf() {
-  const all = toys.all().sort((a, b) => b.at - a.at), wall = useDark() ? SHELF.dark : SHELF.light;
+  const all = toys.all().sort((a, b) => b.at - a.at), wall = useDark() ? SHELF.dark : SHELF.light, phone = usePhone();
   if (!all.length) return null;
   return (
     <section class="shelf">
       <div class="spread"><h2>Your shelf</h2><LinkButton onClick={() => go('progress')}>See all {all.length}</LinkButton></div>
-      <div class="shelf-row" style={{ background: wall }}>{all.slice(0, 5).map((t) => <Glass key={t.id} toy={t} width={170} height={190} field={wall} />)}</div>
+      <div class="shelf-row" style={{ background: wall }} role="group" aria-label="The newest ones" tabIndex={phone ? 0 : undefined}>{all.slice(0, 5).map((t) => <Glass key={t.id} toy={t} width={170} height={190} field={wall} />)}</div>
     </section>
   );
 }

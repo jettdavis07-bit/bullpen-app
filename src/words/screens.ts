@@ -2,5 +2,5 @@
 import type { Screen } from '~/ui/Shell';
 
 export const screens: Record<string, Screen> = {
-  words: { load: async () => (await import('./Words')).Words },
+  words: { stays: true, load: async () => (await import('./Words')).Words },
 };

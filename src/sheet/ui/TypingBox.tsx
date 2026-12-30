@@ -16,6 +16,8 @@ interface Props {
   box: Holder<HTMLTextAreaElement> & { current: HTMLTextAreaElement | null };
   label: string;
   text: string;
+  /** What stands there in gray while it is empty. */
+  empty?: string;
   /** Where the caret belongs, while this is the box that is being typed in. */
   caret: { from: number; to: number } | null;
   refs: readonly Pointing[];
@@ -26,7 +28,7 @@ interface Props {
   onInput(text: string, from: number, to: number): void;
   onFocus?(): void;
 }
-export function TypingBox({ box, label, text, caret, refs, trouble, mode, locked, onInput, onFocus }: Props) {
+export function TypingBox({ box, label, text, empty, caret, refs, trouble, mode, locked, onInput, onFocus }: Props) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -36,7 +38,7 @@ export function TypingBox({ box, label, text, caret, refs, trouble, mode, locked
   return (
     <span class="sh-type">
       <span class="sh-ghost" aria-hidden="true"><Colored text={text} refs={refs} trouble={trouble} />{'\u200b'}</span>
-      <textarea ref={box} class="sh-text" rows={1} aria-label={label} inputMode={mode} readOnly={locked} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck={false} data-gramm="false"
+      <textarea ref={box} class="sh-text" rows={1} placeholder={empty || undefined} aria-label={label} inputMode={mode} readOnly={locked} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck={false} data-gramm="false"
         onInput={(e) => { const t = e.currentTarget; onInput(t.value, t.selectionStart, t.selectionEnd); }}
         // When a dialog closes, Chrome gives the focus back without the caret, and everything typed after that is lost.
         onFocus={(e) => { const t = e.currentTarget; t.setSelectionRange(t.selectionStart, t.selectionEnd); onFocus?.(); }} />
