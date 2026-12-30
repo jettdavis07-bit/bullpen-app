@@ -5,6 +5,7 @@ import { runMerger, type MergerInput, type MergerLineId } from '~/finance/merger
 
 export * from '~/learn/kit';
 export { n, ps } from '~/drills/kit';
+export { pill } from '~/finance/takeover';
 
 /** Earnings of one share, always with both cents: "$2.00". */
 export const each = (x: number): string => fmt(x, 'ps', { parens: false });
@@ -24,11 +25,3 @@ export function lastPrice(values: readonly number[], least: number): number {
   return best < least ? 0 : clamp(next, least, best);
 }
 
-/**
- * A simple poison pill. Once somebody holds `line` or more, every other holder may buy one more share for each they have, at half price.
- * Money and shares in millions. `lost` is what the crossing costs whoever did it.
- */
-export function pill({ shares, price, stake, line }: { shares: number; price: number; stake: number; line: number }) {
-  const set = stake >= line - 1e-9, bought = set ? (1 - stake) * shares : 0, all = shares + bought, each = (shares * price + (bought * price) / 2) / all;
-  return { set, bought, shares: all, each, stake: (stake * shares) / all, lost: stake * shares * (price - each) };
-}
