@@ -33,7 +33,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | S1 | Spreadsheet engine: formulas, functions, formats, marking a model | `docs/reports/s1.md`, `s1b.md` |
 | L1 | Lesson screen and thirteen accounting lessons | `docs/reports/l1.md` |
 | D1 | Drills for accounting and mental math | `docs/reports/d1.md` |
-| Q1 to Q6 | 587 interview questions | `docs/reports/q1.md` to `q6.md` |
+| Q1 to Q6 | 589 interview questions (two came after the first review) | `docs/reports/q1.md` to `q6.md` |
 | I1 | Practice interviews, recorded answers, a full superday, stories | `docs/reports/i1.md`, `i1b.md` |
 | P1 | Firms, dates, prep sheets, progress | `docs/reports/p1.md` |
 | S2 | The grid: the spreadsheet's screen, with Excel's keys | `docs/reports/s2.md` |
