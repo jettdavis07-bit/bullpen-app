@@ -698,6 +698,8 @@
   .task-foot {
     position: sticky;
     inset-block-end: 0;
+    /* Above the labels of a table and a card that is being moved. Both pass under it. */
+    z-index: 3;
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
     background: var(--paper);

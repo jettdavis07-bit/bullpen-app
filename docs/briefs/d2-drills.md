@@ -46,7 +46,7 @@ Report: `docs/reports/<part>.md`. One file per skill, `export const drills: Dril
 ## Must hold (tests)
 
 - `DRILLS=<topic> npx vitest run test/drills/all.test.ts` passes.
-- Your own test reads each question back from the page and works the answer out again without the drill's own numbers, for 40 seeds of each. Copy `untrue` from `test/drills/acct.test.ts`: every printed sum is true as printed.
-- **At least one answer per drill worked out by hand**, written in the test. The first set left forty without, and that was its weakest point.
+- Your own test reads each question back from the page and works the answer out again without the drill's own numbers, for 40 seeds of each. `test/helpers/drillbook.ts` has all of it: `same` for numbers, `chosen` for choices, `sorted`, `matched` and `ordered` with a key you write by hand, and `everyDrill()` for the rules that hold everywhere, true sums among them. `test/drills/ma.test.ts` shows how it is used.
+- **At least one answer per drill worked out by hand**, written in the test with `hand(...)`. Print the questions without their answers first and solve them blind. For mergers this found a question that left out a number it needs, which no other test had noticed.
 - `gaveUp.times` stays at 0.
 - Print three of each level and read them out loud (`node scripts/read.mjs drill ev.diluted --each 3`). Then look at them on a phone and a desktop (`node test/helpers/walk.mjs drill ev.diluted --phone`).

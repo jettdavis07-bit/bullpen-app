@@ -45,6 +45,7 @@ export async function open({ phone = false, dark = false, seed = {}, fake = {}, 
       await page.waitForTimeout(200);
       const [w, has] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
       if (w > has + 1) trouble('sideways', `${name}: ${w} wide in a window of ${has}`);
+      for (const x of await covered(page)) trouble('covered', `${name}: ${x}`);
       await page.screenshot({ path: `${out}/${tag}-${name}.png`, fullPage: full });
     },
     close: async () => { await b.close(); s.close(); },
@@ -57,6 +58,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const h of pages) { await o.go(h); await o.shot(h + (has('--empty') ? '-empty' : '')); }
   await o.close();
 }
+
+/**
+ * Buttons, links and fields that something else is painted over, so that a finger would hit the wrong thing. Whatever has only scrolled under a bar is fine,
+ * and so is anything behind an open dialog. A bar that lets the page show through is not.
+ */
+export function covered(page) { return page.evaluate(() => {
+  const bar = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/sticky|fixed/.test(getComputedStyle(x).position)) return x; return null; }, name = (e) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/)[0]}` : ''} "${(e.innerText ?? e.value ?? '').trim().slice(0, 30)}"`;
+  if (document.querySelector('dialog[open], [aria-modal=true]')) return [];
+  return [...document.querySelectorAll('button, a[href], input, select, textarea')].flatMap((e) => {
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (r.width < 4 || r.height < 4 || x < 0 || y < 0 || x > innerWidth || y > innerHeight || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || getComputedStyle(e).pointerEvents === 'none') return [];
+    const top = document.elementFromPoint(x, y);
+    if (!top || e.contains(top) || top.contains(e) || top.closest('label')?.contains(e)) return [];
+    const over = bar(top), mine = bar(e);
+    // Scrolled under a bar that runs along the edge of the window, or out of sight inside its own bar
+    if (over && over !== mine && (!mine || over.getBoundingClientRect().width > innerWidth * 0.6)) return [];
+    if (over && over === mine) for (let y = e.parentElement; y && y !== mine.parentElement; y = y.parentElement) if (y.scrollWidth > y.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(y).overflowX)) return [];
+    return [`${name(e)} lies under ${name(top)}`];
+  });
+}); }
 
 /** Tables and grids that are wider than the page. They scroll inside their own box, so the page stays narrow and nothing else notices, but on a phone the last column is out of sight, and it is often the one that decides. */
 export const tooWide = (page) => page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && !e.closest('[data-wide-ok]')).map((e) => `${e.className || e.tagName}: ${e.scrollWidth} in ${e.clientWidth}`));
