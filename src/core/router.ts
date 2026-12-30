@@ -14,7 +14,6 @@ export const hashOf = (p: Place): string => '#' + (p.arg ? `${p.screen}-${p.arg}
 
 let here: Place = { screen: 'today' };
 const ears = new Set<() => void>(), trail: Place[] = [];
-let guard: (() => string | null) | null = null;
 
 export const router = {
   get: (): Place => here,
@@ -48,6 +47,3 @@ export function back(fallback = 'today'): void {
   ears.forEach((f) => f());
 }
 export const cameFrom = (): Place | null => trail[trail.length - 1] ?? null;
-/** A screen in the middle of something can ask to be left only on purpose. Returns the words to show, or null. */
-export function setGuard(g: (() => string | null) | null): void { guard = g; }
-export const blocked = (): string | null => guard?.() ?? null;

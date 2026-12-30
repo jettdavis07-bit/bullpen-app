@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { me } from '~/core/app';
 import { CAST } from '~/core/cast';
 import { Rng } from '~/core/rng';
-import { go, setGuard } from '~/core/router';
+import { go } from '~/core/router';
 import { ear, speaker } from '~/core/voice';
 import { Button, LinkButton, IconButton, Waiting } from '~/ui/controls';
 import { Face } from '~/ui/Face';
@@ -40,10 +40,9 @@ function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
     if (carryOn.pressed) r.resume();
     carryOn.pressed = false;
     open(r);
-    setGuard(() => (over.current ? null : 'The interview stops here. You can pick it up again from Interviews.'));
     const away = () => { if (document.visibilityState === 'hidden') { hush(); r.pause(); } };
     document.addEventListener('visibilitychange', away);
-    return () => { document.removeEventListener('visibilitychange', away); setGuard(null); hush(); if (!over.current) r.close(); };
+    return () => { document.removeEventListener('visibilitychange', away); hush(); if (!over.current) r.close(); };
   }, []);
   const finish = useEvent(async () => {
     if (!room || over.current) return;

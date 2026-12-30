@@ -99,7 +99,7 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
       if (limit || GONE.has(code) || ai.get() === 'off') {
         gone = true;
         set({ note: `${limit ? 'You have reached your Claude limit for now.' : code === 'not_granted' ? 'Claude is not allowed on this page. You can change that in its Permissions menu.' : 'Claude is not available right now.'} ${first} goes on from a written list, and you mark the rest yourself at the end.` });
-      } else set({ note: 'That answer was not marked. You can mark it yourself at the end.' });
+      } else set({ note: before.score == null ? 'That answer was not marked. You can mark it yourself at the end.' : 'That answer was not marked. Your mark is for what you said before it.' });
       // What was said before the line dropped still counts, unless Claude took it back.
       const r = code !== 'refused' && code !== 'cancelled' && partial ? readReply(partial, item, o2) : null;
       return { r: r?.say || r?.marks ? r : null, heard };

@@ -100,6 +100,13 @@ describe('when Claude does not come back', () => {
     expect(asked).toHaveLength(2);
     expect(room.get().note).toBe('');
   });
+  it('says what the mark is for when only the follow-up was missed', async () => {
+    await claude((_, n) => (n === 1 ? `Good. Where does that number come from?\n${MARKS(['spread'], 6, ',"follow":"own"')}` : { code: 'refused', after: 'I would' })); const { room } = sit();
+    const x = await say(room, LONG);
+    expect(x.tape.turns[0].score, 'the first answer is marked').not.toBeNull();
+    expect(x.tape.turns).toHaveLength(1);
+    expect((await say(room, LONG)).note).toBe('That answer was not marked. Your mark is for what you said before it.');
+  });
   it('keeps whole sentences that came before the connection dropped', async () => {
     await claude(() => ({ code: 'upstream_error', after: 'The tax step is right. And the rest of' })); const { room } = sit();
     await say(room, LONG);

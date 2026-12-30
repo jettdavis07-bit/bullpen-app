@@ -8,7 +8,7 @@ import { many, minutes, plain } from '~/core/fmt';
 import { STANDING, standing } from '~/core/mastery';
 import { WHY } from '~/core/planner';
 import { newSeed } from '~/core/rng';
-import { go, setGuard } from '~/core/router';
+import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
 import { askFirst } from '~/ui/dialogs';
 import { Button, IconButton, LinkButton, Waiting } from '~/ui/controls';
@@ -35,7 +35,7 @@ function Going({ run }: { run: Run }) {
   const next = () => { move((i) => i + 1); scrollTo({ top: 0 }); };
   useTitle(run.title);
   useKeys((k) => { if (k === 'Escape') { leave(run); return true; } });
-  useEffect(() => { setGuard(null); warm(run.lines[at + 1]); top.current?.focus({ preventScroll: true }); }, [at]);
+  useEffect(() => { warm(run.lines[at + 1]); top.current?.focus({ preventScroll: true }); }, [at]);
   if (!line) return <Finish run={run} />;
   return (
     <div class="session" ref={top} tabIndex={-1}>
