@@ -4,7 +4,7 @@
  */
 import { roundTo } from '~/core/num';
 import type { Move, Outcome } from '../types';
-import type { Spec, State, Step } from './model';
+import { saved, type Compared, type Spec, type State, type Step } from './model';
 import { has } from './money';
 import { copy, fits, run, stepsOf, type Chooser, type Fork } from './run';
 
@@ -84,9 +84,10 @@ export function judgments(spec: Spec, moves: readonly Move[], mine: Play): Outco
     const { step, s } = fork, move = all.get(step.id);
     if (!move) continue;
     const other = bestOther(spec, all, fork), money = other ? roundTo(other.play.money - mine.money, 1) : 0, days = other ? Math.round(other.play.s.day - mine.s.day) : 0;
+    const pair: Compared | null = other && { at: s, move, other: other.move, mine: mine.s, theirs: other.play.s, money, days };
     rows.push({
       scene: step.id, stage: step.stage, title: step.title, did: step.did?.(s, move) ?? '', instead: other && (money || days) ? step.instead?.(s, other.move) ?? null : null, money, days,
-      say: other ? step.because?.({ at: s, move, other: other.move, mine: mine.s, theirs: other.play.s, money, days }) ?? '' : 'There was nothing else to do here.',
+      say: pair ? (step.tells ? null : saved(pair)) ?? step.because?.(pair) ?? '' : 'There was nothing else to do here.',
     });
   }
   return rows;

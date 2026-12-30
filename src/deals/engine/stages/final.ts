@@ -4,7 +4,7 @@ import type { Block } from '~/core/exercise';
 import { $, fact, facts, field, pct, solution, step as work, trap } from '~/drills/kit';
 import { heldAgainst, inFinals, isClose, raise, ranked, writeFinals } from '../market';
 import { FAILED } from '../money';
-import { after, effect, inState, inWords, line, owner, suit, wordsFor, type State, type Step, type Suit } from '../model';
+import { after, effect, inState, inWords, line, owner, saved, suit, wordsFor, type State, type Step, type Suit } from '../model';
 import { letterOf, maybeLeak, terms } from './bids';
 
 /** Below this the owner makes up his or her own mind about the bids. */
@@ -104,14 +104,16 @@ export const finals: Step[] = [
       } else if (how === 'today') {
         const got = a.proud ? 0 : raise(s, a, TODAY); s.day = Math.max(0, s.day - 3); s.notes.cold = 1; s.notes.only = 1;
         if (got) effect(s, 'money', roundTo(got, 1), () => `${a.name} went to ${$(a.last!.headline)} to have it settled.`);
-        after(s, 'final.push:today', () => [line('renata', `${a.name} said yes before I had finished the sentence. The others have been told. If this one breaks, we start again with people who have already said goodbye.`)]);
+        after(s, 'final.push:today', () => [line('renata', `${a.name} said yes before I had finished the sentence. ${b ? 'The others have been told. If this one breaks, we start again with people who have already said goodbye.' : 'There was nobody else to tell. If this one breaks, we start again from the first page.'}`)]);
       } else after(s, 'final.push:take', () => [line('dana', 'Then what is on the page is on the page.')]);
     },
     did: (_, m) => `You ${PUSHED[m.picks![0]][0]}.`,
     instead: (_, m) => PUSHED[m.picks![0]][1],
-    because: ({ at, move, other, mine, money }) => {
-      const how = move.picks![0], [a, b] = ranked(at), near = isClose(at), gap = b ? $(roundTo(a.last!.worth - b.last!.worth, 1)) : '';
-      const proud = [a, b].find((x) => x?.proud);
+    tells: true,
+    because: (x) => {
+      const { at, move, other, mine, money } = x, how = move.picks![0], [a, b] = ranked(at), near = isClose(at), instead = saved(x), gap = b ? $(roundTo(a.last!.worth - b.last!.worth, 1)) : '';
+      const proud = [a, b].find((y) => y?.proud);
+      if (instead && !(proud && how === 'push')) return instead;
       if (proud && how === 'push') return `${proud.name} says a number once. Asked again, it left. ${money > 0.05 ? `That cost about ${$(money)}.` : 'In the end it was not missed.'}`;
       if (money <= 0.05) return how === 'push' ? near ? `The two best were ${gap} apart, and both had room. Asking once more was worth ${$(-money)}.` : 'Nobody was close behind, and asking did no harm.' : how === 'today' ? `Nobody was close enough to scare ${a.name}, so the promise of an end was worth more to it than another round.` : proud ? `${proud.name} had said final and meant it. Asking again would have lost it.` : 'Asking again would have brought nothing.';
       return other.picks![0] === 'push' ? `The two best were ${gap} apart, and both had room to go higher. One more round would have brought about ${$(money)}.` : other.picks![0] === 'today' ? `${b ? `${b.name} was ${gap} behind, too far to be felt` : `There was nobody behind ${a.name}`}. Offering ${a.name} the company that week for a better number would have brought about ${$(money)}.` : mine.over === 'unsold' ? 'It ended the sale.' : `It cost more than it brought, about ${$(money)}.`;
@@ -145,6 +147,7 @@ export const finals: Step[] = [
     },
     did: (s, m) => `You told ${s.spec.client.short} to take ${suit(s, m.picks![0]).name}.`,
     instead: (s, m) => `Tell ${s.spec.client.short} to take ${suit(s, m.picks![0]).name}.`,
+    tells: true,
     because: ({ at, move, other, mine, theirs, money }) => {
       const x = suit(at, move.picks![0]), y = suit(at, other.picks![0]), who = at.spec.client.short;
       if (!mine.notes.followed && mine.over !== 'unsold') return `${who} did not follow it and chose ${mine.chosen?.name ?? 'nobody'}, so what you said here changed nothing.`;

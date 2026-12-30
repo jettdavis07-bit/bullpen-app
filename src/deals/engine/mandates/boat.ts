@@ -4,7 +4,7 @@
  */
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, line, owner, suit, them, type Extra, type Spec, type State, type Step } from '../model';
+import { after, effect, inState, line, owner, suit, them, type Extra, type Spec, type State, type Step } from '../model';
 import { demand } from '../stages/close';
 
 const karen = (s: State, text: string, by?: 'phone' | 'room' | 'email') => line({ name: 'Karen Zielinski', role: `President, ${s.base.company.name}`, side: 'client' }, text, by);
@@ -128,10 +128,14 @@ export const boat: Spec = {
       line('dana', 'Please do not take them out on the lake.', 'phone'),
       line('renata', 'Who gets a call?'),
     ],
-    'bids.letters': (s) => [
-      line('theo', 'The letters are in. One of them asks whether the boat comes with it.'),
-      line('dana', 'One of them pays part of it next year, and one gives a price for the shares. Put them all in one kind of money.'),
-    ],
+    'bids.letters': (s) => {
+      const all = inState(s, 'bidding'), later = all.some((x) => x.form.kind === 'later'), shares = all.some((x) => x.letter === 'shares only');
+      if (all.length === 1) return [line('theo', 'One letter. It asks whether the boat comes with it.'), line('dana', 'Then we read that one twice. What is it worth in cash, today?')];
+      return [
+        line('theo', 'The letters are in. One of them asks whether the boat comes with it.'),
+        line('dana', `${later && shares ? 'One of them pays part of it next year, and one gives a price for the shares. ' : later ? 'One of them pays part of it next year. ' : shares ? 'One of them gives a price for the shares. ' : ''}Put them all in one kind of money.`),
+      ];
+    },
     'bids.invite': (s) => [
       karen(s, 'I can do four of these. After that I will start telling them what I think.', 'phone'),
       line('renata', 'Who comes?'),

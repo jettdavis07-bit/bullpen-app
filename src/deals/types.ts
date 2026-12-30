@@ -137,6 +137,8 @@ export interface Outcome {
   /** The enterprise value in the contract, and what reached the owner. */
   price: number;
   toOwner: number;
+  /** Without a sale: what the company is still worth to its owner, after what the attempt cost. The judgments are measured against it. */
+  kept?: number;
   /** From the price to the wire, line by line. They add up. */
   wire: { label: string; amount: number; say?: Rich }[];
   days: number;

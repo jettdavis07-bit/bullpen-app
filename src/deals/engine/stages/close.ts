@@ -4,7 +4,7 @@ import { pegChart } from '~/finance/structure';
 import { $, fact, facts, field, pct, solution, step as work, trap } from '~/drills/kit';
 import { bidFrom, LATE, PASSED_ON, snagCost, takeOff, TRIES, WONDER_LATE } from '../market';
 import { closing as closingOf, costsOf, HELD, HELD_INSURED, INSURANCE, pegs, rateOf, UNDERWRITING, wireOf } from '../money';
-import { after, effect, inWords, line, owner, them, wordsFor, type State, type Step } from '../model';
+import { after, effect, inWords, less, line, owner, saved, them, wordsFor, type State, type Step } from '../model';
 import { maybeLeak } from './bids';
 
 /** A runner-up waits this many days for the phone to ring. */
@@ -48,13 +48,18 @@ function fallThrough(s: State, why: string, days: number): void {
 }
 /** Where the last three months stand, next to the whole year. */
 const lately = (s: State): string => { const { year, quarter } = pegs(s.base); return Math.abs(quarter - year) < 0.05 ? 'It is almost flat.' : `The last three months are ${quarter > year ? 'above' : 'below'} the average of the year.`; };
-/** A number that is taken away. Below zero it goes in brackets, so that two minus signs never stand together. */
-const less = (x: number): string => (x < 0 ? `(${$(x)})` : $(x));
 const moves = (x: number): string => (Math.abs(x) < 0.05 ? 'nothing' : $(roundTo(x, 1)));
 const PEGS: Record<string, [did: string, instead: string]> = { year: ['asked for the average of twelve months, with the chart', 'Ask for the average of twelve months, with the chart.'], quarter: ['took the buyer’s number', 'Take the buyer’s number.'], lowest: ['asked for the lowest month', 'Ask for the lowest month.'] };
 const TERMS: Record<string, [did: string, instead: string]> = { 30: ['gave it 30 days', 'Give it 30 days.'], 45: ['gave it 45 days', 'Give it 45 days.'], 60: ['gave it 60 days', 'Give it 60 days.'] };
 const ANSWERS: Record<string, [did: string, instead: string]> = { hold: ['said no, and sent the file', 'Say no, and send the file.'], split: ['met it in the middle', 'Meet it in the middle.'], give: ['gave it what it asked for', 'Give it what it asks for.'] };
 const GUARDS: Record<string, [did: string, instead: string]> = { escrow: ['left a tenth of the price in escrow', 'Leave a tenth of the price in escrow.'], insurance: ['had the promises insured', 'Have the promises insured.'] };
+
+/** What a month, six weeks and two months mean for whoever came second, if anybody did. */
+function waits(s: State): [id: string, note: string][] {
+  const y = s.second;
+  if (!y) return [['30', 'A month. There is nobody else to call, so the calendar is the only thing that keeps it honest.'], ['45', 'Six weeks. The last two are for thinking of things to ask for.'], ['60', 'Two months. That is a long time to look for reasons to pay less.']];
+  return [['30', `A month. ${y.name} ${s.notes.cold ? 'has been told that it is over, and might still pick up the phone' : 'will still take our call'}.`], ['45', `Six weeks. ${y.name} ${s.notes.cold ? 'will have stopped thinking about us' : 'will take our call, a little cooler'}.`], ['60', 'Two months. By then everybody else has bought something.']];
+}
 
 export const close: Step[] = [
   {
@@ -66,7 +71,7 @@ export const close: Step[] = [
     ]),
     ask: (s) => ({
       kind: 'choose', prompt: `How many days alone does ${s.chosen!.name} get?`, min: 1, max: 1,
-      options: [['30', 'A month. The other offers will still be warm.'], ['45', 'Six weeks. The runner-up will take our call, a little cooler.'], ['60', 'Two months. By then everybody else has bought something.']].map(([id, note]) => ({ id, label: `${id} days`, note })),
+      options: waits(s).map(([id, note]) => ({ id, label: `${id} days`, note })),
     }),
     choice: () => ({ ids: ['30', '45', '60'], min: 1, max: 1 }),
     tries: () => ['30', '45', '60'].map((id) => ({ scene: 'close.terms', picks: [id] })),
@@ -186,7 +191,7 @@ export const close: Step[] = [
       return {
         kind: 'choose', prompt: `${s.chosen!.name} wants ${$(ask)} off. What does ${s.spec.client.short} say?`, min: 1, max: 1,
         options: [
-          { id: 'hold', label: 'No, and here is the file', note: s.second && !s.notes.cold ? `${s.second.name} came second. It has been ${s.alone} days since we spoke.` : 'Everybody else has been told that it is over.' },
+          { id: 'hold', label: 'No, and here is the file', note: s.second && !s.notes.cold ? `${s.second.name} came second. It has been ${s.alone} days since we spoke.` : s.second ? 'Everybody else has been told that it is over.' : 'There is nobody else to call.' },
           { id: 'split', label: found ? `Pay for what is true and split the rest, ${$(settle(s, 'split').off)}` : `Meet in the middle, at ${$(settle(s, 'split').off)}`, note: 'It would be done by tomorrow night.' },
           { id: 'give', label: `Yes to the ${$(ask)}`, note: 'We sign on Thursday.' },
         ],
@@ -207,8 +212,10 @@ export const close: Step[] = [
     },
     did: (_, m) => `You ${ANSWERS[m.picks![0]][0]}.`,
     instead: (_, m) => ANSWERS[m.picks![0]][1],
-    because: ({ at, move, other, money, days }) => {
-      const how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!;
+    tells: true,
+    because: (c) => {
+      const { at, move, other, money, days } = c, how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!, instead = saved(c);
+      if (instead && !(x.proud && how === 'hold')) return instead;
       if (x.proud) return how === 'hold' ? `${x.name} says a number once. It asked for what was true and nothing on top, and a no ended it.${money > 0.05 ? ` That cost about ${$(money)}.` : ''}` : how === 'split' ? `${x.name} had asked for what was true, and half of what is true is not a compromise. It said so, and you paid all of it three days later.` : `${x.name} asked for ${$(just)}, and all of it was true. There was nothing to argue about, and you did not argue. A no would have ended it.`;
       if (money <= 0.05) return how === 'hold' ? true_ ? `${$(just)} of it was true${moved ? ', because prices had come down' : ''}. The rest was a try, and saying no to that part was worth ${$(-money)}.` : ready ? `There was nothing behind it. ${at.second!.name} was still there, both sides knew it, and the price stayed where it was.` : `There was nothing behind it, and there was also nobody else to sell to. Saying no still got half of it back.`
         : `With nobody else to call, this was as good as any other answer.${days ? ' It was also faster.' : ''}`;

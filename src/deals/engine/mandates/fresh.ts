@@ -8,7 +8,7 @@ import { buyersOf, makeCompany, ownerOf, worthOf } from '~/finance/company';
 import { personFor } from '~/finance/company/names';
 import type { Company } from '~/finance/types';
 import { $ } from '~/drills/kit';
-import { line, owner, type Challenge, type Form, type Snag, type Spec, type State, type Suit } from '../model';
+import { inState, line, owner, type Challenge, type Form, type Snag, type Spec, type State, type Suit } from '../model';
 
 type Lines = Spec['words'][string];
 interface Voice { of: 'founder' | 'family'; wants: string; /** The first call. `passing` is what the owner says about the thing that is not on the list. */ call(s: State, year: number, passing: string): ReturnType<Lines>; words: Readonly<Record<string, Lines>> }
@@ -31,7 +31,7 @@ const VOICES: readonly Voice[] = [
       'pitch.number:fair': (s) => [owner(s, 'I had written a number on a napkin. Yours is close enough to it.', 'phone')],
       'pitch.number:high': (s) => [owner(s, 'That is a good deal better than my napkin.', 'phone'), line('dana', 'I would keep the napkin.')],
       'pitch.number:low': (s) => [owner(s, 'My napkin says more than that.', 'phone')],
-      'final.pick': (s) => [owner(s, 'I have read all of them, and by now they all sound the same. Which one is it?', 'room'), line('renata', 'That is our job. Price, how it is paid, and whether they can finish.')],
+      'final.pick': (s) => [owner(s, inState(s, 'final').length === 1 ? 'I have read it, and there is only the one. Is it good enough?' : 'I have read all of them, and by now they all sound the same. Which one is it?', 'room'), line('renata', 'That is our job. Price, how it is paid, and whether they can finish.')],
       'close.wire:after': (s) => [owner(s, 'It is there. I told my brother-in-law. He asked whether there was any interest on that loan.', 'phone'), line('hollis', 'Was there?', 'phone'), owner(s, 'I am sending him a ham.', 'phone')],
       leak: (s) => [owner(s, 'My barber knows. I have never told my barber anything.', 'phone'), line('renata', 'Then your people know too. You talk to them today, before lunch, and you say what stays the same.')],
     },
@@ -52,7 +52,7 @@ const VOICES: readonly Voice[] = [
       'pitch.number:fair': (s) => [owner(s, 'I can work with that. You showed me where it comes from, and nobody has done that before.', 'phone')],
       'pitch.number:high': (s) => [owner(s, 'Really? Then I have been too modest at dinner parties.', 'phone')],
       'pitch.number:low': (s) => [owner(s, 'For that I would rather keep it and be bad at it.', 'phone')],
-      'final.pick': (s) => [owner(s, 'I asked each of them what they would do on the first Monday. Two of them had an answer.', 'room'), line('dana', 'I have the prices, the odds and the promises on one page. The Monday is not on it.')],
+      'final.pick': (s) => [owner(s, inState(s, 'final').length > 2 ? 'I asked each of them what they would do on the first Monday. Two of them had an answer.' : inState(s, 'final').length === 2 ? 'I asked both of them what they would do on the first Monday. One of them had an answer.' : 'I asked them what they would do on the first Monday. They said they would get back to me.', 'room'), line('dana', 'I have the prices, the odds and the promises on one page. The Monday is not on it.')],
       'close.wire:after': (s) => [owner(s, 'It arrived. I went in this morning, out of habit, and somebody had parked in my space.', 'phone'), line('hollis', 'What did you do?', 'phone'), owner(s, 'I parked somewhere else. It was the best part of the day.', 'phone')],
       leak: (s) => [owner(s, 'Somebody on my own floor asked me if I am leaving. I laughed. I do not think it was a good laugh.', 'phone'), line('renata', 'You tell them yourself, today. A bad laugh gets around faster than a letter.')],
     },

@@ -94,7 +94,7 @@ function screen(rng: Rng): { name: string; what: string; revenue: number; margin
   return draw(rng, (r) => {
     const c = makeCompany(r.int(1, 2 ** 31), { listed: false, size: r.pick(['small', 'mid'] as const), health: r.pick(['strong', 'steady'] as const) }), all = peersOf(c), { revenue } = c.history[c.history.length - 1].is, margin = usualEbitda(c).ebitda / revenue;
     const apart = (p: PeerCompany): number => Math.max(p.revenue / revenue, revenue / p.revenue), off = (p: PeerCompany): number => Math.abs(p.margin - margin);
-    const good = all.filter((p) => p.belongs && /^It (is in the same business|earns its money the same way)/.test(p.why) && p.debtToEbitda < 3.5 && apart(p) < 6 && off(p) < 0.1);
+    const good = all.filter((p) => p.belongs && p.fit !== 'loose' && p.debtToEbitda < 3.5 && apart(p) < 6 && off(p) < 0.1);
     // An offer is a question of its own: that company stays in, at its old price. Another line of work has to show in the margin.
     const odd = all.filter((p) => !p.belongs && (/^Debt|^Its revenue/.test(p.why) || (/runs a different business/.test(p.why) && off(p) >= 0.1)));
     return { name: c.name, what: c.what, revenue, margin, good: r.some(good, Math.min(3, good.length)), odd };

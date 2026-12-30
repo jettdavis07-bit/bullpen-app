@@ -129,25 +129,29 @@ export const wells: Spec = {
       line('hollis', 'I would sell oil companies to people who have lost money in oil before. They have already done their panicking.'),
       line('renata', 'So who gets a call?'),
     ],
-    'bids.letters': (s) => [
-      line('theo', `The letters. Oil is at ${price(s.day)}. Three of them mention it in the first paragraph, as if we had done it.`),
-      line('dana', 'One page, one kind of money.'),
-    ],
+    'bids.letters': (s) => {
+      const n = inState(s, 'bidding').length;
+      if (n === 1) return [line('theo', `One letter. Oil is at ${price(s.day)}, and it says so in the first paragraph, as if we had done it.`), line('dana', 'And what does it say in the second one?')];
+      return [
+        line('theo', `The letters. Oil is at ${price(s.day)}. ${n === 2 ? 'Both of them mention' : n === 3 ? 'Two of them mention' : 'Three of them mention'} it in the first paragraph, as if we had done it.`),
+        line('dana', 'One page, one kind of money.'),
+      ];
+    },
     'bids.invite': (s) => [
       owner(s, 'They can ride along with a crew. Five in the morning. I would like to see who turns up.', 'phone'),
       line('dana', 'Every visit takes a week, and this month a week has a price. Who comes?'),
     ],
     'meet.price': (s) => [
-      line('theo', `Two findings. The bonus for the early finish, and four bulldozers that need new engines for $0.9m. One of the buyers multiplied both by ${s.base.multiple}x.`),
-      line('dana', 'One of those would have come back every year. The other is four engines. Send them the sum the right way around.'),
+      line('theo', `Three findings. The bonus that will not come again, the ground in Odessa, and four bulldozers that need new engines. One of the buyers multiplied all three by ${s.base.multiple}x.`),
+      line('dana', 'They were paying for the bonus every year, so that one is fair. Nobody buys new engines every year. Send them the sum the right way around.'),
     ],
     'final.push': (s) => {
       const [a, b] = ranked(s);
       return [line('theo', `Oil is at ${price(s.day)}. It was at $84 at the top.`), line('renata', b ? `${a.name} is first and ${b.name} is second, ${$(roundTo(a.last!.worth - b.last!.worth, 1))} behind. Ten days for one more round is ten days.` : `One bid, from ${a.name}, and it is getting colder outside.`)];
     },
     'final.pick': (s) => [
-      owner(s, 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),
-      line('hollis', `It is at ${price(s.day)} today. Ask that question about each of them, and about each of their lenders.`),
+      owner(s, inState(s, 'final').length === 1 ? 'I have read it. I keep coming back to whether they still pick up the phone if oil goes to fifty.' : 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),
+      line('hollis', `It is at ${price(s.day)} today. ${inState(s, 'final').length === 1 ? 'Ask that question about them, and then about their lenders.' : 'Ask that question about each of them, and about each of their lenders.'}`),
     ],
     'final.pick:b1': (s) => [owner(s, 'Turning Bit. More money than I have ever seen on paper. Let us get it off the paper.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'Blue Norther. Their man rode along at five and brought his own shovel. I nearly hired him.', 'phone')],

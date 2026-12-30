@@ -5,7 +5,7 @@
 import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
 import { bidFrom, ranked } from '../market';
 import { demand } from '../stages/close';
 
@@ -144,10 +144,14 @@ export const gifts: Spec = {
       line('hollis', 'A man who will not name a sum has one, and he is not proud of it.'),
       line('renata', 'Who gets a call?'),
     ],
-    'bids.letters': (s) => [
-      line('theo', suit(s, 'b1').first ? 'I have the letters. One of them is far higher than the rest. I got quite excited, and then Dana turned the page over.' : 'I have the letters. I have read all of them twice, because Wendell will ask.'),
-      line('dana', 'Turn each of them into cash today. Then we can be excited.'),
-    ],
+    'bids.letters': (s) => {
+      const large = !!suit(s, 'b1').first;
+      if (inState(s, 'bidding').length === 1) return [line('theo', large ? 'I have one letter, with a very large number in it. I got quite excited, and then Dana turned the page over.' : 'I have one letter. I have read it four times, because Wendell will ask.'), line('dana', 'Turn it into cash today. Then we can be excited.')];
+      return [
+        line('theo', large ? 'I have the letters. One of them is far higher than the rest. I got quite excited, and then Dana turned the page over.' : 'I have the letters. I have read all of them twice, because Wendell will ask.'),
+        line('dana', 'Turn each of them into cash today. Then we can be excited.'),
+      ];
+    },
     'bids.invite': (s) => [
       owner(s, 'They can come on any day except Sunday. On Sunday the phones ring from seven, and nobody here has time to look like a company.', 'phone'),
       line('dana', 'Who comes?'),
@@ -159,7 +163,7 @@ export const gifts: Spec = {
     'final.pick': (s) => [
       owner(s, 'I have made my own table. I have a column for money, a column for paper, and a column for maybe.', 'room'),
       line('dana', 'That is the right table.'),
-      line('renata', 'Then which one do we tell him to take?'),
+      line('renata', inState(s, 'final').length === 1 ? 'And there is one row in it. Do we tell him to take it?' : 'Then which one do we tell him to take?'),
     ],
     'final.pick:b1': (s) => [owner(s, suit(s, 'b1').form.kind === 'later' ? 'Dunmere, then. I have bought a notebook for the two years. I will write the number down every Sunday.' : 'Dunmere. Paper and money, and no maybe. I can explain that to my cousins.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'The rent people. They asked the help desk what the hardest question was. Nobody from Dunmere asked the help desk anything.', 'phone')],

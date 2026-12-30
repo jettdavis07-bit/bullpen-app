@@ -4,7 +4,7 @@
  */
 import { makeCompany } from '~/finance/company';
 import { $, roundTo } from '~/drills/kit';
-import { inWords, line, owner, suit, them, type Spec } from '../model';
+import { inState, inWords, line, owner, suit, them, type Spec } from '../model';
 import { demand } from '../stages/close';
 
 export const bolts: Spec = {
@@ -80,17 +80,21 @@ export const bolts: Spec = {
       line('hollis', 'The best price usually comes from somebody you did not expect. So does the call from a customer who has heard.'),
       line('renata', 'Every name here is one more bidder and one more person who knows. Who gets a call?'),
     ],
-    'bids.letters': (s) => [
-      line('theo', `${inWords(s.suits.filter((x) => x.state === 'bidding').length, true)} of them wrote. Everybody is “excited”. After that word they have nothing in common.`),
-      owner(s, 'I read them all twice. One of them spelled Albuquerque wrong.', 'phone'),
-      line('dana', 'Put them on one page and in one kind of money. Cash on the day is the unit.'),
-    ],
+    'bids.letters': (s) => {
+      const n = inState(s, 'bidding').length;
+      if (n === 1) return [line('theo', 'One of them wrote. It is “excited” twice on one page.'), owner(s, 'I read it four times. They spelled Albuquerque wrong.', 'phone'), line('dana', 'Then we had better like it. What is it worth in cash, today, for the whole business?')];
+      return [
+        line('theo', `${inWords(n, true)} of them wrote. Everybody is “excited”. After that word they have nothing in common.`),
+        owner(s, `I read ${n === 2 ? 'both of them' : 'them all'} twice. One of them spelled Albuquerque wrong.`, 'phone'),
+        line('dana', 'Put them on one page and in one kind of money. Cash on the day is the unit.'),
+      ];
+    },
     'bids.invite': (s) => [
       owner(s, 'Aaron can give the tour. I will stand where I can see them look at the bins. You learn a lot about people that way.', 'phone'),
       line('dana', 'Each one we invite costs Aaron a week. Each one we drop is gone. Three or four is usual, which is a habit and not a law.'),
     ],
     'final.pick': (s) => [
-      owner(s, 'My father would have taken the highest one and moved to Santa Fe. I still have to live here. What would you do?', 'room'),
+      owner(s, `My father would have taken ${inState(s, 'final').length === 1 ? 'the money' : 'the highest one'} and moved to Santa Fe. I still have to live here. What would you do?`, 'room'),
       line('hollis', 'Remember what she said on the first day. All of it.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Timber Ferry. Then I tell the office myself, before lunch, and not by email.', 'phone')],

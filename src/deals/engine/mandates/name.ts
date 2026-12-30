@@ -5,7 +5,7 @@
 import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
 import { bidFrom, ranked, takeOff } from '../market';
 import { demand } from '../stages/close';
 
@@ -166,7 +166,10 @@ export const name: Spec = {
       doug(s, 'They would pay the most. She knows it, too.', 'phone'),
       line('renata', 'Who gets a call?'),
     ],
-    'bids.letters': (s) => [
+    'bids.letters': (s) => inState(s, 'bidding').length === 1 ? [
+      line('theo', 'One letter. Doug wrote back in four minutes to ask whether it is high. Ruth asked whether it mentions the box.'),
+      line('dana', 'What is it worth in cash, today? Then they can both have an answer.'),
+    ] : [
       line('theo', 'The letters. Doug wrote back in four minutes to ask which one is highest. Ruth asked which one mentions the box.'),
       line('dana', 'One page, one kind of money. Then they can both have an answer.'),
     ],
@@ -175,7 +178,7 @@ export const name: Spec = {
       line('dana', 'Who comes?'),
     ],
     'final.pick': (s) => [
-      doug(s, 'Highest one. Are we done?', 'room'),
+      doug(s, inState(s, 'final').length === 1 ? 'There is one. Take it. Are we done?' : 'Highest one. Are we done?', 'room'),
       owner(s, 'I am not done.', 'room'),
       line('hollis', s.notes.agreed ? 'You both signed a page in the first month. Let us read it out loud, and then look at the table.' : 'They are both looking at you. This would have been easier in the first month.'),
     ],

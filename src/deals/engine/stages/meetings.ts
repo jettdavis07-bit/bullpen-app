@@ -1,7 +1,7 @@
 /** Stage six: the buyers’ accountants arrive. What was waved through and what was not mentioned comes out here. */
 import { roundTo, sum } from '~/core/num';
 import { $, fact, facts, field, solution, step as work, trap, x as times } from '~/drills/kit';
-import { overOf, reckons, snagCost, WONDER } from '../market';
+import { overOf, reckons, snagCost, snagKnown, WONDER } from '../market';
 import { after, effect, inState, inWords, line, them, wordsFor, type Extra, type State, type Step, type Suit } from '../model';
 import type { Block } from '~/core/exercise';
 import { maybeLeak } from './bids';
@@ -17,6 +17,16 @@ function audit(s: State): Block {
   const left = roundTo(sum(rows.map((r) => r[1] as number)), 1);
   return { type: 'table', head: ['$ in millions', 'EBITDA'], decimals: 1, rows: [...rows, ['EBITDA they accept so far', left]], totals: [rows.length], note: over.length ? over.map((x) => `**${x.what}.** ${x.verdict}`).join(' ') : undefined };
 }
+
+interface Findings { yearly: { name: string; amount: number; ours: boolean } | null; once: { name: string; amount: number }[]; rows: number }
+/** What a buyer has on its list by the second week: the repair, the thing the owner mentioned in passing if buyers know about it by now, and what came out of the last argument when nothing else lowers EBITDA for good. */
+export function findings(s: State): Findings {
+  const { snag, challenge, repair } = s.spec, known = snagKnown(s);
+  const yearly = known && snag.yearly ? { name: snag.name, amount: snag.yearly, ours: true } : s.conceded > 0.01 ? { name: challenge.name, amount: s.conceded, ours: false } : null;
+  const once = [{ name: 'the repair', amount: repair.amount }, ...(known && snag.once ? [{ name: snag.name, amount: snag.once }] : [])];
+  return { yearly, once, rows: once.length + (yearly ? 1 : 0) };
+}
+const half = (cut: number): number => roundTo(cut / 2, 1);
 
 const HELD_TO: Record<string, [did: string, instead: string]> = { hold: ['held the number and showed the file', 'Hold the number and show the file.'], split: ['met them halfway', 'Meet them halfway.'], give: ['took it off for everybody at once', 'Take it off for everybody at once.'] };
 const TOLD: Record<string, [did: string, instead: string]> = { truth: ['said how many were left', 'Say how many are left.'], quiet: ['said that we do not discuss the others', 'Say that we do not discuss the others.'], more: ['named a larger number', 'Name a larger number.'] };
@@ -52,7 +62,7 @@ export const meetings: Step[] = [
       kind: 'choose', prompt: `They want to take ${$(s.spec.challenge.cut)} off EBITDA for ${s.spec.challenge.name}. At ${times(s.base.multiple)} that is ${$(roundTo(s.spec.challenge.cut * s.base.multiple, 1))} of price.`, min: 1, max: 1,
       options: [
         { id: 'hold', label: 'Hold the number and show the file', note: 'It takes a week of calls.' },
-        { id: 'split', label: 'Meet them halfway', note: `EBITDA comes down by ${$(s.spec.challenge.cut / 2)}.` },
+        { id: 'split', label: 'Meet them halfway', note: `EBITDA comes down by ${$(half(s.spec.challenge.cut))}.` },
         { id: 'give', label: 'Take it off for everybody at once', note: 'It is settled this afternoon.' },
       ],
     }),
@@ -67,7 +77,7 @@ export const meetings: Step[] = [
         else after(s, 'meet.found:hold', () => [line('dana', 'They read the file and took the line back out. No apology. Accountants do not apologize, they send a new version.')]);
       } else if (how === 'split') {
         // Where they are right, they take the other half as well, quietly, and start to wonder.
-        s.conceded = c / 2; s.doubt += (Math.max(0, fair - c / 2) * s.base.multiple * (1 + WONDER)) / s.base.worth.ev; after(s, 'meet.found:split', () => [line('theo', 'They said yes in four minutes. I have been wondering since what that means.')]); }
+        s.conceded = half(c); s.doubt += (Math.max(0, fair - half(c)) * s.base.multiple * (1 + WONDER)) / s.base.worth.ev; after(s, 'meet.found:split', () => [line('theo', 'They said yes in four minutes. I have been wondering since what that means.')]); }
       else { s.conceded = c; effect(s, 'trust', -2, () => `${who} watched you give it away.`); if (fair > 0.01) s.doubt = Math.max(0, s.doubt - 0.4 * (s.notes.wonder ?? 0)); after(s, 'meet.found:give', () => [line('renata', 'Quick and clean. I hope they were right.')]); }
     },
     did: (_, m) => `You ${HELD_TO[m.picks![0]][0]}.`,
@@ -81,24 +91,40 @@ export const meetings: Step[] = [
   {
     id: 'meet.price', stage: 'meetings', title: 'What a finding costs',
     arrive: (s) => { s.day += 2; },
-    lines: (s) => wordsFor(s, 'meet.price', () => [
-      line('theo', `Two findings on one page. ${s.spec.repair.what} And ${s.spec.snag.name}. One of the buyers multiplied both by ${times(s.base.multiple)} and sent me the total with a smile.`),
-      line('dana', 'Send it back without the smile. One of those happens every year. The other happens once.'),
-    ]),
+    lines: (s) => wordsFor(s, 'meet.price', () => {
+      const { yearly, once, rows } = findings(s), hidden = once[1]?.name ?? (yearly?.ours ? yearly.name : ''), gave = yearly && !yearly.ours ? `the ${$(yearly.amount)} a year that we gave them for ${yearly.name}` : '';
+      const rest = [...(hidden ? [`${hidden}${s.spoke === 'early' ? ', from our own book' : ''}`] : []), ...(gave ? [gave] : [])];
+      return [
+        line('theo', `${inWords(rows, true)} ${rows === 1 ? 'finding' : 'findings'} on one page. ${s.spec.repair.what}${rest.map((x, i) => ` ${i === rest.length - 1 ? `And ${x}` : x.replace(/^./, (c) => c.toUpperCase())}.`).join('')}`),
+        line('theo', `One of the buyers multiplied ${rows === 1 ? 'it' : rows === 2 ? 'both' : 'all three'} by ${times(s.base.multiple)} and sent me the total with a smile.`),
+        line('dana', rows === 1 ? 'Send it back without the smile. And tell them how much of it was the smile.' : 'Send it back without the smile. Ask of each line whether the next owner has it again next year.'),
+      ];
+    }),
     ask: (s) => {
-      const yearly = s.spec.snag.yearly || s.spec.challenge.cut, name = s.spec.snag.yearly ? s.spec.snag.name : s.spec.challenge.name, m = s.base.multiple, one = s.spec.repair.amount, a = roundTo(yearly * m, 1), all = roundTo(a + one, 1);
+      const { yearly, once, rows } = findings(s), m = s.base.multiple, one = roundTo(sum(once.map((x) => x.amount)), 1), theirs = roundTo(one * m, 1), sums = once.length > 1 ? `${once.map((x) => $(x.amount)).join(' + ')} = ${$(one)}` : $(one), both = once.length > 1 ? 'Both of them are' : 'It is';
+      const show = [facts([...(yearly ? [fact(`Off EBITDA every year: ${yearly.name}`, yearly.amount, 'usdm')] : []), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), fact('Multiple in the offers', m, 'x')])];
+      const rule = 'Multiply what lowers earnings every year. Take off once what is paid once.', say = 'When a buyer finds something, I ask whether it changes yearly earnings or is paid once. The first is worth its multiple, and the second is worth its face.', paid = trap(theirs, `${once.length > 1 ? 'They are' : 'It is'} paid once. Multiplying would charge the owner for a new one every year.`);
+      if (!yearly) {
+        const over = roundTo(theirs - one, 1);
+        return { kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2, task: {
+          kind: 'number', prompt: `How much should ${rows === 1 ? 'this' : 'these two'} take off a price that is **${times(m)}** EBITDA? And how much too much did the buyer take off?`, show,
+          fields: [field('once', 'Off the price', one, 'usdm', { traps: [paid] }), field('over', 'Too much in the buyer’s total', over, 'usdm', { traps: [trap(theirs, 'That is the buyer’s whole total. A part of it is fair.')] })],
+          hints: ['Will the next owner pay it again next year?', 'The buyer multiplied it. Take the fair amount off what the buyer got.'],
+          solution: solution(`${$(one)} is fair, and the buyer’s total has ${$(over)} too much in it.`, [work(`${both} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('The buyer multiplied.', `${$(one)} * ${times(m)} = ${$(theirs)}`), work('The difference is the smile.', `${$(theirs)} - ${$(one)} = ${$(over)}`)], rule, say),
+        } };
+      }
+      const a = roundTo(yearly.amount * m, 1), all = roundTo(a + one, 1);
       return {
         kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2,
         task: {
-          kind: 'number', prompt: `How much should each of the two take off a price that is **${times(m)}** EBITDA?`,
-          show: [facts([fact(`Every year: ${name}`, yearly, 'usdm'), fact('Once: the repair', one, 'usdm'), fact('Multiple in the offers', m, 'x')])],
+          kind: 'number', prompt: `How much should these ${inWords(rows)} take off a price that is **${times(m)}** EBITDA?`, show,
           fields: [
-            field('yearly', 'For what comes back every year', a, 'usdm', { traps: [trap(yearly, 'That is one year of it. The buyer pays for many years of earnings at once, so it is multiplied.')] }),
-            field('once', 'For what happens once', one, 'usdm', { traps: [trap(roundTo(one * m, 1), 'It is paid once. Multiplying it would charge the owner for a new one every year.')] }),
-            field('all', 'Together', all, 'usdm', { traps: [trap(roundTo((yearly + one) * m, 1), 'That multiplies both. Only the cost that comes back every year is multiplied.'), trap(roundTo(yearly + one, 1), 'The yearly cost has to be multiplied first.')] }),
+            field('yearly', 'For what lowers EBITDA every year', a, 'usdm', { traps: [trap(yearly.amount, 'That is one year of it. The buyer pays for many years of earnings at once, so it is multiplied.')] }),
+            field('once', once.length > 1 ? 'For the two that are paid once' : 'For what is paid once', one, 'usdm', { traps: [paid] }),
+            field('all', 'Together', all, 'usdm', { traps: [trap(roundTo((yearly.amount + one) * m, 1), 'That multiplies everything. Only what lowers EBITDA every year is multiplied.'), trap(roundTo(yearly.amount + one, 1), 'What lowers EBITDA every year has to be multiplied first.')] }),
           ],
-          hints: ['Ask of each one: will the next owner pay it again next year?', 'What lowers EBITDA every year is multiplied. What is paid once counts once.'],
-          solution: solution(`${$(a)} for the yearly cost, ${$(one)} for the repair, ${$(all)} together.`, [work('The yearly cost lowers EBITDA in every year a buyer pays for.', `${$(yearly)} * ${times(m)} = ${$(a)}`), work('The repair is paid once, so it comes off once.', `${$(one)}`), work('Together.', `${$(a)} + ${$(one)} = ${$(all)}`)], 'Multiply what comes back every year. Take off once what happens once.', 'When a buyer finds something, I ask whether it changes yearly earnings or happens once. The first is worth its multiple, and the second is worth its face.'),
+          hints: ['Ask of each one: will the next owner have it again next year?', 'What lowers EBITDA every year is multiplied. What is paid once counts once.'],
+          solution: solution(`${$(a)} for what comes back every year, ${$(one)} for what is paid once, ${$(all)} together.`, [work('One of them lowers EBITDA in every year that a buyer pays for.', `${$(yearly.amount)} * ${times(m)} = ${$(a)}`), work(`${once.length > 1 ? 'The other two are' : 'The repair is'} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('Together.', `${$(a)} + ${$(one)} = ${$(all)}`)], rule, say),
         },
       };
     },

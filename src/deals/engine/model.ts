@@ -3,7 +3,9 @@
  * A deal is a list of steps. Each one shows a scene and says what a move does to the state. Nothing here has an opinion about what a good move is.
  */
 import type { Rich } from '~/core/exercise';
+import { list } from '~/core/fmt';
 import { clamp, roundTo } from '~/core/num';
+import { $ } from '~/drills/kit';
 import type { Buyer, Worth } from '~/finance/company';
 import type { Company } from '~/finance/types';
 import type { Ask, Bidder, Effect, EffectKind, Line, Mandate, Move, Paper, Speaker, StageId } from '../types';
@@ -97,7 +99,7 @@ export interface Suit {
 }
 
 export interface Bid {
-  /** What it costs the buyer, and so what it is worth to the seller if nothing is luck. */
+  /** What it costs the buyer, and so what it is worth to the seller if nothing is luck. A range counts at its middle. */
   worth: number;
   headline: number;
   /** Paid on the day, paid later if things go well, and paid in shares. The three add up to the headline. */
@@ -253,6 +255,8 @@ export interface Step {
   instead?(s: State, m: Move): Rich;
   /** Why it was worth what it was worth. `money` is what the other choice would have added for the owner. */
   because?(x: Compared): Rich;
+  /** Those words also fit a deal that fell apart. Otherwise `saved` says what the other choice would have done for it. */
+  tells?: boolean;
 }
 
 /** Two plays of the same deal that differ in one move. */
@@ -269,6 +273,12 @@ export interface Compared {
 }
 
 export const clone = (s: Suit): Suit => ({ ...s });
+/** What another choice would have done for a deal that fell apart. A better price has nothing to do with it: there would have been one. Null when that is not what happened. */
+export function saved({ mine, theirs, money }: Compared): string | null {
+  if (mine.over !== 'unsold' || theirs.over !== 'sold') return null;
+  const { short: who } = mine.spec.client, better = `about ${$(Math.max(0, money))} more than a company that nobody bought is worth`;
+  return `It would have ended in a sale, to ${theirs.chosen!.name} for ${$(theirs.bid!.headline)}.${money > 0.05 ? ` ${who} would have had ${better}.` : ''}`;
+}
 
 /** Something changed, and why. */
 export function effect(s: State, kind: EffectKind, by: number, say: () => Rich): void {
@@ -292,4 +302,9 @@ export const suit = (s: { suits: Suit[] }, id: string): Suit => { const found = 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 /** "four", or "14" when it gets long. With `Big`, "Four". */
 export const inWords = (n: number, big = false): string => { const w = WORDS[n] ?? String(n); return big ? w.replace(/^./, (c) => c.toUpperCase()) : w; };
+/** A buyer without a proper name keeps its article small inside a sentence: "You called a search fund in Dallas". */
+export const called = (x: Suit): string => x.name.replace(/^An? (?=[a-z])/, (a) => a.toLowerCase());
+export const names = (xs: readonly Suit[]): string => list(xs.map(called));
+/** A number that is taken away. Below zero it goes in brackets, so that two minus signs never stand together. */
+export const less = (x: number): string => (x < 0 ? `(${$(x)})` : $(x));
 export const inState = (s: { suits: Suit[] }, ...states: Bidder['state'][]): Suit[] => s.suits.filter((x) => states.includes(x.state));

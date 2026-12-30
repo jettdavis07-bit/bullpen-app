@@ -1,11 +1,11 @@
 /** Stage five: the letters come in, get made comparable, and a few of the buyers are asked to meet the managers. */
-import { list, many } from '~/core/fmt';
+import { cap, many } from '~/core/fmt';
 import { clamp, roundTo } from '~/core/num';
 import type { Block, NumberField, Step as Working } from '~/core/exercise';
 import { valueEarnout } from '~/finance/structure';
 import { $, fact, facts, field, pct, solution, step as work, trap, x as times, type Fact } from '~/drills/kit';
 import { heldAgainst, LATER_RATE, SHARES_CUT, writeLetters } from '../market';
-import { after, effect, inState, inWords, line, owner, suit, wordsFor, type Bid, type State, type Step, type Suit } from '../model';
+import { after, effect, inState, inWords, line, names, owner, suit, wordsFor, type Bid, type State, type Step, type Suit } from '../model';
 import type { Paper } from '../../types';
 
 /** Word gets out once it has become likely enough for this deal’s luck. It happens at most once. */
@@ -19,7 +19,7 @@ export function maybeLeak(s: State): void {
 }
 
 /** What a letter offers, in one line of a table. */
-export const terms = (x: Suit, b: Bid): string => (b.later ? `${$(b.cash)} on the day, ${b.shares ? `${$(b.shares)} in its own shares, ` : ''}${$(b.later)} later if ${x.form.kind === 'later' ? x.form.goal : ''}` : b.shares ? `${$(b.cash)} in cash and ${$(b.shares)} in its own shares` : 'cash');
+export const terms = (x: Suit, b: Bid): string => (b.later ? `${$(b.cash)} on the day, ${b.shares ? `${$(b.shares)} in its own shares, ` : ''}${$(b.later)} later if ${x.form.kind === 'later' ? x.form.goal : ''}` : b.shares ? `${$(b.cash)} in cash and ${$(b.shares)} in its own shares` : 'Cash');
 export function letterOf(s: State, x: Suit, b: Bid, final: boolean): Paper {
   const { debt, cash } = s.base, name = s.base.company.name, inShares = !final && x.letter === 'shares only';
   const price = inShares ? `we would pay **${$(roundTo(b.headline - debt + cash, 1))} for the shares** of ${name}, and take over its debt and its cash as they are` : b.low ? `we see the value of ${name} between **${$(b.low)} and ${$(b.headline)}**, free of debt and cash` : `we value ${name} at **${$(b.headline)}**, free of debt and cash`;
@@ -30,7 +30,9 @@ export function letterOf(s: State, x: Suit, b: Bid, final: boolean): Paper {
   };
 }
 
-function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show: Fact[]; asks: string } {
+/** One price, in cash, for the whole business. */
+const plain = (x: Suit): boolean => x.form.kind === 'cash' && x.letter === 'price';
+function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show: Fact[]; asks: string; hints: string[] } {
   const { debt, cash } = s.base, fields: NumberField[] = [], steps: Working[] = [], show: Fact[] = [], all = inState(s, 'bidding');
   const add = (x: Suit): void => {
     const b = x.first!, f = x.form;
@@ -44,7 +46,7 @@ function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show:
       const quoted = roundTo(b.headline - debt + cash, 1);
       show.push(fact(`${x.name}: for the shares`, quoted, 'usdm'), fact('Debt it takes over', debt, 'usdm'), fact('Cash it takes over', cash, 'usdm'));
       fields.push(field(x.id, `${x.name}, for the whole business`, b.headline, 'usdm', { traps: [trap(quoted, 'That is the price of the shares. The buyer also takes on the debt.'), trap(roundTo(quoted - debt + cash, 1), 'You walked the wrong way. From the shares to the business, debt is added and cash comes off.'), trap(roundTo(quoted + debt + cash, 1), 'The buyer gets the cash, so it comes off.')] }));
-      steps.push(work(`${x.name} names a price for the shares. The others name one for the business, so add the debt and take off the cash.`, `${$(quoted)} + ${$(debt)} - ${$(cash)} = ${$(b.headline)}`));
+      steps.push(work(`${x.name} names a price for the shares. To get to the whole business, add the debt and take off the cash.`, `${$(quoted)} + ${$(debt)} - ${$(cash)} = ${$(b.headline)}`));
     } else if (f.kind === 'shares' && b.shares) {
       const value = roundTo(b.cash + b.shares * (1 - SHARES_CUT), 1);
       show.push(fact(`${x.name}: in cash`, b.cash, 'usdm'), fact(`${x.name}: in its shares`, b.shares, 'usdm'), fact('What we take off shares that cannot be sold yet', SHARES_CUT, 'pct', 0));
@@ -64,10 +66,14 @@ function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show:
     fields.push(field('multiple', `${x.name}, as a multiple of EBITDA`, v, 'x', { traps: [trap(roundTo(x.first!.headline / s.base.books, 1), 'That divides by the EBITDA in the books. The buyer is paying for the one in the book it was sent.')] }));
     steps.push(work(`Divide ${x.name}’s price by the EBITDA it was shown.`, `${$(x.first!.headline)} / ${$(s.shown)} = ${times(v)}`));
   }
-  return { fields, steps, show, asks: fields.length === 1 ? 'What does it come to?' : 'What does each of these come to?' };
+  const one = all.length === 1, only = fields.length === 1 && fields[0].id === 'multiple';
+  const says = all.every(plain) ? `${one ? 'The letter names' : 'Every letter names'} one price, in cash, for the whole business.` : one ? 'The letter does not simply name one price in cash for the whole business.' : all.every((x) => plain(x) || (x.form.kind === 'cash' && x.letter === 'range')) ? 'Not every letter names one price.' : 'The letters are written in different kinds of money.';
+  return {
+    fields, steps, show, asks: `${says} ${only ? `What multiple of EBITDA is ${show[0].label.replace(/: price$/, '')} ready to pay?` : fields.length === 1 ? 'What does it come to?' : 'What does each of these come to?'}`,
+    hints: only ? ['A price for the whole business goes over EBITDA.', 'Take the EBITDA in the book, because that is the one the buyer was shown.'] : ['A price for the business, a price for the shares, a promise and a share certificate are four different things. Turn each into cash today.', 'A promise is worth its amount times its odds, less the wait. A price for the shares needs the debt added and the cash taken off.'],
+  };
 }
 const board = (s: State): Block => ({ type: 'table', head: ['', 'The letter says', 'How it is paid', 'What we count it as'], rows: [...inState(s, 'bidding')].sort((a, b) => b.first!.worth - a.first!.worth).map((x) => [x.name, x.first!.low ? `${$(x.first!.low)} to ${$(x.first!.headline)}` : $(x.first!.headline), terms(x, x.first!), $(roundTo(x.first!.worth, 1))]) });
-const names = (xs: readonly Suit[]): string => list(xs.map((x) => x.name));
 
 export const bids: Step[] = [
   {
@@ -84,18 +90,19 @@ export const bids: Step[] = [
       else if (s.told && best > s.told.high) effect(s, 'trust', 6, () => `The best letter is above anything you had promised.`);
       else effect(s, 'trust', 3, () => 'The letters came in where you had said they would.');
     },
-    lines: (s) => wordsFor(s, 'bids.letters', () => [
-      line('theo', `${inWords(inState(s, 'bidding').length, true)} ${inState(s, 'bidding').length === 1 ? 'letter' : 'letters'}. The word “excited” is in all of them. After that they have nothing in common.`),
-      line('dana', 'Put them on one page and in one kind of money. Cash on the day is the unit.'),
-    ]),
+    lines: (s) => wordsFor(s, 'bids.letters', () => {
+      const n = inState(s, 'bidding').length;
+      return n === 1 ? [line('theo', 'One letter. It says “excited” twice and a number once.'), line('dana', 'Then read it slowly. What is it worth in cash, today, for the whole business?')]
+        : [line('theo', `${inWords(n, true)} letters. The word “excited” is in ${n === 2 ? 'both' : 'all'} of them. After that they have nothing in common.`), line('dana', 'Put them on one page and in one kind of money. Cash on the day is the unit.')];
+    }),
     papers: (s) => inState(s, 'bidding').map((x) => letterOf(s, x, x.first!, false)),
     ask: (s) => {
       const t = lettersTask(s);
       return {
         kind: 'task', skills: ['ma.structure', 'ev.bridge'], level: 2,
         task: {
-          kind: 'number', prompt: `The letters are written in different kinds of money. ${t.asks}`, show: [facts(t.show)], fields: t.fields,
-          hints: ['A price for the business, a price for the shares, a promise and a share certificate are four different things. Turn each into cash today.', 'A promise is worth its amount times its odds, less the wait. A price for the shares needs the debt added and the cash taken off.'],
+          kind: 'number', prompt: t.asks, show: [facts(t.show)], fields: t.fields,
+          hints: t.hints,
           solution: solution(`${t.fields.map((f) => `${f.label}: ${f.unit === 'x' ? times(f.answer) : $(f.answer)}`).join('. ')}.`, t.steps, 'Compare offers only after each one is turned into the same thing: what it is worth in cash today, for the whole business.', 'I put every letter on the same basis first: enterprise value, in cash, today. An earnout counts at its odds, and shares count for a little less than their face.'),
         },
       };
@@ -105,10 +112,11 @@ export const bids: Step[] = [
   {
     id: 'bids.invite', stage: 'bids', title: 'Who meets the managers',
     arrive: (s) => { s.day += 2; },
-    lines: (s) => wordsFor(s, 'bids.invite', () => [
-      line('renata', 'Each one we invite costs the managers a week. Each one we drop is gone. A buyer who thinks it is alone in the building starts to negotiate with itself.'),
-      line('dana', 'Three or four is usual. It is a habit. It is not a law.'),
-    ]),
+    lines: (s) => wordsFor(s, 'bids.invite', () => {
+      const n = inState(s, 'bidding').length;
+      return n === 1 ? [line('renata', 'One letter, so one visit. Mind what you say in the hallway. It does not know yet that it is alone.')]
+        : [line('renata', 'Each one we invite costs the managers a week. Each one we drop is gone. A buyer who thinks it is alone in the building starts to wonder why it should pay that much.'), line('dana', n === 2 ? 'Three or four is usual. We have two.' : 'Three or four is usual. It is a habit. It is not a law.')];
+    }),
     papers: (s) => [{ id: 'board', kind: 'page', title: 'The letters on one page', blocks: [board(s)] }, ...inState(s, 'bidding').map((x) => letterOf(s, x, x.first!, false))],
     ask: (s) => {
       const all = inState(s, 'bidding');
@@ -137,7 +145,7 @@ export const bids: Step[] = [
       if (mine.leaked && !theirs.leaked) return `So many visitors were hard to explain, and word got out. A shorter list of guests would have kept about ${$(money)} in the price.`;
       if (won) return `You left out ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race the others would have gone higher. That was worth about ${$(money)}.`;
-      return `${names(extra)} took up the managers’ time and added nothing. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
+      return `${cap(names(extra))} took up the managers’ time and added nothing. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
     },
   },
 ];

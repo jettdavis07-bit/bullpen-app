@@ -40,10 +40,11 @@ const step = (x: number, last: boolean): number => (last ? 0.1 : x > 200 ? 1 : 0
 /** What a letter comes to, before luck. */
 export const worthOfBid = (b: Pick<Bid, 'cash' | 'later' | 'shares'>, f: Form): number => b.cash + b.shares * (1 - SHARES_CUT) + (f.kind === 'later' ? b.later * f.odds * discount(f.years) : 0);
 
-/** Turns what a buyer is ready to spend into the letter it writes. */
+/** Turns what a buyer is ready to spend into the letter it writes. Nobody pays the top of a range, so a range counts at its middle until there is a final number. */
 export function bidFrom(x: Suit, worth: number, last: boolean, low?: number): Bid {
   const f = x.form, raw = worth / worthOfOne(f), headline = roundTo(roundStep(raw, step(raw, last)), 1), part = f.kind === 'cash' ? 0 : roundStep(headline * f.part, 0.5), own = f.kind === 'shares' ? part : f.kind === 'later' ? roundStep(headline * (f.shares ?? 0), 0.5) : 0, later = f.kind === 'later' ? part : 0, bid = { headline, cash: roundTo(headline - later - own, 1), later, shares: own };
-  return { ...bid, worth: worthOfBid(bid, f), ...(low !== undefined && low < headline ? { low: roundTo(roundStep(low, step(low, last)), 1) } : {}) };
+  const from = low === undefined ? headline : roundTo(roundStep(low, step(low, last)), 1);
+  return { ...bid, worth: worthOfBid(bid, f) - Math.max(0, headline - from) / 2, ...(from < headline ? { low: from } : {}) };
 }
 
 // ------------------------------------------------------------------------------------------------ what buyers believe

@@ -1,11 +1,12 @@
 /** Stage two: which companies to compare it with, what it could sell for, and the number the owner is told. */
+import { list } from '~/core/fmt';
 import { median, percentile, roundStep, roundTo } from '~/core/num';
 import type { Block, ChartSpec } from '~/core/exercise';
 import { dateOf } from '../dates';
 import { pastDealsOf, peersOf } from '~/finance/company';
 import { $, fact, facts, field, pct, solution, step as work, trap, x as times } from '~/drills/kit';
 import { costsOf, rateOf } from '../money';
-import { after, effect, line, wordsFor, type Base, type State, type Step } from '../model';
+import { after, effect, inWords, line, saved, wordsFor, type Base, type State, type Step } from '../model';
 
 interface Range { low: number; high: number; from: 'deals' | 'peers' }
 const ranges = new WeakMap<Base, Range>();
@@ -39,14 +40,15 @@ export const pitch: Step[] = [
     ]),
     papers: (s) => [{ id: 'peers', kind: 'page', title: 'Listed companies', blocks: [peerPage(s.base)] }],
     ask: (s) => {
-      const peers = peersOf(s.base.company), yes = peers.filter((p) => p.belongs), mid = median(yes.map((p) => p.evEbitda));
+      // Those that only share an industry are neither right nor wrong, so nobody is asked about them.
+      const all = peersOf(s.base.company), maybe = all.filter((p) => p.fit === 'loose'), peers = all.filter((p) => p.fit !== 'loose'), yes = peers.filter((p) => p.belongs), mid = median(all.filter((p) => p.belongs).map((p) => p.evEbitda)), pencil = list(maybe.map((p) => p.company.name));
       return {
         kind: 'task', skills: ['val.comps', 'val.multiples'], level: 2,
         task: {
-          kind: 'choice', many: true, prompt: `Which of these belong next to ${s.base.company.name}? Pick every one that does.`, show: [peerPage(s.base)],
+          kind: 'choice', many: true, prompt: `Which of these belong next to ${s.base.company.name}? Pick every one that does.${maybe.length ? ` ${pencil} ${maybe.length === 1 ? 'is in the same industry and a different line of work, so Dana has already put it' : 'are in the same industry and in different lines of work, so Dana has already put them'} in pencil.` : ''}`, show: [peerPage(s.base)],
           options: peers.map((p) => ({ text: `**${p.company.name}** ${p.does}.`, correct: p.belongs || undefined, why: p.why })),
           hints: ['Ask what each one sells and who pays for it. Then ask whether its price today is about its business.', 'A company that is being bought, one that is drowning in debt and one from another trade all have multiples that say something else.'],
-          solution: solution(`${yes.length} of the ${peers.length} belong. Their median is ${times(mid)} EBITDA.`, peers.map((p) => work(`**${p.company.name}**${p.belongs ? '' : ' does not belong'}. ${p.why}`)), 'A peer earns its money the same way, and its price today says something about that business.', 'I look for companies that sell similar things to similar customers, and I leave out any whose price is being set by something else, such as a takeover offer.'),
+          solution: solution(`${inWords(yes.length, true)} of the ${inWords(peers.length)} belong. ${maybe.length ? `With ${maybe.length === 1 ? 'the one' : `the ${inWords(maybe.length)}`} in pencil, the` : 'Their'} median is ${times(mid)} EBITDA.`, peers.map((p) => work(`**${p.company.name}**${p.belongs ? '' : ' does not belong'}. ${p.why}`)), 'A peer earns its money the same way, and its price today says something about that business.', 'I look for companies that sell similar things to similar customers, and I leave out any whose price is being set by something else, such as a takeover offer.'),
         },
       };
     },
@@ -113,8 +115,10 @@ export const pitch: Step[] = [
     },
     did: (_, m) => `You said ${$(m.values!.low)} to ${$(m.values!.high)}.`,
     instead: (_, m) => `Say ${$(m.values!.low)} to ${$(m.values!.high)}.`,
-    because: ({ at, move, mine, theirs, money }) => {
-      const { low } = move.values!, best = Math.max(0, ...mine.suits.map((x) => x.last?.worth ?? x.first?.worth ?? 0)), who = at.spec.client.short;
+    tells: true,
+    because: (x) => {
+      const { at, move, mine, theirs, money } = x, { low } = move.values!, best = Math.max(0, ...mine.suits.map((y) => y.last?.worth ?? y.first?.worth ?? 0)), who = at.spec.client.short, other = saved(x);
+      if (other && best >= low) return other;
       if (Math.abs(money) < 0.05) return best >= low ? 'The offers came in at or above the low end, so nobody had to explain anything. Another number would have brought the same money.' : `The offers came in below ${$(low)}. ${who} was disappointed and still listened, because the rest of the work was good.`;
       if (money > 0 && best >= low) return `The number did no harm by itself. With another one ${who} would have stopped following advice by the end, and this time that would have been better by about ${$(money)}. That says more about the advice than about the number.`;
       if (money > 0) return mine.over === 'unsold' ? `${who} had been told ${$(low)} at the least, and would not sign for less. The number that won the mandate lost the sale.` : `The offers came in below the ${$(low)} you had named. ${who} stopped following advice after that, and it cost about ${$(money)}.`;

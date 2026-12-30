@@ -56,10 +56,10 @@ export const nothing = (x: number): boolean => Math.abs(x) < 0.05;
 export const worth = (j: Judgment): string => (nothing(j.money) ? 'No difference' : `${j.money > 0 ? 'Cost' : 'Brought'} ${say(Math.abs(j.money), 'usdm')}`);
 /**
  * The judgments that cost something, in the order they came, and how that compares with the best sale there could have been.
- * A company that was not sold still has a value for its owner, which the outcome does not name, so there the distance to the best is left out.
+ * A company that was not sold is still worth something to its owner, and the judgments are measured against that. There any one of them might have saved the deal, so they are not added up.
  */
 export function gap(o: Outcome): { costs: Judgment[]; sum: number; /** What the best sale would have added. */ more: number; /** That, less the sum. */ rest: number; most: Judgment | null } {
-  const costs = o.judgments.filter((j) => j.money > 0 && !nothing(j.money)), added = roundTo(sum(costs.map((j) => j.money)), 1), more = o.sold ? Math.max(0, roundTo(o.best.toOwner - o.toOwner, 1)) : 0, rest = o.sold ? roundTo(more - added, 1) : 0;
+  const costs = o.judgments.filter((j) => j.money > 0 && !nothing(j.money)), added = roundTo(sum(costs.map((j) => j.money)), 1), has = o.sold ? o.toOwner : o.kept, more = has === undefined ? 0 : Math.max(0, roundTo(o.best.toOwner - has, 1)), rest = o.sold ? roundTo(more - added, 1) : 0;
   return { costs, sum: added, more, rest, most: costs.reduce<Judgment | null>((a, j) => (!a || j.money > a.money ? j : a), null) };
 }
 const week = (day: number): number => Math.max(1, Math.ceil(day / 7));

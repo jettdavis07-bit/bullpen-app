@@ -1,10 +1,10 @@
 /** Stage four: what a fund could pay, and who gets a call. */
-import { list } from '~/core/fmt';
+import { cap } from '~/core/fmt';
 import { roundTo } from '~/core/num';
 import { buyoutOf } from '~/finance/company';
 import { solveEntry } from '~/finance/lbo';
 import { $, fact, facts, field, solution, step as work, trap, x as times } from '~/drills/kit';
-import { after, effect, inWords, line, suit, wordsFor, type Base, type Step, type Suit } from '../model';
+import { after, effect, inWords, less, line, names, suit, wordsFor, type Base, type Step } from '../model';
 
 const GOAL = 0.2;
 interface FundSums { sells: number; owes: number; costs: number; gets: number; puts: number; borrows: number; fees: number; pays: number }
@@ -22,7 +22,6 @@ export function fundSums(b: Base): FundSums | null {
   sums.set(b, found);
   return found;
 }
-const names = (xs: readonly Suit[]): string => list(xs.map((x) => x.name));
 
 export const buyers: Step[] = [
   {
@@ -47,7 +46,7 @@ export const buyers: Step[] = [
           ],
           hints: ['Start at the end. Take the lenders and the costs out of the sale price, and what is left belongs to the fund.', `Its money has to grow ${times(k, 2)}, so divide by that. Then add what it borrows today, and take off the fees.`],
           solution: solution(`About ${$(f.pays)}.`, [
-            work('In year five the lenders and the costs come first.', `${$(f.sells)} - ${$(f.owes)} - ${$(f.costs)} = ${$(f.gets)}`),
+            work(f.owes < 0 ? 'By year five there is more cash than debt. What is over comes on top, and the costs come off.' : 'In year five the lenders and the costs come first.', `${$(f.sells)} - ${less(f.owes)} - ${$(f.costs)} = ${$(f.gets)}`),
             work('At 20% a year, a dollar has to become $2.49 in five years.', `${$(f.gets)} / ${times(k, 2)} = ${$(f.puts)}`),
             work('Its own money and the loans pay for the company and the fees.', `${$(f.puts)} + ${$(f.borrows)} - ${$(f.fees)} = ${$(f.pays)}`),
           ], 'A fund works backward: what it will sell for, what its lenders get, what return it needs, and only then what it can pay.', 'A fund’s limit comes from its exit. I take the sale price in year five, repay the debt, divide by about two and a half for 20% a year, and add back what it can borrow today.'),
@@ -88,7 +87,7 @@ export const buyers: Step[] = [
       if (mine.leaked && !theirs.leaked) return `Word got out, and it cost the owner about ${$(money)}. ${extra.length ? `Without ${names(extra)} on the list it would have stayed inside.` : 'A shorter list would have kept it inside.'}`;
       if (won) return `You did not call ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `With ${names(missed)} in the race too, the others would have had one more reason to go higher. That was worth about ${$(money)}.`;
-      return `${names(extra)} brought no offer worth having and one more way for things to go wrong. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
+      return `${cap(names(extra))} brought no offer worth having and one more way for things to go wrong. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
     },
   },
 ];

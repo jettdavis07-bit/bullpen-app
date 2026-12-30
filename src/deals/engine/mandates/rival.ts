@@ -134,10 +134,14 @@ export const rival: Spec = {
       line('hollis', 'I would call them. I would also count the spoons.'),
       line('renata', 'Who gets a call?'),
     ],
-    'bids.letters': (s) => [
-      line('theo', suit(s, 'b1').first ? 'The letters. Tallyhouse is far above everybody else. It is also the only one that did not ask a single question about the accounts.' : 'The letters are in. Nobody is far above anybody else.'),
-      line('dana', 'One page, one kind of money.'),
-    ],
+    'bids.letters': (s) => {
+      const looks = !!suit(s, 'b1').first;
+      if (inState(s, 'bidding').length === 1) return [line('theo', looks ? 'One letter, and it is from Tallyhouse. It did not ask a single question about the accounts.' : 'One letter. I would say whether it is high, but there is nothing to hold it against.'), line('dana', 'Then read it slowly.')];
+      return [
+        line('theo', looks ? 'The letters. Tallyhouse is far above everybody else. It is also the only one that did not ask a single question about the accounts.' : 'The letters are in. Nobody is far above anybody else.'),
+        line('dana', 'One page, one kind of money.'),
+      ];
+    },
     'bids.invite': (s) => [
       owner(s, 'They will all want to meet the engineers. The engineers have asked whether they can hide.', 'phone'),
       line('dana', 'Who comes?'),
@@ -147,7 +151,7 @@ export const rival: Spec = {
       line('renata', 'And they want $0.6m more off, for the people who joined in the autumn. What do we say?'),
     ],
     'final.pick': (s) => [
-      owner(s, suit(s, 'b1').state === 'final' ? 'Ten years of that man and his lunch, and now they want to hand me a check.' : 'So it is one of these. Which one would you want to explain the product to?', 'room'),
+      owner(s, suit(s, 'b1').state === 'final' ? 'Ten years of that man and his lunch, and now they want to hand me a check.' : inState(s, 'final').length === 1 ? 'So it is this one. Can they explain the product to a landlord who hates computers?' : 'So it is one of these. Which one would you want to explain the product to?', 'room'),
       line('renata', 'Look at the price, and at how likely it is to arrive.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Tallyhouse. I am going to frame the letter. Then I am going to call my customers, before Tallyhouse does.', 'phone')],

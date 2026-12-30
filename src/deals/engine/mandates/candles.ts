@@ -5,7 +5,7 @@
 import { many } from '~/core/fmt';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
 import { demand } from '../stages/close';
 
 const craig = (s: State, text: string, by?: 'phone' | 'room' | 'email', subject?: string) => line({ name: 'Craig Sharpe', role: `President, ${s.base.company.name}`, side: 'client' }, text, by, subject);
@@ -131,7 +131,7 @@ export const candles: Spec = {
       line('dana', 'Every visit takes days, and here a day has a price. Who comes?'),
     ],
     'final.pick': (s) => [
-      owner(s, 'I do not need the highest one. I need the one that I can write into my calendar.', 'room'),
+      owner(s, inState(s, 'final').length === 1 ? 'There is one, so I will not ask you which. Can I write it into my calendar?' : 'I do not need the highest one. I need the one that I can write into my calendar.', 'room'),
       line('dana', 'It is in the table. Price, odds, and days.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Copper Crossing. Then I will tell my investors “by winter”, and I will not say which one.', 'phone')],

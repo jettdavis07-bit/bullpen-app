@@ -43,7 +43,7 @@ function make(step: Step, s: State, m: Move): void {
     const score = clamp(Number.isFinite(m.score) ? m.score : 0, 0, 1);
     s.marks = { right: s.marks.right + (score >= 0.999 ? 1 : 0), of: s.marks.of + 1 };
     if (score >= 0.999) effect(s, 'trust', RIGHT, () => 'The numbers were right the first time.');
-    else effect(s, 'trust', -roundTo((1 - score) * WRONG, 1), () => 'A wrong number was on the page before Dana caught it.');
+    else { const lost = roundTo((1 - score) * WRONG, 1); s.notes.wrong = (s.notes.wrong ?? 0) + lost; effect(s, 'trust', -lost, () => 'A wrong number was on the page before Dana caught it.'); }
   }
   step.then(s, m);
   if (s.trust < LOST && !s.over) {

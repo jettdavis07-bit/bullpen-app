@@ -5,7 +5,7 @@
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { roundTo } from '~/core/num';
-import { after, effect, line, owner, them, type Spec, type Step } from '../model';
+import { after, effect, inState, line, owner, them, type Spec, type Step } from '../model';
 import { demand } from '../stages/close';
 
 /** What buyers hold back while the contract is open, and what is left of that once the last few have spoken to the studio themselves. A third of sales is close to half of the profit, and they put the odds of losing it near one in six. */
@@ -134,8 +134,8 @@ export const studio: Spec = {
       line('renata', 'And they want $0.5m off for the power bills. What do we say?'),
     ],
     'final.pick': (s) => [
-      owner(s, 'I will miss the shouting. Which one of them will still sweep?', 'room'),
-      line('hollis', 'I do not think that is on the table. But I know which one Dana would write it next to.'),
+      owner(s, inState(s, 'final').length === 1 ? 'I will miss the shouting. Will they still sweep?' : 'I will miss the shouting. Which one of them will still sweep?', 'room'),
+      line('hollis', inState(s, 'final').length === 1 ? 'I do not think that is on the table. You could ask them on Monday.' : 'I do not think that is on the table. But I know which one Dana would write it next to.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Sycamore Ridge. They know what a stage is. I will find something for the people in the office, and I will do it before I sign.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'The theater people. They asked me if they could come and watch. Nobody has asked me that in years.', 'phone')],
