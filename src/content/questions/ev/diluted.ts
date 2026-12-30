@@ -81,7 +81,7 @@ export const questions: Question[] = [
       { ask: 'Why would a company sell one of these?', answer: 'The interest rate is lower than on an ordinary bond, because the holder also gets a chance to gain if the stock goes up. The cost comes later: if the stock does well, the shareholders give some of that gain away.' },
     ],
     options: [
-      { text: 'Equity: add 8 million shares and take the $200m out of debt', correct: true, why: 'At $30 the shares are worth $240m, so the holders would convert.' },
+      { text: 'Equity: add 8 million shares, and no $200m in debt', correct: true, why: 'At $30 the shares are worth $240m, so the holders would convert.' },
       { text: 'Debt: it is a bond until somebody converts it', why: 'The holders have a claim worth $240m today. Leaving it at $200m of debt undercounts them.' },
       { text: 'Both: add 8 million shares and keep the $200m in debt', why: 'That counts the same people twice.' },
       { text: 'Neither, until the bond falls due', why: 'The claim exists today, so it has to go somewhere.' },

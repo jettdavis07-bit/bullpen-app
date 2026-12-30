@@ -19,7 +19,7 @@ export const questions: Question[] = [
       { ask: 'The fund is ten years old, and nobody will pay a fair price for its last company. What can it do?', answer: 'It can ask its investors for another year or two, which they often allow. Or it can move the company into a new fund, called a continuation fund, where each investor chooses between cash and staying in. The same firm is then on both sides, so somebody independent should check the price.' },
     ],
     options: [
-      { text: 'It sells to a company or another fund, lists it, or borrows to pay a dividend', correct: true, why: 'Most of the time it is a sale of the whole company.' },
+      { text: 'It sells the company, lists it, or borrows against it to pay a dividend', correct: true, why: 'Most of the time it is a sale of the whole company.' },
       { text: 'It collects interest every year on the money that it lent to the company', why: 'The lenders do that. The fund owns the company and is paid last.' },
       { text: 'It takes most of the company’s yearly profit out as a regular dividend', why: 'The spare cash usually goes to lenders. Most of the fund’s money comes at the end.' },
       { text: 'It sells the company’s buildings and equipment, one by one, at the end', why: 'A working company is nearly always worth more whole. That happens when one has failed.' },

@@ -18,7 +18,7 @@ export const questions: Question[] = [
       { ask: 'What if none of the companies you’re comparing has any debt or cash?', answer: 'Then equity value and enterprise value are the same number, and either one works. Real companies nearly always have some of one or the other, so I’d match them every time.' },
     ],
     options: [
-      { text: 'EBITDA is before interest, so it belongs to lenders as well as shareholders', correct: true, why: 'Enterprise value counts both groups too. Net income is after interest, so it is the shareholders’ alone.' },
+      { text: 'EBITDA is before interest, so lenders have a claim on it as well', correct: true, why: 'Enterprise value counts both groups too. Net income is after interest, so it is the shareholders’ alone.' },
       { text: 'EBITDA is closer to cash, and enterprise value has the cash in it', why: 'Enterprise value has the cash taken off, and being close to cash is not the test. Interest is.' },
       { text: 'EBITDA is before tax, and enterprise value is a figure before tax', why: 'Tax is not the test. EBIT after tax still goes with enterprise value, because no interest has come out.' },
       { text: 'Net income is on the income statement, and EBITDA usually is not', why: 'True of the statement, and no help here. What matters is who the money belongs to.' },
@@ -65,7 +65,7 @@ export const questions: Question[] = [
       { ask: 'What if one of them has bought a lot of other companies?', answer: 'Then its EBIT is lower because it’s writing off things like customer lists that came with the deals. Nobody has to buy those lists again. I’d add that amortization back, which gives a figure called EBITA.' },
     ],
     options: [
-      { text: 'When they use up very different amounts of equipment', correct: true, why: 'EBIT counts depreciation, which stands in for the cost of replacing it. EBITDA leaves it out.' },
+      { text: 'When one uses up far more equipment than the other', correct: true, why: 'EBIT counts depreciation, which stands in for the cost of replacing it. EBITDA leaves it out.' },
       { text: 'When they have very different amounts of debt', why: 'Both multiples are counted before interest, so debt does not help you choose between them.' },
       { text: 'When they pay very different rates of tax', why: 'EBIT and EBITDA are both before tax, so neither one helps with that.' },
       { text: 'When they have no net income to put in a P/E', why: 'That is a reason to leave P/E. EBIT and EBITDA can both work without net income.' },

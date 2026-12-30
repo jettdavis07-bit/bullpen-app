@@ -19,7 +19,7 @@ export const questions: Question[] = [
       { ask: 'Can two companies have the same enterprise value and very different equity values?', answer: 'Yes. Take two businesses worth $1bn each. One has no net debt, so its shares are worth $1bn. The other has $700m of net debt, so its shares are worth $300m.' },
     ],
     options: [
-      { text: 'Equity value is what shareholders own; enterprise value covers everyone with a claim, lenders included', correct: true, why: 'Debt is added because lenders have a claim too. Cash comes off because it is separate from the business.' },
+      { text: 'Equity value is what shareholders own; enterprise value also has the lenders’ part in it', correct: true, why: 'Debt is added because lenders have a claim too. Cash comes off because it is separate from the business.' },
       { text: 'Equity value is the book value on the balance sheet; enterprise value is the market value', why: 'Both start from the share price. The equity on the balance sheet is a record of the past.' },
       { text: 'Enterprise value is equity value plus the cash the company holds', why: 'Cash comes off, because a buyer would get it back. Debt is what gets added.' },
       { text: 'Equity value is for public companies and enterprise value is for private ones', why: 'Every company has both. A private company just has no share price to start from.' },

@@ -98,7 +98,7 @@ export const questions: Question[] = [
       { ask: 'Does nobody lend to a software company with no profit?', answer: 'Some lenders do, if its customers sign yearly contracts and almost all of them renew. They lend against those sales. They lend less and charge more than they would for the dental offices.' },
     ],
     options: [
-      { text: 'The chain of dental offices', correct: true, why: 'Patients come in every economy, and offices need little new equipment.' },
+      { text: 'The dental offices', correct: true, why: 'Patients come in every economy, and offices need little new equipment.' },
       { text: 'The drug developer', why: 'It has no sales yet, so nothing can pay the interest. If the trial fails, the value is gone.' },
       { text: 'The software company', why: 'It still loses money. Interest would make the losses bigger.' },
       { text: 'The homebuilder', why: 'It makes money in good years, but sales can fall by half in a slump and the interest does not.' },

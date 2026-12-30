@@ -42,7 +42,7 @@ export const questions: Question[] = [
       { ask: 'And one more point of growth forever?', answer: 'Then it’s closer: 13% against 17%. The terminal value divides by the gap between WACC and growth, and a point on either side closes that gap by the same amount. WACC still wins, because it also helps the forecast years.' },
     ],
     options: [
-      { text: 'It depends on whether you mean ten more points or a tenth more', correct: true, why: 'Going from 5% to 15% beats a point of WACC. Going from 5% to 5.5% does not come close.' },
+      { text: 'It depends. Ten more points, or a tenth more?', correct: true, why: 'Going from 5% to 15% beats a point of WACC. Going from 5% to 5.5% does not come close.' },
       { text: 'The growth, because 10% is ten times as much as 1%', why: 'The two percentages measure different things, so you cannot compare them like that.' },
       { text: 'The WACC, because a lower discount rate always wins', why: 'Often, but five years of growth at 15% instead of 5% adds about three times as much.' },
       { text: 'Neither, because the two changes cancel each other out', why: 'Both raise the value. The question is which one raises it more.' },

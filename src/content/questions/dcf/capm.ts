@@ -86,7 +86,7 @@ export const questions: Question[] = [
       { ask: 'Does it matter that its shares can’t be sold easily?', answer: 'Yes. Buyers pay less for something they can’t sell quickly. Some people take a discount off the final value, and others add a point or two to the rate. I’d do one of them, on its own line, so the same worry isn’t counted twice.' },
     ],
     options: [
-      { text: 'Take betas from listed competitors and adjust them for debt', correct: true, why: 'Unlever each one, take the middle, and relever at this company’s normal debt.' },
+      { text: 'Take betas from listed peers, adjusted for their debt', correct: true, why: 'Unlever each one, take the middle, and relever at this company’s normal debt.' },
       { text: 'Use a beta of 1, since the market average is 1', why: 'That says the business is as risky as the average company, whatever it does.' },
       { text: 'Work it out from how its yearly profits have moved', why: 'A few yearly profits are far too few to measure how it moves with the market.' },
       { text: 'Skip it and use the interest rate on its bank loans', why: 'That is what lenders want. Shareholders are paid last and want more.' },
@@ -160,7 +160,7 @@ export const questions: Question[] = [
       { ask: 'Then what should a company do with spare cash?', answer: 'Put it into projects that earn more than shareholders could get elsewhere. If it has none, it should hand the cash back with a dividend or a buyback.' },
     ],
     options: [
-      { text: 'No. Shareholders expect a return through the share price', correct: true, why: 'If the company earns less than they could get elsewhere, the price falls.' },
+      { text: 'No. Shareholders still expect the price to go up', correct: true, why: 'If the company earns less than they could get elsewhere, the price falls.' },
       { text: 'Yes. No dividend means the money costs nothing', why: 'Nothing is paid in cash, but shareholders are still owed a return and will sell if they do not get it.' },
       { text: 'Yes, until the day it starts to pay a dividend', why: 'Starting a dividend only changes how the return is paid. The return was expected all along.' },
       { text: 'No. It has to pay shareholders interest instead', why: 'Interest goes to lenders. Nothing obliges a company to pay its shareholders in cash.' },

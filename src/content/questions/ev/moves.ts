@@ -88,7 +88,7 @@ export const questions: Question[] = [
       { ask: 'In real life, would the price hold at $20?', answer: 'Roughly. It often goes up a little on the news, because investors take a buyback as a sign that management thinks the stock is cheap. The new interest also saves some tax. Neither helps if the debt gets large enough to worry people.' },
     ],
     options: [
-      { text: 'Equity value falls by $200m; enterprise value and the share price hold', correct: true, why: '$800m over 40 million shares is still $20, and the new debt replaces the equity.' },
+      { text: 'Only equity value moves: it falls by $200m', correct: true, why: '$800m over 40 million shares is still $20, and the new debt replaces the equity.' },
       { text: 'Equity value and enterprise value both fall by $200m', why: 'Debt went up by $200m, and it is added in the bridge.' },
       { text: 'The share price rises, because there are fewer shares', why: 'There is also $200m less value to share: $800m over 40 million shares.' },
       { text: 'Nothing changes, because the loan and the buyback cancel out', why: 'They cancel inside enterprise value. The shareholders now own $200m less.' },

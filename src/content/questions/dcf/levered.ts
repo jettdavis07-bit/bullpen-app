@@ -19,7 +19,7 @@ export const questions: Question[] = [
       { ask: 'Which one goes with EV to EBITDA, and which with price to earnings?', answer: 'Unlevered goes with EV to EBITDA, because both look at the company before lenders are paid. Levered goes with price to earnings, because both look only at what belongs to shareholders.' },
     ],
     options: [
-      { text: 'Unlevered counts cash before lenders are paid, and levered counts it after', correct: true, why: 'So one gives the value of the whole company, and the other the value of the shares.' },
+      { text: 'Unlevered counts cash before lenders are paid, levered counts it after', correct: true, why: 'So one gives the value of the whole company, and the other the value of the shares.' },
       { text: 'Unlevered leaves tax out of the cash flows, and levered puts it in', why: 'Both are after tax. Unlevered works tax out as if there were no debt.' },
       { text: 'Unlevered is for companies with no debt, and levered is for the rest', why: 'You can do either for any company. Unlevered is the usual choice even with a lot of debt.' },
       { text: 'Unlevered starts from EBITDA, and levered starts from sales', why: 'Where you start is a matter of taste. What counts is whether lenders have been paid.' },

@@ -42,7 +42,7 @@ export const questions: Question[] = [
       { ask: 'Where does liquidation value fit?', answer: 'Below all of them, for a healthy company. It’s what the trucks and buildings would fetch if it closed. It starts to matter when a company loses money every year and nobody can fix it.' },
     ],
     options: [
-      { text: 'Often past deals highest and a buyout model lowest, but it can change', correct: true, why: 'Control lifts one, and the return a fund needs holds down the other. Markets can reverse it.' },
+      { text: 'Often past deals highest and a buyout lowest, but it can change', correct: true, why: 'Control lifts one, and the return a fund needs holds down the other. Markets can reverse it.' },
       { text: 'A DCF is always highest, because it counts every future year', why: 'It counts them at a discount. With cautious inputs it can be the lowest.' },
       { text: 'Trading comps are highest, because the prices are up to date', why: 'They are prices for a few shares, with no premium for control, so they usually sit lower.' },
       { text: 'A buyout model is highest, because funds have the most to spend', why: 'A fund can only pay a price that still leaves it the return it needs.' },
@@ -66,7 +66,7 @@ export const questions: Question[] = [
       { ask: 'What else goes on the chart for a listed company?', answer: 'The range its stock has traded in over the last 52 weeks, and the price targets of research analysts. They aren’t valuation methods, but every shareholder will hold an offer up against them.' },
     ],
     options: [
-      { text: 'Find where the bars overlap, then ask which method to trust most', correct: true, why: 'The overlap is where the methods agree. The weights are your judgment.' },
+      { text: 'Find where the bars overlap, then ask which to trust most', correct: true, why: 'The overlap is where the methods agree. The weights are your judgment.' },
       { text: 'Take the average of every low and every high on the page', why: 'That treats a careful method and a shaky one as equals.' },
       { text: 'Use the longest bar, because it covers the most cases', why: 'A long bar means that method is the least sure of its answer.' },
       { text: 'Read off the highest point, because the client is selling', why: 'That takes the best case of one method. Buyers will not start there.' },
@@ -105,7 +105,7 @@ export const questions: Question[] = [
       { ask: 'What else would you look at in a company that’s losing money?', answer: 'How long its cash lasts. If it has $30m and loses $5m a month, it has six months. Whoever puts in the next money will set the price, and they will know that.' },
     ],
     options: [
-      { text: 'Ask why there are none, then choose: revenue, a normal year, or the assets', correct: true, why: 'A young company, a bad year and a failing business need different answers.' },
+      { text: 'Ask why there are none, then use revenue, a normal year or assets', correct: true, why: 'A young company, a bad year and a failing business need different answers.' },
       { text: 'Use a P/E, and let last year’s loss make the multiple negative', why: 'A negative P/E does not mean anything. It cannot tell a good company from a bad one.' },
       { text: 'Say it is worth nothing until the year it makes its first profit', why: 'Buyers pay for profits they expect later. The question is how sure those are.' },
       { text: 'Use book value, because that is a number it does have', why: 'Book value is what was spent, less what has been written off. It says little about what is to come.' },
@@ -162,7 +162,7 @@ export const questions: Question[] = [
       { ask: 'So should it split?', answer: 'Only if the gain is bigger than the cost. Each half would need its own head office, and selling one can mean a large tax bill. Handing one to shareholders as a separate company can often avoid that tax.' },
     ],
     options: [
-      { text: 'Value each on its own peers, add them, and take off head office costs', correct: true, why: 'Each business gets the multiple that fits it, and the shared costs are not forgotten.' },
+      { text: 'Value each on its own peers, add them, take off head office costs', correct: true, why: 'Each business gets the multiple that fits it, and the shared costs are not forgotten.' },
       { text: 'Average the two peer multiples, and put that on total EBITDA', why: 'The average of 7 and 16 is 11.5. That gives the smaller business as much weight as the larger.' },
       { text: 'Put the larger business’s multiple on the whole company', why: 'At 7 times, the software would be priced as if it made pipes.' },
       { text: 'Use only a DCF, because no peer does both things', why: 'A DCF is a good check. Each half has good peers, so there is no reason to give them up.' },

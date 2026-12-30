@@ -19,7 +19,7 @@ export const questions: Question[] = [
       { ask: 'If a deal took a year to close, which date do you use?', answer: 'The date it was announced. That’s when the price was agreed, so the EBITDA and the market around it should be from then as well.' },
     ],
     options: [
-      { text: 'It uses prices paid for whole companies, so it usually comes out higher', correct: true, why: 'Comps use the price of a few shares today, with no premium for control.' },
+      { text: 'It uses prices paid for whole companies, so it is often higher', correct: true, why: 'Comps use the price of a few shares today, with no premium for control.' },
       { text: 'It uses what the same peers traded at in earlier years', why: 'Those would still be prices for a few shares. These are prices for whole companies.' },
       { text: 'It uses the company’s own share price over the last few years', why: 'That is a look at its trading history. This uses sales of other companies.' },
       { text: 'It uses offers for the company itself that did not go through', why: 'Those are worth knowing about. The method is built on deals that were agreed for similar companies.' },
