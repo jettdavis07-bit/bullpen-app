@@ -208,7 +208,13 @@ export const energy: Entry[] = [
     watch: 'Watch the gap to WTI, because it shows whether sending US oil abroad pays.',
   },
   {
-    name: 'Henry Hub', skill: 'energy.price', see: ['basis', 'mmbtu', 'strip-price'],
+    name: 'LNG', aka: ['liquefied natural gas', 'liquefaction'], skill: 'energy.midstream', see: ['take-or-pay', 'henry-hub', 'mmbtu'],
+    def: 'Liquefied natural gas. Cooled to about 260 degrees below zero, gas turns into a liquid and takes up one six-hundredth of the space, so it can travel by ship.',
+    example: 'A buyer signs for 20 years and owes a fee of $2.50 per MMBtu, even in a month when it takes no gas.',
+    watch: 'Ask how much of a plant is under contract, because the rest is sold at the price of the day.',
+  },
+  {
+    name: 'Henry Hub', skill: 'energy.price', see: ['basis', 'mmbtu', 'lng', 'strip-price'],
     def: 'A place in Louisiana where several gas pipelines meet. The main US natural gas price is set there.',
     example: 'With Henry Hub at $3.00, gas in West Texas might bring only $1.50 when there are too few pipes to take it away.',
     watch: 'Local prices can be far below it, and in West Texas they have even gone below zero.',

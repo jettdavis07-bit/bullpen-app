@@ -430,6 +430,23 @@ describe('power', () => {
   });
 });
 
+describe('exports and data centers', () => {
+  it('midstream 07: when a buyer skips a cargo', () => {
+    // A million BTU: the gas at 115% of Henry Hub and the ship are paid only if the buyer takes it, and the fee is owed either way.
+    const gas = 4 * 1.15, take = gas + 1.4, fee = 2.5, ships = (abroad: number) => abroad - take - fee, money = (v: number) => fmt(v, 'usd', { decimals: 2 });
+    const row = (abroad: number, then: string) => `${money(abroad)} | ${money(ships(abroad))} | ${money(-fee)} | ${then}`;
+    figures('energy.midstream-07', '$4.00 $1.40 115% $2.50 2020 2026 130', { full: [money(gas), money(take), row(10, 'takes it'), row(7, 'takes it, to lose less'), row(5, 'skips it'), pct(17.7 / 113.2)] });
+    for (const abroad of [10, 7]) expect(ships(abroad)).toBeGreaterThan(-fee);
+    expect(ships(5)).toBeLessThan(-fee);
+  });
+  it('power 05: how much gas a data center needs', () => {
+    const mwh = 1000 * 24, burned = mwh * 7, feet = burned / 1e6;
+    figures('energy.power-05', '4.5% 12% 40% 2025 2026 2030 1 1,000 7 113bn 85% 12', { full: [`${num(mwh)} megawatt-hours`, `${num(burned)} MMBtu`, `${num(feet, 2)} billion`, `Thirty would need about ${num(30 * feet)} billion`, '4%'] });
+    expect(30 * feet / 113, 'more than 4%').toBeGreaterThan(0.04);
+    expect(30 * feet / 113).toBeLessThan(0.05);
+  });
+});
+
 it('checks the figures in every question', () => {
   expect(all.map((q) => q.id).filter((id) => !checked.has(id))).toEqual([]);
 });
