@@ -38,10 +38,11 @@ export const drills: Drill[] = [
   drill('ma.rules/two-pes', 'Up or down? Compare the P/Es', [1, 2], (rng, level) => {
     const name = companyName(rng);
     if (level === 1) {
+      // One draw for all of them, so that no two companies on the page share a name
       const v = draw(rng, (r) => { const own = r.pick([12, 14, 15, 16, 18, 20]), eps = r.pick([1.5, 2, 2.5, 3, 4]), paid = [...r.some([8, 9, 10, 11, 12, 13, 14, 15, 16].filter((p) => p <= own - 2), 2), ...r.some([14, 16, 18, 20, 22, 24, 25, 28, 30].filter((p) => p >= own + 2), 2), ...(r.pick([true, false]) ? [own] : [])]; return { own, eps, deals: r.shuffle(paid).map((p) => ({ paid: p, earns: r.step(10, 80, 5) })) }; }, (v) => new Set(v.deals.map((d) => d.earns)).size === v.deals.length && whole(v.own * v.eps));
-      const names = companyNames(rng, v.deals.length), cards = v.deals.map((d, i) => { const where = bin(change(deal(v.own, d.paid, { stock: 1 }))); return { text: `${names[i]} costs ${usd(d.paid * d.earns)} and earns ${usd(d.earns)}`, bin: where, why: `It pays ${mx(d.paid)} earnings with stock at ${mx(v.own)}. ${where === 'same' ? 'It gives as much profit as it gets.' : `It gets ${where === 'up' ? 'more' : 'less'} profit for each dollar of stock than it gives.`}` }; });
+      const [buyer, ...names] = companyNames(rng, v.deals.length + 1), cards = v.deals.map((d, i) => { const where = bin(change(deal(v.own, d.paid, { stock: 1 }))); return { text: `${names[i]} costs ${usd(d.paid * d.earns)} and earns ${usd(d.earns)}`, bin: where, why: `It pays ${mx(d.paid)} earnings with stock at ${mx(v.own)}. ${where === 'same' ? 'It gives as much profit as it gets.' : `It gets ${where === 'up' ? 'more' : 'less'} profit for each dollar of stock than it gives.`}` }; });
       return {
-        kind: 'sort', prompt: `${name.split(' ')[0]} earns ${each(v.eps)} a share and trades at ${ps(v.own * v.eps)}. It looks at ${v.deals.length === 5 ? 'five' : 'four'} companies and would pay for each one in new shares. What would each deal do to its earnings per share?`,
+        kind: 'sort', prompt: `${buyer} earns ${each(v.eps)} a share and trades at ${ps(v.own * v.eps)}. It looks at ${v.deals.length === 5 ? 'five' : 'four'} companies and would pay for each one in new shares. What would each deal do to its earnings per share?`,
         bins: [{ id: 'up', label: 'EPS goes up' }, { id: 'same', label: 'EPS stays the same' }, { id: 'down', label: 'EPS goes down' }], cards,
         hints: ['Work out the buyer’s P/E, and then the P/E that it would pay for each company.', `The buyer trades at ${mx(v.own)} earnings. Which of the companies cost more than that?`],
         solution: solution(`The line is at ${mx(v.own)} earnings, which is the buyer’s own P/E.`, [step('The buyer’s P/E.', `${ps(v.own * v.eps)} // ${each(v.eps)} = ${mx(v.own)}`), ...cardSteps(cards)], 'A deal paid in new shares adds to EPS when the buyer’s P/E is higher than the P/E it pays.', `We trade at ${mx(v.own)} earnings. Anything we can buy with stock for less than that adds to earnings per share, and anything above it takes away.`),
@@ -180,14 +181,14 @@ export const drills: Drill[] = [
   drill('ma.rules/breaker', 'What did the rule leave out?', [2, 3], (rng, level) => {
     const [a, b] = companyNames(rng, 2), what = rng.pick<Left>(level === 2 ? ['list', 'savings', 'loan'] : ['growth', 'loss', 'phase']);
     const v = draw(rng, (r) => {
-      const own = r.pick([12, 14, 15, 16, 18, 20]), paid = what === 'list' ? own - r.pick([1, 2, 3]) : own + r.pick([1, 2, 3, 4, 6]), earns = r.step(20, 80, 5), size = r.pick([1.5, 2, 3, 4]), rate = r.pick([0.06, 0.07, 0.08]), save = r.step(10, 60, 5), list = r.step(40, 300, 20), grows = r.pick([0.2, 0.25, 0.3, 0.4]);
+      const own = r.pick([12, 14, 15, 16, 18, 20]), paid = what === 'list' ? own - r.pick([1, 2, 3]) : own + r.pick([1, 2, 3, 4, 6]), earns = r.step(20, 80, 5), size = r.pick(what === 'loss' ? [4, 5, 6, 8] : [1.5, 2, 3, 4]), rate = r.pick([0.06, 0.07, 0.08]), save = r.step(10, 60, 5), list = r.step(40, 300, 20), grows = r.pick([0.2, 0.25, 0.3, 0.4]);
       const buyer = { netIncome: size * earns, shares: 100, price: (size * earns * own) / 100 }, input: MergerInput = {
         buyer, target: { netIncome: what === 'loss' ? -earns : what === 'growth' ? [earns, earns * (1 + grows), earns * (1 + grows) ** 2] : earns, shares: 10 }, offer: { total: what === 'loss' ? earns * paid : earns * paid }, mix: what === 'loan' ? { debt: 0.75, stock: 0.25 } : { stock: 1 }, debtRate: rate,
         synergies: what === 'savings' ? { yearly: save } : what === 'phase' ? { yearly: save, reached: [0.25, 0.75, 1] } : undefined, writeUps: what === 'list' ? { intangibles: list, years: 8 } : undefined, years: 3,
       };
       const res = run(input, 1), late = run(input, 3);
       return { own, paid, earns, size, rate, save, list, grows, input, one: res.y.percent!, three: late.y.percent!, cost: earns * paid };
-    }, (v) => (what === 'phase' ? v.one < -0.01 && v.three > 0.012 : what === 'list' ? v.one < -0.012 && v.list < 0.45 * v.cost : what === 'savings' || what === 'loan' ? v.one > 0.012 : what === 'growth' ? v.one < -0.01 && v.three > 0.015 : v.one < -0.05) && Math.abs(v.one) < 0.35 && Math.abs(v.three) < 0.3 && v.save < v.earns);
+    }, (v) => (what === 'phase' ? v.one < -0.01 && v.three > 0.012 : what === 'list' ? v.one < -0.012 && v.list < 0.45 * v.cost : what === 'savings' || what === 'loan' ? v.one > 0.012 : what === 'growth' ? v.one < -0.01 && v.three > 0.015 : v.one < -0.05) && Math.abs(v.one) < (what === 'loss' ? 0.45 : 0.35) && Math.abs(v.three) < 0.3 && v.save < v.earns);
     const up = (x: number) => `${pct(roundTo(Math.abs(x), 3), 1)} ${verdict(x)}`, says = v.paid < v.own ? 'accretive' : 'dilutive';
     const setup: Partial<Record<Left, string>> = {
       list: `${a} trades at ${mx(v.own)} earnings and pays ${mx(v.paid)} for ${b}, all in new shares. A colleague calls it accretive. The model says that the first year is ${up(v.one)}. The deal puts a customer list worth ${usd(v.list)} on the books, with a life of 8 years.`,

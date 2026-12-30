@@ -28,7 +28,7 @@ const SAID: Card[] = [
   ['Revenue of the new company is as big as that of the two together', 'none', 'Adding two numbers makes nothing new.'],
   ['Earnings per share go up because the target trades at a lower P/E', 'none', 'That is arithmetic with multiples. No dollar of profit is made by it.'],
   ['The buyer becomes the second largest company in its business', 'none', 'Being bigger is worth something only if it makes costs go down or prices go up.'],
-  ['The target’s owner retires and the buyer’s boss runs both', 'none', 'Someone else runs it. Unless a salary goes away, nothing is saved.'],
+  ['The target’s profit now shows up in the buyer’s income statement', 'none', 'The profit was there before the deal. It has only moved to another page.'],
   ['The target’s loan is paid back with money from the buyer', 'none', 'The debt moves from one place to another. The price takes it into account.'],
 ];
 
