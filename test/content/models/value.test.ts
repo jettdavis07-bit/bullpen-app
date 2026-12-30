@@ -1,22 +1,27 @@
 /** The valuation models: what holds for all of them, and their numbers against the engines the drills use, or a sum worked out here in another way. */
 import { describe, expect, it } from 'vitest';
+import * as page from '~/content/models/dcf/_page';
 import * as fiveYears from '~/content/models/dcf/five-years';
 import * as freeCash from '~/content/models/dcf/free-cash';
 import * as rate from '~/content/models/dcf/wacc';
+import { models as whole } from '~/content/models/dcf/whole';
 import * as share from '~/content/models/ev/share-price';
 import { reading, shows } from '~/content/models/kit';
 import * as comps from '~/content/models/val/comps';
+import * as cross from '~/content/models/val/cross-check';
+import * as football from '~/content/models/val/football';
 import * as twelve from '~/content/models/val/last-twelve';
 import { Rng } from '~/core/rng';
 import { bridge } from '~/finance/bridge';
 import { project, runDcf, sensitivity } from '~/finance/dcf';
 import { atOffer, diluted } from '~/finance/dilution';
+import { footballField } from '~/finance/field';
 import { calendarize, ltm, statsOf } from '~/finance/multiples';
 import { costOfEquity, peerBeta, wacc } from '~/finance/wacc';
 import { Book } from '~/sheet/engine';
 import { holds, made } from './_all';
 
-holds([...share.models, ...twelve.models, ...comps.models, ...freeCash.models, ...rate.models, ...fiveYears.models]);
+holds([...share.models, ...twelve.models, ...comps.models, ...freeCash.models, ...rate.models, ...fiveYears.models, ...whole, ...football.models, ...cross.models]);
 
 const seeds = (n: number): Rng[] => Array.from({ length: n }, (_, i) => new Rng(`numbers ${i}`));
 
@@ -81,7 +86,7 @@ describe('a comps page with mistakes', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const run = made(comps.models[1], seed), start = new Book(run.start), at = (row: number, col: number): number => start.value({ sheet: 'Model', row, col }) as number, [ev, next, , mid] = run.planted!.map((p) => p.at);
       expect(shows(run), `${seed}`).toBe(true);
-      expect(at(ev.row, ev.col), 'below the equity value').toBeLessThan(at(ev.row, 3) * at(ev.row, 4));
+      expect(at(ev.row, ev.col), 'below the equity value').toBeLessThan(at(ev.row, 2) * at(ev.row, 3));
       expect(at(next.row, next.col)).toBe(at(next.row, next.col - 1));
       expect(at(mid.row + 1, mid.col), 'the middle price is out of line').toBeGreaterThan(at(mid.row + 1, mid.col + 1));
     }
@@ -151,6 +156,68 @@ describe('a DCF over five years', () => {
       expect(n('implied_growth')).toBeGreaterThan(-0.02); expect(n('implied_growth')).toBeLessThan(0.05);
       expect(n('tv_share', 'forever')).toBeGreaterThan(0.6); expect(n('tv_share', 'forever')).toBeLessThan(0.88);
       expect(n('per_share', 'sold')).toBeGreaterThan(8); expect(n('upside')).toBeGreaterThan(-0.3); expect(n('upside')).toBeLessThan(0.9);
+    }
+  });
+});
+
+describe('a football field', () => {
+  it('finds the range our engine finds, with the offer inside it', () => {
+    for (const rng of seeds(60)) {
+      const c = football.draw(rng), { n } = reading(football.build(c)), each = (ev: number): number => (ev - c.netDebt) / c.shares;
+      const f = footballField([{ label: 'Peers', low: each(c.peers[0] * c.next), high: each(c.peers[1] * c.next) }, { label: 'Deals', low: each(c.deals[0] * c.last), high: each(c.deals[1] * c.last) }, { label: 'DCF', low: each(c.dcf[0]), high: each(c.dcf[1]) }], { against: { value: c.offer } });
+      expect(f.overlap!.by).toHaveLength(3);
+      expect(n('from')).toBeCloseTo(f.overlap!.low, 9); expect(n('to')).toBeCloseTo(f.overlap!.high, 9);
+      expect(c.offer).toBeGreaterThan(n('from')); expect(c.offer).toBeLessThan(n('to'));
+      // The words say that deals cost more than the market does, that the offer is a real premium, and that it is within what past deals paid.
+      expect(n('deals', 'ev_low')).toBeGreaterThan(n('peers', 'ev_low')); expect(n('deals', 'ev_high')).toBeGreaterThan(n('peers', 'ev_high'));
+      expect(n('premium')).toBeGreaterThan(0.15); expect(n('premium')).toBeLessThan(0.45); expect(n('offer_ltm')).toBeGreaterThan(c.deals[0]); expect(n('offer_ltm')).toBeLessThan(c.deals[1]);
+      expect(c.year[0]).toBeLessThan(c.price); expect(c.year[1]).toBeGreaterThan(c.price);
+      expect(n('f_dcf', 'high') / n('f_dcf', 'low')).toBeGreaterThan(c.dcf[1] / c.dcf[0]);
+    }
+  });
+});
+
+describe('comps against a DCF', () => {
+  it('has both answers right, and the growth that would make them agree', () => {
+    for (const rng of seeds(40)) {
+      const c = cross.draw(rng), { n } = reading(cross.build(c)), value = (g: number) => runDcf({ forecast: c.fcf, rate: c.wacc, terminal: { growth: g }, claims: { debt: c.netDebt }, stack: { basicShares: c.shares } }), s = statsOf(c.peers.map((p) => p.value / p.ebitda));
+      expect(n('per_share', 'dcf')).toBeCloseTo(value(c.g).price!, 6);
+      expect(n('per_share', 'mid')).toBeCloseTo((s.median * c.ebitda[0] - c.netDebt) / c.shares, 9); expect(n('per_share', 'low')).toBeCloseTo((s.q1 * c.ebitda[0] - c.netDebt) / c.shares, 9);
+      // Put into the DCF, the slower growth gives exactly the peers' price.
+      expect(value(n('slow')).price!).toBeCloseTo(n('per_share', 'mid'), 6);
+      expect(n('slow')).toBeLessThan(c.g - 0.003); expect(n('slow')).toBeGreaterThan(-0.005); expect(n('gap')).toBeGreaterThan(0.05); expect(n('gap')).toBeLessThan(0.4);
+      expect(n('implied')).toBeGreaterThan(6); expect(n('implied')).toBeLessThan(14); expect(n('per_share', 'low')).toBeGreaterThan(8);
+    }
+  });
+});
+
+describe('a whole DCF', () => {
+  const engine = (c: page.Firm, more = 0) => {
+    const ke = costOfEquity({ riskFree: c.riskFree, beta: c.beta, premium: c.premium }), blend = wacc({ equity: 1 - c.weight, debt: c.weight, costOfEquity: ke, costOfDebt: c.debtCost, tax: c.tax }).value;
+    return { blend, v: runDcf({ forecast: { revenue: c.revenue, years: 5, growth: c.growth, ebitdaMargin: c.margin, da: [c.da], capex: c.capex, workingCapital: [c.nwc], tax: c.tax }, rate: blend + more, terminal: { growth: c.forever, multiple: c.multiple }, claims: { debt: c.debt, cash: c.cash }, stack: { basicShares: c.shares } }) };
+  };
+  it('has the nine answers of our engines', () => {
+    for (const rng of seeds(12)) {
+      const c = page.draw(rng), { n } = reading(page.build(c, 'Somebody')), { blend, v } = engine(c), g = v.byGrowth!;
+      expect(n('a_wacc')).toBeCloseTo(blend, 9); expect(n('a_near')).toBeCloseTo(v.years[0].flow, 6); expect(n('a_far')).toBeCloseTo(v.years[4].flow, 6);
+      expect(n('a_ev')).toBeCloseTo(g.ev, 6); expect(n('a_after')).toBeCloseTo(g.present / g.ev, 9); expect(n('a_price')).toBeCloseTo(g.price!, 9); expect(n('a_upside')).toBeCloseTo(g.price! / c.price - 1, 9);
+      expect(n('a_sold')).toBeCloseTo(v.byMultiple!.price!, 9); expect(n('a_bump')).toBeCloseTo(engine(c, 0.01).v.byGrowth!.price!, 9);
+      expect(n('check')).toBe(0);
+    }
+  });
+  it('keeps to numbers a real company could have', () => {
+    for (const rng of seeds(60)) {
+      const c = page.draw(rng), { n } = reading(page.build(c, 'Somebody'));
+      expect(n('a_wacc')).toBeGreaterThan(0.075); expect(n('a_wacc')).toBeLessThan(0.115); expect(n('a_near')).toBeGreaterThan(20); expect(n('a_after')).toBeGreaterThan(0.6); expect(n('a_after')).toBeLessThan(0.86);
+      expect(c.multiple).toBeGreaterThan(5); expect(c.multiple).toBeLessThan(15); expect(n('a_upside')).toBeGreaterThan(0.05); expect(n('a_upside')).toBeLessThan(0.45); expect(n('a_sold')).toBeGreaterThan(8); expect(c.shares).toBeGreaterThan(8);
+    }
+  });
+  it('shows every mistake of the careless one, whatever is drawn', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const run = made(whole[1], seed), start = new Book(run.start), key = new Book(run.key), price = (b: Book): number => b.value({ sheet: 'Model', row: 10, col: 2 }) as number;
+      expect(run.planted, `${seed}`).toHaveLength(5); expect(shows(run), `${seed}`).toBe(true);
+      expect(new Set(run.planted!.map((p) => `${p.at.row},${p.at.col}`)).size).toBe(5);
+      expect(/cancel each other out/.test(run.answer), `${seed}: says when it is luck`).toBe(Math.abs(price(start) / price(key) - 1) < 0.05);
     }
   });
 });
