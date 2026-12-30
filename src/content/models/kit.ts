@@ -5,7 +5,7 @@
 import type { Rich } from '~/core/exercise';
 import { say } from '~/core/fmt';
 import type { ModelRun, ModelStep, Planted } from '~/core/model';
-import { a1, blanked, Book, cellAt, changed, range, type BookData, type Check, type Content, type Label, type Ref, type Written } from '~/sheet/engine';
+import { a1, blanked, Book, cellAt, changed, mark, range, type BookData, type Check, type Content, type Label, type Ref, type Written } from '~/sheet/engine';
 
 /** A whole line by its key, or one cell of it by its key and its year or column. */
 export type Where = string | readonly [key: string, column: Label];
@@ -79,4 +79,13 @@ export function broken(w: Written, mistakes: readonly Mistake[], answer: Rich): 
   let bad = w;
   const planted = mistakes.map(({ at: [name, column], typed, say: said, hint }): Planted => { const at = w.at(name, column), was = key.typed(at); bad = changed(bad, at, typed); return { at, was, say: said, hint }; });
   return { key: w.data, start: bad.data, checks: planted.map((p) => ({ at: p.at })), planted, answer };
+}
+/** Whether every mistake can be seen in the numbers of the page as it is handed over. Two of them can hide each other, and then other cells have to be picked. */
+export const shows = (run: ModelRun): boolean => mark(new Book(run.start), new Book(run.key), run.checks).every((m) => m.verdict === 'wrong' || m.verdict === 'typed');
+/** The first of these that shows all its mistakes. */
+export function firstToShow(runs: Iterable<ModelRun>): ModelRun {
+  let last: ModelRun | undefined;
+  for (const run of runs) if (shows((last = run))) return run;
+  if (!last) throw new Error('There is nothing to pick from.');
+  return last;
 }
