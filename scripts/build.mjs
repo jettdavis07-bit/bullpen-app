@@ -1,12 +1,13 @@
 // Builds dist/ from src/. Readable output on purpose: whoever opens the published page can follow it.
-//   node scripts/build.mjs [--watch] [--quiet]
+//   node scripts/build.mjs [--watch] [--quiet] [--out <folder>]
 import { build, context } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const src = join(root, 'src'), dist = join(root, 'dist'), pub = join(root, 'public');
+const arg = process.argv.indexOf('--out'), own = arg > 0 ? resolve(process.argv[arg + 1]) : null; // a folder of your own, when several people build at once
+const src = join(root, 'src'), dist = own ?? join(root, 'dist'), pub = join(root, 'public');
 const watch = process.argv.includes('--watch'), quiet = process.argv.includes('--quiet');
 
 async function walk(dir) {
@@ -37,7 +38,7 @@ const options = {
   jsx: 'automatic',
   jsxImportSource: 'preact',
   alias: { '~': src },
-  chunkNames: 'parts/[name]-[hash]',
+  chunkNames: 'p/[hash]',
   minify: false,
   legalComments: 'none',
   charset: 'utf8',
@@ -64,5 +65,5 @@ if (watch) {
     for (const [b, f] of rows.slice(0, 12)) console.log(String((b / 1024).toFixed(0)).padStart(7) + ' KB  ' + f);
     console.log(`${rows.length} script files, ${(total / 1024).toFixed(0)} KB; css ${((await stat(join(dist, 'app.css'))).size / 1024).toFixed(0)} KB`);
   }
-  await writeFile(join(root, '.meta.json'), JSON.stringify(r.metafile));
+  if (!own) await writeFile(join(root, '.meta.json'), JSON.stringify(r.metafile));
 }

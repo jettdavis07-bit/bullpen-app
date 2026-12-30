@@ -14,11 +14,12 @@ If an open part has no branch when Claude gets to it, Claude takes it.
 | **F5** | **Bonds, credit, share sales, cap tables, unit economics** | `docs/briefs/f5-credit-startup.md` | **Open** |
 | F6 | Made-up companies with statements that tie, and forecasts | `docs/briefs/f6-company.md` | Claude |
 | **G1** | **Glossary: about 490 terms** | `docs/briefs/g1-glossary.md` | **Open** |
-| Screens | The look, the daily session, practice, lessons | | Claude |
-| Questions | About 650 written interview questions | | Claude |
-| Drills | Questions with fresh numbers | | Claude, after the engines |
-| Models | A working spreadsheet, labs, timed modeling tests | | Claude |
-| Interviews | Practice interviews, recorded answers, a full superday | | Claude |
-| Deals | Run a deal from first call to closing | | Claude |
+| S1 | Spreadsheet engine: formulas, functions, formats, marking a model | `docs/briefs/s1-sheet-engine.md` | Claude |
+| L1 | Lesson screen and thirteen accounting lessons | `docs/briefs/l1-learn.md` | Claude |
+| D1 | Drills for accounting and mental math | `docs/briefs/d1-drills-acct-math.md` | Claude |
+| Q1 to Q6 | About 530 interview questions | `docs/briefs/q-questions.md` | Claude |
+| I1 | Practice interviews, recorded answers, a full superday, stories | `docs/briefs/i1-interviews.md` | Claude |
+| P1 | Firms, dates, prep sheets, progress | `docs/briefs/p1-firms-progress.md` | Claude |
+| Later | Spreadsheet screen, model tests, deal simulator, the other lessons and drills | | Claude, once the engines are in |
 
 **R1 is the best use of a model that did not write the code.** It sees mistakes the author cannot.

@@ -1,7 +1,7 @@
-// Serves dist/ on this computer: node scripts/serve.mjs [port]
+// Serves dist/ on this computer: node scripts/serve.mjs [port] [folder]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
@@ -17,4 +17,4 @@ export function serve(port = 0, dir = root) {
   });
   return new Promise((ok) => s.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })));
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) serve(+(process.argv[2] || 8130)).then((s) => console.log(s.url));
+if (process.argv[1] === fileURLToPath(import.meta.url)) serve(+(process.argv[2] || 8130), process.argv[3] ? resolve(process.argv[3]) : root).then((s) => console.log(s.url));

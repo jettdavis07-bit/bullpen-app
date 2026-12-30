@@ -16,6 +16,15 @@ A college sophomore studying finance who is recruiting for a summer analyst seat
 6. **Do not start other agents** unless the person you work for asked for that.
 7. **Report** in the file named in your brief, and reply with a short summary: what you made, what you checked and how, what you are unsure about.
 
+## Sharing one folder
+
+When several people build in the same folder at once:
+
+- Work in your own files. Scratch files and browser scripts go in `.tmp/<part>/` (git ignores it; scripts there can `import` playwright and the app's tools).
+- `node scripts/index.mjs --skip-broken` finds new drills, questions and lessons, leaving out files others have half written. Never use plain `npm run build`: build into your own folder with `node scripts/build.mjs --quiet --out .tmp/<part>/dist` and look at it with `node scripts/serve.mjs 0 .tmp/<part>/dist`, or `serve(0, dir)` from a script.
+- Look at screens with Playwright (`chromium.launch()`, nothing to install) and `test/helpers/claude.mjs`, which pretends to be claude.ai around the page: storage, Claude, a voice, a microphone, files. `.tmp/try/walk.mjs` is an example that gets past the welcome.
+- Run only your own tests (`npx vitest run test/<your area>`), and see your own type errors with `npx tsc --noEmit 2>&1 | grep <your folder>`. Close browsers and servers you started, and only those.
+
 ## Code style
 
 - Small modules with one job. A comment at the top says what the file is for in a sentence or two. Comments say why, not what.
