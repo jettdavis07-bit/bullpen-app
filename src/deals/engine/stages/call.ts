@@ -37,7 +37,7 @@ export const call: Step[] = [
     ]),
     papers: (s) => [{ id: 'profile', kind: 'page', title: `${s.base.company.name} on one page`, blocks: [
       { type: 'text', text: aboutOf(s.base.company) },
-      facts([fact('Revenue', roundTo(last(s.base.company.history).is.revenue, 1), 'usdm'), fact('EBITDA in the books', s.base.books, 'usdm'), fact('Debt', s.base.debt, 'usdm'), fact('Cash', s.base.cash, 'usdm'), fact('People', String(s.base.company.employees)), fact('Founded', String(s.base.company.founded))]),
+      facts([fact('Revenue', roundTo(last(s.base.company.history).is.revenue, 1), 'usdm'), fact('EBITDA in the books', s.base.books, 'usdm'), fact('Debt', s.base.debt, 'usdm'), fact('Cash', s.base.cash, 'usdm'), fact('People', s.base.company.employees, 'int'), fact('Founded', String(s.base.company.founded))]),
     ] }],
     ask: () => ({ kind: 'read', button: 'Ask for the statements' }),
     then: (s) => after(s, 'call.owner:after', () => []),

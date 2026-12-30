@@ -86,7 +86,7 @@ function choice(t: ChoiceTask, picked: number[]): Verdict {
   const good = t.options.filter((o) => o.correct).length, hits = picked.filter((i) => t.options[i]?.correct).length, bad = picked.length - hits;
   const score = t.many ? Math.max(0, (hits - bad) / Math.max(1, good)) : hits ? 1 : 0;
   const right = hits === good && bad === 0;
-  return { score: right ? 1 : Math.min(score, 0.9), right, headline: right ? 'Right.' : t.many && hits ? 'Partly right.' : 'Not this one.', marks };
+  return { score: right ? 1 : Math.min(score, 0.9), right, headline: right ? 'Right.' : t.many && hits ? 'Partly right.' : picked.length ? 'Not this one.' : 'Not this time.', marks };
 }
 
 function flow(t: FlowTask, values: Record<string, string>): Verdict {

@@ -7,11 +7,11 @@ import type { SyncState } from '~/core/store';
 import { useKeys, useLoad, useMedia, useSource } from './hooks';
 import { Button, Waiting } from './controls';
 import { Dialogs, Toasts } from './dialogs';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { Keypad } from './Keypad';
 import { Popover } from './Popover';
 
-export interface Sheet { id: string; name: string; /** Other screens that belong to this tab. */ also?: string[] }
+export interface Sheet { id: string; name: string; icon: IconName; /** Other screens that belong to this tab. */ also?: string[] }
 export interface Screen { load(): Promise<ComponentType>; /** Fills the window: no tabs. */ full?: boolean; /** Stays on the page while the second half of the address changes, so that a search box keeps what is typed in it. */ stays?: boolean }
 
 /** Loads with the first use: most visits never need it. */
@@ -80,7 +80,7 @@ function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
           <Popover role="menu" label="All sheets" onClose={() => set(false)} width={260}>
             <button type="button" role="menuitem" class="menu-item" onClick={() => { set(false); find(); }}><Icon name="search" size={18} /><span>Find anything</span></button>
             <hr />
-            {sheets.map((s) => <button key={s.id} type="button" role="menuitem" class={`menu-item${on(s) ? ' on' : ''}`} onClick={() => { set(false); go(s.id); }}><Icon name="sheet" size={18} /><span>{s.name}</span></button>)}
+            {sheets.map((s) => <button key={s.id} type="button" role="menuitem" class={`menu-item${on(s) ? ' on' : ''}`} onClick={() => { set(false); go(s.id); }}><Icon name={s.icon} size={18} /><span>{s.name}</span></button>)}
             <hr />
             <button type="button" role="menuitem" class="menu-item" onClick={() => { set(false); go('preferences'); }}><Icon name="gear" size={18} /><span>Preferences</span></button>
           </Popover>

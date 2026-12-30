@@ -22,13 +22,13 @@ import { draftNow, putDraft } from '~/ui/task/draft';
 import { screens as words } from '~/words/screens';
 
 const SHEETS: Sheet[] = [
-  { id: 'today', name: 'Today', also: Object.keys(puzzle) },
-  { id: 'practice', name: 'Practice', also: ['skill', ...Object.keys(learn), ...Object.keys(words)] },
-  { id: 'models', name: 'Models', also: [...Object.keys(models), ...Object.keys(keys)] },
-  { id: 'deals', name: 'Deals', also: Object.keys(deals) },
-  { id: 'interviews', name: 'Interviews', also: Object.keys(interviews) },
-  { id: 'firms', name: 'Firms', also: Object.keys(firms) },
-  { id: 'progress', name: 'Progress', also: Object.keys(progress) },
+  { id: 'today', name: 'Today', icon: 'calendar', also: Object.keys(puzzle) },
+  { id: 'practice', name: 'Practice', icon: 'pencil', also: ['skill', ...Object.keys(learn), ...Object.keys(words)] },
+  { id: 'models', name: 'Models', icon: 'sheet', also: [...Object.keys(models), ...Object.keys(keys)] },
+  { id: 'deals', name: 'Deals', icon: 'folder', also: Object.keys(deals) },
+  { id: 'interviews', name: 'Interviews', icon: 'talk', also: Object.keys(interviews) },
+  { id: 'firms', name: 'Firms', icon: 'building', also: Object.keys(firms) },
+  { id: 'progress', name: 'Progress', icon: 'chart', also: Object.keys(progress) },
 ];
 const SCREENS: Record<string, Screen> = {
   today: { load: async () => Today },
