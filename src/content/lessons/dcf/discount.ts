@@ -1,4 +1,5 @@
 /** $700 today or $1,000 in five years, and then a company whose cash comes in every day of the year. */
+import { roundTo } from '~/core/num';
 import { cagr, futureValue, perpetuity, presentValue } from '~/finance/tvm';
 import { valueDcf } from '~/finance/dcf';
 import { $, ask, dial, field, keep, n, options, out, pct, play, range, scene, solution, step, sum, text, trap, until, whole, type Lesson } from './_kit';
@@ -84,7 +85,8 @@ export const lesson: Lesson = {
       text: `A chain of laundromats makes ${$(CASH)} a year, a little of it every day. Many models count all of it on December 31. You decide in which month to count it, as if it came all at once.`,
       dials: [dial('month', 'Count it after month', 'int', 12, [0, 12, 1]), dial('rate', 'Discount rate', 'pct', RATE, [0.04, 0.16, 0.02], 0)],
       work: (v) => {
-        const right = daily(v.rate), yours = once(v.rate, v.month), off = Math.round((yours - right) * 10) / 10 || 0, when = v.month ? `Counting it after month ${v.month}` : 'Counting it today';
+        // The difference is taken between the two numbers as they stand on the page, so that it can be checked by eye.
+        const right = daily(v.rate), yours = once(v.rate, v.month), off = roundTo(roundTo(yours, 1) - roundTo(right, 1), 1) || 0, when = v.month ? `Counting it after month ${v.month}` : 'Counting it today';
         return {
           out: [out('Worth today, day by day', right), out('With your month', yours, { strong: true }), out('Off by', off)],
           say: Math.abs(off) < 0.15 ? 'That is right, or very nearly. The early days and the late days even out.' : off < 0 ? `${when} makes it wait too long. The year comes out ${$(-off)} too low.` : `${when} brings it in too early. The year comes out ${$(off)} too high.`,
