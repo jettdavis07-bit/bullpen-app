@@ -32,7 +32,7 @@ export function Models() {
           </section>
         );
       })}
-      {phone && <p class="soft models-phone">On a phone you type with the row of signs above the keyboard. A laptop is quicker, and your work is on both.</p>}
+      {phone && <p class="soft models-phone">On a phone you type with the row of signs above the keyboard, and copying across is in the menu with the three dots. A laptop is quicker, and your work is on both.</p>}
     </div>
   );
 }

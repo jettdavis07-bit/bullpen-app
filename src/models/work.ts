@@ -19,10 +19,10 @@ export const drawn = (m: Mark): Drawn => ({ at: m.at, look: LOOKS[m.verdict], sa
 export function checkStep(book: Book, key: Book, run: ModelRun, step: ModelStep): { marks: Mark[]; empty: Ref[]; done: boolean } {
   const all = mark(book, key, step.cells.map((at): Check => run.checks.find((c) => sameRef(c.at, at)) ?? { at }), { hide: true });
   const marks = all.filter((m) => m.verdict !== 'blank');
-  return { marks, empty: all.filter((m) => m.verdict === 'blank').map((m) => m.at), done: all.every((m) => m.verdict === 'right') };
+  return { marks, empty: all.filter((m) => m.verdict === 'blank').map((m) => m.at), done: all.every(holds) };
 }
 /** The first cell of a step that still needs something, which is where the cursor goes and what "Show me" fills in. */
-export const nextCell = (book: Book, key: Book, step: ModelStep): Ref | null => step.cells.find((at) => mark(book, key, [{ at }])[0].verdict !== 'right') ?? null;
+export const nextCell = (book: Book, key: Book, step: ModelStep): Ref | null => step.cells.find((at) => !holds(mark(book, key, [{ at }])[0])) ?? null;
 
 /** Whole points for a cell somebody got by themselves, half for one that was wrong when it was checked, none for one that was shown. */
 export function labScore(cells: readonly Ref[], missed: readonly string[], shown: readonly string[]): number {
