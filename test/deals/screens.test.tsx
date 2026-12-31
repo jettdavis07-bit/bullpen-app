@@ -24,8 +24,8 @@ beforeEach(async () => { await store.startOver(); window.scrollTo = () => {}; wi
 afterEach(() => { cleanup(); vi.useRealTimers(); window.matchMedia = real; document.querySelectorAll('dialog').forEach((d) => d.remove()); });
 
 const concrete = engine.mandates[0], main = () => document.querySelector('.deal-scene')!, h1 = () => words(document.querySelector('h1')), goButton = () => document.getElementById('deal-go') as HTMLButtonElement | null, key = (k: string, on: Element = document.body) => fireEvent.keyDown(on, { key: k });
-/** Effects run a moment after the page is drawn. */
-const settle = () => new Promise((ok) => setTimeout(ok, 25));
+/** Effects run a moment after the page is drawn, and what they change is drawn after that. Each wait begins when the one before is over, so this holds on a busy computer too. */
+const settle = async () => { for (const ms of [25, 10, 10]) await new Promise((ok) => setTimeout(ok, ms)); };
 const open = async (slug = 'concrete', ready = '#deal-go, .deal-ask, .deal-decided, .deal-task, .deal-end, .page h1') => { go('deal', slug); render(<><DealPage /><Dialogs /><Toasts /></>); await waitFor(() => expect(document.querySelector(ready)).toBeTruthy()); await settle(); };
 const saved = (moves: Move[], more: Partial<Kept> = {}): void => keep('concrete', { moves, read: moves.length, seed: concrete.seed, at: 1, ms: 0, stage: 'call', day: 1, ...more });
 const at = (moves: readonly Move[]): Deal => engine.play(concrete, moves);
@@ -126,7 +126,7 @@ describe('a deal from the first call to the wire', () => {
     await open();
     const x = at(SOLD).outcome!, page = words(document.querySelector('.deal-end'));
     speaks('the end'); reads('the end'); sentences(document.querySelector('.deal-aloud')!);
-    expect(h1()).toBe(`$${x.toOwner.toFixed(1)}m to June Lowry`);
+    expect(h1()).toBe(`$${x.toOwner.toFixed(1)}m to the family`); // all of the owners, and not only the one on the phone
     expect(page).toContain(x.buyer!); expect(page).toContain(`${x.days} days after the first call`);
     // The column adds up by eye, in the numbers as they are printed.
     const amounts = all('.deal-wire li b').map((b) => Number(words(b).replace('−', '-').replace(/[$m,+\u2060]/g, '')));
@@ -172,7 +172,7 @@ describe('a deal from the first call to the wire', () => {
     expect(done.one('deal:concrete')!.best).toBeCloseTo(x.toOwner / x.best.toOwner, 6);
     const times = done.one('deal:concrete')!.times;
     cleanup(); await open();
-    expect(h1()).toContain('to June Lowry');
+    expect(h1()).toContain('to the family');
     expect(done.one('deal:concrete')!.times).toEqual(times);
   });
 
