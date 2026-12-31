@@ -40,7 +40,7 @@ describe('earnings', () => {
 describe('what it is worth, and what a barrel leaves', () => {
   it('multiples', () => {
     same('metrics/multiples', 1, (t) => { const [equity, debt, x, made] = pick(t.prompt, /are worth (\$[\d,.]+m)\. It has (\$[\d,.]+m) of net debt, earns (\$[\d,]+m) of EBITDAX a year and makes ([\d,]+) boe a day/), ev = equity + debt; return [ev, ev / x, (ev / made) * 1e6]; });
-    matched('metrics/multiples', 2, [[/^EV \/ EBITDAX/, 'How many wells are left to drill'], [/flowing barrel$/, 'What a barrel earns, and how fast the wells fade'], [/proved barrel$/, 'How soon the barrels come out'], [/NAV$/, 'Mistakes in the model behind it'], [/^A free cash flow yield/, 'Whether the company drills enough to stay the same size']]);
+    matched('metrics/multiples', 2, [[/^EV \/ EBITDAX/, 'What new wells cost, and how many are left to drill'], [/flowing barrel$/, 'What a barrel earns, and how fast the wells fade'], [/proved barrel$/, 'How soon the barrels come out'], [/NAV$/, 'Mistakes in the model behind it'], [/^A free cash flow yield/, 'Whether the company drills enough to stay the same size']]);
   });
   it('two deals', () => {
     chosen('metrics/flowing', 1, (t) => {
@@ -52,7 +52,7 @@ describe('what it is worth, and what a barrel leaves', () => {
     same('metrics/flowing', 3, (t) => { const [paid, made, each, fall, want] = pick(t.prompt, /pays (\$[\d,]+) for each flowing barrel .* makes ([\d,]+) boe a day\. Each boe leaves (\$[\d.]+) of cash .* falls (\d+%) every year .* wants (\d+%) a year/), price = (paid * made) / 1e6, year = (made * each * 365) / 1e6; let worth = 0; for (let i = 0, c = year, d = 1; i < 400; i++) { d /= 1 + want; worth += c * d; c *= 1 - fall; } return [price, year, worth, price - worth]; });
   });
   it('the netback', () => {
-    same('metrics/netback', 1, (t) => { const [at, royalty, tax, run, move] = pick(t.prompt, /oil for (\$[\d.]+) a barrel at the well\. .* royalty of (\d+%)\. The state takes (\d+%) of .* costs (\$[\d.]+) for each barrel it makes, and moving the oil (\$[\d.]+)/), own = at - at * royalty, after = own - own * tax; return [own, after, after - run - move]; });
+    same('metrics/netback', 1, (t) => { const [at, royalty, tax, run, move] = pick(t.prompt, /oil for (\$[\d.]+) a barrel\. .* royalty of (\d+%)\. The state takes (\d+%) of .* costs (\$[\d.]+) for each barrel it makes, and moving the oil (\$[\d.]+)/), own = at - at * royalty, after = own - own * tax; return [own, after, after - run - move]; });
     same('metrics/netback', 2, (t) => { const [royalty, tax, cost, high, low] = pick(t.prompt, /royalty of (\d+%), production tax of (\d+%) .* and (\$[\d.]+) a barrel to run .* falls from (\$[\d.]+) to (\$[\d.]+)\./), p = [high, low], r = p.map((x) => x * royalty), s = p.map((x, i) => (x - r[i]) * tax), kept = p.map((x, i) => x - r[i] - s[i] - cost); return [...r.map((x) => -x), ...s.map((x) => -x), ...kept, (kept[0] - kept[1]) / kept[0]]; });
   });
   it('what it takes to stand still', () => same('metrics/upkeep', 2, (t) => { const at = pick(t.prompt, /trades at ([\d.]+x) EBITDA, and .* at ([\d.]+x) EBITDAX/), x = grid(t, /^EBITDA or/), up = grid(t, /^To stay/), kept = x.map((v, i) => v + up[i]), ev = x.map((v, i) => v * at[i]); return [...kept, ...ev, ...ev.map((v, i) => v / kept[i])]; }));
@@ -63,7 +63,7 @@ describe('worked out on paper', () => {
   hand('metrics/x', 2, 0, ['Net income 170', 'Interest 110', 'Income tax 57', 'DD&A 540', 'Exploration expense 25', 'Write-down of wells 400'], [877, 1302]);
   hand('metrics/dry', 2, 0, ['11 exploration wells at $8m each', '3 of them find nothing', 'for 4 years'], [64, 88, 40, 22, 16, 22]);
   hand('metrics/multiples', 1, 0, ['worth $2,205m', '$945m of net debt', '$700m of EBITDAX', '50,000 boe a day'], [3150, 4.5, 63_000]);
-  hand('metrics/multiples', 2, 0, ['EV / EBITDAX of 3.5x', 'Shares at 0.7x NAV'], ['How many wells', 'What a barrel earns', 'How soon', 'Mistakes in the model', 'Whether the company drills enough']);
+  hand('metrics/multiples', 2, 0, ['EV / EBITDAX of 3.5x', 'Shares at 0.7x NAV'], ['What new wells cost', 'What a barrel earns', 'How soon', 'Mistakes in the model', 'Whether the company drills enough']);
   hand('metrics/flowing', 1, 0, ['$60,000 for each flowing barrel', '4.3x EBITDAX', '$25,000 and 5.5x'], ['Each of its barrels earns more']);
   hand('metrics/flowing', 2, 0, ['35,000 boe a day', 'Paid for each flowing boe 62500 25000', 'Cash on each boe 44 12'], [562.1, 153.3, 2187.5, 875, 3.89, 5.71]);
   hand('metrics/flowing', 3, 0, ['pays $57,500', '35,000 boe a day', 'leaves $38', 'falls 30%', 'wants 10%'], [2012.5, 485.45, 1213.6, 798.9]);

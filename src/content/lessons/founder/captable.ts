@@ -106,7 +106,7 @@ export const lesson: Lesson = {
       const [money, pre] = rng.pick([[2, 8], [3, 12], [5, 20], [3, 9], [5, 15]]), pool = rng.pick([0.05, 0.1]), own = rng.pick([0.6, 0.8]), investor = money / (money + pre), side = 1 - investor - pool, mineNow = own * side;
       return {
         kind: 'recall', talk: 45, seconds: 80,
-        prompt: `Your turn, out loud. “An investor puts ${$(money)} into your company at ${$(pre)} pre-money, and wants an option pool of ${pct(pool)} after the round, made before the money comes in. What do they own, and what happens to your ${pct(own)}?”`,
+        prompt: `Your turn, out loud. “An investor puts ${$(money)} into your company at ${$(pre)} pre-money, and wants an option pool of ${pct(pool)} after the round, made before the money comes in. You own ${pct(own)} today, and your co-founder owns the rest. What does the investor own, and what do you own after the round?”`,
         points: [
           { id: 'after', must: true, text: `The company is worth ${$(money + pre)} after the money, so the investor owns ${pct(investor)}.` },
           { id: 'pool', must: true, text: `The pool comes out of the founders’ side alone, so together they keep ${pct(side)}.` },

@@ -94,10 +94,10 @@ describe('decline: the shareholder who wants all of it', () => {
     const t = drawn(decline, 'choice').find((x) => /good news/.test(x.prompt))!, rows = table(t.solution.steps[0].show).rows;
     // 14 years of wells: ln(1 + 15D) - ln(1 + D) over ln(1 + 14D) is 70.2%, then 56.9% and 48.6%
     const all14 = Math.log(1 + 14 * D), left = [1, 2, 3].map((k) => (Math.log(1 + (14 + k) * D) - Math.log(1 + k * D)) / all14);
-    expect(rows.slice(1).map((r) => r[1])).toEqual(left.map((x) => fmt(Math.round(x * 100) * 1000, 'int')));
+    expect(rows.slice(1).map((r) => r[1])).toEqual(left.map((x) => fmt(Math.round(x * 1000) * 100, 'int')));
     expect(rows.slice(1).map((r) => r[2])).toEqual(['30%', '19%', '15%']);
     expect(numbers(t.prompt)).toEqual([30, 15]);
-    expect(numbers(t.options.find((o) => o.correct)!.why!)).toEqual([100000, 49000]);
+    expect(numbers(t.options.find((o) => o.correct)!.why!)).toEqual([100000, 48600]);
     const young = Math.log(1 + D) / all14;
     expect(young).toBeLessThan(0.5); // most of the oil comes from wells past their first year, as the scene says
   });

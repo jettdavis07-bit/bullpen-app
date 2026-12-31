@@ -21,7 +21,7 @@ const list = (xs: string[]): string => `${xs.slice(0, -1).join(', ')} and ${xs[x
 const WORDS: Card[] = [
   ['It adds interest until it turns into shares', 'note', 'A note is a loan, and loans have interest.'],
   ['There is a date by which the money has to be paid back', 'note', 'Often after 18 to 24 months. By then the company hopes to have had its next round.'],
-  ['If the company fails, it is paid along with the other loans', 'note', 'A lender stands in front of everybody who was only promised shares.'],
+  ['If the company fails, it is paid along with the other loans', 'note', 'It is a loan, so it comes before everybody who was only promised shares. A bank that lends to the company usually asks to be paid before it.'],
   ['After two years the investor is owed more than was paid in', 'note', 'The interest is added, and it turns into shares as well.'],
   ['The investor can wait for years, because no date is set', 'safe', 'It has no due date. If no round and no sale ever comes, nothing happens.'],
   ['If the company fails, all of its loans are paid first', 'safe', 'It is a promise of shares, so it stands behind every lender.'],
@@ -40,7 +40,7 @@ export const drills: Drill[] = [
       kind: 'sort', prompt: `${startup(rng)} needs money before its first priced round. An investor offers a [[SAFE]] or a [[convertible note]]. Which of these is true of a SAFE, which of a note, and which of both?`,
       bins: [{ id: 'safe', label: 'Only the SAFE' }, { id: 'note', label: 'Only the note' }, { id: 'both', label: 'Both' }], cards,
       hints: ['One of them is a loan. The other one is a promise of shares.', 'A loan has interest and a date. Both of them turn into shares when a price is set.'],
-      solution: solution('A note is a loan that can turn into shares. A SAFE is a promise of shares, with no interest and no date.', cardSteps(cards), 'Both put off the question of the price. Only the note is a debt.', 'Both let us take the money now and agree on a price at the next round. The note is a loan, so it has interest and a due date, and it is paid with the other loans if we fail. The SAFE has neither, so an investor who holds one just has to wait. Either way I have promised a part of the company, and I count it from the day I sign.'),
+      solution: solution('A note is a loan that can turn into shares. A SAFE is a promise of shares, with no interest and no date.', cardSteps(cards), 'Both put off the question of the price. Only the note is a debt.', 'Both let us take the money now and agree on a price at the next round. The note is a loan, so it has interest and a due date, and if we fail it comes before everybody who owns shares. The SAFE has neither, so an investor who holds one just has to wait. Either way I have promised a part of the company, and I count it from the day I sign.'),
       seconds: 60,
     };
   }),

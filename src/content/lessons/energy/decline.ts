@@ -19,7 +19,7 @@ function year(spent: number, fades: number) {
 const STILL = standStill({ production: MADE, decline: FADES, perFlowing: EACH, ebitdax: EARNS });
 
 /** Fourteen years of drilling at one pace leave wells of every age, which lose 30% together in the first year without new ones. */
-const STOP = afterDrillingStops({ curve: WELL, years: 14, watch: 3 }), after = (k: number): string => n(Math.round((MADE * STOP.left[k]) / 1000) * 1000, 0);
+const STOP = afterDrillingStops({ curve: WELL, years: 14, watch: 3 }), after = (k: number): string => n(Math.round((MADE * STOP.left[k]) / 100) * 100, 0);
 
 export const lesson: Lesson = {
   id: 'energy.decline',

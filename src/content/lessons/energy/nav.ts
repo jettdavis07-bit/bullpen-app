@@ -73,7 +73,7 @@ export const lesson: Lesson = {
     ),
     play({
       title: 'From the wells to one share',
-      text: `On paper the undrilled wells are worth ${$(PAPER)}: ${PLACES} of them at ${$(EACH)} each. Head office, plugging and net debt take off ${$(OFF)}, and there are ${SHARES} million shares. The company drills ${PACE} wells a year. Its shares trade at ${ps(PRICE)}.`,
+      text: `On paper the undrilled wells are worth ${$(PAPER)}: ${PLACES} of them at ${$(EACH)} each. Head office, plugging and net debt take off ${$(OFF)}, and there are ${SHARES} million shares. Say that it starts to drill again, ${PACE} wells a year. Its shares trade at ${ps(PRICE)}.`,
       dials: [dial('pace', 'Wells drilled a year', 'int', 50, [5, 50, 5]), dial('part', 'Part of them you count', 'pct', 1, [0.1, 1, 0.05], 0)],
       work: ({ pace, part }) => {
         const c = company(pace, part);
@@ -120,7 +120,7 @@ export const lesson: Lesson = {
       ],
       solution: solution('I start with the wells that flow today. I forecast the oil, put a price on it, take off royalties, production taxes and running costs, and discount the cash at about 10% until the wells are empty. Then I add the wells still to drill, on the company’s schedule, after their cost and with a haircut. I take off head office, plugging and net debt, and divide by diluted shares. It’s a DCF, but a normal one ends with a terminal value, and that assumes the business goes on forever. An oil field runs out, so the cash just stops.', [step('Flowing, undrilled, what comes off, one share. Then the reason: it ends.')]),
       follow: [
-        { ask: 'Why 10%? Why not the company’s WACC?', answer: 'SEC rules have every company use 10% for its proved reserves, so PV-10 is a number you can compare. It is before income tax, and it is nobody’s own cost of capital. The risk goes into the haircut on undrilled wells. For a deal I would run a WACC after tax as well and show both.' },
+        { ask: 'Why 10%? Why not the company’s WACC?', answer: 'SEC rules have every company use 10% for its proved reserves, so PV-10 is a number you can compare. It is before income tax, and it is nobody’s own cost of capital. The risk goes into the haircut on undrilled wells. To hold the answer against a share price, I would take off cash income tax too. For a deal I would also run a WACC after tax and show both.' },
         { ask: 'Which oil price do you put in?', answer: 'The futures strip for the next three to five years, and then flat, less what the company loses to location and quality. The company could lock that price in, so nobody has to trust my forecast. Then I show flat cases above and below it, because the price moves the answer more than anything else.' },
         { ask: 'Oil goes up 10% and stays there. Does the value go up 10%?', answer: 'By more. Say the company keeps $50 of a barrel after royalty and production tax, and spends $25 to drill for it and bring it up. 10% more is $55, so the margin goes from $25 to $30, which is 20% more. The debt does not move either, so the shares go up by even more than that.' },
       ],

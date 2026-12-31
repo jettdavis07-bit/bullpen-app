@@ -308,7 +308,7 @@ export const drills: Drill[] = [
       ],
       talk: 45,
       follow: [
-        { ask: 'What is the difference between WTI and Brent?', answer: 'WTI is the US benchmark, priced at Cushing, Oklahoma. Brent started as oil from the North Sea and sets the price for much of the oil that moves by ship. Brent usually trades a few dollars higher.' },
+        { ask: 'What is the difference between WTI and Brent?', answer: 'WTI is the US benchmark, priced at Cushing, Oklahoma. Brent started as oil from the North Sea and sets the price for much of the oil that moves by ship. Brent usually trades a few dollars higher, and the gap grows when a war or an outage hits oil that moves by ship.' },
         { ask: 'The futures are different from today’s price. Is that a forecast?', answer: low ? 'It is a price you can lock in now. When there is plenty of oil, the later price has to pay for storing it, so it is higher. As a forecast it has a poor record.' : 'It is a price you can lock in now. When oil is scarce, buyers pay extra to have it today, so the later price is lower. As a forecast it has a poor record.' },
       ],
       hints: ['Go in this order: the price, supply, demand, your side, and what would change it.', `Tanks that ${low ? 'fill' : 'empty'} tell you which of the two is larger, supply or demand.`],

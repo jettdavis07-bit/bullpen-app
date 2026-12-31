@@ -3,7 +3,7 @@ import { crackSpread, refineryYear } from '~/finance/energy/downstream';
 import { dailySales, netback } from '~/finance/energy/metrics';
 import { interests } from '~/finance/energy/well';
 import { drill, pct, plain, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
-import { addsUp, ask, blank, cardSteps, daily, deal, draw, each, GALLONS, MCF_PER_BOE, producer, usd, whole, type Card } from './_kit';
+import { addsUp, ask, blank, cardSteps, daily, deal, draw, each, GALLONS, lowTax, MCF_PER_BOE, producer, usd, whole, type Card } from './_kit';
 
 const PARTS: Card[] = [
   ['Leases land from the people who own the minerals', 'up', 'It wants the right to drill there, and pays a bonus and a royalty for it.'],
@@ -29,7 +29,7 @@ const FALLS: Card[] = [
   ['A fund that owns part of forty wells and pays part of their bills', 'hurt', 'Its share of the sales falls, and its share of the bills does not.'],
   ['A producer with old wells that cost a lot to run', 'hurt', 'When costs are high, there is little between the price and nothing.'],
   ['A pipeline that is full and gets a fixed fee for each barrel', 'same', 'It is paid for volume. It would be hurt only if less oil came through.'],
-  ['A producer that has sold all of next year’s oil at a fixed price', 'same', 'What it loses on the oil comes back from the contract.'],
+  ['A producer that has already sold the next twelve months of its oil at a fixed price', 'same', 'Its price was fixed before oil fell.'],
   ['A driller whose rigs are all under contract until next year', 'same', 'Its rate is fixed until the contracts run out. After that it will hurt.'],
   ['A wind farm that sells its power under a twenty-year contract', 'same', 'Its price is fixed, and it burns nothing.'],
   ['An airline that buys its fuel as it goes', 'up', 'Fuel is one of its largest costs, and jet fuel follows crude.'],
@@ -67,7 +67,7 @@ export const drills: Drill[] = [
       kind: 'sort', prompt: `Oil falls from ${each(from)} to ${each(to)} a barrel in a few weeks. What does that do to the profit of each of these over the next few months?`,
       bins: [{ id: 'hurt', label: 'Hurts it' }, { id: 'same', label: 'Hardly' }, { id: 'up', label: 'Helps it' }], cards,
       hints: ['Does it sell oil, buy oil, or neither?', 'Then ask whether its price was fixed before oil fell.'],
-      solution: solution('It hurts whoever sells oil at the market price, and helps whoever buys it. A fixed price or a fixed fee protects both.', cardSteps(cards), 'Ask three things: does it sell oil or buy it, was the price fixed in advance, and what happens when the contracts run out.', 'Producers without hedges and royalty owners are hurt first. Pipelines on fees and producers with fixed prices hardly notice for now. Airlines, truckers and, for a while, refiners are better off, because crude is what they buy.'),
+      solution: solution('It hurts whoever sells oil at the market price, and helps whoever buys it. A fixed price or a fixed fee protects both.', cardSteps(cards), 'Ask three things: does it sell oil or buy it, was the price fixed in advance, and what happens when the contracts run out.', 'Producers without hedges and royalty owners are hurt first. Pipelines on fees and producers with fixed prices hardly notice for now. Airlines, truckers and, for a while, refiners are better off, because crude, or fuel made from it, is what they buy.'),
       seconds: 50,
     };
   }),
@@ -76,7 +76,7 @@ export const drills: Drill[] = [
     if (level === 1) {
       const makes = rng.pick(['oil', 'gas'] as const), oily = makes === 'oil' ? rng.step(0.6, 0.9, 0.05) : rng.step(0.05, 0.3, 0.05), oil = rng.step(55, 85, 5), gas = rng.step(2, 5, 0.5), asOil = roundTo(gas * MCF_PER_BOE, 4), mean = dailySales({ oil: oily, gas: (1 - oily) * MCF_PER_BOE }, { oil, gas }).total;
       return {
-        kind: 'number', prompt: `${producer(rng, makes)} counts its output in boe. ${pct(oily)} of it is oil, and the rest is gas. Oil sells for ${each(oil)} a barrel and gas for ${each(gas)} for each mcf. Six mcf count as one boe. What does a boe of gas sell for, and what does an average boe bring in?`,
+        kind: 'number', prompt: `${makes === 'oil' ? producer(rng) : `A gas producer in ${rng.pick(['the Anadarko Basin', 'the Eagle Ford', 'the Utica'])}`} counts its output in boe. ${pct(oily)} of it is oil, and the rest is gas. Oil sells for ${each(oil)} a barrel and gas for ${each(gas)} for each mcf. Six mcf count as one boe. What does a boe of gas sell for, and what does an average boe bring in?`,
         fields: [
           blank('gas', 'A boe of gas', asOil, 'ps', { traps: [trap(gas, 'That is one mcf. It takes six to make a boe.'), trap(oil, 'A boe of gas gives as much heat as a barrel of oil. It does not sell for as much.')] }),
           blank('mean', 'An average boe', mean, 'ps', { traps: [trap((oil + asOil) / 2, `Weigh the two. ${pct(oily)} of it is oil.`), trap(oily * oil + (1 - oily) * gas, 'A boe of gas is six mcf, so it brings in six times the price.'), trap(oily * asOil + (1 - oily) * oil, 'You have the two shares the wrong way around.'), trap(oil + asOil, 'You added two prices. An average lies between them.')] }),
@@ -88,7 +88,7 @@ export const drills: Drill[] = [
         seconds: 55,
       };
     }
-    const place = producer(rng).split(' in ')[1], v = draw(rng, (r) => ({ made: r.step(20_000, 120_000, 10_000), a: r.step(0.65, 0.9, 0.05), b: r.step(0.1, 0.3, 0.05), oil: r.step(60, 85, 5), gas: r.step(2, 4, 0.5) }), (v) => [v.a, v.b].every((s) => whole(v.made * s, 6 * v.made * (1 - s), (v.made * (s * v.oil + (1 - s) * 6 * v.gas)) / 10_000)));
+    const place = rng.pick(['the Delaware Basin', 'the Eagle Ford', 'the DJ Basin', 'the Anadarko Basin']), v = draw(rng, (r) => ({ made: r.step(20_000, 120_000, 10_000), a: r.step(0.65, 0.9, 0.05), b: r.step(0.1, 0.3, 0.05), oil: r.step(60, 85, 5), gas: r.step(2, 4, 0.5) }), (v) => [v.a, v.b].every((s) => whole(v.made * s, 6 * v.made * (1 - s), (v.made * (s * v.oil + (1 - s) * 6 * v.gas)) / 10_000)));
     const day = (oily: number) => { const s = dailySales({ oil: v.made * oily, gas: roundTo(v.made * (1 - oily) * MCF_PER_BOE, 4) }, v); return { gas: roundTo(v.made * (1 - oily) * MCF_PER_BOE, 4), sales: s.total / 1e6, each: s.total / v.made }; }, A = day(v.a), B = day(v.b), sales = (oily: number, s: typeof A) => ask(s.sales, 'usdm', { decimals: 2, traps: [trap((v.made * v.oil) / 1e6, 'That is as if all of it were oil.'), trap((v.made * (oily * v.oil + (1 - oily) * v.gas)) / 1e6, 'You counted one mcf for each boe of gas. There are six.'), trap((v.made * oily * v.oil) / 1e6, 'You left out the gas.')] });
     return {
       kind: 'grid', prompt: `Two producers in ${place} each make ${daily(v.made, 'boe')}. For one of them ${pct(v.a)} of that is oil, and for the other ${pct(v.b)}. The rest is gas. Oil sells for ${each(v.oil)} a barrel and gas for ${each(v.gas)} for each mcf. How much does each one sell in a day, and for each boe?`,
@@ -240,8 +240,8 @@ export const drills: Drill[] = [
 
   drill('energy.basics/rigs', 'A driller gets hit twice', [2, 3], (rng, level) => {
     const v = draw(rng, (r) => ({ before: r.step(50, 200, 10), after: r.step(30, 160, 10), rate: r.step(22_000, 34_000, 1000), next: r.step(17_000, 29_000, 1000), cost: r.step(13_000, 20_000, 1000) }), (v) => { const m0 = v.rate - v.cost, m1 = v.next - v.cost, kept = v.after / v.before; return kept >= 0.5 && kept <= 0.8 && kept !== m1 / m0 && kept + m1 / m0 > 1 && m0 >= 7000 && m1 >= 2000 && v.rate - v.next >= 3000 && v.next >= 0.7 * v.rate && whole(kept * 100, (m1 / m0) * 100, ((kept * m1) / m0) * 100); });
-    const m0 = v.rate - v.cost, m1 = v.next - v.cost, t0 = (v.before * m0) / 1e6, t1 = (v.after * m1) / 1e6, kept = v.after / v.before, each1 = m1 / m0, fall = 1 - kept * each1, k = (x: number) => `$${plain(x, 0)}`, place = producer(rng).split(' in ')[1];
-    const setting = `A driller has ${v.before} rigs at work in ${place}, at ${k(v.rate)} a day each. Then oil falls. Its customers send ${v.before - v.after} rigs back, and to keep the others busy it lowers its rate to ${k(v.next)}. A working rig costs ${k(v.cost)} a day, mostly for its crew. A rig that stands still costs nothing here.`;
+    const m0 = v.rate - v.cost, m1 = v.next - v.cost, t0 = (v.before * m0) / 1e6, t1 = (v.after * m1) / 1e6, kept = v.after / v.before, each1 = m1 / m0, fall = 1 - kept * each1, k = (x: number) => `$${plain(x, 0)}`;
+    const setting = `A driller has ${v.before} rigs at work across the US, at ${k(v.rate)} a day each. Then oil falls. Its customers send ${v.before - v.after} rigs back, and to keep the others busy it lowers its rate to ${k(v.next)}. A working rig costs ${k(v.cost)} a day, mostly for its crew. A rig that stands still costs nothing here.`;
     if (level === 2) return {
       kind: 'grid', prompt: `${setting} What does it have left in a day, before and after, and by what percentage does that fall?`,
       head: ['', 'Before', 'After'],
@@ -276,7 +276,7 @@ export const drills: Drill[] = [
     const v = draw(rng, (r) => ({ barrels: r.step(16_000, 36_000, 1000), price: r.step(60, 85, 5), royalty: r.pick([0.2, 0.25]), tax: 0.05, running: r.step(5, 12, 1), cost: r.step(7, 12, 1) }), (v) => { const s = (v.barrels * v.price) / 1e6, roy = s * v.royalty, tax = (s - roy) * v.tax, run = (v.barrels * v.running) / 1e6; return addsUp(2, s - roy - tax - run, s, -roy, -tax, -run) && whole(s * 100, roy * 100); });
     const n = netback({ benchmark: v.price, royalty: v.royalty, tax: v.tax, running: v.running }), m = (x: number) => (v.barrels * x) / 1e6, sales = m(v.price), owner = sales * v.royalty, tax = (sales - owner) * v.tax, run = m(v.running), left = m(n.netback), show = (x: number) => usd(roundTo(x, 2));
     return {
-      kind: 'number', prompt: `A new well in ${producer(rng).split(' in ')[1]} cost ${usd(v.cost)}. In its first month it makes ${plain(v.barrels, 0)} barrels, and oil sells for ${each(v.price)}. The owner of the minerals gets ${pct(v.royalty)} of the sales. The state takes ${pct(v.tax)} of the company’s own part. Running the well costs ${each(v.running)} for each barrel it makes. How much of the month is left for the company? Answer in millions, with two decimals.`,
+      kind: 'number', prompt: `A new well in ${lowTax(producer(rng)).split(' in ')[1]} cost ${usd(v.cost)}. In its first month it makes ${plain(v.barrels, 0)} barrels, and oil sells for ${each(v.price)}. The owner of the minerals gets ${pct(v.royalty)} of the sales. The state takes ${pct(v.tax)} of the company’s own part. Running the well costs ${each(v.running)} for each barrel it makes. How much of the month is left for the company? Answer in millions, with two decimals.`,
       fields: [
         blank('sales', 'Sales', sales, 'usdm', { decimals: 2 }), blank('owner', 'To the owner of the minerals', owner, 'usdm', { decimals: 2 }),
         blank('tax', 'To the state', tax, 'usdm', { decimals: 2, traps: [trap(sales * v.tax, 'The state taxes the company’s own part of the sales here. Take the royalty off first.')] }),

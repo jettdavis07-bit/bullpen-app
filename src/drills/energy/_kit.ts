@@ -18,8 +18,12 @@ const FIELDS = {
   gas: ['the Haynesville', 'the Marcellus', 'the Utica', 'the Fayetteville', 'the Barnett', 'the San Juan Basin'],
 } as const;
 
+/** Where a question puts its producer. All of Utah pumped 186,000 barrels a day in 2025 and all of Wyoming 289,000, so nobody there is as large as the producers in these drills. */
+const HOMES = { oil: [...FIELDS.oil.filter((x) => !/Uinta|Powder River/.test(x)), 'the Permian Basin'], gas: FIELDS.gas } as const;
 /** "An oil producer in the Eagle Ford", to start a sentence with. */
-export const producer = (rng: Rng, makes: 'oil' | 'gas' = 'oil'): string => `${makes === 'oil' ? 'An oil' : 'A gas'} producer in ${rng.pick(FIELDS[makes])}`;
+export const producer = (rng: Rng, makes: 'oil' | 'gas' = 'oil'): string => `${makes === 'oil' ? 'An oil' : 'A gas'} producer in ${rng.pick(HOMES[makes])}`;
+/** For a question that takes about 5% of production tax: North Dakota takes twice that. */
+export const lowTax = (who: string): string => who.replace('the Bakken', 'the Midland Basin');
 /** So many fields that are not the same, for a table with several producers in it. */
 export const fields = (rng: Rng, count: number, makes: 'oil' | 'gas' = 'oil'): string[] => rng.some([...FIELDS[makes]], count).map((x) => x.replace(/^the /, ''));
 

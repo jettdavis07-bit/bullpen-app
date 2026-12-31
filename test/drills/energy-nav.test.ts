@@ -15,7 +15,7 @@ const fading = (cash: number, rate: number, fall: number, years = 600): number =
 
 describe('what goes in', () => {
   it('adds, takes off or stays out', () => sorted('nav/parts', 1, {
-    plus: [/^What the flowing wells will/, /^Wells nobody has drilled/, /^A pipeline/, /price above today/, /^Cash in/, /^Land next/], minus: [/^Twenty years of head/, /^Plugging/, /^The loan/, /^Bonds/, /price below today/], out: [/^A terminal/, /once cost to drill$/, /^The write-down/, /^The barrels it sold/, /EBITDAX$/],
+    plus: [/^What the flowing wells will/, /^Wells nobody has drilled/, /^A pipeline/, /price above the futures/, /^Cash in/, /^Land next/], minus: [/^Twenty years of head/, /^Plugging/, /^The loan/, /^Bonds/, /price below the futures/], out: [/^A terminal/, /once cost to drill$/, /^The write-down/, /^The barrels it sold/, /EBITDAX$/],
   }));
   it('the order', () => ordered('nav/order', 1, [/^Forecast/, /^Multiply/, /^Take off royalties/, /^Discount/, /^Add the wells still/, /^Take off head office/, /^Divide/]));
   it('the price for the job', () => matched('nav/prices', 1, [[/^The strip, /, 'What to pay in a deal this month'], [/^The average of the past/, 'Holding two companies’ reserve reports side by side'], [/^A bank/, 'How much to lend against the wells'], [/^Flat cases/, 'Seeing how much the answer hangs on oil'], [/^The strip less/, 'What the company itself gets for a barrel']]));
@@ -71,7 +71,7 @@ describe('cash over time', () => {
 });
 
 describe('worked out on paper', () => {
-  hand('nav/parts', 1, 0, ['oil at $80', 'Plugging the wells once', 'Land next to good wells', 'price below today', 'sold last year', 'A pipeline', 'write-down'], ['minus', 'plus', 'minus', 'out', 'plus', 'out']);
+  hand('nav/parts', 1, 0, ['oil at $80', 'Plugging the wells once', 'Land next to good wells', 'price below the futures', 'sold last year', 'A pipeline', 'write-down'], ['minus', 'plus', 'minus', 'out', 'plus', 'out']);
   hand('nav/share', 1, 0, ['Flowing wells 1290', 'after a haircut 640', 'Head office 170', 'Plugging the wells 60', 'Net debt 500', 'Diluted shares 80'], [1700, 1200, 15]);
   hand('nav/share', 2, 0, ['50 million shares', 'trades at $20.50', 'Wells 2475 1475', 'Head office and plugging -250 -250', 'Net debt -600 -600'], [1625, 625, 32.5, 12.5, 400]);
   hand('nav/order', 1, 0, ['85,000 boe a day'], ['Forecast how many', 'Multiply those', 'Take off royalties', 'Add the wells still', 'Take off head office', 'Divide by']);

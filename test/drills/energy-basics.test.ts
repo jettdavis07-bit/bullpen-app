@@ -22,7 +22,7 @@ describe('who does what', () => {
   }));
   it('who a lower price hurts', () => sorted('basics/who', 2, {
     hurt: [/fixed no prices in advance/, /lives on the royalty/, /owns part of forty wells/, /old wells that cost a lot/],
-    same: [/fixed fee for each barrel/, /sold all of next year’s oil at a fixed price/, /under contract until next year/, /wind farm/],
+    same: [/fixed fee for each barrel/, /sold the next twelve months of its oil at a fixed price/, /under contract until next year/, /wind farm/],
     up: [/^An airline/, /^A refinery/, /^A trucking company/, /^A road builder/],
   }));
   it('regions', () => matched('basics/regions', 1, [

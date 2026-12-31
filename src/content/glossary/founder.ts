@@ -149,7 +149,7 @@ export const founder: Entry[] = [
   {
     name: '83(b) election', aka: ['83(b)'], skill: 'founder.captable', see: ['vesting', 'founder-shares', '409a-valuation'],
     def: 'A letter to the IRS asking to be taxed on shares now, while they are worth almost nothing, instead of each time some of them vest.',
-    example: 'Your shares are worth $400 today and might be worth $400,000 by the time they vest. With the letter, you pay income tax on the $400.',
+    example: 'Your shares are worth $400 today and might be worth $400,000 by the time they vest. With the letter, you pay income tax on the $400 less what you paid for them. If you paid $400, that is nothing.',
     watch: 'It has to go out within 30 days of getting the shares, and a missed deadline cannot be repaired.',
   },
   {

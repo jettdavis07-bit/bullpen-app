@@ -33,7 +33,7 @@ export const drills: Drill[] = [
   drill('energy.power/grows', 'What lifts a utility’s profit?', [1], (rng) => {
     const cards = deal(rng, GROWS, { up: 3, no: 3 });
     return {
-      kind: 'sort', prompt: `A state commission sets what a utility in ${rng.pick(['Ohio', 'Georgia', 'Arizona', 'Colorado', 'Florida', 'Michigan'])} may charge. Its shareholders ask what will lift its profit over the next few years, once rates have been set again. Which of these do?`,
+      kind: 'sort', prompt: `A state commission sets what a utility in ${rng.pick(['Indiana', 'Georgia', 'Arizona', 'Colorado', 'Florida', 'Michigan'])} may charge. Its shareholders ask what will lift its profit over the next few years, once rates have been set again. Which of these do?`,
       bins: [{ id: 'up', label: 'Lifts its profit' }, { id: 'no', label: 'Does not' }], cards,
       hints: ['It earns a return on what it has built, and only on the part that shareholders paid for.', 'Costs such as fuel and wages go to customers one for one. Ask whether the rate base, the equity part or the allowed return goes up.'],
       solution: solution('Its profit is the rate base, times the part paid for with equity, times the allowed return.', cardSteps(cards), 'A utility grows by building, with approval. It earns nothing on fuel, wages or bought power.', 'A utility’s profit is three numbers multiplied: the rate base, the share of it paid for with equity, and the return that the commission allows. So new lines and wires lift it, and so does a higher allowed return. Fuel and wages are passed on at cost. And if it builds nothing, the rate base shrinks every year with depreciation.'),

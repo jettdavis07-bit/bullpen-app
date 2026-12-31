@@ -41,7 +41,7 @@ export const lesson: Lesson = {
     }),
     play({
       title: 'Run her fund for a minute',
-      text: `The ${$(FUND)} is spent, ${$(CHECK)} at a time. Fifteen companies fail and return nothing. Eight do all right. Two are the winners. You choose what each kind brings back, as a multiple of its ${$(CHECK)}.`,
+      text: `Leave out her fees: the ${$(FUND)} is spent, ${$(CHECK)} at a time. Fifteen companies fail and return nothing. Eight do all right. Two are the winners. You choose what each kind brings back, as a multiple of its ${$(CHECK)}.`,
       dials: [dial('some', 'Each of the eight returns', 'x', 1, [0, 5, 0.5], 1), dial('big', 'Each of the two returns', 'x', 10, [1, 50, 0.5], 1)],
       work: (v) => {
         const b = back(v);
@@ -85,7 +85,7 @@ export const lesson: Lesson = {
       const d = until(rng, (r) => { const size = r.pick([64, 80, 90, 100, 128, 160, 180, 200]), owns = r.pick([0.2, 0.25]), sold = r.pick([0.2, 0.25]), offer = r.pick([25, 40, 50, 75, 80]), t = returnTheFund({ size, owns, rounds: [sold, sold], offer }); return { size, owns, sold, offer, part: t.rows[2].owns, sale: t.rows[2].sale, gets: t.fromOffer! }; }, (y) => whole(y.sale, y.gets * 10) && y.sale >= 8 * y.offer);
       return {
         kind: 'number', seconds: 90,
-        prompt: `Another founder took the money. She sold ${pct(d.owns)} of her company to ${an($(d.size))} fund. After that, two rounds each sold ${pct(d.sold)} of it to others. Now somebody offers ${$(d.offer)} for the whole company. What does the fund get? And what would the company have to sell for, to pay back the whole fund?`,
+        prompt: `Another founder took the money. She sold ${pct(d.owns)} of her company to ${an($(d.size))} fund. After that, two rounds each sold ${pct(d.sold)} of it to others. Now somebody offers ${$(d.offer)} for the whole company, and every owner simply gets a part of the price. What does the fund get? And what would the company have to sell for, to pay back the whole fund?`,
         fields: [
           field('gets', 'The fund gets', d.gets, 'usdm', { decimals: 1, traps: [trap(d.offer * d.owns, 'That is their part on the first day. Each later round shrank it.'), trap(d.offer * d.owns * (1 - d.sold), 'That is their part after one round. There were two.')] }),
           field('sale', 'The sale that pays back the fund', d.sale, 'usdm', { traps: [trap(d.size / d.owns, 'That would be enough only if they still had their first part.'), trap(d.size, 'Then the fund would have to own the whole company.')] }),

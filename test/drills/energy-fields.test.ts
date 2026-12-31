@@ -405,8 +405,8 @@ describe('worked out on paper: decline', () => {
   hand('decline/curve', 1, 0, ['lines the wells up by month', 'stops counting the wells that were shut', 'how many wells stand behind', 'stood far apart', 'each 1,000 feet', 'twenty best wells'], ['fair', 'high', 'fair', 'high', 'fair', 'high']);
   hand('decline/curve', 2, 0, ['barrels 160000 144000', 'in millions 14', 'costs $9m'], [0.1, 12.6, 5, 3.6, 0.28]);
   hand('decline/curve', 3, 0, ['160,000 barrels', '$14m today', 'costs $10.5m', '128,000 barrels'], ['the average path', 'so 20% short', 'adds about $0.7m, where the company says $3.5m', '$10.5m either way', 'more room']);
-  hand('decline/well', 1, 0, ['costs $6m', 'Year 1 3', 'Year 2 2.5', 'Year 3 1', 'Year 4 0.5', 'Year 5 0.5'], [3, 5.5, 6.5, 7, 7.5, 2.5, 1.25]);
-  hand('decline/well', 2, 0, ['costs $8.5m', 'Year 1 6', 'Year 2 4.5', 'Year 3 2.5', 'Year 4 0.5'], [5.4545, 3.719, 1.8783, 0.3415, 13.5, 11.393, 2.893]);
+  hand('decline/well', 1, 0, ['costs $10m', 'Year 1 6', 'Year 2 2.5', 'Year 3 2', 'Year 4 1', 'Year 5 1'], [6, 8.5, 10.5, 11.5, 12.5, 2.75, 1.25]);
+  hand('decline/well', 2, 0, ['costs $11m', 'Year 1 8', 'Year 2 3', 'Year 3 2.5', 'Year 4 1'], [7.2727, 2.4793, 1.8783, 0.683, 14.5, 12.313, 1.313]);
   hand('decline/well', 3, 0, ['at $68', 'worth $10m', 'costs $7m', 'keeps 75%', '$13.50 a barrel'], [37.5, 0.7, 26.25, 53]);
   hand('decline/rank', 2, 0, ['five kinds of well', 'discounted at 10%', 'not enough money'], ['Costs $7m', 'Costs $9m', 'Costs $8m', 'Costs $12m', 'Costs $6m']);
   hand('decline/ages', 1, 0, ['fades 60% 5000', 'fades 25% 20000', 'fades 8% 15000'], [3000, 5000, 1200, 9200, 0.23]);

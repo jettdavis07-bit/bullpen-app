@@ -55,7 +55,7 @@ export const lesson: Lesson = {
     }),
     scene(
       ['renata', 'Is that what investors normally ask for?'],
-      ['dana', 'No. A plain 1x is normal. One large law firm counts the deals it works on every quarter, and more than nine in ten have it.'],
+      ['dana', 'No. A plain 1x is normal. One large law firm counts the deals it works on every quarter, and more than nine in ten have it. And 40% is a lot to sell in one round. A fifth or less is usual.'],
       ['renata', 'Then why did they sign this one?'],
       ['theo', 'They had a second offer with a plain 1x. It was only at $10m pre-money, so the investor would have owned half. They took the higher price.'],
     ),

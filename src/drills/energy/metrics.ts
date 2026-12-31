@@ -2,7 +2,7 @@
 import { ceilingTest, priceEffects, sideBySide, writeDownEffects } from '~/finance/energy/accounting';
 import { afterUpkeep, ebitdax, flowingBarrel, multiples, netback } from '~/finance/energy/metrics';
 import { drill, fact, facts, options, pct, plain, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
-import { addsUp, ask, blank, daily, DAYS, draw, each, mx, producer, usd, whole } from './_kit';
+import { addsUp, ask, blank, daily, DAYS, draw, each, lowTax, mx, producer, usd, whole } from './_kit';
 
 const TAX = 0.25;
 const lower = (s: string): string => s[0].toLowerCase() + s.slice(1);
@@ -32,10 +32,10 @@ export const drills: Drill[] = [
     }
     const v = { net: rng.step(60, 500, 10), interest: rng.step(30, 160, 10), tax: 0, dda: rng.step(200, 700, 10), look: rng.step(20, 90, 5), down: rng.step(100, 400, 25) }, tax = roundTo((v.net * TAX) / (1 - TAX), 0), x = ebitdax({ netIncome: v.net, interest: v.interest, tax, dda: v.dda, exploration: v.look, impairment: v.down });
     return {
-      kind: 'number', prompt: `${producer(rng)} uses successful efforts. These are lines from its year. What are EBITDA and EBITDAX? EBITDAX leaves out write-downs of wells as well.`,
+      kind: 'number', prompt: `${producer(rng)} uses successful efforts. These are lines from its year. What are EBITDA and EBITDAX? Here the write-down of wells is still a cost in EBITDA, and EBITDAX leaves it out.`,
       show: [facts([fact('Net income', v.net, 'usdm'), fact('Interest', v.interest, 'usdm'), fact('Income tax', tax, 'usdm'), fact('DD&A', v.dda, 'usdm'), fact('Exploration expense', v.look, 'usdm'), fact('Write-down of wells', v.down, 'usdm')])],
       fields: [
-        blank('ebitda', 'EBITDA', x.ebitda, 'usdm', { traps: [trap(x.ebitdax, 'That has exploration and the write-down in it. Those belong to the X.'), trap(x.ebitda + v.look, 'Exploration comes back with the X.'), trap(x.ebitda - v.dda, 'DD&A is the D and the A. The second D is depletion, the cost of the oil that was pumped out.')] }),
+        blank('ebitda', 'EBITDA', x.ebitda, 'usdm', { traps: [trap(x.ebitdax, 'That is EBITDAX. The exploration expense and the write-down are put back in it already.'), trap(x.ebitda + v.down, 'Many bankers put a write-down back here too, and call the result adjusted EBITDA. In this question it is still a cost in EBITDA.'), trap(x.ebitda + v.look, 'Exploration comes back with the X.'), trap(x.ebitda - v.dda, 'DD&A is the D and the A. The second D is depletion, the cost of the oil that was pumped out.')] }),
         blank('ebitdax', 'EBITDAX', x.ebitdax, 'usdm', { traps: [trap(x.ebitda + v.look, 'Put the write-down back as well. No cash left for it this year.'), trap(x.ebitda + v.down, 'The X itself is missing. Put exploration back.'), trap(x.ebitda, 'Now put back exploration and the write-down.')] }),
       ],
       hints: ['Start from net income and put things back, one line at a time.', `Net income, interest, tax and DD&A make ${usd(x.ebitda)}. What is still missing?`],
@@ -53,7 +53,7 @@ export const drills: Drill[] = [
       kind: 'grid', unit: 'usdm', prompt: `A company drills ${v.wells} exploration wells at ${usd(v.each)} each in new parts of ${field(producer(rng))}. ${v.dry === 1 ? 'One of them finds' : `${v.dry} of them find`} nothing. The others give up the same amount of oil every year for ${v.years} years, starting now. How much cost shows up in its profit under each set of rules?`,
       head: ['$ in millions', 'Successful efforts', 'Full cost'],
       rows: [
-        { label: 'On the balance sheet', cells: [ask(good, 'usdm', { traps: [trap(all, 'Successful efforts keeps only the wells that worked.')] }), ask(all, 'usdm', { traps: [trap(good, 'Full cost keeps every well, the failed ones as well.')] })] },
+        { label: 'Put on the balance sheet', cells: [ask(good, 'usdm', { traps: [trap(all, 'Successful efforts keeps only the wells that worked.')] }), ask(all, 'usdm', { traps: [trap(good, 'Full cost keeps every well, the failed ones as well.')] })] },
         { label: 'Cost in year one', cells: [ask(first, 'usdm', { traps: [trap(lost, 'The wells that worked are written off a little each year, and this is the first of them.'), trap(later, 'The failed wells are an expense at once.'), trap(even, 'That is full cost.')] }), ask(even, 'usdm', { traps: [trap(all, `Spread it over the ${v.years} years in which the oil comes out.`), trap(later, 'The failed wells are spread as well.')] })] },
         { label: 'Each later year', cells: [ask(later, 'usdm', { traps: [trap(even, 'The failed wells were charged in year one. Only the good ones are left.')] }), ask(even, 'usdm')] },
       ],
@@ -81,14 +81,14 @@ export const drills: Drill[] = [
       seconds: 70,
     };
     const all = [
-      { left: `EV / EBITDAX of ${mx(v.at)}`, right: 'How many wells are left to drill', why: 'It is a price for this year’s earnings. Two companies can earn the same and have two years of wells left, or fifteen.' }, { left: `${cash(flowing)} for each flowing barrel`, right: 'What a barrel earns, and how fast the wells fade', why: 'A barrel a day of old oil wells is worth far more than one of new gas wells.' },
+      { left: `EV / EBITDAX of ${mx(v.at)}`, right: 'What new wells cost, and how many are left to drill', why: 'It is a price for this year’s earnings. Two companies can earn the same and have two years of wells left, or fifteen.' }, { left: `${cash(flowing)} for each flowing barrel`, right: 'What a barrel earns, and how fast the wells fade', why: 'A barrel a day of old oil wells is worth far more than one of new gas wells.' },
       { left: `${each(get('evProved'))} for each proved barrel`, right: 'How soon the barrels come out', why: 'A barrel that comes out in twenty years counts the same here as one that comes out tomorrow.' }, { left: `Shares at ${mx(v.nav)} NAV`, right: 'Mistakes in the model behind it', why: 'NAV looks at everything, but it rests on a price forecast, a drilling plan and a discount rate.' },
       { left: `A free cash flow yield of ${pct(v.yields)}`, right: 'Whether the company drills enough to stay the same size', why: 'A producer that stops drilling looks wonderful for a year, while its production falls.' },
     ];
     return {
       kind: 'match', prompt: `These are five measures of ${lower(producer(rng))}. An associate asks what each of them does not tell you. Match each one with what it misses most.`,
-      pairs: all.map(({ left, right }) => ({ left, right })), extra: ['How much debt the company has'],
-      hints: ['Look at what is under the line: a year of earnings, a day of barrels, all proved barrels, a model, or the shares.', 'Debt is inside enterprise value, so none of the first three misses it.'],
+      pairs: all.map(({ left, right }) => ({ left, right })), extra: ['What the owners of the minerals take'],
+      hints: ['Look at what is under the line: a year of earnings, a day of barrels, all proved barrels, a model, or the shares.', 'US companies count their barrels and their cash after the royalty, so none of the five misses that.'],
       solution: solution('Each one is blind somewhere, so bankers look at several.', all.map((x) => step(`**${x.left}.** ${x.why}`)), 'Start with EV / EBITDAX, put value per barrel and price to NAV next to it, and ask why they disagree.', 'I start with EV over EBITDAX, which works whatever the debt and the accounting. It misses what new wells cost, and how many are left to drill. Value per flowing barrel misses what a barrel earns. Value per proved barrel misses how soon it comes out. Price to NAV covers all of that, but is only as good as its model.'),
       seconds: 70,
     };
@@ -97,7 +97,7 @@ export const drills: Drill[] = [
   drill('energy.metrics/flowing', 'Two deals, two prices a barrel', [1, 2, 3], (rng, level) => {
     const place = field(producer(rng)), other = field(producer(rng, 'gas'));
     if (level === 1) {
-      const v = draw(rng, (r) => ({ fa: r.step(44_000, 70_000, 1000), fb: r.step(20_000, 38_000, 1000), xa: r.step(3, 4.5, 0.1), xb: r.step(3.6, 6, 0.1) }), (v) => v.xb - v.xa >= 0.6 && v.fa / v.fb >= 1.5);
+      const v = draw(rng, (r) => ({ fa: r.step(44_000, 70_000, 1000), fb: r.step(20_000, 38_000, 1000), xa: r.step(3, 4.5, 0.1), xb: r.step(3.6, 6, 0.1) }), (v) => v.xb - v.xa >= 0.6 && v.fa / v.fb >= 1.5 && v.fa / v.xa / DAYS <= 46 && v.fb / v.xb / DAYS <= 18);
       return {
         kind: 'choice', prompt: `A producer in ${place} trades at ${cash(v.fa)} for each flowing barrel and ${mx(v.xa)} EBITDAX. One in ${other} trades at ${cash(v.fb)} and ${mx(v.xb)}. So the first one looks dear on barrels and cheap on EBITDAX. What explains that best?`,
         options: options('Each of its barrels earns more, probably because more of them are oil', 'A buyer pays more for a barrel a day and gets it back faster.', [
@@ -144,11 +144,11 @@ export const drills: Drill[] = [
   }),
 
   drill('energy.metrics/netback', 'What is left of a barrel', [1, 2], (rng, level) => {
-    const who = producer(rng);
+    const who = lowTax(producer(rng));
     if (level === 1) {
       const v = draw(rng, (r) => ({ at: r.step(56, 88, 1), royalty: r.pick([0.2, 0.25]), tax: r.pick([0.05, 0.1]), run: r.step(7, 13, 1), move: r.step(2, 5, 1) }), (v) => { const own = v.at * (1 - v.royalty); return whole(own * 2, own * (1 - v.tax) * 20); }), own = v.at * (1 - v.royalty), after = own * (1 - v.tax), n = netback({ benchmark: v.at, royalty: v.royalty, tax: v.tax, running: v.run, moving: v.move });
       return {
-        kind: 'number', prompt: `${who} sells oil for ${each(v.at)} a barrel at the well. The owner of the minerals gets a royalty of ${pct(v.royalty)}. The state takes ${pct(v.tax)} of what is left after that. Running the well costs ${each(v.run)} for each barrel it makes, and moving the oil ${each(v.move)}. What does the producer keep?`,
+        kind: 'number', prompt: `${v.tax === 0.1 ? 'An oil producer in the Bakken' : who} sells oil for ${each(v.at)} a barrel. The owner of the minerals gets a royalty of ${pct(v.royalty)}. The state takes ${pct(v.tax)} of what is left after that. Running the well costs ${each(v.run)} for each barrel it makes, and moving the oil ${each(v.move)}. What does the producer keep?`,
         fields: [
           blank('own', 'After the royalty', own, 'ps', { traps: [trap(v.at * v.royalty, 'That is the royalty. What is left after it?')] }), blank('after', 'After the state’s part', after, 'ps', { traps: [trap(own - v.at * v.tax, 'The state takes its part of the producer’s own share, after the royalty.'), trap(own * v.tax, 'That is what the state takes. What is left?')] }),
           blank('net', 'Kept on each barrel', n.netback, 'ps', { traps: [trap(after - v.run, 'Moving the oil costs something, too.'), trap(v.at - v.run - v.move, 'The royalty and the state come off first.'), trap(after - (v.run + v.move) * (1 - v.royalty), 'The mineral owner pays none of the running costs.')] }),
@@ -161,7 +161,7 @@ export const drills: Drill[] = [
     }
     const v = draw(rng, (r) => ({ at: r.step(64, 88, 2), low: r.step(44, 62, 2), royalty: r.pick([0.2, 0.25]), tax: 0.05, cost: r.step(9, 17, 1) }), (v) => { const kept = [v.at, v.low].map((p) => p * (1 - v.royalty) * 0.95 - v.cost); return v.at - v.low >= 14 && kept[1] >= 12 && [v.at, v.low].every((p) => whole(p * v.royalty * 2, p * (1 - v.royalty) * v.tax * 100)); }), A = netback({ benchmark: v.at, royalty: v.royalty, tax: v.tax, running: v.cost }), B = netback({ benchmark: v.low, royalty: v.royalty, tax: v.tax, running: v.cost }), tax = (p: number) => p * (1 - v.royalty) * v.tax, fall = 1 - B.netback / A.netback, oil = 1 - v.low / v.at;
     return {
-      kind: 'grid', prompt: `${who} pays a royalty of ${pct(v.royalty)}, production tax of ${pct(v.tax)} on its own part of the sales, and ${each(v.cost)} a barrel to run its wells and move the oil. Oil at the well falls from ${each(v.at)} to ${each(v.low)}. What does it keep on a barrel, before and after? Write what comes off as a negative number.`,
+      kind: 'grid', prompt: `${who} pays a royalty of ${pct(v.royalty)}, production tax of ${pct(v.tax)} on its own part of the sales, and ${each(v.cost)} a barrel to run its wells and move the oil. Oil falls from ${each(v.at)} to ${each(v.low)}. What does it keep on a barrel, before and after? Write what comes off as a negative number.`,
       head: ['For each barrel', 'Before', 'After'],
       rows: [
         { label: 'Oil price', cells: [{ given: v.at, unit: 'ps' }, { given: v.low, unit: 'ps' }] }, { label: 'Royalty', cells: [v.at, v.low].map((p) => ask(-p * v.royalty, 'ps', { traps: [trap(p * v.royalty, 'It comes off, so it is a negative number.')] })) },
@@ -178,7 +178,7 @@ export const drills: Drill[] = [
 
   drill('energy.metrics/three', 'A lower price, through three statements', [2, 3], (rng, level) => {
     const v = draw(rng, (r) => ({ made: r.int(4, 24), fall: r.pick([5, 8, 10, 12, 15, 20]), tax: 0.05, part: r.pick([0.25, 0.4, 0.5, 0.6, 0.75]) }), (v) => whole(v.made * v.part, v.made * v.fall * 0.05 * 2, v.made * v.fall * 0.95 * 0.75 * 100)), hedged = level === 3 ? v.part : 0, e = priceEffects({ barrels: v.made, change: -v.fall, productionTax: v.tax, hedged, tax: TAX }), sales = v.made * v.fall, saved = roundTo(sales * v.tax, 4), swaps = sales * hedged, pre = -e.preTax, net = -e.netIncome;
-    const setting = `Oil falls by ${each(v.fall)} a barrel for a whole year. ${producer(rng)} sells ${v.made} million barrels a year, counted after the royalty.`, taxes = `Production tax is ${pct(v.tax)} of what it sells its oil for, and income tax is ${pct(TAX)}.`;
+    const setting = `Oil falls by ${each(v.fall)} a barrel for a whole year. ${lowTax(producer(rng))} sells ${v.made} million barrels a year, counted after the royalty.`, taxes = `Production tax is ${pct(v.tax)} of what it sells its oil for, and income tax is ${pct(TAX)}.`;
     if (level === 2) return {
       kind: 'number', prompt: `${setting} It has no hedges. ${taxes} By how much does each of these fall?`,
       fields: [
