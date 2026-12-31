@@ -232,7 +232,7 @@ export function solvePrice(stack: Stack, value: number): Solved {
     guess = next;
   }
   const more = at.shares > start.shares;
-  const steps = price === 0 ? [work('Price per share', 0, 'ps', 'Nothing is left for the shares once everyone ahead of them has been paid.')] : [
+  const steps = price === 0 ? [work('Price per share', 0, 'ps', 'Nothing is left for the shares.')] : [
     ...(still ? [work('Left for the shares', left, 'usdm', `At the final price, holders of ${$(still)} of convertible debt would rather be paid back, so it comes off like any other debt.`, `${$(value)} - ${$(still)} = ${$(left)}`)] : []),
     ...(more ? [
       work('First guess', rounds[0].price, 'ps', `Start with only the shares that count at any price${start.owed ? `, and take off all ${$(start.owed)} of convertible debt` : ''}.`, `${$(value - start.owed)} / ${sh(start.shares)} = ${ps(rounds[0].price)}`),

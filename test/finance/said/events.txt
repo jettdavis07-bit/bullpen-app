@@ -535,7 +535,7 @@
 == gift-cards
 
   as it starts, sells the cards
-    ask: A store sells $100m of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are. What happens on the three statements?
+    ask: A store sells $100m of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are used. What happens on the three statements?
     say: Selling a gift card is not a sale yet. The store has taken $100m and owes $100m of goods to whoever holds the cards, so the income statement does not move. On the cash flow statement, deferred revenue is up $100m, so cash from operations is up $100m. On the balance sheet, cash and deferred revenue are both up $100m. Revenue comes when people use the cards.
     cf.deferredRevenue: Shoppers paid $100m and have not picked anything yet, so the cash is in before the revenue.
     bs.deferredRevenue: The store owes $100m of goods to whoever holds the cards.
@@ -556,7 +556,7 @@
     (21 more like those above)
 
   as it starts, the rest are never used
-    ask: Years later, $10m of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. Assume the tax is due now, at 25%. What happens?
+    ask: Years later, $10m of a store’s gift cards are still unused, and it has become clear that nobody will ever use them. The store had not counted on that. Assume the tax is due now, at 25%. What happens?
     say: The last $10m of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. It has no cost against it, so net income is up $7.5m. The cards were paid for long ago, so cash is down $2.5m, which is the tax. A store with a long record would estimate breakage early and count it as the other cards are used. In practice US tax is due by the year after the sale, so cash would not move now.
     is.revenue: Nobody is coming for the last $10m, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.
     cf.deferredRevenue: The $10m came in when the cards were sold, so no cash comes in now and it comes off.

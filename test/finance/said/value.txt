@@ -16,9 +16,6 @@
     Equity value, ($60.0m): Now the debt comes off. That is below zero, so the shares are worth nothing, and those ahead of them are $60m short.  [$140m - $200m = -$60m]
     (2 more like those above)
 
-  {"forecast":[40],"unleveredCost":0.1,"debt":[200],"interestRate":0.06,"tax":0.3,"growth":0}
-    (4 more like those above)
-
   {"forecast":[200],"debt":[100],"interestRate":0.06,"tax":0.2,"growth":0,"unleveredCost":0.1,"debtGrowth":-0.01}
     Tax savings, $17.3m: Interest is deductible, so it saves 20% of itself in tax every year. After the forecast the debt shrinks 1% a year. Discount those savings at 6%, because they are about as safe as the debt.  [$1.1m + $16.2m = $17.3m]
     (3 more like those above)
@@ -35,6 +32,10 @@
     Tax savings, $196.2m: Interest is deductible, so it saves 30% of itself in tax every year. After the forecast the debt grows 2% a year. Discount those savings at 5%, because they are about as safe as the debt.  [$5.7m + $190.5m = $196.2m]
     (3 more like those above)
 
+  {"forecast":[60],"growth":0.01,"debt":[80],"interestRate":0.06,"tax":0.3,"claims":{"cash":6},"unleveredCost":0.1}
+    Equity value, $616.7m: Take off what is owed to everyone who is paid before shareholders, and add the cash.  [$690.7m - $80m + $6m = $616.7m]
+    (3 more like those above)
+
   {"forecast":[30],"debt":[600],"interestRate":0.03,"tax":0.3,"growth":0,"stack":{"basicShares":50},"unleveredCost":0.2}
     Price per share, $0.00: Nothing is left for the shares.
     (4 more like those above)
@@ -48,12 +49,44 @@
     Enterprise value, $1,115.0m: Add the first two and take off the third.  [$1,000m + $120m - $5m = $1,115m]
     (3 more like those above)
 
+  {"forecast":[100],"tax":0.3,"debt":[400],"interestRate":0.05,"growth":0.02,"unleveredCost":0.1,"shieldRate":0.1,"debtGrowth":0.02}
+    Tax savings, $73.6m: Interest is deductible, so it saves 30% of itself in tax every year. After the forecast the debt grows 2% a year. Discount those savings at 10%, because the debt moves with the business.  [$5.5m + $68.2m = $73.6m]
+    (3 more like those above)
+
   {"forecast":[100],"debt":[500],"interestRate":0.08,"tax":0.2,"growth":0,"unleveredCost":0.1,"distress":{"chance":0.086,"cost":100}}
     Risk of trouble, ($8.6m): An 8.6% chance of losing $100m costs $8.6m today.  [8.6% * $100m = $8.6m]
     (4 more like those above)
 
   {"forecast":{"revenue":100,"years":2,"growth":[0],"ebitMargin":[0.1],"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3},"debt":[200],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
-    Tax savings, $30.0m: Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because they are about as safe as the debt.  [$5.2m + $24.8m = $30m]
+    Tax savings, $30.0m: Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because they rise and fall with the profit.  [$5.2m + $24.8m = $30m]
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":2,"growth":[0],"ebitMargin":[0.1]},"debt":[200],"interestRate":0.08,"growth":0,"unleveredCost":0.1}
+    Tax savings, $37.5m: Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 8%. They rise and fall with the profit, so the 10% for the business would suit them better.  [$5.3m + $32.2m = $37.5m]
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":2,"growth":[0],"ebitMargin":[-0.1]},"debt":[200],"interestRate":0.08,"growth":0,"unleveredCost":0.1}
+    Tax savings, $0.0m: Interest is deductible, but there is no profit in any year with debt, so there is no tax to save.
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":2,"growth":[0],"ebitMargin":[0.2,0.1]},"debt":[200],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
+    Tax savings, $32.7m: Interest is deductible, so in a year with enough profit it saves 30% of itself in tax. In year 2 and the years after the forecast profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%.  [$7.9m + $24.8m = $32.7m]
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":2,"growth":[0],"ebitMargin":[0.2]},"debt":[100,100,400],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
+    Tax savings, $54.8m: Interest is deductible, so in a year with enough profit it saves 30% of itself in tax. In the years after the forecast profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%.  [$5.2m + $49.6m = $54.8m]
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":4,"growth":[0],"ebitMargin":[0.1,0.1,0.2]},"debt":[200],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
+    Tax savings, $54.8m: Interest is deductible, so in a year with enough profit it saves 30% of itself in tax. In years 1 and 2 profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%.  [$13.8m + $41m = $54.8m]
+    (3 more like those above)
+
+  {"forecast":{"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3,"revenue":100,"years":4,"growth":[0],"ebitMargin":[0.1,0.1,0.1,0.2]},"debt":[200],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
+    Tax savings, $52.5m: Interest is deductible, so in a year with enough profit it saves 30% of itself in tax. In years 1 to 3 profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%.  [$11.6m + $41m = $52.5m]
+    (3 more like those above)
+
+  {"forecast":{"revenue":1000,"years":5,"growth":[0.05],"ebitdaMargin":[0.25],"da":[0.04],"capex":[0.05],"workingCapital":[0.1],"tax":0.3},"debt":[2500],"interestRate":0.09,"growth":0.03,"unleveredCost":0.1}
+    Tax savings, $748.8m: Interest is deductible, so in a year with enough profit it saves 30% of itself in tax. In year 1 profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 9%.  [$261.3m + $487.4m = $748.8m]
     (3 more like those above)
 
 == dcf.flowSteps
@@ -118,13 +151,13 @@
     (4 more like those above)
 
   {"forecast":{"revenue":100,"years":2,"growth":[0],"ebitMargin":[0.1],"da":[0],"capex":[0],"workingCapital":[0],"tax":0.3},"debt":[200],"interestRate":0.1,"growth":0,"costOfEquity":0.2}
-    Cash to shareholders, ($15.3m): Start each year from free cash flow. Take off interest after tax and add what was borrowed, less what was repaid. In a year when profit is smaller than interest, the interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. Discount at the 20% cost of equity.  [-$8.3m - $6.9m = -$15.3m]
-    Terminal value, ($50.0m): The year after, shareholders have to put in $10m, and that stays level from there. Debt moves with it. A loss that goes on forever cannot give the shares a value, so forecast further out.  [-$10m / 20% = -$50m]
+    Cash to shareholders, ($15.3m): Start each year from free cash flow. Take off interest after tax and add what was borrowed, less what was repaid. In every year profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. Discount at the 20% cost of equity.  [-$8.3m - $6.9m = -$15.3m]
+    Terminal value, ($50.0m): The year after, shareholders have to put in $10m, and that stays level from there. Debt moves with it. Shareholders cannot go on putting in cash forever, so this says little about the later years. Forecast further out, until cash reaches them.  [-$10m / 20% = -$50m]
     Equity value, ($50.0m): Add the two parts. Lenders have already been paid out of the cash flows, so no debt comes off. That is below zero, so the shares are worth nothing.  [-$15.3m - $34.7m = -$50m]
     (1 more like those above)
 
   {"forecast":{"revenue":3000,"years":2,"growth":[0.3],"ebitMargin":[0.06],"da":[0.03],"capex":[0.09],"workingCapital":[0.04],"tax":0.08},"debt":[400],"interestRate":0.06,"growth":0.02,"stack":{"basicShares":30},"costOfEquity":0.09}
-    Terminal value, ($1,237.7m): The year after, shareholders have to put in $86.6m, and that grows 2% a year from there. Debt moves with it. A loss that goes on forever cannot give the shares a value, so forecast further out.  [-$86.6m / (9% - 2%) = -$1,237.7m]
+    Terminal value, ($1,237.7m): The year after, shareholders have to put in $86.6m, and that grows 2% a year from there. Debt moves with it. Shareholders cannot go on putting in cash forever, so this says little about the later years. Forecast further out, until cash reaches them.  [-$86.6m / (9% - 2%) = -$1,237.7m]
     Price per share, $0.00: Nothing is left for the shares.
     (3 more like those above)
 
@@ -141,7 +174,7 @@
     rows: Free cash flow
     rows: Discount factor
     rows: Worth today
-    Terminal value, by growth, $0.0m: After year 1, cash flow grows 2% a year forever, and the first one is $0m. Divide it by the discount rate less the growth.  [$0m / (10% - 2%) = $0m]
+    Terminal value, by growth, $0.0m: Year 1 brings in no cash. Growth on nothing is nothing, so this gives the later years no value.  [$0m / (10% - 2%) = $0m]
     Its value today, $0.0m: Bring it back to today with the last year’s factor.  [$0m / (1 + 10%)^1 = $0m]
     Enterprise value, $0.0m: Add the two parts. This is what the business is worth to everyone who paid for it.  [$0m + $0m = $0m]
 
@@ -158,7 +191,15 @@
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0.04}}
     why: What is left for the common shares is $1,666.7m.
     say: The terminal value is 95% of the total. Nearly all of the answer rests on what happens after year 1.
-    (10 more like those above)
+    Terminal value, by growth, $1,733.3m: After year 1, cash flow grows 4% a year forever, and the first one is $104m. Divide it by the discount rate less the growth.  [$104m / (10% - 4%) = $1,733.3m]
+    (9 more like those above)
+
+  {"forecast":[-10],"rate":0.1,"terminal":{"growth":0.02}}
+    why: The business itself is worth less than nothing, so the common shares have nothing.
+    say: On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid. The shares are worth nothing.
+    say: Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value. Forecast further out, or use a multiple.
+    Terminal value, by growth, ($127.5m): After year 1 the company uses up cash every year. That starts at $10.2m and grows 2% a year forever. Divide it by the discount rate less the growth.  [-$10.2m / (10% - 2%) = -$127.5m]
+    (9 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0.071}}
     say: Growing 7.1% a year forever is faster than the economy can be expected to grow. In the end the company would be bigger than the economy.
@@ -192,10 +233,8 @@
     (11 more like those above)
 
   {"forecast":[-20],"rate":0.1,"terminal":{"multiple":8,"metric":0}}
-    why: The business itself is worth less than nothing, so the common shares have nothing.
-    say: On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid. The shares are worth nothing.
     say: The last year’s EBITDA is $0m, and a multiple only says something about a profit. Bankers write NM there, for not meaningful. Forecast further out, until there is a profit to multiply.
-    (10 more like those above)
+    (12 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"multiple":1,"metric":600}}
     say: Selling at 1x means cash flow then shrinks 5.71% a year forever. That is a low multiple for a healthy business.
@@ -203,8 +242,7 @@
 
   {"forecast":[-20],"rate":0.1,"terminal":{"growth":0.02,"metric":-5}}
     say: Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value. Forecast further out.
-    Terminal value, by growth, ($255.0m): After year 1 the company uses up cash every year. That starts at $20.4m and grows 2% a year forever. Divide it by the discount rate less the growth.  [-$20.4m / (10% - 2%) = -$255m]
-    (11 more like those above)
+    (12 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"multiple":1,"metric":999.9}}
     say: Selling at 1x means cash flow then never grows again. That is a low multiple for a healthy business.
@@ -238,8 +276,13 @@
     (14 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0,"multiple":1,"metric":770}}
-    say: The two terminal values do not agree. Growing 0% forever is like selling at 1.3x, and you used 1x. At least one of them needs another look.
+    say: The two terminal values do not agree. Staying level forever is like selling at 1.3x, and you used 1x. At least one of them needs another look.
     (15 more like those above)
+
+  {"forecast":[-20],"rate":0.1,"terminal":{"multiple":8,"metric":0,"of":"revenue"}}
+    say: The last year’s revenue is $0m, so there is nothing to multiply. Forecast further out, until there are sales.
+    Terminal value, by multiple, $0.0m: Suppose the business is sold at the end of year 1 for 8x that year’s revenue.  [8x * $0m = $0m]
+    (11 more like those above)
 
   {"forecast":[60],"rate":0.1,"terminal":{"growth":0.03},"stack":{"basicShares":20}}
     Basic shares, 20.0m: Start with the 20m shares that exist today.
@@ -276,8 +319,16 @@
     (13 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0.02,"multiple":30,"metric":200,"use":"growth"}}
-    say: The two terminal values do not agree. Growing 2% forever is like selling at 6.38x, and the multiple to compare it with is 30x. At least one of them needs another look.
-    (13 more like those above)
+    say: The two terminal values do not agree. Growing 2% a year forever is like selling at 6.38x, and the multiple to compare it with is 30x. At least one of them needs another look.
+    (12 more like those above)
+
+  {"forecast":[100],"rate":0.1,"terminal":{"growth":0},"claims":{"debt":1200,"cash":50},"stack":{"basicShares":10}}
+    why: The $50m of cash belongs to the shareholders on top of the business, so it goes back on.
+    why: The claims come to $150m more than the business and its cash are worth, so the common shares have nothing.
+    Price per share, $0.00: Nothing is left for the shares.
+    say: The claims ahead of the shareholders come to more than the business and its cash are worth. On these numbers the shares are worth nothing.
+    Equity value, ($150.0m): Take off what is owed to everyone who is paid before shareholders, and add the cash. That is below zero, so the shares are worth nothing, and those ahead of them are $150m short.  [$1,000m - $1,200m + $50m = -$150m]
+    (16 more like those above)
 
   {"forecast":[20],"rate":0.1,"terminal":{"growth":0.03},"stack":{"basicShares":10,"convertibles":[{"principal":80,"conversionPrice":40}]}}
     label: Convertible debt
@@ -287,13 +338,22 @@
     Left for the shares, $205.7m: At the final price, holders of $80m of convertible debt would rather be paid back, so it comes off like any other debt.  [$285.7m - $80m = $205.7m]
     (18 more like those above)
 
-  {"forecast":{"revenue":1000,"years":3,"growth":[0.05],"ebitMargin":[0.2],"da":[0.04],"capex":[0.04],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"growth":0.03}}
+  {"forecast":{"revenue":1000,"years":2,"growth":[0.08],"ebitMargin":[0.2],"da":[0.05],"capex":[0.05],"workingCapital":[0],"tax":0.3},"rate":0.1,"terminal":{"growth":0}}
+    say: Revenue still grows 8% in the last year, and then it stays level forever. A longer forecast would let it slow down on the way.
     rows: Less D&A
     rows: Less taxes on EBIT
     rows: Plus D&A
     rows: Less capital spending
     rows: Less increase in working capital
     (11 more like those above)
+
+  {"forecast":{"revenue":1000,"years":3,"ebitMargin":[0.2],"da":[0.05],"capex":[0.05],"workingCapital":[0],"tax":0.3,"growth":[-0.02]},"rate":0.1,"terminal":{"growth":-0.1}}
+    say: Revenue shrinks 2% in the last year, and then it shrinks 10% a year forever. Be ready to say why the fall gets faster, or forecast further out, so that it comes step by step.
+    (16 more like those above)
+
+  {"forecast":{"revenue":1000,"years":2,"growth":[0.03],"ebitMargin":[0.2],"da":[0.05],"capex":[0.05],"workingCapital":[0],"tax":0.3},"rate":0.1,"terminal":{"growth":-0.04}}
+    say: Revenue still grows 3% in the last year, and then it shrinks 4% a year forever. A longer forecast would let it slow down on the way.
+    (16 more like those above)
 
   {"forecast":{"revenue":1000,"years":3,"growth":[0.08],"ebitMargin":[0.2],"da":[0.04],"capex":[0.05],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"growth":0.03}}
     say: Revenue still grows 8% in the last year, and that growth then drops to 3% forever. A longer forecast would let it slow down on the way.
@@ -307,6 +367,11 @@
     say: The EBIT margin climbs from 20% to 30%. Be ready to say what makes that happen.
     (16 more like those above)
 
+  {"forecast":{"revenue":1000,"years":2,"growth":[0],"ebitMargin":[0.2],"da":[0.05],"capex":[0.05],"workingCapital":[0],"tax":0.3},"rate":0.1,"terminal":{"growth":-0.1,"multiple":10}}
+    say: The two terminal values do not agree. Shrinking 10% a year forever is like selling at 2.52x, and you used 10x. At least one of them needs another look.
+    say: Revenue is level in the last year, and then it shrinks 10% a year forever. Be ready to say why the fall starts, or forecast further out, so that it comes step by step.
+    (19 more like those above)
+
   {"forecast":{"revenue":1000,"years":4,"growth":[0.04],"ebitMargin":[0.2],"da":[0.04],"capex":[0.05],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"multiple":10},"mid":true}
     Its value today, $1,917.7m: Bring it back to today. A sale happens on one day at the end of the year, so it is discounted from there even with mid-year cash flows.  [$2,807.7m / (1 + 10%)^4 = $1,917.7m]
     (16 more like those above)
@@ -319,6 +384,11 @@
     Terminal value, by growth, $5,893.1m: After year 3, cash flow shrinks 0.6% a year forever. The first of those years was made a normal one on purpose, so its $1,214m does not follow from year 3. Divide it by the discount rate plus the pace at which it shrinks.  [$1,214m / (20% + 0.6%) = $5,893.1m]
     (16 more like those above)
 
+  {"forecast":{"revenue":1000,"years":2,"growth":[0],"ebitMargin":[0.2],"da":[0.1],"capex":[0.2],"workingCapital":[0],"tax":0.25},"rate":0.1,"terminal":{"growth":0,"normal":{"capex":0.25}}}
+    say: The normal year after the forecast brings in no cash, so a growth rate cannot give it a value. Look again at what a normal year is.
+    Terminal value, by growth, $0.0m: The normal year after year 2 brings in no cash. Growth on nothing is nothing, so this gives the later years no value.  [$0m / 10% = $0m]
+    (15 more like those above)
+
   {"forecast":{"revenue":1000,"years":4,"growth":[0.07],"ebitMargin":[0.2],"da":[0.04],"capex":[0.05],"workingCapital":[0.1],"tax":0.3},"rate":0.08,"terminal":{"growth":0},"claims":{"nci":5}}
     label: Noncontrolling interest
     why: Outside owners of a subsidiary hold $5m of the value, and shareholders cannot claim it.
@@ -329,9 +399,12 @@
     (17 more like those above)
 
   {"forecast":{"revenue":1000,"years":5,"growth":[0.05],"ebitdaMargin":[0.1],"da":[0.03],"capex":[0.03],"workingCapital":[0],"tax":0.3},"rate":0.1,"terminal":{"multiple":8},"claims":{"cash":2000}}
-    why: The $2,000m of cash belongs to the shareholders on top of the business, so it goes back on.
     Equity value, $2,847.5m: Nobody is paid before the shareholders, so just add the cash.  [$847.5m + $2,000m = $2,847.5m]
-    (16 more like those above)
+    (17 more like those above)
+
+  {"forecast":{"revenue":4000,"years":3,"growth":[0.1],"ebitMargin":[0.4],"da":[0.05],"capex":[0.1],"workingCapital":[-0.1],"tax":0.3},"rate":0.2,"terminal":{"growth":-0.006,"multiple":6,"use":"growth"}}
+    say: The two terminal values do not agree. Shrinking 0.6% a year forever is like selling at 2.56x, and the multiple to compare it with is 6x. At least one of them needs another look.
+    (17 more like those above)
 
   {"forecast":{"revenue":1000,"years":2,"growth":[0.1],"ebitMargin":[0.2],"da":[0.05],"capex":[0.06],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"multiple":8},"stack":{"basicShares":100,"options":[{"count":10,"strike":10}]}}
     why: The price of $21.29 is above the $10.00 strike. Holders of 10m options pay in $100m, which buys back 4.7m shares at $21.29, so 5.3m new shares are left.
@@ -350,9 +423,7 @@
   {"forecast":{"revenue":1000,"years":2,"growth":[0.1],"ebitMargin":[0.2],"da":[0.05],"capex":[0.06],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"growth":0.03},"claims":{"debt":5000},"stack":{"basicShares":100,"options":[{"count":10,"strike":10}]}}
     why: The price of $0.00 is no higher than the $10.00 strike, so nobody would use these options today.
     Options at $10.00, 0.0m: The price of $0.00 is no higher than the $10.00 strike, so nobody would use these options today.
-    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
-    Price per share, $0.00: Nothing is left for the shares.
-    (24 more like those above)
+    (26 more like those above)
 
 == dcf.tornado
 
@@ -441,8 +512,8 @@
     say: Only one method counts here, so no other method backs it up. The offer of $5.00 is below the range for A.
     (3 more like those above)
 
-  [{"label":"Past deals","low":60,"high":73},{"label":"DCF","low":54,"high":60}]
-    Weighted answer, $61.75: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $57.00 to $66.50. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [($66.50 + $57.00) / 2 = $61.75]
+  [{"label":"Past deals","low":60,"high":70},{"label":"DCF","low":54,"high":60}]
+    Weighted answer, $61.00: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $57.00 to $65.00. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [($65.00 + $57.00) / 2 = $61.00]
     (7 more like those above)
 
   [{"label":"A","low":20,"high":40}], {"against":{"value":30,"label":"The offer"}}
@@ -454,6 +525,10 @@
     A, $70.00: The method points to this, inside a range of $70.00 to $80.00.
     D, $35.00: Take the middle of the range.  [($20.00 + $50.00) / 2 = $35.00]
     Weighted answer, $52.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $45.00 to $65.00. Show that range too, because the weights are an opinion.  [($70.00 + $35.00) / 2 = $52.50]
+
+  [{"label":"A","low":30,"high":50},{"label":"B","low":5,"high":5,"weight":0}], {}
+    say: Only one method counts here, so no other method backs it up.
+    (1 more like those above)
 
   [{"label":"A","low":40,"high":70,"weight":2},{"label":"B","low":40,"high":50}], {}
     say: Both methods overlap from $40.00 to $50.00, so start there.
@@ -488,7 +563,7 @@
     Against the offer, (25.0%): That is 25% below the offer of $50.00.  [$37.50 / $50.00 - 1 = -25%]
     (2 more like those above)
 
-  [{"label":"Method 1, a note","low":57,"high":80}], {"against":{"value":60,"label":"The offer"}}
+  [{"label":"Method 1, a note","low":60,"high":80}], {"against":{"value":60,"label":"The offer"}}
     say: Only one method counts here, so no other method backs it up. The offer of $60.00 is inside the range for Method 1.
     (3 more like those above)
 
@@ -497,10 +572,19 @@
     Against today’s price, (6.3%): That is 6.3% below today’s price of $40.00.  [$37.50 / $40.00 - 1 = -6.25%]
     (3 more like those above)
 
-  [{"label":"A","low":30,"high":60},{"label":"B","low":40,"high":50},{"label":"C","low":0,"high":30}], {}
-    say: A and B overlap from $40.00 to $50.00, so start there. Find out why the range for C is somewhere else.
-    Weighted answer, $35.00: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $23.33 to $46.67. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($45.00 + $45.00 + $15.00) / 3 = $35.00]
+  [{"label":"A","low":10,"high":20},{"label":"B","low":20,"high":30},{"label":"D","low":50,"high":70}]
+    say: A and B meet at $20.00, so start there. Find out why the range for D is somewhere else.
+    Weighted answer, $33.33: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $26.67 to $40.00. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [($15.00 + $25.00 + $60.00) / 3 = $33.33]
     (3 more like those above)
+
+  [{"label":"A","low":30,"high":60},{"label":"B","low":40,"high":50},{"label":"C","low":0,"high":30}], {}
+    say: A and B overlap from $40.00 to $50.00, and A and C meet at $30.00. Both have the same backing, so find out which one is right before you start from either.
+    Weighted answer, $35.00: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $23.33 to $46.67. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($45.00 + $45.00 + $15.00) / 3 = $35.00]
+    (3 more like those above)
+
+  [{"label":"A","low":25,"high":60},{"label":"B","low":40,"high":50},{"label":"C","low":0,"high":30}], {}
+    say: A and B overlap from $40.00 to $50.00, and A and C overlap from $25.00 to $30.00. Both have the same backing, so find out which one is right before you start from either.
+    (4 more like those above)
 
   [{"label":"A","low":0,"high":0},{"label":"B","low":100,"high":100},{"label":"D","low":70,"high":90}], {}
     say: No two methods agree on any number. Find out why before you show this to anyone.
@@ -531,14 +615,19 @@
     Against the offer, 125.0%: That is 125% above the offer of $10.00.  [$22.50 / $10.00 - 1 = 125%]
     (4 more like those above)
 
+  [{"label":"A","low":30,"high":40},{"label":"B","low":0,"high":40}], {"against":{"value":50,"label":"The offer"}}
+    say: Both methods overlap from $30.00 to $40.00, so start there. The offer of $50.00 is above the ranges for A and B.
+    Weighted answer, $27.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $15.00 to $40.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($35.00 + $20.00) / 2 = $27.50]
+    Against the offer, (45.0%): That is 45% below the offer of $50.00.  [$27.50 / $50.00 - 1 = -45%]
+    (3 more like those above)
+
   [{"label":"A","low":80,"high":100},{"label":"B","low":60,"high":70}], {"against":{"value":5,"label":"The offer"}}
     say: No two methods agree on any number. Find out why before you show this to anyone. The offer of $5.00 is below the ranges for A and B.
     (5 more like those above)
 
   [{"label":"A","low":20,"high":40},{"label":"B","low":20,"high":50}], {"against":{"value":50,"label":"The offer"}}
     say: Both methods overlap from $20.00 to $40.00, so start there. The offer of $50.00 is inside the range for B, and above the range for A.
-    Against the offer, (35.0%): That is 35% below the offer of $50.00.  [$32.50 / $50.00 - 1 = -35%]
-    (4 more like those above)
+    (5 more like those above)
 
   [{"label":"A","low":50,"high":70},{"label":"B","low":80,"high":90}], {"against":{"value":60,"label":"The offer"}}
     say: No two methods agree on any number. Find out why before you show this to anyone. The offer of $60.00 is inside the range for A, and below the range for B.
@@ -553,10 +642,18 @@
     E, $29.70: The method points to this, inside a range of $20.00 to $40.00.
     (3 more like those above)
 
+  [{"label":"A","low":50,"high":70},{"label":"B","low":0,"high":30,"weight":0},{"label":"C","low":55,"high":60}], {}
+    say: Both methods that count overlap from $55.00 to $60.00, so start there.
+    Weighted answer, $58.75: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $52.50 to $65.00. Show that range too, because the weights are an opinion.  [($60.00 + $57.50) / 2 = $58.75]
+    (2 more like those above)
+
   [{"label":"A","low":20,"high":40,"weight":0},{"label":"B","low":30,"high":40},{"label":"C","low":70,"high":90}], {}
     say: No two of the methods that count agree on any number. Find out why before you show this to anyone.
-    Weighted answer, $57.50: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $50.00 to $65.00. Show that range too, because the weights are an opinion.  [($35.00 + $80.00) / 2 = $57.50]
-    (2 more like those above)
+    (3 more like those above)
+
+  [{"label":"A","low":95,"high":95},{"label":"B","low":95,"high":100},{"label":"C","low":90,"high":90,"weight":0}], {}
+    say: Both methods that count meet at $95.00, so start there.
+    (3 more like those above)
 
   [{"label":"Peers","low":70,"high":90},{"label":"Past deals","low":70,"high":100},{"label":"DCF","low":70,"high":90}]
     say: All 3 methods overlap from $70.00 to $90.00, so start there.
@@ -570,36 +667,45 @@
     say: No two methods agree on any number. Find out why before you show this to anyone. Today’s price of $10.00 is inside the range for Method 1, and below the range for Method 2.
     (4 more like those above)
 
-  [{"label":"A","low":30,"high":40},{"label":"B","low":0,"high":40,"weight":3}], {"against":{"value":50,"label":"The offer"}}
-    say: Both methods overlap from $30.00 to $40.00, so start there. The offer of $50.00 is above the ranges for A and B.
-    Weighted answer, $23.75: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $7.50 to $40.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [25% * $35.00 + 75% * $20.00 = $23.75]
-    (4 more like those above)
-
   [{"label":"Method 1, a note","low":20,"high":40},{"label":"Method 2, a note","low":60,"high":80}], {"against":{"value":50}}
     say: No two methods agree on any number. Find out why before you show this to anyone. Today’s price of $50.00 is below the range for Method 2, and above the range for Method 1.
     Against today’s price, 0.0%: That is the same as today’s price.  [$50.00 / $50.00 - 1 = 0%]
     (3 more like those above)
 
+  [{"label":"A","low":40,"high":50},{"label":"B","low":30,"high":60},{"label":"C","low":0,"high":5}], {"against":{"value":50}}
+    say: A and B overlap from $40.00 to $50.00, so start there. Find out why the range for C is somewhere else. Today’s price of $50.00 is inside the ranges for A and B, and above the range for C.
+    Weighted answer, $30.83: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $23.33 to $38.33. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($45.00 + $45.00 + $2.50) / 3 = $30.83]
+    Against today’s price, (38.3%): That is 38.3% below today’s price of $50.00.  [$30.83 / $50.00 - 1 = -38.33%]
+    (3 more like those above)
+
+  [{"label":"A","low":50,"high":80,"weight":0},{"label":"B","low":60,"high":60,"weight":0},{"label":"C","low":60,"high":80}], {}
+    say: Only one method counts here, so no other method backs it up.
+    (1 more like those above)
+
   [{"label":"A","low":60,"high":100,"weight":0},{"label":"C","low":30,"high":60,"weight":0},{"label":"D","low":20,"high":50}], {}
     say: Only one method counts here, so no other method backs it up.
     (1 more like those above)
 
-  [{"label":"Method 1, a note","low":10,"high":40},{"label":"Method 2, a note","low":25,"high":30}], {"of":"ev","against":{"value":80}}
-    say: Both methods overlap from $25m to $30m, so start there. Today’s value of $80m is above the ranges for Method 1 and Method 2.
+  [{"label":"Method 1, a note","low":10,"high":40},{"label":"Method 2, a note","low":30,"high":30}], {"of":"ev","against":{"value":80}}
+    say: Both methods meet at $30m, so start there. Today’s value of $80m is above the ranges for Method 1 and Method 2.
+    (4 more like those above)
+
+  [{"label":"A","low":10,"high":20},{"label":"B","low":15,"high":30},{"label":"C","low":40,"high":60},{"label":"D","low":50,"high":70}]
+    say: C and D overlap from $50.00 to $60.00, and A and B overlap from $15.00 to $20.00. Both have the same backing, so find out which one is right before you start from either.
+    Weighted answer, $36.88: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $28.75 to $45.00. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($15.00 + $22.50 + $50.00 + $60.00) / 4 = $36.88]
     (4 more like those above)
 
   [{"label":"A","low":10,"high":20},{"label":"B","low":20,"high":30},{"label":"C","low":40,"high":60},{"label":"D","low":50,"high":70}]
-    say: C and D overlap from $50.00 to $60.00, so start there. Find out why the ranges for A and B are somewhere else.
-    Weighted answer, $37.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $30.00 to $45.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($15.00 + $25.00 + $50.00 + $60.00) / 4 = $37.50]
-    (4 more like those above)
+    say: C and D overlap from $50.00 to $60.00, and A and B meet at $20.00. Both have the same backing, so find out which one is right before you start from either.
+    (5 more like those above)
 
   [{"label":"Comps","low":30,"high":40},{"label":"DCF","low":35,"high":50},{"label":"Buyout","low":0,"high":0}], {"against":{"value":40}}
     say: Comps and DCF overlap from $35.00 to $40.00, so start there. Find out why the range for Buyout is somewhere else. Today’s price of $40.00 is inside the ranges for Comps and DCF, and above the range for Buyout.
     (5 more like those above)
 
-  [{"label":"A","low":20,"high":50},{"label":"C","low":5,"high":20},{"label":"D","low":35,"high":40},{"label":"E","low":40,"high":50}], {}
+  [{"label":"A","low":20,"high":50},{"label":"C","low":5,"high":20},{"label":"D","low":40,"high":40},{"label":"E","low":40,"high":50}], {}
     say: A, D, and E meet at $40.00, so start there. Find out why the range for C is somewhere else.
-    Weighted answer, $32.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $25.00 to $40.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($35.00 + $12.50 + $37.50 + $45.00) / 4 = $32.50]
+    Weighted answer, $33.13: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $26.25 to $40.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($35.00 + $12.50 + $40.00 + $45.00) / 4 = $33.13]
     (4 more like those above)
 
   [{"label":"Comps","low":30,"high":40},{"label":"DCF","low":40,"high":50},{"label":"Buyout","low":90,"high":90}], {"against":{"value":40}}
@@ -610,6 +716,11 @@
     say: Both methods overlap from $60m to $70m, so start there. Today’s value of $57m is inside the range for Method 1, and below the range for Method 2.
     (4 more like those above)
 
+  [{"label":"A","low":80,"high":80},{"label":"B","low":10,"high":20},{"label":"D","low":30,"high":40},{"label":"E","low":70,"high":70}], {}
+    say: No two methods agree on any number. Find out why before you show this to anyone.
+    Weighted answer, $50.00: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $47.50 to $52.50. Show that range too, because the weights are an opinion.  [($80.00 + $15.00 + $35.00 + $70.00) / 4 = $50.00]
+    (4 more like those above)
+
   [{"label":"Comps, 7x to 9x","low":30,"high":40},{"label":"Past deals, 8.5x to 10.5x","low":30,"high":40},{"label":"DCF","low":50,"high":60}]
     say: Comps and Past deals overlap from $30.00 to $40.00, so start there. Find out why the range for DCF is somewhere else.
     (8 more like those above)
@@ -617,6 +728,10 @@
   [{"label":"Comps","low":30,"high":40},{"label":"Past deals","low":34,"high":40},{"label":"DCF","low":32,"high":40}], {"against":{"value":30}}
     say: All 3 methods overlap from $34.00 to $40.00, so start there. Today’s price of $30.00 is inside the range for Comps, and below the ranges for Past deals and DCF.
     (9 more like those above)
+
+  [{"label":"A","low":40,"high":80},{"label":"B","low":70,"high":79.5},{"label":"C","low":79.6,"high":90},{"label":"D","low":50,"high":60}], {}
+    say: A and D overlap from $50.00 to $60.00, A and B overlap from $70.00 to $79.50, and A and C overlap from $79.60 to $80.00. All 3 have the same backing, so find out which one is right before you start from any of them.
+    (5 more like those above)
 
   [{"label":"Method 1, a note","low":40,"high":40},{"label":"Method 2, a note","low":8,"high":20}], {"against":{"value":21,"label":"The offer"}}
     say: No two methods agree on any number. Find out why before you show this to anyone. The offer of $21.00 is below the range for Method 1, and above the range for Method 2.
@@ -635,19 +750,19 @@
     (5 more like those above)
 
   [{"label":"A","low":70,"high":90,"mid":76},{"label":"D","low":20,"high":30},{"label":"E","low":5,"high":40},{"label":"F","low":0,"high":5}], {}
-    say: D and E overlap from $20.00 to $30.00, so start there. Find out why the ranges for A and F are somewhere else.
+    say: D and E overlap from $20.00 to $30.00, and E and F meet at $5.00. Both have the same backing, so find out which one is right before you start from either. The range for A reaches neither.
     A, $76.00: The method points to this, inside a range of $70.00 to $90.00.
     D, $25.00: Take the middle of the range.  [($20.00 + $30.00) / 2 = $25.00]
-    Weighted answer, $31.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $23.75 to $41.25. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [($76.00 + $25.00 + $22.50 + $2.50) / 4 = $31.50]
+    Weighted answer, $31.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $23.75 to $41.25. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($76.00 + $25.00 + $22.50 + $2.50) / 4 = $31.50]
     (2 more like those above)
 
   [{"label":"A","low":50,"high":70},{"label":"B","low":0,"high":5},{"label":"C","low":30,"high":40}], {"against":{"value":60,"label":"The offer"}}
     say: No two methods agree on any number. Find out why before you show this to anyone. The offer of $60.00 is inside the range for A, and above the ranges for B and C.
     (6 more like those above)
 
-  [{"label":"A","low":10,"high":20,"weight":3},{"label":"B","low":20,"high":30},{"label":"C","low":40,"high":60},{"label":"D","low":50,"high":70}]
-    say: A and B meet at $20.00, so start there. Find out why the ranges for C and D are somewhere else.
-    Weighted answer, $30.00: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $23.33 to $36.67. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [50% * $15.00 + 16.67% * $25.00 + 16.67% * $50.00 + 16.67% * $60.00 = $30.00]
+  [{"label":"A","low":10,"high":20,"weight":3},{"label":"B","low":15,"high":30},{"label":"C","low":40,"high":60},{"label":"D","low":50,"high":70}]
+    say: A and B overlap from $15.00 to $20.00, so start there. Find out why the ranges for C and D are somewhere else.
+    Weighted answer, $29.58: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $22.50 to $36.67. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [50% * $15.00 + 16.67% * $22.50 + 16.67% * $50.00 + 16.67% * $60.00 = $29.58]
     (4 more like those above)
 
   [{"label":"A","low":0,"high":10},{"label":"B","low":60,"high":60},{"label":"C","low":10,"high":30}], {"against":{"value":70,"label":"The offer"}}
@@ -659,7 +774,7 @@
     (4 more like those above)
 
   [{"label":"A","low":50,"high":50},{"label":"B","low":40,"high":70},{"label":"C","low":60,"high":90}], {"against":{"value":35,"label":"The offer"}}
-    say: B and C overlap from $60.00 to $70.00, so start there. Find out why the range for A is somewhere else. The offer of $35.00 is below the ranges for A, B, and C.
+    say: B and C overlap from $60.00 to $70.00, and A and B meet at $50.00. Both have the same backing, so find out which one is right before you start from either. The offer of $35.00 is below the ranges for A, B, and C.
     (6 more like those above)
 
   [{"label":"A","low":5,"high":20},{"label":"B","low":40,"high":70},{"label":"C","low":90,"high":100}], {"against":{"value":30,"label":"The offer"}}
@@ -682,9 +797,32 @@
     say: A and C meet at $40.00, so start there. Find out why the range for B is somewhere else. The offer of $30.00 is inside the range for A, and below the ranges for B and C.
     (6 more like those above)
 
-  [{"label":"A","low":15,"high":20},{"label":"B","low":45,"high":50},{"label":"C","low":90,"high":100}], {"against":{"value":70,"label":"The offer"}}
+  [{"label":"A","low":20,"high":20},{"label":"B","low":50,"high":50},{"label":"C","low":90,"high":100}], {"against":{"value":70,"label":"The offer"}}
     say: No two methods agree on any number. Find out why before you show this to anyone. The offer of $70.00 is below the range for C, and above the ranges for A and B.
     (6 more like those above)
+
+  [{"label":"A","low":90,"high":100},{"label":"B","low":50,"high":80,"weight":0},{"label":"C","low":70,"high":90},{"label":"D","low":90,"high":100}]
+    say: All 3 methods that count meet at $90.00, so start there.
+    Weighted answer, $90.00: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $83.33 to $96.67. Show that range too, because the weights are an opinion.  [($95.00 + $80.00 + $95.00) / 3 = $90.00]
+    (3 more like those above)
+
+  [{"label":"A","low":60,"high":90,"weight":0},{"label":"B","low":40,"high":70},{"label":"C","low":60,"high":80},{"label":"D","low":50,"high":80}], {}
+    say: All 3 methods that count overlap from $60.00 to $70.00, so start there.
+    (4 more like those above)
+
+  [{"label":"A","low":0,"high":0},{"label":"B","low":100,"high":100},{"label":"C","low":90,"high":100,"weight":0},{"label":"D","low":70,"high":90}], {}
+    say: No two of the methods that count agree on any number. Find out why before you show this to anyone.
+    (4 more like those above)
+
+  [{"label":"EV/EBITDA, 7x to 9x","low":20,"high":26},{"label":"Premiums paid, 20% to 40%","low":26.4,"high":30},{"label":"DCF","low":20,"high":30}], {}
+    say: EV/EBITDA and DCF overlap from $20.00 to $26.00, and Premiums paid and DCF overlap from $26.40 to $30.00. Both have the same backing, so find out which one is right before you start from either.
+    name: Premiums paid
+    (8 more like those above)
+
+  [{"label":"A","low":90,"high":100},{"label":"C","low":90,"high":100,"weight":0},{"label":"D","low":90,"high":100},{"label":"E","low":80,"high":100}], {}
+    say: All 3 methods that count overlap from $90.00 to $100.00, so start there.
+    Weighted answer, $93.33: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $86.67 to $100.00. Show that range too, because the weights are an opinion.  [($95.00 + $95.00 + $90.00) / 3 = $93.33]
+    (3 more like those above)
 
   [{"label":"A","low":100,"high":100,"weight":0},{"label":"D","low":80,"high":100},{"label":"E","low":70,"high":100},{"label":"F","low":60,"high":100}], {}
     say: All 3 methods that count overlap from $80.00 to $100.00, so start there.
@@ -698,13 +836,28 @@
 
   [{"label":"A","low":40,"high":50},{"label":"B","low":30,"high":60},{"label":"D","low":5,"high":30,"weight":0},{"label":"E","low":0,"high":30,"weight":0}], {}
     say: Both methods that count overlap from $40.00 to $50.00, so start there.
-    Weighted answer, $45.00: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $35.00 to $55.00. Show that range too, because the weights are an opinion.  [($45.00 + $45.00) / 2 = $45.00]
-    (2 more like those above)
+    (3 more like those above)
 
   [{"label":"A","low":50,"high":80},{"label":"B","low":60,"high":70,"weight":0},{"label":"C","low":60,"high":70},{"label":"D","low":50,"high":80,"weight":0}], {}
     say: Both methods that count overlap from $60.00 to $70.00, so start there.
-    Weighted answer, $65.00: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $55.00 to $75.00. Show that range too, because the weights are an opinion.  [($65.00 + $65.00) / 2 = $65.00]
+    (3 more like those above)
+
+  [{"label":"A","low":60,"high":80},{"label":"B","low":10,"high":40},{"label":"C","low":30,"high":50,"weight":3},{"label":"D","low":10,"high":20,"weight":3}], {}
+    say: B and D overlap from $10.00 to $20.00, and B and C overlap from $30.00 to $40.00. Both have the same backing, so find out which one is right before you start from either. The range for A reaches neither.
+    (5 more like those above)
+
+  [{"label":"EV/EBITDA, 7x to 9x","low":20,"high":30},{"label":"Premiums paid, 20% to 40%","low":30,"high":30},{"label":"DCF","low":20,"high":26,"weight":2}], {}
+    say: EV/EBITDA and DCF overlap from $20.00 to $26.00, so start there. Find out why the range for Premiums paid is somewhere else.
+    (8 more like those above)
+
+  [{"label":"Method 1, a note","low":20,"high":40},{"label":"Method 2, a note","low":30,"high":50,"weight":0},{"label":"Method 3, a note","low":20,"high":30}], {}
+    say: Both methods that count overlap from $20.00 to $30.00, so start there.
+    Weighted answer, $27.50: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $20.00 to $35.00. Show that range too, because the weights are an opinion.  [($30.00 + $25.00) / 2 = $27.50]
     (2 more like those above)
+
+  [{"label":"Method 1, a note","low":60,"high":80},{"label":"Method 2, a note","low":20,"high":20},{"label":"Method 3, a note","low":30,"high":40,"weight":0}], {}
+    say: No two of the methods that count agree on any number. Find out why before you show this to anyone.
+    (3 more like those above)
 
   [{"label":"Method 1, a note","low":7,"high":10},{"label":"Method 2, a note","low":7,"high":20},{"label":"Method 3, a note","low":50,"high":60}], {"against":{"value":70}}
     say: Method 1 and Method 2 overlap from $7.00 to $10.00, so start there. Find out why the range for Method 3 is somewhere else. Today’s price of $70.00 is above the ranges for Method 1, Method 2, and Method 3.
@@ -714,30 +867,43 @@
     say: Only one method counts here, so no other method backs it up.
     (1 more like those above)
 
+  [{"label":"EV/EBITDA, 7x to 9x","low":22,"high":30},{"label":"Premiums paid, 20% to 40%","low":30,"high":30},{"label":"DCF","low":20,"high":26}], {"against":{"value":20}}
+    say: EV/EBITDA and DCF overlap from $22.00 to $26.00, and EV/EBITDA and Premiums paid meet at $30.00. Both have the same backing, so find out which one is right before you start from either. Today’s price of $20.00 is inside the range for DCF, and below the ranges for EV/EBITDA and Premiums paid.
+    Weighted answer, $26.33: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $24.00 to $28.67. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($26.00 + $30.00 + $23.00) / 3 = $26.33]
+    (9 more like those above)
+
+  [{"label":"EV/EBITDA, 7x to 9x","low":20,"high":30},{"label":"Premiums paid, 20% to 40%","low":30,"high":30},{"label":"DCF","low":22,"high":30}], {"against":{"value":20}}
+    say: All 3 methods meet at $30.00, so start there. Today’s price of $20.00 is inside the range for EV/EBITDA, and below the ranges for Premiums paid and DCF.
+    (9 more like those above)
+
+  [{"label":"A","low":50,"high":90},{"label":"B","low":56,"high":60},{"label":"C","low":40,"high":60},{"label":"D","low":20,"high":30},{"label":"E","low":50,"high":70}], {}
+    say: A, B, C, and E overlap from $56.00 to $60.00, so start there. Find out why the range for D is somewhere else.
+    Weighted answer, $52.60: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $43.20 to $62.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($70.00 + $58.00 + $50.00 + $25.00 + $60.00) / 5 = $52.60]
+    (5 more like those above)
+
+  [{"label":"A","low":80,"high":100},{"label":"B","low":60,"high":64},{"label":"C","low":70,"high":74},{"label":"D","low":50,"high":83},{"label":"E","low":3,"high":30}], {}
+    say: B and D overlap from $60.00 to $64.00, C and D overlap from $70.00 to $74.00, and A and D overlap from $80.00 to $83.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for E reaches none of them.
+    (6 more like those above)
+
   [{"label":"Method 1, a note","low":20,"high":40},{"label":"Method 2, a note","low":30,"high":50},{"label":"Method 3, a note","low":20,"high":30}], {"against":{"value":40}}
     say: All 3 methods meet at $30.00, so start there. Today’s price of $40.00 is inside the ranges for Method 1 and Method 2, and above the range for Method 3.
     (5 more like those above)
 
-  [{"label":"Method 1, a note","low":30,"high":45},{"label":"Method 2, a note","low":50,"high":70},{"label":"Method 3, a note","low":50,"high":70}], {"against":{"value":40}}
-    say: Method 2 and Method 3 overlap from $50.00 to $70.00, so start there. Find out why the range for Method 1 is somewhere else. Today’s price of $40.00 is inside the range for Method 1, and below the ranges for Method 2 and Method 3.
+  [{"label":"Method 1, a note","low":30,"high":50},{"label":"Method 2, a note","low":50,"high":70},{"label":"Method 3, a note","low":50,"high":70}], {"against":{"value":40}}
+    say: All 3 methods meet at $50.00, so start there. Today’s price of $40.00 is inside the range for Method 1, and below the ranges for Method 2 and Method 3.
     (5 more like those above)
 
   [{"label":"Method 1, a note","low":20,"high":20},{"label":"Method 2, a note","low":20,"high":30},{"label":"Method 3, a note","low":40,"high":60}], {"against":{"value":50}}
     say: Method 1 and Method 2 meet at $20.00, so start there. Find out why the range for Method 3 is somewhere else. Today’s price of $50.00 is inside the range for Method 3, and above the ranges for Method 1 and Method 2.
     (5 more like those above)
 
-  [{"label":"EV/EBITDA, 7x to 9x","low":22.3,"high":30},{"label":"Premiums paid, 20% to 40%","low":30,"high":30},{"label":"DCF","low":20,"high":26}], {"against":{"value":20}}
-    say: EV/EBITDA and DCF overlap from $22.30 to $26.00, so start there. Find out why the range for Premiums paid is somewhere else. Today’s price of $20.00 is inside the range for DCF, and below the ranges for EV/EBITDA and Premiums paid.
-    name: Premiums paid
-    (8 more like those above)
+  [{"label":"A","low":60,"high":100,"weight":0},{"label":"B","low":40,"high":70,"weight":0},{"label":"C","low":30,"high":60,"weight":0},{"label":"D","low":20,"high":50}], {}
+    say: Only one method counts here, so no other method backs it up.
+    (1 more like those above)
 
-  [{"label":"EV/EBITDA, 7x to 9x","low":20,"high":30},{"label":"Premiums paid, 20% to 40%","low":30,"high":30},{"label":"DCF","low":22.4,"high":30}], {"against":{"value":20}}
-    say: All 3 methods meet at $30.00, so start there. Today’s price of $20.00 is inside the range for EV/EBITDA, and below the ranges for Premiums paid and DCF.
-    (9 more like those above)
-
-  [{"label":"A","low":50,"high":90},{"label":"B","low":55.7,"high":60},{"label":"C","low":40,"high":60},{"label":"D","low":20,"high":30},{"label":"E","low":50,"high":70}], {}
-    say: A, B, C, and E overlap from $55.70 to $60.00, so start there. Find out why the range for D is somewhere else.
-    Weighted answer, $52.57: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $43.14 to $62.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($70.00 + $57.85 + $50.00 + $25.00 + $60.00) / 5 = $52.57]
+  [{"label":"A","low":20,"high":35},{"label":"B","low":40,"high":80},{"label":"D","low":100,"high":100},{"label":"E","low":30,"high":50},{"label":"F","low":30,"high":60}], {}
+    say: B, E, and F overlap from $40.00 to $50.00, and A, E, and F overlap from $30.00 to $35.00. Both have the same backing, so find out which one is right before you start from either. The range for D reaches neither.
+    Weighted answer, $54.50: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $44.00 to $65.00. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($27.50 + $60.00 + $100.00 + $40.00 + $45.00) / 5 = $54.50]
     (5 more like those above)
 
   [{"label":"A","low":50,"high":50},{"label":"B","low":80,"high":100},{"label":"C","low":90,"high":100},{"label":"D","low":80,"high":90},{"label":"E","low":90,"high":100}], {}
@@ -751,9 +917,14 @@
 
   [{"label":"A","low":10,"high":20},{"label":"B","low":30,"high":60},{"label":"C","low":0,"high":0},{"label":"D","low":50,"high":60}], {"against":{"value":5,"label":"The offer"}}
     say: B and D overlap from $50.00 to $60.00, so start there. Find out why the ranges for A and C are somewhere else. The offer of $5.00 is below the ranges for A, B, and D, and above the range for C.
-    (7 more like those above)
+    Weighted answer, $28.75: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $22.50 to $35.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($15.00 + $45.00 + $0.00 + $55.00) / 4 = $28.75]
+    (6 more like those above)
 
   [{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 12x to 14x","low":700,"high":800},{"label":"Buyout model, 20% to 25% a year","low":500,"high":600}], {}
+    say: Past deals and Buyout model overlap from $500.00 to $600.00, and Past deals and Comps meet at $700.00. Both have the same backing, so find out which one is right before you start from either.
+    (14 more like those above)
+
+  [{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 12x to 14x","low":720,"high":800},{"label":"Buyout model, 20% to 25% a year","low":500,"high":600}], {}
     say: Past deals and Buyout model overlap from $500.00 to $600.00, so start there. Find out why the range for Comps is somewhere else.
     (12 more like those above)
 
@@ -774,23 +945,27 @@
     (7 more like those above)
 
   [{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 6.5x to 8.5x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":400,"high":420}], {}
+    say: Comps and Buyout model overlap from $400.00 to $420.00, and Past deals and Comps meet at $500.00. Both have the same backing, so find out which one is right before you start from either.
+    (14 more like those above)
+
+  [{"label":"A","low":60,"high":80},{"label":"B","low":7,"high":30},{"label":"C","low":10,"high":20},{"label":"D","low":40,"high":70}], {"against":{"value":34,"label":"The offer"}}
+    say: A and D overlap from $60.00 to $70.00, and B and C overlap from $10.00 to $20.00. Both have the same backing, so find out which one is right before you start from either. The offer of $34.00 is below the ranges for A and D, and above the ranges for B and C.
+    (7 more like those above)
+
+  [{"label":"Past deals, 9x to 11x","low":540,"high":700},{"label":"Comps, 6.5x to 8.5x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":400,"high":420}], {}
     say: Comps and Buyout model overlap from $400.00 to $420.00, so start there. Find out why the range for Past deals is somewhere else.
     (12 more like those above)
 
-  [{"label":"A","low":60,"high":80},{"label":"B","low":7,"high":30},{"label":"C","low":10,"high":20},{"label":"D","low":35,"high":70}], {"against":{"value":34,"label":"The offer"}}
-    say: A and D overlap from $60.00 to $70.00, so start there. Find out why the ranges for B and C are somewhere else. The offer of $34.00 is below the ranges for A and D, and above the ranges for B and C.
-    (7 more like those above)
-
   [{"label":"A","low":50,"high":90},{"label":"B","low":30,"high":50},{"label":"C","low":40,"high":40},{"label":"D","low":40,"high":60}], {"against":{"value":20,"label":"The offer"}}
-    say: A, B, and D meet at $50.00, so start there. Find out why the range for C is somewhere else. The offer of $20.00 is below the ranges for A, B, C, and D.
+    say: A, B, and D meet at $50.00, and B, C, and D meet at $40.00. Both have the same backing, so find out which one is right before you start from either. The offer of $20.00 is below the ranges for A, B, C, and D.
     (7 more like those above)
 
   [{"label":"A","low":80,"high":80},{"label":"B","low":20,"high":50},{"label":"C","low":40,"high":55},{"label":"D","low":60,"high":70}], {"against":{"value":60,"label":"The offer"}}
     say: B and C overlap from $40.00 to $50.00, so start there. Find out why the ranges for A and D are somewhere else. The offer of $60.00 is inside the range for D, and below the range for A, and above the ranges for B and C.
     (7 more like those above)
 
-  [{"label":"A","low":55,"high":90},{"label":"B","low":40,"high":70},{"label":"C","low":55,"high":80},{"label":"D","low":50,"high":80}], {"against":{"value":60,"label":"The offer"}}
-    say: All 4 methods overlap from $55.00 to $70.00, so start there. The offer of $60.00 is inside the ranges for A, B, C, and D.
+  [{"label":"A","low":60,"high":90},{"label":"B","low":40,"high":70},{"label":"C","low":60,"high":80},{"label":"D","low":50,"high":80}], {"against":{"value":60,"label":"The offer"}}
+    say: All 4 methods overlap from $60.00 to $70.00, so start there. The offer of $60.00 is inside the ranges for A, B, C, and D.
     (7 more like those above)
 
   [{"label":"A","low":20,"high":20},{"label":"B","low":20,"high":50},{"label":"C","low":90,"high":100},{"label":"D","low":5,"high":40}], {"against":{"value":20,"label":"The offer"}}
@@ -798,7 +973,7 @@
     (7 more like those above)
 
   [{"label":"A","low":40,"high":40},{"label":"B","low":60,"high":80},{"label":"C","low":30,"high":50},{"label":"D","low":80,"high":100}], {"against":{"value":80,"label":"The offer"}}
-    say: A and C meet at $40.00, so start there. Find out why the ranges for B and D are somewhere else. The offer of $80.00 is inside the ranges for B and D, and above the ranges for A and C.
+    say: A and C meet at $40.00, and B and D meet at $80.00. Both have the same backing, so find out which one is right before you start from either. The offer of $80.00 is inside the ranges for B and D, and above the ranges for A and C.
     (7 more like those above)
 
   [{"label":"A","low":45,"high":70},{"label":"B","low":0,"high":0},{"label":"C","low":30,"high":50},{"label":"D","low":90,"high":100},{"label":"E","low":40,"high":70,"weight":2}], {}
@@ -810,7 +985,7 @@
     say: No two methods agree on any number. Find out why before you show this to anyone. Today’s value of $9m is below the ranges for Method 1, Method 2, and Method 3.
     (5 more like those above)
 
-  [{"label":"A","low":30,"high":50},{"label":"B","low":80,"high":100},{"label":"C","low":65,"high":90},{"label":"D","low":65,"high":100}], {"against":{"value":70,"label":"The offer"}}
+  [{"label":"A","low":30,"high":50},{"label":"B","low":80,"high":100},{"label":"C","low":70,"high":90},{"label":"D","low":70,"high":100}], {"against":{"value":70,"label":"The offer"}}
     say: B, C, and D overlap from $80.00 to $90.00, so start there. Find out why the range for A is somewhere else. The offer of $70.00 is inside the ranges for C and D, and below the range for B, and above the range for A.
     (7 more like those above)
 
@@ -818,14 +993,13 @@
     say: C and D overlap from $50.00 to $60.00, so start there. Find out why the ranges for A and B are somewhere else. The offer of $50.00 is inside the ranges for C and D, and below the ranges for A and B.
     (7 more like those above)
 
-  [{"label":"A","low":80,"high":100},{"label":"B","low":95,"high":100},{"label":"C","low":5,"high":30},{"label":"D","low":80,"high":100}], {"against":{"value":100,"label":"The offer"}}
-    say: A, B, and D overlap from $95.00 to $100.00, so start there. Find out why the range for C is somewhere else. The offer of $100.00 is inside the ranges for A, B, and D, and above the range for C.
-    (7 more like those above)
-
   [{"label":"A","low":75,"high":100},{"label":"C","low":50,"high":60},{"label":"D","low":80,"high":90,"weight":0},{"label":"E","low":70,"high":80},{"label":"F","low":70,"high":80}], {}
     say: A, E, and F overlap from $75.00 to $80.00, so start there. Find out why the range for C is somewhere else.
-    Weighted answer, $73.13: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $66.25 to $80.00. Show that range too, because the weights are an opinion. The answer lands below the range where the methods overlap, so expect to be asked about it.  [($87.50 + $55.00 + $75.00 + $75.00) / 4 = $73.13]
-    (4 more like those above)
+    (5 more like those above)
+
+  [{"label":"A","low":80,"high":100},{"label":"B","low":100,"high":100},{"label":"C","low":5,"high":30},{"label":"D","low":80,"high":100}], {"against":{"value":100,"label":"The offer"}}
+    say: A, B, and D meet at $100.00, so start there. Find out why the range for C is somewhere else. The offer of $100.00 is inside the ranges for A, B, and D, and above the range for C.
+    (7 more like those above)
 
   [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":50,"high":60},{"label":"Method 3, a note","low":6,"high":8}], {"of":"equity","against":{"value":30}}
     say: Method 1 and Method 2 meet at $50m, so start there. Find out why the range for Method 3 is somewhere else. Today’s value of $30m is below the ranges for Method 1 and Method 2, and above the range for Method 3.
@@ -840,14 +1014,27 @@
     (5 more like those above)
 
   [{"label":"Method 1, a note","low":50,"high":50},{"label":"Method 2, a note","low":50,"high":60},{"label":"Method 3, a note","low":60,"high":70}], {"against":{"value":10,"label":"The offer"}}
-    say: Method 1 and Method 2 meet at $50.00, so start there. Find out why the range for Method 3 is somewhere else. The offer of $10.00 is below the ranges for Method 1, Method 2, and Method 3.
+    say: Method 1 and Method 2 meet at $50.00, and Method 2 and Method 3 meet at $60.00. Both have the same backing, so find out which one is right before you start from either. The offer of $10.00 is below the ranges for Method 1, Method 2, and Method 3.
     (6 more like those above)
 
   [{"label":"Method 1, a note","low":30,"high":50},{"label":"Method 2, a note","low":20,"high":30},{"label":"Method 3, a note","low":40,"high":60}], {"against":{"value":80,"label":"The offer"}}
-    say: Method 1 and Method 3 overlap from $40.00 to $50.00, so start there. Find out why the range for Method 2 is somewhere else. The offer of $80.00 is above the ranges for Method 1, Method 2, and Method 3.
+    say: Method 1 and Method 3 overlap from $40.00 to $50.00, and Method 1 and Method 2 meet at $30.00. Both have the same backing, so find out which one is right before you start from either. The offer of $80.00 is above the ranges for Method 1, Method 2, and Method 3.
     (6 more like those above)
 
-  [{"label":"Method 1, a note","low":56,"high":60},{"label":"Method 2, a note","low":30,"high":50},{"label":"Method 3, a note","low":40,"high":40},{"label":"Method 4, a note","low":5,"high":20}]
+  [{"label":"A","low":40,"high":50,"weight":2},{"label":"B","low":20,"high":60},{"label":"C","low":30,"high":50},{"label":"D","low":30,"high":30,"weight":2},{"label":"E","low":60,"high":90}], {}
+    say: A, B, and C overlap from $40.00 to $50.00, and B, C, and D meet at $30.00. Both have the same backing, so find out which one is right before you start from either. The range for E reaches neither.
+    (6 more like those above)
+
+  [{"label":"A","low":40,"high":70},{"label":"B","low":30,"high":60},{"label":"C","low":50,"high":60,"weight":2},{"label":"D","low":30,"high":45,"weight":2},{"label":"E","low":80,"high":90}], {}
+    say: A, B, and C overlap from $50.00 to $60.00, and A, B, and D overlap from $40.00 to $45.00. Both have the same backing, so find out which one is right before you start from either. The range for E reaches neither.
+    (6 more like those above)
+
+  [{"label":"A","low":80,"high":90},{"label":"C","low":10,"high":30},{"label":"D","low":50,"high":50},{"label":"E","low":20,"high":30,"weight":3},{"label":"F","low":80,"high":90,"weight":3}], {}
+    say: A and F overlap from $80.00 to $90.00, and C and E overlap from $20.00 to $30.00. Both have the same backing, so find out which one is right before you start from either. The range for D reaches neither.
+    Weighted answer, $53.89: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $48.89 to $58.89. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [11.11% * $85.00 + 11.11% * $20.00 + 11.11% * $50.00 + 33.33% * $25.00 + 33.33% * $85.00 = $53.89]
+    (5 more like those above)
+
+  [{"label":"Method 1, a note","low":60,"high":60},{"label":"Method 2, a note","low":30,"high":50},{"label":"Method 3, a note","low":40,"high":40},{"label":"Method 4, a note","low":5,"high":20}]
     say: Method 2 and Method 3 meet at $40.00, so start there. Find out why the ranges for Method 1 and Method 4 are somewhere else.
     (5 more like those above)
 
@@ -855,39 +1042,60 @@
     say: Method 1, Method 2, and Method 3 overlap from $46.00 to $50.00, so start there. Find out why the range for Method 4 is somewhere else.
     (5 more like those above)
 
+  [{"label":"A","low":100,"high":100,"weight":0},{"label":"C","low":60,"high":70,"weight":0},{"label":"D","low":80,"high":100},{"label":"E","low":70,"high":100},{"label":"F","low":60,"high":100}], {}
+    say: All 3 methods that count overlap from $80.00 to $100.00, so start there.
+    (4 more like those above)
+
+  [{"label":"A","low":0,"high":10},{"label":"B","low":10,"high":20},{"label":"C","low":30,"high":40},{"label":"D","low":35,"high":50},{"label":"E","low":60,"high":70},{"label":"F","low":65,"high":80}]
+    say: C and D overlap from $35.00 to $40.00, E and F overlap from $65.00 to $70.00, and A and B meet at $10.00. All 3 have the same backing, so find out which one is right before you start from any of them.
+    (7 more like those above)
+
   [{"label":"A","low":5,"high":20,"weight":0},{"label":"B","low":20,"high":40,"weight":0},{"label":"C","low":40,"high":80},{"label":"D","low":40,"high":40}], {"against":{"value":30,"label":"The offer"}}
     say: Both methods that count meet at $40.00, so start there. The offer of $30.00 is inside the range for B, and below the ranges for C and D, and above the range for A.
     (5 more like those above)
+
+  [{"label":"A","low":40,"high":50},{"label":"B","low":30,"high":60},{"label":"C","low":30,"high":40,"weight":0},{"label":"D","low":5,"high":30,"weight":0},{"label":"E","low":0,"high":30,"weight":0}], {}
+    say: Both methods that count overlap from $40.00 to $50.00, so start there.
+    (3 more like those above)
 
   [{"label":"A","low":86,"high":100},{"label":"B","low":90,"high":100,"weight":0},{"label":"D","low":70,"high":90},{"label":"E","low":60,"high":60,"weight":0},{"label":"F","low":70,"high":100,"weight":0}], {}
     say: Both methods that count overlap from $86.00 to $90.00, so start there.
     (3 more like those above)
 
+  [{"label":"A","low":81.34,"high":100},{"label":"B","low":40,"high":83},{"label":"C","low":98,"high":100},{"label":"D","low":80,"high":81},{"label":"E","low":80,"high":100},{"label":"F","low":20,"high":20}], {}
+    say: A, C, and E overlap from $98.00 to $100.00, A, B, and E overlap from $81.34 to $83.00, and B, D, and E overlap from $80.00 to $81.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for F reaches none of them.
+    Weighted answer, $73.61: All of the methods have the same weight here, so take their average. The same weights on the lows and on the highs give $66.56 to $80.67. Show that range too, because the weights are an opinion. The answer lands outside the ranges where methods overlap, so expect to be asked about it.  [($90.67 + $61.50 + $99.00 + $80.50 + $90.00 + $20.00) / 6 = $73.61]
+    (6 more like those above)
+
   [{"label":"A","low":25,"high":30},{"label":"B","low":0,"high":30},{"label":"C","low":90,"high":100},{"label":"D","low":70,"high":70},{"label":"E","low":0,"high":20}], {"against":{"value":10,"label":"The offer"}}
-    say: B and E overlap from $0.00 to $20.00, so start there. Find out why the ranges for A, C, and D are somewhere else. The offer of $10.00 is inside the ranges for B and E, and below the ranges for A, C, and D.
+    say: B and E overlap from $0.00 to $20.00, and A and B overlap from $25.00 to $30.00. Both have the same backing, so find out which one is right before you start from either. The ranges for C and D reach neither. The offer of $10.00 is inside the ranges for B and E, and below the ranges for A, C, and D.
     Against the offer, 335.0%: That is 335% above the offer of $10.00.  [$43.50 / $10.00 - 1 = 335%]
     (7 more like those above)
 
-  [{"label":"A","low":9,"high":40},{"label":"B","low":30,"high":70},{"label":"C","low":50,"high":50},{"label":"D","low":17,"high":30},{"label":"E","low":10,"high":50}], {"against":{"value":20,"label":"The offer"}}
+  [{"label":"A","low":9,"high":40},{"label":"B","low":30,"high":70},{"label":"C","low":50,"high":50},{"label":"D","low":20,"high":30},{"label":"E","low":10,"high":50}], {"against":{"value":20,"label":"The offer"}}
     say: A, B, D, and E meet at $30.00, so start there. Find out why the range for C is somewhere else. The offer of $20.00 is inside the ranges for A, D, and E, and below the ranges for B and C.
     (8 more like those above)
 
-  [{"label":"A","low":100,"high":100},{"label":"B","low":0,"high":10},{"label":"C","low":5,"high":40},{"label":"D","low":60,"high":90},{"label":"E","low":85,"high":90}], {"against":{"value":50,"label":"The offer"}}
-    say: B and C overlap from $5.00 to $10.00, so start there. Find out why the ranges for A, D, and E are somewhere else. The offer of $50.00 is below the ranges for A, D, and E, and above the ranges for B and C.
+  [{"label":"A","low":70,"high":90},{"label":"B","low":0,"high":40},{"label":"C","low":70,"high":70},{"label":"D","low":5,"high":20},{"label":"E","low":50,"high":80}], {"against":{"value":100,"label":"The offer"}}
+    say: A, C, and E meet at $70.00, so start there. Find out why the ranges for B and D are somewhere else. The offer of $100.00 is above the ranges for A, B, C, D, and E.
+    Against the offer, (50.5%): That is 50.5% below the offer of $100.00.  [$49.50 / $100.00 - 1 = -50.5%]
+    (7 more like those above)
+
+  [{"label":"A","low":100,"high":100},{"label":"B","low":0,"high":10},{"label":"C","low":5,"high":40},{"label":"D","low":60,"high":90},{"label":"E","low":90,"high":90}], {"against":{"value":50,"label":"The offer"}}
+    say: B and C overlap from $5.00 to $10.00, and D and E meet at $90.00. Both have the same backing, so find out which one is right before you start from either. The range for A reaches neither. The offer of $50.00 is below the ranges for A, D, and E, and above the ranges for B and C.
     (8 more like those above)
 
-  [{"label":"A","low":0,"high":0},{"label":"B","low":80,"high":100},{"label":"C","low":100,"high":100},{"label":"D","low":35,"high":40},{"label":"E","low":80,"high":80}], {"against":{"value":30,"label":"The offer"}}
-    say: B and E meet at $80.00, so start there. Find out why the ranges for A, C, and D are somewhere else. The offer of $30.00 is below the ranges for B, C, D, and E, and above the range for A.
+  [{"label":"A","low":0,"high":0},{"label":"B","low":80,"high":100},{"label":"C","low":100,"high":100},{"label":"D","low":40,"high":40},{"label":"E","low":80,"high":80}], {"against":{"value":30,"label":"The offer"}}
+    say: B and E meet at $80.00, and B and C meet at $100.00. Both have the same backing, so find out which one is right before you start from either. The ranges for A and D reach neither. The offer of $30.00 is below the ranges for B, C, D, and E, and above the range for A.
     (8 more like those above)
 
   [{"label":"A","low":40,"high":70},{"label":"B","low":90,"high":100},{"label":"C","low":50,"high":80},{"label":"D","low":15,"high":40},{"label":"E","low":20,"high":30}], {"against":{"value":15,"label":"The offer"}}
-    say: A and C overlap from $50.00 to $70.00, so start there. Find out why the ranges for B, D, and E are somewhere else. The offer of $15.00 is inside the range for D, and below the ranges for A, B, C, and E.
+    say: A and C overlap from $50.00 to $70.00, D and E overlap from $20.00 to $30.00, and A and D meet at $40.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for B reaches none of them. The offer of $15.00 is inside the range for D, and below the ranges for A, B, C, and E.
     (8 more like those above)
 
   [{"label":"A","low":5,"high":30},{"label":"B","low":80,"high":100},{"label":"C","low":30,"high":40},{"label":"D","low":70,"high":100},{"label":"E","low":40,"high":70}], {"against":{"value":60,"label":"The offer"}}
-    say: B and D overlap from $80.00 to $100.00, so start there. Find out why the ranges for A, C, and E are somewhere else. The offer of $60.00 is inside the range for E, and below the ranges for B and D, and above the ranges for A and C.
-    Against the offer, (5.8%): That is 5.8% below the offer of $60.00.  [$56.50 / $60.00 - 1 = -5.83%]
-    (7 more like those above)
+    say: B and D overlap from $80.00 to $100.00, A and C meet at $30.00, D and E meet at $70.00, and C and E meet at $40.00. All 4 have the same backing, so find out which one is right before you start from any of them. The offer of $60.00 is inside the range for E, and below the ranges for B and D, and above the ranges for A and C.
+    (8 more like those above)
 
   [{"label":"A","low":40,"high":50},{"label":"B","low":20,"high":50},{"label":"C","low":40,"high":60},{"label":"D","low":90,"high":100},{"label":"E","low":20,"high":20}], {"against":{"value":60,"label":"The offer"}}
     say: A, B, and C overlap from $40.00 to $50.00, so start there. Find out why the ranges for D and E are somewhere else. The offer of $60.00 is inside the range for C, and below the range for D, and above the ranges for A, B, and E.
@@ -898,8 +1106,8 @@
     Against the offer, 0.0%: That is the same as the offer.  [$70.00 / $70.00 - 1 = 0%]
     (7 more like those above)
 
-  [{"label":"A","low":100,"high":100},{"label":"B","low":20,"high":30},{"label":"C","low":65,"high":90},{"label":"D","low":40,"high":70},{"label":"E","low":50,"high":80}], {"against":{"value":70,"label":"The offer"}}
-    say: C, D, and E overlap from $65.00 to $70.00, so start there. Find out why the ranges for A and B are somewhere else. The offer of $70.00 is inside the ranges for C, D, and E, and below the range for A, and above the range for B.
+  [{"label":"A","low":100,"high":100},{"label":"B","low":20,"high":30},{"label":"C","low":70,"high":90},{"label":"D","low":40,"high":70},{"label":"E","low":50,"high":80}], {"against":{"value":70,"label":"The offer"}}
+    say: C, D, and E meet at $70.00, so start there. Find out why the ranges for A and B are somewhere else. The offer of $70.00 is inside the ranges for C, D, and E, and below the range for A, and above the range for B.
     (8 more like those above)
 
   [{"label":"A","low":30,"high":40},{"label":"B","low":100,"high":100},{"label":"C","low":20,"high":40},{"label":"D","low":75,"high":75},{"label":"E","low":30,"high":50}], {"against":{"value":80,"label":"The offer"}}
@@ -911,37 +1119,49 @@
     (8 more like those above)
 
   [{"label":"A","low":90,"high":90},{"label":"B","low":100,"high":100},{"label":"C","low":30,"high":40},{"label":"D","low":90,"high":100},{"label":"E","low":70,"high":85}], {"against":{"value":90,"label":"The offer"}}
-    say: A and D meet at $90.00, so start there. Find out why the ranges for B, C, and E are somewhere else. The offer of $90.00 is inside the ranges for A and D, and below the range for B, and above the ranges for C and E.
+    say: A and D meet at $90.00, and B and D meet at $100.00. Both have the same backing, so find out which one is right before you start from either. The ranges for C and E reach neither. The offer of $90.00 is inside the ranges for A and D, and below the range for B, and above the ranges for C and E.
     (8 more like those above)
 
   [{"label":"A","low":45,"high":45},{"label":"B","low":60,"high":70},{"label":"C","low":100,"high":100},{"label":"D","low":70,"high":100},{"label":"E","low":50,"high":80}], {"against":{"value":50,"label":"The offer"}}
     say: B, D, and E meet at $70.00, so start there. Find out why the ranges for A and C are somewhere else. The offer of $50.00 is inside the range for E, and below the ranges for B, C, and D, and above the range for A.
     (8 more like those above)
 
-  [{"label":"Method 1, a note","low":59,"high":80},{"label":"Method 2, a note","low":50,"high":60},{"label":"Method 3, a note","low":50,"high":70},{"label":"Method 4, a note","low":20,"high":40}], {"against":{"value":60}}
-    say: Method 1, Method 2, and Method 3 overlap from $59.00 to $60.00, so start there. Find out why the range for Method 4 is somewhere else. Today’s price of $60.00 is inside the ranges for Method 1, Method 2, and Method 3, and above the range for Method 4.
+  [{"label":"A","low":80,"high":100},{"label":"B","low":90,"high":100,"weight":0},{"label":"C","low":5,"high":20,"weight":0},{"label":"D","low":60,"high":70,"weight":0},{"label":"E","low":90,"high":90,"weight":0}], {}
+    say: Only one method counts here, so no other method backs it up.
+    (1 more like those above)
+
+  [{"label":"A","low":5,"high":20},{"label":"B","low":20,"high":40},{"label":"C","low":25,"high":30,"weight":3},{"label":"D","low":100,"high":100},{"label":"E","low":90,"high":90},{"label":"F","low":70,"high":80}], {}
+    say: B and C overlap from $25.00 to $30.00, so start there. Find out why the ranges for A, D, E, and F are somewhere else.
+    Weighted answer, $48.75: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $45.00 to $52.50. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [12.5% * $12.50 + 12.5% * $30.00 + 37.5% * $27.50 + 12.5% * $100.00 + 12.5% * $90.00 + 12.5% * $75.00 = $48.75]
+    (6 more like those above)
+
+  [{"label":"A","low":100,"high":110},{"label":"B","low":65,"high":102},{"label":"C","low":30,"high":60},{"label":"D","low":20,"high":40,"weight":0},{"label":"E","low":20,"high":26},{"label":"F","low":50,"high":70}], {}
+    say: C and F overlap from $50.00 to $60.00, B and F overlap from $65.00 to $70.00, and A and B overlap from $100.00 to $102.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for E reaches none of them.
+    (6 more like those above)
+
+  [{"label":"Method 1, a note","low":60,"high":80},{"label":"Method 2, a note","low":50,"high":60},{"label":"Method 3, a note","low":50,"high":70},{"label":"Method 4, a note","low":20,"high":40}], {"against":{"value":60}}
+    say: Method 1, Method 2, and Method 3 meet at $60.00, so start there. Find out why the range for Method 4 is somewhere else. Today’s price of $60.00 is inside the ranges for Method 1, Method 2, and Method 3, and above the range for Method 4.
     (6 more like those above)
 
   [{"label":"Comps, 7x to 9x","low":30,"high":40},{"label":"Past deals, 8.5x to 10.5x","low":30,"high":40},{"label":"DCF","low":30,"high":40},{"label":"52-week range","low":10,"high":20,"weight":0}], {"against":{"value":20}}
     say: All 3 methods that count overlap from $30.00 to $40.00, so start there. Today’s price of $20.00 is inside the range for the last 52 weeks, and below the ranges for Comps, Past deals, and DCF.
     label: 52-week range
     name: the last 52 weeks
-    Weighted answer, $35.00: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $30.00 to $40.00. Show that range too, because the weights are an opinion.  [($35.00 + $35.00 + $35.00) / 3 = $35.00]
-    (9 more like those above)
+    (10 more like those above)
 
-  [{"label":"A","low":70,"high":90},{"label":"B","low":0,"high":40},{"label":"C","low":70,"high":70},{"label":"D","low":5,"high":20},{"label":"E","low":50,"high":80,"weight":2}], {"against":{"value":100,"label":"The offer"}}
-    say: A, C, and E meet at $70.00, so start there. Find out why the ranges for B and D are somewhere else. The offer of $100.00 is above the ranges for A, B, C, D, and E.
+  [{"label":"A","low":0,"high":20},{"label":"B","low":90,"high":90,"weight":3},{"label":"C","low":90,"high":90},{"label":"D","low":60,"high":60},{"label":"E","low":50,"high":60}], {"against":{"value":70,"label":"The offer"}}
+    say: B and C meet at $90.00, so start there. Find out why the ranges for A, D, and E are somewhere else. The offer of $70.00 is below the ranges for B and C, and above the ranges for A, D, and E.
     (8 more like those above)
 
-  [{"label":"A","low":0,"high":20},{"label":"B","low":90,"high":90,"weight":3},{"label":"C","low":90,"high":90},{"label":"D","low":60,"high":60},{"label":"E","low":50,"high":60}], {"against":{"value":65,"label":"The offer"}}
-    say: B and C meet at $90.00, so start there. Find out why the ranges for A, D, and E are somewhere else. The offer of $65.00 is below the ranges for B and C, and above the ranges for A, D, and E.
+  [{"label":"A","low":70,"high":100},{"label":"B","low":60,"high":90,"weight":3},{"label":"C","low":0,"high":30},{"label":"D","low":30,"high":50},{"label":"E","low":0,"high":10}], {"against":{"value":100,"label":"The offer"}}
+    say: A and B overlap from $70.00 to $90.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $100.00 is inside the range for A, and above the ranges for B, C, D, and E.
     (8 more like those above)
 
   [{"label":"A","low":90,"high":100},{"label":"B","low":50,"high":80,"weight":0},{"label":"C","low":70,"high":90},{"label":"D","low":90,"high":100},{"label":"E","low":70,"high":100}], {"against":{"value":20,"label":"The offer"}}
     say: All 4 methods that count meet at $90.00, so start there. The offer of $20.00 is below the ranges for A, B, C, D, and E.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":10,"high":20},{"label":"Method 2, a note","low":16,"high":20},{"label":"Method 3, a note","low":20,"high":20},{"label":"Method 4, a note","low":5,"high":9}], {"of":"ev","against":{"value":30}}
+  [{"label":"Method 1, a note","low":10,"high":20},{"label":"Method 2, a note","low":20,"high":20},{"label":"Method 3, a note","low":20,"high":20},{"label":"Method 4, a note","low":5,"high":9}], {"of":"ev","against":{"value":30}}
     say: Method 1, Method 2, and Method 3 meet at $20m, so start there. Find out why the range for Method 4 is somewhere else. Today’s value of $30m is above the ranges for Method 1, Method 2, Method 3, and Method 4.
     (6 more like those above)
 
@@ -954,41 +1174,49 @@
     say: No two of the methods that count agree on any number. Find out why before you show this to anyone. The offer of $80.00 is inside the ranges for D and E, and above the ranges for A, B, and C.
     (6 more like those above)
 
-  [{"label":"Method 1, a note","low":50,"high":60},{"label":"Method 2, a note","low":20,"high":34},{"label":"Method 3, a note","low":40,"high":50},{"label":"Method 4, a note","low":10,"high":20}], {"of":"equity","against":{"value":30}}
-    say: Method 1 and Method 3 meet at $50m, so start there. Find out why the ranges for Method 2 and Method 4 are somewhere else. Today’s value of $30m is inside the range for Method 2, and below the ranges for Method 1 and Method 3, and above the range for Method 4.
+  [{"label":"Method 1, a note","low":50,"high":60},{"label":"Method 2, a note","low":20,"high":30},{"label":"Method 3, a note","low":40,"high":50},{"label":"Method 4, a note","low":10,"high":20}], {"of":"equity","against":{"value":30}}
+    say: Method 1 and Method 3 meet at $50m, and Method 2 and Method 4 meet at $20m. Both have the same backing, so find out which one is right before you start from either. Today’s value of $30m is inside the range for Method 2, and below the ranges for Method 1 and Method 3, and above the range for Method 4.
     (6 more like those above)
 
   [{"label":"Method 1, a note","low":50,"high":70},{"label":"Method 2, a note","low":60,"high":70},{"label":"Method 3, a note","low":30,"high":60},{"label":"Method 4, a note","low":20,"high":40}], {"of":"equity","against":{"value":61}}
     say: Method 1, Method 2, and Method 3 meet at $60m, so start there. Find out why the range for Method 4 is somewhere else. Today’s value of $61m is inside the ranges for Method 1 and Method 2, and above the ranges for Method 3 and Method 4.
     (6 more like those above)
 
-  [{"label":"A","low":70,"high":100,"weight":2},{"label":"B","low":60,"high":90,"weight":3},{"label":"C","low":0,"high":30},{"label":"D","low":30,"high":50},{"label":"E","low":0,"high":10}], {"against":{"value":100,"label":"The offer"}}
-    say: A and B overlap from $70.00 to $90.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $100.00 is inside the range for A, and above the ranges for B, C, D, and E.
-    (8 more like those above)
-
-  [{"label":"Method 1, a note","low":60,"high":80},{"label":"Method 2, a note","low":38.5,"high":40},{"label":"Method 3, a note","low":45,"high":60},{"label":"Method 4, a note","low":60,"high":80}], {"of":"equity","against":{"value":42}}
+  [{"label":"Method 1, a note","low":60,"high":80},{"label":"Method 2, a note","low":40,"high":40},{"label":"Method 3, a note","low":50,"high":60},{"label":"Method 4, a note","low":60,"high":80}], {"of":"equity","against":{"value":42}}
     say: Method 1, Method 3, and Method 4 meet at $60m, so start there. Find out why the range for Method 2 is somewhere else. Today’s value of $42m is below the ranges for Method 1, Method 3, and Method 4, and above the range for Method 2.
+    (6 more like those above)
+
+  [{"label":"A","low":40,"high":50,"weight":3},{"label":"B","low":20,"high":60},{"label":"C","low":55,"high":60,"weight":3},{"label":"D","low":75,"high":80},{"label":"E","low":30,"high":55},{"label":"F","low":30,"high":40,"weight":0}], {}
+    say: A, B, and E overlap from $40.00 to $50.00, and B, C, and E meet at $55.00. Both have the same backing, so find out which one is right before you start from either. The range for D reaches neither.
     (6 more like those above)
 
   [{"label":"Method 1, a note","low":9,"high":10},{"label":"Method 2, a note","low":40,"high":50},{"label":"Method 3, a note","low":40,"high":50},{"label":"Method 4, a note","low":30,"high":50}], {"against":{"value":36,"label":"The offer"}}
     say: Method 2, Method 3, and Method 4 overlap from $40.00 to $50.00, so start there. Find out why the range for Method 1 is somewhere else. The offer of $36.00 is inside the range for Method 4, and below the ranges for Method 2 and Method 3, and above the range for Method 1.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":60,"high":60},{"label":"Method 3, a note","low":10,"high":20},{"label":"Method 4, a note","low":37,"high":40}], {"against":{"value":8,"label":"The offer"}}
-    say: Method 1 and Method 4 overlap from $37.00 to $40.00, so start there. Find out why the ranges for Method 2 and Method 3 are somewhere else. The offer of $8.00 is below the ranges for Method 1, Method 2, Method 3, and Method 4.
+  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":60,"high":60},{"label":"Method 3, a note","low":10,"high":20},{"label":"Method 4, a note","low":40,"high":40}], {"against":{"value":8,"label":"The offer"}}
+    say: Method 1 and Method 4 meet at $40.00, so start there. Find out why the ranges for Method 2 and Method 3 are somewhere else. The offer of $8.00 is below the ranges for Method 1, Method 2, Method 3, and Method 4.
     (7 more like those above)
 
   [{"label":"DCF, rate one point either way","low":400,"high":500},{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":400,"high":440}], {}
-    say: DCF, Comps, and Buyout model overlap from $400.00 to $440.00, so start there. Find out why the range for Past deals is somewhere else.
-    (15 more like those above)
+    say: DCF, Comps, and Buyout model overlap from $400.00 to $440.00, and DCF, Past deals, and Comps meet at $500.00. Both have the same backing, so find out which one is right before you start from either.
+    (17 more like those above)
 
   [{"label":"DCF, rate one point either way","low":500,"high":700},{"label":"Past deals, 9x to 11x","low":540,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":540},{"label":"Buyout model, 20% to 25% a year","low":400,"high":400}], {}
     say: DCF, Past deals, and Comps meet at $540.00, so start there. Find out why the range for Buyout model is somewhere else.
     (15 more like those above)
 
   [{"label":"DCF, rate one point either way","low":300,"high":400},{"label":"Past deals, 9x to 11x","low":540,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":404,"high":440}], {}
-    say: Comps and Buyout model overlap from $404.00 to $440.00, so start there. Find out why the ranges for DCF and Past deals are somewhere else.
+    say: Comps and Buyout model overlap from $404.00 to $440.00, and DCF and Comps meet at $400.00. Both have the same backing, so find out which one is right before you start from either. The range for Past deals reaches neither.
+    (17 more like those above)
+
+  [{"label":"DCF, rate one point either way","low":400,"high":500},{"label":"Past deals, 9x to 11x","low":540,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":400,"high":440}], {}
+    say: DCF, Comps, and Buyout model overlap from $400.00 to $440.00, so start there. Find out why the range for Past deals is somewhere else.
     (15 more like those above)
+
+  [{"label":"DCF, rate one point either way","low":300,"high":400},{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 7x to 9x","low":420,"high":500},{"label":"Buyout model, 20% to 25% a year","low":404,"high":440}], {}
+    say: Comps and Buyout model overlap from $420.00 to $440.00, and Past deals and Comps meet at $500.00. Both have the same backing, so find out which one is right before you start from either. The range for DCF reaches neither.
+    (17 more like those above)
 
   [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":60,"high":60},{"label":"Method 3, a note","low":10,"high":30},{"label":"Method 4, a note","low":40,"high":50}], {"against":{"value":20,"label":"The offer"}}
     say: Method 1 and Method 4 overlap from $40.00 to $50.00, so start there. Find out why the ranges for Method 2 and Method 3 are somewhere else. The offer of $20.00 is inside the range for Method 3, and below the ranges for Method 1, Method 2, and Method 4.
@@ -999,23 +1227,27 @@
     (7 more like those above)
 
   [{"label":"Method 1, a note","low":60,"high":80},{"label":"Method 2, a note","low":50,"high":80},{"label":"Method 3, a note","low":20,"high":30},{"label":"Method 4, a note","low":10,"high":30}], {"against":{"value":40,"label":"The offer"}}
-    say: Method 1 and Method 2 overlap from $60.00 to $80.00, so start there. Find out why the ranges for Method 3 and Method 4 are somewhere else. The offer of $40.00 is below the ranges for Method 1 and Method 2, and above the ranges for Method 3 and Method 4.
+    say: Method 1 and Method 2 overlap from $60.00 to $80.00, and Method 3 and Method 4 overlap from $20.00 to $30.00. Both have the same backing, so find out which one is right before you start from either. The offer of $40.00 is below the ranges for Method 1 and Method 2, and above the ranges for Method 3 and Method 4.
     (7 more like those above)
 
   [{"label":"DCF, rate one point either way","low":600,"high":1000},{"label":"Past deals, 9x to 11x","low":500,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":500},{"label":"Buyout model, 20% to 25% a year","low":400,"high":400}], {}
-    say: DCF and Past deals overlap from $600.00 to $700.00, so start there. Find out why the ranges for Comps and Buyout model are somewhere else.
-    (15 more like those above)
+    say: DCF and Past deals overlap from $600.00 to $700.00, Past deals and Comps meet at $500.00, and Comps and Buyout model meet at $400.00. All 3 have the same backing, so find out which one is right before you start from any of them.
+    (19 more like those above)
+
+  [{"label":"DCF, rate one point either way","low":600,"high":1000},{"label":"Past deals, 9x to 11x","low":540,"high":700},{"label":"Comps, 7x to 9x","low":400,"high":540},{"label":"Buyout model, 20% to 25% a year","low":400,"high":440}], {}
+    say: DCF and Past deals overlap from $600.00 to $700.00, Comps and Buyout model overlap from $400.00 to $440.00, and Past deals and Comps meet at $540.00. All 3 have the same backing, so find out which one is right before you start from any of them.
+    (19 more like those above)
 
   [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":30,"high":40},{"label":"Method 3, a note","low":50,"high":70},{"label":"Method 4, a note","low":60,"high":70},{"label":"Method 5, a note","low":20,"high":20}]
-    say: Method 1 and Method 2 overlap from $30.00 to $40.00, so start there. Find out why the ranges for Method 3, Method 4, and Method 5 are somewhere else.
+    say: Method 1 and Method 2 overlap from $30.00 to $40.00, and Method 3 and Method 4 overlap from $60.00 to $70.00. Both have the same backing, so find out which one is right before you start from either. The range for Method 5 reaches neither.
     (6 more like those above)
 
-  [{"label":"Method 1, a note","low":40,"high":45},{"label":"Method 2, a note","low":40,"high":70},{"label":"Method 3, a note","low":30,"high":50},{"label":"Method 4, a note","low":20,"high":50},{"label":"Method 5, a note","low":8,"high":9}], {}
-    say: Method 1, Method 2, Method 3, and Method 4 overlap from $40.00 to $45.00, so start there. Find out why the range for Method 5 is somewhere else.
+  [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":40,"high":70},{"label":"Method 3, a note","low":30,"high":50},{"label":"Method 4, a note","low":20,"high":50},{"label":"Method 5, a note","low":8,"high":9}], {}
+    say: Method 1, Method 2, Method 3, and Method 4 overlap from $40.00 to $50.00, so start there. Find out why the range for Method 5 is somewhere else.
     (6 more like those above)
 
   [{"label":"A","low":40,"high":80},{"label":"B","low":5,"high":30},{"label":"C","low":10,"high":30},{"label":"D","low":0,"high":5},{"label":"E","low":40,"high":70},{"label":"F","low":100,"high":100}], {"against":{"value":10,"label":"The offer"}}
-    say: A and E overlap from $40.00 to $70.00, so start there. Find out why the ranges for B, C, D, and F are somewhere else. The offer of $10.00 is inside the ranges for B and C, and below the ranges for A, E, and F, and above the range for D.
+    say: A and E overlap from $40.00 to $70.00, B and C overlap from $10.00 to $30.00, and B and D meet at $5.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for F reaches none of them. The offer of $10.00 is inside the ranges for B and C, and below the ranges for A, E, and F, and above the range for D.
     Against the offer, 325.0%: That is 325% above the offer of $10.00.  [$42.50 / $10.00 - 1 = 325%]
     (8 more like those above)
 
@@ -1029,7 +1261,7 @@
     (9 more like those above)
 
   [{"label":"A","low":70,"high":90},{"label":"B","low":60,"high":80},{"label":"C","low":20,"high":60},{"label":"D","low":90,"high":90},{"label":"E","low":40,"high":50},{"label":"F","low":60,"high":90}], {"against":{"value":65,"label":"The offer"}}
-    say: A, B, and F overlap from $70.00 to $80.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $65.00 is inside the ranges for B and F, and below the ranges for A and D, and above the ranges for C and E.
+    say: A, B, and F overlap from $70.00 to $80.00, B, C, and F meet at $60.00, and A, D, and F meet at $90.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for E reaches none of them. The offer of $65.00 is inside the ranges for B and F, and below the ranges for A and D, and above the ranges for C and E.
     (9 more like those above)
 
   [{"label":"A","low":5,"high":40},{"label":"B","low":40,"high":60},{"label":"C","low":20,"high":50},{"label":"D","low":90,"high":100},{"label":"E","low":5,"high":5},{"label":"F","low":100,"high":100}], {"against":{"value":10,"label":"The offer"}}
@@ -1040,8 +1272,8 @@
     say: A, B, and F overlap from $80.00 to $90.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $5.00 is below the ranges for A, B, C, D, E, and F.
     (9 more like those above)
 
-  [{"label":"A","low":90,"high":90},{"label":"B","low":50,"high":80},{"label":"C","low":0,"high":30},{"label":"D","low":75,"high":100},{"label":"E","low":40,"high":50},{"label":"F","low":70,"high":80}], {"against":{"value":80,"label":"The offer"}}
-    say: B, D, and F overlap from $75.00 to $80.00, so start there. Find out why the ranges for A, C, and E are somewhere else. The offer of $80.00 is inside the ranges for B, D, and F, and below the range for A, and above the ranges for C and E.
+  [{"label":"A","low":90,"high":90},{"label":"B","low":50,"high":80},{"label":"C","low":0,"high":30},{"label":"D","low":80,"high":100},{"label":"E","low":40,"high":50},{"label":"F","low":70,"high":80}], {"against":{"value":80,"label":"The offer"}}
+    say: B, D, and F meet at $80.00, so start there. Find out why the ranges for A, C, and E are somewhere else. The offer of $80.00 is inside the ranges for B, D, and F, and below the range for A, and above the ranges for C and E.
     (9 more like those above)
 
   [{"label":"A","low":20,"high":40},{"label":"B","low":40,"high":80},{"label":"C","low":0,"high":5},{"label":"D","low":100,"high":100},{"label":"E","low":30,"high":50},{"label":"F","low":30,"high":60}], {"against":{"value":90,"label":"The offer"}}
@@ -1057,7 +1289,7 @@
     (9 more like those above)
 
   [{"label":"A","low":40,"high":70},{"label":"B","low":60,"high":90},{"label":"C","low":30,"high":40},{"label":"D","low":0,"high":40},{"label":"E","low":80,"high":100},{"label":"F","low":60,"high":100}], {"against":{"value":80,"label":"The offer"}}
-    say: A, B, and F overlap from $60.00 to $70.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $80.00 is inside the ranges for B, E, and F, and above the ranges for A, C, and D.
+    say: A, B, and F overlap from $60.00 to $70.00, B, E, and F overlap from $80.00 to $90.00, and A, C, and D meet at $40.00. All 3 have the same backing, so find out which one is right before you start from any of them. The offer of $80.00 is inside the ranges for B, E, and F, and above the ranges for A, C, and D.
     (9 more like those above)
 
   [{"label":"A","low":80,"high":100},{"label":"B","low":10,"high":30},{"label":"C","low":0,"high":30},{"label":"D","low":50,"high":70},{"label":"E","low":50,"high":80},{"label":"F","low":80,"high":100}], {"against":{"value":40,"label":"The offer"}}
@@ -1068,19 +1300,19 @@
     say: A, B, and C meet at $20.00, so start there. Find out why the ranges for D, E, and F are somewhere else. The offer of $79.00 is below the ranges for D and F, and above the ranges for A, B, C, and E.
     (9 more like those above)
 
-  [{"label":"A","low":5,"high":20},{"label":"B","low":20,"high":40},{"label":"C","low":25,"high":30},{"label":"D","low":100,"high":130},{"label":"E","low":90,"high":90},{"label":"F","low":70,"high":80}], {"against":{"value":100,"label":"The offer"}}
-    say: B and C overlap from $25.00 to $30.00, so start there. Find out why the ranges for A, D, E, and F are somewhere else. The offer of $100.00 is inside the range for D, and above the ranges for A, B, C, E, and F.
+  [{"label":"A","low":5,"high":20},{"label":"B","low":20,"high":40},{"label":"C","low":30,"high":30},{"label":"D","low":100,"high":100},{"label":"E","low":90,"high":90},{"label":"F","low":70,"high":80}], {"against":{"value":100,"label":"The offer"}}
+    say: A and B meet at $20.00, and B and C meet at $30.00. Both have the same backing, so find out which one is right before you start from either. The ranges for D, E, and F reach neither. The offer of $100.00 is inside the range for D, and above the ranges for A, B, C, E, and F.
     (9 more like those above)
 
   [{"label":"A","low":70,"high":100},{"label":"B","low":60,"high":70},{"label":"C","low":80,"high":100},{"label":"D","low":20,"high":30},{"label":"E","low":50,"high":60},{"label":"F","low":60,"high":70}], {"against":{"value":20,"label":"The offer"}}
-    say: A, B, and F meet at $70.00, so start there. Find out why the ranges for C, D, and E are somewhere else. The offer of $20.00 is inside the range for D, and below the ranges for A, B, C, E, and F.
+    say: A, B, and F meet at $70.00, and B, E, and F meet at $60.00. Both have the same backing, so find out which one is right before you start from either. The ranges for C and D reach neither. The offer of $20.00 is inside the range for D, and below the ranges for A, B, C, E, and F.
     (9 more like those above)
 
-  [{"label":"A","low":80,"high":100},{"label":"B","low":0,"high":0},{"label":"C","low":90,"high":100},{"label":"D","low":75,"high":80},{"label":"E","low":90,"high":100},{"label":"F","low":90,"high":100}], {"against":{"value":60,"label":"The offer"}}
+  [{"label":"A","low":80,"high":100},{"label":"B","low":0,"high":0},{"label":"C","low":90,"high":100},{"label":"D","low":80,"high":80},{"label":"E","low":90,"high":100},{"label":"F","low":90,"high":100}], {"against":{"value":60,"label":"The offer"}}
     say: A, C, E, and F overlap from $90.00 to $100.00, so start there. Find out why the ranges for B and D are somewhere else. The offer of $60.00 is below the ranges for A, C, D, E, and F, and above the range for B.
     (9 more like those above)
 
-  [{"label":"A","low":50,"high":50},{"label":"B","low":20,"high":40},{"label":"C","low":35,"high":70},{"label":"D","low":90,"high":100},{"label":"E","low":90,"high":100},{"label":"F","low":90,"high":90}], {"against":{"value":40,"label":"The offer"}}
+  [{"label":"A","low":50,"high":50},{"label":"B","low":20,"high":40},{"label":"C","low":40,"high":70},{"label":"D","low":90,"high":100},{"label":"E","low":90,"high":100},{"label":"F","low":90,"high":90}], {"against":{"value":40,"label":"The offer"}}
     say: D, E, and F meet at $90.00, so start there. Find out why the ranges for A, B, and C are somewhere else. The offer of $40.00 is inside the ranges for B and C, and below the ranges for A, D, E, and F.
     (9 more like those above)
 
@@ -1089,27 +1321,30 @@
     (9 more like those above)
 
   [{"label":"A","low":60,"high":60},{"label":"B","low":80,"high":90},{"label":"C","low":60,"high":70},{"label":"D","low":50,"high":80},{"label":"E","low":80,"high":100},{"label":"F","low":100,"high":100}], {"against":{"value":90,"label":"The offer"}}
-    say: A, C, and D meet at $60.00, so start there. Find out why the ranges for B, E, and F are somewhere else. The offer of $90.00 is inside the ranges for B and E, and below the range for F, and above the ranges for A, C, and D.
+    say: A, C, and D meet at $60.00, and B, D, and E meet at $80.00. Both have the same backing, so find out which one is right before you start from either. The range for F reaches neither. The offer of $90.00 is inside the ranges for B and E, and below the range for F, and above the ranges for A, C, and D.
     (9 more like those above)
 
   [{"label":"A","low":40,"high":70},{"label":"B","low":30,"high":50},{"label":"C","low":50,"high":70},{"label":"D","low":20,"high":40},{"label":"E","low":70,"high":100},{"label":"F","low":100,"high":100}], {"against":{"value":100,"label":"The offer"}}
-    say: A, B, and D meet at $40.00, so start there. Find out why the ranges for C, E, and F are somewhere else. The offer of $100.00 is inside the ranges for E and F, and above the ranges for A, B, C, and D.
+    say: A, B, and D meet at $40.00, A, B, and C meet at $50.00, and A, C, and E meet at $70.00. All 3 have the same backing, so find out which one is right before you start from any of them. The range for F reaches none of them. The offer of $100.00 is inside the ranges for E and F, and above the ranges for A, B, C, and D.
     (9 more like those above)
 
   [{"label":"A","low":20,"high":40},{"label":"B","low":80,"high":100},{"label":"C","low":70,"high":90},{"label":"D","low":80,"high":100},{"label":"E","low":90,"high":100},{"label":"F","low":90,"high":100}], {"against":{"value":94,"label":"The offer"}}
     say: B, C, D, E, and F meet at $90.00, so start there. Find out why the range for A is somewhere else. The offer of $94.00 is inside the ranges for B, D, E, and F, and above the ranges for A and C.
     (9 more like those above)
 
+  [{"label":"A","low":86,"high":100},{"label":"B","low":90,"high":100,"weight":0},{"label":"C","low":50,"high":50,"weight":0},{"label":"D","low":70,"high":90},{"label":"E","low":60,"high":60,"weight":0},{"label":"F","low":70,"high":100,"weight":0}], {}
+    say: Both methods that count overlap from $86.00 to $90.00, so start there.
+    (3 more like those above)
+
   [{"label":"A","low":40,"high":65},{"label":"B","low":20,"high":50,"weight":3},{"label":"C","low":60,"high":80},{"label":"D","low":100,"high":100},{"label":"E","low":40,"high":60},{"label":"F","low":30,"high":30}], {"against":{"value":70,"label":"The offer"}}
     say: A, B, and E overlap from $40.00 to $50.00, so start there. Find out why the ranges for C, D, and F are somewhere else. The offer of $70.00 is inside the range for C, and below the range for D, and above the ranges for A, B, E, and F.
-    Weighted answer, $50.94: Give each method the weight it deserves for this company, and be ready to say why. The same weights on the lows and on the highs give $41.25 to $60.63. Show that range too, because the weights are an opinion. The answer lands above the range where the methods overlap, so expect to be asked about it.  [12.5% * $52.50 + 37.5% * $35.00 + 12.5% * $70.00 + 12.5% * $100.00 + 12.5% * $50.00 + 12.5% * $30.00 = $50.94]
-    (8 more like those above)
+    (9 more like those above)
 
-  [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":30,"high":43},{"label":"Method 3, a note","low":9,"high":20},{"label":"Method 4, a note","low":7,"high":20},{"label":"Method 5, a note","low":30,"high":43}], {"against":{"value":40}}
-    say: Method 1, Method 2, and Method 5 overlap from $40.00 to $43.00, so start there. Find out why the ranges for Method 3 and Method 4 are somewhere else. Today’s price of $40.00 is inside the ranges for Method 1, Method 2, and Method 5, and above the ranges for Method 3 and Method 4.
+  [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":30,"high":40},{"label":"Method 3, a note","low":9,"high":20},{"label":"Method 4, a note","low":7,"high":20},{"label":"Method 5, a note","low":30,"high":40}], {"against":{"value":40}}
+    say: Method 1, Method 2, and Method 5 meet at $40.00, so start there. Find out why the ranges for Method 3 and Method 4 are somewhere else. Today’s price of $40.00 is inside the ranges for Method 1, Method 2, and Method 5, and above the ranges for Method 3 and Method 4.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":40,"high":50},{"label":"Method 3, a note","low":18,"high":30},{"label":"Method 4, a note","low":40,"high":60},{"label":"Method 5, a note","low":7,"high":10}], {"against":{"value":20}}
+  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":40,"high":50},{"label":"Method 3, a note","low":20,"high":30},{"label":"Method 4, a note","low":40,"high":60},{"label":"Method 5, a note","low":7,"high":10}], {"against":{"value":20}}
     say: Method 1, Method 2, and Method 4 meet at $40.00, so start there. Find out why the ranges for Method 3 and Method 5 are somewhere else. Today’s price of $20.00 is inside the range for Method 3, and below the ranges for Method 1, Method 2, and Method 4, and above the range for Method 5.
     (7 more like those above)
 
@@ -1117,11 +1352,11 @@
     say: Method 1, Method 2, Method 3, and Method 4 meet at $20.00, so start there. Find out why the range for Method 5 is somewhere else. Today’s price of $30.00 is inside the range for Method 2, and below the range for Method 5, and above the ranges for Method 1, Method 3, and Method 4.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":10,"high":30},{"label":"Method 3, a note","low":55,"high":70},{"label":"Method 4, a note","low":57,"high":80},{"label":"Method 5, a note","low":9,"high":10}], {"against":{"value":60}}
-    say: Method 3 and Method 4 overlap from $57.00 to $70.00, so start there. Find out why the ranges for Method 1, Method 2, and Method 5 are somewhere else. Today’s price of $60.00 is inside the ranges for Method 3 and Method 4, and above the ranges for Method 1, Method 2, and Method 5.
+  [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":10,"high":30},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":60,"high":80},{"label":"Method 5, a note","low":9,"high":10}], {"against":{"value":60}}
+    say: Method 3 and Method 4 overlap from $60.00 to $70.00, and Method 2 and Method 5 meet at $10.00. Both have the same backing, so find out which one is right before you start from either. The range for Method 1 reaches neither. Today’s price of $60.00 is inside the ranges for Method 3 and Method 4, and above the ranges for Method 1, Method 2, and Method 5.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":50,"high":60},{"label":"Method 2, a note","low":48,"high":50},{"label":"Method 3, a note","low":36,"high":40},{"label":"Method 4, a note","low":40,"high":40},{"label":"Method 5, a note","low":50,"high":60}], {"against":{"value":70}}
+  [{"label":"Method 1, a note","low":50,"high":60},{"label":"Method 2, a note","low":50,"high":50},{"label":"Method 3, a note","low":40,"high":40},{"label":"Method 4, a note","low":40,"high":40},{"label":"Method 5, a note","low":50,"high":60}], {"against":{"value":70}}
     say: Method 1, Method 2, and Method 5 meet at $50.00, so start there. Find out why the ranges for Method 3 and Method 4 are somewhere else. Today’s price of $70.00 is above the ranges for Method 1, Method 2, Method 3, Method 4, and Method 5.
     (7 more like those above)
 
@@ -1129,27 +1364,35 @@
     say: Method 1, Method 2, Method 3, and Method 4 meet at $60.00, so start there. Find out why the range for Method 5 is somewhere else. Today’s price of $20.00 is below the ranges for Method 1, Method 2, Method 3, and Method 4, and above the range for Method 5.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":60,"high":67},{"label":"Method 3, a note","low":20,"high":20},{"label":"Method 4, a note","low":39,"high":40},{"label":"Method 5, a note","low":60,"high":80}], {"against":{"value":70}}
-    say: Method 2 and Method 5 overlap from $60.00 to $67.00, so start there. Find out why the ranges for Method 1, Method 3, and Method 4 are somewhere else. Today’s price of $70.00 is inside the range for Method 5, and above the ranges for Method 1, Method 2, Method 3, and Method 4.
+  [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":60,"high":67},{"label":"Method 3, a note","low":20,"high":20},{"label":"Method 4, a note","low":40,"high":40},{"label":"Method 5, a note","low":60,"high":80}], {"against":{"value":70}}
+    say: Method 2 and Method 5 overlap from $60.00 to $67.00, and Method 1 and Method 4 meet at $40.00. Both have the same backing, so find out which one is right before you start from either. The range for Method 3 reaches neither. Today’s price of $70.00 is inside the range for Method 5, and above the ranges for Method 1, Method 2, Method 3, and Method 4.
     (7 more like those above)
+
+  [{"label":"A","low":60,"high":70},{"label":"B","low":10,"high":30},{"label":"C","low":0,"high":40,"weight":0},{"label":"D","low":100,"high":100},{"label":"E","low":40,"high":55},{"label":"F","low":70,"high":100,"weight":0}], {"against":{"value":50,"label":"The offer"}}
+    say: No two of the methods that count agree on any number. Find out why before you show this to anyone. The offer of $50.00 is inside the range for E, and below the ranges for A, D, and F, and above the ranges for B and C.
+    (7 more like those above)
+
+  [{"label":"Method 1, a note","low":6,"high":26,"weight":0.5},{"label":"Method 2, a note","low":28,"high":50,"weight":0.5},{"label":"Method 3, a note","low":10,"high":30},{"label":"Method 4, a note","low":20,"high":30},{"label":"Method 5, a note","low":20,"high":30}], {}
+    say: Method 1, Method 3, Method 4, and Method 5 overlap from $20.00 to $26.00, and Method 2, Method 3, Method 4, and Method 5 overlap from $28.00 to $30.00. Both have the same backing, so find out which one is right before you start from either.
+    (6 more like those above)
 
   [{"label":"Method 1, a note","low":50,"high":70},{"label":"Method 2, a note","low":9,"high":10},{"label":"Method 3, a note","low":40,"high":40},{"label":"Method 4, a note","low":60,"high":70},{"label":"Method 5, a note","low":46,"high":60}], {"of":"ev","against":{"value":48}}
     say: Method 1, Method 4, and Method 5 meet at $60m, so start there. Find out why the ranges for Method 2 and Method 3 are somewhere else. Today’s value of $48m is inside the range for Method 5, and below the ranges for Method 1 and Method 4, and above the ranges for Method 2 and Method 3.
     (7 more like those above)
 
   [{"label":"Method 1, a note","low":30,"high":50},{"label":"Method 2, a note","low":40,"high":40},{"label":"Method 3, a note","low":50,"high":60},{"label":"Method 4, a note","low":20,"high":20},{"label":"Method 5, a note","low":60,"high":70}], {"of":"equity","against":{"value":7}}
-    say: Method 1 and Method 2 meet at $40m, so start there. Find out why the ranges for Method 3, Method 4, and Method 5 are somewhere else. Today’s value of $7m is below the ranges for Method 1, Method 2, Method 3, Method 4, and Method 5.
+    say: Method 1 and Method 2 meet at $40m, Method 1 and Method 3 meet at $50m, and Method 3 and Method 5 meet at $60m. All 3 have the same backing, so find out which one is right before you start from any of them. The range for Method 4 reaches none of them. Today’s value of $7m is below the ranges for Method 1, Method 2, Method 3, Method 4, and Method 5.
     (7 more like those above)
 
   [{"label":"Method 1, a note","low":50,"high":70},{"label":"Method 2, a note","low":20,"high":30},{"label":"Method 3, a note","low":40,"high":70},{"label":"Method 4, a note","low":7,"high":10},{"label":"Method 5, a note","low":30,"high":30}], {"of":"equity","against":{"value":30}}
-    say: Method 1 and Method 3 overlap from $50m to $70m, so start there. Find out why the ranges for Method 2, Method 4, and Method 5 are somewhere else. Today’s value of $30m is inside the ranges for Method 2 and Method 5, and below the ranges for Method 1 and Method 3, and above the range for Method 4.
+    say: Method 1 and Method 3 overlap from $50m to $70m, and Method 2 and Method 5 meet at $30m. Both have the same backing, so find out which one is right before you start from either. The range for Method 4 reaches neither. Today’s value of $30m is inside the ranges for Method 2 and Method 5, and below the ranges for Method 1 and Method 3, and above the range for Method 4.
     (7 more like those above)
 
   [{"label":"Method 1, a note","low":50,"high":50},{"label":"Method 2, a note","low":7,"high":30},{"label":"Method 3, a note","low":20,"high":20},{"label":"Method 4, a note","low":50,"high":70},{"label":"Method 5, a note","low":60,"high":70}], {"of":"equity","against":{"value":33}}
-    say: Method 4 and Method 5 overlap from $60m to $70m, so start there. Find out why the ranges for Method 1, Method 2, and Method 3 are somewhere else. Today’s value of $33m is below the ranges for Method 1, Method 4, and Method 5, and above the ranges for Method 2 and Method 3.
+    say: Method 4 and Method 5 overlap from $60m to $70m, Method 1 and Method 4 meet at $50m, and Method 2 and Method 3 meet at $20m. All 3 have the same backing, so find out which one is right before you start from any of them. Today’s value of $33m is below the ranges for Method 1, Method 4, and Method 5, and above the ranges for Method 2 and Method 3.
     (7 more like those above)
 
-  [{"label":"Method 1, a note","low":20,"high":20},{"label":"Method 2, a note","low":20,"high":50},{"label":"Method 3, a note","low":55,"high":60},{"label":"Method 4, a note","low":40,"high":55},{"label":"Method 5, a note","low":10,"high":20}], {"of":"equity","against":{"value":53}}
+  [{"label":"Method 1, a note","low":20,"high":20},{"label":"Method 2, a note","low":20,"high":50},{"label":"Method 3, a note","low":60,"high":60},{"label":"Method 4, a note","low":40,"high":60},{"label":"Method 5, a note","low":10,"high":20}], {"of":"equity","against":{"value":53}}
     say: Method 1, Method 2, and Method 5 meet at $20m, so start there. Find out why the ranges for Method 3 and Method 4 are somewhere else. Today’s value of $53m is inside the range for Method 4, and below the range for Method 3, and above the ranges for Method 1, Method 2, and Method 5.
     (7 more like those above)
 
@@ -1158,9 +1401,9 @@
     (7 more like those above)
 
   [{"label":"Last 52 weeks","name":"the last 52 weeks","low":20,"high":30},{"label":"Peers","name":"the peers","low":30,"high":40},{"label":"Past deals","name":"the past deals","low":40,"high":50},{"name":"the DCF","low":30,"high":40}], {"against":{"value":25,"label":"Today’s price"}}
-    say: The last 52 weeks, the peers, and the DCF meet at $30.00, so start there. Find out why the range for the past deals is somewhere else. Today’s price of $25.00 is inside the range for the last 52 weeks, and below the ranges for the peers, the past deals, and the DCF.
+    say: The last 52 weeks, the peers, and the DCF meet at $30.00, and the peers, the past deals, and the DCF meet at $40.00. Both have the same backing, so find out which one is right before you start from either. Today’s price of $25.00 is inside the range for the last 52 weeks, and below the ranges for the peers, the past deals, and the DCF.
     name: the last 52 weeks
-    (15 more like those above)
+    (19 more like those above)
 
   [{"label":"Last 52 weeks","name":"the last 52 weeks","low":20,"high":30},{"label":"Peers","name":"the peers","low":30,"high":30},{"label":"Past deals","name":"the past deals","low":30,"high":50},{"name":"the DCF","low":20,"high":40}], {"against":{"value":20,"label":"Today’s price"}}
     say: All 4 methods meet at $30.00, so start there. Today’s price of $20.00 is inside the ranges for the last 52 weeks and the DCF, and below the ranges for the peers and the past deals.
@@ -1179,26 +1422,26 @@
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":30,"high":40},{"label":"Method 2, a note","low":6,"high":20},{"label":"Method 3, a note","low":20,"high":30},{"label":"Method 4, a note","low":37,"high":60},{"label":"Method 5, a note","low":50,"high":60}], {"against":{"value":40,"label":"The offer"}}
-    say: Method 4 and Method 5 overlap from $50.00 to $60.00, so start there. Find out why the ranges for Method 1, Method 2, and Method 3 are somewhere else. The offer of $40.00 is inside the ranges for Method 1 and Method 4, and below the range for Method 5, and above the ranges for Method 2 and Method 3.
+    say: Method 4 and Method 5 overlap from $50.00 to $60.00, Method 1 and Method 4 overlap from $37.00 to $40.00, Method 1 and Method 3 meet at $30.00, and Method 2 and Method 3 meet at $20.00. All 4 have the same backing, so find out which one is right before you start from any of them. The offer of $40.00 is inside the ranges for Method 1 and Method 4, and below the range for Method 5, and above the ranges for Method 2 and Method 3.
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":30,"high":50},{"label":"Method 2, a note","low":20,"high":40},{"label":"Method 3, a note","low":30,"high":40},{"label":"Method 4, a note","low":30,"high":60},{"label":"Method 5, a note","low":17,"high":30}], {"against":{"value":18,"label":"The offer"}}
     say: All 5 methods meet at $30.00, so start there. The offer of $18.00 is inside the range for Method 5, and below the ranges for Method 1, Method 2, Method 3, and Method 4.
     (8 more like those above)
 
-  [{"label":"Method 1, a note","low":30,"high":34},{"label":"Method 2, a note","low":20,"high":35},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":10,"high":40},{"label":"Method 5, a note","low":30,"high":50},{"label":"Method 6, a note","low":20,"high":40}]
+  [{"label":"Method 1, a note","low":30,"high":34},{"label":"Method 2, a note","low":20,"high":40},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":10,"high":40},{"label":"Method 5, a note","low":30,"high":50},{"label":"Method 6, a note","low":20,"high":40}]
     say: Method 1, Method 2, Method 4, Method 5, and Method 6 overlap from $30.00 to $34.00, so start there. Find out why the range for Method 3 is somewhere else.
     (7 more like those above)
 
-  [{"label":"A","low":60,"high":70},{"label":"B","low":10,"high":30,"weight":0},{"label":"C","low":0,"high":40,"weight":0},{"label":"D","low":100,"high":100},{"label":"E","low":40,"high":55,"weight":3},{"label":"F","low":70,"high":100,"weight":0}], {"against":{"value":50,"label":"The offer"}}
-    say: No two of the methods that count agree on any number. Find out why before you show this to anyone. The offer of $50.00 is inside the range for E, and below the ranges for A, D, and F, and above the ranges for B and C.
-    (6 more like those above)
+  [{"label":"Method 1, a note","low":9,"high":10},{"label":"Method 2, a note","low":50,"high":50},{"label":"Method 3, a note","low":30,"high":40},{"label":"Method 4, a note","low":54,"high":60},{"label":"Method 5, a note","low":20,"high":40},{"label":"Method 6, a note","low":50,"high":70,"weight":0.5}], {}
+    say: Method 3 and Method 5 overlap from $30.00 to $40.00, so start there. Find out why the ranges for Method 1, Method 2, Method 4, and Method 6 are somewhere else.
+    (7 more like those above)
 
-  [{"label":"Method 1, a note","low":10,"high":10},{"label":"Method 2, a note","low":8,"high":20},{"label":"Method 3, a note","low":30,"high":40},{"label":"Method 4, a note","low":50,"high":70},{"label":"Method 5, a note","low":20,"high":30},{"label":"Method 6, a note","low":27,"high":30}], {"against":{"value":50}}
+  [{"label":"Method 1, a note","low":10,"high":10},{"label":"Method 2, a note","low":8,"high":20},{"label":"Method 3, a note","low":30,"high":40},{"label":"Method 4, a note","low":50,"high":70},{"label":"Method 5, a note","low":20,"high":30},{"label":"Method 6, a note","low":30,"high":30}], {"against":{"value":50}}
     say: Method 3, Method 5, and Method 6 meet at $30.00, so start there. Find out why the ranges for Method 1, Method 2, and Method 4 are somewhere else. Today’s price of $50.00 is inside the range for Method 4, and above the ranges for Method 1, Method 2, Method 3, Method 5, and Method 6.
     (8 more like those above)
 
-  [{"label":"Method 1, a note","low":20,"high":30},{"label":"Method 2, a note","low":30,"high":50},{"label":"Method 3, a note","low":10,"high":20},{"label":"Method 4, a note","low":20,"high":40},{"label":"Method 5, a note","low":47,"high":50},{"label":"Method 6, a note","low":30,"high":50}], {"against":{"value":43}}
+  [{"label":"Method 1, a note","low":20,"high":30},{"label":"Method 2, a note","low":30,"high":50},{"label":"Method 3, a note","low":10,"high":20},{"label":"Method 4, a note","low":20,"high":40},{"label":"Method 5, a note","low":50,"high":50},{"label":"Method 6, a note","low":30,"high":50}], {"against":{"value":43}}
     say: Method 1, Method 2, Method 4, and Method 6 meet at $30.00, so start there. Find out why the ranges for Method 3 and Method 5 are somewhere else. Today’s price of $43.00 is inside the ranges for Method 2 and Method 6, and below the range for Method 5, and above the ranges for Method 1, Method 3, and Method 4.
     (8 more like those above)
 
@@ -1207,28 +1450,32 @@
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":20,"high":30},{"label":"Method 2, a note","low":55,"high":60},{"label":"Method 3, a note","low":50,"high":70},{"label":"Method 4, a note","low":50,"high":60},{"label":"Method 5, a note","low":40,"high":50},{"label":"Method 6, a note","low":20,"high":30}], {"of":"ev","against":{"value":36}}
-    say: Method 2, Method 3, and Method 4 overlap from $55m to $60m, so start there. Find out why the ranges for Method 1, Method 5, and Method 6 are somewhere else. Today’s value of $36m is below the ranges for Method 2, Method 3, Method 4, and Method 5, and above the ranges for Method 1 and Method 6.
+    say: Method 2, Method 3, and Method 4 overlap from $55m to $60m, and Method 3, Method 4, and Method 5 meet at $50m. Both have the same backing, so find out which one is right before you start from either. The ranges for Method 1 and Method 6 reach neither. Today’s value of $36m is below the ranges for Method 2, Method 3, Method 4, and Method 5, and above the ranges for Method 1 and Method 6.
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":20,"high":30},{"label":"Method 2, a note","low":20,"high":30},{"label":"Method 3, a note","low":40,"high":40},{"label":"Method 4, a note","low":60,"high":70},{"label":"Method 5, a note","low":50,"high":50},{"label":"Method 6, a note","low":50,"high":80}], {"of":"ev","against":{"value":10}}
-    say: Method 1 and Method 2 overlap from $20m to $30m, so start there. Find out why the ranges for Method 3, Method 4, Method 5, and Method 6 are somewhere else. Today’s value of $10m is below the ranges for Method 1, Method 2, Method 3, Method 4, Method 5, and Method 6.
+    say: Method 1 and Method 2 overlap from $20m to $30m, Method 4 and Method 6 overlap from $60m to $70m, and Method 5 and Method 6 meet at $50m. All 3 have the same backing, so find out which one is right before you start from any of them. The range for Method 3 reaches none of them. Today’s value of $10m is below the ranges for Method 1, Method 2, Method 3, Method 4, Method 5, and Method 6.
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":10,"high":20},{"label":"Method 2, a note","low":40,"high":40},{"label":"Method 3, a note","low":40,"high":50},{"label":"Method 4, a note","low":40,"high":60},{"label":"Method 5, a note","low":20,"high":30},{"label":"Method 6, a note","low":30,"high":40}], {"of":"ev","against":{"value":17}}
     say: Method 2, Method 3, Method 4, and Method 6 meet at $40m, so start there. Find out why the ranges for Method 1 and Method 5 are somewhere else. Today’s value of $17m is inside the range for Method 1, and below the ranges for Method 2, Method 3, Method 4, Method 5, and Method 6.
     (8 more like those above)
 
-  [{"label":"Method 1, a note","low":17,"high":20},{"label":"Method 2, a note","low":20,"high":40},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":30,"high":40},{"label":"Method 5, a note","low":50,"high":70},{"label":"Method 6, a note","low":30,"high":50}], {"of":"ev","against":{"value":45}}
+  [{"label":"Method 1, a note","low":20,"high":20},{"label":"Method 2, a note","low":20,"high":40},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":30,"high":40},{"label":"Method 5, a note","low":50,"high":70},{"label":"Method 6, a note","low":30,"high":50}], {"of":"ev","against":{"value":45}}
     say: Method 2, Method 4, and Method 6 overlap from $30m to $40m, so start there. Find out why the ranges for Method 1, Method 3, and Method 5 are somewhere else. Today’s value of $45m is inside the range for Method 6, and below the ranges for Method 3 and Method 5, and above the ranges for Method 1, Method 2, and Method 4.
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":60,"high":70},{"label":"Method 2, a note","low":10,"high":30},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":20,"high":30},{"label":"Method 5, a note","low":30,"high":40},{"label":"Method 6, a note","low":50,"high":60}], {"of":"ev","against":{"value":40}}
-    say: Method 1, Method 3, and Method 6 meet at $60m, so start there. Find out why the ranges for Method 2, Method 4, and Method 5 are somewhere else. Today’s value of $40m is inside the range for Method 5, and below the ranges for Method 1, Method 3, and Method 6, and above the ranges for Method 2 and Method 4.
+    say: Method 1, Method 3, and Method 6 meet at $60m, and Method 2, Method 4, and Method 5 meet at $30m. Both have the same backing, so find out which one is right before you start from either. Today’s value of $40m is inside the range for Method 5, and below the ranges for Method 1, Method 3, and Method 6, and above the ranges for Method 2 and Method 4.
     (8 more like those above)
 
   [{"label":"Method 1, a note","low":5,"high":20},{"label":"Method 2, a note","low":20,"high":43},{"label":"Method 3, a note","low":40,"high":50},{"label":"Method 4, a note","low":50,"high":50},{"label":"Method 5, a note","low":40,"high":50},{"label":"Method 6, a note","low":10,"high":30}], {"of":"equity","against":{"value":40}}
-    say: Method 2, Method 3, and Method 5 overlap from $40m to $43m, so start there. Find out why the ranges for Method 1, Method 4, and Method 6 are somewhere else. Today’s value of $40m is inside the ranges for Method 2, Method 3, and Method 5, and below the range for Method 4, and above the ranges for Method 1 and Method 6.
+    say: Method 2, Method 3, and Method 5 overlap from $40m to $43m, Method 1, Method 2, and Method 6 meet at $20m, and Method 3, Method 4, and Method 5 meet at $50m. All 3 have the same backing, so find out which one is right before you start from any of them. Today’s value of $40m is inside the ranges for Method 2, Method 3, and Method 5, and below the range for Method 4, and above the ranges for Method 1 and Method 6.
     (8 more like those above)
+
+  [{"label":"Method 1, a note","low":10,"high":10,"weight":0.5},{"label":"Method 2, a note","low":8,"high":20,"weight":0.5},{"label":"Method 3, a note","low":33,"high":40},{"label":"Method 4, a note","low":50,"high":70},{"label":"Method 5, a note","low":20,"high":30},{"label":"Method 6, a note","low":27,"high":30,"weight":0.5}], {}
+    say: Method 5 and Method 6 overlap from $27.00 to $30.00, and Method 2 and Method 5 meet at $20.00. Both have the same backing, so find out which one is right before you start from either. The ranges for Method 1, Method 3, and Method 4 reach neither.
+    (7 more like those above)
 
   [{"label":"Method 1, a note","low":8,"high":20},{"label":"Method 2, a note","low":40,"high":50},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":8,"high":20},{"label":"Method 5, a note","low":60,"high":80},{"label":"Method 6, a note","low":60,"high":70}], {"against":{"value":50,"label":"The offer"}}
     say: Method 3, Method 5, and Method 6 overlap from $60.00 to $70.00, so start there. Find out why the ranges for Method 1, Method 2, and Method 4 are somewhere else. The offer of $50.00 is inside the range for Method 2, and below the ranges for Method 3, Method 5, and Method 6, and above the ranges for Method 1 and Method 4.
@@ -1239,7 +1486,7 @@
     (9 more like those above)
 
   [{"label":"Method 1, a note","low":10,"high":20},{"label":"Method 2, a note","low":50,"high":70},{"label":"Method 3, a note","low":50,"high":70},{"label":"Method 4, a note","low":50,"high":60},{"label":"Method 5, a note","low":60,"high":70},{"label":"Method 6, a note","low":41,"high":50}], {"against":{"value":40,"label":"The offer"}}
-    say: Method 2, Method 3, Method 4, and Method 6 meet at $50.00, so start there. Find out why the ranges for Method 1 and Method 5 are somewhere else. The offer of $40.00 is below the ranges for Method 2, Method 3, Method 4, Method 5, and Method 6, and above the range for Method 1.
+    say: Method 2, Method 3, Method 4, and Method 6 meet at $50.00, and Method 2, Method 3, Method 4, and Method 5 meet at $60.00. Both have the same backing, so find out which one is right before you start from either. The range for Method 1 reaches neither. The offer of $40.00 is below the ranges for Method 2, Method 3, Method 4, Method 5, and Method 6, and above the range for Method 1.
     (9 more like those above)
 
   [{"label":"Method 1, a note","low":40,"high":50},{"label":"Method 2, a note","low":50,"high":60},{"label":"Method 3, a note","low":60,"high":70},{"label":"Method 4, a note","low":40,"high":50},{"label":"Method 5, a note","low":20,"high":30},{"label":"Method 6, a note","low":50,"high":50}], {"against":{"value":62,"label":"The offer"}}
@@ -1320,10 +1567,13 @@
     Price per share, $33.33: Divide by the 30m diluted shares that count at this price.  [$1,000m / 30m = $33.33]
     (2 more like those above)
 
+  "ebitda", 100, {"low":1,"high":3}, {"claims":{"debt":300,"cash":50}}
+    Equity value, ($50.0m): Walk down the bridge. Take off what is owed to everyone who is paid before shareholders, and add the cash. That is below zero, so the shares are worth nothing, and those ahead of them are $50m short.  [$200m - $300m + $50m = -$50m]
+    (3 more like those above)
+
   "ebitda", 100, {"low":1,"high":3}, {"claims":{"debt":300},"stack":{"basicShares":40}}
-    Equity value, ($100.0m): Walk down the bridge. Take off what is owed to everyone who is paid before shareholders. That is below zero, so the shares are worth nothing, and those ahead of them are $100m short.  [$200m - $300m = -$100m]
     Price per share, $0.00: Nothing is left for the shares.
-    (4 more like those above)
+    (5 more like those above)
 
   "netIncome", 100, {"low":20,"high":21}, {"stack":{"basicShares":100,"convertibles":[{"principal":200,"conversionPrice":20}]}}
     Price per share, $20.00: Divide by the 102.5m diluted shares that count at this price. That is exactly the conversion price of a convertible, where its holders do as well with shares as with their money back. So 2.5m of its 10m shares count, and the rest of it stays debt.  [$2,050m / 102.5m = $20.00]
@@ -1378,6 +1628,9 @@
 
 == multiples.compareMultiples
 
+  {"name":"Alder","growth":0.1,"returns":0.2,"rate":0.1,"da":0.1}, {"name":"Birch","growth":0,"returns":0.2,"rate":0.1,"da":0.1}, {"then":{"growth":0.02,"returns":0.1}}
+    why: Alder grows 10% a year over the next 10 years, and Birch stays level.
+
   {"name":"High","growth":0.1,"returns":0.3,"rate":0.08,"da":0.1}, {"name":"Low","growth":0.03,"returns":0.1,"rate":0.1,"da":0.3}, {"then":{"growth":0.03,"returns":0.1}}
     why: Investors ask High for 8% a year and Low for 10%. The safer one is worth more for each dollar it makes.
     why: High grows 10% a year over the next 10 years, and Low grows 3%.
@@ -1385,6 +1638,9 @@
     why: Each new dollar earns High 30% a year after tax, and Low 10%. The higher that is, the less has to go back in to grow.
     why: D&A takes 10% of EBITDA at High and 30% at Low, so High keeps more of each dollar of EBITDA.
     (1 more like those above)
+
+  {"name":"Alder","growth":0,"returns":0.2,"rate":0.1,"da":0.1}, {"name":"Birch","growth":0.03,"returns":0.2,"rate":0.1,"da":0.1}, {"then":{"growth":0.02,"returns":0.1}}
+    why: Alder stays level over the next 10 years, and Birch grows 3%.
 
   {"name":"Alder","growth":0.05,"returns":0.2,"rate":0.1,"da":0.2}, {"name":"Birch","growth":0.05,"returns":0.1,"rate":0.1,"da":0.2}, {"then":{"growth":0.02,"returns":0.1}}
     why: Each new dollar earns Alder 20% a year after tax, and Birch 10%. The higher that is, the less has to go back in to grow.
@@ -1396,6 +1652,9 @@
   {"name":"Alder","growth":-0.05,"returns":0.2,"rate":0.1,"da":0.2}, {"name":"Birch","growth":-0.05,"returns":0.1,"rate":0.1,"da":0.2}, {"then":{"growth":0.02,"returns":0.1}}
     why: Each new dollar earns Alder 20% a year after tax, and Birch 10%. The higher one is worth less here, because a company that shrinks frees less money when its returns are high.
     (2 more like those above)
+
+  {"name":"Alder","growth":0.1,"returns":0.2,"rate":0.1,"da":0.1}, {"name":"Birch","growth":0.03,"returns":0.2,"rate":0.1,"da":0.1}, {"years":1,"then":{"growth":0.02,"returns":0.1}}
+    why: Alder grows 10% over the next year, and Birch grows 3%.
 
   {"name":"Alder Tool","growth":-0.1,"returns":0.2,"rate":0.09,"da":0.1}, {"name":"Birch Metal","growth":0.05,"returns":0.1,"rate":0.1,"da":0.2}, {"then":{"growth":0.01,"returns":0.1}}
     why: Alder Tool shrinks 10% a year over the next 10 years, and Birch Metal grows 5%.
@@ -1443,6 +1702,10 @@
     note: NM means the number would not mean anything, and n/a means there is no figure.
     (5 more like those above)
 
+  [{"name":"Peer B","metrics":{"ebit":600}}], ["ebit"]
+    say: There is no figure for the enterprise value of Peer B.
+    (6 more like those above)
+
   [{"name":"Peer A","metrics":{"revenue":-3}}], ["revenue"]
     say: No company in the group has a number for EV/revenue that means anything.
     say: The revenue of Peer A is below zero, so its EV/revenue means nothing.
@@ -1463,18 +1726,23 @@
     say: The book equity of Peer A is below zero, so its price to book means nothing.
     (7 more like those above)
 
-  [{"name":"Peer B","metrics":{"revenue":50,"ebit":600}}], ["revenue","ebit"]
-    say: There is no figure for the enterprise value of Peer B.
-    (8 more like those above)
+  [{"name":"Cedar","ev":-50,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: The enterprise value of Cedar is not above zero, so its EV/EBITDA means nothing.
+    (4 more like those above)
+
+  [{"name":"Peer B","ev":-40,"metrics":{"revenue":50,"ebit":600}}], ["revenue","ebit"]
+    say: The enterprise value of Peer B is not above zero, so its EV/revenue means nothing.
+    say: The enterprise value of Peer B is not above zero, so its EV/EBIT means nothing.
+    (7 more like those above)
 
   [{"ev":800,"metrics":{"ebitda":100}},{"ev":900,"metrics":{"ebitda":100}}], ["ebitda"]
     say: Only 2 companies have a number, so look at each one. A middle of so few says little.
     (2 more like those above)
 
-  [{"name":"Alder","metrics":{"ebitda":-10}},{"name":"Birch","metrics":{"ebitda":0}},{"name":"Cedar","metrics":{"ebitda":100}}], ["ebitda"]
+  [{"name":"Alder","metrics":{"ebitda":-10}},{"name":"Birch","metrics":{"ebitda":0}}], ["ebitda"]
     say: The EBITDA of Alder is below zero, so its EV/EBITDA means nothing.
     say: The EBITDA of Birch is zero, so its EV/EBITDA means nothing.
-    (5 more like those above)
+    (4 more like those above)
 
   [{"ev":800,"metrics":{"ebitda":100}},{"ev":900,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}}], ["ebitda"]
     say: The median is 9.5x and the mean is 9.25x. They are close, so either one describes the group.
@@ -1506,6 +1774,10 @@
     say: Alder trades at 3x, and the middle half of the group runs from 0.98x to 1.5x. Look for a reason, such as a takeover offer in the share price or much better margins.
     (3 more like those above)
 
+  [{"ev":900,"metrics":{"ebitda":100}},{"ev":800,"metrics":{"ebitda":100}},{"ev":800,"metrics":{"ebitda":100}},{"ev":800,"metrics":{"ebitda":100}},{"ev":900,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: Use the median, 8x. The mean is 8.4x, because 2 companies at 9x pull it up.
+    (2 more like those above)
+
   [{"name":"Alder","equity":300,"metrics":{"bookEquity":400}},{"equity":900,"metrics":{"bookEquity":400}},{"equity":1000,"metrics":{"bookEquity":400}},{"equity":1000,"metrics":{"bookEquity":400}}], ["bookEquity"]
     say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. Look for a reason, such as a lawsuit hanging over it or assets that are worth less than the books say.
     (4 more like those above)
@@ -1530,6 +1802,10 @@
     say: Alder trades at 30x, and the middle half of the group runs from 9.75x to 15x. Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by a smaller profit makes the multiple look big.
     (3 more like those above)
 
+  [{"name":"Alder","ev":400,"metrics":{"ebitda":100}},{"name":"Birch","ev":500,"metrics":{"ebitda":100}},{"name":"Cedar","ev":2000,"metrics":{"ebitda":100}},{"name":"Dune","ev":2000,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: The median is 12.5x and the mean is 12.3x. They are close, but the middle half of the group runs from 4.75x to 20x. With numbers that far apart, look for the companies that are most like yours.
+    (2 more like those above)
+
   [{"name":"Alder","ev":300,"metrics":{"revenue":1000,"ebitda":20}},{"ev":900,"metrics":{"revenue":1000}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}}], ["revenue"]
     say: Alder trades at 0.3x, and the middle half of the group runs from 0.75x to 1x. It keeps 2% of its revenue as EBITDA, and the group keeps 10%, so investors pay less for each dollar of it.
     (3 more like those above)
@@ -1537,6 +1813,14 @@
   [{"name":"Alder","ev":3000,"metrics":{"revenue":1000,"ebitda":400}},{"ev":900,"metrics":{"revenue":1000}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}}], ["revenue"]
     say: Alder trades at 3x, and the middle half of the group runs from 0.98x to 1.5x. It keeps 40% of its revenue as EBITDA, and the group keeps 10%, so investors pay more for each dollar of it.
     (3 more like those above)
+
+  [{"name":"Peer A","ev":5000,"metrics":{"revenue":500,"ebit":30}},{"name":"Peer B","ev":3000,"metrics":{"ebit":200}},{"ev":2000,"metrics":{"revenue":400,"ebit":500}},{"ev":3000,"metrics":{"revenue":200,"ebit":200}}], ["ebit"]
+    say: Peer A trades at 166.7x, and the middle half of the group runs from 12.3x to 52.9x. Its EBIT is 6% of revenue, and for the group that is 112.5%. Dividing by a smaller profit makes the multiple look big.
+    (7 more like those above)
+
+  [{"ev":1000,"metrics":{"ebitda":400}},{"name":"Peer B","ev":4000,"growth":-0.1,"metrics":{"ebitda":500}},{"name":"Peer C","ev":3000,"growth":-0.09,"metrics":{"ebitda":800}},{"name":"Peer D","ev":2000,"growth":0.3,"metrics":{"ebitda":40}}], ["ebitda"]
+    say: Peer D trades at 50x, and the middle half of the group runs from 3.44x to 18.5x. Its revenue grows 30% a year and the group’s shrinks 9.5%, so investors pay more for each dollar.
+    (9 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"investedCapital":500,"ebit":200}},{"ev":900,"metrics":{"investedCapital":500}},{"ev":1000,"metrics":{"investedCapital":500,"ebit":50}},{"ev":1000,"metrics":{"investedCapital":500,"ebit":50}}], ["investedCapital"]
     say: Alder trades at 6x, and the middle half of the group runs from 1.95x to 3x. It makes 40% a year on its invested capital, before tax, and the group makes 10%, so investors pay more for each dollar of it.
@@ -1555,6 +1839,22 @@
     say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. It makes 40% a year on its book equity, and the group makes 10%, so investors pay more for each dollar of it.
     (4 more like those above)
 
+  [{"equity":2000,"metrics":{"netIncome":100,"bookEquity":200}},{"name":"Peer C","equity":800,"metrics":{"netIncome":600,"bookEquity":800}},{"equity":700,"metrics":{"bookEquity":90}},{"equity":1400,"metrics":{"netIncome":600,"bookEquity":200}}], ["bookEquity"]
+    say: Peer C trades at 1x, and the middle half of the group runs from 5.5x to 8.33x. It makes 75% a year on its book equity, and the group makes 175%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it or slower growth.
+    (6 more like those above)
+
+  [{"name":"Alder","ev":200,"metrics":{"ebitda":100,"revenue":500}},{"name":"Birch","ev":900,"metrics":{"revenue":500}},{"name":"Cedar","ev":1000,"metrics":{"ebitda":50,"revenue":500}},{"name":"Dune","ev":1000,"metrics":{"ebitda":50,"revenue":500}}], ["revenue"]
+    say: Alder trades at 0.4x, and the middle half of the group runs from 1.45x to 2x. It keeps 20% of its revenue as EBITDA, and the group keeps 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    (3 more like those above)
+
+  [{"name":"Peer A","ev":4000,"equity":4000,"metrics":{"revenue":500,"ebitda":200,"ebit":200,"netIncome":700,"bookEquity":400}},{"name":"Peer B","ev":200,"equity":3000,"metrics":{"revenue":-5,"ebitda":500,"ebit":800,"netIncome":500,"bookEquity":700}}], ["revenue"]
+    note: NM means the number would not mean anything.
+    (8 more like those above)
+
+  [{"name":"Peer B","ev":200,"metrics":{"revenue":800}},{"name":"Peer C","ev":3000,"metrics":{"revenue":250,"ebitda":400}},{"name":"Peer D","ev":4000,"metrics":{"revenue":60,"ebitda":1}},{"name":"Peer E","ev":50,"metrics":{"revenue":700,"ebitda":700}}], ["revenue"]
+    say: Peer D trades at 66.7x, and the middle half of the group runs from 0.21x to 25.7x. It keeps 1.7% of its revenue as EBITDA, and the group keeps 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    (11 more like those above)
+
   [{"name":"Alder","equity":300,"metrics":{"tangibleBook":400,"netIncome":8}},{"equity":900,"metrics":{"tangibleBook":400}},{"equity":1000,"metrics":{"tangibleBook":400,"netIncome":40}},{"equity":1000,"metrics":{"tangibleBook":400,"netIncome":40}}], ["tangibleBook"]
     say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 2% a year on its tangible book value, and the group makes 10%, so investors pay less for each dollar of it.
     head: Price to tangible book
@@ -1564,57 +1864,152 @@
     say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. Its invested capital is 5% of revenue, and for the group that is 20%. Old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.
     (4 more like those above)
 
-  [{"name":"Peer A","equity":1000,"metrics":{"netIncome":360}},{"name":"Peer B","equity":1100,"metrics":{"revenue":200,"netIncome":200}},{"name":"Peer C","equity":4000,"metrics":{"revenue":200,"netIncome":700}},{"name":"Peer D","equity":2000,"metrics":{"revenue":200,"netIncome":200}}], ["netIncome"]
-    say: Peer D trades at 10x, and the middle half of the group runs from 4.82x to 6.79x. Its net income is 100% of revenue, and for the group that is 225%. Dividing by a smaller profit makes the multiple look big.
+  [{"name":"Alder","ev":700,"metrics":{"ebitda":100}},{"name":"Birch","ev":800,"metrics":{"ebitda":100}},{"name":"Cedar","ev":800,"metrics":{"ebitda":100}},{"name":"Dune","ev":800,"metrics":{"ebitda":100}},{"name":"Elm","ev":700,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: Use the median, 8x. The mean is 7.6x, because 2 companies at 7x pull it down.
+    (2 more like those above)
+
+  [{"name":"Peer A","ev":4000,"metrics":{"revenue":250,"ebitda":300}},{"name":"Peer B","ev":500,"metrics":{"ebitda":300}},{"name":"Peer C","ev":3000,"metrics":{"revenue":700,"ebitda":700}},{"name":"Peer D","ev":2000,"metrics":{"revenue":400,"ebitda":500}}], ["ebitda"]
+    say: Peer A trades at 13.3x, and the middle half of the group runs from 3.42x to 6.55x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
     (11 more like those above)
 
-  [{"ev":1000,"equity":4000,"metrics":{"revenue":10,"ebitda":400,"ebit":300,"netIncome":200,"bookEquity":700}},{"name":"Peer B","ev":4000,"growth":-0.1,"metrics":{"ebitda":500}},{"name":"Peer C","ev":3000,"growth":-0.09,"metrics":{"ebitda":800}},{"name":"Peer D","ev":2000,"growth":0.3,"metrics":{"ebitda":40}}], ["ebitda"]
-    say: Peer D trades at 50x, and the middle half of the group runs from 3.44x to 18.5x. Its revenue grows 30% a year and the group’s shrinks 9.5%, so investors pay more for each dollar.
-    (9 more like those above)
+  [{"name":"Peer A","ev":800,"metrics":{"ebitda":100}},{"name":"Peer B","ev":900,"metrics":{"ebitda":100}},{"name":"Peer C","ev":1000,"metrics":{"ebitda":100}},{"name":"Peer D","ev":1400,"metrics":{"ebitda":100}},{"name":"Peer E","ev":2000,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: Use the median, 10x. The mean is 12.2x, because a few high numbers pull it up.
+    (12 more like those above)
 
-  [{"name":"Peer A","ev":5000,"metrics":{"revenue":500,"ebit":30}},{"name":"Peer B","ev":3000,"metrics":{"ebit":200}},{"ev":2000,"equity":3000,"metrics":{"revenue":400,"ebitda":500,"ebit":500,"netIncome":200,"bookEquity":200}},{"ev":3000,"equity":5000,"metrics":{"revenue":200,"ebitda":500,"ebit":200,"netIncome":500,"bookEquity":200}}], ["ebit"]
-    say: Peer A trades at 166.7x, and the middle half of the group runs from 12.3x to 52.9x. Its EBIT is 6% of revenue, and for the group that is 112.5%. Dividing by a smaller profit makes the multiple look big.
-    (7 more like those above)
+  [{"name":"Peer A","ev":500,"metrics":{"ebitda":100}},{"name":"Peer B","ev":600,"metrics":{"ebitda":100}},{"name":"Peer C","ev":1000,"metrics":{"ebitda":100}},{"name":"Peer D","ev":1000,"metrics":{"ebitda":100}},{"name":"Peer E","ev":1000,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: Use the median, 10x. The mean is 8.2x, because a few low numbers pull it down.
+    (12 more like those above)
+
+  [{"name":"Peer A","equity":1000,"metrics":{"netIncome":400}},{"name":"Peer B","equity":1100,"metrics":{"revenue":200,"netIncome":200}},{"name":"Peer C","equity":4000,"metrics":{"revenue":200,"netIncome":700}},{"name":"Peer D","equity":2000,"metrics":{"revenue":200,"netIncome":200}}], ["netIncome"]
+    say: Peer D trades at 10x, and the middle half of the group runs from 4.75x to 6.79x. Its net income is 100% of revenue, and for the group that is 225%. Dividing by a smaller profit makes the multiple look big.
+    (11 more like those above)
+
+  [{"name":"Alder","equity":300,"metrics":{"bookEquity":400,"netIncome":60}},{"name":"Birch","equity":900,"metrics":{"bookEquity":400}},{"name":"Cedar","equity":1000,"metrics":{"bookEquity":400,"netIncome":40}},{"name":"Dune","equity":1000,"metrics":{"bookEquity":400,"netIncome":40}}], ["bookEquity"]
+    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 15% a year on its book equity, and the group makes 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    (4 more like those above)
+
+  [{"name":"Peer A","equity":1000,"metrics":{"bookEquity":600}},{"name":"Peer B","equity":3000,"metrics":{"revenue":90,"bookEquity":20}},{"name":"Peer C","equity":5000,"metrics":{"revenue":300,"bookEquity":600}},{"name":"Peer G","equity":1000,"metrics":{"revenue":700,"bookEquity":600}}], ["bookEquity"]
+    say: Peer B trades at 150x, and the middle half of the group runs from 1.67x to 43.8x. Its book equity is 22.2% of revenue, and for the group that is 142.9%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or a brand that the books leave out.
+    (12 more like those above)
+
+  [{"name":"Peer A","equity":4000,"metrics":{"netIncome":80,"bookEquity":130}},{"name":"Peer B","equity":50,"metrics":{"netIncome":800,"bookEquity":500}},{"name":"Peer C","equity":4000,"metrics":{"bookEquity":600}},{"name":"Peer D","equity":4000,"metrics":{"netIncome":600,"bookEquity":600}}], ["bookEquity"]
+    say: Peer A trades at 30.8x, and the middle half of the group runs from 5.03x to 12.7x. It makes 61.5% a year on its book equity, and the group makes 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    (12 more like those above)
+
+  [{"name":"Peer A","ev":200,"metrics":{"ebit":100}},{"name":"Peer B","ev":900,"metrics":{"revenue":400,"ebit":200}},{"name":"Peer C","ev":5000,"metrics":{"ebit":800}},{"name":"Peer D","ev":3000,"metrics":{"revenue":600,"ebit":200}},{"name":"Peer F","ev":3200,"metrics":{"revenue":100,"ebit":100}}], ["ebit"]
+    say: Peer F trades at 32x, and the middle half of the group runs from 4.5x to 15x. Its EBIT is 100% of revenue, and for the group that is 41.7%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    (13 more like those above)
+
+  [{"name":"Peer A","ev":1000,"metrics":{"revenue":80,"ebitda":500}},{"name":"Peer B","ev":4000,"growth":0.2,"metrics":{"revenue":700,"ebitda":60}},{"name":"Peer C","ev":2500,"growth":-0.1,"metrics":{"revenue":200}},{"name":"Peer D","ev":4000,"growth":-0.1,"metrics":{"revenue":130,"ebitda":400}}], ["revenue"]
+    say: Peer D trades at 30.8x, and the middle half of the group runs from 10.8x to 17.1x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price.
+    (11 more like those above)
+
+  [{"name":"Peer A","ev":1000,"metrics":{"revenue":200}},{"name":"Peer B","ev":4000,"metrics":{"revenue":20,"ebitda":300}},{"name":"Peer C","ev":2000,"metrics":{"revenue":30,"ebitda":300}},{"name":"Peer D","ev":500,"metrics":{"revenue":500,"ebitda":200}},{"name":"Peer E","ev":900,"metrics":{"revenue":400}}], ["revenue"]
+    say: Peer B trades at 200x, and the middle half of the group runs from 2.25x to 66.7x. It keeps 1,500% of its revenue as EBITDA, and the group keeps 520%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
+    (13 more like those above)
+
+  [{"name":"Peer A","ev":2000,"growth":-0.2,"metrics":{"revenue":300,"ebitda":300}},{"name":"Peer B","ev":200,"metrics":{"revenue":600,"ebitda":400}},{"name":"Peer C","ev":5000,"growth":0.06,"metrics":{"revenue":400,"ebitda":200}},{"name":"Peer E","ev":2000,"growth":0.04,"metrics":{"revenue":300,"ebitda":500}}], ["ebitda"]
+    say: Peer C trades at 25x, and the middle half of the group runs from 3.13x to 11.3x. Its EBITDA is 50% of revenue, and for the group that is 100%. That explains only part of the gap. The rest may be growth, because its revenue grows 6% a year and the group’s shrinks 8%.
+    (11 more like those above)
+
+  [{"name":"Peer B","ev":2000,"growth":0.38,"metrics":{"revenue":80,"ebitda":30}},{"name":"Peer C","ev":1000,"growth":0.2,"metrics":{"revenue":600,"ebitda":700}},{"name":"Peer D","ev":2000,"growth":0.5,"metrics":{"revenue":400,"ebitda":300}},{"name":"Peer E","ev":1000,"metrics":{"revenue":500,"ebitda":600}}], ["revenue","ebitda"]
+    say: Peer B trades at 25x, and the middle half of the group runs from 1.92x to 10x. It keeps 37.5% of its revenue as EBITDA, and the group keeps 116.7%, so look for another reason, such as a takeover offer in the share price.
+    say: Peer B trades at 66.7x, and the middle half of the group runs from 1.61x to 21.7x. Its EBITDA is 37.5% of revenue, and for the group that is 116.7%. That explains only part of the gap, so look for more, such as a takeover offer in the share price.
+    (12 more like those above)
+
+  [{"name":"Alder","equity":300,"growth":-0.1,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and the group’s stays level.
+    (3 more like those above)
+
+  [{"name":"Alder","equity":300,"growth":0,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue stays level and the group’s grows 10% a year.
+    (3 more like those above)
+
+  [{"name":"Alder","equity":300,"growth":-0.1,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and the group’s grows 10%.
+    (3 more like those above)
+
+  [{"name":"Peer A","equity":2000,"metrics":{"netIncome":400,"bookEquity":110}},{"name":"Peer B","equity":3600,"metrics":{"netIncome":500,"bookEquity":200}},{"name":"Peer C","metrics":{}},{"name":"Peer D","equity":500,"metrics":{"bookEquity":200}},{"name":"Peer E","equity":2500,"metrics":{"netIncome":200,"bookEquity":70}}], ["bookEquity"]
+    say: Peer E trades at 35.7x, and the middle half of the group runs from 14.1x to 22.6x. It earns about as much on its book equity as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
+    (16 more like those above)
+
+  [{"name":"Peer A","equity":4000,"metrics":{"netIncome":300,"bookEquity":500}},{"name":"Peer B","equity":100,"growth":0.5,"metrics":{"netIncome":200,"bookEquity":700}},{"name":"Peer D","equity":4000,"growth":0.1,"metrics":{"netIncome":500,"bookEquity":600}},{"name":"Peer E","equity":5000,"growth":0.4,"metrics":{"bookEquity":800}}], ["bookEquity"]
+    say: Peer B trades at 0.14x, and the middle half of the group runs from 4.72x to 7x. It makes 28.6% a year on its book equity, and the group makes 71.7%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it.
+    (12 more like those above)
+
+  [{"name":"Peer A","ev":1000,"growth":0.2,"metrics":{"revenue":300,"ebit":600}},{"name":"Peer B","ev":1500,"metrics":{"ebit":140}},{"name":"Peer C","ev":4000,"metrics":{"ebit":100}},{"name":"Peer D","ev":2700,"growth":0.2,"metrics":{"revenue":60,"ebit":240}},{"name":"Peer E","ev":3300,"growth":-0.01,"metrics":{"revenue":50,"ebit":400}}], ["ebit"]
+    say: Peer A trades at 1.67x, and the middle half of the group runs from 8.25x to 11.3x. Its EBIT is 200% of revenue, and for the group that is 600%, so look for another reason, such as a lawsuit hanging over it.
+    (14 more like those above)
 
   [{"name":"Peer A","ev":400,"metrics":{"ebitda":100}},{"name":"Peer B","ev":400,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"name":"Peer H","ev":1000,"metrics":{"ebitda":100}}], ["ebitda"]
     say: Use the median, 10x. The mean is 8.5x, because Peer A and Peer B pull it down.
     (10 more like those above)
 
-  [{"ev":4000,"equity":2000,"metrics":{"revenue":100,"ebitda":400,"ebit":200,"netIncome":100,"bookEquity":213}},{"name":"Peer C","equity":800,"metrics":{"netIncome":600,"bookEquity":800}},{"ev":3000,"equity":660,"metrics":{"revenue":300,"ebitda":30,"ebit":50,"netIncome":100,"bookEquity":90}},{"ev":2000,"equity":1400,"metrics":{"revenue":80,"ebitda":400,"ebit":700,"netIncome":600,"bookEquity":200}}], ["bookEquity"]
-    say: Peer C trades at 1x, and the middle half of the group runs from 5.5x to 7.85x. It makes 75% a year on its book equity, and the group makes 111.1%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it or slower growth.
-    (6 more like those above)
+  [{"name":"Peer A","ev":4000,"metrics":{"revenue":300,"ebitda":300}},{"name":"Peer B","ev":2000,"metrics":{"revenue":700,"ebitda":240}},{"name":"Peer C","ev":3000,"metrics":{"revenue":700,"ebitda":400}},{"name":"Peer D","ev":4000,"metrics":{"revenue":100,"ebitda":410}},{"name":"Peer E","ev":200,"metrics":{"revenue":500,"ebitda":300}},{"name":"Peer F","metrics":{}}], ["ebitda"]
+    say: Peer A trades at 13.3x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 100% of revenue, and for the group that is 58.6%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer E trades at 0.67x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 60% of revenue, and for the group that is 78.6%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    (17 more like those above)
 
-  [{"name":"A","ev":1000,"equity":800,"metrics":{"revenue":500,"netIncome":40,"bookEquity":400}},{"name":"B","ev":1000,"equity":900,"metrics":{"revenue":500,"ebitda":100,"netIncome":45,"bookEquity":500}},{"name":"C","equity":200,"metrics":{"revenue":500,"ebitda":100,"netIncome":20,"bookEquity":100}},{"name":"D","ev":900,"metrics":{"revenue":500,"ebitda":-5,"netIncome":30,"bookEquity":100}},{"name":"E","ev":5000,"equity":4000,"metrics":{"revenue":500,"ebitda":100,"netIncome":40,"bookEquity":200}}], ["revenue","ebitda","netIncome","bookEquity"]
+  [{"name":"Peer A","equity":3000,"metrics":{"netIncome":700}},{"name":"Peer B","equity":500,"growth":0.4,"metrics":{"revenue":100,"netIncome":500}},{"name":"Peer C","equity":4000,"metrics":{"netIncome":100}},{"name":"Peer D","equity":3000,"growth":0.03,"metrics":{"revenue":100,"netIncome":800}},{"name":"Peer E","equity":1500,"growth":0.2,"metrics":{"revenue":500,"netIncome":500}}], ["netIncome"]
+    say: Peer B trades at 1x, and the middle half of the group runs from 3x to 4.29x. It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it.
+    (14 more like those above)
+
+  [{"name":"Peer A","equity":3000,"metrics":{"revenue":400,"netIncome":100}},{"name":"Peer B","equity":2000,"metrics":{"bookEquity":600}},{"name":"Peer C","equity":2000,"growth":0.2,"metrics":{"netIncome":400,"bookEquity":700}},{"name":"Peer D","equity":300,"growth":0.07,"metrics":{"netIncome":600,"bookEquity":30}},{"name":"Peer E","equity":4000,"growth":0.3,"metrics":{"netIncome":700,"bookEquity":10}}], ["bookEquity"]
+    say: Peer E trades at 400x, and the middle half of the group runs from 3.21x to 107.5x. It makes 7,000% a year on its book equity, and the group makes 1,028.6%. That explains only part of the gap. The rest may be growth, because its revenue grows 30% a year and the group’s grows 13.5%.
+    (16 more like those above)
+
+  [{"name":"Peer A","equity":600,"growth":0.1,"metrics":{"revenue":400,"netIncome":200}},{"name":"Peer C","equity":5000,"metrics":{"revenue":700,"netIncome":500}},{"name":"Peer E","equity":1600,"growth":-0.2,"metrics":{"revenue":400,"netIncome":130}},{"name":"Peer F","metrics":{}},{"name":"Peer G","equity":5000,"growth":-0.1,"metrics":{"revenue":100,"netIncome":200}},{"name":"Peer I","equity":3000,"metrics":{"netIncome":400}}], ["netIncome"]
+    say: Peer G trades at 25x, and the middle half of the group runs from 7.5x to 12.3x. Its net income is 200% of revenue, and for the group that is 50%, so look for another reason, such as a takeover offer in the share price.
+    (17 more like those above)
+
+  [{"name":"Peer A","equity":3000,"metrics":{"netIncome":500}},{"equity":3000,"metrics":{"netIncome":500}},{"name":"Peer C","equity":5000,"metrics":{"netIncome":50}},{"name":"Peer D","equity":4000,"metrics":{"netIncome":90}},{"equity":900,"metrics":{"netIncome":800}},{"name":"Peer F","equity":2000,"metrics":{"netIncome":800}},{"equity":3000,"metrics":{"netIncome":700}},{"name":"Peer H","equity":4000,"metrics":{"netIncome":600}}], ["netIncome"]
+    say: Use the median, 6x. The mean is 21.4x, because Peer C and Peer D pull it up.
+    (14 more like those above)
+
+  [{"name":"Peer A","ev":1000,"equity":600,"metrics":{"revenue":600,"ebitda":300,"ebit":7,"netIncome":500,"bookEquity":300}},{"name":"Peer B","ev":3000,"equity":4000,"metrics":{"revenue":600,"ebitda":80,"ebit":60,"netIncome":400,"bookEquity":400}},{"name":"Peer E","ev":500,"equity":4000,"metrics":{"revenue":300,"ebitda":70,"ebit":700,"netIncome":400,"bookEquity":800}},{"name":"Peer F","ev":4000,"equity":5000,"metrics":{"revenue":600,"ebitda":200,"ebit":100,"netIncome":430,"bookEquity":600}}], ["netIncome"]
+    say: Peer A trades at 1.2x, and the middle half of the group runs from 7.8x to 10.4x. It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    (11 more like those above)
+
+  [{"name":"Peer A","ev":400,"equity":5000,"metrics":{"revenue":500,"ebitda":300,"ebit":60,"netIncome":400,"bookEquity":500}},{"name":"Peer B","ev":4000,"equity":3000,"metrics":{"revenue":600,"ebitda":500,"ebit":700,"netIncome":8,"bookEquity":340}},{"name":"Peer C","ev":1000,"equity":3400,"metrics":{"revenue":400,"ebitda":200,"ebit":20,"netIncome":600,"bookEquity":400}},{"name":"Peer H","ev":400,"equity":100,"metrics":{"revenue":800,"ebitda":700,"ebit":300,"netIncome":70,"bookEquity":800}}], ["bookEquity"]
+    say: Peer H trades at 0.13x, and the middle half of the group runs from 6.41x to 9.12x. It makes 8.8% a year on its book equity, and the group makes 80%, so investors pay less for each dollar of it.
+    (12 more like those above)
+
+  [{"name":"A","ev":1000,"equity":800,"metrics":{"revenue":500,"netIncome":40,"bookEquity":400}},{"name":"B","ev":1000,"equity":900,"metrics":{"revenue":500,"ebitda":100,"netIncome":50,"bookEquity":500}},{"name":"C","equity":200,"metrics":{"revenue":500,"netIncome":20,"bookEquity":100}},{"name":"D","ev":900,"metrics":{"revenue":500,"ebitda":-5,"bookEquity":100}},{"name":"E","ev":5000,"equity":4000,"metrics":{"revenue":500,"ebitda":100,"netIncome":40,"bookEquity":200}}], ["revenue","ebitda","netIncome","bookEquity"]
     say: Use the median, 2x. The mean is 3.95x, because E pulls it up.
     say: There is no figure for the enterprise value of C.
     say: E trades at 10x, and the middle half of the group runs from 1.95x to 4x. Look for a reason, such as a takeover offer in the share price or much better margins.
     say: Only 2 companies have a number, so look at each one. A middle of so few says little.
     say: There is no figure for the EBITDA of A.
     say: The EBITDA of D is below zero, so its EV/EBITDA means nothing.
+    say: There is no figure for the net income of D.
+    say: E trades at 100x, and the middle half of the group runs from 16x to 40x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
     say: There is no figure for the equity value of D.
-    say: E trades at 100x, and the middle half of the group runs from 17.5x to 40x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
     say: E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
     head: Price to book
     rows: 75th percentile
     note: NM means the number would not mean anything, and n/a means there is no figure.
-    (5 more like those above)
+    (4 more like those above)
 
-  [{"name":"Peer A","equity":3000,"metrics":{"netIncome":500}},{"ev":3000,"equity":3000,"metrics":{"revenue":200,"ebitda":100,"ebit":400,"netIncome":500,"bookEquity":40}},{"name":"Peer C","equity":5000,"metrics":{"netIncome":50}},{"name":"Peer D","ev":600,"equity":4000,"metrics":{"ebitda":30,"netIncome":90,"bookEquity":7}},{"ev":4000,"equity":900,"metrics":{"revenue":500,"ebitda":400,"ebit":400,"netIncome":800,"bookEquity":300}},{"name":"Peer F","equity":2000,"metrics":{"netIncome":800}},{"ev":5000,"equity":3000,"metrics":{"revenue":700,"ebitda":600,"ebit":500,"netIncome":700,"bookEquity":500}},{"name":"Peer H","equity":4000,"metrics":{"netIncome":600}}], ["netIncome"]
-    say: Use the median, 6x. The mean is 21.4x, because Peer C and Peer D pull it up.
-    (14 more like those above)
+  [{"name":"A","ev":1000,"equity":800,"metrics":{"revenue":500,"ebitda":100,"netIncome":40,"bookEquity":400}},{"name":"B","ev":1000,"equity":900,"metrics":{"revenue":500,"ebitda":100,"netIncome":50,"bookEquity":500}},{"name":"C","ev":-10,"equity":200,"metrics":{"revenue":500,"ebitda":100,"netIncome":20,"bookEquity":100}},{"name":"D","ev":900,"equity":-20,"metrics":{"revenue":500,"ebitda":-5,"netIncome":30,"bookEquity":100}},{"name":"E","ev":5000,"equity":4000,"metrics":{"revenue":500,"ebitda":100,"netIncome":40,"bookEquity":200}}], ["revenue","ebitda","netIncome","bookEquity"]
+    say: The enterprise value of C is not above zero, so its EV/revenue means nothing.
+    say: The enterprise value of C is not above zero, so its EV/EBITDA means nothing.
+    say: The equity value of D is not above zero, so its P/E means nothing.
+    say: The equity value of D is not above zero, so its price to book means nothing.
+    note: NM means the number would not mean anything.
+    (11 more like those above)
 
 == multiples.controlPremium
 
+  {"equity":600,"premium":0,"ebitda":80}
+    Premium in dollars, $0.0m: The premium goes on the shares. Lenders are owed what they were owed.  [0% * $600m = $0m]
+    Premium on enterprise value, 0.0%: There is no premium, so there is nothing to compare.  [$0m / $600m = 0%]
+    Multiple paid, 7.5x: The company traded at 7.5x EBITDA, and without a premium the buyer pays the same.  [($600m + $0m) / $80m = 7.5x]
+    Savings that pay for it, $0.0m: There is no premium to earn back.  [$0m / 7.5x = $0m]
+
   {"equity":100,"premium":0.1,"ebitda":10}
-    Premium in dollars, $10.0m: The premium goes on the shares. Lenders are owed what they were owed.  [10% * $100m = $10m]
     Premium on enterprise value, 10.0%: With no net debt it is the same on enterprise value.  [$10m / $100m = 10%]
     Multiple paid, 11.0x: The company traded at 10x EBITDA. The premium comes on top.  [($100m + $10m) / $10m = 11x]
     Savings that pay for it, $1.0m: Each $1 of extra EBITDA a year is worth about $10 at the old multiple, so divide the premium by it.  [$10m / 10x = $1m]
-
-  {"equity":600,"claims":{"debt":200},"premium":0,"ebitda":80}
-    Premium on enterprise value, 0.0%: There is no premium, so there is nothing to compare.  [$0m / $800m = 0%]
-    Multiple paid, 10.0x: The company traded at 10x EBITDA, and without a premium the buyer pays the same.  [($800m + $0m) / $80m = 10x]
-    Savings that pay for it, $0.0m: There is no premium to earn back.  [$0m / 10x = $0m]
     (1 more like those above)
 
   {"equity":1000,"claims":{"cash":50},"premium":0.3,"ebitda":100}
@@ -1623,22 +2018,38 @@
 
 == multiples.dealPremiums
 
-  {"offer":50,"day":35,"week":40,"month":35}
-    say: The stock went from $35.00 to $40.00 and back to $35.00 in the month before the news. Show all three premiums, and find out what moved it.
+  {"offer":50,"day":35,"week":35,"month":35}
+    say: The stock hardly moved in the month before the news, so the one-day premium is a fair one to quote.
     One-day premium, 42.9%: Compare the offer with the last price before the news.  [$50.00 / $35.00 - 1 = 42.86%]
-    One-week premium, 25.0%: Compare it with the price a week before.  [$50.00 / $40.00 - 1 = 25%]
+    One-week premium, 42.9%: Compare it with the price a week before.  [$50.00 / $35.00 - 1 = 42.86%]
     One-month premium, 42.9%: Compare it with the price a month before, when nobody should have known.  [$50.00 / $35.00 - 1 = 42.86%]
 
   {"offer":80,"day":60,"week":60,"month":50}
     say: The stock rose 20% in the month before the news. If word got out, the one-month premium of 60% says more about what the buyer paid. If the whole market rose, the one-day premium of 33.3% does. Compare the stock with the market to find out.
     (3 more like those above)
 
-  {"offer":30,"day":20,"week":20,"month":30}
-    say: The stock fell 33.3% in the month before the news. The one-day premium of 50% looks generous, and against the price a month earlier it is 0%.
+  {"offer":26,"day":20,"week":20,"month":30}
+    say: The stock fell 33.3% in the month before the news, so the one-day premium of 30% is measured from a low price. Against the price a month earlier it is -13.3%.
     (3 more like those above)
 
   {"offer":18,"day":20,"week":20,"month":20}
     say: The offer is 10% below the last price before the news. Owners rarely accept that unless the company is in trouble or the price had already jumped on rumors of a deal.
+    (3 more like those above)
+
+  {"offer":50,"day":35,"week":40,"month":35}
+    say: The stock went from $35.00 to $40.00 and back to $35.00 in the month before the news. Show all three premiums, and find out what moved it.
+    (3 more like those above)
+
+  {"offer":30,"day":20,"week":20,"month":30}
+    say: The stock fell 33.3% in the month before the news. The one-day premium of 50% looks generous, and against the price a month earlier it is 0%.
+    (3 more like those above)
+
+  {"offer":50,"day":36,"week":40,"month":35}
+    say: The stock went from $35.00 to $40.00 and then to $36.00 in the month before the news. Show all three premiums, and find out what moved it.
+    (3 more like those above)
+
+  {"offer":49.99,"day":50,"week":50,"month":50}
+    say: The offer is a little below the last price before the news. Owners rarely accept that unless the company is in trouble or the price had already jumped on rumors of a deal.
     (3 more like those above)
 
 == multiples.driveMultiple
@@ -1669,6 +2080,10 @@
     Paid out, 80.0%: To grow 4% on a return on equity of 20%, the company keeps 20% of its profit and can pay out the rest.  [1 - 4% / 20% = 80%]
     (1 more like those above)
 
+  {"growth":0.05,"roe":0.05,"costOfEquity":0.1}
+    Paid out, 0.0%: To grow 5% on a return on equity of 5%, the company has to keep all of its profit, so nothing is paid out.  [1 - 5% / 5% = 0%]
+    (1 more like those above)
+
   {"growth":-0.03,"roe":0.03,"costOfEquity":0.1}
     Paid out, 200.0%: A shrinking company needs less money in it, so it can pay out more than it earns.  [1 + 3% / 3% = 200%]
     (1 more like those above)
@@ -1678,6 +2093,10 @@
   {"growths":[0],"returns":[0.1],"years":5,"then":{"growth":0.03,"returns":0.1},"rate":0.1}
     xLabel: Growth for 5 years
     name: 10% return on new money
+
+  {"growths":[0],"returns":[0.1],"years":1,"then":{"growth":0.03,"returns":0.1},"rate":0.1}
+    xLabel: Growth for 1 year
+    (1 more like those above)
 
 == multiples.ltm
 
@@ -1708,6 +2127,10 @@
     Rest of this year, $0.0m: 12 months of this year are over, so none of it is still ahead.  [0/12 * $100m = $0m]
     (2 more like those above)
 
+  {"passed":11,"thisYear":100,"nextYear":100}
+    Rest of this year, $8.3m: 11 months of this year are over, so 1 of its 12 months is still ahead.  [1/12 * $100m = $8.3m]
+    (2 more like those above)
+
 == multiples.precedents
 
   [{"ev":1000,"metrics":{"ebitda":100}}], ["ebitda"]
@@ -1727,8 +2150,12 @@
     say: Use the median, 9x. The mean is 9.5x, because a few high numbers pull it up.
     (2 more like those above)
 
-  [{"ev":900,"metrics":{"ebitda":70}},{"ev":1300,"metrics":{"ebitda":150}},{"ev":2500,"metrics":{"ebitda":200}},{"ev":1400,"metrics":{"ebitda":100}}], ["ebitda"]
-    say: Use the median, 12.7x. The mean is 12x, because one low number, 8.67x, pulls it down.
+  [{"ev":900,"metrics":{"ebitda":70}},{"ev":1300,"metrics":{"ebitda":150}},{"ev":3000,"metrics":{"ebitda":200}},{"ev":1400,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: Use the median, 13.4x. The mean is 12.6x, because one low number, 8.67x, pulls it down.
+    (2 more like those above)
+
+  [{"ev":400,"metrics":{"ebitda":100}},{"ev":500,"metrics":{"ebitda":100}},{"ev":2000,"metrics":{"ebitda":100}},{"ev":2000,"metrics":{"ebitda":100}}], ["ebitda"]
+    say: The median is 12.5x and the mean is 12.3x. They are close, but the middle half of the deals runs from 4.75x to 20x. With numbers that far apart, look for the deals that are most like yours.
     (2 more like those above)
 
   [{"ev":400,"metrics":{"ebitda":50}},{"ev":600,"metrics":{"ebitda":80}},{"ev":1000,"metrics":{"ebitda":200}},{"name":"Yarrow Cloud","ev":1200,"metrics":{"ebitda":90}}], ["ebitda"]
@@ -1740,6 +2167,10 @@
     say: Use the median, 12.5x. The mean is 11.5x, because Ibis Logistics pulls it down.
     say: Ibis Logistics was bought for 7.78x, and the middle half of the deals runs from 11.3x to 12.7x. Look for a reason, such as an owner who had to sell or a one-off gain in its profit.
     (4 more like those above)
+
+  [{"name":"Aldermere Foods","ev":800,"metrics":{"ebitda":100}},{"name":"Mossgate Foods","ev":180,"metrics":{"ebitda":20}},{"name":"Lynwick Foods","ev":500,"metrics":{"ebitda":40}},{"name":"Juneberry Brands","ev":1500,"metrics":{"ebitda":200}}], ["ebitda"]
+    say: Use the median, 8.5x. The mean is 9.25x, because one high number, 12.5x, pulls it up.
+    (10 more like those above)
 
 == multiples.twoStage
 
@@ -1766,6 +2197,10 @@
 
   {"first":{"growth":-0.02,"returns":0.2},"years":1,"then":{"growth":-0.02,"returns":0.2},"rate":0.1}
     First years, 0.8x: For one year profit shrinks 2%, which frees some money on top. All of it, discounted, is worth this many times next year’s EBIT.
+    (2 more like those above)
+
+  {"first":{"growth":0.2,"returns":0.2},"years":30,"then":{"growth":-0.02,"returns":0.1},"rate":0.06}
+    First years, 0.0x: For 30 years profit grows 20% a year, and all of it goes back in to pay for that. Nothing is left, so these years add nothing.
     (2 more like those above)
 
   {"first":{"growth":0.03,"returns":0.1},"years":10,"then":{"growth":0.03,"returns":0.1},"rate":0.1,"da":0.2}
@@ -1822,6 +2257,9 @@
   0.1, 2, 5
     say: You are 4.9 points too low. 2x in 5 years is 14.9% a year.
 
+  2, 2, 0.5
+    say: You split the gain evenly over 0.5 years, which is 200% a year. But what you earn in part of a year earns more in the rest of it, so over a whole year it comes to 300%.
+
   0.15, 2, 5
     say: Spot on. 2x in 5 years is 14.9% a year.
     grade: spot on
@@ -1841,6 +2279,9 @@
   -0.1, 0.5, 5
     say: You split the loss evenly over 5 years, which is -10% a year. The same percent takes less away every year as the money shrinks, so it has to be -12.9%.
 
+  -1, 0.5, 0.5
+    say: You split the loss evenly over 0.5 years, which is -100% a year. But what you lose in part of a year leaves less to lose in the rest of it, so over a whole year it comes to -75%.
+
 == tvm.irrReport
 
   [0]
@@ -1852,14 +2293,14 @@
   [-100,100]
     say: The IRR is 0%. At that rate, what comes back is worth exactly what went in.
 
+  [0.5,-100,8]
+    say: There are 2 answers, -92% and more than 10,000%, because the cash changes direction more than once. Compare net present values here.
+
   [100,-200,200]
     say: There is no IRR. These flows are not worth zero at any rate. Compare net present values here.
 
   [-100,230,-100]
     say: There are 2 answers, -41.79% and 71.79%, because the cash changes direction more than once. Compare net present values here.
-
-  [0.5,-100,8,100,70,10]
-    say: There are 2 answers, 30.75% and more than 10,000%, because the cash changes direction more than once. Compare net present values here.
 
   [{"on":"2027-01-01","amount":-100},{"on":"2027-01-08","amount":60}]
     say: The IRR is close to -100%. At the exact rate, what comes back is worth exactly what went in. All of this happens within 7 days, so a rate for a whole year says little.
@@ -1885,6 +2326,10 @@
 
   {"riskFree":0.04,"beta":1,"premium":0.05,"size":0.01}
     Cost of equity, 10.0%: Add it to the risk-free rate, and add 1% because small companies are riskier than their betas show.  [4% + 5% + 1% = 10%]
+    (1 more like those above)
+
+  {"riskFree":0.04,"beta":0.8,"premium":0.06,"size":-0.01}
+    Cost of equity, 7.8%: Add it to the risk-free rate, and take off 1% because the very largest companies have earned a little less than their betas suggest.  [4% + 4.8% - 1% = 7.8%]
     (1 more like those above)
 
 == wacc.peerBeta
@@ -1975,92 +2420,3 @@
 
   {"riskFree":0.04,"premium":0.05,"unleveredBeta":1,"tax":0.3,"debtShares":[0.4,0.5]}
     say: WACC is lowest with the least debt on this list, 8.51% at 40%. More than that raises it.
-
-== multiples.dealPremiums
-
-  {"offer":50,"day":36,"week":40,"month":35}
-    say: The stock went from $35.00 to $40.00 and then to $36.00 in the month before the news. Show all three premiums, and find out what moved it.
-    One-day premium, 38.9%: Compare the offer with the last price before the news.  [$50.00 / $36.00 - 1 = 38.89%]
-    One-week premium, 25.0%: Compare it with the price a week before.  [$50.00 / $40.00 - 1 = 25%]
-    One-month premium, 42.9%: Compare it with the price a month before, when nobody should have known.  [$50.00 / $35.00 - 1 = 42.86%]
-
-  {"offer":45,"day":40,"week":42,"month":50}
-    say: The stock fell 20% in the month before the news, so the one-day premium of 12.5% is measured from a low price. Against the price a month earlier it is -10%.
-    (3 more like those above)
-
-== multiples.ntm
-
-  {"passed":11,"thisYear":100,"nextYear":120}
-    Rest of this year, $8.3m: 11 months of this year are over, so 1 of its 12 months is still ahead.  [1/12 * $100m = $8.3m]
-    Start of next year, $110.0m: Take 11 months of next year’s estimate to make up twelve.  [11/12 * $120m = $110m]
-    Together, $118.3m: Add the two. This treats every month of a year as equal, so a seasonal business needs its quarters instead.  [$8.3m + $110m = $118.3m]
-
-== multiples.growthChart
-
-  {"growths":[0],"returns":[0.1],"years":1,"then":{"growth":0.03,"returns":0.1},"rate":0.1}
-    xLabel: Growth for 1 year
-    name: 10% return on new money
-
-== multiples.precedents
-
-  [{"name":"Alder","ev":900,"metrics":{"ebitda":100}},{"name":"Birch","ev":1000,"metrics":{"ebitda":100}},{"name":"Cedar","ev":1000,"metrics":{"ebitda":100}},{"name":"Dogwood","ev":200,"metrics":{"ebitda":100}}], ["ebitda"]
-    say: Use the median, 9.5x. The mean is 7.75x, because Dogwood pulls it down.
-    say: Dogwood was bought for 2x, and the middle half of the deals runs from 7.25x to 10x. Look for a reason, such as an owner who had to sell or a one-off gain in its profit.
-    rows: 75th percentile
-    (1 more like those above)
-
-== returns.judgeGuess
-
-  2, 2, 0.5
-    say: You split the gain evenly over 0.5 years, which is 200% a year. But what you earn in part of a year earns more in the rest of it, so over a whole year it comes to 300%.
-
-  -1, 0.5, 0.5
-    say: You split the loss evenly over 0.5 years, which is -100% a year. But what you lose in part of a year leaves less to lose in the rest of it, so over a whole year it comes to -75%.
-
-== dcf.runDcf
-
-  {"forecast":[100],"rate":0.1,"terminal":{"growth":0},"claims":{"debt":1200,"cash":50},"stack":{"basicShares":10}}
-    label: Enterprise value
-    why: Start with the $1,000m the whole business is worth.
-    why: Lenders are paid before shareholders, so the $1,200m they are owed comes off.
-    why: The $50m of cash belongs to the shareholders on top of the business, so it goes back on.
-    label: Equity value
-    why: The claims come to $150m more than the business and its cash are worth, so the common shares have nothing.
-    Basic shares, 10.0m: Start with the 10m shares that exist today.
-    Diluted shares, 10.0m: Nothing else counts at this price.
-    Equity value, $0.0m: Multiply by the price.  [10m * $0.00 = $0m]
-    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
-    say: The claims ahead of the shareholders come to more than the business and its cash are worth. On these numbers the shares are worth nothing.
-    say: The terminal value is 91% of the total. Nearly all of the answer rests on what happens after year 1.
-    Forecast years, $90.9m: Discount the free cash flow of year 1 at 10%.  [$90.9m]
-    rows: Free cash flow
-    rows: Discount factor
-    rows: Worth today
-    Terminal value, by growth, $1,000.0m: After year 1, cash flow stays level forever, and the first one is $100m. Divide it by the discount rate.  [$100m / 10% = $1,000m]
-    Its value today, $909.1m: Bring it back to today with the last year’s factor.  [$1,000m / (1 + 10%)^1 = $909.1m]
-    Enterprise value, $1,000.0m: Add the two parts. This is what the business is worth to everyone who paid for it.  [$90.9m + $909.1m = $1,000m]
-    Equity value, ($150.0m): Take off what is owed to everyone who is paid before shareholders, and add the cash. That is below zero, so the shares are worth nothing, and those ahead of them are $150m short.  [$1,000m - $1,200m + $50m = -$150m]
-    Price per share, $0.00: Nothing is left for the shares.
-
-  {"forecast":[-10,-20],"rate":0.1,"terminal":{"growth":0.02}}
-    why: The business itself is worth less than nothing, so the common shares have nothing.
-    say: On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid. The shares are worth nothing.
-    say: Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value. Forecast further out, or use a multiple.
-    Forecast years, ($25.6m): Discount each year’s free cash flow at 10% and add up the results.  [-$9.1m - $16.5m = -$25.6m]
-    Terminal value, by growth, ($255.0m): After year 2 the company uses up cash every year. That starts at $20.4m and grows 2% a year forever. Divide it by the discount rate less the growth.  [-$20.4m / (10% - 2%) = -$255m]
-    (8 more like those above)
-
-== field.footballField
-
-  [{"label":"A","low":40,"high":50},{"label":"B","low":30,"high":60,"weight":0},{"label":"C","low":0,"high":5}], {"against":{"value":45}}
-    say: No two of the methods that count agree on any number. Find out why before you show this to anyone. Today’s price of $45.00 is inside the ranges for A and B, and above the range for C.
-    A, $45.00: Take the middle of the range.  [($40.00 + $50.00) / 2 = $45.00]
-    Weighted answer, $23.75: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $20.00 to $27.50. Show that range too, because the weights are an opinion.  [($45.00 + $2.50) / 2 = $23.75]
-    Against today’s price, (47.2%): That is 47.2% below today’s price of $45.00.  [$23.75 / $45.00 - 1 = -47.22%]
-    (1 more like those above)
-
-  [{"label":"A","low":90,"high":100},{"label":"B","low":50,"high":80,"weight":0},{"label":"C","low":70,"high":90},{"label":"D","low":90,"high":100}]
-    say: All 3 methods that count meet at $90.00, so start there.
-    A, $95.00: Take the middle of the range.  [($90.00 + $100.00) / 2 = $95.00]
-    Weighted answer, $90.00: The methods that count have the same weight here, so take their average. The same weights on the lows and on the highs give $83.33 to $96.67. Show that range too, because the weights are an opinion.  [($95.00 + $80.00 + $95.00) / 3 = $90.00]
-    (2 more like those above)

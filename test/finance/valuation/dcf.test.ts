@@ -344,7 +344,7 @@ describe('the tax savings on their own', () => {
     const flat: DcfDrivers = { revenue: 100, years: 2, growth: [0], ebitMargin: [0.1], da: [0], capex: [0], workingCapital: [0], tax: 0.25 }, heavy = { debt: [200], interestRate: 0.1, growth: 0 };
     const r = apv({ forecast: flat, ...heavy, unleveredCost: 0.1 });
     expect([r.unlevered.ev, r.shieldValue, r.ev].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([75, 25, 100]);
-    expect(r.steps[1].say).toBe('Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because they are about as safe as the debt.');
+    expect(r.steps[1].say).toBe('Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because they rise and fall with the profit.');
     // Shareholders pay 20 and get 2.5 back out of 7.5, forever: -10 at 20%.
     expect(leveredDcf({ forecast: flat, ...heavy, costOfEquity: 0.2 }).equity).toBeCloseTo(-50, 9);
     // The same business grows 10% a year after its one forecast year, and its debt with it. EBIT is 11 by then, so interest of 20 saves 2.75: 7.5 * 1.1 - 20 + 2.75 + 20 borrowed = 11, and 11 / (20% - 10%) = 110.
@@ -354,7 +354,7 @@ describe('the tax savings on their own', () => {
     const turns = apv({ forecast: { ...flat, ebitMargin: [-0.1, 0.1] }, debt: [40], interestRate: 0.1, growth: 0, unleveredCost: 0.1 });
     expect(turns.shields.map((s) => s.shield)).toEqual([0, 1]);
     expect(turns.shieldValue).toBeCloseTo(1 / 0.1 / 1.1, 9);
-    expect(turns.steps[1].say).toMatch(/^Interest is deductible, so it saves 25% of itself in tax every year\. In a year when profit is smaller than interest, the interest saves only the tax there was to pay\. /);
+    expect(turns.steps[1].say).toBe('Interest is deductible, so in a year with enough profit it saves 25% of itself in tax. In year 1 profit is smaller than interest, so interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%.');
     // Plain cash flows do not say what EBIT is, so there all of the interest counts.
     expect(apv({ forecast: [7.5, 7.5], tax: 0.25, ...heavy, unleveredCost: 0.1 }).shieldValue).toBeCloseTo(50, 9);
   });

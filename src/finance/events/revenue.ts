@@ -79,7 +79,7 @@ export const REVENUE: EventKind[] = [
     stages: [
       {
         name: 'Sells the cards',
-        ask: (v) => `A store sells ${$(v.amount)} of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are. What happens on the three statements?`,
+        ask: (v) => `A store sells ${$(v.amount)} of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are used. What happens on the three statements?`,
         entry: (v) => ({ postings: [dr('cash', v.amount), cr('deferredRevenue', v.amount)] }),
         why: (v) => ({
           'cf.deferredRevenue': `Shoppers paid ${$(v.amount)} and have not picked anything yet, so the cash is in before the revenue.`,
@@ -105,7 +105,7 @@ export const REVENUE: EventKind[] = [
       },
       {
         name: 'The rest are never used',
-        ask: (v) => `Years later, ${$(v.amount * (1 - v.used))} of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. Assume the tax is due now, at ${pct(v.tax)}. What happens?`,
+        ask: (v) => `Years later, ${$(v.amount * (1 - v.used))} of a store’s gift cards are still unused, and it has become clear that nobody will ever use them. The store had not counted on that. Assume the tax is due now, at ${pct(v.tax)}. What happens?`,
         entry: (v) => { const rest = v.amount * (1 - v.used); return { postings: [dr('deferredRevenue', rest), cr('revenue', rest)], tax: v.tax }; },
         why: (v, c) => ({
           'is.revenue': `Nobody is coming for the last ${$(c.of('is.revenue'))}, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.`,

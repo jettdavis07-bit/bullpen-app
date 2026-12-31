@@ -25,7 +25,7 @@ export function capm(i: Capm): { value: number; steps: Working[] } {
   const value = costOfEquity(i), risk = i.beta * i.premium;
   return { value, steps: [
     work('Pay for market risk', risk, 'pct', `The whole market has to pay ${pct(i.premium)} above the risk-free rate. ${i.beta < 0 ? `A beta of ${num(i.beta)} means this stock tends to move against the market. That makes a portfolio safer, so investors accept less for it.` : `A beta of ${num(i.beta)} means this stock carries ${num(i.beta)} times that risk.`}`, `${num(i.beta)} * ${pct(i.premium)} = ${pct(risk)}`),
-    work('Cost of equity', value, 'pct', i.size ? `Add it to the risk-free rate, and add ${pct(i.size)} because small companies are riskier than their betas show.` : 'Add it to the risk-free rate.', `${plus([i.riskFree, risk, ...(i.size ? [i.size] : [])], pct)} = ${pct(value)}`),
+    work('Cost of equity', value, 'pct', !i.size ? 'Add it to the risk-free rate.' : i.size > 0 ? `Add it to the risk-free rate, and add ${pct(i.size)} because small companies are riskier than their betas show.` : `Add it to the risk-free rate, and take off ${pct(-i.size)} because the very largest companies have earned a little less than their betas suggest.`, `${plus([i.riskFree, risk, ...(i.size ? [i.size] : [])], pct)} = ${pct(value)}`),
   ] };
 }
 

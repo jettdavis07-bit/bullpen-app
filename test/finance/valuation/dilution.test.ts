@@ -97,7 +97,7 @@ describe('price and share count together', () => {
   it('leaves nothing for the shares when the claims ahead are bigger', () => {
     expect(solvePrice(STACK, -50).price).toBe(0);
     expect(solvePrice(STACK, 150).price).toBe(0); // holders of the $200m convertible take it all
-    expect(solvePrice(STACK, 150).steps[0].say).toBe('Nothing is left for the shares once everyone ahead of them has been paid.');
+    expect(solvePrice(STACK, 150).steps[0].say).toBe('Nothing is left for the shares.');
   });
   it('says what the first guess leaves out', () => {
     const guess = (stack: Stack) => solvePrice(stack, 5650).steps.find((s) => s.label === 'First guess')!;

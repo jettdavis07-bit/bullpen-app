@@ -209,7 +209,7 @@
     why: The claims take all that the business and its cash are worth, so nothing is left for the common shares.
     why: The price of $0.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
     Convertible at $40.00, 0.0m: The price of $0.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
-    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
+    Price per share, $0.00: Nothing is left for the shares.
     (6 more like those above)
 
   500, {}, {"basicShares":100,"options":[{"count":10,"strike":20}],"rsus":2,"convertibles":[{"principal":200,"conversionPrice":40}]}
@@ -378,7 +378,7 @@
     Basic shares, 90.0m: Start with the 90m shares that exist today.
     Diluted shares, 90.0m: Nothing else counts at this price.
     Equity value, $0.0m: Multiply by the price.  [90m * $0.00 = $0m]
-    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
+    Price per share, $0.00: Nothing is left for the shares.
 
   {"basicShares":100,"rsus":2}, 1000
     Restricted stock, 2.0m: Restricted stock costs its holders nothing, so all 2m shares count.

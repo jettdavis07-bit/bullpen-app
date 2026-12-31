@@ -89,9 +89,9 @@ describe('words with a number, a side or a reason in them', () => {
     expect(at(run({}), 'Forecast years')).toBe('Discount each year’s free cash flow at 10% and add up the results.');
     expect([0.02, 0, -0.02].map((g) => at(run({}, g), 'Terminal value, by growth').split(',')[1])).toEqual([' cash flow grows 2% a year forever', ' cash flow stays level forever', ' cash flow shrinks 2% a year forever']);
     const owners = (debt: number, growth: number) => at(leveredDcf({ forecast: [100], tax: 0.25, costOfEquity: 0.12, debt: [debt], interestRate: 0.05, growth }), 'Terminal value').split('shareholders, ')[1];
-    // A loss that goes on is money that shareholders put in, and it cannot make the shares worth something.
+    // Cash below zero is money that shareholders put in. It need not be a loss: the money can go into growth.
     const flat = { revenue: 100, years: 2, growth: [0], ebitMargin: [0.1], da: [0], capex: [0], workingCapital: [0], tax: 0.25 }, pays = (growth: number) => at(leveredDcf({ forecast: flat, debt: [200], interestRate: 0.1, growth, costOfEquity: 0.2 }), 'Terminal value');
-    expect(pays(0)).toBe('The year after, shareholders have to put in $10m, and that stays level from there. Debt moves with it. A loss that goes on forever cannot give the shares a value, so forecast further out.');
+    expect(pays(0)).toBe('The year after, shareholders have to put in $10m, and that stays level from there. Debt moves with it. Shareholders cannot go on putting in cash forever, so this says little about the later years. Forecast further out, until cash reaches them.');
     expect(at(leveredDcf({ forecast: [5], tax: 0.25, costOfEquity: 0.1, debt: [0], interestRate: 0.05, growth: 0 }), 'Cash to shareholders')).toBe('There is no debt, so all of the free cash flow is for shareholders. Discount it at the 10% cost of equity.');
     expect(at(leveredDcf({ forecast: [0], tax: 0.25, costOfEquity: 0.1, debt: [0], interestRate: 0.05, growth: 0 }), 'Terminal value')).toBe('The year after, nothing reaches shareholders, and it stays that way.');
     const adds = (debt: number, claims = {}) => at(leveredDcf({ forecast: [100], tax: 0.25, costOfEquity: 0.1, debt: [debt], interestRate: 0.05, growth: 0, claims }), 'Equity value');
@@ -177,7 +177,7 @@ describe('words with a number, a side or a reason in them', () => {
     const say = (offer: number, day: number, month: number) => M.dealPremiums({ offer, day, week: day, month }).say;
     expect(say(26, 20, 19.5)).toBe('The stock hardly moved in the month before the news, so the one-day premium is a fair one to quote.');
     expect(say(26, 20, 16)).toBe('The stock rose 25% in the month before the news. If word got out, the one-month premium of 62.5% says more about what the buyer paid. If the whole market rose, the one-day premium of 30% does. Compare the stock with the market to find out.');
-    expect(say(26, 20, 25)).toBe('The stock fell 20% in the month before the news. The one-day premium of 30% looks generous, and against the price a month earlier it is 4%.');
+    expect(say(26, 20, 25)).toBe('The stock fell 20% in the month before the news, so the one-day premium of 30% is measured from a low price. Against the price a month earlier it is 4%.');
     expect(say(45, 40, 50)).toBe('The stock fell 20% in the month before the news, so the one-day premium of 12.5% is measured from a low price. Against the price a month earlier it is -10%.');
     expect(say(70, 54.9, 50)).toMatch(/^The stock rose 9\.8% in the month before the news\./);
     // The first and the last price are close, and the one in between is not.
