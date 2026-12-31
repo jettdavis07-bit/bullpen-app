@@ -78,14 +78,15 @@
   {"coupon":0.04,"years":9}, 0.04, 0
     say: Yields do not move, so the price does not either.
     Estimate, 0.0%: Multiply the duration by the change in yield. The price goes the other way, so put a minus sign in front.  [-7.44 * 0% = 0%]
-    Real price, $100.00: Price the bond again at 4%. It goes from $100.00 to $100.00.
+    Real price, $100.00: The yield is the same, so the price is too.
     Real change, 0.0%: Compare the two prices.  [$100.00 / $100.00 - 1 = 0%]
-    Missed, $0.00: The estimate is right to the cent, because the move is small.
+    Missed, $0.00: The estimate is right to the cent here.
 
   {"coupon":0.04,"years":9}, 0.04, 0.01
     say: If yields rise from 4% to 5%, the price goes from $100.00 to $92.89, a change of -7.11%. Duration says -7.44%.
+    Real price, $92.89: Price the bond again at 5%. It goes from $100.00 to $92.89.
     Missed, $0.33: The estimate gives $92.56. The real price is $0.33 better, and that is what convexity means.
-    (3 more like those above)
+    (2 more like those above)
 
   {"coupon":0.04,"years":9}, 0.04, -0.03
     say: If yields fall from 4% to 1%, the price goes from $100.00 to $125.70, a change of 25.7%. Duration says 22.31%.
@@ -157,7 +158,7 @@
     (3 more like those above)
 
   {"coupon":0.1,"years":0.5,"perYear":2}, 0.02
-    Full price, $103.96: Only one payment is left. Divide it by one plus the yield.  [($100.00 + $5.00) / (1 + 2% / 2) = $103.96]
+    Full price, $103.96: Only one payment is left. Divide it by one plus the yield for a period.  [($100.00 + $5.00) / (1 + 2% / 2) = $103.96]
     (1 more like those above)
 
   {"coupon":0.06,"years":4.8,"perYear":2}, 0.02
@@ -200,7 +201,7 @@
     (2 more like those above)
 
   {"coupon":0.01,"years":1,"perYear":2}, 0.05
-    Average wait, 1.0 years: Weight the wait for each payment by what it is worth today. The average is 1 year, which is less than 1 year because the coupons bring some of the money back sooner.
+    Average wait, 1.0 years: Weight the wait for each payment by what it is worth today. The average is just under 1 year, because the coupons bring a little of the money back sooner.
     (2 more like those above)
 
 == credit/bond.yieldsOf
@@ -247,7 +248,7 @@
 
   {"amount":500,"price":50,"average":80,"existing":200}
     say: The company pays $500m and gets 6.25m shares at $80.00 each. It had 8m on the first day, so it gives 1.75m back or pays for them.
-    First day, 8.0m: The company pays all $500m. The bank hands over 80% of it in shares at today’s price, which it borrows.  [$500m * 80% / $50.00 = 8m]
+    First day, 8.0m: The company pays all $500m. The bank borrows shares and hands over 80% of the money’s worth at today’s price.  [$500m * 80% / $50.00 = 8m]
     In all, 6.3m: The stock averages $80.00 while the bank buys.  [$500m / $80.00 = 6.25m]
     At the end, (1.8m): The stock rose so much that the company got too many on the first day. It gives some back, or pays the bank.  [6.25m - 8m = -1.75m]
 
@@ -258,8 +259,9 @@
 
   {"amount":500,"price":50,"average":50,"upfront":0,"existing":200}
     say: The company pays $500m and gets 10m shares at $50.00 each. All of them come at the end. Had the average price been higher, it would have got fewer.
+    First day, 0.0m: The company pays all $500m, and the bank hands over nothing yet.  [$500m * 0% / $50.00 = 0m]
     At the end, 10.0m: The bank hands over the rest.  [10m - 0m = 10m]
-    (2 more like those above)
+    (1 more like those above)
 
   {"amount":500,"price":50,"average":50,"existing":200,"netIncome":0}
     say: The company pays $500m and gets 10m shares at $50.00 each. 80% of them come on the first day, so the share count falls at once. Had the average price been higher, it would have got fewer.
@@ -271,26 +273,26 @@
     (3 more like those above)
 
   {"amount":500,"price":50,"average":50,"existing":200,"netIncome":400}
-    Earnings per share, $2.11: The same profit is spread over fewer shares. It was $2.00.  [$400m / 190m = $2.11]
+    Earnings per share, $2.11: The same profit is spread over fewer shares. It was $2.00. This leaves out what the $500m would have earned.  [$400m / 190m = $2.11]
     (4 more like those above)
 
   {"amount":500,"price":50,"average":50,"existing":200,"netIncome":-100}
-    Earnings per share, ($0.53): The same loss is spread over fewer shares, so it is bigger for each of them than the $0.50 before.  [-$100m / 190m = -$0.53]
+    Earnings per share, ($0.53): The same loss is spread over fewer shares, so it is bigger for each of them than the $0.50 before. This leaves out what the $500m would have earned.  [-$100m / 190m = -$0.53]
     (4 more like those above)
 
 == credit/equity.convertibleBond
 
   {"amount":500,"coupon":0,"years":1,"straight":0.07,"stock":20,"conversionPrice":20}
-    say: Each $1,000 can become 50 shares, so holders are agreeing to $20.00 a share when the stock is at $20.00. In return the company pays 0% and not 7%, which saves $35m a year.
+    say: Each $1,000 can become 50 shares, so holders are agreeing to $20.00 a share when the stock is at $20.00. For the right to swap, holders accept 0% and not 7%, which saves the company $35m a year.
     Shares for each $1,000, 50.0: Divide by the price at which it converts.  [1000 / $20.00 = 50]
     Conversion premium, 0.0%: The stock is at the conversion price, so the shares are worth just the money that was lent.  [$20.00 / $20.00 - 1 = 0%]
     Parity, $1,000.00: What the shares would fetch today.  [50 * $20.00 = $1,000.00]
     Bond floor, $934.58: What it would be worth with no right to convert: its payments at the 7% a normal bond pays.
     Interest saved a year, $35.0m: What a normal bond would cost, less what this one does.  [$500m * (7% - 0%) = $35m]
-    Even at the end, $21.40: Add the interest saved over 1 year, for each share. Above this price a normal bond would have been the cheaper one.  [$20.00 + $35m / 25m = $21.40]
+    Even at the end, $21.40: Add the interest saved over 1 year, for each share. Above this price a normal bond would have been the cheaper one, before tax.  [$20.00 + $35m / 25m = $21.40]
 
   {"amount":500,"coupon":0.06,"years":7,"straight":0.07,"stock":8,"conversionPrice":8}
-    Even at the end, $8.56: Add the interest saved over 7 years, for each share. Above this price a normal bond would have been the cheaper one.  [$8.00 + $35m / 62.5m = $8.56]
+    Even at the end, $8.56: Add the interest saved over 7 years, for each share. Above this price a normal bond would have been the cheaper one, before tax.  [$8.00 + $35m / 62.5m = $8.56]
     (6 more like those above)
 
   {"amount":50,"coupon":0.02,"years":7,"straight":0.07,"stock":50,"conversionPrice":45}
@@ -358,7 +360,7 @@
     say: At $18.00 the banks buy the 1.5m shares they owe in the market. The company raises $200m, and the banks make $3m on top of their usual part.
     Taken from the company, 0.0m: The stock is at $18.00. Nobody pays the company $20.00 for that, so the option is left to run out.
     Bought in the market, 1.5m: They buy what they owe in the market. That buying helps to hold the price up in the first weeks.
-    The company raises, $200.0m: It raises what it set out to raise, and the number of shares does not change.  [10m * $20.00 = $200m]
+    The company raises, $200.0m: It raises what it set out to raise, and no extra shares come on top.  [10m * $20.00 = $200m]
     The banks make, $3.0m: They sold high and bought back lower. This is apart from their usual part of the sale.  [1.5m * ($20.00 - $18.00) = $3m]
     (1 more like those above)
 
@@ -388,20 +390,20 @@
 == credit/equity.ipo
 
   {"existing":40,"primary":9,"price":30}
-    say: The company sells 9m shares at $30.00 and keeps $251.1m after the banks’ part. It is worth $1,470m afterward, and the new holders own 18.37%.
+    say: The company sells 9m shares at $30.00 and keeps $251.1m after the banks’ part. All its shares are worth $1,470m afterward, and the new holders own 18.37%.
     Pre-money, $1,200.0m: The shares there were before, at the price of the sale.  [40m * $30.00 = $1,200m]
     Sold, $270.0m: Buyers take 9m shares, and all of them are new.  [9m * $30.00 = $270m]
     After the banks’ part, $251.1m: The banks keep 7%.  [$270m * (1 - 7%) = $251.1m]
-    Post-money, $1,470.0m: Count the new shares as well. That is what the whole company is worth once their money is in.  [49m * $30.00 = $1,470m]
+    Post-money, $1,470.0m: Count the new shares as well. That is what all the shares are worth once the new money is in.  [49m * $30.00 = $1,470m]
     What the buyers own, 18.4%: Their shares out of all the shares there are afterward.  [9m / 49m = 18.37%]
 
   {"existing":30,"primary":8,"price":30,"close":26}
-    say: The company sells 8m shares at $30.00 and keeps $223.2m after the banks’ part. It is worth $1,140m afterward, and the new holders own 21.05%. The stock then fell 13.33%.
+    say: The company sells 8m shares at $30.00 and keeps $223.2m after the banks’ part. All its shares are worth $1,140m afterward, and the new holders own 21.05%. The stock then fell 13.33%.
     Better than the market, $32.0m: The stock closed at $26.00, so the sellers got more than the market would have paid a day later.  [8m * ($30.00 - $26.00) = $32m]
     (5 more like those above)
 
   {"existing":30,"primary":8,"price":20,"close":30}
-    say: The company sells 8m shares at $20.00 and keeps $148.8m after the banks’ part. It is worth $760m afterward, and the new holders own 21.05%. The stock then rose 50%, which left $80m on the table.
+    say: The company sells 8m shares at $20.00 and keeps $148.8m after the banks’ part. All its shares are worth $760m afterward, and the new holders own 21.05%. The stock then rose 50%, which left $80m on the table.
     Left on the table, $80.0m: People were ready to pay $30.00 a day later. The gain went to whoever got shares.  [8m * ($30.00 - $20.00) = $80m]
     (5 more like those above)
 
@@ -422,24 +424,25 @@
     (6 more like those above)
 
   {"existing":40,"primary":6,"secondary":4,"price":20}
-    say: The company sells 6m of the 10m shares at $20.00 and keeps $111.6m after the banks’ part. It is worth $920m afterward, and the new holders own 21.74%.
+    say: The company sells 6m of the 10m shares at $20.00 and keeps $111.6m after the banks’ part. All its shares are worth $920m afterward, and the new holders own 21.74%.
     Sold, $200.0m: Buyers take 10m shares: 6m new ones and 4m from owners.  [10m * $20.00 = $200m]
-    To the company, $120.0m: Only the new shares bring the company cash. The other $80m goes to the owners who sold.  [6m * $20.00 = $120m]
+    To the company, $120.0m: Only the new shares bring the company cash. The other $80m is for the owners who sold, and the banks take their part from that too.  [6m * $20.00 = $120m]
     (4 more like those above)
 
   {"existing":40,"primary":0,"price":20,"secondary":5}
-    say: Owners sell 5m shares at $20.00, and the company gets no cash. It is worth $800m afterward, and the new holders own 12.5%.
-    Post-money, $800.0m: No new shares, so the company is worth the same after as before.  [40m * $20.00 = $800m]
-    (4 more like those above)
+    say: Owners sell 5m shares at $20.00, and the company gets no cash. All its shares are worth $800m afterward, and the new holders own 12.5%.
+    To the company, $0.0m: Only new shares would bring the company cash, and there are none. The $100m is for the owners who sold, and the banks take their part from that too.  [0m * $20.00 = $0m]
+    Post-money, $800.0m: There are no new shares, so all of them together are worth the same after as before.  [40m * $20.00 = $800m]
+    (3 more like those above)
 
 == credit/equity.ipoRange
 
   {"existing":80,"primary":20}, 20, 20
-    say: The company sells 20m shares at $20.00 and keeps $372m after the banks’ part. It is worth $2,000m afterward, and the new holders own 20%.
+    say: The company sells 20m shares at $20.00 and keeps $372m after the banks’ part. All its shares are worth $2,000m afterward, and the new holders own 20%.
     Pre-money, $1,600.0m: The shares there were before, at the price of the sale.  [80m * $20.00 = $1,600m]
     Sold, $400.0m: Buyers take 20m shares, and all of them are new.  [20m * $20.00 = $400m]
     After the banks’ part, $372.0m: The banks keep 7%.  [$400m * (1 - 7%) = $372m]
-    Post-money, $2,000.0m: Count the new shares as well. That is what the whole company is worth once their money is in.  [100m * $20.00 = $2,000m]
+    Post-money, $2,000.0m: Count the new shares as well. That is what all the shares are worth once the new money is in.  [100m * $20.00 = $2,000m]
     What the buyers own, 20.0%: Their shares out of all the shares there are afterward.  [20m / 100m = 20%]
     (12 more like those above)
 
@@ -597,12 +600,13 @@
     say: Whatever the base rate does, the company pays 12% on $600m, which is $72m a year.
     Interest on the loan, year 1, $54.0m: The loan still floats.  [$600m * (4% + 5%) = $54m]
     Settled on the swap, year 1, ($18.0m): The bank pays the base rate and the company pays the fixed one. The company owes the difference.  [$600m * (4% - 7%) = -$18m]
-    All in, year 1, $72.0m: Interest on the loan less what comes in on the swap.  [$54m + $18m = $72m]
+    All in, year 1, $72.0m: Interest on the loan plus what the company pays on the swap.  [$54m + $18m = $72m]
     Rate it really pays, 12.0%: The base rate cancels out. What stays is the fixed rate and the margin.  [7% + 5% = 12%]
 
   {"notional":700,"fixed":0.01,"margin":0.03,"bases":[0.02]}
     Settled on the swap, year 1, $7.0m: The bank pays the base rate and the company pays the fixed one. The bank owes the difference.  [$700m * (2% - 1%) = $7m]
-    (4 more like those above)
+    All in, year 1, $28.0m: Interest on the loan less what comes in on the swap.  [$35m - $7m = $28m]
+    (3 more like those above)
 
 == credit/rates.swapValue
 
@@ -704,11 +708,11 @@
     (1 more like those above)
 
   {"ebitda":80,"debt":0,"workingCapital":-10}
-    Free cash flow, $70.0m: What is left after tax and working capital.  [$80m - $20m + $10m = $70m]
+    Free cash flow, $70.0m: What is left after tax, with the cash that working capital brings in.  [$80m - $20m + $10m = $70m]
     (1 more like those above)
 
   {"ebitda":30,"debt":90,"rate":0.1,"capex":8}
-    After capital spending, 2.4x: Equipment has to be replaced before lenders are paid, so take that off first.  [($30m - $8m) / $9m = 2.44x]
+    After capital spending, 2.4x: Worn equipment has to be replaced, and that money cannot pay interest as well.  [($30m - $8m) / $9m = 2.44x]
     Fixed charge coverage, 2.1x: Take off tax as well.  [($30m - $8m - $3.25m) / $9m = 2.08x]
     Free cash flow, $9.8m: What is left after interest, tax, and capital spending.  [$30m - $9m - $3.25m - $8m = $9.75m]
     (3 more like those above)
@@ -742,7 +746,7 @@
     (4 more like those above)
 
   {"ebitda":10,"debt":0,"capex":30,"workingCapital":-5}
-    Free cash flow, ($15.0m): What is left after capital spending and working capital.  [$10m - $30m + $5m = -$15m]
+    Free cash flow, ($15.0m): What is left after capital spending, with the cash that working capital brings in.  [$10m - $30m + $5m = -$15m]
     (1 more like those above)
 
   {"ebitda":200,"debt":500,"rate":0.04,"workingCapital":3}
@@ -765,19 +769,22 @@
     Free cash flow, $40.4m: What is left after interest, tax, capital spending, and working capital.  [$70m - $1.8m - $16.8m - $1m - $10m = $40.4m]
     (5 more like those above)
 
-  {"ebitda":20,"debt":800,"rate":0.1,"capex":30,"workingCapital":4}
-    Free cash flow, ($94.0m): What is left after interest, capital spending, and working capital.  [$20m - $80m - $30m - $4m = -$94m]
-    (4 more like those above)
-
   {"ebitda":50,"debt":600,"rate":0.07,"workingCapital":6,"depreciation":20}
     Free cash flow, $2.0m: What is left after interest and working capital.  [$50m - $42m - $6m = $2m]
     (3 more like those above)
+
+  {"ebitda":20,"debt":800,"rate":0.1,"cash":30,"capex":30,"workingCapital":4}
+    Free cash flow, ($94.0m): What is left after interest, capital spending, and working capital.  [$20m - $80m - $30m - $4m = -$94m]
+    Free cash flow to debt, (11.8%): This year leaves nothing to repay debt with. The cash in the bank covers part of it, and the rest has to be borrowed again when it falls due.  [(-$94m) / $800m = -11.75%]
+    (4 more like those above)
 
 == credit/ratios.scorecard
 
   {"ebitda":-10,"debt":0}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at CCC-, because there is no EBITDA to carry any debt. The rest speaks for less, but the scale stops there, so it ends at CCC-, which is high yield.
     why: The company does not earn anything yet. One lost customer or one bad plant can decide the year.
+    label: Free cash flow
+    why: The company spends more cash than it makes, so it will have to borrow.
 
   {"ebitda":2000,"debt":0}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest speaks for more, but the scale stops there, so it ends at AA, which is investment grade.
@@ -789,19 +796,13 @@
 
   {"ebitda":49,"debt":60,"rate":0.07}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at A, because debt is 1.22x EBITDA and interest is covered 11.7x. The rest does not move it in the end, so it ends at A, which is investment grade.
-    label: Free cash flow
     why: Free cash flow is 56% of the debt, so the company can pay it down quickly by itself.
-    (1 more like those above)
+    (2 more like those above)
 
   {"ebitda":90,"debt":700,"rate":0.09}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at CCC+, because debt is 7.78x EBITDA and interest is covered 1.43x. The rest moves it 1 notch down, so it ends at CCC, which is high yield.
     why: Free cash flow is 2.89% of the debt, so almost none of it gets repaid.
     (1 more like those above)
-
-  {"ebitda":30,"debt":800,"rate":0.07}
-    Our own scorecard, made for teaching. It is not a real rating.: It starts at CCC-, because debt is 26.7x EBITDA and interest is covered 0.54x. The rest speaks for less, but the scale stops there, so it ends at CCC-, which is high yield.
-    why: The company spends more cash than it makes, so its debt grows even if nothing goes wrong.
-    (2 more like those above)
 
   {"ebitda":100,"debt":20,"rate":0.07}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because debt is 0.2x EBITDA and interest is covered 71.4x. The rest speaks for more, but the scale stops there, so it ends at AA, which is investment grade.
@@ -942,6 +943,11 @@
     Our own scorecard, made for teaching. It is not a real rating.: It starts at BB+, because debt is 4.44x EBITDA and interest is covered 7.5x. The rest moves it 1 notch down, so it ends at BB, which is high yield.
     (1 more like those above)
 
+  {"ebitda":30,"debt":800,"rate":0.07,"cash":60}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at CCC-, because debt is 26.7x EBITDA and interest is covered 0.54x. The rest speaks for less, but the scale stops there, so it ends at CCC-, which is high yield.
+    why: The company spends more cash than it makes, so it has to use up its cash or borrow more even if nothing goes wrong.
+    (2 more like those above)
+
   {"ebitda":80,"debt":400,"rate":0.1,"capex":30}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at B, because debt is 5x EBITDA and interest is covered 2x. The rest moves it 1 notch down, so it ends at B-, which is high yield.
     (2 more like those above)
@@ -956,7 +962,8 @@
 
   {"ebitda":20,"debt":10,"rate":0.09,"capex":30}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA-, because debt is 0.5x EBITDA and interest is covered 22.2x. The rest moves it 3 notches down, so it ends at A-, which is investment grade.
-    (3 more like those above)
+    why: The company spends more cash than it makes, so it has to borrow more even if nothing goes wrong.
+    (2 more like those above)
 
   {"ebitda":45,"debt":150,"rate":0.1,"capex":40}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at BB, because debt is 3.33x EBITDA and interest is covered 3x. The rest moves it 3 notches down, so it ends at B, which is high yield.
@@ -1009,7 +1016,7 @@
     (1 more like those above)
 
   {"ebitda":200,"debt":700,"interest":50}, {"worstFall":0}
-    why: EBITDA has not fallen in any year. The ratios look the same in a bad year.
+    why: EBITDA has not fallen in any year, so lenders can count on it.
     (3 more like those above)
 
   {"ebitda":200,"debt":600,"interest":50}, {"worstFall":1}
@@ -1020,28 +1027,24 @@
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest moves it 3 notches down, so it ends at A, which is investment grade.
     why: In its worst year EBITDA fell by 50%. A year like that is easier without debt, but it can come again.
     label: Owners take the cash
-    why: The owners take out spare cash, so little of it is there when a bad year comes.
+    why: The owners take cash out, so little of it is there when a bad year comes.
 
   {"ebitda":40,"debt":100,"rate":0.05,"capex":10,"tax":14}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB, because debt is 2.5x EBITDA and interest is covered 8x. The rest moves it 1 notch down, so it ends at BBB-, which is investment grade.
     (1 more like those above)
 
   {"ebitda":2000,"debt":2000,"interest":80}, {"worstFall":0.05}
-    why: In its worst year EBITDA fell by only 5%. The ratios look the same in a bad year.
+    why: In its worst year EBITDA fell by only 5%, so the ratios get only a little worse in a bad year.
     (4 more like those above)
-
-  {"ebitda":300,"debt":0}, {"biggestCustomer":0.4,"paysOut":true}
-    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest moves it 2 notches down, so it ends at A+, which is investment grade.
-    label: One big customer
-    why: One customer brings in 40% of revenue. If it leaves, the ratios of last year mean little.
-    (2 more like those above)
 
   {"ebitda":70,"debt":70,"rate":0.07,"capex":42,"depreciation":9}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at A+, because debt is 1x EBITDA and interest is covered 14.3x. The rest does not move it in the end, so it ends at A+, which is investment grade.
 
   {"ebitda":200,"debt":0}, {"worstFall":0.1,"biggestCustomer":0.4}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest does not move it in the end, so it ends at AA, which is investment grade.
-    (3 more like those above)
+    label: One big customer
+    why: One customer brings in 40% of revenue. If it leaves, the ratios of last year mean little.
+    (1 more like those above)
 
   {"ebitda":49,"debt":60,"rate":0.07,"capex":40,"workingCapital":-3}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at A, because debt is 1.22x EBITDA and interest is covered 11.7x. The rest moves it 1 notch down, so it ends at A-, which is investment grade.
@@ -1051,24 +1054,31 @@
     Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB+, because debt is 1.64x EBITDA and interest is covered 8.49x. The rest moves it 1 notch down, so it ends at BBB, which is investment grade.
     (2 more like those above)
 
+  {"ebitda":200,"debt":50,"interest":4}, {"worstFall":0.9,"biggestCustomer":0.4}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because debt is 0.25x EBITDA and interest is covered 50x. The rest moves it 2 notches down, so it ends at A+, which is investment grade.
+    why: In its worst year EBITDA fell by 90%. The same debt would then be 2.5x EBITDA.
+    (4 more like those above)
+
   {"ebitda":200,"debt":0}, {"worstFall":0.1,"biggestCustomer":0.4,"paysOut":true}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest moves it 1 notch down, so it ends at AA-, which is investment grade.
+    (5 more like those above)
+
+  {"ebitda":265,"debt":600,"interest":50}, {"worstFall":0.9,"biggestCustomer":0.4}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB-, because debt is 2.26x EBITDA and interest is covered 5.3x. The rest moves it 2 notches down, so it ends at BB, which is high yield.
     (5 more like those above)
 
   {"ebitda":50,"debt":40,"rate":0.05,"capex":35,"workingCapital":6,"depreciation":30}
     Our own scorecard, made for teaching. It is not a real rating.: It starts at AA-, because debt is 0.8x EBITDA and interest is covered 25x. The rest does not move it in the end, so it ends at AA-, which is investment grade.
 
-  {"ebitda":200,"debt":450,"interest":36}, {"worstFall":0.5,"dueSoon":0.4,"biggestCustomer":0.4}
-    Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB, because debt is 2.25x EBITDA and interest is covered 5.56x. The rest moves it 3 notches down, so it ends at BB, which is high yield.
-    why: In its worst year EBITDA fell by 50%. The same debt would then be 4.5x EBITDA.
-    label: Debt due soon
-    why: 40% of the debt falls due within two years. The company needs lenders to be in a good mood at the right time.
-    (4 more like those above)
+  {"ebitda":240,"debt":200,"interest":20}, {"worstFall":0.9,"biggestCustomer":0.4,"paysOut":true}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at A+, because debt is 0.83x EBITDA and interest is covered 12x. The rest moves it 3 notches down, so it ends at BBB+, which is investment grade.
+    why: The owners take cash out, so lenders should not count on the debt falling.
+    (6 more like those above)
 
-  {"ebitda":200,"debt":100,"interest":10}, {"worstFall":1,"dueSoon":0.4,"biggestCustomer":0.4,"paysOut":true}
-    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA-, because debt is 0.5x EBITDA and interest is covered 20x. The rest moves it 4 notches down, so it ends at BBB+, which is investment grade.
-    why: The owners take out spare cash instead of repaying debt, so lenders should not count on the debt falling.
-    (8 more like those above)
+  {"ebitda":30,"debt":200,"interest":20}, {"worstFall":0.5,"dueSoon":0.5,"biggestCustomer":0.3,"paysOut":true}
+    label: Debt due soon
+    why: 50% of the debt falls due within two years. The company needs lenders to be in a good mood at the right time.
+    (7 more like those above)
 
 == credit/ratios.stress
 
@@ -1080,18 +1090,17 @@
     Free cash flow, $19.5m: What is left after interest and tax.  [$40m - $14m - $6.5m = $19.5m]
     Free cash flow to debt, 9.8%: The part of the debt one year could repay. At this pace all of it takes 10.3 years.  [$19.5m / $200m = 9.75%]
     EBITDA, $40.0m: It stays where it is.  [$40m * (1 - 0%) = $40m]
-    Debt to EBITDA, 5.0x: The debt is the same, so the ratio goes from 5x to 5x.  [$200m / $40m = 5x]
-    EBITDA to interest, 2.9x: The interest is the same as well. It was covered 2.86x.  [$40m / $14m = 2.86x]
-    Free cash flow, $19.5m: Nothing changes here either.  [$40m - $14m - $6.5m = $19.5m]
-    (5 more like those above)
+    Debt to EBITDA, 5.0x: Nothing changes here either.  [$200m / $40m = 5x]
+    (7 more like those above)
 
   {"ebitda":200,"debt":0,"capex":50}, 0.8
     say: EBITDA falls by 80% and all of the free cash flow is gone.
     Free cash flow, $112.5m: What is left after tax and capital spending.  [$200m - $37.5m - $50m = $112.5m]
     Free cash flow, ($10.0m): What is left after capital spending.  [$40m - $50m = -$10m]
     EBITDA, $40.0m: It falls by 80%.  [$200m * (1 - 80%) = $40m]
+    Debt to EBITDA, 0.0x: The debt is the same, so the ratio goes from 0x to 0x.  [$0m / $40m = 0x]
     Free cash flow, ($10.0m): Capital spending takes as much as in a good year. There is no profit left to tax.  [$40m - $50m = -$10m]
-    (3 more like those above)
+    (2 more like those above)
 
   {"ebitda":100,"debt":0,"taxRate":0}, 0.2
     say: EBITDA falls by 20% and free cash flow by 20%.
@@ -1100,20 +1109,21 @@
     (5 more like those above)
 
   {"ebitda":100,"debt":400,"rate":0.05}, 0.1
+    EBITDA to interest, 4.5x: The interest is the same as well. It was covered 5x.  [$90m / $20m = 4.5x]
     Free cash flow, $52.5m: Interest takes as much as in a good year. Only tax falls, to $17.5m.  [$90m - $20m - $17.5m = $52.5m]
-    (14 more like those above)
+    (13 more like those above)
 
   {"ebitda":70,"debt":600,"rate":0.1,"cash":8}, 0
     Net debt to EBITDA, 8.5x: Take off the cash, because it could repay debt tomorrow.  [($600m - $8m) / $70m = 8.46x]
     (16 more like those above)
 
   {"ebitda":80,"debt":0,"workingCapital":-10}, 0.4
-    Free cash flow, $70.0m: What is left after tax and working capital.  [$80m - $20m + $10m = $70m]
-    Free cash flow, $46.0m: Working capital takes as much as in a good year. Only tax falls, to $12m.  [$48m - $12m + $10m = $46m]
+    Free cash flow, $70.0m: What is left after tax, with the cash that working capital brings in.  [$80m - $20m + $10m = $70m]
+    Free cash flow, $46.0m: Working capital brings in as much as in a good year. Only tax falls, to $12m.  [$48m - $12m + $10m = $46m]
     (6 more like those above)
 
   {"ebitda":200,"debt":600,"rate":0.1,"capex":8}, 0
-    After capital spending, 3.2x: Equipment has to be replaced before lenders are paid, so take that off first.  [($200m - $8m) / $60m = 3.2x]
+    After capital spending, 3.2x: Worn equipment has to be replaced, and that money cannot pay interest as well.  [($200m - $8m) / $60m = 3.2x]
     Fixed charge coverage, 2.7x: Take off tax as well.  [($200m - $8m - $33m) / $60m = 2.65x]
     Free cash flow, $99.0m: What is left after interest, tax, and capital spending.  [$200m - $60m - $33m - $8m = $99m]
     (14 more like those above)
@@ -1130,7 +1140,7 @@
 
   {"ebitda":100,"debt":600,"rate":0.05,"value":300}, 0
     Debt to value, 200.0%: The company owes more than a sale would bring, so lenders could not all be paid from one.  [$600m / $300m = 200%]
-    (16 more like those above)
+    (15 more like those above)
 
   {"ebitda":100,"debt":500,"rate":0.09,"capex":30}, 0.2
     Free cash flow, $3.8m: Interest and capital spending take as much as in a good year. Only tax falls, to $1.25m.  [$80m - $45m - $1.25m - $30m = $3.75m]
@@ -1139,7 +1149,7 @@
   {"ebitda":80,"debt":700,"rate":0.09,"value":800}, 0.5
     Debt to value, 87.5%: What share of a sale would go to lenders.  [$700m / $800m = 87.5%]
     Free cash flow, ($23.0m): What is left after interest.  [$40m - $63m = -$23m]
-    (14 more like those above)
+    (13 more like those above)
 
   {"ebitda":40,"debt":600,"rate":0.07,"senior":100}, 0.2
     say: EBITDA falls by 20%, and there was no free cash flow to begin with.
@@ -1161,6 +1171,11 @@
     Free cash flow, ($29.0m): Capital spending and working capital take as much as in a good year. There is no profit left to tax.  [$6m - $30m - $5m = -$29m]
     (5 more like those above)
 
+  {"ebitda":10,"debt":0,"capex":30,"workingCapital":-5}, 0.2
+    Free cash flow, ($15.0m): What is left after capital spending, with the cash that working capital brings in.  [$10m - $30m + $5m = -$15m]
+    Free cash flow, ($17.0m): Capital spending takes as much as in a good year, and working capital brings in as much.  [$8m - $30m + $5m = -$17m]
+    (6 more like those above)
+
   {"ebitda":90,"debt":30,"rate":0.09,"capex":40,"tax":20}, 0.1
     Free cash flow, $18.3m: Interest, capital spending, and tax take as much as in a good year.  [$81m - $2.7m - $20m - $40m = $18.3m]
     (16 more like those above)
@@ -1178,10 +1193,6 @@
     Fixed charge coverage, 1.3x: Take off tax as well, and add what has to be repaid this year to the interest.  [($100m - $30m - $7m) / ($42m + $5m) = 1.34x]
     (16 more like those above)
 
-  {"ebitda":20,"debt":800,"rate":0.1,"capex":30,"workingCapital":4}, 0
-    Free cash flow, ($94.0m): What is left after interest, capital spending, and working capital.  [$20m - $80m - $30m - $4m = -$94m]
-    (14 more like those above)
-
   {"ebitda":70,"debt":20,"rate":0.09,"capex":1,"workingCapital":10}, 0.5
     Free cash flow, $40.4m: What is left after interest, tax, capital spending, and working capital.  [$70m - $1.8m - $16.8m - $1m - $10m = $40.4m]
     Free cash flow, $14.2m: Interest, capital spending, and working capital take as much as in a good year. Only tax falls, to $8.05m.  [$35m - $1.8m - $8.05m - $1m - $10m = $14.15m]
@@ -1190,6 +1201,11 @@
   {"ebitda":200,"debt":500,"rate":0.04,"workingCapital":3,"tax":10}, 0.5
     Free cash flow, $67.0m: Interest, working capital, and tax take as much as in a good year.  [$100m - $20m - $10m - $3m = $67m]
     (14 more like those above)
+
+  {"ebitda":20,"debt":800,"rate":0.1,"cash":30,"capex":30,"workingCapital":4}, 0
+    Free cash flow, ($94.0m): What is left after interest, capital spending, and working capital.  [$20m - $80m - $30m - $4m = -$94m]
+    Free cash flow to debt, (11.8%): This year leaves nothing to repay debt with. The cash in the bank covers part of it, and the rest has to be borrowed again when it falls due.  [(-$94m) / $800m = -11.75%]
+    (15 more like those above)
 
   {"ebitda":50,"debt":400,"rate":0.06,"capex":40,"workingCapital":1,"tax":10}, 0.2
     Free cash flow, ($35.0m): Interest, capital spending, working capital, and tax take as much as in a good year.  [$40m - $24m - $10m - $40m - $1m = -$35m]
@@ -1253,23 +1269,24 @@
   {"value":300,"claims":[{"kind":"admin","owed":40}],"newDebt":50}
     say: The company comes out with $50m of debt and stock worth $250m. All of the stock stays with the old shareholders.
     name: Costs of the case
-    why: It gets $40m of new debt.
+    why: It gets $40m of new debt. The law asks for cash in full here, unless the people who are owed agree to something else.
     name: Old common stock
-    why: It gets $10m of new debt and shares worth $250m, which are 100% of the new company.
+    why: It gets $10m of new debt and shares worth $250m, which are all of the new company.
     New equity, $250.0m: Take the new debt off the value.  [$300m - $50m = $250m]
-    Old common stock: share, 100.0%: It gets $10m of new debt and shares worth $250m, which are 100% of the new company.  [$250m / $250m = 100%]
+    Old common stock: share, 100.0%: It gets $10m of new debt and shares worth $250m, which are all of the new company.  [$250m / $250m = 100%]
 
   {"value":40,"claims":[{"kind":"secured","owed":40}],"newDebt":20}
     say: The company comes out with $20m of debt and stock worth $20m. All of the stock goes to the secured lenders.
     name: Secured lenders
     why: Nothing is left when its turn comes.
-    Secured lenders: share, 100.0%: It gets $20m of new debt and shares worth $20m, which are 100% of the new company.  [$20m / $20m = 100%]
+    Secured lenders: share, 100.0%: It gets $20m of new debt and shares worth $20m, which are all of the new company.  [$20m / $20m = 100%]
     (3 more like those above)
 
   {"value":300,"newDebt":90,"claims":[{"kind":"secured","owed":200}]}
     say: The company comes out with $90m of debt and stock worth $210m. The largest part of the stock, 52.38%, goes to the secured lenders.
+    why: It gets $90m of new debt and shares worth $110m, which are 52.38% of the new company.
     why: It gets shares worth $100m, which are 47.62% of the new company.
-    (6 more like those above)
+    (5 more like those above)
 
   {"value":400,"claims":[{"kind":"secured","owed":300}],"newDebt":250}
     say: The company comes out with $250m of debt and stock worth $150m. The largest part of the stock, 66.67%, stays with the old shareholders.
@@ -1278,7 +1295,7 @@
   {"value":90,"claims":[{"kind":"unsecured","owed":300}],"newDebt":70}
     say: The company comes out with $70m of debt and stock worth $20m. All of the stock goes to the unsecured creditors.
     name: Unsecured creditors
-    Unsecured creditors: share, 100.0%: It gets $70m of new debt and shares worth $20m, which are 100% of the new company.  [$20m / $20m = 100%]
+    Unsecured creditors: share, 100.0%: It gets $70m of new debt and shares worth $20m, which are all of the new company.  [$20m / $20m = 100%]
     (4 more like those above)
 
   {"value":900,"claims":[{"kind":"preferred","owed":30}],"newDebt":400}
@@ -1295,16 +1312,16 @@
   {"value":100,"claims":[{"kind":"dip","owed":200}],"newDebt":40,"cash":30}
     say: The company comes out with $40m of debt and stock worth $30m. All of the stock goes to the loan made in bankruptcy.
     name: Loan made in bankruptcy
-    why: It gets $30m in cash, $40m of new debt, and shares worth $30m, which are 100% of the new company.
+    why: It gets $30m in cash, $40m of new debt, and shares worth $30m, which are all of the new company. That is less than it is owed, and a court can approve the plan only if the people who are owed agree to that.
     New equity, $30.0m: Take the new debt and the cash paid out off the value.  [$100m - $40m - $30m = $30m]
-    Loan made in bankruptcy: share, 100.0%: It gets $30m in cash, $40m of new debt, and shares worth $30m, which are 100% of the new company.  [$30m / $30m = 100%]
+    Loan made in bankruptcy: share, 100.0%: It gets $30m in cash, $40m of new debt, and shares worth $30m, which are all of the new company. That is less than it is owed, and a court can approve the plan only if the people who are owed agree to that.  [$30m / $30m = 100%]
     (2 more like those above)
 
   {"value":80,"claims":[{"kind":"admin","owed":200}],"newDebt":40,"management":0.05}
-    say: The company comes out with $40m of debt and stock worth $40m. The largest part of the stock, 95%, goes to the costs of the case.
+    say: The company comes out with $40m of debt and stock worth $40m. The largest part of the stock, 95%, goes to the people who are owed the costs of the case.
     why: Managers get 5% of the new stock, so that they gain if the company recovers.
     To share out down the line, $78.0m: The shares for the managers come off first.  [$80m - 5% * $40m = $78m]
-    Costs of the case: share, 95.0%: It gets $40m of new debt and shares worth $38m, which are 95% of the new company.  [$38m / $40m = 95%]
+    Costs of the case: share, 95.0%: It gets $40m of new debt and shares worth $38m, which are 95% of the new company. That is less than it is owed, and a court can approve the plan only if the people who are owed agree to that.  [$38m / $40m = 95%]
     Managers: share, 5.0%: Managers get 5% of the new stock, so that they gain if the company recovers.  [$2m / $40m = 5%]
     (5 more like those above)
 
@@ -1321,7 +1338,8 @@
 
   {"value":300,"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300}],"newDebt":200}
     say: The company comes out with $200m of debt and stock worth $100m. All of the stock goes to the senior bonds.
-    (8 more like those above)
+    why: It gets shares worth $100m, which are all of the new company.
+    (7 more like those above)
 
   {"value":300,"claims":[{"kind":"dip","owed":200},{"id":"secondLien","kind":"secondLien","owed":100}],"newDebt":0}
     say: The company comes out with no debt and stock worth $300m. The largest part of the stock, 66.67%, goes to the loan made in bankruptcy.
@@ -1346,14 +1364,17 @@
     (9 more like those above)
 
   {"value":200,"newDebt":0,"cash":50,"claims":[{"kind":"senior","owed":100,"rank":1},{"id":"b","kind":"senior","owed":100,"rank":1}]}
-    say: The company comes out with no debt and stock worth $150m. The largest parts of the stock go to the senior bonds and the senior bonds, with 50% each.
+    say: The company comes out with no debt and stock worth $150m. The largest parts of the stock go to Senior bonds 1 and Senior bonds 2, with 50% each.
+    name: Senior bonds 1
     why: It gets $25m in cash and shares worth $75m, which are 50% of the new company.
     New equity, $150.0m: Take the cash paid out off the value.  [$200m - $50m = $150m]
-    (7 more like those above)
+    Senior bonds 1: share, 50.0%: It gets $25m in cash and shares worth $75m, which are 50% of the new company.  [$75m / $150m = 50%]
+    (5 more like those above)
 
   {"value":400,"claims":[{"kind":"secondLien","owed":190,"collateral":50},{"id":"senior","kind":"senior","owed":140}],"newDebt":40,"cash":90}
     say: The company comes out with $40m of debt and stock worth $270m. The largest parts of the stock go to the second lien lenders and the senior bonds, with 37.04% each.
-    (10 more like those above)
+    why: It gets $70m in cash, $20m of new debt, and shares worth $100m, which are 37.04% of the new company.
+    (9 more like those above)
 
   {"value":400,"newDebt":200,"gift":{"to":"common","share":0.05},"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300}]}
     why: It gets shares worth $190m, which are 95% of the new company. That is after giving shares worth $10m to the old shareholders.
@@ -1361,13 +1382,8 @@
     (8 more like those above)
 
   {"value":500,"claims":[{"kind":"dip","owed":80},{"id":"admin","kind":"admin","owed":190},{"id":"senior","kind":"senior","owed":120}],"newDebt":150}
-    say: The company comes out with $150m of debt and stock worth $350m. The largest parts of the stock go to the costs of the case and the senior bonds, with 34.29% each.
+    say: The company comes out with $150m of debt and stock worth $350m. The largest parts of the stock go to the people who are owed the costs of the case and the senior bonds, with 34.29% each.
     (12 more like those above)
-
-  {"value":600,"newDebt":200,"gift":{"to":"junior","share":0.05},"claims":[{"kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}]}
-    why: It gets $200m of new debt and shares worth $80m, which are 20% of the new company. That is after giving shares worth $20m to the junior bonds.
-    why: It gets shares worth $120m, which are 30% of the new company. $20m of that is a gift from the senior bonds, so that this class votes for the plan.
-    (9 more like those above)
 
   {"value":400,"claims":[{"kind":"secured","owed":100},{"id":"subordinated","kind":"subordinated","owed":140},{"id":"preferred","kind":"preferred","owed":70}],"newDebt":0}
     say: The company comes out with no debt and stock worth $400m. The largest part of the stock, 35%, goes to the junior bonds.
@@ -1383,16 +1399,21 @@
     (14 more like those above)
 
   {"value":210,"newDebt":100,"gift":{"to":"junior","share":0.2},"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}]}
+    why: It gets $100m of new debt and shares worth $88m, which are 80% of the new company. That is after giving shares worth $12m to the junior bonds.
     why: Its shares, worth $10m, all go to the junior bonds as a gift.
-    why: It gets shares worth $22m, which are 20% of the new company. All of it is a gift from the secured lenders and the senior bonds, so that this class votes for the plan.
-    (10 more like those above)
+    why: It gets shares worth $22m, which are 20% of the new company. All of it is a gift from the secured lenders and the senior bonds, so that this class votes for the plan. The senior bonds get nothing, and the law counts that as voting no. Then nobody behind them may get anything for an old claim, so a court can refuse this plan.
+    (9 more like those above)
 
   {"value":1000,"claims":[{"kind":"secured","owed":70},{"id":"c1","kind":"senior","owed":300},{"id":"c2","kind":"unsecured","owed":294},{"id":"c3","kind":"subordinated","owed":294}],"newDebt":300}
     say: The company comes out with $300m of debt and stock worth $700m. The largest parts of the stock go to the unsecured creditors and the junior bonds, with 42% each.
     (15 more like those above)
 
+  {"value":550,"newDebt":200,"gift":{"to":"junior","share":0.05},"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}]}
+    why: It gets shares worth $67.5m, which are 19.29% of the new company. $17.5m of that is a gift from the senior bonds, so that this class votes for the plan.
+    (11 more like those above)
+
   {"value":400,"newDebt":200,"gift":{"to":"common","share":0.05},"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}]}
-    why: It gets shares worth $10m, which are 5% of the new company. All of it is a gift from the senior bonds, so that this class votes for the plan. It skips a class that gets nothing, the junior bonds. If that class votes no, a court can refuse the plan, because then nobody behind it may get anything.
+    why: It gets shares worth $10m, which are 5% of the new company. All of it is a gift from the senior bonds, so that this class votes for the plan. The junior bonds get nothing, and the law counts that as voting no. Then nobody behind them may get anything for an old claim, so a court can refuse this plan.
     (11 more like those above)
 
   {"value":800,"claims":[{"kind":"dip","owed":100},{"id":"admin","kind":"admin","owed":200},{"id":"unsecured","kind":"unsecured","owed":180},{"id":"preferred","kind":"preferred","owed":180}],"newDebt":200}
@@ -1400,11 +1421,11 @@
     (15 more like those above)
 
   {"value":400,"newDebt":200,"gift":{"to":"common","share":0.05},"claims":[{"kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100},{"id":"preferred","kind":"preferred","owed":40}]}
-    why: It gets shares worth $10m, which are 5% of the new company. All of it is a gift from the senior bonds, so that this class votes for the plan. It skips classes that get nothing: the junior bonds and the preferred holders. If one of them votes no, a court can refuse the plan, because then nobody behind it may get anything.
+    why: It gets shares worth $10m, which are 5% of the new company. All of it is a gift from the senior bonds, so that this class votes for the plan. The junior bonds and the preferred holders get nothing, and the law counts that as voting no. Then nobody behind them may get anything for an old claim, so a court can refuse this plan.
     (13 more like those above)
 
   {"value":480,"claims":[{"kind":"dip","owed":130},{"id":"admin","kind":"admin","owed":110},{"id":"secured","kind":"secured","owed":80},{"id":"senior","kind":"senior","owed":50},{"id":"subordinated","kind":"subordinated","owed":120}],"newDebt":50}
-    say: The company comes out with $50m of debt and stock worth $430m. The largest parts of the stock go to the costs of the case and the junior bonds, with 25.58% each.
+    say: The company comes out with $50m of debt and stock worth $430m. The largest parts of the stock go to the people who are owed the costs of the case and the junior bonds, with 25.58% each.
     (18 more like those above)
 
   {"value":800,"claims":[{"kind":"dip","owed":140},{"id":"admin","kind":"admin","owed":200},{"id":"secured","kind":"secured","owed":150},{"id":"senior","kind":"senior","owed":60},{"id":"preferred","kind":"preferred","owed":150}],"newDebt":150,"cash":150}
@@ -1458,7 +1479,7 @@
     why: Everybody ahead of the shareholders is paid in full, so the $655m that is left belongs to them.
     Secured lenders, $655.0m: $200m is owed here, and all of it gets paid. That leaves $655m.  [$855m - $200m = $655m]
     What the pieces bring, $900.0m: Each asset brings a part of what the books say.
-    After the costs of selling, $855.0m: A trustee and the sellers take 5%.  [$900m * (1 - 5%) = $855m]
+    After the costs of selling, $855.0m: A trustee and the people who run the sale take 5%.  [$900m * (1 - 5%) = $855m]
     Kept running, $1,000.0m: What the business is worth alive.
     (8 more like those above)
 
@@ -1472,12 +1493,13 @@
 
   {"claims":[{"kind":"secured","owed":120}],"pieces":[{"book":90,"brings":1}],"running":200,"caseCosts":100}
     say: Keeping it running brings $14.5m more. It goes to the secured lenders.
-    say: The value runs out at the secured lenders: 71.3% of that claim gets paid. If the company comes through this, whoever holds this one ends up with most of the shares.
+    say: The value runs out at the secured lenders: 71.3% of that claim gets paid.
     why: It is owed $120m and there is only enough for $85.5m, or 71.3%.
     why: Shareholders are last. The money runs out before their turn comes, so nothing is left for them.
     Secured lenders, 71.3%: $120m is owed here, and only $85.5m is left. The money runs out here: 71.3%.  [$85.5m / $120m = 71.3%]
+    say: The value runs out at the secured lenders: 83.3% of that claim gets paid. If the company comes through this, whoever holds this one ends up with most of the shares.
     Kept running, $100.0m: What the business is worth alive, less what the longer case costs.  [$200m - $100m = $100m]
-    (12 more like those above)
+    (11 more like those above)
 
   {"claims":[{"kind":"secured","owed":120},{"id":"bonds","kind":"senior","owed":200}],"pieces":[{"book":90,"brings":1}],"running":220,"caseCosts":100}
     name: Senior bonds
@@ -1527,12 +1549,12 @@
     name: Loan made in bankruptcy
     name: Unsecured creditors
     Loan made in bankruptcy, $112.0m: $50m is owed here, and all of it gets paid. That leaves $112m.  [$162m - $50m = $112m]
-    Secured lenders (its assets), 93.3%: Its assets cover $120m of the $200m owed, and only $112m is left. The money runs out here: 93.3%.  [$112m / $120m = 93.3%]
-    Unsecured creditors and Secured lenders (the rest), $0.0m: $180m is owed here, $100m of it for the unsecured creditors and $80m for the rest of the secured lenders. Nothing is left at this point in the line.
-    say: The value runs out at the unsecured creditors and the rest of the secured lenders, which stand in the same place: 72.2% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    Secured lenders (covered by assets), 93.3%: Its assets cover $120m of the $200m owed, and only $112m is left. The money runs out here: 93.3%.  [$112m / $120m = 93.3%]
+    Unsecured creditors and Secured lenders (not covered by assets), $0.0m: $180m is owed here, $100m of it for the unsecured creditors and $80m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
+    say: The value runs out at the unsecured creditors and the part of the secured loan that its assets do not cover, which stand in the same place: 72.2% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
     why: Its assets cover $120m. The other $80m stands with the unsecured creditors, and in all it gets $177.8m, or 88.9%.
-    Secured lenders (its assets), $130.0m: Its assets cover $120m of the $200m owed, and that part gets paid in full. That leaves $130m.  [$250m - $120m = $130m]
-    Unsecured creditors and Secured lenders (the rest), 72.2%: $180m is owed here, $100m of it for the unsecured creditors and $80m for the rest of the secured lenders. Only $130m is left, so each gets the same part of its claim: 72.2%.  [$130m / $180m = 72.2%]
+    Secured lenders (covered by assets), $130.0m: Its assets cover $120m of the $200m owed, and that part gets paid in full. That leaves $130m.  [$250m - $120m = $130m]
+    Unsecured creditors and Secured lenders (not covered by assets), 72.2%: $180m is owed here, $100m of it for the unsecured creditors and $80m for the part of the secured loan that its assets do not cover. Only $130m is left, so each gets the same part of its claim: 72.2%.  [$130m / $180m = 72.2%]
     (22 more like those above)
 
 == credit/waterfall.waterfall
@@ -1605,8 +1627,8 @@
   [{"kind":"secured","owed":300,"collateral":70}], 60
     say: The value runs out at the secured lenders: 20% of that claim gets paid. If the company comes through this, whoever holds this one ends up with most of the shares.
     name: Secured lenders
-    Secured lenders (its assets), 85.7%: Its assets cover $70m of the $300m owed, and only $60m is left. The money runs out here: 85.7%.  [$60m / $70m = 85.7%]
-    Secured lenders (the rest), $0.0m: $230m is owed here. Nothing is left at this point in the line.
+    Secured lenders (covered by assets), 85.7%: Its assets cover $70m of the $300m owed, and only $60m is left. The money runs out here: 85.7%.  [$60m / $70m = 85.7%]
+    Secured lenders (not covered by assets), $0.0m: $230m is owed here. Nothing is left at this point in the line.
     (3 more like those above)
 
   [{"kind":"dip","owed":0},{"id":"loan","kind":"secured","owed":300}], 80
@@ -1632,39 +1654,42 @@
     (8 more like those above)
 
   [{"kind":"dip","owed":200,"rank":1},{"id":"c0","kind":"dip","owed":400,"rank":1}], 0
-    Loan made in bankruptcy and Loan made in bankruptcy, $0.0m: $600m is owed here, $200m of it for the loan made in bankruptcy and $400m for the loan made in bankruptcy. Nothing is left at this point in the line.
-    (7 more like those above)
+    name: Loan made in bankruptcy 1
+    Loan made in bankruptcy 1 and Loan made in bankruptcy 2, $0.0m: $600m is owed here, $200m of it for Loan made in bankruptcy 1 and $400m for Loan made in bankruptcy 2. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"kind":"dip","owed":400,"rank":1},{"id":"c1","kind":"dip","owed":30,"rank":1}], 50
-    say: The value runs out at the loan made in bankruptcy and the loan made in bankruptcy, which stand in the same place: 11.6% of each gets paid. A plan has to pay a loan made in bankruptcy in full unless its lenders agree to something else, such as shares.
-    Loan made in bankruptcy and Loan made in bankruptcy, 11.6%: $430m is owed here, $400m of it for the loan made in bankruptcy and $30m for the loan made in bankruptcy. Only $50m is left, so each gets the same part of its claim: 11.6%.  [$50m / $430m = 11.6%]
+    say: The value runs out at Loan made in bankruptcy 1 and Loan made in bankruptcy 2, which stand in the same place: 11.6% of each gets paid. A plan has to pay a loan made in bankruptcy in full unless its lenders agree to something else, such as shares.
+    Loan made in bankruptcy 1 and Loan made in bankruptcy 2, 11.6%: $430m is owed here, $400m of it for Loan made in bankruptcy 1 and $30m for Loan made in bankruptcy 2. Only $50m is left, so each gets the same part of its claim: 11.6%.  [$50m / $430m = 11.6%]
     (6 more like those above)
 
   [{"kind":"dip","owed":90,"rank":1},{"id":"c0","kind":"dip","owed":300,"rank":1}], 900
-    Loan made in bankruptcy and Loan made in bankruptcy, $510.0m: $390m is owed here, $90m of it for the loan made in bankruptcy and $300m for the loan made in bankruptcy. All of it gets paid. That leaves $510m.  [$900m - $390m = $510m]
+    Loan made in bankruptcy 1 and Loan made in bankruptcy 2, $510.0m: $390m is owed here, $90m of it for Loan made in bankruptcy 1 and $300m for Loan made in bankruptcy 2. All of it gets paid. That leaves $510m.  [$900m - $390m = $510m]
     (7 more like those above)
 
   [{"kind":"admin","owed":10,"rank":1},{"id":"dip","kind":"dip","owed":50,"rank":1}], 30
-    say: The value runs out at the costs of the case and the loan made in bankruptcy, which stand in the same place: 50% of each gets paid. A plan has to pay a loan made in bankruptcy in full unless its lenders agree to something else, such as shares.
+    say: The value runs out at the costs of the case and the loan made in bankruptcy, which stand in the same place: 50% of each gets paid. A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.
     Costs of the case and Loan made in bankruptcy, 50.0%: $60m is owed here, $10m of it for the costs of the case and $50m for the loan made in bankruptcy. Only $30m is left, so each gets the same part of its claim: 50%.  [$30m / $60m = 50%]
     (6 more like those above)
 
   [{"kind":"admin","owed":200,"rank":3},{"id":"c4","kind":"admin","owed":40,"rank":3}], 0
-    Costs of the case and Costs of the case, $0.0m: $240m is owed here, $200m of it for the costs of the case and $40m for the costs of the case. Nothing is left at this point in the line.
-    (7 more like those above)
-
-  [{"kind":"senior","owed":60,"rank":1},{"id":"c1","kind":"senior","owed":200,"rank":1}], 6
-    say: The value runs out at the senior bonds and the senior bonds, which stand in the same place: 2.3% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Senior bonds and Senior bonds, 2.3%: $260m is owed here, $60m of it for the senior bonds and $200m for the senior bonds. Only $6m is left, so each gets the same part of its claim: 2.3%.  [$6m / $260m = 2.3%]
+    name: Costs of the case 1
+    Costs of the case 1 and Costs of the case 2, $0.0m: $240m is owed here, $200m of it for Costs of the case 1 and $40m for Costs of the case 2. Nothing is left at this point in the line.
     (6 more like those above)
 
+  [{"kind":"senior","owed":60,"rank":1},{"id":"c1","kind":"senior","owed":200,"rank":1}], 6
+    say: The value runs out at Senior bonds 1 and Senior bonds 2, which stand in the same place: 2.3% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    name: Senior bonds 1
+    Senior bonds 1 and Senior bonds 2, 2.3%: $260m is owed here, $60m of it for Senior bonds 1 and $200m for Senior bonds 2. Only $6m is left, so each gets the same part of its claim: 2.3%.  [$6m / $260m = 2.3%]
+    (5 more like those above)
+
   [{"kind":"admin","owed":400,"rank":1},{"id":"c0","kind":"admin","owed":10,"rank":1}], 200
-    say: The value runs out at the costs of the case and the costs of the case, which stand in the same place: 48.8% of each gets paid. A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.
-    Costs of the case and Costs of the case, 48.8%: $410m is owed here, $400m of it for the costs of the case and $10m for the costs of the case. Only $200m is left, so each gets the same part of its claim: 48.8%.  [$200m / $410m = 48.8%]
+    say: The value runs out at Costs of the case 1 and Costs of the case 2, which stand in the same place: 48.8% of each gets paid. A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.
+    Costs of the case 1 and Costs of the case 2, 48.8%: $410m is owed here, $400m of it for Costs of the case 1 and $10m for Costs of the case 2. Only $200m is left, so each gets the same part of its claim: 48.8%.  [$200m / $410m = 48.8%]
     (6 more like those above)
 
   [{"kind":"senior","owed":200,"rank":1},{"id":"c0","kind":"senior","owed":400,"rank":1}], 0
-    Senior bonds and Senior bonds, $0.0m: $600m is owed here, $200m of it for the senior bonds and $400m for the senior bonds. Nothing is left at this point in the line.
+    Senior bonds 1 and Senior bonds 2, $0.0m: $600m is owed here, $200m of it for Senior bonds 1 and $400m for Senior bonds 2. Nothing is left at this point in the line.
     (7 more like those above)
 
   [{"kind":"dip","owed":30,"rank":0},{"id":"admin","kind":"admin","owed":200,"rank":0}], 200
@@ -1673,18 +1698,19 @@
     (6 more like those above)
 
   [{"kind":"secured","owed":300,"rank":1},{"id":"c1","kind":"secured","owed":10,"rank":1}], 0
-    Secured lenders and Secured lenders, $0.0m: $310m is owed here, $300m of it for the secured lenders and $10m for the secured lenders. Nothing is left at this point in the line.
-    (7 more like those above)
+    name: Secured lenders 1
+    Secured lenders 1 and Secured lenders 2, $0.0m: $310m is owed here, $300m of it for Secured lenders 1 and $10m for Secured lenders 2. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"kind":"secured","owed":400,"collateral":20},{"id":"c2","kind":"senior","owed":300}], 1000
     why: Its assets cover $20m. The other $380m stands with the unsecured creditors, and in all it gets $400m, or 100%.
-    Secured lenders (its assets), $980.0m: Its assets cover $20m of the $400m owed, and that part gets paid in full. That leaves $980m.  [$1,000m - $20m = $980m]
-    Senior bonds and Secured lenders (the rest), $300.0m: $680m is owed here, $300m of it for the senior bonds and $380m for the rest of the secured lenders. All of it gets paid. That leaves $300m.  [$980m - $680m = $300m]
+    Secured lenders (covered by assets), $980.0m: Its assets cover $20m of the $400m owed, and that part gets paid in full. That leaves $980m.  [$1,000m - $20m = $980m]
+    Senior bonds and Secured lenders (not covered by assets), $300.0m: $680m is owed here, $300m of it for the senior bonds and $380m for the part of the secured loan that its assets do not cover. All of it gets paid. That leaves $300m.  [$980m - $680m = $300m]
     (6 more like those above)
 
   [{"kind":"secured","owed":60,"rank":1},{"id":"a","kind":"secured","owed":300,"rank":1}], 200
-    say: The value runs out at the secured lenders and the secured lenders, which stand in the same place: 55.6% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Secured lenders and Secured lenders, 55.6%: $360m is owed here, $60m of it for the secured lenders and $300m for the secured lenders. Only $200m is left, so each gets the same part of its claim: 55.6%.  [$200m / $360m = 55.6%]
+    say: The value runs out at Secured lenders 1 and Secured lenders 2, which stand in the same place: 55.6% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Secured lenders 1 and Secured lenders 2, 55.6%: $360m is owed here, $60m of it for Secured lenders 1 and $300m for Secured lenders 2. Only $200m is left, so each gets the same part of its claim: 55.6%.  [$200m / $360m = 55.6%]
     (6 more like those above)
 
   [{"kind":"dip","owed":200,"rank":0},{"id":"secured","kind":"secured","owed":30,"rank":0}], 800
@@ -1692,7 +1718,7 @@
     (7 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":150},{"id":"bonds","kind":"senior","owed":200}], 300
-    say: The value runs out at the senior bonds and the rest of the secured lenders, which stand in the same place: 60% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    say: The value runs out at the senior bonds and the part of the secured loan that its assets do not cover, which stand in the same place: 60% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
     (8 more like those above)
 
   [{"kind":"senior","owed":90,"rank":1},{"id":"trade","kind":"unsecured","owed":30,"rank":1}], 60
@@ -1701,8 +1727,9 @@
     (6 more like those above)
 
   [{"kind":"preferred","owed":20,"rank":3},{"id":"c3","kind":"preferred","owed":200,"rank":3}], 0
-    Preferred holders and Preferred holders, $0.0m: $220m is owed here, $20m of it for the preferred holders and $200m for the preferred holders. Nothing is left at this point in the line.
-    (7 more like those above)
+    name: Preferred holders 1
+    Preferred holders 1 and Preferred holders 2, $0.0m: $220m is owed here, $20m of it for Preferred holders 1 and $200m for Preferred holders 2. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"kind":"admin","owed":100,"rank":0},{"id":"senior","kind":"senior","owed":100,"rank":0}], 400
     Costs of the case and Senior bonds, $200.0m: $200m is owed here, $100m of it for the costs of the case and $100m for the senior bonds. All of it gets paid. That leaves $200m.  [$400m - $200m = $200m]
@@ -1713,8 +1740,8 @@
     (7 more like those above)
 
   [{"kind":"secured","owed":100,"collateral":60},{"id":"trade","kind":"unsecured","owed":40}], 100
-    say: The value runs out at the unsecured creditors and the rest of the secured lenders, which stand in the same place: 50% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Unsecured creditors and Secured lenders (the rest), 50.0%: $80m is owed here, $40m of it for the unsecured creditors and $40m for the rest of the secured lenders. Only $40m is left, so each gets the same part of its claim: 50%.  [$40m / $80m = 50%]
+    say: The value runs out at the unsecured creditors and the part of the secured loan that its assets do not cover, which stand in the same place: 50% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Unsecured creditors and Secured lenders (not covered by assets), 50.0%: $80m is owed here, $40m of it for the unsecured creditors and $40m for the part of the secured loan that its assets do not cover. Only $40m is left, so each gets the same part of its claim: 50%.  [$40m / $80m = 50%]
     (7 more like those above)
 
   [{"kind":"secured","owed":200,"rank":1},{"id":"senior","kind":"senior","owed":20,"rank":1}], 700
@@ -1726,26 +1753,27 @@
     (7 more like those above)
 
   [{"kind":"secondLien","owed":100,"collateral":0},{"id":"senior","kind":"senior","owed":70}], 150
-    say: The value runs out at the senior bonds and the rest of the second lien lenders, which stand in the same place: 88.2% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    say: The value runs out at the senior bonds and the part of the second lien loan that its assets do not cover, which stand in the same place: 88.2% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
     why: Its assets bring nothing, so it stands with the unsecured creditors and gets $88.2m, or 88.2%.
-    Senior bonds and Second lien lenders (the rest), 88.2%: $170m is owed here, $70m of it for the senior bonds and $100m for the rest of the second lien lenders. Only $150m is left, so each gets the same part of its claim: 88.2%.  [$150m / $170m = 88.2%]
+    Senior bonds and Second lien lenders (not covered by assets), 88.2%: $170m is owed here, $70m of it for the senior bonds and $100m for the part of the second lien loan that its assets do not cover. Only $150m is left, so each gets the same part of its claim: 88.2%.  [$150m / $170m = 88.2%]
     (5 more like those above)
 
   [{"kind":"unsecured","owed":60,"rank":2},{"id":"c2","kind":"unsecured","owed":300,"rank":2}], 600
-    Unsecured creditors and Unsecured creditors, $240.0m: $360m is owed here, $60m of it for the unsecured creditors and $300m for the unsecured creditors. All of it gets paid. That leaves $240m.  [$600m - $360m = $240m]
-    (7 more like those above)
+    name: Unsecured creditors 1
+    Unsecured creditors 1 and Unsecured creditors 2, $240.0m: $360m is owed here, $60m of it for Unsecured creditors 1 and $300m for Unsecured creditors 2. All of it gets paid. That leaves $240m.  [$600m - $360m = $240m]
+    (6 more like those above)
 
   [{"kind":"preferred","owed":200,"rank":2},{"id":"c2","kind":"preferred","owed":300,"rank":2}], 200
-    say: The value runs out at the preferred holders and the preferred holders, which stand in the same place: 40% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Preferred holders and Preferred holders, 40.0%: $500m is owed here, $200m of it for the preferred holders and $300m for the preferred holders. Only $200m is left, so each gets the same part of its claim: 40%.  [$200m / $500m = 40%]
+    say: The value runs out at Preferred holders 1 and Preferred holders 2, which stand in the same place: 40% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Preferred holders 1 and Preferred holders 2, 40.0%: $500m is owed here, $200m of it for Preferred holders 1 and $300m for Preferred holders 2. Only $200m is left, so each gets the same part of its claim: 40%.  [$200m / $500m = 40%]
     (6 more like those above)
 
   [{"kind":"secondLien","owed":200,"collateral":10},{"id":"senior","kind":"senior","owed":100}], 400
-    Second lien lenders (its assets), $390.0m: Its assets cover $10m of the $200m owed, and that part gets paid in full. That leaves $390m.  [$400m - $10m = $390m]
+    Second lien lenders (covered by assets), $390.0m: Its assets cover $10m of the $200m owed, and that part gets paid in full. That leaves $390m.  [$400m - $10m = $390m]
     (8 more like those above)
 
   [{"kind":"unsecured","owed":200,"rank":1},{"id":"c1","kind":"unsecured","owed":200,"rank":1}], 300
-    say: The value runs out at the unsecured creditors and the unsecured creditors, which stand in the same place: 75% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    say: The value runs out at Unsecured creditors 1 and Unsecured creditors 2, which stand in the same place: 75% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
     (7 more like those above)
 
   [{"kind":"dip","owed":200,"rank":0},{"id":"unsecured","kind":"unsecured","owed":50,"rank":0}], 600
@@ -1753,15 +1781,16 @@
     (7 more like those above)
 
   [{"kind":"secondLien","owed":200,"collateral":160},{"id":"senior","kind":"senior","owed":200}], 50
-    Senior bonds and Second lien lenders (the rest), $0.0m: $240m is owed here, $200m of it for the senior bonds and $40m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Senior bonds and Second lien lenders (not covered by assets), $0.0m: $240m is owed here, $200m of it for the senior bonds and $40m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (8 more like those above)
 
   [{"kind":"secondLien","owed":300,"rank":3},{"id":"c2","kind":"secondLien","owed":200,"rank":3}], 0
-    Second lien lenders and Second lien lenders, $0.0m: $500m is owed here, $300m of it for the second lien lenders and $200m for the second lien lenders. Nothing is left at this point in the line.
-    (7 more like those above)
+    name: Second lien lenders 1
+    Second lien lenders 1 and Second lien lenders 2, $0.0m: $500m is owed here, $300m of it for Second lien lenders 1 and $200m for Second lien lenders 2. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"kind":"secondLien","owed":70,"rank":1},{"id":"c1","kind":"secondLien","owed":300,"rank":1}], 400
-    Second lien lenders and Second lien lenders, $30.0m: $370m is owed here, $70m of it for the second lien lenders and $300m for the second lien lenders. All of it gets paid. That leaves $30m.  [$400m - $370m = $30m]
+    Second lien lenders 1 and Second lien lenders 2, $30.0m: $370m is owed here, $70m of it for Second lien lenders 1 and $300m for Second lien lenders 2. All of it gets paid. That leaves $30m.  [$400m - $370m = $30m]
     (7 more like those above)
 
   [{"kind":"secondLien","owed":90,"rank":2},{"id":"senior","kind":"senior","owed":100,"rank":2}], 800
@@ -1769,9 +1798,10 @@
     (7 more like those above)
 
   [{"kind":"admin","owed":100},{"id":"secondLien","kind":"secondLien","owed":200,"collateral":10}], 80
-    Second lien lenders (its assets), $0.0m: Its assets cover $10m of the $200m owed. Nothing is left at this point in the line.
-    Second lien lenders (the rest), $0.0m: $190m is owed here. Nothing is left at this point in the line.
-    (8 more like those above)
+    why: Everybody ahead of it takes all there is, so it gets nothing. That counts on the lender letting the costs of the case go ahead of it.
+    Second lien lenders (covered by assets), $0.0m: Its assets cover $10m of the $200m owed. Nothing is left at this point in the line. That counts on the lender letting the costs of the case go ahead of it.
+    Second lien lenders (not covered by assets), $0.0m: $190m is owed here. Nothing is left at this point in the line.
+    (7 more like those above)
 
   [{"kind":"dip","owed":100,"rank":0},{"id":"secondLien","kind":"secondLien","owed":20,"rank":0}], 900
     Loan made in bankruptcy and Second lien lenders, $780.0m: $120m is owed here, $100m of it for the loan made in bankruptcy and $20m for the second lien lenders. All of it gets paid. That leaves $780m.  [$900m - $120m = $780m]
@@ -1787,11 +1817,12 @@
     (6 more like those above)
 
   [{"kind":"subordinated","owed":200,"rank":2},{"id":"c2","kind":"subordinated","owed":300,"rank":2}], 0
-    Junior bonds and Junior bonds, $0.0m: $500m is owed here, $200m of it for the junior bonds and $300m for the junior bonds. Nothing is left at this point in the line.
-    (7 more like those above)
+    name: Junior bonds 1
+    Junior bonds 1 and Junior bonds 2, $0.0m: $500m is owed here, $200m of it for Junior bonds 1 and $300m for Junior bonds 2. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"kind":"secondLien","owed":100,"collateral":0},{"id":"unsecured","kind":"unsecured","owed":200}], 500
-    Unsecured creditors and Second lien lenders (the rest), $200.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the rest of the second lien lenders. All of it gets paid. That leaves $200m.  [$500m - $300m = $200m]
+    Unsecured creditors and Second lien lenders (not covered by assets), $200.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the part of the second lien loan that its assets do not cover. All of it gets paid. That leaves $200m.  [$500m - $300m = $200m]
     (7 more like those above)
 
   [{"kind":"secured","owed":100,"rank":0},{"id":"unsecured","kind":"unsecured","owed":100,"rank":0}], 500
@@ -1799,13 +1830,13 @@
     (7 more like those above)
 
   [{"kind":"subordinated","owed":300,"rank":1},{"id":"c1","kind":"subordinated","owed":400,"rank":1}], 700
-    Junior bonds and Junior bonds, $0.0m: $700m is owed here, $300m of it for the junior bonds and $400m for the junior bonds. All of it gets paid. That leaves nothing.  [$700m - $700m = $0m]
+    Junior bonds 1 and Junior bonds 2, $0.0m: $700m is owed here, $300m of it for Junior bonds 1 and $400m for Junior bonds 2. All of it gets paid. That leaves nothing.  [$700m - $700m = $0m]
     (7 more like those above)
 
   [{"name":"Mortgage lender","owed":200,"collateral":100},{"id":"trade","kind":"unsecured","owed":200}], 60
     say: The value runs out at the mortgage lender: 30% of that claim gets paid. If the company comes through this, whoever holds this one ends up with most of the shares.
-    Mortgage lender (its assets), 60.0%: Its assets cover $100m of the $200m owed, and only $60m is left. The money runs out here: 60%.  [$60m / $100m = 60%]
-    Unsecured creditors and Mortgage lender (the rest), $0.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the rest of the mortgage lender. Nothing is left at this point in the line.
+    Mortgage lender (covered by assets), 60.0%: Its assets cover $100m of the $200m owed, and only $60m is left. The money runs out here: 60%.  [$60m / $100m = 60%]
+    Unsecured creditors and Mortgage lender (not covered by assets), $0.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the part of the mortgage loan that its assets do not cover. Nothing is left at this point in the line.
     (6 more like those above)
 
   [{"kind":"secured","owed":200,"rank":0},{"id":"secondLien","kind":"secondLien","owed":100,"rank":0}], 800
@@ -1813,8 +1844,8 @@
     (7 more like those above)
 
   [{"name":"Mortgage lender","owed":200,"collateral":100},{"id":"trade","kind":"unsecured","owed":200}], 300
-    say: The value runs out at the unsecured creditors and the rest of the mortgage lender, which stand in the same place: 66.7% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Unsecured creditors and Mortgage lender (the rest), 66.7%: $300m is owed here, $200m of it for the unsecured creditors and $100m for the rest of the mortgage lender. Only $200m is left, so each gets the same part of its claim: 66.7%.  [$200m / $300m = 66.7%]
+    say: The value runs out at the unsecured creditors and the part of the mortgage loan that its assets do not cover, which stand in the same place: 66.7% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Unsecured creditors and Mortgage lender (not covered by assets), 66.7%: $300m is owed here, $200m of it for the unsecured creditors and $100m for the part of the mortgage loan that its assets do not cover. Only $200m is left, so each gets the same part of its claim: 66.7%.  [$200m / $300m = 66.7%]
     (7 more like those above)
 
   [{"kind":"secured","owed":60,"rank":1},{"id":"subordinated","kind":"subordinated","owed":80,"rank":1}], 70
@@ -1830,63 +1861,57 @@
     Senior bonds and Junior bonds, $300.0m: $400m is owed here, $200m of it for the senior bonds and $200m for the junior bonds. All of it gets paid. That leaves $300m.  [$700m - $400m = $300m]
     (7 more like those above)
 
-  [{"kind":"secured","owed":300,"rank":2,"collateral":90},{"id":"c2","kind":"secured","owed":50,"rank":2}], 200
-    Secured lenders (its assets) and Secured lenders, $60.0m: $140m is owed here, $90m of it for the secured lenders and $50m for the secured lenders. All of it gets paid. That leaves $60m.  [$200m - $140m = $60m]
-    Secured lenders (the rest), 28.6%: $210m is owed here, and only $60m is left. The money runs out here: 28.6%.  [$60m / $210m = 28.6%]
-    (7 more like those above)
-
   [{"kind":"secured","owed":300,"collateral":200},{"id":"c1","kind":"secured","owed":300,"collateral":90}], 1000
-    Secured lenders (the rest) and Secured lenders (the rest), $400.0m: $310m is owed here, $100m of it for the rest of the secured lenders and $210m for the rest of the secured lenders. All of it gets paid. That leaves $400m.  [$710m - $310m = $400m]
-    (9 more like those above)
+    Secured lenders 1 (covered by assets), $800.0m: Its assets cover $200m of the $300m owed, and that part gets paid in full. That leaves $800m.  [$1,000m - $200m = $800m]
+    Secured lenders 1 (not covered by assets) and Secured lenders 2 (not covered by assets), $400.0m: $310m is owed here, $100m of it for the part of Secured loan 1 that its assets do not cover and $210m for the part of Secured loan 2 that its assets do not cover. All of it gets paid. That leaves $400m.  [$710m - $310m = $400m]
+    (8 more like those above)
 
   [{"kind":"dip","owed":60,"rank":0},{"id":"secured","kind":"secured","owed":200,"rank":0,"collateral":40}], 800
-    Loan made in bankruptcy and Secured lenders (its assets), $700.0m: $100m is owed here, $60m of it for the loan made in bankruptcy and $40m for the secured lenders. All of it gets paid. That leaves $700m.  [$800m - $100m = $700m]
-    (8 more like those above)
+    Loan made in bankruptcy and Secured lenders (covered by assets), $700.0m: $100m is owed here, $60m of it for the loan made in bankruptcy and $40m for the part of the secured loan that its assets cover. All of it gets paid. That leaves $700m.  [$800m - $100m = $700m]
+    Secured lenders (not covered by assets), $540.0m: $160m is owed here, and all of it gets paid. That leaves $540m.  [$700m - $160m = $540m]
+    (7 more like those above)
 
   [{"kind":"secondLien","owed":20,"rank":2},{"id":"subordinated","kind":"subordinated","owed":100,"rank":2}], 800
     Second lien lenders and Junior bonds, $680.0m: $120m is owed here, $20m of it for the second lien lenders and $100m for the junior bonds. All of it gets paid. That leaves $680m.  [$800m - $120m = $680m]
     (7 more like those above)
 
-  [{"kind":"secured","owed":400,"rank":1},{"id":"c1","kind":"secured","owed":400,"rank":1,"collateral":80}], 1000
-    Secured lenders and Secured lenders (its assets), $520.0m: $480m is owed here, $400m of it for the secured lenders and $80m for the secured lenders. All of it gets paid. That leaves $520m.  [$1,000m - $480m = $520m]
-    (8 more like those above)
-
   [{"kind":"admin","owed":50,"rank":0},{"id":"secured","kind":"secured","owed":200,"rank":0,"collateral":10}], 800
-    Costs of the case and Secured lenders (its assets), $740.0m: $60m is owed here, $50m of it for the costs of the case and $10m for the secured lenders. All of it gets paid. That leaves $740m.  [$800m - $60m = $740m]
+    Costs of the case and Secured lenders (covered by assets), $740.0m: $60m is owed here, $50m of it for the costs of the case and $10m for the part of the secured loan that its assets cover. All of it gets paid. That leaves $740m.  [$800m - $60m = $740m]
     (8 more like those above)
 
   [{"kind":"secondLien","owed":200,"rank":1,"collateral":160},{"id":"senior","kind":"senior","owed":50,"rank":1}], 900
-    Second lien lenders (its assets), Senior bonds, and Second lien lenders (the rest), $650.0m: $250m is owed here, $160m of it for the second lien lenders, $50m for the senior bonds, and $40m for the rest of the second lien lenders. All of it gets paid. That leaves $650m.  [$900m - $250m = $650m]
+    Second lien lenders (covered by assets), Senior bonds, and Second lien lenders (not covered by assets), $650.0m: $250m is owed here, $160m of it for the part of the second lien loan that its assets cover, $50m for the senior bonds, and $40m for the part of the second lien loan that its assets do not cover. All of it gets paid. That leaves $650m.  [$900m - $250m = $650m]
     (7 more like those above)
 
   [{"kind":"secured","owed":200,"rank":2,"collateral":60},{"id":"secondLien","kind":"secondLien","owed":200,"rank":2}], 400
-    Secured lenders (its assets) and Second lien lenders, $140.0m: $260m is owed here, $60m of it for the secured lenders and $200m for the second lien lenders. All of it gets paid. That leaves $140m.  [$400m - $260m = $140m]
+    Secured lenders (covered by assets) and Second lien lenders, $140.0m: $260m is owed here, $60m of it for the part of the secured loan that its assets cover and $200m for the second lien lenders. All of it gets paid. That leaves $140m.  [$400m - $260m = $140m]
     (8 more like those above)
 
   [{"kind":"secured","owed":100,"collateral":80,"rank":1},{"id":"b","kind":"secured","owed":100,"collateral":40,"rank":1}], 60
-    Secured lenders (its assets) and Secured lenders (its assets), 50.0%: $120m is owed here, $80m of it for the secured lenders and $40m for the secured lenders. Only $60m is left, so each gets the same part of its claim: 50%.  [$60m / $120m = 50%]
-    Secured lenders (the rest) and Secured lenders (the rest), $0.0m: $80m is owed here, $20m of it for the rest of the secured lenders and $60m for the rest of the secured lenders. Nothing is left at this point in the line.
-    (7 more like those above)
+    say: The value runs out at the part of Secured loan 1 that its assets cover and the part of Secured loan 2 that its assets cover, which stand in the same place: 50% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Secured lenders 1 (covered by assets) and Secured lenders 2 (covered by assets), 50.0%: $120m is owed here, $80m of it for the part of Secured loan 1 that its assets cover and $40m for the part of Secured loan 2 that its assets cover. Only $60m is left, so each gets the same part of its claim: 50%.  [$60m / $120m = 50%]
+    Secured lenders 1 (not covered by assets) and Secured lenders 2 (not covered by assets), $0.0m: $80m is owed here, $20m of it for the part of Secured loan 1 that its assets do not cover and $60m for the part of Secured loan 2 that its assets do not cover. Nothing is left at this point in the line.
+    (6 more like those above)
 
   [{"name":"Land loan","owed":200,"collateral":100},{"id":"trade","name":"Trade creditors","kind":"unsecured","owed":200}], 60
-    Trade creditors and Land loan (the rest), $0.0m: $300m is owed here, $200m of it for the trade creditors and $100m for the rest of the land loan. Nothing is left at this point in the line.
+    Trade creditors and Land loan (not covered by assets), $0.0m: $300m is owed here, $200m of it for the trade creditors and $100m for the part of the land loan that its assets do not cover. Nothing is left at this point in the line.
     (8 more like those above)
 
   [{"name":"Land loan","owed":200,"collateral":100},{"id":"trade","name":"Trade creditors","kind":"unsecured","owed":200}], 120
-    say: The value runs out at the trade creditors and the rest of the land loan, which stand in the same place: 6.7% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Trade creditors and Land loan (the rest), 6.7%: $300m is owed here, $200m of it for the trade creditors and $100m for the rest of the land loan. Only $20m is left, so each gets the same part of its claim: 6.7%.  [$20m / $300m = 6.7%]
+    say: The value runs out at the trade creditors and the part of the land loan that its assets do not cover, which stand in the same place: 6.7% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Trade creditors and Land loan (not covered by assets), 6.7%: $300m is owed here, $200m of it for the trade creditors and $100m for the part of the land loan that its assets do not cover. Only $20m is left, so each gets the same part of its claim: 6.7%.  [$20m / $300m = 6.7%]
     (7 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":100},{"id":"c1","kind":"admin","owed":200},{"id":"c2","kind":"senior","owed":50}], 100
-    Senior bonds and Secured lenders (the rest), $0.0m: $150m is owed here, $50m of it for the senior bonds and $100m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Senior bonds and Secured lenders (not covered by assets), $0.0m: $150m is owed here, $50m of it for the senior bonds and $100m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"admin","owed":20},{"id":"loan","kind":"secured","owed":80,"collateral":40},{"id":"rest","kind":"unsecured","owed":200}], 200
-    say: The value runs out at the unsecured creditors and the rest of the secured lenders, which stand in the same place: 58.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    say: The value runs out at the unsecured creditors and the part of the secured loan that its assets do not cover, which stand in the same place: 58.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
     (11 more like those above)
 
   [{"kind":"dip","owed":90},{"id":"admin","kind":"admin","owed":50,"rank":1},{"id":"secured","kind":"secured","owed":100,"rank":1}], 200
-    say: The value runs out at the costs of the case and the secured lenders, which stand in the same place: 73.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    say: The value runs out at the costs of the case and the secured lenders, which stand in the same place: 73.3% of each gets paid. A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.
     (10 more like those above)
 
   [{"kind":"dip","owed":200},{"id":"admin","kind":"admin","owed":200,"rank":1},{"id":"secured","kind":"secured","owed":200,"rank":1}], 70
@@ -1898,8 +1923,8 @@
     (10 more like those above)
 
   [{"kind":"secured","owed":80,"rank":1,"collateral":10},{"id":"secondLien","kind":"secondLien","owed":200,"rank":1,"collateral":60}], 600
-    Secured lenders (its assets) and Second lien lenders (its assets), $530.0m: $70m is owed here, $10m of it for the secured lenders and $60m for the second lien lenders. All of it gets paid. That leaves $530m.  [$600m - $70m = $530m]
-    Secured lenders (the rest) and Second lien lenders (the rest), $320.0m: $210m is owed here, $70m of it for the rest of the secured lenders and $140m for the rest of the second lien lenders. All of it gets paid. That leaves $320m.  [$530m - $210m = $320m]
+    Secured lenders (covered by assets) and Second lien lenders (covered by assets), $530.0m: $70m is owed here, $10m of it for the part of the secured loan that its assets cover and $60m for the part of the second lien loan that its assets cover. All of it gets paid. That leaves $530m.  [$600m - $70m = $530m]
+    Secured lenders (not covered by assets) and Second lien lenders (not covered by assets), $320.0m: $210m is owed here, $70m of it for the part of the secured loan that its assets do not cover and $140m for the part of the second lien loan that its assets do not cover. All of it gets paid. That leaves $320m.  [$530m - $210m = $320m]
     (7 more like those above)
 
   [{"name":"Bond A","owed":100,"rank":1},{"id":"b","name":"Bond B","owed":100,"rank":1},{"id":"c","name":"Bond C","owed":90,"rank":1}], 200
@@ -1908,15 +1933,15 @@
     (8 more like those above)
 
   [{"kind":"secured","owed":300,"collateral":100},{"id":"c1","kind":"secondLien","owed":100},{"id":"c2","kind":"unsecured","owed":100}], 100
-    Unsecured creditors and Secured lenders (the rest), $0.0m: $300m is owed here, $100m of it for the unsecured creditors and $200m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Unsecured creditors and Secured lenders (not covered by assets), $0.0m: $300m is owed here, $100m of it for the unsecured creditors and $200m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"secondLien","owed":400},{"id":"c1","kind":"unsecured","owed":200,"rank":2},{"id":"c2","kind":"unsecured","owed":90,"rank":2}], 200
-    Unsecured creditors and Unsecured creditors, $0.0m: $290m is owed here, $200m of it for the unsecured creditors and $90m for the unsecured creditors. Nothing is left at this point in the line.
+    Unsecured creditors 1 and Unsecured creditors 2, $0.0m: $290m is owed here, $200m of it for Unsecured creditors 1 and $90m for Unsecured creditors 2. Nothing is left at this point in the line.
     (10 more like those above)
 
   [{"kind":"dip","owed":70},{"id":"admin","kind":"admin","owed":90,"rank":1},{"id":"secondLien","kind":"secondLien","owed":200,"rank":1}], 300
-    say: The value runs out at the costs of the case and the second lien lenders, which stand in the same place: 79.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    say: The value runs out at the costs of the case and the second lien lenders, which stand in the same place: 79.3% of each gets paid. A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.
     Costs of the case and Second lien lenders, 79.3%: $290m is owed here, $90m of it for the costs of the case and $200m for the second lien lenders. Only $230m is left, so each gets the same part of its claim: 79.3%.  [$230m / $290m = 79.3%]
     (9 more like those above)
 
@@ -1925,28 +1950,33 @@
     (10 more like those above)
 
   [{"kind":"secured","owed":400,"collateral":0},{"id":"c3","kind":"secured","owed":400,"collateral":0},{"id":"c5","kind":"senior","owed":200}], 0
-    Senior bonds, Secured lenders (the rest), and Secured lenders (the rest), $0.0m: $1,000m is owed here, $200m of it for the senior bonds, $400m for the rest of the secured lenders, and $400m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Senior bonds, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), $0.0m: $1,000m is owed here, $200m of it for the senior bonds, $400m for the part of Secured loan 1 that its assets do not cover, and $400m for the part of Secured loan 2 that its assets do not cover. Nothing is left at this point in the line.
     (9 more like those above)
 
   [{"kind":"secured","owed":400},{"id":"c3","kind":"subordinated","owed":300,"rank":3},{"id":"c4","kind":"subordinated","owed":300,"rank":3}], 900
-    say: The value runs out at the junior bonds and the junior bonds, which stand in the same place: 83.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    say: The value runs out at Junior bonds 1 and Junior bonds 2, which stand in the same place: 83.3% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
     (10 more like those above)
 
   [{"kind":"secured","owed":400,"collateral":0},{"id":"c2","kind":"senior","owed":300,"rank":3},{"id":"c3","kind":"senior","owed":200,"rank":3}], 0
-    Senior bonds, Senior bonds, and Secured lenders (the rest), $0.0m: $900m is owed here, $300m of it for the senior bonds, $200m for the senior bonds, and $400m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Senior bonds 1, Senior bonds 2, and Secured lenders (not covered by assets), $0.0m: $900m is owed here, $300m of it for Senior bonds 1, $200m for Senior bonds 2, and $400m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
     (9 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":7},{"id":"c1","kind":"senior","owed":300,"rank":2},{"id":"c2","kind":"senior","owed":50,"rank":2}], 400
-    say: The value runs out at the senior bonds, the senior bonds, and the rest of the secured lenders, which stand in the same place: 72.4% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Senior bonds, Senior bonds, and Secured lenders (the rest), 72.4%: $543m is owed here, $300m of it for the senior bonds, $50m for the senior bonds, and $193m for the rest of the secured lenders. Only $393m is left, so each gets the same part of its claim: 72.4%.  [$393m / $543m = 72.4%]
+    say: The value runs out at Senior bonds 1, Senior bonds 2, and the part of the secured loan that its assets do not cover, which stand in the same place: 72.4% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Senior bonds 1, Senior bonds 2, and Secured lenders (not covered by assets), 72.4%: $543m is owed here, $300m of it for Senior bonds 1, $50m for Senior bonds 2, and $193m for the part of the secured loan that its assets do not cover. Only $393m is left, so each gets the same part of its claim: 72.4%.  [$393m / $543m = 72.4%]
     (9 more like those above)
 
   [{"kind":"admin","owed":100},{"id":"secured","kind":"secured","owed":80,"rank":2},{"id":"secondLien","kind":"secondLien","owed":20,"rank":2}], 160
     say: The value runs out at the secured lenders and the second lien lenders, which stand in the same place: 60% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
     (10 more like those above)
 
+  [{"kind":"secured","owed":300,"rank":2,"collateral":90},{"id":"c2","kind":"secured","owed":50,"rank":2},{"id":"c3","kind":"admin","owed":300}], 200
+    Secured lenders 1 (covered by assets) and Secured lenders 2, $60.0m: $140m is owed here, $90m of it for the part of Secured loan 1 that its assets cover and $50m for Secured lenders 2. All of it gets paid. That leaves $60m.  [$200m - $140m = $60m]
+    Secured lenders 1 (not covered by assets), $0.0m: $210m is owed here. Nothing is left at this point in the line.
+    (10 more like those above)
+
   [{"kind":"secured","owed":400,"collateral":20},{"id":"c2","kind":"secured","owed":300,"collateral":200},{"id":"c5","kind":"senior","owed":50}], 1000
-    Senior bonds, Secured lenders (the rest), and Secured lenders (the rest), $250.0m: $530m is owed here, $50m of it for the senior bonds, $380m for the rest of the secured lenders, and $100m for the rest of the secured lenders. All of it gets paid. That leaves $250m.  [$780m - $530m = $250m]
+    Senior bonds, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), $250.0m: $530m is owed here, $50m of it for the senior bonds, $380m for the part of Secured loan 1 that its assets do not cover, and $100m for the part of Secured loan 2 that its assets do not cover. All of it gets paid. That leaves $250m.  [$780m - $530m = $250m]
     (11 more like those above)
 
   [{"kind":"senior","owed":200},{"id":"unsecured","kind":"unsecured","owed":70,"rank":4},{"id":"preferred","kind":"preferred","owed":200,"rank":4}], 900
@@ -1954,20 +1984,21 @@
     (10 more like those above)
 
   [{"kind":"secured","owed":100,"collateral":80},{"id":"b","kind":"secured","owed":100,"collateral":80},{"id":"trade","kind":"unsecured","owed":60}], 200
-    say: The value runs out at the unsecured creditors, the rest of the secured lenders, and the rest of the secured lenders, which stand in the same place: 40% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
-    Unsecured creditors, Secured lenders (the rest), and Secured lenders (the rest), 40.0%: $100m is owed here, $60m of it for the unsecured creditors, $20m for the rest of the secured lenders, and $20m for the rest of the secured lenders. Only $40m is left, so each gets the same part of its claim: 40%.  [$40m / $100m = 40%]
+    say: The value runs out at the unsecured creditors, the part of Secured loan 1 that its assets do not cover, and the part of Secured loan 2 that its assets do not cover, which stand in the same place: 40% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    Unsecured creditors, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), 40.0%: $100m is owed here, $60m of it for the unsecured creditors, $20m for the part of Secured loan 1 that its assets do not cover, and $20m for the part of Secured loan 2 that its assets do not cover. Only $40m is left, so each gets the same part of its claim: 40%.  [$40m / $100m = 40%]
     (10 more like those above)
 
   [{"kind":"secured","owed":100,"collateral":80},{"id":"b","kind":"secured","owed":100,"collateral":80},{"id":"trade","kind":"unsecured","owed":60}], 100
-    Unsecured creditors, Secured lenders (the rest), and Secured lenders (the rest), $0.0m: $100m is owed here, $60m of it for the unsecured creditors, $20m for the rest of the secured lenders, and $20m for the rest of the secured lenders. Nothing is left at this point in the line.
-    (11 more like those above)
+    say: The value runs out at Secured lenders 2: 20% of that claim gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds this one ends up with most of the shares.
+    Unsecured creditors, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), $0.0m: $100m is owed here, $60m of it for the unsecured creditors, $20m for the part of Secured loan 1 that its assets do not cover, and $20m for the part of Secured loan 2 that its assets do not cover. Nothing is left at this point in the line.
+    (10 more like those above)
 
   [{"kind":"admin","owed":100},{"id":"secondLien","kind":"secondLien","owed":200,"collateral":100},{"id":"unsecured","kind":"unsecured","owed":200}], 200
-    Unsecured creditors and Second lien lenders (the rest), $0.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Unsecured creditors and Second lien lenders (not covered by assets), $0.0m: $300m is owed here, $200m of it for the unsecured creditors and $100m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"secured","owed":70,"collateral":20},{"id":"c2","kind":"unsecured","owed":200,"rank":3},{"id":"c3","kind":"unsecured","owed":20,"rank":3}], 900
-    Unsecured creditors, Unsecured creditors, and Secured lenders (the rest), $610.0m: $270m is owed here, $200m of it for the unsecured creditors, $20m for the unsecured creditors, and $50m for the rest of the secured lenders. All of it gets paid. That leaves $610m.  [$880m - $270m = $610m]
+    Unsecured creditors 1, Unsecured creditors 2, and Secured lenders (not covered by assets), $610.0m: $270m is owed here, $200m of it for Unsecured creditors 1, $20m for Unsecured creditors 2, and $50m for the part of the secured loan that its assets do not cover. All of it gets paid. That leaves $610m.  [$880m - $270m = $610m]
     (10 more like those above)
 
   [{"kind":"admin","owed":200},{"id":"subordinated","kind":"subordinated","owed":90,"rank":2},{"id":"preferred","kind":"preferred","owed":20,"rank":2}], 300
@@ -1979,52 +2010,57 @@
     (10 more like those above)
 
   [{"kind":"dip","owed":200},{"id":"secondLien","kind":"secondLien","owed":200,"rank":2,"collateral":50},{"id":"senior","kind":"senior","owed":90,"rank":2}], 30
-    Second lien lenders (its assets), Senior bonds, and Second lien lenders (the rest), $0.0m: $290m is owed here, $50m of it for the second lien lenders, $90m for the senior bonds, and $150m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Second lien lenders (covered by assets), Senior bonds, and Second lien lenders (not covered by assets), $0.0m: $290m is owed here, $50m of it for the part of the second lien loan that its assets cover, $90m for the senior bonds, and $150m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (10 more like those above)
 
   [{"kind":"secured","owed":90,"collateral":0},{"id":"secondLien","kind":"secondLien","owed":200,"collateral":10},{"id":"senior","kind":"senior","owed":100}], 800
-    Senior bonds, Secured lenders (the rest), and Second lien lenders (the rest), $410.0m: $380m is owed here, $100m of it for the senior bonds, $90m for the rest of the secured lenders, and $190m for the rest of the second lien lenders. All of it gets paid. That leaves $410m.  [$790m - $380m = $410m]
+    Senior bonds, Secured lenders (not covered by assets), and Second lien lenders (not covered by assets), $410.0m: $380m is owed here, $100m of it for the senior bonds, $90m for the part of the secured loan that its assets do not cover, and $190m for the part of the second lien loan that its assets do not cover. All of it gets paid. That leaves $410m.  [$790m - $380m = $410m]
     (10 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":70},{"id":"secondLien","kind":"secondLien","owed":100,"collateral":60},{"id":"senior","kind":"senior","owed":20}], 200
-    say: The value runs out at the senior bonds, the rest of the secured lenders, and the rest of the second lien lenders, which stand in the same place: 36.8% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
+    say: The value runs out at the senior bonds, the part of the secured loan that its assets do not cover, and the part of the second lien loan that its assets do not cover, which stand in the same place: 36.8% of each gets paid. If the company comes through this, whoever holds these ends up with most of the shares.
     (11 more like those above)
 
   [{"kind":"secured","owed":140,"collateral":100},{"id":"secondLien","kind":"secondLien","owed":200,"collateral":150},{"id":"senior","kind":"senior","owed":30}], 200
-    Senior bonds, Secured lenders (the rest), and Second lien lenders (the rest), $0.0m: $120m is owed here, $30m of it for the senior bonds, $40m for the rest of the secured lenders, and $50m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Senior bonds, Secured lenders (not covered by assets), and Second lien lenders (not covered by assets), $0.0m: $120m is owed here, $30m of it for the senior bonds, $40m for the part of the secured loan that its assets do not cover, and $50m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":100},{"id":"senior","kind":"senior","owed":200,"rank":4},{"id":"unsecured","kind":"unsecured","owed":200,"rank":4}], 900
-    Senior bonds, Unsecured creditors, and Secured lenders (the rest), $300.0m: $500m is owed here, $200m of it for the senior bonds, $200m for the unsecured creditors, and $100m for the rest of the secured lenders. All of it gets paid. That leaves $300m.  [$800m - $500m = $300m]
+    Senior bonds, Unsecured creditors, and Secured lenders (not covered by assets), $300.0m: $500m is owed here, $200m of it for the senior bonds, $200m for the unsecured creditors, and $100m for the part of the secured loan that its assets do not cover. All of it gets paid. That leaves $300m.  [$800m - $500m = $300m]
     (10 more like those above)
 
   [{"kind":"admin","owed":200},{"id":"secondLien","kind":"secondLien","owed":80,"rank":3,"collateral":30},{"id":"unsecured","kind":"unsecured","owed":100,"rank":3}], 70
-    Second lien lenders (its assets), Unsecured creditors, and Second lien lenders (the rest), $0.0m: $180m is owed here, $30m of it for the second lien lenders, $100m for the unsecured creditors, and $50m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Second lien lenders (covered by assets), Unsecured creditors, and Second lien lenders (not covered by assets), $0.0m: $180m is owed here, $30m of it for the part of the second lien loan that its assets cover, $100m for the unsecured creditors, and $50m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (10 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":40},{"id":"secondLien","kind":"secondLien","owed":100,"collateral":10},{"id":"unsecured","kind":"unsecured","owed":10}], 600
-    Unsecured creditors, Secured lenders (the rest), and Second lien lenders (the rest), $290.0m: $260m is owed here, $10m of it for the unsecured creditors, $160m for the rest of the secured lenders, and $90m for the rest of the second lien lenders. All of it gets paid. That leaves $290m.  [$550m - $260m = $290m]
+    Unsecured creditors, Secured lenders (not covered by assets), and Second lien lenders (not covered by assets), $290.0m: $260m is owed here, $10m of it for the unsecured creditors, $160m for the part of the secured loan that its assets do not cover, and $90m for the part of the second lien loan that its assets do not cover. All of it gets paid. That leaves $290m.  [$550m - $260m = $290m]
     (11 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":100},{"id":"senior","kind":"senior","owed":90,"rank":3},{"id":"subordinated","kind":"subordinated","owed":200,"rank":3}], 900
-    Senior bonds, Junior bonds, and Secured lenders (the rest), $410.0m: $390m is owed here, $90m of it for the senior bonds, $200m for the junior bonds, and $100m for the rest of the secured lenders. All of it gets paid. That leaves $410m.  [$800m - $390m = $410m]
+    Senior bonds, Junior bonds, and Secured lenders (not covered by assets), $410.0m: $390m is owed here, $90m of it for the senior bonds, $200m for the junior bonds, and $100m for the part of the secured loan that its assets do not cover. All of it gets paid. That leaves $410m.  [$800m - $390m = $410m]
     (10 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":0},{"id":"unsecured","kind":"unsecured","owed":70,"rank":1},{"id":"subordinated","kind":"subordinated","owed":200,"rank":1}], 800
-    Unsecured creditors, Junior bonds, and Secured lenders (the rest), $330.0m: $470m is owed here, $70m of it for the unsecured creditors, $200m for the junior bonds, and $200m for the rest of the secured lenders. All of it gets paid. That leaves $330m.  [$800m - $470m = $330m]
+    Unsecured creditors, Junior bonds, and Secured lenders (not covered by assets), $330.0m: $470m is owed here, $70m of it for the unsecured creditors, $200m for the junior bonds, and $200m for the part of the secured loan that its assets do not cover. All of it gets paid. That leaves $330m.  [$800m - $470m = $330m]
     (9 more like those above)
 
   [{"kind":"secondLien","owed":200,"collateral":90},{"id":"unsecured","kind":"unsecured","owed":200,"rank":3},{"id":"subordinated","kind":"subordinated","owed":30,"rank":3}], 50
-    Unsecured creditors, Junior bonds, and Second lien lenders (the rest), $0.0m: $340m is owed here, $200m of it for the unsecured creditors, $30m for the junior bonds, and $110m for the rest of the second lien lenders. Nothing is left at this point in the line.
+    Unsecured creditors, Junior bonds, and Second lien lenders (not covered by assets), $0.0m: $340m is owed here, $200m of it for the unsecured creditors, $30m for the junior bonds, and $110m for the part of the second lien loan that its assets do not cover. Nothing is left at this point in the line.
     (10 more like those above)
 
   [{"kind":"secondLien","owed":400,"rank":3},{"id":"c3","kind":"secondLien","owed":200,"rank":3},{"id":"c1","kind":"secured","owed":400,"rank":2},{"id":"c0","kind":"dip","owed":70}], 900
-    say: The value runs out at the second lien lenders and the second lien lenders, which stand in the same place: 71.7% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    say: The value runs out at Second lien lenders 1 and Second lien lenders 2, which stand in the same place: 71.7% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
     (13 more like those above)
 
   [{"kind":"secured","owed":300},{"id":"second","kind":"secondLien","owed":200},{"id":"notes","kind":"senior","owed":90,"rank":9},{"id":"trade","kind":"unsecured","owed":20,"rank":9}], 400
     Senior bonds and Unsecured creditors, $0.0m: $110m is owed here, $90m of it for the senior bonds and $20m for the unsecured creditors. Nothing is left at this point in the line.
     (13 more like those above)
+
+  [{"kind":"secured","owed":100},{"id":"c2","kind":"secured","owed":400,"collateral":300},{"id":"c3","kind":"senior","owed":200,"rank":3},{"id":"c4","kind":"senior","owed":300,"rank":3}], 1000
+    Secured lenders 1, $900.0m: $100m is owed here, and all of it gets paid. That leaves $900m.  [$1,000m - $100m = $900m]
+    Senior bonds 1, Senior bonds 2, and Secured lenders 2 (not covered by assets), $0.0m: $600m is owed here, $200m of it for Senior bonds 1, $300m for Senior bonds 2, and $100m for the part of Secured loan 2 that its assets do not cover. All of it gets paid. That leaves nothing.  [$600m - $600m = $0m]
+    (12 more like those above)
 
   [{"kind":"dip","owed":200},{"id":"secured","kind":"secured","owed":200},{"id":"secondLien","kind":"secondLien","owed":200,"rank":2},{"id":"unsecured","kind":"unsecured","owed":100,"rank":2}], 600
     say: The value runs out at the second lien lenders and the unsecured creditors, which stand in the same place: 66.7% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
@@ -2032,12 +2068,12 @@
     (12 more like those above)
 
   [{"kind":"secured","owed":200,"collateral":0},{"id":"c1","kind":"secured","owed":400,"collateral":0},{"id":"c4","kind":"senior","owed":90,"rank":4},{"id":"c5","kind":"senior","owed":90,"rank":4}], 0
-    Senior bonds, Senior bonds, Secured lenders (the rest), and Secured lenders (the rest), $0.0m: $780m is owed here, $90m of it for the senior bonds, $90m for the senior bonds, $200m for the rest of the secured lenders, and $400m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Senior bonds 1, Senior bonds 2, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), $0.0m: $780m is owed here, $90m of it for Senior bonds 1, $90m for Senior bonds 2, $200m for the part of Secured loan 1 that its assets do not cover, and $400m for the part of Secured loan 2 that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"admin","owed":100},{"id":"secured","kind":"secured","owed":200,"collateral":90},{"id":"senior","kind":"senior","owed":30,"rank":2},{"id":"unsecured","kind":"unsecured","owed":70,"rank":2}], 50
-    Secured lenders (its assets), $0.0m: Its assets cover $90m of the $200m owed. Nothing is left at this point in the line.
-    Senior bonds, Unsecured creditors, and Secured lenders (the rest), $0.0m: $210m is owed here, $30m of it for the senior bonds, $70m for the unsecured creditors, and $110m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Secured lenders (covered by assets), $0.0m: Its assets cover $90m of the $200m owed. Nothing is left at this point in the line. That counts on the lender letting the costs of the case go ahead of it.
+    Senior bonds, Unsecured creditors, and Secured lenders (not covered by assets), $0.0m: $210m is owed here, $30m of it for the senior bonds, $70m for the unsecured creditors, and $110m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
     (12 more like those above)
 
   [{"kind":"dip","owed":200},{"id":"secondLien","kind":"secondLien","owed":20},{"id":"unsecured","kind":"unsecured","owed":200,"rank":3},{"id":"subordinated","kind":"subordinated","owed":100,"rank":3}], 500
@@ -2046,12 +2082,17 @@
     (12 more like those above)
 
   [{"kind":"secured","owed":400,"collateral":0},{"id":"c1","kind":"secured","owed":300,"collateral":0},{"id":"c4","kind":"unsecured","owed":400,"rank":3},{"id":"c5","kind":"unsecured","owed":30,"rank":3}], 0
-    Unsecured creditors, Unsecured creditors, Secured lenders (the rest), and Secured lenders (the rest), $0.0m: $1,130m is owed here, $400m of it for the unsecured creditors, $30m for the unsecured creditors, $400m for the rest of the secured lenders, and $300m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Unsecured creditors 1, Unsecured creditors 2, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), $0.0m: $1,130m is owed here, $400m of it for Unsecured creditors 1, $30m for Unsecured creditors 2, $400m for the part of Secured loan 1 that its assets do not cover, and $300m for the part of Secured loan 2 that its assets do not cover. Nothing is left at this point in the line.
     (11 more like those above)
 
   [{"kind":"admin","owed":80},{"id":"secondLien","kind":"secondLien","owed":100,"collateral":0},{"id":"senior","kind":"senior","owed":200,"rank":2},{"id":"unsecured","kind":"unsecured","owed":70,"rank":2}], 300
-    say: The value runs out at the senior bonds, the unsecured creditors, and the rest of the second lien lenders, which stand in the same place: 59.5% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
-    Senior bonds, Unsecured creditors, and Second lien lenders (the rest), 59.5%: $370m is owed here, $200m of it for the senior bonds, $70m for the unsecured creditors, and $100m for the rest of the second lien lenders. Only $220m is left, so each gets the same part of its claim: 59.5%.  [$220m / $370m = 59.5%]
+    say: The value runs out at the senior bonds, the unsecured creditors, and the part of the second lien loan that its assets do not cover, which stand in the same place: 59.5% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    Senior bonds, Unsecured creditors, and Second lien lenders (not covered by assets), 59.5%: $370m is owed here, $200m of it for the senior bonds, $70m for the unsecured creditors, and $100m for the part of the second lien loan that its assets do not cover. Only $220m is left, so each gets the same part of its claim: 59.5%.  [$220m / $370m = 59.5%]
+    (11 more like those above)
+
+  [{"kind":"secured","owed":400,"rank":1},{"id":"c1","kind":"secured","owed":400,"rank":1,"collateral":80},{"id":"c4","kind":"unsecured","owed":20,"rank":3},{"id":"c5","kind":"unsecured","owed":20,"rank":3}], 1000
+    Secured lenders 1 and Secured lenders 2 (covered by assets), $520.0m: $480m is owed here, $400m of it for Secured lenders 1 and $80m for the part of Secured loan 2 that its assets cover. All of it gets paid. That leaves $520m.  [$1,000m - $480m = $520m]
+    Unsecured creditors 1, Unsecured creditors 2, and Secured lenders 2 (not covered by assets), $160.0m: $360m is owed here, $20m of it for Unsecured creditors 1, $20m for Unsecured creditors 2, and $320m for the part of Secured loan 2 that its assets do not cover. All of it gets paid. That leaves $160m.  [$520m - $360m = $160m]
     (11 more like those above)
 
   [{"kind":"dip","owed":50},{"id":"admin","kind":"admin","owed":50},{"id":"secondLien","kind":"secondLien","owed":100},{"id":"unsecured","kind":"unsecured","owed":200,"rank":3},{"id":"subordinated","kind":"subordinated","owed":200,"rank":3}], 200
@@ -2059,10 +2100,324 @@
     (16 more like those above)
 
   [{"kind":"secured","owed":300,"collateral":270},{"id":"c1","kind":"secured","owed":130,"collateral":50},{"id":"c2","kind":"secondLien","owed":300},{"id":"c3","kind":"senior","owed":400,"rank":3},{"id":"c4","kind":"senior","owed":400,"rank":3}], 1000
-    say: The value runs out at the senior bonds, the senior bonds, the rest of the secured lenders, and the rest of the secured lenders, which stand in the same place: 41.8% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
-    Senior bonds, Senior bonds, Secured lenders (the rest), and Secured lenders (the rest), 41.8%: $910m is owed here, $400m of it for the senior bonds, $400m for the senior bonds, $30m for the rest of the secured lenders, and $80m for the rest of the secured lenders. Only $380m is left, so each gets the same part of its claim: 41.8%.  [$380m / $910m = 41.8%]
+    say: The value runs out at Senior bonds 1, Senior bonds 2, the part of Secured loan 1 that its assets do not cover, and the part of Secured loan 2 that its assets do not cover, which stand in the same place: 41.8% of each gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds these ends up with most of the shares.
+    Senior bonds 1, Senior bonds 2, Secured lenders 1 (not covered by assets), and Secured lenders 2 (not covered by assets), 41.8%: $910m is owed here, $400m of it for Senior bonds 1, $400m for Senior bonds 2, $30m for the part of Secured loan 1 that its assets do not cover, and $80m for the part of Secured loan 2 that its assets do not cover. Only $380m is left, so each gets the same part of its claim: 41.8%.  [$380m / $910m = 41.8%]
     (15 more like those above)
 
   [{"kind":"admin","owed":100},{"id":"secured","kind":"secured","owed":30,"collateral":20},{"id":"secondLien","kind":"secondLien","owed":200},{"id":"unsecured","kind":"unsecured","owed":70,"rank":3},{"id":"subordinated","kind":"subordinated","owed":200,"rank":3}], 200
-    Unsecured creditors, Junior bonds, and Secured lenders (the rest), $0.0m: $280m is owed here, $70m of it for the unsecured creditors, $200m for the junior bonds, and $10m for the rest of the secured lenders. Nothing is left at this point in the line.
+    Unsecured creditors, Junior bonds, and Secured lenders (not covered by assets), $0.0m: $280m is owed here, $70m of it for the unsecured creditors, $200m for the junior bonds, and $10m for the part of the secured loan that its assets do not cover. Nothing is left at this point in the line.
     (16 more like those above)
+
+== credit/bond.creditSpread
+
+  {"yield":0.052,"treasury":0.04,"defaults":0.02}
+    say: The bond pays 120 basis points more than a Treasury of the same length. About 1.2% a year covers the average loss, and that is all of the spread.
+    Spread, 1.2%: Take the Treasury yield off the bond’s yield.  [5.2% - 4% = 1.2%]
+    Average loss, 1.2%: 2% of companies like this one fail in a year, and lenders then lose 60% of what they are owed.  [2% * (1 - 40%) = 1.2%]
+    For the risk itself, 0.0%: The spread just covers the average loss. Nothing is left for taking the risk.  [1.2% - 1.2% = 0%]
+
+== credit/ratios.ratiosOf
+
+  {"ebitda":100,"debt":200,"rate":0.05,"capex":95,"cash":500}
+    Total debt to EBITDA, 2.0x: How many years of EBITDA the company owes.  [$200m / $100m = 2x]
+    Net debt to EBITDA, (3.0x): Take off the cash, because it could repay debt tomorrow.  [($200m - $500m) / $100m = -3x]
+    EBITDA to interest, 10.0x: How many times earnings cover the interest.  [$100m / $10m = 10x]
+    After capital spending, 0.5x: Worn equipment has to be replaced, and that money cannot pay interest as well.  [($100m - $95m) / $10m = 0.5x]
+    Free cash flow, ($5.0m): What is left after interest and capital spending.  [$100m - $10m - $95m = -$5m]
+    Free cash flow to debt, (2.5%): This year leaves nothing to repay debt with. The cash in the bank would cover all of it.  [(-$5m) / $200m = -2.5%]
+
+== credit/ratios.scorecard
+
+  {"ebitda":200,"debt":100,"interest":10}, {"dueSoon":0.4}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA-, because debt is 0.5x EBITDA and interest is covered 20x. The rest moves it 1 notch up, so it ends at AA, which is investment grade.
+    label: Free cash flow
+    why: Free cash flow is 142.5% of the debt, so the company can pay it down quickly by itself.
+
+== credit/bond.priceBond
+
+  {"coupon":0.06,"years":0.5}, 0.06
+    say: At a yield of 6% the bond is worth $99.91. Its coupon is what buyers want, so it is a bond at face value. The quote is a little under $100.00, because the buyer pays for the interest earned so far today and gets it back only with the last payment.
+    Full price, $102.91: Only one payment is left, so the market counts plain interest for the part of a period until it comes.  [($100.00 + $6.00) / (1 + 0.5 * 6%) = $102.91]
+    Interest earned so far, $3.00: The seller has waited 50% of a period for the next coupon, and gets that part of it.  [0.5 * 6 = $3.00]
+    Quoted price, $99.91: Take it off, because prices are quoted without it.  [$102.91 - $3.00 = $99.91]
+
+== credit/bond.moveOf
+
+  {"coupon":0.06,"years":4.5}, 0.06, 0.01
+    say: If yields rise from 6% to 7%, the full price, with the interest earned so far, goes from $102.96 to $99.20, a change of -3.65%. Duration says -3.74%.
+    Estimate, (3.7%): Multiply the duration by the change in yield. The price goes the other way, so put a minus sign in front.  [-3.74 * 1% = -3.74%]
+    Real price, $99.20: Price the bond again at 7%. With the interest earned so far, it goes from $102.96 to $99.20.
+    Real change, (3.6%): Compare the two prices.  [$99.20 / $102.96 - 1 = -3.65%]
+    Missed, $0.09: The estimate gives $99.11. The real price is $0.09 better, and that is what convexity means.
+
+== credit/ratios.scorecard
+
+  {"ebitda":60,"debt":0,"capex":200}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest moves it 2 notches down, so it ends at A+, which is investment grade.
+    label: Free cash flow
+    why: The company spends more cash than it makes, so it will have to borrow.
+
+  {"ebitda":100,"debt":350,"rate":0.06}, {"worstFall":0.1}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BB+, because debt is 3.5x EBITDA and interest is covered 4.76x. The rest moves it 2 notches up, so it ends at BBB, which is investment grade.
+    why: Free cash flow is 16.93% of the debt, so the company can pay it down quickly by itself.
+    why: In its worst year EBITDA fell by only 10%, so the ratios get only a little worse in a bad year.
+    (1 more like those above)
+
+  {"ebitda":100,"debt":400,"rate":0.08,"capex":90}, {"paysOut":true}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BB-, because debt is 4x EBITDA and interest is covered 3.13x. The rest moves it 3 notches down, so it ends at B-, which is high yield.
+    why: The company spends more cash than it makes, so it has to borrow more even if nothing goes wrong.
+    label: Owners take the cash
+    why: The owners take cash out, so lenders should not count on the debt falling.
+    (1 more like those above)
+
+== credit/ratios.debtCapacity
+
+  {"ebitda":100,"rate":0.08,"coverage":2.5,"leverage":5}
+    say: The company can carry about $500m of debt, or 5x EBITDA. At 8%, $40m of interest pays for $500m of debt. Both limits stop there.
+    label: Covers the interest
+    label: Turns of EBITDA
+    why: 5x EBITDA is $500m.
+    Most interest, $40.0m: EBITDA has to cover the interest 2.5x.  [$100m / 2.5 = $40m]
+    Debt it pays for, $500.0m: Divide the interest by the rate.  [$40m / 8% = $500m]
+    Most turns of EBITDA, $500.0m: Lenders in this case stop at 5x EBITDA.  [5 * $100m = $500m]
+    (1 more like those above)
+
+== credit/waterfall.planOf
+
+  {"value":100,"newDebt":100,"management":0.05,"claims":[{"kind":"secured","owed":200}]}
+    say: No stock is left to hand out, because debt and cash use up all of the value.
+    name: Secured lenders
+    why: It gets $100m of new debt.
+    name: Old common stock
+    why: Nothing is left when its turn comes.
+    why: There is no new stock, so managers get nothing.
+    New equity, $0.0m: Take the new debt off the value.  [$100m - $100m = $0m]
+
+== credit/ratios.scorecard
+
+  {"ebitda":100,"debt":200,"rate":0.05,"capex":95,"cash":500}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB+, because debt is 2x EBITDA and interest is covered 10x. The rest moves it 2 notches down, so it ends at BBB-, which is investment grade.
+    label: Free cash flow
+    why: The company spends more cash than it makes, so it has to use up its cash or borrow more even if nothing goes wrong.
+
+== credit/bond.moveOf
+
+  {"coupon":0.05,"years":0.25}, 0.05, 0.02
+    say: If yields rise from 5% to 7%, the full price, with the interest earned so far, goes from $103.70 to $103.19, a change of -0.49%. Duration says -0.49%.
+    Estimate, (0.5%): Multiply the duration by the change in yield. The price goes the other way, so put a minus sign in front.  [-0.25 * 2% = -0.49%]
+    Real price, $103.19: Price the bond again at 7%. With the interest earned so far, it goes from $103.70 to $103.19.
+    Real change, (0.5%): Compare the two prices.  [$103.19 / $103.70 - 1 = -0.49%]
+    Missed, $0.00: The estimate is right to the cent here.
+
+== credit/waterfall.planOf
+
+  {"value":480,"claims":[{"id":"dip","kind":"dip","owed":130},{"id":"costs","kind":"admin","owed":110},{"id":"loan","kind":"secured","owed":80},{"id":"bonds","kind":"senior","owed":50},{"id":"junior","kind":"subordinated","owed":120}],"newDebt":50,"cash":200}
+    say: The company comes out with $50m of debt and stock worth $230m. The largest part of the stock, 47.83%, goes to the junior bonds.
+    name: Loan made in bankruptcy
+    why: It gets $130m in cash.
+    name: Costs of the case
+    why: It gets $70m in cash and $40m of new debt. The law asks for cash in full here, unless the people who are owed agree to something else.
+    name: Secured lenders
+    why: It gets $10m of new debt and shares worth $70m, which are 30.43% of the new company.
+    name: Senior bonds
+    why: It gets shares worth $50m, which are 21.74% of the new company.
+    name: Junior bonds
+    name: Old common stock
+    why: Nothing is left when its turn comes.
+    New equity, $230.0m: Take the new debt and the cash paid out off the value.  [$480m - $50m - $200m = $230m]
+    Secured lenders: share, 30.4%: It gets $10m of new debt and shares worth $70m, which are 30.43% of the new company.  [$70m / $230m = 30.43%]
+    Senior bonds: share, 21.7%: It gets shares worth $50m, which are 21.74% of the new company.  [$50m / $230m = 21.74%]
+    Junior bonds: share, 47.8%: It gets shares worth $110m, which are 47.83% of the new company.  [$110m / $230m = 47.83%]
+    (1 more like those above)
+
+  {"value":200,"claims":[{"id":"dip","kind":"dip","owed":130},{"id":"costs","kind":"admin","owed":110},{"id":"loan","kind":"secured","owed":80},{"id":"bonds","kind":"senior","owed":50},{"id":"junior","kind":"subordinated","owed":120}],"newDebt":0,"cash":100}
+    say: The company comes out with no debt and stock worth $100m. The largest part of the stock, 70%, goes to the people who are owed the costs of the case.
+    why: It gets $100m in cash and shares worth $30m, which are 30% of the new company. The law asks for cash in full here, unless the people who are owed agree to something else.
+    why: It gets shares worth $70m, which are 70% of the new company. That is less than it is owed, and a court can approve the plan only if the people who are owed agree to that.
+    New equity, $100.0m: Take the cash paid out off the value.  [$200m - $100m = $100m]
+    Loan made in bankruptcy: share, 30.0%: It gets $100m in cash and shares worth $30m, which are 30% of the new company. The law asks for cash in full here, unless the people who are owed agree to something else.  [$30m / $100m = 30%]
+    Costs of the case: share, 70.0%: It gets shares worth $70m, which are 70% of the new company. That is less than it is owed, and a court can approve the plan only if the people who are owed agree to that.  [$70m / $100m = 70%]
+    (10 more like those above)
+
+  {"value":300,"newDebt":150,"cash":30,"claims":[{"id":"loan","kind":"secured","owed":200},{"id":"costs","kind":"admin","owed":20},{"id":"bonds","kind":"senior","owed":200}]}
+    say: The company comes out with $150m of debt and stock worth $120m. The largest part of the stock, 66.67%, goes to the senior bonds.
+    why: It gets $10m in cash, $150m of new debt, and shares worth $40m, which are 33.33% of the new company.
+    (10 more like those above)
+
+  {"value":600,"newDebt":200,"claims":[{"id":"loan","kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}],"gift":{"to":"common","share":0.05}}
+    why: It gets $200m of new debt.
+    why: It gets shares worth $80m, which are 20% of the new company. That is after giving shares worth $20m to the old shareholders.
+    why: It gets shares worth $20m, which are 5% of the new company. All of it is a gift from the junior bonds, so that this class votes for the plan.
+    New equity, $400.0m: Take the new debt off the value.  [$600m - $200m = $400m]
+    Old common stock: share, 5.0%: It gets shares worth $20m, which are 5% of the new company. All of it is a gift from the junior bonds, so that this class votes for the plan.  [$20m / $400m = 5%]
+    (8 more like those above)
+
+  {"value":580,"newDebt":200,"claims":[{"id":"loan","kind":"secured","owed":200},{"id":"bonds","kind":"senior","owed":300},{"id":"junior","kind":"subordinated","owed":100}],"gift":{"to":"junior","share":0.05}}
+    why: It gets shares worth $281m, which are 73.95% of the new company. That is after giving shares worth $19m to the junior bonds.
+    why: It gets shares worth $99m, which are 26.05% of the new company. $19m of that is a gift from the senior bonds, so that this class votes for the plan.
+    (10 more like those above)
+
+== credit/waterfall.waterfall
+
+  [{"id":"costs","kind":"admin","owed":20},{"id":"loan","kind":"secured","owed":200}], 150
+    say: The value runs out at the secured lenders: 65% of that claim gets paid. If the company comes through this, the claims ahead are usually paid with cash and new debt, and whoever holds this one ends up with most of the shares.
+    name: Costs of the case
+    why: There is enough left when its turn comes, so it is paid the full $20m.
+    name: Secured lenders
+    why: It is owed $200m and there is only enough for $130m, or 65%. That counts on the lender letting the costs of the case go ahead of it.
+    name: Common stock
+    why: Shareholders are last. The money runs out before their turn comes, so nothing is left for them.
+    Costs of the case, $130.0m: $20m is owed here, and all of it gets paid. That leaves $130m.  [$150m - $20m = $130m]
+    Secured lenders, 65.0%: $200m is owed here, and only $130m is left. The money runs out here: 65%. That counts on the lender letting the costs of the case go ahead of it.  [$130m / $200m = 65%]
+
+  [{"id":"loan","kind":"secured","owed":200},{"id":"costs","kind":"admin","owed":20}], 150
+    say: The value runs out at the secured lenders: 75% of that claim gets paid. If the company comes through this, whoever holds this one ends up with most of the shares.
+    why: Everybody ahead of it takes all there is, so it gets nothing.
+    Costs of the case, $0.0m: $20m is owed here. Nothing is left at this point in the line.
+    (6 more like those above)
+
+== credit/ratios.ratiosOf
+
+  {"ebitda":100,"debt":200,"rate":0.05,"capex":95,"cash":50}
+    Total debt to EBITDA, 2.0x: How many years of EBITDA the company owes.  [$200m / $100m = 2x]
+    Net debt to EBITDA, 1.5x: Take off the cash, because it could repay debt tomorrow.  [($200m - $50m) / $100m = 1.5x]
+    EBITDA to interest, 10.0x: How many times earnings cover the interest.  [$100m / $10m = 10x]
+    After capital spending, 0.5x: Worn equipment has to be replaced, and that money cannot pay interest as well.  [($100m - $95m) / $10m = 0.5x]
+    Free cash flow, ($5.0m): What is left after interest and capital spending.  [$100m - $10m - $95m = -$5m]
+    Free cash flow to debt, (2.5%): This year leaves nothing to repay debt with. The cash in the bank covers part of it, and the rest has to be borrowed again when it falls due.  [(-$5m) / $200m = -2.5%]
+
+  {"ebitda":50,"debt":0,"taxRate":0,"workingCapital":-10}
+    Free cash flow, $60.0m: Nothing has to be paid first, and working capital brings in more cash.  [$50m + $10m = $60m]
+    (1 more like those above)
+
+== credit/ratios.stress
+
+  {"ebitda":80,"debt":160,"rate":0.05}, 0
+    say: EBITDA stays where it is, so nothing changes.
+    Total debt to EBITDA, 2.0x: How many years of EBITDA the company owes.  [$160m / $80m = 2x]
+    EBITDA to interest, 10.0x: How many times earnings cover the interest.  [$80m / $8m = 10x]
+    Fixed charge coverage, 7.8x: Take off tax.  [($80m - $18m) / $8m = 7.75x]
+    Free cash flow, $54.0m: What is left after interest and tax.  [$80m - $8m - $18m = $54m]
+    Free cash flow to debt, 33.8%: The part of the debt one year could repay. At this pace all of it takes 3 years.  [$54m / $160m = 33.75%]
+    EBITDA, $80.0m: It stays where it is.  [$80m * (1 - 0%) = $80m]
+    Debt to EBITDA, 2.0x: Nothing changes here either.  [$160m / $80m = 2x]
+    (7 more like those above)
+
+== credit/ratios.scorecard
+
+  {"ebitda":60,"debt":0,"capex":200,"cash":90}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at AA, because the company has no debt. The rest moves it 2 notches down, so it ends at A+, which is investment grade.
+    label: Free cash flow
+    why: The company spends more cash than it makes, so it has to use up its cash or borrow even if nothing goes wrong.
+
+  {"ebitda":100,"debt":200,"rate":0.05,"capex":90}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BBB+, because debt is 2x EBITDA and interest is covered 10x. The rest moves it 1 notch down, so it ends at BBB, which is investment grade.
+    why: The company spends all the cash it makes, so none of the debt gets repaid.
+    (1 more like those above)
+
+  {"ebitda":0,"debt":100,"interest":5}, {"worstFall":0.4}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at CCC-, because there is no EBITDA to carry any debt. The rest speaks for less, but the scale stops there, so it ends at CCC-, which is high yield.
+    why: The company does not earn anything yet. One lost customer or one bad plant can decide the year.
+    why: The company spends more cash than it makes, so it has to borrow more even if nothing goes wrong.
+    why: In its worst year EBITDA fell by 40%. Today there is none to pay lenders with.
+    (1 more like those above)
+
+  {"ebitda":100,"debt":350,"rate":0.06}, {"worstFall":1}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BB+, because debt is 3.5x EBITDA and interest is covered 4.76x. The rest moves it 1 notch down, so it ends at BB, which is high yield.
+    why: Free cash flow is 16.93% of the debt, so the company can pay it down quickly by itself.
+    why: In its worst year EBITDA fell by 100%. Then nothing is left to pay lenders with.
+    (1 more like those above)
+
+  {"ebitda":100,"debt":350,"rate":0.06}, {"worstFall":0}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BB+, because debt is 3.5x EBITDA and interest is covered 4.76x. The rest moves it 2 notches up, so it ends at BBB, which is investment grade.
+    why: EBITDA has not fallen in any year, so lenders can count on it.
+    (2 more like those above)
+
+  {"ebitda":100,"debt":400,"rate":0.08,"capex":40}, {"dueSoon":0.5,"paysOut":true}
+    Our own scorecard, made for teaching. It is not a real rating.: It starts at BB-, because debt is 4x EBITDA and interest is covered 3.13x. The rest moves it 2 notches down, so it ends at B, which is high yield.
+    label: Debt due soon
+    why: 50% of the debt falls due within two years. The company needs lenders to be in a good mood at the right time.
+    label: Owners take the cash
+    why: The owners take cash out, so lenders should not count on the debt falling.
+
+== credit/ratios.debtCapacity
+
+  {"ebitda":100,"rate":0.08,"coverage":2.5,"leverage":5,"repay":{"cash":540,"years":1}}
+    say: The company can carry about $500m of debt, or 5x EBITDA. At 8%, $40m of interest pays for $500m of debt. All three limits stop there.
+    label: Covers the interest
+    label: Turns of EBITDA
+    why: 5x EBITDA is $500m.
+    label: Repaid from cash
+    why: $540m a year repays $500m in 1 year.
+    Most interest, $40.0m: EBITDA has to cover the interest 2.5x.  [$100m / 2.5 = $40m]
+    Debt it pays for, $500.0m: Divide the interest by the rate.  [$40m / 8% = $500m]
+    Most turns of EBITDA, $500.0m: Lenders in this case stop at 5x EBITDA.  [5 * $100m = $500m]
+    Repaid from cash, $500.0m: $540m a year for 1 year pays the interest and the loan. Work out what those payments are worth today at 8%.  [$540m * (1 - 1 / (1 + 8%)^1) / 8% = $500m]
+    (1 more like those above)
+
+  {"ebitda":100,"rate":0.08,"coverage":2.5,"leverage":6,"repay":{"cash":540,"years":1}}
+    say: The company can carry about $500m of debt, or 5x EBITDA. At 8%, $40m of interest pays for $500m of debt. Two of the three limits stop there.
+    (10 more like those above)
+
+== credit/bond.creditSpread
+
+  {"yield":0.06,"treasury":0.04,"defaults":0.02,"recovery":1}
+    say: The bond pays 200 basis points more than a Treasury of the same length. Lenders get everything back when such a company fails, so there is no average loss.
+    Spread, 2.0%: Take the Treasury yield off the bond’s yield.  [6% - 4% = 2%]
+    Average loss, 0.0%: 2% of companies like this one fail in a year, and lenders then lose 0% of what they are owed.  [2% * (1 - 100%) = 0%]
+    For the risk itself, 2.0%: The rest pays for not knowing when losses come, and for owning something that is harder to sell.  [2% - 0% = 2%]
+
+== credit/bond.moveOf
+
+  {"coupon":0.05,"years":3}, 0.05, 0
+    say: Yields do not move, so the price does not either.
+    Estimate, 0.0%: Multiply the duration by the change in yield. The price goes the other way, so put a minus sign in front.  [-2.72 * 0% = 0%]
+    Real price, $100.00: The yield is the same, so the price is too.
+    Real change, 0.0%: Compare the two prices.  [$100.00 / $100.00 - 1 = 0%]
+    Missed, $0.00: The estimate is right to the cent here.
+
+== credit/rates.swapFlows
+
+  {"notional":600,"fixed":0.04,"margin":0.05,"bases":[0.04]}
+    say: Whatever the base rate does, the company pays 9% on $600m, which is $54m a year.
+    Interest on the loan, year 1, $54.0m: The loan still floats.  [$600m * (4% + 5%) = $54m]
+    Settled on the swap, year 1, $0.0m: The bank pays the base rate and the company pays the fixed one. The two rates are the same, so nobody owes anything.  [$600m * (4% - 4%) = $0m]
+    All in, year 1, $54.0m: Nothing changes hands on the swap, so only the interest on the loan is left.
+    Rate it really pays, 9.0%: The base rate cancels out. What stays is the fixed rate and the margin.  [4% + 5% = 9%]
+
+  {"notional":600,"fixed":0.01,"margin":0.05,"bases":[0.04]}
+    Settled on the swap, year 1, $18.0m: The bank pays the base rate and the company pays the fixed one. The bank owes the difference.  [$600m * (4% - 1%) = $18m]
+    All in, year 1, $36.0m: Interest on the loan less what comes in on the swap.  [$54m - $18m = $36m]
+    (3 more like those above)
+
+== credit/equity.ipo
+
+  {"existing":40,"primary":0,"secondary":4,"price":20}
+    say: Owners sell 4m shares at $20.00, and the company gets no cash. All its shares are worth $800m afterward, and the new holders own 10%.
+    Pre-money, $800.0m: The shares there were before, at the price of the sale.  [40m * $20.00 = $800m]
+    Sold, $80.0m: Buyers take 4m shares: 0m new ones and 4m from owners.  [4m * $20.00 = $80m]
+    To the company, $0.0m: Only new shares would bring the company cash, and there are none. The $80m is for the owners who sold, and the banks take their part from that too.  [0m * $20.00 = $0m]
+    Post-money, $800.0m: There are no new shares, so all of them together are worth the same after as before.  [40m * $20.00 = $800m]
+    What the buyers own, 10.0%: Their shares out of all the shares there are afterward.  [4m / 40m = 10%]
+
+  {"existing":40,"primary":6,"secondary":4,"price":20,"spread":0}
+    say: The company sells 6m of the 10m shares at $20.00 and keeps $120m after the banks’ part. All its shares are worth $920m afterward, and the new holders own 21.74%.
+    To the company, $120.0m: Only the new shares bring the company cash. The other $80m goes to the owners who sold.  [6m * $20.00 = $120m]
+    After the banks’ part, $120.0m: The banks keep 0%.  [$120m * (1 - 0%) = $120m]
+    Post-money, $920.0m: Count the new shares as well. That is what all the shares are worth once the new money is in.  [46m * $20.00 = $920m]
+    (3 more like those above)
+
+== credit/equity.acceleratedBuyback
+
+  {"amount":500,"price":50,"average":50,"existing":200,"netIncome":400,"upfront":0}
+    say: The company pays $500m and gets 10m shares at $50.00 each. All of them come at the end. Had the average price been higher, it would have got fewer.
+    First day, 0.0m: The company pays all $500m, and the bank hands over nothing yet.  [$500m * 0% / $50.00 = 0m]
+    In all, 10.0m: The stock averages $50.00 while the bank buys.  [$500m / $50.00 = 10m]
+    At the end, 10.0m: The bank hands over the rest.  [10m - 0m = 10m]
+    Earnings per share, $2.11: The same profit is spread over fewer shares. It was $2.00. This leaves out what the $500m would have earned.  [$400m / 190m = $2.11]
+
+  {"amount":500,"price":50,"average":50,"existing":200,"netIncome":400,"upfront":1}
+    say: The company pays $500m and gets 10m shares at $50.00 each. All of them come on the first day, so the share count falls at once. Had the average price been higher, it would have got fewer.
+    First day, 10.0m: The company pays all $500m. The bank borrows shares and hands over all of the money’s worth at today’s price.  [$500m * 100% / $50.00 = 10m]
+    At the end, 0.0m: The company got all of them on the first day, so nobody owes anything.  [10m - 10m = 0m]
+    (2 more like those above)

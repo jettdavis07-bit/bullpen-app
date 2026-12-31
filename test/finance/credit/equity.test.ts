@@ -16,9 +16,9 @@ describe('an IPO', () => {
   it('measures the discount', () => near(ipo({ existing: 40, primary: 10, price: 21.25, worth: 25 }).discount, 0.15));
   it('says who sells, and what the stock did next', () => {
     const say = (x: Partial<Parameters<typeof ipo>[0]>) => String(ipo({ existing: 40, primary: 10, price: 20, ...x }).say);
-    expect(say({ close: 28 })).toBe('The company sells 10m shares at $20.00 and keeps $186m after the banks’ part. It is worth $1,000m afterward, and the new holders own 20%. The stock then rose 40%, which left $80m on the table.');
+    expect(say({ close: 28 })).toBe('The company sells 10m shares at $20.00 and keeps $186m after the banks’ part. All its shares are worth $1,000m afterward, and the new holders own 20%. The stock then rose 40%, which left $80m on the table.');
     expect(say({ close: 18 })).toMatch(/ The stock then fell 10%\.$/); expect(say({ close: 20 })).toMatch(/own 20%\.$/); expect(say({ primary: 6, secondary: 4 })).toMatch(/^The company sells 6m of the 10m shares at \$20\.00 and keeps \$111\.6m/);
-    expect(say({ primary: 0, secondary: 5 })).toBe('Owners sell 5m shares at $20.00, and the company gets no cash. It is worth $800m afterward, and the new holders own 12.5%.');
+    expect(say({ primary: 0, secondary: 5 })).toBe('Owners sell 5m shares at $20.00, and the company gets no cash. All its shares are worth $800m afterward, and the new holders own 12.5%.');
     const discount = (worth: number) => String(ipo({ existing: 40, primary: 10, price: 20, worth }).steps.find((s) => s.label === 'Discount')!.say); expect(discount(25)).toMatch(/^New investors want something for the risk/); expect(discount(20)).toMatch(/^The price is what a share is thought to be worth/); expect(discount(16)).toMatch(/^The price is above what a share is thought to be worth/);
   });
   it('runs through a price range', () => expect(ipoRange({ existing: 40, primary: 10 }, 18, 22).map((x) => [x.price, x.result.raised])).toEqual([[18, 180], [20, 200], [22, 220]]));
@@ -38,7 +38,7 @@ describe('the greenshoe', () => {
     expect(same['Taken from the company']).toBe('The stock is at $20.00 as well, so the option is worth nothing and is left to run out.'); expect(same['Bought in the market']).toBe('They buy what they owe in the market.'); expect(down.say).toBe('At $18.00 the banks buy the 3m shares they owe in the market. The company raises $400m, and the banks make $6m on top of their usual part.');
   });
   it('is not there when nobody asked for it', () => {
-    const none = words({ base: 20, price: 20, later: 25, size: 0 }), bare = words({ base: 20, price: 20, later: 25, size: 0, beyond: 1 }); expect(none).toEqual({ say: 'The banks sold no extra shares, so the company raises $400m wherever the stock goes.', 'Sold by the banks': 'They sell what the company set out to sell, and owe nobody a share.', 'The company raises': 'It raises what it set out to raise, and the number of shares does not change.' });
+    const none = words({ base: 20, price: 20, later: 25, size: 0 }), bare = words({ base: 20, price: 20, later: 25, size: 0, beyond: 1 }); expect(none).toEqual({ say: 'The banks sold no extra shares, so the company raises $400m wherever the stock goes.', 'Sold by the banks': 'They sell what the company set out to sell, and owe nobody a share.', 'The company raises': 'It raises what it set out to raise, and no extra shares come on top.' });
     // 1m shares sold at $20 and bought at $25, with nothing to protect them.
     expect(bare['Bought in the market']).toBe('There is no option, so all of it has to be bought at the higher price.'); expect(bare).not.toHaveProperty('Taken from the company'); expect(bare.say).toBe('At $25.00 the banks buy the 1m shares they owe in the market. The company raises $400m, and the banks lose $5m.');
   });
@@ -105,7 +105,7 @@ describe('an accelerated buyback', () => {
   it('says when the shares come', () => {
     const say = (average: number, upfront = 0.8) => String(acceleratedBuyback({ amount: 500, price: 50, average, upfront, existing: 200 }).say).replace(/^.*? each\. /, '');
     expect(say(50)).toBe('80% of them come on the first day, so the share count falls at once. Had the average price been higher, it would have got fewer.'); expect(say(80)).toBe('It had 8m on the first day, so it gives 1.75m back or pays for them.'); expect(say(62.5)).toMatch(/^All of them come on the first day/); expect(say(50, 0)).toMatch(/^All of them come at the end\./);
-    const eps = (netIncome: number) => String(acceleratedBuyback({ amount: 500, price: 50, average: 50, existing: 200, netIncome }).steps.at(-1)!.say); expect(eps(380)).toMatch(/^The same profit/); expect(eps(-100)).toBe('The same loss is spread over fewer shares, so it is bigger for each of them than the $0.50 before.'); expect(eps(0)).toMatch(/^There is no profit/);
+    const eps = (netIncome: number) => String(acceleratedBuyback({ amount: 500, price: 50, average: 50, existing: 200, netIncome }).steps.at(-1)!.say); expect(eps(380)).toMatch(/^The same profit/); expect(eps(-100)).toBe('The same loss is spread over fewer shares, so it is bigger for each of them than the $0.50 before. This leaves out what the $500m would have earned.'); expect(eps(0)).toMatch(/^There is no profit/);
   });
 });
 

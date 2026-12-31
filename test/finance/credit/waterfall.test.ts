@@ -66,23 +66,23 @@ describe('where the value runs out', () => {
   });
   // 290 less 10 of costs and 120 of land leaves 160 for 240 + 80: half. So the lender gets 160 of its 200.
   it('names everybody who stands there', () => {
-    const w = waterfall([costs, ...land], 290); near(w.rows[1].paid, 160); expect(w.fulcrum).toBe('trade'); expect(w.say).toMatch(/^The value runs out at the trade creditors and the rest of the land loan, which stand in the same place: 50% of each gets paid\. .*whoever holds these/);
+    const w = waterfall([costs, ...land], 290); near(w.rows[1].paid, 160); expect(w.fulcrum).toBe('trade'); expect(w.say).toMatch(/^The value runs out at the trade creditors and the part of the land loan that its assets do not cover, which stand in the same place: 50% of each gets paid\. .*whoever holds these/);
     expect(w.steps.map((s) => s.say)).toEqual([
       '$10m is owed here, and all of it gets paid. That leaves $280m.', 'Its assets cover $120m of the $200m owed, and that part gets paid in full. That leaves $160m.',
-      '$320m is owed here, $240m of it for the trade creditors and $80m for the rest of the land loan. Only $160m is left, so each gets the same part of its claim: 50%.',
+      '$320m is owed here, $240m of it for the trade creditors and $80m for the part of the land loan that its assets do not cover. Only $160m is left, so each gets the same part of its claim: 50%.',
     ]);
     expect(w.rows[1].why).toBe('Its assets cover $120m. The other $80m stands with the unsecured creditors, and in all it gets $160m, or 80%.');
-    // At 100 the land is not worth its 120 to the lender after the costs, so nothing is said about what it covers.
-    expect(waterfall([costs, ...land], 100).rows[1].why).toBe('It is owed $200m and there is only enough for $90m, or 45%.');
+    // At 100 the land is not worth its 120 to the lender after the costs, so nothing is said about what it covers. By law the land pays its lender before the costs of the case.
+    expect(waterfall([costs, ...land], 100).rows[1].why).toBe('It is owed $200m and there is only enough for $90m, or 45%. That counts on the lender letting the costs of the case go ahead of it.');
   });
   it('keeps a proper name as it is', () => { const b = (id: string, name: string, owed: number): Claim => ({ id, name, kind: 'senior', owed, rank: 1 }), w = waterfall([b('a', 'Bond A', 100), b('b', 'Bond B', 110), b('c', 'Bond C', 90)], 150); expect(w.fulcrum).toBe('b'); expect(w.say).toContain('at Bond A, Bond B, and Bond C, which stand in the same place: 50% of each gets paid.'); });
   // 11 U.S.C. 1129(a)(9)(A): the costs of the case and a loan made in it are paid in full unless they agree to something else.
   it('does not make owners of the lawyers or of the bankruptcy lenders', () => {
     const w = waterfall([{ ...costs, owed: 20 }, ...three], 10), d = waterfall([{ id: 'dip', kind: 'dip', owed: 50 }, ...three], 20); expect([w.fulcrum, d.fulcrum]).toEqual(['costs', 'dip']);
     expect(w.say).toMatch(/50% of that claim gets paid\. A plan has to pay the costs of the case in full unless/); expect(d.say).toMatch(/40% of that claim gets paid\. A plan has to pay a loan made in bankruptcy in full unless/); for (const x of [w, d]) expect(x.say).not.toMatch(/shares\.$(?<!such as shares\.)|most of the shares/);
-    // 30 for 60 in one place. What happens next hangs on the larger of the two claims, wherever it is in the list.
+    // 30 for 60 in one place. A plan may not leave the costs of the case short, however small they are next to the loan they share the place with.
     const both = (lawyers: number, lenders: number) => { const x = waterfall([{ id: 'costs', kind: 'admin', owed: lawyers, rank: 1 }, { id: 'dip', kind: 'dip', owed: lenders, rank: 1 }], 30); return [x.fulcrum, /each gets paid\. A plan has to pay (.*?) in full/.exec(String(x.say))![1]]; };
-    expect(both(10, 50)).toEqual(['dip', 'a loan made in bankruptcy']); expect(both(50, 10)).toEqual(['costs', 'the costs of the case']);
+    expect(both(10, 50)).toEqual(['dip', 'the costs of the case']); expect(both(50, 10)).toEqual(['costs', 'the costs of the case']);
   });
   it('is not at a claim that is owed nothing', () => { const w = waterfall([{ ...costs, owed: 0 }, ...three], 300); expect(w.rows[0]).toMatchObject({ paid: 0, recovery: 1, why: 'Nothing is owed here.' }); expect(w.steps).toHaveLength(3); expect(w.fulcrum).toBe('bonds'); });
   it('is nowhere when everybody is whole, when nothing is there, and when the value ends where a claim does', () => {
@@ -172,14 +172,16 @@ describe('a plan', () => {
     const r = planOf({ value: 550, newDebt: 150, gift: { to: 'junior', share: 0.05 }, claims: all }); near(r.rows[2].total, 70); expect(r.rows[2].why).toContain('$20m of that is a gift from the senior bonds'); expect(wrong([p, q, r])).toEqual([]);
   });
   // The Second Circuit refused a gift to the old owners past a class that voted no: 634 F.3d 79.
+  // 11 U.S.C. 1126(g): a class that gets nothing counts as voting no. 1129(b)(2)(B)(ii): then nobody behind it may get anything for an old claim.
   it('says when a gift skips somebody', () => {
     const why = (claims: Claim[], to: string) => planOf({ value: 400, newDebt: 150, gift: { to, share: 0.05 }, claims }).rows.find((r) => r.id === to)!.why;
-    expect(why(all, 'common')).toMatch(/It skips a class that gets nothing, the junior bonds\. If that class votes no, a court can refuse the plan, because then nobody behind it may get anything\.$/); expect(why([...all, { id: 'preferred', kind: 'preferred', owed: 40 }], 'common')).toContain('It skips classes that get nothing: the junior bonds and the preferred holders. If one of them votes no'); expect(why(all, 'junior')).not.toMatch(/skips/); expect(why(all.slice(0, 2), 'common')).not.toMatch(/skips/);
+    expect(why(all, 'common')).toMatch(/ The junior bonds get nothing, and the law counts that as voting no\. Then nobody behind them may get anything for an old claim, so a court can refuse this plan\.$/); expect(why([...all, { id: 'preferred', kind: 'preferred', owed: 40 }], 'common')).toContain('The junior bonds and the preferred holders get nothing, and the law counts that as voting no. Then nobody behind them may');
+    expect(why([...all.slice(0, 2), { id: 'note', name: 'Holding company note', kind: 'subordinated', owed: 100 }], 'common')).toContain('The holding company note gets nothing, and the law counts that as voting no. Then nobody behind it may'); expect(why(all, 'junior')).not.toMatch(/voting no/); expect(why(all.slice(0, 2), 'common')).not.toMatch(/voting no/);
   });
   it('refuses a gift to nobody, and one that nobody can give', () => {
     expect(complaint(() => planOf({ value: 400, claims: all, newDebt: 150, gift: { to: 'nobody', share: 0.05 } }))).toContain('not in the list');
-    // Everybody is paid in new debt, and the old owners hold all of the stock.
-    expect(complaint(() => planOf({ value: 700, claims: all, newDebt: 600, gift: { to: 'common', share: 0.05 } }))).toContain('do not hold enough shares');
+    // The loan is paid in new debt, so the bonds hold all 10 of the stock already and nobody ahead of them has any to give.
+    expect(complaint(() => planOf({ value: 210, claims: all, newDebt: 200, gift: { to: 'bonds', share: 0.5 } }))).toContain('do not hold enough shares');
   });
   it('hands out exactly what the company is worth', () => {
     expect(many('plans', 200, (rng) => { const c = someClaims(rng), value = rng.step(50, 900, 10), newDebt = rng.step(0, 0.7, 0.1) * value, p = planOf({ value, claims: c, newDebt, cash: rng.step(0, 0.2, 0.1) * value, management: rng.step(0, 0.1, 0.05) }); return [...(Math.abs(p.rows.reduce((a, r) => a + r.total, 0) - value) < 1e-6 ? [] : ['does not add up']), ...wrong(p, JSON.stringify(c))]; })).toEqual([]);

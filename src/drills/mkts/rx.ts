@@ -209,7 +209,7 @@ export const drills: Drill[] = [
     const t = sevenOrEleven({ claims: [{ id: 'loan', kind: 'secured', owed: v.loan }, { id: 'bonds', kind: 'senior', owed: v.bonds }], pieces: [{ name: 'Inventory', book: v.stock, brings: v.a }, { name: 'Machines', book: v.machines, brings: v.b }, { name: 'Unpaid customer bills', book: v.bills, brings: v.c }], costs: 0.1, running: v.running, caseCosts: v.extra });
     const net = roundTo(t.pieces.value, 6), run = t.running.value, at = (id: string) => t.rows.find((r) => r.id === id)!, loan = at('loan'), bonds = at('bonds');
     return {
-      kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${name} can close and sell what it owns, or keep running. Selling brings only a part of what the books say, and 10% of that goes to the trustee and the sellers. As a running business it is worth ${usd(v.running)}, and the longer case costs ${usd(v.extra)}. It owes ${usd(v.loan)} on a loan with a claim on everything, and ${usd(v.bonds)} on bonds. What does each group get?`,
+      kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${name} can close and sell what it owns, or keep running. Selling brings only a part of what the books say, and 10% of that goes to the trustee and the people who run the sale. As a running business it is worth ${usd(v.running)}, and the longer case costs ${usd(v.extra)}. It owes ${usd(v.loan)} on a loan with a claim on everything, and ${usd(v.bonds)} on bonds. What does each group get?`,
       show: [{ type: 'table', decimals: 0, head: ['$ in millions', 'On the books', 'A sale brings'], rows: [['Inventory', v.stock, pct(v.a)], ['Machines', v.machines, pct(v.b)], ['Unpaid customer bills', v.bills, pct(v.c)]] }],
       head: ['$ in millions', 'Chapter 7', 'Chapter 11'],
       rows: [

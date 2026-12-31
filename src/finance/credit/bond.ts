@@ -103,7 +103,7 @@ export function priceBond(b: Bond, y: number): Priced {
   const { f, n, first, c } = shapeOf(b), q = y / f, full = fullPrice(b, y), accrued = accruedInterest(b), price = full - accrued, gap = price - (y < 0 ? FACE : priceAt({ ...b, coupon: y }, y));
   const against: Against = Math.abs(gap) < 0.005 ? 'par' : gap > 0 ? 'premium' : 'discount', each = annuity(1, q, n), coupons = c * each, face = FACE / growthFactor(q, n), whole = first > 1 - 1e-9;
   const steps: Working[] = [];
-  if (n === 1) steps.push(work('Full price', full, 'ps', whole ? 'Only one payment is left. Divide it by one plus the yield.' : 'Only one payment is left, so the market counts plain interest for the part of a period until it comes.', `${c ? `(${ps(FACE)} + ${ps(c)})` : ps(FACE)} / (${onePlus(y, f, whole ? '' : `${num(first, 4)} * `)}) = ${ps(full)}`));
+  if (n === 1) steps.push(work('Full price', full, 'ps', whole ? `Only one payment is left. Divide it by one plus the yield${f === 1 ? '' : ' for a period'}.` : 'Only one payment is left, so the market counts plain interest for the part of a period until it comes.', `${c ? `(${ps(FACE)} + ${ps(c)})` : ps(FACE)} / (${onePlus(y, f, whole ? '' : `${num(first, 4)} * `)}) = ${ps(full)}`));
   else {
     if (c) steps.push(
       work('One coupon', c, 'ps', `The bond pays ${pct(b.coupon)} of ${ps(FACE)} a year${f === 1 ? '' : `, in ${f} parts`}.`, `${pct(b.coupon)} * ${ps(FACE)}${f === 1 ? '' : ` / ${f}`} = ${ps(c)}`),
@@ -117,7 +117,7 @@ export function priceBond(b: Bond, y: number): Priced {
     work('Interest earned so far', accrued, 'ps', `The seller has waited ${pct(1 - first)} of a period for the next coupon, and gets that part of it.`, `${num(1 - first, 6)} * ${num(c, 4)} = ${ps(accrued)}`),
     work('Quoted price', price, 'ps', 'Take it off, because prices are quoted without it.', `${ps(full)} - ${ps(accrued)} = ${ps(price)}`),
   );
-  const side = Math.abs(price - FACE) < 0.005 ? 0 : price - FACE, plain = 'because the interest earned so far is counted plainly and the price compounds';
+  const side = Math.abs(price - FACE) < 0.005 ? 0 : price - FACE, plain = n === 1 ? 'because the buyer pays for the interest earned so far today and gets it back only with the last payment' : 'because the interest earned so far is counted plainly and the price compounds';
   const why = c === 0 ? (side < 0 ? `It pays nothing until the end, so all of what the buyer earns is the way from ${ps(price)} up to ${ps(FACE)}.` : side > 0 ? `It pays nothing until the end, and the buyer gives ${ps(price)} for ${ps(FACE)}. A yield below zero is a loss.` : 'It pays nothing until the end, and buyers ask for nothing.')
     : against === 'par' ? (side === 0 ? 'Its coupon is what buyers want, so it is worth its face value.' : `Its coupon is what buyers want, so it is a bond at face value. The quote is a little under ${ps(FACE)}, ${plain}.`)
     : against === 'discount' ? `It pays ${pct(b.coupon)} and buyers want ${pct(y)}, so it has to sell below ${ps(FACE)}.`
@@ -179,7 +179,7 @@ export function riskOf(b: Bond, y: number): Risk {
   return {
     full, macaulay, modified, convexity, perBasisPoint, rows,
     steps: [
-      work('Average wait', macaulay, 'years', b.coupon && !one ? `Weight the wait for each payment by what it is worth today. The average is ${years(macaulay)}, which is less than ${years(b.years)} because the coupons bring some of the money back sooner.` : `There is only one payment, so the average wait is the whole ${years(macaulay)}.`),
+      work('Average wait', macaulay, 'years', b.coupon && !one ? `Weight the wait for each payment by what it is worth today. The average is ${years(macaulay) === years(b.years) ? `just under ${years(b.years)}, because the coupons bring a little` : `${years(macaulay)}, which is less than ${years(b.years)} because the coupons bring some`} of the money back sooner.` : `There is only one payment, so the average wait is the whole ${years(macaulay)}.`),
       work('Duration', modified, 'num', `${plain ? 'With one payment left the market counts plain interest, so divide by one plus the yield for that time.' : 'Divide by one plus the yield for a period.'} This is about how many percent the price moves for one point of yield.`, `${num(macaulay, 4)} / (${plain ? onePlus(y, 1, `${num(macaulay, 4)} * `) : onePlus(y, f)}) = ${num(modified, 2)}`),
       work('One basis point', perBasisPoint, 'ps', `On ${ps(full)} of bonds, a hundredth of a point is worth about ${many(Math.round(perBasisPoint * 1000) / 10, 'cent')}.`),
     ],
@@ -205,16 +205,17 @@ export interface Move {
 export function moveOf(b: Bond, y: number, change: number): Move {
   need(Number.isFinite(change), 'A change in yield has to be a number.');
   const { modified, convexity } = riskOf(b, y), before = fullPrice(b, y), after = fullPrice(b, y + change), real = after / before - 1, estimate = -modified * change, better = estimate + (convexity * change ** 2) / 2, missed = after - before * (1 + estimate);
-  const word = change > 0 ? 'rise' : 'fall';
+  // Between two coupons the price that moves has the interest earned so far in it, which nobody quotes
+  const word = change > 0 ? 'rise' : 'fall', earned = accruedInterest(b) > 0.005;
   return {
     from: y, to: y + change, before, after, real, estimate, better, missed,
     steps: [
       work('Estimate', estimate, 'pct', 'Multiply the duration by the change in yield. The price goes the other way, so put a minus sign in front.', `-${num(modified, 2)} * ${change < 0 ? `(${pct(change)})` : pct(change)} = ${pct(estimate)}`),
-      work('Real price', after, 'ps', `Price the bond again at ${pct(y + change)}. It goes from ${ps(before)} to ${ps(after)}.`),
+      work('Real price', after, 'ps', change === 0 ? 'The yield is the same, so the price is too.' : `Price the bond again at ${pct(y + change)}. ${earned ? 'With the interest earned so far, it' : 'It'} goes from ${ps(before)} to ${ps(after)}.`),
       work('Real change', real, 'pct', 'Compare the two prices.', `${ps(after)} / ${ps(before)} - 1 = ${pct(real)}`),
-      work('Missed', missed, 'ps', Math.abs(missed) < 0.005 ? 'The estimate is right to the cent, because the move is small.' : `The estimate gives ${ps(before * (1 + estimate))}. The real price is ${ps(missed)} better, and that is what convexity means.`),
+      work('Missed', missed, 'ps', Math.abs(missed) < 0.005 ? 'The estimate is right to the cent here.' : `The estimate gives ${ps(before * (1 + estimate))}. The real price is ${ps(missed)} better, and that is what convexity means.`),
     ],
-    say: change === 0 ? 'Yields do not move, so the price does not either.' : `If yields ${word} from ${pct(y)} to ${pct(y + change)}, the price goes from ${ps(before)} to ${ps(after)}, a change of ${pct(real)}. Duration says ${pct(estimate)}.`,
+    say: change === 0 ? 'Yields do not move, so the price does not either.' : `If yields ${word} from ${pct(y)} to ${pct(y + change)}, the ${earned ? 'full price, with the interest earned so far,' : 'price'} goes from ${ps(before)} to ${ps(after)}, a change of ${pct(real)}. Duration says ${pct(estimate)}.`,
   };
 }
 
@@ -230,7 +231,7 @@ export function priceCurve(b: Bond, at: number, from: number, to: number, count 
 export interface Spread { spread: number; /** The average loss a year. */ expected: number; /** What is left for taking the risk and for being hard to sell. */ rest: number; steps: Working[]; say: Rich }
 /** A company's yield over a Treasury of the same length. `defaults` is the share of such companies that fail in a year, `recovery` what lenders get back. */
 export function creditSpread(o: { yield: number; treasury: number; defaults?: number; recovery?: number }): Spread {
-  const { treasury, defaults = 0, recovery = 0.4 } = o, spread = o.yield - treasury, expected = defaults * (1 - recovery), rest = spread - expected;
+  const { treasury, defaults = 0, recovery = 0.4 } = o, spread = o.yield - treasury, expected = defaults * (1 - recovery), rest = spread - expected, even = pct(expected) === pct(spread);
   need(allFinite(o.yield, treasury), 'A spread needs two yields.');
   need(defaults >= 0 && defaults <= 1 && recovery >= 0 && recovery <= 1, 'The share that fails and the share that comes back both lie between 0% and 100%.');
   return {
@@ -239,10 +240,10 @@ export function creditSpread(o: { yield: number; treasury: number; defaults?: nu
       work('Spread', spread, 'pct', 'Take the Treasury yield off the bond’s yield.', `${pct(o.yield)} - ${pct(treasury)} = ${pct(spread)}`),
       ...(defaults ? [
         work('Average loss', expected, 'pct', `${pct(defaults)} of companies like this one fail in a year, and lenders then lose ${pct(1 - recovery)} of what they are owed.`, `${pct(defaults)} * (1 - ${pct(recovery)}) = ${pct(expected)}`),
-        work('For the risk itself', rest, 'pct', rest >= 0 ? 'The rest pays for not knowing when losses come, and for owning something that is harder to sell.' : 'The spread does not even cover the average loss, so the lender is paid too little.', `${pct(spread)} - ${pct(expected)} = ${pct(rest)}`),
+        work('For the risk itself', even ? 0 : rest, 'pct', even ? 'The spread just covers the average loss. Nothing is left for taking the risk.' : rest > 0 ? 'The rest pays for not knowing when losses come, and for owning something that is harder to sell.' : 'The spread does not even cover the average loss, so the lender is paid too little.', `${pct(spread)} - ${pct(expected)} = ${pct(even ? 0 : rest)}`),
       ] : []),
     ],
-    say: `The bond pays ${Math.abs(spread) < 5e-6 ? 'the same as' : `${points(Math.abs(spread))} ${spread > 0 ? 'more' : 'less'} than`} a Treasury of the same length.${!defaults ? '' : rest >= 0 ? ` About ${pct(expected)} a year covers the average loss.` : ` The average loss is about ${pct(expected)} a year, and that is more than the spread.`}`,
+    say: `The bond pays ${Math.abs(spread) < 5e-6 ? 'the same as' : `${points(Math.abs(spread))} ${spread > 0 ? 'more' : 'less'} than`} a Treasury of the same length.${!defaults ? '' : expected < 5e-6 ? ' Lenders get everything back when such a company fails, so there is no average loss.' : even ? ` About ${pct(expected)} a year covers the average loss, and that is all of the spread.` : rest > 0 ? ` About ${pct(expected)} a year covers the average loss.` : ` The average loss is about ${pct(expected)} a year, and that is more than the spread.`}`,
   };
 }
 
