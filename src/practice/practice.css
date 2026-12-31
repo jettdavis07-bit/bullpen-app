@@ -247,6 +247,9 @@
   .skill-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+  .skill-row.lesson-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
   .skill-row .stand {
     display: none;
   }

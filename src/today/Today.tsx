@@ -1,7 +1,7 @@
 /** The first screen. One button, the truth about where you stand, and what is coming up. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { dates, isDone, me, mindSource, nextDate, toys } from '~/core/app';
-import { list, many, minutes, plain, uncap } from '~/core/fmt';
+import { cap, list, many, minutes, plain, uncap } from '~/core/fmt';
 import { readiness } from '~/core/mastery';
 import { nextSkill } from '~/core/planner';
 import { hash } from '~/core/rng';
@@ -13,6 +13,8 @@ import { lessonList, modelList } from '~/generated/catalog';
 import { Glass, SHELF } from '~/lucite/Glass';
 import { kept as models, nextModel, slugOf, standing } from '~/models/shelf';
 import { preview, running, startSession } from '~/practice/run';
+import { FIRST } from '~/progress/over';
+import { count } from '~/progress/say';
 import { kept, KINDS, kindOn } from '~/puzzle/state';
 import { Button, LinkButton } from '~/ui/controls';
 import { usePhone, useSource, useTick, useTitle } from '~/ui/hooks';
@@ -28,7 +30,7 @@ export function Today() {
   const [length, setLength] = useState(who.minutes), seed = hash(`${day}${mind.attempts.length}${length}`);
   const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
   const r = useMemo(() => readiness(mind, who.also), [mind, who.also]);
-  const next = nextDate(), first = !mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0;
+  const next = nextDate(), first = !mind.attempts.length, need = FIRST - mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && left > 0 && left < run.lines.length;
   const about = [...new Set(plan.map((p) => uncap(skill(p.item.skills[0]).name)))], secs = plan.reduce((a, p) => a + p.seconds, 0);
   const lesson = lessonList.find((l) => l.id === nextLesson(nextSkill(mind, who.also)));
   return (
@@ -38,15 +40,15 @@ export function Today() {
           <div class="hero-words">
             <p class="hero-day">{next ? <>{weekday(day)}. {next.title}{next.firm ? ` with ${next.firm}` : ''} is {inDays(next.day)}.</> : <>{longDay(day)}.</>}</p>
             <h1>{first ? 'Let’s see where you stand.' : r.known ? <>If the interview were today, you would get about <span class="hero-n">{plain(r.expect, 0)} of {r.of}</span>.</> : 'You are on your way.'}</h1>
-            {!first && !r.known && <p class="hero-sub">After a couple more sessions this page will tell you how an interview would go.</p>}
+            {!first && !r.known && <p class="hero-sub">{need > 0 ? `${cap(count(need))} ${need === 1 ? 'more answer' : 'more answers'} and this page will tell you how an interview would go.` : 'Your answers are all on a few topics so far. A mixed warm-up would let this page say how one would go.'}</p>}
             {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {r.gains[0] ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(r.gains[0].id))}>{uncap(skill(r.gains[0].id).name)}</button>.</> : null}</p>}
-            {run && left > 0 && left < run.lines.length ? (
+            {open ? (
               <div class="hero-go"><Button kind="main" size="l" onClick={() => go('session')}>Carry on, {left} left</Button><Button size="l" onClick={() => startSession({ minutes: length, seed })}>Start fresh</Button></div>
             ) : (
               <div class="hero-go"><Button kind="main" size="l" disabled={!plan.length} onClick={() => startSession({ minutes: length, seed, look: first, title: first ? 'Where you stand' : 'Warm-up' })}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(length)}`}</Button>
                 {!first && <span class="hero-times" role="group" aria-label="How long">{TIMES.map((t) => <button key={t} type="button" aria-pressed={t === length} onClick={() => setLength(t)}>{t} min</button>)}</span>}</div>
             )}
-            {plan.length > 0 && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list([...about.slice(0, 3), ...(about.length > 3 ? [many(about.length - 3, 'more topic', 'more topics')] : [])])}` : ''}.</p>}
+            {plan.length > 0 && !open && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list([...about.slice(0, 3), ...(about.length > 3 ? [many(about.length - 3, 'more topic', 'more topics')] : [])])}` : ''}.</p>}
           </div>
           <div class="hero-glass"><Glass field="#1f33ff" width={phone ? 300 : 420} height={phone ? 190 : 270} toy={{ shape: 'plate', title: who.name || 'Your name', line: who.target || 'Summer analyst', tint: 0, seed: who.plate }} /></div>
         </div>

@@ -146,6 +146,11 @@
     display: none;
   }
 }
+@media (max-width: 639px) {
+  .tab {
+    padding-inline: 12px;
+  }
+}
 .pad-up .dock {
   display: none;
 }

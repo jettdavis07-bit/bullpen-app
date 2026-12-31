@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { gridKey } from '~/core/check';
 import type { Cell } from '~/core/exercise';
 import { fmt } from '~/core/fmt';
+import { readNumber } from '~/core/parse';
 import { Rng } from '~/core/rng';
 import { useKeys, useTouch } from '../hooks';
 import { NumberCell, nextCell } from '../NumberCell';
@@ -11,16 +12,22 @@ import { Rich } from '../Rich';
 import { Statement } from '../Statement';
 import type { AnswerProps } from './types';
 
+const badTyped = (v: string | undefined, unit: Parameters<typeof readNumber>[1]): boolean => {
+  const s = v?.trim() ?? '';
+  return !!s && !/^[-+.$(]+$/.test(s) && readNumber(s, unit) == null;
+};
+
 export function NumberAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'number'>) {
   const root = useRef<HTMLDivElement>(null), one = task.fields.length === 1, set = (id: string, v: string) => onChange({ ...value, values: { ...value.values, [id]: v } });
   return (
     <div class={one ? 'ans-one' : 'ans-rows'} ref={root}>
       {task.fields.map((f, i) => {
-        const m = verdict?.marks.find((x) => x.at === f.id);
+        const m = verdict?.marks.find((x) => x.at === f.id), typed = value.values[f.id] ?? '', bad = !verdict && badTyped(typed, f.unit);
         return (
           <div key={f.id} class="ans-row">
             <span class="ans-label">{f.label}</span>
-            <NumberCell size={one ? 'big' : 'mid'} label={f.label} unit={f.unit} decimals={f.decimals} value={value.values[f.id] ?? ''} onInput={(v) => set(f.id, v)} mark={m} autoFocus={i === 0 && !verdict} onEnter={() => { if (!nextCell(root.current)) onLast(); }} />
+            <NumberCell size={one ? 'big' : 'mid'} label={f.label} unit={f.unit} decimals={f.decimals} value={typed} onInput={(v) => set(f.id, v)} mark={m} autoFocus={i === 0 && !verdict} onEnter={() => { if (!nextCell(root.current)) onLast(); }} />
+            {bad && <p class="field-problem" role="status">I cannot read that as a number.</p>}
             {m && !m.ok && m.note && <PenNote text={m.note} />}
           </div>
         );
@@ -56,10 +63,12 @@ export function ChoiceAnswer({ task, value, onChange, verdict, seed }: AnswerPro
 }
 
 export function FlowAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'flow'>) {
+  const unit = task.unit ?? 'usdm', bad = !verdict && Object.values(value.values).some((v) => badTyped(v, unit));
   return (
     <div class="stack" style={{ '--gap': '8px' }}>
       <p class="dim small">Changes in {task.unit === 'num' ? 'units' : '$ millions'}. Plus for up, minus for down. A line you leave blank counts as no change.</p>
       <Statement lines={task.lines} unit={task.unit} values={value.values} onInput={(id, v) => onChange({ ...value, values: { ...value.values, [id]: v } })} marks={verdict?.marks} onLast={onLast} />
+      {bad && <p class="field-problem" role="status">I cannot read one of those as a number.</p>}
     </div>
   );
 }
@@ -69,6 +78,7 @@ const noCents = (row: { cells: readonly Cell[] }): 0 | undefined => (row.cells.e
 
 export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'grid'>) {
   const root = useRef<HTMLDivElement>(null), wrong = verdict?.marks.filter((m) => !m.ok && m.note) ?? [], cols = Math.max(...task.rows.map((r) => r.cells.length));
+  const bad = !verdict && task.rows.some((row, r) => row.cells.some((c, i) => typeof c === 'object' && 'ask' in c && badTyped(value.values[gridKey(r, i)], c.unit)));
   // The same slip in every year is told once.
   const notes = new Map<string, string[]>();
   for (const m of wrong) { const [r, c] = m.at.split(':').map(Number); notes.set(m.note!, [...(notes.get(m.note!) ?? []), `${task.rows[r].label}, ${task.head[c + 1]}`]); }
@@ -93,19 +103,26 @@ export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
           </tbody>
         </table>
       </div>
+      {bad && <p class="field-problem" role="status">I cannot read one of those as a number.</p>}
       {[...notes].map(([note, at]) => <div key={note} class="grid-note"><span class="dim small">{at.length > 3 ? `${at.length} cells` : at.join('; ')}</span><PenNote text={note} /></div>)}
     </div>
   );
 }
 
 export function EstimateAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'estimate'>) {
-  const m = verdict?.marks[0], touch = useTouch();
+  const m = verdict?.marks[0], touch = useTouch(), bad = !verdict && badTyped(value.value, task.unit);
+  const parsed = readNumber(value.value, task.unit), nonPos = !verdict && !!value.value.trim() && parsed != null && parsed <= 0;
+  const stated = /within \d+%|within .* times|half to double/i.test(task.prompt);
+  const rule = stated ? '' : `Anything within ${task.factor === 2 ? 'half to double' : `${task.factor} times either way`} counts.`;
+  const note = [rule, touch ? '' : 'You can type sums, like 330 * 2.'].filter(Boolean).join(' ');
   return (
     <div class="ans-one">
       <div class="ans-row">
         <span class="ans-label">{task.label}</span>
         <NumberCell size="big" label={task.label} unit={task.unit} value={value.value} onInput={(v) => onChange({ ...value, value: v })} mark={m} autoFocus={!verdict} onEnter={onLast} />
-        {!verdict && <p class="dim small">Anything within {task.factor === 2 ? 'half to double' : `${task.factor} times either way`} counts.{touch ? '' : ' You can type sums, like 330 * 2.'}</p>}
+        {bad && <p class="field-problem" role="status">I cannot read that as a number.</p>}
+        {nonPos && <p class="field-problem" role="status">Enter a positive number.</p>}
+        {!verdict && note && <p class="dim small">{note}</p>}
       </div>
     </div>
   );

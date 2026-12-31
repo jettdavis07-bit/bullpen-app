@@ -4,6 +4,7 @@ import type { Mark } from '~/core/check';
 import { plain } from '~/core/fmt';
 import { readNumber } from '~/core/parse';
 import { Button } from '~/ui/controls';
+import { useTouch } from '~/ui/hooks';
 import { nextCell, NumberCell } from '~/ui/NumberCell';
 import { Formula, Rich } from '~/ui/Rich';
 import type { ViewProps } from './Puzzle';
@@ -14,7 +15,7 @@ const NAMES: Record<Part, string> = { is: 'Income statement', cf: 'Cash flow sta
 const shown = (x: number): string => (x < 0 ? `(${plain(-x, 0)})` : plain(x, 0));
 
 export function FillView({ kept: k, change, finish }: ViewProps) {
-  const f = useMemo(() => makeFill(k.seed), [k.seed]), root = useRef<HTMLDivElement>(null), over = !!k.doneAt, [hint, tell] = useState<{ id: string; say: string } | null>(null);
+  const f = useMemo(() => makeFill(k.seed), [k.seed]), root = useRef<HTMLDivElement>(null), over = !!k.doneAt, [hint, tell] = useState<{ id: string; say: string } | null>(null), touch = useTouch();
   const value = (id: string): number | null => readNumber(k.typed[id] ?? ''), right = (id: string): boolean => value(id) === f.cells[id], filled = f.missing.filter((id) => value(id) != null).length, full = filled === f.missing.length;
   const mark = (id: string): Mark | undefined => (over ? { at: id, ok: right(id), want: shown(f.cells[id]) } : undefined);
   const check = () => { if (full) { tell(null); finish(scoreFill(f.missing.filter(right).length, k.count), k); } };
@@ -32,7 +33,7 @@ export function FillView({ kept: k, change, finish }: ViewProps) {
     <div class="fill stack" ref={root}>
       <div>
         <h2>{f.name}</h2>
-        <p class="dim small">In millions of dollars. Money that leaves is in parentheses: type it as (12) or -12.</p>
+        <p class="dim small">In millions of dollars. Money that leaves is in parentheses: {touch ? 'use +/− on the number pad.' : 'type it as (12) or -12.'}</p>
       </div>
       <div class="fill-parts">
         {(['is', 'cf', 'bs'] as const).map((part) => (

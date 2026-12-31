@@ -32,7 +32,7 @@ function wrap(e: unknown): AiError {
     session_expired: 'You need to sign in to Claude again, then try once more.',
     refused: 'Claude would not answer that one. Try wording it differently.',
     empty_completion: 'Claude had nothing to say. Try again with a little more detail.',
-    invalid_json: 'The answer came back garbled. Try again.',
+    invalid_json: 'The answer came back garbled.',
     prompt_too_large: 'That is too long to send in one go.',
   };
   return new AiError(code, say[code] ?? (HIDE.has(code) ? say.sampling_disabled : 'The connection to Claude dropped. Try again.'), text);

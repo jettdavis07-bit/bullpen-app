@@ -25,6 +25,24 @@ describe('numbers', () => {
     expect(type(number(60, { traps: [{ value: 40, note: 'A.' }, { value: 40, note: 'A.' }] }), '40').marks[0].note).toBe('A.');
     expect(type(number(60), '').marks[0].note).toBe('Left blank.');
     expect(type(number(60), 'lots').marks[0].note).toMatch(/could not read/);
+    // asked-32: a zero has no right digits, so diagnose() must not claim "thousand times too small"
+    expect(type(number(27.2), '0').marks[0].note).toBeUndefined();
+    expect(type(number(0.05, { unit: 'pct' }), '0').marks[0].note).toBeUndefined();
+    // phone-6: a million times too big in $m says the m already stands for millions
+    expect(type(number(2.4), '2400000').marks[0].note).toMatch(/already stands for millions/);
+    // phone-25c: exactly half wrong is not "Mostly there"
+    const six: Draft = { kind: 'sort', prompt: '', solution, bins: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], cards: [0, 1, 2, 3, 4, 5].map(() => ({ text: 'x', bin: 'a', why: '' })) };
+    expect(check(six, { kind: 'sort', bins: ['a', 'a', 'a', 'b', 'b', 'b'] }).headline).toBe('3 things to fix.');
+    // phone-2: whole-number rounding of a 1-decimal $m answer with no trap on that number passes, or check shows note
+    expect(type(number(27.68, { decimals: 1 }), '28').right).toBe(true);
+    expect(type(number(55.45, { decimals: 1 }), '55').right).toBe(true);
+    expect(type(number(27.68, { decimals: 1 }), '29').right).toBe(false);
+    // Negative .5 rounds away from zero symmetrically, and small answers (< $10m) stay strict.
+    expect(type(number(-27.5, { decimals: 1 }), '-28').right).toBe(true);
+    expect(type(number(-27.5, { decimals: 1 }), '-27').right).toBe(false);
+    expect(type(number(1.4, { decimals: 1 }), '1').right).toBe(false);
+    // keys-24: trailing "x" is not accepted in a $m field
+    expect(type(number(310), '3,10x').marks[0].note).toMatch(/could not read/);
   });
   it('does not let a known mistake through because it is close', () => {
     // Paying back a third of the loan each year comes to $338.17m here, and the answer is $337.50m.
@@ -69,6 +87,10 @@ describe('the three-statement walk', () => {
     { id: 'dep', part: 'is', label: 'Depreciation', answer: 10, ask: true }, { id: 'ni', part: 'is', label: 'Net income', answer: -6, ask: true, note: 'Ten less, after 40% tax.' },
     { id: 'capex', part: 'cf', label: 'Capex', answer: 0, ask: true }, { id: 'cash', part: 'bs', label: 'Cash', answer: 4, ask: false }] };
   it('takes a blank as no change', () => { expect(check(t, { kind: 'flow', values: { dep: '10', ni: '-6' } }).right).toBe(true); });
+  it('does not loosen rounding to whole numbers on three-statement walks', () => {
+    const f: Draft = { kind: 'flow', prompt: '', solution, lines: [{ id: 'a', part: 'is', label: 'A', answer: 2.5, ask: true }, { id: 'b', part: 'is', label: 'B', answer: -7.5, ask: true }] };
+    expect(check(f, { kind: 'flow', values: { a: '3', b: '-7' } }).marks.map((m) => m.ok)).toEqual([false, false]);
+  });
   it('gives nothing for an empty page', () => { expect(check(t, { kind: 'flow', values: {} }).score).toBe(0); });
   describe('and a sum of lines', () => {
     // 50 / 7 = 7.142857 is used up, and there is $2m of interest. 40% of the 9.142857 saves 3.657143, so net income is down 5.485714. On paper that reads 7.1, 9.1, 3.7 and 5.4.
@@ -149,6 +171,15 @@ describe('the other kinds', () => {
     expect(check(t, { kind: 'estimate', value: '2500' }).right).toBe(true);
     expect(check(t, { kind: 'estimate', value: '10000' }).headline).toBe('You were 10 times too high.');
     expect(check(t, { kind: 'estimate', value: '1,000,000' }).score).toBe(0);
+    // phone-11: exact answer says "Exactly." rather than "Almost exactly."
+    expect(check(t, { kind: 'estimate', value: '1000' }).headline).toBe('Exactly.');
+    expect(check(t, { kind: 'estimate', value: '1050' }).headline).toBe('Almost exactly.');
+    // phone-6: million times too high in $m explains the m only when dropping 6 zeros passes
+    const m: Draft = { kind: 'estimate', prompt: '', solution, label: '', unit: 'usdm', answer: 2.4, factor: 1.1 };
+    expect(check(m, { kind: 'estimate', value: '2400000' }).headline).toMatch(/already stands for millions/);
+    expect(check(m, { kind: 'estimate', value: '1200000' }).headline).toBe('You were 500,000 times too high.');
+    // huge ratio in int uses commas
+    expect(check(t, { kind: 'estimate', value: '10000000' }).headline).toBe('You were 10,000 times too high.');
   });
   it('forgives spelling, not meaning', () => {
     const t: Draft = { kind: 'word', prompt: '', solution, label: '', accept: ['deferred tax liability', 'DTL'] };

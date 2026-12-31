@@ -8,7 +8,7 @@ import { go } from '~/core/router';
 import { skill, slug, topic, type SkillId } from '~/core/skills';
 import { longDay } from '~/core/time';
 import { lessonList } from '~/generated/catalog';
-import { startSession } from '~/practice/run';
+import { running, startSession } from '~/practice/run';
 import { Button, LinkButton } from '~/ui/controls';
 import { toast } from '~/ui/dialogs';
 import { useSource, useTitle } from '~/ui/hooks';
@@ -52,15 +52,18 @@ export function Progress() {
 /** A bit of everything. For someone with no answers yet it is the first look, which finds out where to start. */
 const warmUp = (who: Me, first = false): void => { if (!startSession({ minutes: first ? 5 : who.minutes, look: first, title: first ? 'Where you stand' : 'Warm-up', back: 'progress' })) toast('Nothing here to practice yet.'); };
 function Answer({ m, now, who, has }: { m: Mind; now: Readiness; who: Me; has: ReadonlySet<SkillId> }) {
+  const run = useSource(running), leftOpen = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && leftOpen > 0 && leftOpen < run.lines.length;
   const [points, set] = useState<Point[]>([]), first = !m.attempts.length, left = FIRST - m.attempts.length, best = worth(now, has)[0], soon = useMemo(() => moments(m.attempts, m.at).length > 0, [m]);
   useEffect(() => { let gone = false; void history(m, now, who, () => gone).then((p) => { if (!gone) set(p); }); return () => { gone = true; }; }, [m, now]);
+  const goWarm = () => (open ? go('session') : warmUp(who, first));
+  const warmLabel = open ? `Carry on, ${leftOpen} left` : first ? 'Start with 5 minutes' : `Warm up, ${minutes(who.minutes)}`;
   if (!now.known) return (
     <section class="prog-top on-field"><div class="prog-top-in">
       <div class="prog-words">
         <p class="prog-ask">Would you pass?</p>
         <h1>{left > 0 ? `${cap(count(left))} ${first ? 'answers' : left === 1 ? 'more answer' : 'more answers'} and this page can say.` : 'Your answers are all on a few topics so far.'}</h1>
         <p class="prog-sub">{first ? 'It works out how an interview would go today, and how sure it is of that.' : left > 0 ? 'Until then, everything below is already worked out from what you have answered.' : 'An interview goes wider than that. A mixed warm-up would let this page say how one would go.'}</p>
-        <div class="row"><Button kind="main" size="l" onClick={() => warmUp(who, first)}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(who.minutes)}`}</Button></div>
+        <div class="row"><Button kind="main" size="l" onClick={goWarm}>{warmLabel}</Button></div>
       </div>
     </div></section>
   );
@@ -72,7 +75,7 @@ function Answer({ m, now, who, has }: { m: Mind; now: Readiness; who: Me; has: R
         <h1>{verdict(p)}</h1>
         <p class="prog-now">If the interview were today, you would get about <strong>{plain(now.expect, 0)} of {now.of}</strong> technical questions right, and most likely between {now.low} and {now.high}.</p>
         <p class="prog-sub">Nobody publishes a pass mark, so this page counts {mark} or more as a pass. Today that would happen {aboutTimes(p)}. Fit questions are not in the number.</p>
-        {best ? <div class="row"><Button kind="main" size="l" onClick={() => practice(best.id)}>Practice {lower(best.id)}</Button><span class="prog-sub">It would raise this the most.</span></div> : <div class="row"><Button kind="main" size="l" onClick={() => warmUp(who)}>Warm up, {minutes(who.minutes)}</Button><span class="prog-sub">Nothing left would raise this much. Now and then is enough to keep it.</span></div>}
+        {best && !open ? <div class="row"><Button kind="main" size="l" onClick={() => practice(best.id)}>Practice {lower(best.id)}</Button><span class="prog-sub">It would raise this the most.</span></div> : <div class="row"><Button kind="main" size="l" onClick={goWarm}>{warmLabel}</Button>{!open && <span class="prog-sub">Nothing left would raise this much. Now and then is enough to keep it.</span>}</div>}
       </div>
       {points.length > 1 ? <Over points={points} /> : soon && !points.length ? <OverSoon /> : <p class="prog-sub prog-wait">After your next day of practice, this will also show how the number moves.</p>}
     </div></section>

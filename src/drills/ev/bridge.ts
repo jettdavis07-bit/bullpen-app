@@ -31,7 +31,7 @@ export const drills: Drill[] = [
           step(P ? 'Add everyone else with a claim: lenders, preferred holders, and the outside owners of any subsidiary that is counted in full.' : 'Add the debt, because a buyer of the whole company takes it on or pays it off.', chain([['Equity value', equity], ['Debt', D], ['Preferred', P], ['NCI', N]]) + ` = ${$(equity + D + P + N)}`),
           step('Take off the cash, because the buyer gets it.', `${$(equity + D + P + N)} - ${$(C)} = ${$(ev)}`),
         ],
-        'Enterprise value = equity value + debt + preferred + noncontrolling interest - cash.',
+        '[[Enterprise value]] = [[equity value]] + debt + [[preferred stock|preferred]] + [[noncontrolling interest]] - cash.',
         'I start with equity value, add debt, preferred and any noncontrolling interest because those holders also have a claim on the business, and subtract cash because a buyer would get it back.',
       ),
     };
@@ -57,7 +57,7 @@ export const drills: Drill[] = [
           step(level === 3 ? `Debt is ${turns} times EBITDA, or ${$(debt)}. Take it off and add the cash.` : 'Take off the debt and add the cash to get to what shareholders own.', `${$(ev)} - ${$(debt)} + ${$(cash)} = ${$(equity)}`),
           step('Divide by the diluted shares.', `${$(equity)} / ${shares}m = ${ps(price)}`),
         ],
-        'From a multiple to a price: enterprise value, less net debt, divided by diluted shares.',
+        'From a multiple to a price: [[enterprise value]], less [[net debt]], divided by [[diluted shares]].',
       ),
     };
   }),

@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { catalog, me, mindSource } from '~/core/app';
 import { many, uncap } from '~/core/fmt';
-import { topicStrength } from '~/core/mastery';
+import { readiness, topicStrength } from '~/core/mastery';
 import { nextSkill } from '~/core/planner';
 import { go } from '~/core/router';
 import { ALL_SKILLS, skill, slug, TOPICS, type SkillId, type Topic } from '~/core/skills';
@@ -15,7 +15,7 @@ import { Cells, StandingWord } from './Standing';
 export function Practice() {
   const mind = useSource(mindSource), settings = useSource(me), [query, find] = useState(''), q = query.trim().toLowerCase();
   const counts = useMemo(() => { const by = new Map<SkillId, number>(); for (const c of catalog()) by.set(c.skills[0], (by.get(c.skills[0]) ?? 0) + 1); return by; }, []);
-  const best = nextSkill(mind, settings.also);
+  const r = readiness(mind, settings.also), best = (r.known ? r.gains.find((g) => counts.get(g.id))?.id : undefined) ?? nextSkill(mind, settings.also);
   useTitle('Practice');
   const matches = (t: Topic) => ALL_SKILLS.filter((s) => s.topic === t.id && counts.get(s.id) && (!q || `${s.name} ${s.can} ${t.name}`.toLowerCase().includes(q)));
   const shown = TOPICS.map((t) => ({ t, skills: matches(t) })).filter((x) => x.skills.length);
@@ -25,7 +25,7 @@ export function Practice() {
         <h1>Practice</h1>
         <div class="page-tools"><label class="vh" for="find">Find a topic</label><input id="find" class="input" type="search" placeholder="Find a topic" value={query} onInput={(e) => find(e.currentTarget.value)} /></div>
       </header>
-      {!q && counts.get(best) && <p class="lead">Most useful right now: <button type="button" class="link" onClick={() => go('skill', slug(best))}>{skill(best).name}</button>. Not sure what a word means? <button type="button" class="link" onClick={() => go('words')}>Look it up</button>.</p>}
+      {!q && counts.get(best) && <p class="lead">Most useful right now: <button type="button" class="link" onClick={() => go('skill', slug(best))}>{skill(best).name}</button>. Want the teaching first? <button type="button" class="link" onClick={() => go('lesson')}>See the lessons</button>. Not sure what a word means? <button type="button" class="link" onClick={() => go('words')}>Look it up</button>.</p>}
       <div class="topics">
         {shown.map(({ t, skills }) => {
           const s = topicStrength(mind, t.id);

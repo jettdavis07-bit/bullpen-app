@@ -85,7 +85,7 @@ export const models: ModelTask[] = [{
         after: `Cash is back at ${$('cash', 2027)}, which is what the company needs. That tells you the payment is right.`,
       },
       {
-        say: 'Now copy 2027 across to 2031: select the cells you built together with the four columns to their right, and press Ctrl+R. Then put both loans over EBITDA, from 2026 on.',
+        say: 'Now copy 2027 across to 2031: select the cells you built together with the four columns to their right, and press Ctrl+R (on a phone, open the menu and tap Copy right from the first column). Then put both loans over EBITDA, from 2026 on.',
         fill: [...YEARS.slice(1).flatMap((y) => ['int_term', 'int_notes', 'taxes', 'free', 'repaid', 'term', 'notes', 'cash'].map((key) => [key, y] as const)), 'leverage'],
         hints: ['There are two blocks to fill, one for the cash and one for the loans.', 'If a later year looks odd, look at what its formula points at. The rates, the payment and the minimum must not have moved to the right.'],
         after: `The loan falls from ${$('term', 2026)} to ${$('term', 2031)}, and leverage from ${x('leverage', 2026)} to ${x('leverage', 2031)}. EBITDA grows and interest falls, so there is more free cash and each year pays back more than the one before.`,

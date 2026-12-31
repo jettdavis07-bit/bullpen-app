@@ -24,6 +24,7 @@ export interface Entry {
 const PAGES: readonly [name: string, note: string, also: readonly string[], screen: string, arg?: string][] = [
   ['Today', 'Your warm-up, and what is coming up', ['home', 'start', 'warm up'], 'today'],
   ['Practice', 'Every topic, drill and question', ['drills', 'topics', 'study', 'learn'], 'practice'],
+  ['Lessons', 'Every lesson, in the order to take them', ['learn', 'course', 'teach me'], 'lesson'],
   ['Models', 'Build them yourself in a spreadsheet, with a check at every step', ['excel', 'spreadsheet', 'modeling test', 'financial modeling', 'build a model'], 'models'],
   ['Deals', 'Sell a company, from the first call to the day the money arrives', ['deal simulator', 'simulation', 'sell a company', 'run a sale', 'sell side', 'case study'], 'deals'],
   ['The keyboard', 'Excel without the mouse: missions, quick keys, and every shortcut', ['shortcuts', 'excel shortcuts', 'keyboard shortcuts', 'keys', 'hotkeys', 'no mouse'], 'keys'],

@@ -10,13 +10,13 @@ import { count, timesInTen } from './say';
 import { countBy, dayAt } from './stand';
 
 export interface LookBack { says: string[]; /** The one suggestion. Null means a bit of everything, which is best until there is enough to go on. */ next: SkillId | null }
-interface Tally { id: SkillId; tries: number; right: number }
+interface Tally { id: SkillId; tries: number; right: number; part: number }
 
 export function lookBack(m: Mind, now: Readiness, who: Who, done: readonly (Done & { id: string })[], has: ReadonlySet<SkillId>): LookBack | null {
   const from = noon(addDays(dayAt(m.at), -6)).getTime() - 8 * HOUR, before = countBy(m.attempts, from - 1), xs = m.attempts.slice(before), finished = did(done.filter((d) => d.at >= from));
   if (!xs.length && !finished.length) return null;
   const by = new Map<SkillId, Tally>();
-  for (const a of xs) { const id = a.skills[0], t = by.get(id) ?? { id, tries: 0, right: 0 }; t.tries++; t.right += a.right ? 1 : 0; by.set(id, t); }
+  for (const a of xs) { const id = a.skills[0], t = by.get(id) ?? { id, tries: 0, right: 0, part: 0 }; t.tries++; t.right += a.right ? 1 : 0; t.part += !a.right && a.score >= 0.5 ? 1 : 0; by.set(id, t); }
   const all = [...by.values()], then = mindAt(m.attempts, from - 1, who), says = [whatYouDid(xs, finished)];
   const better = all.filter((t) => t.tries >= 3).map((t) => ({ ...t, was: chance(then.skills.get(t.id)!, 2), is: chance(m.skills.get(t.id)!, 2), before: then.skills.get(t.id)!.tries })).filter((t) => t.right && t.is - t.was >= 0.08).sort((a, b) => b.is - b.was - (a.is - a.was))[0];
   const missed = (t: Tally) => t.tries - t.right, good = all.filter((t) => t.tries >= 3 && t.right / t.tries >= 0.8).sort((a, b) => b.right - a.right)[0], right = xs.filter((a) => a.right).length;
@@ -25,7 +25,7 @@ export function lookBack(m: Mind, now: Readiness, who: Who, done: readonly (Done
   if (better) says.push(`${skill(better.id).name} ${better.before ? 'moved most' : 'went best'}: an interview question on it would now go right about ${timesInTen(better.is)}${better.before && Math.round(better.is * 10) > Math.round(better.was * 10) ? `, up from ${Math.round(better.was * 10)}` : ''}.`);
   else if (good) says.push(`${skill(good.id).name} went best, with ${good.right === good.tries ? `all ${count(good.right)}` : `${count(good.right)} of ${count(good.tries)}`} right.`);
   else if (xs.length >= 3) says.push(right ? `${right} of them went right.` : 'None went right yet, and that is what the lessons are for.');
-  if (hard) says.push(`${skill(hard.id).name} gave the most trouble, with ${count(missed(hard))} of ${count(hard.tries)} missed.`);
+  if (hard) says.push(`${skill(hard.id).name} gave the most trouble, with ${count(missed(hard))} of ${count(hard.tries)} ${hard.part * 2 >= missed(hard) ? 'not fully right' : 'missed'}.`);
   else if (xs.length >= 10) says.push(most && missed(most) >= 2 ? `${skill(most.id).name} went wrong ${missed(most) === 2 ? 'twice' : `${count(missed(most))} times`} in ${count(most.tries)}, which is fine.` : `Nothing ${all.some((t) => missed(t) >= 2) ? 'else ' : ''}went wrong more than once.`);
   says.push(whereThatLeaves(m, now, before >= FIRST ? readiness(then, who.also) : null));
   const weights = new Map(counted(who.also).map((c) => [c.id, c.weight])), first = now.known ? (now.gains.find((g) => has.has(g.id))?.id ?? null) : null;

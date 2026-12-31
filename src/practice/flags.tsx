@@ -36,7 +36,7 @@ function Form({ ex, close }: { ex: Exercise; close(): void }) {
     <div class="stack">
       <h2>What looks wrong?</h2>
       <p class="soft">{home ? 'Write it down, and then tell us if you can. That opens a form on GitHub with the question filled in. You need a free account there, and everyone can read what you send. Your own list stays private.' : 'It goes on a list only you can see. You can copy the list from Preferences and give it to whoever is fixing the app.'}</p>
-      <TextArea label="In a few words" value={note} onInput={type} max={600} autoFocus onEnter={save} placeholder="The tax rate says 25% but the answer uses 30%" />
+      <TextArea label="In a few words" value={note} onInput={type} max={600} rows={2} autoFocus onEnter={save} placeholder="The answer uses the wrong tax rate" />
       <div class="row dialog-actions">{home && <OutLink kind="main" href={reportUrl(home, ex, note.trim())} onClick={save}>Tell us on GitHub</OutLink>}<Button kind={home ? 'plain' : 'main'} onClick={save}>Put it on {home ? 'my' : 'the'} list</Button><Button onClick={() => close()}>Cancel</Button></div>
     </div>
   );
