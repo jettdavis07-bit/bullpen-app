@@ -104,10 +104,10 @@ export const call: Step[] = [
     instead: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'Leave out the whole list.' : !out.length ? 'Put in the whole list.' : `Put in ${named(inn)}, and leave out ${named(out)}.`; },
     because: ({ at, mine, theirs, money }) => {
       const over = at.base.extras.filter((x) => mine.kept.includes(x.id) && !fair(x)), under = at.base.extras.filter((x) => !mine.kept.includes(x.id) && fair(x)), m = times(at.base.multiple);
-      if (money <= 0.05) return !over.length && !under.length ? 'Everything you put in stood. The buyers’ accountants went down the list and took nothing off, so nobody started to wonder.' : 'It made no difference to the owner in the end.';
+      if (money <= 0.05) return !over.length && !under.length ? 'Everything you put in stood. The accountants went down the list and took nothing off, so nobody started to wonder.' : 'It made no difference to the owner in the end.';
       const said = [
         ...(under.length ? [`You left out ${named(under)}. That was real, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
-        ...(over.length ? [`The buyers’ accountants took ${$(overOf(mine))} out, for ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
+        ...(over.length ? [`The accountants took ${$(overOf(mine))} out, for ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
       ];
       return `This cost the owner about ${$(money)}. ${said.join(' ') || `With the other list the deal went to ${theirs.chosen?.name ?? 'nobody'}.`}`;
     },

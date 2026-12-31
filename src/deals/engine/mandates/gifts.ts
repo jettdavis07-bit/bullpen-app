@@ -36,7 +36,7 @@ const shape: Step = {
       options: [
         { id: 'goal', label: 'Tie the later part to the gifts that go through the software', note: 'They were $1.2bn last year and have grown by 15% a year. Anybody can count them, and Dunmere cannot change them by moving costs around. A week of lawyers.' },
         { id: 'swap', label: 'A smaller price, all of it at closing', note: `It would come to about ${$(all.headline)}: ${$(all.cash)} in cash, and ${$(all.shares)} in shares.` },
-        { id: 'leave', label: 'Nothing. It is the highest offer as it is', note: 'No more letters, and no lawyers.' },
+        { id: 'leave', label: ranked(s).length === 1 ? 'Nothing. It is the only offer we have' : 'Nothing. It is the highest offer as it is', note: 'No more letters, and no lawyers.' },
       ],
     };
   },
@@ -87,7 +87,7 @@ export const gifts: Spec = {
   snag: {
     name: 'the gifts without a name', yearly: 0, once: 0.9, shows: 'meetings',
     told: 'Of the $2.1m in the bank, $0.9m belongs to churches. The gifts came in over ten years with something missing on the form, and nobody could tell which church they were for.',
-    found: 'The buyers’ accountants added up the gifts that came in and the gifts that went out. There was $0.9m between them.',
+    found: 'The accountants added up the gifts that came in and the gifts that went out. There was $0.9m between them.',
   },
   challenge: {
     name: 'the card fees', cut: 0.4, fair: 0.2,
@@ -187,7 +187,7 @@ export const gifts: Spec = {
       ];
     },
     'close.wire': (s) => [
-      line('dana', `Closing morning. The gifts without a name are inside the ${$(s.base.cash)} of cash. The buyers have already taken them off their price, so on my page the cash counts in full. Take them off again and Wendell pays twice.`),
+      line('dana', `Closing morning. The gifts without a name are inside the ${$(s.base.cash)} of cash. The buyer has already taken them off its price, so on my page the cash counts in full. Take them off again and Wendell pays twice.`),
       line('renata', 'So check it. Then check it again.'),
     ],
     'close.wire:after': (s) => {

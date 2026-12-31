@@ -146,10 +146,10 @@ export const wells: Spec = {
       line('dana', 'Every visit takes a week, and this month a week has a price. Who comes?'),
     ],
     'meet.price': (s) => {
-      const { yearly, once } = findings(s), ground = once.length > 1, n = once.length + (yearly ? 1 : 0), all = [...(yearly ? ['the bonus that will not come again'] : []), ...(ground ? ['the ground in Odessa'] : []), 'four bulldozers that need new engines'];
+      const { yearly, once } = findings(s), ground = once.length > 1, n = once.length + (yearly ? 1 : 0), alone = inState(s, 'visiting').length === 1, all = [...(yearly ? ['the bonus that will not come again'] : []), ...(ground ? ['the ground in Odessa'] : []), 'four bulldozers that need new engines'];
       return [
-        line('theo', `${n === 1 ? 'One finding' : `${inWords(n, true)} findings`}. ${list(all).replace(/^./, (c) => c.toUpperCase())}. One of the buyers multiplied ${n === 1 ? 'the engines' : n === 2 ? 'both' : 'all three'} by ${s.base.multiple}x.`),
-        line('dana', `${yearly ? 'They were paying for the bonus every year, so that one is fair. ' : ''}Nobody buys new engines every year${ground && !yearly ? ', and nobody digs up the same tank every year' : ''}. Send them the sum the right way around.${ground && s.spoke === 'early' ? ' The ground was in our book, so their letters have it already. Do not let them take it off twice.' : ''}`),
+        line('theo', `${n === 1 ? 'One finding' : `${inWords(n, true)} findings`}. ${list(all).replace(/^./, (c) => c.toUpperCase())}. ${alone ? 'The buyer' : 'One of the buyers'} multiplied ${n === 1 ? 'the engines' : n === 2 ? 'both' : 'all three'} by ${s.base.multiple}x.`),
+        line('dana', `${yearly ? 'They were paying for the bonus every year, so that one is fair. ' : ''}Nobody buys new engines every year${ground && !yearly ? ', and nobody digs up the same tank every year' : ''}. Send them the sum the right way around.${ground && s.spoke === 'early' ? ` The ground was in our book, so ${alone ? 'the letter has' : 'their letters have'} it already. Do not let them take it off twice.` : ''}`),
       ];
     },
     'final.push': (s) => {

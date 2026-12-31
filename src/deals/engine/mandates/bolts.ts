@@ -100,7 +100,7 @@ export const bolts: Spec = {
     ],
     'final.pick:b1': (s) => [owner(s, 'Timber Ferry. Then I tell the office myself, before lunch, and not by email.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'Good. Their people asked the pickers what they would change, and wrote it down.', 'phone')],
-    'final.pick:b5': (s) => [owner(s, 'They are the only ones who asked about my grandfather’s cart. It is in the lobby. Everybody else walked past it.', 'phone')],
+    'final.pick:b5': (s) => [owner(s, 'They asked about my grandfather’s cart. It is in the lobby, and most people walk past it.', 'phone')],
     'close.retrade': (s) => {
       const { ask, found } = demand(s), x = s.chosen!;
       return [

@@ -31,7 +31,7 @@ const talker: Step = {
     line('renata', 'One of them talks. Which one?'),
   ],
   ask: () => ({
-    kind: 'choose', prompt: 'Who sits with the buyers’ accountants for two days?', min: 1, max: 1,
+    kind: 'choose', prompt: 'Who sits with the accountants for two days?', min: 1, max: 1,
     options: [
       { id: 'stan', label: 'Stan', note: 'It is his company, and everybody likes him within five minutes.' },
       { id: 'karen', label: 'Karen', note: 'She runs it, and she answers what she is asked. He will feel it.' },

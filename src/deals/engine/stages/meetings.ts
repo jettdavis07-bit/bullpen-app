@@ -26,9 +26,11 @@ export function findings(s: State): Findings {
   const once = [{ name: 'the repair', amount: repair.amount }, ...(known && snag.once ? [{ name: snag.name, amount: snag.once }] : [])];
   return { yearly, once, rows: once.length + (yearly ? 1 : 0) };
 }
+/** Only one buyer came to meet the managers. */
+const alone = (s: State): boolean => inState(s, 'visiting').length === 1;
 const half = (cut: number): number => roundTo(cut / 2, 1);
 
-const HELD_TO: Record<string, [did: string, instead: string]> = { hold: ['held the number and showed the file', 'Hold the number and show the file.'], split: ['met them halfway', 'Meet them halfway.'], give: ['took it off for everybody at once', 'Take it off for everybody at once.'] };
+const HELD_TO: Record<string, [did: string, instead: string]> = { hold: ['held the number and showed the file', 'Hold the number and show the file.'], split: ['met them halfway', 'Meet them halfway.'], give: ['agreed at once and took it off', 'Agree at once and take it off.'] };
 const TOLD: Record<string, [did: string, instead: string]> = { truth: ['said how many were left', 'Say how many are left.'], quiet: ['said that we do not discuss the others', 'Say that we do not discuss the others.'], more: ['named a larger number', 'Name a larger number.'] };
 
 export const meetings: Step[] = [
@@ -40,7 +42,7 @@ export const meetings: Step[] = [
       s.notes.over = over; s.notes.foundOn = s.day;
       if (over > 0.05) {
         wonders((over * multiple * WONDER) / worth.ev);
-        effect(s, 'money', -roundTo(over * multiple, 1), () => `The buyers’ accountants took ${$(over)} out, for ${named(cut(s))}. At ${times(multiple)} that is ${$(roundTo(over * multiple, 1))} less than the letters had in mind.`);
+        effect(s, 'money', -roundTo(over * multiple, 1), () => `The accountants took ${$(over)} out, for ${named(cut(s))}. At ${times(multiple)} that is ${$(roundTo(over * multiple, 1))} less than ${alone(s) ? 'the letter' : 'the letters'} had in mind.`);
       }
       if (foundNow(s)) {
         wonders((snagCost(s) * WONDER * (s.spoke === 'never' ? 1 : s.spec.snag.guarded ? 0 : 0.5)) / worth.ev);
@@ -57,13 +59,13 @@ export const meetings: Step[] = [
         line('renata', `Now they want ${$(challenge.cut)} more off, for ${challenge.name}. What do we say?`),
       ];
     }),
-    papers: (s) => [{ id: 'audit', kind: 'page', title: 'What the buyers’ accountants accept', blocks: [audit(s)] }, { id: 'claim', kind: 'note', title: 'The last argument', blocks: [{ type: 'text', text: `**They say.** ${s.spec.challenge.claim}` }, { type: 'text', text: `**In our file.** ${s.spec.challenge.file}` }] }],
+    papers: (s) => [{ id: 'audit', kind: 'page', title: 'What the accountants accept', blocks: [audit(s)] }, { id: 'claim', kind: 'note', title: 'The last argument', blocks: [{ type: 'text', text: `**They say.** ${s.spec.challenge.claim}` }, { type: 'text', text: `**In our file.** ${s.spec.challenge.file}` }] }],
     ask: (s) => ({
       kind: 'choose', prompt: `They want to take ${$(s.spec.challenge.cut)} off EBITDA for ${s.spec.challenge.name}. At ${times(s.base.multiple)} that is ${$(roundTo(s.spec.challenge.cut * s.base.multiple, 1))} of price.`, min: 1, max: 1,
       options: [
         { id: 'hold', label: 'Hold the number and show the file', note: 'It takes a week of calls.' },
         { id: 'split', label: 'Meet them halfway', note: `EBITDA comes down by ${$(half(s.spec.challenge.cut))}.` },
-        { id: 'give', label: 'Take it off for everybody at once', note: 'It is settled this afternoon.' },
+        { id: 'give', label: 'Agree, and take it off', note: 'It is settled this afternoon.' },
       ],
     }),
     choice: () => ({ ids: ['hold', 'split', 'give'], min: 1, max: 1 }),
@@ -82,9 +84,9 @@ export const meetings: Step[] = [
     },
     did: (_, m) => `You ${HELD_TO[m.picks![0]][0]}.`,
     instead: (_, m) => HELD_TO[m.picks![0]][1],
-    because: ({ at, move, other, money }) => {
+    because: ({ at, move, other, mine, money }) => {
       const { cut: c, fair, name } = at.spec.challenge, price = (e: number): string => $(roundTo(e * at.base.multiple, 1)), how = move.picks![0];
-      if (fair < 0.01) return how === 'hold' ? `They had no case on ${name}, and the file said so. Giving in would have taken ${price(c)} off every offer for nothing.` : money > 0.05 ? `They had no case on ${name}. The file in the drawer proved it, and it stayed in the drawer. That cost the owner about ${$(money)}.` : `They had no case on ${name}, and it was given away all the same. This time it cost nothing, because another buyer set the price.`;
+      if (fair < 0.01) return how === 'hold' ? `They had no case on ${name}, and the file said so. Giving in would have taken ${price(c)} off every offer for nothing.` : money > 0.05 ? `They had no case on ${name}. The file in the drawer proved it, and it stayed in the drawer. That cost the owner about ${$(money)}.` : `They had no case on ${name}, and it was given away all the same. ${mine.over === 'unsold' ? 'There was no sale in the end, so it changed nothing.' : 'This time it cost nothing, because another buyer set the price.'}`;
       return how === 'hold' ? money > 0.05 ? `They were ${fair < c ? 'half ' : ''}right about ${name}. Arguing for a week over ${$(fair)} did not save it, and it made them look harder at the rest. That cost about ${$(money)}.` : `They were ${fair < c ? 'half ' : ''}right about ${name}, and holding on did little harm this time.` : money > 0.05 ? `${how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it.` : other.picks![0] === 'hold' ? (fair < c ? 'The file was better than you gave it credit for.' : 'They were right, and this time arguing about it would have ended better, because of what came after it.') : 'They were right, and doing it by halves left them wondering.'} It cost about ${$(money)}.` : how === 'split' && fair < c ? `They were half right about ${name}, and they got the half that was true. Agreeing at once kept them from looking for the next thing.` : how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it. This time that cost nothing.` : `They were right about ${name}. Saying so at once kept them from looking for the next thing.`;
     },
   },
@@ -96,8 +98,8 @@ export const meetings: Step[] = [
       const rest = [...(hidden ? [`${hidden}${s.spoke === 'early' ? ', from our own book' : ''}`] : []), ...(gave ? [gave] : [])];
       return [
         line('theo', `${inWords(rows, true)} ${rows === 1 ? 'finding' : 'findings'} on one page. ${s.spec.repair.what}${rest.map((x, i) => ` ${i === rest.length - 1 ? `And ${x}` : x.replace(/^./, (c) => c.toUpperCase())}.`).join('')}`),
-        line('theo', `One of the buyers multiplied ${rows === 1 ? 'it' : rows === 2 ? 'both' : 'all three'} by ${times(s.base.multiple)} and sent me the total with a smile.`),
-        line('dana', rows === 1 ? 'Send it back without the smile. And tell them how much of it was the smile.' : `Send it back without the smile. Ask of each line whether the next owner has it again next year.${hidden && s.spoke === 'early' ? ` And our book had ${hidden} in it, so the letters have counted that already. Nobody gets to take it off twice.` : ''}`),
+        line('theo', `${alone(s) ? 'The buyer' : 'One of the buyers'} multiplied ${rows === 1 ? 'it' : rows === 2 ? 'both' : 'all three'} by ${times(s.base.multiple)} and sent me the total with a smile.`),
+        line('dana', rows === 1 ? 'Send it back without the smile. And tell them how much of it was the smile.' : `Send it back without the smile. Ask of each line whether the next owner has it again next year.${hidden && s.spoke === 'early' ? ` And our book had ${hidden} in it, so ${alone(s) ? 'the letter has' : 'the letters have'} counted that already. Nobody gets to take it off twice.` : ''}`),
       ];
     }),
     ask: (s) => {
@@ -137,7 +139,7 @@ export const meetings: Step[] = [
     lines: (s) => { const x = asker(s); return wordsFor(s, 'meet.asked', () => [them(x, 'Nice people. Well run. Between the two of us, how many are still in this?', 'room'), line('theo', 'They all ask. Usually in the parking lot, usually with the car door open.')]); },
     ask: (s) => ({
       kind: 'choose', prompt: `${asker(s).person.name} of ${asker(s).name} wants to know how many buyers are left. There ${inState(s, 'visiting').length === 1 ? 'is one' : `are ${inWords(inState(s, 'visiting').length)}`}. What do you say?`, min: 1, max: 1,
-      options: [{ id: 'truth', label: 'Say how many are left', note: 'It will be with every buyer by tonight.' }, { id: 'quiet', label: 'Say that we do not discuss the others', note: 'Every banker says this, whatever the answer is.' }, { id: 'more', label: `Say there are ${inWords(inState(s, 'visiting').length + 2)}`, note: 'There is no way to check it. People do compare notes.' }],
+      options: [{ id: 'truth', label: 'Say how many are left', note: alone(s) ? 'It is the only one, and then it knows.' : 'It will be with every buyer by tonight.' }, { id: 'quiet', label: 'Say that we do not discuss the others', note: 'Every banker says this, whatever the answer is.' }, { id: 'more', label: `Say there are ${inWords(inState(s, 'visiting').length + 2)}`, note: 'There is no way to check it. People do compare notes.' }],
     }),
     choice: () => ({ ids: ['truth', 'quiet', 'more'], min: 1, max: 1 }),
     tries: () => ['truth', 'quiet', 'more'].map((id) => ({ scene: 'meet.asked', picks: [id] })),

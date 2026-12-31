@@ -68,7 +68,7 @@ export const candles: Spec = {
   snag: {
     name: 'the skipped spring scents', yearly: 0.4, once: 0, shows: 'meetings',
     told: 'The company brought out no new scents in the spring of 2026 and saved $0.4m. It has spent that money in every other year, and the next owner will have to spend it again.',
-    found: 'The buyers’ accountants laid four years of costs for new scents next to each other. The last one was short.',
+    found: 'The accountants laid four years of costs for new scents next to each other. The last one was short.',
   },
   challenge: {
     name: 'the wax', cut: 0.5, fair: 0,

@@ -5,7 +5,7 @@ import type { Block, NumberField, Step as Working } from '~/core/exercise';
 import { valueEarnout } from '~/finance/structure';
 import { $, fact, facts, field, pct, solution, step as work, trap, x as times, type Fact } from '~/drills/kit';
 import { heldAgainst, LATER_RATE, SHARES_CUT, writeLetters } from '../market';
-import { after, effect, inState, inWords, line, names, owner, suit, wordsFor, type Bid, type State, type Step, type Suit } from '../model';
+import { after, effect, called, inState, inWords, line, names, owner, suit, wordsFor, type Bid, type State, type Step, type Suit } from '../model';
 import type { Paper } from '../../types';
 
 /** Word gets out once it has become likely enough for this deal’s luck. It happens at most once. */
@@ -30,8 +30,8 @@ export function letterOf(s: State, x: Suit, b: Bid, final: boolean): Paper {
   };
 }
 
-/** One price, in cash, for the whole business. */
-const plain = (x: Suit): boolean => x.form.kind === 'cash' && x.letter === 'price';
+/** One price, in cash, for the whole business. A range that has closed up is one price too. */
+const plain = (x: Suit): boolean => x.form.kind === 'cash' && x.letter !== 'shares only' && x.first?.low === undefined;
 function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show: Fact[]; asks: string; hints: string[] } {
   const { debt, cash } = s.base, fields: NumberField[] = [], steps: Working[] = [], show: Fact[] = [], all = inState(s, 'bidding');
   const add = (x: Suit): void => {
@@ -86,9 +86,9 @@ export const bids: Step[] = [
       if (!inState(s, 'bidding').length) { s.over = 'unsold'; s.end = 'Everybody who got the book was only curious, and no letter came.'; return; }
       const best = Math.max(0, ...inState(s, 'bidding').map((x) => x.first!.worth)), who = s.spec.client.short;
       const seen = heldAgainst(s, best, true);
-      if (s.told && seen < s.told.low) effect(s, 'trust', -Math.round(clamp(6 + 60 * (s.told.low / seen - 1), 6, 22)), () => `The best letter is worth ${$(roundTo(best, 1))}. You had told ${who} ${$(s.told!.low)} at the least.`);
-      else if (s.told && best > s.told.high) effect(s, 'trust', 6, () => `The best letter is above anything you had promised.`);
-      else effect(s, 'trust', 3, () => 'The letters came in where you had said they would.');
+      if (s.told && seen < s.told.low) effect(s, 'trust', -Math.round(clamp(6 + 60 * (s.told.low / seen - 1), 6, 22)), () => `${inState(s, 'bidding').length === 1 ? 'The' : 'The best'} letter is worth ${$(roundTo(best, 1))}. You had told ${who} ${$(s.told!.low)} at the least.`);
+      else if (s.told && best > s.told.high) effect(s, 'trust', 6, () => `${inState(s, 'bidding').length === 1 ? 'The' : 'The best'} letter is above anything you had promised.`);
+      else effect(s, 'trust', 3, () => (inState(s, 'bidding').length === 1 ? 'The letter came in where you had said it would.' : 'The letters came in where you had said they would.'));
     },
     lines: (s) => wordsFor(s, 'bids.letters', () => {
       const n = inState(s, 'bidding').length;
@@ -117,7 +117,7 @@ export const bids: Step[] = [
       return n === 1 ? [line('renata', 'One letter, so one visit. Mind what you say in the hallway. It does not know yet that it is alone.')]
         : [line('renata', 'Each one we invite costs the managers a week. Each one we drop is gone. A buyer who thinks it is alone in the building starts to wonder why it should pay that much.'), line('dana', n === 2 ? 'Three or four is usual. We have two.' : 'Three or four is usual. It is a habit. It is not a law.')];
     }),
-    papers: (s) => [{ id: 'board', kind: 'page', title: 'The letters on one page', blocks: [board(s)] }, ...inState(s, 'bidding').map((x) => letterOf(s, x, x.first!, false))],
+    papers: (s) => [{ id: 'board', kind: 'page', title: inState(s, 'bidding').length === 1 ? 'The letter on one page' : 'The letters on one page', blocks: [board(s)] }, ...inState(s, 'bidding').map((x) => letterOf(s, x, x.first!, false))],
     ask: (s) => {
       const all = inState(s, 'bidding');
       return {
@@ -145,7 +145,7 @@ export const bids: Step[] = [
       if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way${mine.over === 'unsold' ? '' : ', and there were enough others'}.` : ''}`;
       if (mine.leaked && !theirs.leaked) return `So many visitors were hard to explain, and word got out. A shorter list of guests would have kept about ${$(money)} in the price.`;
       if (won) return `You left out ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
-      if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race the others would have gone higher. That was worth about ${$(money)}.`;
+      if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race, ${move.picks!.length === 1 ? called(suit(at, move.picks![0])) : 'the others'} would have gone higher. That was worth about ${$(money)}.`;
       const own = extra.find((x) => x.id === mine.chosen?.id);
       if (own) return `${own.name} met the managers, and in the end it got the company. Without it the owner would have had about ${$(money)} more. The invitation only made that possible, and it was decided later.`;
       return `${cap(names(extra))} took up the managers’ time and added nothing. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;

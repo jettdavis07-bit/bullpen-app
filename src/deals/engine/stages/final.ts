@@ -25,7 +25,8 @@ export function favorite(s: State): Suit | undefined {
 /** What the company brings if a sale fails this late. */
 const fallback = (s: State): number => { const v = (s.base.worth.ev + (inFinals(s) - s.base.ebitda) * s.base.multiple) * (1 - FAILED); return roundStep(v, v > 200 ? 5 : 1); };
 const board = (s: State): Block => ({ type: 'table', head: ['', 'Final offer', 'How it is paid', 'What we count it as', 'Time alone'], rows: onTable(s).map((x) => [x.name, $(x.last!.headline), terms(x, x.last!), $(roundTo(x.last!.worth, 1)), `${x.asks} days`]) });
-const PUSHED: Record<string, [did: string, instead: string]> = { take: ['took the bids as they were', 'Take the bids as they are.'], push: ['asked the best two for one more round', 'Ask the best two for one more round.'], today: ['told the best one what it would take to sign the letter this week', 'Tell the best one what it would take to sign the letter this week.'] };
+const title = (n: number): string => (n === 1 ? 'The final offer' : 'Final offers');
+const PUSHED: Record<string, [did: string, instead: string]> = { take: ['took the bids as they were', 'Take the bids as they are.'], one: ['took the bid as it was', 'Take the bid as it is.'], push: ['asked the best two for one more round', 'Ask the best two for one more round.'], today: ['told the best one what it would take to sign the letter this week', 'Tell the best one what it would take to sign the letter this week.'] };
 
 export const finals: Step[] = [
   {
@@ -39,14 +40,14 @@ export const finals: Step[] = [
       writeFinals(s); s.notes.bidOn = s.day;
       const best = ranked(s)[0].last!.worth, who = s.spec.client.short, seen = heldAgainst(s, best, false);
       if (s.told && seen < s.told.low) effect(s, 'trust', -Math.min(14, Math.round(4 + 50 * (s.told.low / seen - 1))), () => `The best final bid is worth ${$(roundTo(best, 1))}, and ${who} still has your ${$(s.told!.low)} written down.`);
-      else if (s.told) effect(s, 'trust', 3, () => 'The final bids are where you had said they would be.');
+      else if (s.told) effect(s, 'trust', 3, () => (ranked(s).length === 1 ? 'The final bid is where you had said it would be.' : 'The final bids are where you had said they would be.'));
     },
     lines: (s) => wordsFor(s, 'final.compare', () => [
       line('theo', `${inWords(ranked(s).length, true)} ${ranked(s).length === 1 ? 'envelope' : 'envelopes'}. I made a table.`),
       line('hollis', 'Two men offered for my father’s boat. The one with the better offer was going to sell his truck first. We are still waiting for that truck.'),
       line('renata', 'So count it. Price, times the odds that it closes, plus what we are left with if it does not.'),
     ]),
-    papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }, ...ranked(s).map((x) => letterOf(s, x, x.last!, true))],
+    papers: (s) => [{ id: 'finals', kind: 'page', title: title(ranked(s).length), blocks: [board(s)] }, ...ranked(s).map((x) => letterOf(s, x, x.last!, true))],
     ask: (s) => {
       const [a, b] = ranked(s), if_ = fallback(s), count = (x: Suit): number => roundTo(x.certain * roundTo(x.last!.worth, 1) + (1 - x.certain) * if_, 1), two = [a, ...(b ? [b] : [])];
       return {
@@ -69,7 +70,7 @@ export const finals: Step[] = [
       const [a, b] = ranked(s);
       return [line('renata', b ? `${a.name} is first, ${b.name} is second, and ${a.last!.worth - b.last!.worth < 0.05 ? 'next to nothing' : $(roundTo(a.last!.worth - b.last!.worth, 1))} is between them. They were told these are final bids.` : `One bid, from ${a.name}. It was told this is the final round.`), line('hollis', 'You can always ask once more. You cannot ask once more twice.')];
     }),
-    papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }],
+    papers: (s) => [{ id: 'finals', kind: 'page', title: title(ranked(s).length), blocks: [board(s)] }],
     ask: (s) => {
       const alone = ranked(s).length < 2;
       return {
@@ -107,8 +108,8 @@ export const finals: Step[] = [
         after(s, 'final.push:today', () => [line('renata', `${a.name} said yes before I had finished the sentence. ${b ? 'The others have been told. If this one breaks, we start again with people who have already said goodbye.' : 'There was nobody else to tell. If this one breaks, we start again from the first page.'}`)]);
       } else after(s, 'final.push:take', () => [line('dana', 'Then what is on the page is on the page.')]);
     },
-    did: (_, m) => `You ${PUSHED[m.picks![0]][0]}.`,
-    instead: (_, m) => PUSHED[m.picks![0]][1],
+    did: (s, m) => `You ${PUSHED[m.picks![0] === 'take' && ranked(s).length === 1 ? 'one' : m.picks![0]][0]}.`,
+    instead: (s, m) => PUSHED[m.picks![0] === 'take' && ranked(s).length === 1 ? 'one' : m.picks![0]][1],
     tells: true,
     because: (x) => {
       const { at, move, other, mine, money } = x, how = move.picks![0], [a, b] = ranked(at), near = isClose(at), instead = saved(x), gap = !b ? '' : a.last!.worth - b.last!.worth < 0.05 ? 'less than $0.1m' : $(roundTo(a.last!.worth - b.last!.worth, 1));
@@ -126,7 +127,7 @@ export const finals: Step[] = [
       owner(s, 'You have shown me the table. Now tell me what you would do.', 'room'),
       line('hollis', `Remember what ${s.spec.client.he} said on the first day. All of it.`),
     ]),
-    papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }, ...onTable(s).map((x) => letterOf(s, x, x.last!, true))],
+    papers: (s) => [{ id: 'finals', kind: 'page', title: title(onTable(s).length), blocks: [board(s)] }, ...onTable(s).map((x) => letterOf(s, x, x.last!, true))],
     ask: (s) => ({
       kind: 'choose', prompt: onTable(s).length === 1 ? `One offer is left. Do you tell ${s.spec.client.short} to take it?` : `Which offer do you tell ${s.spec.client.short} to take?`, min: 1, max: 1,
       options: onTable(s).map((x) => ({ id: x.id, label: `**${x.name}**`, note: x.promise, facts: [{ label: 'Final offer', value: $(x.last!.headline) }, { label: 'Paid in', value: terms(x, x.last!) }, { label: 'We count it as', value: $(roundTo(x.last!.worth, 1)) }, { label: 'How sure', value: x.risk }, { label: 'Time alone it asks for', value: `${x.asks} days` }] })),

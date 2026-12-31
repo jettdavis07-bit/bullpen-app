@@ -20,12 +20,32 @@ const real = (s: State): string[] => s.suits.filter((x) => x.limit > 0).map((x) 
 describe('with one or two buyers left', () => {
   it('nobody speaks of several letters, bids or lenders when there is one', () => {
     // Words that only fit when there are two or more.
-    const several = /\b(both of them|all of them|each of them|every letter|the letters|two of them|three of them|the others|highest one|which one|one of these|them all)\b/i, fine = /which one stays|opinions here|do not discuss|Ask the best two/, found = new Set<string>();
+    const several = /\b(both of them|all of them|each of them|every letter|the letters|their letters|one of the buyers|every buyer|two of them|three of them|the others|highest one|which one|one of these|them all)\b/i, fine = /which one stays|One of them talks|Both of them, with Dana|before all the others|opinions here|do not discuss|Ask the best two/, found = new Set<string>();
     for (const spec of specs) for (let i = 0; i < 12; i++) through(spec, 50 + i, { 'buyers.list': (s) => new Rng(i).shuffle(real(s)).slice(0, 2), 'bids.invite': (s) => [inState(s, 'bidding')[0].id] }, (scene, s) => {
-      const left = scene.id === 'final.pick' ? onTable(s).length : { bids: inState(s, 'bidding').length, final: inState(s, 'final').length }[scene.stage as 'bids' | 'final'];
+      const left = scene.id === 'final.pick' ? onTable(s).length : { bids: inState(s, 'bidding').length, meetings: inState(s, 'visiting').length, final: inState(s, 'final').length }[scene.stage as 'bids' | 'meetings' | 'final'];
       if (left === 1 && scene.id !== 'final.kitchen') for (const t of words(scene)) if (several.test(t) && !fine.test(t)) found.add(`${spec.id} ${scene.id}: ${t}`);
     });
     expect([...found]).toEqual([]);
+  });
+  it('what changed and what it cost is told of one buyer as well', () => {
+    const several = /\b(the letters|the bids|the final bids are|the others would|another buyer|one of the buyers|their letters)\b|buyers’/i, found = new Set<string>(); let ends = 0;
+    for (const spec of specs.slice(0, 10)) {
+      const list = engine.play(spec, playOut(spec, new Map()).moves).past.find((p) => p.scene.id === 'bids.invite')!.scene.ask;
+      if (list.kind !== 'choose') throw new Error('no list');
+      for (const { id } of list.options.slice(0, 3)) {
+        const { past, outcome } = engine.play(spec, playOut(spec, new Map([['bids.invite', { scene: 'bids.invite', picks: [id] }], ['meet.found', { scene: 'meet.found', picks: ['give'] }]])).moves);
+        for (const p of past.slice(past.findIndex((x) => x.scene.id === 'bids.invite') + 1)) for (const t of [...p.scene.papers.map((x) => x.title), ...p.effects.map((e) => plain(e.say)), ...p.after.map((l) => plain(l.text))]) if (several.test(t)) found.add(`${spec.id} ${p.scene.id}: ${t}`);
+        for (const j of outcome!.judgments) if (/^(bids.invite|meet|final|close)/.test(j.scene)) for (const t of [j.did, j.instead ?? '', j.say]) if (several.test(plain(t))) found.add(`${spec.id} judged ${j.scene}: ${plain(t)}`);
+        ends++;
+      }
+    }
+    expect([...found]).toEqual([]); expect(ends).toBeGreaterThan(20);
+  });
+  it('a letter whose range has closed up names one price', () => {
+    const spec = byId('bolts') as Spec, past = engine.play(spec, playOut(spec, new Map([['buyers.list', { scene: 'buyers.list', picks: ['b2', 'd1'] }]])).moves).past, { ask, papers } = past.find((p) => p.scene.id === 'bids.letters')!.scene;
+    if (ask.kind !== 'task') throw new Error('no task');
+    expect(papers.length).toBe(1); expect(JSON.stringify(papers[0])).toContain('we value Cantu Fasteners at **$80m**');
+    expect(plain(ask.task.prompt)).toBe('The letter names one price, in cash, for the whole business. What multiple of EBITDA is Delgado Bearing & Supply ready to pay?');
   });
   it('a price for one letter is asked for as one', () => {
     const spec = byId('bolts') as Spec;

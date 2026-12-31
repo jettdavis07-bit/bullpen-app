@@ -27,10 +27,10 @@ const files: Step = {
     line('renata', 'If they are real, they need numbers. If they are not, those are the numbers they came for. What do they get?'),
   ],
   papers: () => [{ id: 'asked-for', kind: 'page', title: 'What Tallyhouse has asked for, in its own order', blocks: [{ type: 'table', head: ['', 'File'], rows: [['1', 'Prices, by customer'], ['2', 'Contracts that end within a year'], ['3', 'Salaries of the salespeople'], ['4', 'The accounts']] }] }],
-  ask: () => ({
+  ask: (s) => ({
     kind: 'choose', prompt: 'What does Tallyhouse get to see before the final bids?', min: 1, max: 1,
     options: [
-      { id: 'all', label: 'Everything, like the others', note: 'It is quick, and nobody can say that they were treated differently.' },
+      inState(s, 'visiting').length === 1 ? { id: 'all', label: 'Everything', note: 'It is quick, and there is no argument about it.' } : { id: 'all', label: 'Everything, like the others', note: 'It is quick, and nobody can say that they were treated differently.' },
       { id: 'clean', label: 'The totals. A few outsiders read the prices, and they report without names', note: 'Lawyers and accountants who do not set prices at Tallyhouse. It takes about ten days to agree on who they are.' },
       { id: 'less', label: 'No prices and no customers', note: 'It has to guess what they are worth, and it will guess carefully.' },
     ],
