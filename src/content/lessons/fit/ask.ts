@@ -71,7 +71,7 @@ export const lesson: Lesson = {
       follow: [
         { ask: '“And what do you know about us?”', answer: 'Count something the evening before: “You list 22 sales, and 9 of them were to the company’s own managers.” Then ask about it: “How does that come about?”' },
         { ask: '“You have met three of us already. Is there anything left to ask?”', answer: 'Say yes. Ask this person one thing you have asked the others, and compare the answers later. Then ask one that is only for them.' },
-        { ask: '“We’d like to offer you the summer. What do you need to know?”', answer: 'Thank them first. Then ask who you would be working with, what the dates are, and when they need your answer. If you already know that it is a yes, say yes.' },
+        { ask: '“We’d like to offer you the summer. What do you need to know?”', answer: 'Thank them first. Then ask what the dates and the pay are, who you would be working with, and when they need your answer. If you already know that it is a yes, say yes.' },
       ],
     }),
     text('**One small thing to do.** Open Firms in this app and type in the name of one you would like to talk to. Its prep sheet has a part called “Ask them”, with five questions in it. We wrote those, so anybody could ask them.\n\nChange one of them. Find one thing that this firm has done, or somebody who works there, and ask about that.'),

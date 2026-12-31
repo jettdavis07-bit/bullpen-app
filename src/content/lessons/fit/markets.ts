@@ -35,7 +35,7 @@ export const lesson: Lesson = {
     }),
     ask({
       kind: 'number', seconds: 80,
-      prompt: `So Yesenia writes down two versions of the next two years. In one, nothing much changes, and the company pays back debt. In the other, a hotel chain leaves and takes a fifth of [[EBITDA]] with it.\n\nCompanies like this one sell for ${PEERS} times EBITDA, and it has ${SHARES} million shares. What would one share be worth?`,
+      prompt: `So Yesenia writes down two versions of the next two years. In one, nothing much changes, and the company pays back debt. In the other, a hotel chain leaves and takes a fifth of [[EBITDA]] with it, and closing the depots that served the chain costs $25m after tax.\n\nCompanies like this one sell for ${PEERS} times EBITDA, and it has ${SHARES} million shares. What would one share be worth?`,
       show: [{ type: 'table', head: ['In two years', 'It goes well', 'It goes badly'], rows: [['EBITDA', $(WELL.ebitda), $(BADLY.ebitda)], ['Net debt', $(WELL.debt), $(BADLY.debt)]] }],
       fields: [
         field('good', 'One share, if it goes well', good, 'usd', { traps: [trap((PEERS * WELL.ebitda) / SHARES, 'That is before the debt. The lenders come first, and the shareholders get what is left.')] }),
@@ -45,7 +45,7 @@ export const lesson: Lesson = {
       solution: solution(`$${good} and $${bad}.`, [
         step('If it goes well.', `(${PEERS} * ${$(WELL.ebitda)} - ${$(WELL.debt)}) / ${SHARES}m = $${good}`),
         step('If it goes badly.', `(${PEERS} * ${$(BADLY.ebitda)} - ${$(BADLY.debt)}) / ${SHARES}m = $${bad}`),
-        step('EBITDA is only a fifth lower, and the share is worth about half as much. In a bad year there is less money to pay back debt with, and the lenders still come first.'),
+        step('EBITDA is only a fifth lower, and the share is worth about half as much. In the bad case there is less money to pay back debt with, the closing costs take a part of it too, and the lenders still come first.'),
       ]),
     }),
     play({
@@ -87,7 +87,7 @@ export const lesson: Lesson = {
       ],
       solution: solution(`This is Yesenia’s. “I’d buy a company that looks after swimming pools. It costs $${TODAY}, and in two years I think it’s worth $${good}. It hardly grows, so nobody talks about it. What they miss is that it pays back ${$(PAID_BACK)} of debt a year, and that leaves more of the company for the shareholders. Others like it sell for ${PEERS} times EBITDA. At that price, less the debt that’s left, I get $${good}. If a big hotel chain leaves, I get $${bad}. So I could win $${good - TODAY} or lose $${TODAY - bad}. I think the chains will stay, because nobody wants to close a pool in July.”`, [step('The numbers say what she could win or lose. Her last sentences say which of the two she expects, and why. She never had to say that it is a great company.')]),
       follow: [
-        { ask: '“Now argue against it.”', answer: `Take the bad case, and its number: “If a chain leaves, it can hardly pay back any debt, and a share is worth $${bad}.” A recession would hurt any company, so name what would hurt this one. Then say what you have not checked.` },
+        { ask: '“Now argue against it.”', answer: `Take the bad case, and its number: “If a chain leaves, closing its depots costs money as well, so the company can hardly pay back any debt, and a share is worth $${bad}.” A recession would hurt any company, so name what would hurt this one. Then say what you have not checked.` },
         { ask: '“If it’s that cheap, why hasn’t somebody bought it?”', answer: `Give a reason that can be checked: “All of its shares together cost ${$(TODAY * SHARES)}. A big fund can’t buy enough of them to matter.” And say that you may be the one who is missing something.` },
         { ask: '“What are you watching in the markets right now?”', answer: 'One thing, looked up that morning: what moved, which way, and what it means for the companies this bank works with. If they ask how you keep up, say what you really do, even if it is small: “One paper, fifteen minutes before class.”' },
       ],

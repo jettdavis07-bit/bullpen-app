@@ -69,7 +69,7 @@ const WORRIES: { ask: [string, string]; worry: string; help: string; group?: str
   { ask: ['Is it the money?', 'What would you do if it paid half as much?'], worry: 'You are only here for the pay, and you won’t say so', help: 'Say in one sentence that pay matters. Then give a reason that has nothing to do with it.' },
   { ask: ['You’ve never set foot on a rig. Why energy?', 'What happens to you if oil falls by half?'], worry: 'You like this industry only while prices are high', help: 'Say what interests you about how these companies work, and that you know the bad years come.' },
   { ask: ['Where else are you interviewing?', 'How far along are you with the others?'], worry: 'Your list makes no sense, or nobody else wants you', help: 'Give the number, the kind and the stage. The list has to fit your reasons.', group: 'rank' },
-  { ask: ['Why investment banking?', 'What do you think an analyst does all day?'], worry: 'You will find out in the third month what the work is', help: 'Say what you did to find out, and name the dull part before they do.', group: 'job' },
+  { ask: ['What do you think an analyst does all day?', 'Have you talked to anybody who does this job?'], worry: 'Nobody has told you how dull most of the work is', help: 'Say what you did to find out, and name the dull part before they do.', group: 'job' },
 ];
 
 /** The three pieces of an answer to “Why us?”, and what people say when a piece is not there. */
@@ -83,7 +83,7 @@ const EMPTY: Record<Piece, string[]> = { fact: ['You have an excellent reputatio
 /** What each piece is called on the page. */
 const PIECE_NAME: Record<Piece, string> = { fact: 'Something about its deals that is true of few others', heard: 'Something that a person there told them', me: 'What it has to do with them' };
 const PIECE_FIX: Record<Piece, string> = {
-  fact: 'Put another name in, and it still works. Count their last ten deals and say what you found.', heard: 'It could all come from the website. Call one person there, and say what you heard.', me: 'They know what they do. Say why that matters to you, with something you have done.',
+  fact: 'Count their last ten deals and say what you found.', heard: 'Call one person there, and say what you heard.', me: 'They know what they do. Say why that matters to you, with something you have done.',
 };
 
 /** Seven visits to a small bank: what somebody wrote down before, and what they then said. */

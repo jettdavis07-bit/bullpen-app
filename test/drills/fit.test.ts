@@ -116,7 +116,7 @@ describe('fit.why', () => {
     [/Why this city|spent any time here/, 'You will move away as soon as you are trained'], [/heard about the hours|far too much to do/, 'You will be worn out by spring'], [/in five years|do after this/, 'This is only a stop on the way to something else'],
     [/one of the big banks|the famous names/, 'We are your second choice'], [/Why us\?|know about us/, 'Forty other firms got the same answer this week'], [/Why not consulting|want to trade/, 'You can’t say how this job differs from the one next door'],
     [/the money\?|half as much/, 'You are only here for the pay, and you won’t say so'], [/foot on a rig|oil falls by half/, 'You like this industry only while prices are high'], [/else are you interviewing|with the others/, 'Your list makes no sense, or nobody else wants you'],
-    [/Why investment banking|analyst does all day/, 'You will find out in the third month what the work is'],
+    [/analyst does all day|talked to anybody who does this job/, 'Nobody has told you how dull most of the work is'],
   ]));
   it('the part that an answer still lacks', () => {
     const said = (t: Exercise): string[] => { const m = / says: “([^”]+)”/.exec(t.prompt); return (m?.[1] ?? '').split(/(?<=\.) /); };
@@ -380,7 +380,7 @@ describe('fit.ask', () => {
   hand('ask/thin', 1, 0, ['Tess has four questions'], ['What did last summer’s intern make that a client saw?', 'What worried the last owner you met?', 'When did you last cancel a plan because of work?', 'Who showed you how to build your first model?']);
   hand('ask/thin', 2, 0, ['Cora has six questions'], ['What made you stay after your second year?', 'What worried the last owner you met?', 'Who showed you how to build your first model?', 'What should I be better at before June?', 'When did you last cancel a plan because of work?', 'How many of last summer’s interns did you ask back?']);
   hand('ask/who', 1, 0, ['Jonah has an interview at a bank with 15 people'], ['ask', 'leave', 'look', 'leave', 'ask', 'ask', 'look']);
-  hand('ask/who', 2, 0, ['Felix will meet three people at a bank with 9 people'], ['md', 'hr', 'md', 'analyst', 'md', 'hr', 'analyst']);
+  hand('ask/who', 2, 0, ['Felix will meet three people at a mid-sized bank'], ['md', 'hr', 'md', 'analyst', 'md', 'hr', 'analyst']);
   hand('ask/follow', 2, 0, ['We lost a deal in March'], ['“What do you do earlier now because of it?”']);
   hand('ask/offer', 2, 0, ['Leo has asked two firms', '$1,800 a week', '$38 an hour', '60 hours 56 hours', '7 of 10', '6 of 6'], [2432, 30, 0.7, 1]);
   hand('ask/say', 1, 0, ['the person who runs the summer program', 'about 25 seconds'], ['the nine interns of last summer, or reading every application', 'Asks for something that happened', 'Applications close in October', 'one or two sentences', 'Stops after two']);
@@ -592,7 +592,7 @@ describe('notes and what is said', () => {
   const has = (xs: number[], n: number): boolean => xs.some((x) => Math.abs(x - n) < 1e-6 * Math.max(1, Math.abs(n)));
 
   /** Details that somebody adds when they talk. Nothing on the page speaks against them, and none of them is asked for. */
-  const DETAIL = /^Two reasons\.$|sits in two or three heads\.$|a permit for a generator takes five days\.$|ready at seven on race day|^It cost \$26\.$|ten days ahead, .* three more days\.$|the same eight questions each week\.$|called the eleven who had stopped, and seven of them told me|^Three hands went up\.$|^I asked those three to call|ten minutes into a class .* a tenth of the grade\.$|^By then I was four weeks behind|met with two friends on Mondays/;
+  const DETAIL = /^Two reasons\.$|sits in two or three heads\.$|a permit for a generator takes five days\.$|ready at seven on race day|^It cost \$26\.$|ten days ahead, .* three more days\.$|the same eight questions each week\.$|called the eleven who had stopped, and seven of them told me|^Six hands went up\.$|^I asked those six to call|ten minutes into a class .* a tenth of the grade\.$|^By then I was four weeks behind|met with two friends on Mondays/;
 
   it('agree on every number', () => {
     const lost = new Set<string>(), added = new Set<string>();

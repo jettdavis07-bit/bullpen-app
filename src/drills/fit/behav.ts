@@ -41,7 +41,7 @@ const TALES: Tale[] = [
     asks: 'Tell me about a time you failed.',
     scene: 'I started a free tutoring hour for statistics. Twelve students came in the first week, and after a month there was one.',
     did: 'I had set it for Sunday mornings, because that suited me. I never asked anyone. So I called the eleven who had stopped, and seven of them told me the same thing: their homework was due on Thursdays. I moved the hour to Wednesday night, I dropped my slides, and I asked everybody to bring the one problem they were stuck on.',
-    end: 'By the end of the year fourteen of them came every week.', now: 'Now I ask people when they need something before I set a time.',
+    end: 'By the end of the year there were fourteen of them every week.', now: 'Now I ask people when they need something before I set a time.',
     notes: { scene: 'Free tutoring hour for statistics, from twelve students to one in a month', did: 'Had picked Sunday mornings without asking, then called the eleven who left', end: 'Fourteen every week by the end of the year', now: 'ask when people need it, then set a time', stray: 'Most of the students were lazy anyway' },
     next: { ask: 'Why did it take you a month?', answer: 'I told myself that people were busy. I didn’t want to hear that it was me. Now, when a number falls two weeks in a row, I pick up the phone.' },
   },
@@ -96,7 +96,7 @@ const TALES: Tale[] = [
   {
     asks: 'Tell me about a time you led something.',
     scene: 'Our choir’s bus broke down in a parking lot, 40 miles from the concert and two hours before it. There were 38 of us, and our director was on the phone with the repair shop.',
-    did: 'I stood on a bench and asked who had family nearby with a van. Three hands went up. I asked those three to call, and I wrote a list of who rides with whom, with the soloists first. Then I called the hall and asked them to let the other choir start. I took the last van, because I had the list.',
+    did: 'I stood on a bench and asked who had family nearby with a van. Six hands went up. I asked those six to call, and I wrote a list of who rides with whom, with the soloists first. Then I called the hall and asked them to let the other choir start. I took the last van, because I had the list.',
     end: 'The first van got there ten minutes before we were on, and the last one during the second song.', now: 'When something breaks, I first ask who knows somebody nearby.',
     notes: { scene: 'Choir bus broke down 40 miles away, 38 people, two hours to go', did: 'Asked who had family with a van, wrote the list, called the hall', end: 'First van ten minutes early, last one during the second song', now: 'ask first who knows somebody nearby', stray: 'The director lost her temper on the phone' },
     next: { ask: 'Who made you the leader?', answer: 'Nobody. Our director was busy with the bus, and somebody had to work on the concert. When she hung up I showed her the list. She moved two names and told us to go.' },
@@ -158,7 +158,7 @@ const GROUP: Card[] = [
   ['We asked 150 people what they thought', 'we', 'Where did you stand, and how many did you ask?'],
 ];
 const TITLES: Card[] = [
-  ['I was responsible for a team of five', 'title', 'It says what you were given. What did you do with it?'],
+  ['I was responsible for a team of volunteers', 'title', 'It says what you were given. What did you do with it?'],
   ['I served as vice president of the club', 'title', 'Two people in the same club could say it. What was your hardest week?'],
   ['My role was head of logistics', 'title', 'What had to be moved, and what went wrong?'],
   ['I was one of two captains', 'title', 'What did you say to the team after the worst game?'],

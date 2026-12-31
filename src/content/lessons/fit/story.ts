@@ -97,7 +97,7 @@ export const lesson: Lesson = {
       ],
       solution: solution(`This is Colton’s, in ${KEPT} seconds. “${SHORT}”`, [step('Yours will be about something else. What it should share with his is the order: who you are, what caught your attention, what you did about it, why you are in the room.')]),
       follow: [
-        { ask: '“Walk me through your resume.” Is that the same question?', answer: 'Nearly. Go in the order of the page, and say why you went from each thing to the next. They can read the lines. They cannot see the reasons.' },
+        { ask: '“Walk me through your resume.” Is that the same question?', answer: 'Nearly. Start with the earliest thing that matters and come forward to today, and say why you went from each thing to the next. They can read the lines. They cannot see the reasons.' },
         { ask: '“We have a minute before the next person. What should I know about you?”', answer: 'Three things fit into half a minute: who you are, one thing you did that is close to their work, and one small request, such as fifteen minutes with somebody on the team.' },
         { ask: '“What do you do when you’re not in class?”', answer: 'Something you really did in the last month, with one detail that only a person who does it would know. Leave out what it taught you about leadership.' },
       ],
