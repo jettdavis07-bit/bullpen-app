@@ -80,8 +80,17 @@ describe('a year worked out by hand', () => {
     expect(ppe.bs).toMatchObject({ ppe: near(360), dtl: near(15), dta: 0 });
     // 140 at 25% is 35: the first 25 uses up the deferred tax liability and the other 10 is an asset.
     expect(more.bs).toMatchObject({ dtl: near(0), dta: near(10) });
-    // The goods are gone and nobody was paid, so the write-down is added back and nothing is bought or sold for it. Goods on hand still follow the days.
-    expect(year({ inventory: 40 }).cf).toMatchObject({ writeDowns: near(40), inventory: near(-40) });
+    // The goods are a cost of goods sold, so EBITDA is 40 lower. Goods on hand still follow the days, so 40 of new ones were bought: cash is 40 lower, less the 10 of tax saved. Nothing shows on the line for write-downs.
+    const goods = year({ inventory: 40 });
+    expect(goods.is).toMatchObject({ cogs: near(plain.is.cogs + 40), grossProfit: near(plain.is.grossProfit - 40), ebitda: near(plain.is.ebitda - 40), writeDowns: 0 });
+    expect(goods.cf).toMatchObject({ writeDowns: 0, inventory: near(plain.cf.inventory), payables: near(plain.cf.payables), cfo: near(plain.cf.cfo - 40 + 10) }); expect(goods.bs.inventory).toBeCloseTo(plain.bs.inventory, 9);
+    expect(year({ ppe: 40 }).is.ebitda).toBeCloseTo(plain.is.ebitda, 9); expect(tie(BASE, [goods])).toEqual([]);
+  });
+
+  it('writes nothing down past zero', () => {
+    const [y] = forecast(BASE, FLAT, 1, { extras: [{ wroteDown: { goodwill: 1e6, ppe: 1e6, intangibles: 1e6 } }] });
+    expect(y.bs.goodwill).toBe(0); expect(y.bs.ppe).toBeCloseTo(0, 9); expect(y.bs.intangibles).toBeCloseTo(0, 9); expect(y.is.writeDowns).toBeCloseTo(BASE.bs.goodwill + BASE.bs.ppe + BASE.bs.intangibles, 9);
+    expect(belowZero(y).filter((n) => n !== 'Cash')).toEqual([]); expect(tie(BASE, [y])).toEqual([]);
   });
 
   it('keeps the tax value of a loss, and uses it against no more than 80% of a later profit', () => {

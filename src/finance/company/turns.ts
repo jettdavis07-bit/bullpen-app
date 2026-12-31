@@ -118,7 +118,7 @@ function draw(rng: Rng, d: Doing, thin: number): Drawn {
   return {
     growth: each(d.growth), gross: each(d.gross), sga: each(d.sga), rd: each(d.rd), builds: each(d.builds), owed: each(d.owed, 0), stock: each(d.stock, 0), owing: each(d.owing, 0), deferred: each(d.deferred), rate: each(d.rate),
     price: d.price ? roundTo(Math.sign(d.price[0]) * Math.max(0.01, roundStep(Math.abs(rng.step(d.price[0], d.price[1], 0.005)) * thin, 0.005)), 3) : 0, oneOff: one(d.oneOff), buys: one(d.buys), sells: !!d.sells, borrows: one(d.borrows), pays: one(d.pays), raises: one(d.raises), retires: one(d.retires),
-    writesDown: { goodwill: one(d.writesDown?.goodwill), ppe: one(d.writesDown?.ppe), stock: one(d.writesDown?.stock) },
+    writesDown: { goodwill: one(d.writesDown?.goodwill), ppe: one(d.writesDown?.ppe) },
   };
 }
 

@@ -306,7 +306,7 @@ describe('statements', () => {
       for (const id of ROLLS) near(roll(id, year, got).gap, 0, `seed ${seed} ${id} carried forward`, 1e-6);
     }
   });
-  it.fails('puts a write-down of goods for sale in the cost of goods sold', () => { // Right, by the handbook: cost of goods sold is 5 higher and EBITDA 5 lower. The engine puts it below EBITDA.
+  it('puts a write-down of goods for sale in the cost of goods sold', () => { // Right, by the handbook: cost of goods sold is 5 higher and EBITDA 5 lower. The engine puts it below EBITDA.
     const { year, d } = randomYear(rnd(3)), plain = nextYear(year, d), hit = nextYear(year, d, { extra: { wroteDown: { inventory: 5 } } });
     near(hit.is.preTax, plain.is.preTax - 5, 'pre-tax income'); near(hit.is.ebitda, plain.is.ebitda - 5, 'EBITDA');
   });

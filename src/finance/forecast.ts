@@ -37,7 +37,10 @@ export interface Parcel {
 export interface Extra {
   /** A cost that will not come back, inside SG&A: a settlement, severance, a failed computer system. */
   oneOffCost?: number;
-  /** For tax, goodwill is never deducted, equipment and intangible assets are deducted later, and inventory is deducted now. */
+  /**
+   * A loss on goods for sale is part of the cost of goods sold, so EBITDA falls with it. The others have a line of their own below EBITDA.
+   * For tax, goodwill is never deducted, equipment and intangible assets are deducted later, and inventory is deducted now.
+   */
   wroteDown?: { goodwill?: number; intangibles?: number; ppe?: number; inventory?: number };
   bought?: Parcel;
   sold?: Parcel;
@@ -89,24 +92,26 @@ export function nextYear(prev: Year, d: YearDrivers, o: YearOptions = {}): Year 
   const carry = o.decimals == null ? r : (v: number): number => roundTo(v, 10);
   const parcel = (p?: Parcel): Whole => (p ? (Object.fromEntries(Object.entries({ ...NOTHING, ...p }).map(([k, v]) => [k, r(v)])) as Whole) : NOTHING);
   const x = o.extra ?? {}, b0 = prev.bs, buy = parcel(x.bought), sell = parcel(x.sold), given = (v?: number): number => r(v ?? 0);
-  const goodwillLoss = given(x.wroteDown?.goodwill), lateLoss = given(x.wroteDown?.ppe) + given(x.wroteDown?.intangibles), stockLoss = given(x.wroteDown?.inventory);
+  // Nothing can be written down past zero.
+  const lost = (loss: number | undefined, held: number): number => Math.min(given(loss), Math.max(0, held)), goodwillHeld = b0.goodwill + buy.price - net(buy) - sell.goodwill;
+  const goodwillLoss = lost(x.wroteDown?.goodwill, goodwillHeld), ppeLoss = lost(x.wroteDown?.ppe, b0.ppe + buy.ppe - sell.ppe), intangiblesLoss = lost(x.wroteDown?.intangibles, b0.intangibles + buy.intangibles - sell.intangibles), lateLoss = ppeLoss + intangiblesLoss, stockLoss = given(x.wroteDown?.inventory);
 
-  // Down to EBIT, nothing depends on how the company is financed.
-  const revenue = r(prev.is.revenue * (1 + d.growth) + buy.revenue - sell.revenue), cogs = r(revenue * (1 - d.grossMargin));
+  // Down to EBIT, nothing depends on how the company is financed. The days of inventory and payables go by the goods that were sold, without what was written off.
+  const revenue = r(prev.is.revenue * (1 + d.growth) + buy.revenue - sell.revenue), goodsSold = r(revenue * (1 - d.grossMargin)), cogs = goodsSold + stockLoss;
   const sga = r(revenue * d.sgaPct + (x.oneOffCost ?? 0)), rd = r(revenue * d.rdPct), stockComp = r(revenue * d.stockCompPct), capex = r(revenue * d.capexPct);
   // Nothing can be worn down past zero.
-  const ppeBefore = b0.ppe + capex + buy.ppe - sell.ppe - given(x.wroteDown?.ppe), depreciation = Math.min(r(revenue * d.depPct), ppeBefore);
-  const intangiblesBefore = b0.intangibles + buy.intangibles - sell.intangibles - given(x.wroteDown?.intangibles), amortization = Math.min(r(d.amortization), intangiblesBefore);
-  const writeDowns = goodwillLoss + lateLoss + stockLoss, gain = sell.price - net(sell) - sell.goodwill;
+  const ppeBefore = b0.ppe + capex + buy.ppe - sell.ppe - ppeLoss, depreciation = Math.min(r(revenue * d.depPct), ppeBefore);
+  const intangiblesBefore = b0.intangibles + buy.intangibles - sell.intangibles - intangiblesLoss, amortization = Math.min(r(d.amortization), intangiblesBefore);
+  const writeDowns = goodwillLoss + lateLoss, gain = sell.price - net(sell) - sell.goodwill;
   const ebit = revenue - cogs - sga - rd - stockComp - depreciation - amortization - writeDowns;
 
   const work = {
-    receivables: r((revenue * d.dso) / 365), inventory: r((cogs * d.dio) / 365), prepaid: r(revenue * d.prepaidPct),
-    payables: r((cogs * d.dpo) / 365), accrued: r(revenue * d.accruedPct), deferredRevenue: r(revenue * d.deferredRevenuePct),
+    receivables: r((revenue * d.dso) / 365), inventory: r((goodsSold * d.dio) / 365), prepaid: r(revenue * d.prepaidPct),
+    payables: r((goodsSold * d.dpo) / 365), accrued: r(revenue * d.accruedPct), deferredRevenue: r(revenue * d.deferredRevenuePct),
   };
-  // Working capital that arrives or leaves with a whole business is part of its price, so it stays out of operations. So do goods that were written off.
+  // Working capital that arrives or leaves with a whole business is part of its price, so it stays out of operations. Goods that were written off are a cost that used no cash, and the change in inventory adds them back.
   const grew = (k: keyof typeof work): number => work[k] - b0[k] - buy[k] + sell[k];
-  const flows = { receivables: -grew('receivables'), inventory: -grew('inventory') - stockLoss, prepaid: -grew('prepaid'), payables: grew('payables'), accrued: grew('accrued'), deferredRevenue: grew('deferredRevenue') };
+  const flows = { receivables: -grew('receivables'), inventory: -grew('inventory'), prepaid: -grew('prepaid'), payables: grew('payables'), accrued: grew('accrued'), deferredRevenue: grew('deferredRevenue') };
 
   const borrowed = given(x.borrowed), repaid = Math.min(given(o.repay) + given(x.repaid), b0.debt + borrowed), debt = carry(b0.debt + borrowed - repaid), stockIssued = given(x.sharesSold), buybacks = given(x.sharesBought);
   const beforeProfit = b0.cash + depreciation + amortization + stockComp + writeDowns - gain + flows.receivables + flows.inventory + flows.prepaid + flows.payables + flows.accrued + flows.deferredRevenue
@@ -144,7 +149,7 @@ export function nextYear(prev: Year, d: YearDrivers, o: YearOptions = {}): Year 
     is: totalIs({ revenue, cogs, sga, rd, stockComp, depreciation, amortization, writeDowns, interestExpense: s.interestExpense, interestIncome: s.interestIncome, otherIncome, taxCurrent: s.taxCurrent, taxDeferred: s.taxDeferred, toNci }, preferredDividend),
     bs: totalBs({
       ...work, cash: s.cash, ppe: carry(ppeBefore - depreciation), rouAsset: carry(b0.rouAsset + given(x.newLeases)), intangibles: carry(intangiblesBefore - amortization),
-      goodwill: carry(b0.goodwill - goodwillLoss + buy.price - net(buy) - sell.goodwill), investments: b0.investments, dta: s.dta,
+      goodwill: carry(goodwillHeld - goodwillLoss), investments: b0.investments, dta: s.dta,
       taxesPayable: b0.taxesPayable, revolver: carry(b0.revolver + s.draw), debt, leases: carry(b0.leases + given(x.newLeases)), dtl: s.dtl,
       preferred: b0.preferred, commonStock: carry(b0.commonStock + stockComp + stockIssued - buybacks), retained: carry(b0.retained + s.netIncome - toNci - s.dividends), nci: carry(b0.nci + toNci),
     }),

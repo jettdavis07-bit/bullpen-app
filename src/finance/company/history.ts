@@ -142,7 +142,7 @@ export function live(p: Plan): Past {
         extra.sold = parcel; h.proceeds = parcel.price; h.gone = parcel.revenue!; h.part = part[0]; d.amortization = r(d.amortization * (1 - left[t]));
       }
       const lost = turns.filter((e) => e.at === t).map((e) => e.does.writesDown);
-      extra.wroteDown = { goodwill: r(sum(lost.map((e) => e.goodwill)) * prev.bs.goodwill), ppe: r(sum(lost.map((e) => e.ppe)) * prev.bs.ppe), inventory: r(sum(lost.map((e) => e.stock)) * prev.bs.inventory) };
+      extra.wroteDown = { goodwill: r(sum(lost.map((e) => e.goodwill)) * prev.bs.goodwill), ppe: r(sum(lost.map((e) => e.ppe)) * prev.bs.ppe) };
       h.written = sum(Object.values(extra.wroteDown));
       // A one-time cost can take a large part of a year's EBITDA, and never so much that nothing is left.
       const most = Math.max(0, ebitda - trade.ebitda[0] * 1.1 * sales);

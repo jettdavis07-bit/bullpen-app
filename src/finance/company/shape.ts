@@ -112,7 +112,7 @@ export interface Doing {
   /** Sells its smallest segment. */
   sells?: true;
   /** Shares of what is on the balance sheet. */
-  writesDown?: { goodwill?: Span; ppe?: Span; stock?: Span };
+  writesDown?: { goodwill?: Span; ppe?: Span };
   /** New debt, a dividend, shares sold and shares bought back: all in years of EBITDA. */
   borrows?: Span;
   pays?: Span;
@@ -212,7 +212,7 @@ export interface Turn {
 export interface Drawn {
   growth: number[]; gross: number[]; sga: number[]; rd: number[]; builds: number[]; owed: number[]; stock: number[]; owing: number[]; deferred: number[]; rate: number[];
   price: number; oneOff: number; buys: number; sells: boolean; borrows: number; pays: number; raises: number; retires: number;
-  writesDown: { goodwill: number; ppe: number; stock: number };
+  writesDown: { goodwill: number; ppe: number };
 }
 
 /** Every choice behind one company, before any statement exists. It can be worked out again from the company's id. */
