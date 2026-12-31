@@ -256,20 +256,20 @@ export const drills: Drill[] = [
       };
     }
     const v = draw(rng, (r) => ({ amount: r.step(100, 500, 50), at: r.pick([20, 25, 40, 50]), years: r.pick([4, 5]), coupon: r.pick([0.01, 0.015, 0.02, 0.025]), less: r.pick([0.03, 0.035, 0.04, 0.045, 0.05]), over: r.step(2, 24, 1) }), (v) => { const count = v.amount / v.at, saved = v.amount * v.less, even = v.at + (saved * v.years) / count; return whole(count * 2, saved * 2, even * 2, count * v.over * 2) && v.over / v.at >= 0.08 && v.over / v.at <= 0.6 && Math.abs(v.at + v.over - even) >= 1; });
-    const later = v.at + v.over, straight = roundTo(v.coupon + v.less, 4), b = convertibleBond({ amount: v.amount, coupon: v.coupon, years: v.years, straight, stock: v.at / 1.3, conversionPrice: v.at }), end = b.atEnd(later);
+    const later = v.at + v.over, straight = roundTo(v.coupon + v.less, 4), b = convertibleBond({ amount: v.amount, coupon: v.coupon, years: v.years, straight, stock: v.at / 1.3, conversionPrice: v.at }), end = b.atEnd(later), even = b.even!;
     return {
       kind: 'number', prompt: `${name} borrows ${usd(v.amount)} for ${n(v.years)} years with a convertible bond. It pays ${fine(v.coupon)}, where a normal bond would cost it ${fine(straight)}. Holders may swap at ${ps(v.at)} a share. The stock ends at ${ps(later)}. Was the convertible cheaper? Leave out taxes, and count a dollar of interest the same in every year.`,
       fields: [
         blank('saved', `Interest saved over ${n(v.years)} years`, end.savedInAll, 'usdm', { decimals: 1, traps: [trap(b.saved, `That is for one year. The bond ran for ${n(v.years)}.`), trap(v.amount * straight * v.years, 'It still paid the coupon. Count the difference.')] }),
         blank('shares', 'Shares it hands over', end.shares, 'shares', { decimals: 1, traps: [trap(v.amount / later, `Holders swap at ${ps(v.at)}, wherever the stock is.`)] }),
         blank('given', 'Given away on those shares', end.given, 'usdm', { decimals: 1, traps: [trap(end.shares * later, `Take off the ${usd(v.amount)} that it no longer has to repay.`)] }),
-        blank('even', 'Stock price at which both cost the same', b.even, 'ps', { decimals: 2, traps: [trap(v.at, 'Up to there the holders do not swap at all, and the company keeps all of the interest it saved.')] }),
+        blank('even', 'Stock price at which both cost the same', even, 'ps', { decimals: 2, traps: [trap(v.at, 'Up to there the holders do not swap at all, and the company keeps all of the interest it saved.')] }),
       ],
       hints: ['On one side is the interest it did not pay. On the other are shares it sold too cheaply.', `It hands over ${mil(end.shares)} shares at ${ps(v.at)} that are worth ${ps(later)}.`],
       solution: solution(`${end.better ? 'Yes' : 'No'}. It saved ${usd(end.savedInAll)} of interest and gave away ${usd(end.given)}.`, [
         step('Interest saved.', `${usd(v.amount)} * (${fine(straight)} - ${fine(v.coupon)}) * ${n(v.years)} = ${usd(end.savedInAll)}`), step('Shares the holders take.', `${usd(v.amount)} // ${ps(v.at)} = ${sh(end.shares)}`), step('What it gives away on each one.', `${sh(end.shares)} * (${ps(later)} - ${ps(v.at)}) = ${usd(end.given)}`),
-        step('The price at which the two are the same.', `${ps(v.at)} + ${usd(end.savedInAll)} // ${sh(end.shares)} = ${ps(b.even)}`),
-      ], 'A convertible saves interest every year and costs shares if the stock does well.', `It saved ${usd(end.savedInAll)} of interest. At ${ps(later)} holders swap, and ${mil(end.shares)} shares go out at ${ps(v.at)}, which gives away ${usd(end.given)}. So the convertible was ${end.better ? 'cheaper' : 'more expensive'}, and the line is at ${ps(b.even)}. ${end.better ? 'A company likes it when it needs cash now and cannot pay much interest.' : 'The company can live with that, because it only happens when things have gone well.'}`),
+        step('The price at which the two are the same.', `${ps(v.at)} + ${usd(end.savedInAll)} // ${sh(end.shares)} = ${ps(even)}`),
+      ], 'A convertible saves interest every year and costs shares if the stock does well.', `It saved ${usd(end.savedInAll)} of interest. At ${ps(later)} holders swap, and ${mil(end.shares)} shares go out at ${ps(v.at)}, which gives away ${usd(end.given)}. So the convertible was ${end.better ? 'cheaper' : 'more expensive'}, and the line is at ${ps(even)}. ${end.better ? 'A company likes it when it needs cash now and cannot pay much interest.' : 'The company can live with that, because it only happens when things have gone well.'}`),
       seconds: 170,
     };
   }),

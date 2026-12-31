@@ -4,7 +4,7 @@
  * "My own version" below was written from the rules and from the promises in the types, before the engine was read. Where there was a choice it takes another road:
  * a bank account that pays every coupon and has to end empty, days counted month by month, a value handed out in thin slices, covenants put back in.
  *
- * `it.fails` marks a mistake that is in the engine today, with a comment that says what is right. Once it is mended the test starts to complain: take `.fails` off.
+ * The cases with a comment that starts with "Right:" were mistakes when this was written. The engines have been corrected since, and the cases stay to keep it that way.
  * The findings are written out in `docs/reviews/r13-claude-credit.md`, with the same numbers.
  */
 import { describe, expect, it } from 'vitest';
@@ -168,7 +168,6 @@ describe('R13 bond', () => {
       if (!before(settle, end)) continue;
       const coupon = Math.round(r() * 100) / 1000, days = couponDays(end, perYear, settle), [last, next] = days, o = onDates({ coupon, settle: show(settle), maturity: show(end), perYear, count }), at = JSON.stringify({ settle, end, perYear, count });
       expect(o.last, at).toBe(show(last)); expect(o.next, at).toBe(show(next)); expect(o.left, at).toBe(days.length - 1); if (o.left === 1) last1++;
-      if (count === '30/360' && last.m === 2 && last.d === dim(last.y, 2) && settle.d === 31) continue; // finding 9
       const since = count === 'actual' ? realDays(last, settle) : thirty(last, settle), period = count === 'actual' ? realDays(last, next) : 360 / perYear;
       expect(o.since, at).toBe(since); expect(o.period, at).toBe(period); near(o.accrued, ((coupon * 100) / perYear) * (since / period), at);
     }
@@ -200,32 +199,32 @@ describe('R13 bond', () => {
 
   // Right: a bond that pays what buyers want is worth its face value on a coupon day. Between two coupons it is quoted a few cents under, because interest earned so far is counted plainly and the
   // price compounds. The second bond pays MORE than buyers want, and the page still says "It pays 6% and buyers want 5.99%, so it has to sell below $100.00."
-  it.fails('does not say that a bond sells below face value because buyers want what it pays, or less', () => {
+  it('does not say that a bond sells below face value because buyers want what it pays, or less', () => {
     expect(priceBond({ coupon: 0.06, years: 4.75 }, 0.06).say).not.toMatch(/buyers want 6%, so it has to sell below/);
     expect(priceBond({ coupon: 0.06, years: 4.5 }, 0.0599).say).not.toMatch(/buyers want 5\.99%, so it has to sell below/);
   });
 
   // Right: hold 6.07% (growth a year) against 6.09%, or 5.98% (quoted as yields are) against 6%. The page says "6.07% a year. That is less than the 6% it was bought at."
-  it.fails('compares the return with the yield in the same kind of rate', () => {
+  it('compares the return with the yield in the same kind of rate', () => {
     expect(holdBond({ coupon: 0.06, years: 10, perYear: 2 }, { at: 0.06, years: 3, sellAt: 0.0601 }).say).not.toMatch(/6\.07% a year\. That is less than the 6%/);
   });
 
   // Right: 30, 90, 90 and 180. The first date becomes the 30th, and then a 31st in the second date becomes the 30th as well.
-  it.fails('counts 30/360 days from the last day of February to a 31st', () => {
+  it('counts 30/360 days from the last day of February to a 31st', () => {
     for (const [a, b] of [['2025-02-28', '2025-03-31'], ['2025-02-28', '2025-05-31'], ['2024-02-29', '2024-05-31'], ['2025-02-28', '2025-08-31']] as const) expect(days30(a, b), `${a} to ${b}`).toBe(thirty(parse(a), parse(b)));
   });
   it('counts 30/360 days between 1,500 other pairs of dates', () => {
     const r = rnd(3);
     for (let i = 0; i < 1500; i++) {
       const y = 2023 + Math.floor(r() * 3), m = 1 + Math.floor(r() * 12), a = { y, m, d: r() < 0.4 ? dim(y, m) : 1 + Math.floor(r() * dim(y, m)) }, y2 = y + Math.floor(r() * 3), m2 = 1 + Math.floor(r() * 12), b = { y: y2, m: m2, d: r() < 0.4 ? dim(y2, m2) : 1 + Math.floor(r() * dim(y2, m2)) };
-      if (before(b, a) || (a.m === 2 && a.d === dim(a.y, 2) && b.d === 31)) continue;
+      if (before(b, a)) continue;
       expect(days30(show(a), show(b)), `${show(a)} ${show(b)}`).toBe(thirty(a, b));
     }
   });
 
   // Right: $3.00 earned and $103.00 to pay, against $102.98 the day before. 180 of 180 days have gone by, so `bond.years` becomes 4.5 and the whole coupon is lost.
   // One day before it falls due the bond has 0 years left, and pricing it is refused.
-  it.fails('keeps the coupon on the last day of a period', () => {
+  it('keeps the coupon on the last day of a period', () => {
     const o = onDates({ coupon: 0.06, settle: '2026-05-31', maturity: '2030-12-01' });
     expect(o.accrued).toBeCloseTo(3, 9); expect(accruedInterest(o.bond)).toBeCloseTo(3, 9);
     expect(() => priceBond(onDates({ coupon: 0.06, settle: '2030-05-30', maturity: '2030-05-31' }).bond, 0.06)).not.toThrow();
@@ -233,17 +232,17 @@ describe('R13 bond', () => {
 
   // Right: the real price is never worse than the estimate, as the type promises. Here it says "The real price is -$0.01 better, and that is what convexity means." The price counts plain interest in the
   // last coupon period, 105 / (1 + y / 2), and moves by 0.4878, while the duration of 0.4762 is the one for interest that compounds. A spreadsheet's MDURATION is 0.4762 too, so which of the two to change is a choice.
-  it.fails('never misses on the wrong side', () => { expect(moveOf({ coupon: 0.05, years: 0.5 }, 0.05, 0.02).missed).toBeGreaterThan(-1e-9); });
-  it.fails('does not call one year less than one year', () => { expect(riskOf({ coupon: 0.05, years: 1 }, 0.05).steps[0].say).not.toMatch(/1 year, which is less than 1 year/); });
+  it('never misses on the wrong side', () => { expect(moveOf({ coupon: 0.05, years: 0.5 }, 0.05, 0.02).missed).toBeGreaterThan(-1e-9); });
+  it('does not call one year less than one year', () => { expect(riskOf({ coupon: 0.05, years: 1 }, 0.05).steps[0].say).not.toMatch(/1 year, which is less than 1 year/); });
 
   // Right: 6.597%. The buyer pays $111.00 with the interest earned so far, and gets $8 at 0.5, 1.5 and 2.5 years and $108 at 3 years. The engine counts coupon days back from the call, and says 6.601%.
-  it.fails('yields to a call that is not on a coupon day', () => {
+  it('yields to a call that is not on a coupon day', () => {
     const flows = flowsOf(0.08, 7.5, 1, 3, 104); expect(yieldsOf({ coupon: 0.08, years: 7.5, calls: [{ year: 3, price: 104 }] }, 107).toCalls[0].yield).toBeCloseTo(yieldOf(111, 1, flows), 5);
   });
   // Right: the payments together are worth $111.00, the price and the interest earned so far.
-  it.fails('says which price the payments add up to', () => { expect(words(yieldsOf({ coupon: 0.08, years: 7.5 }, 107).steps, 'Yield to maturity')).toMatch(/\$111\.00/); });
+  it('says which price the payments add up to', () => { expect(words(yieldsOf({ coupon: 0.08, years: 7.5 }, 107).steps, 'Yield to maturity')).toMatch(/\$111\.00/); });
   // Right: 7%. It answers "No yield gives that price." for bonds without coupons, counted monthly, from about 26 years on.
-  it.fails('finds the yield of a long bond with no coupon that is counted monthly', () => { const b: Bond = { coupon: 0, years: 30, perYear: 12 }; expect(yieldAt(b, priceAt(b, 0.07))).toBeCloseTo(0.07, 6); });
+  it('finds the yield of a long bond with no coupon that is counted monthly', () => { const b: Bond = { coupon: 0, years: 30, perYear: 12 }; expect(yieldAt(b, priceAt(b, 0.07))).toBeCloseTo(0.07, 6); });
 });
 
 // ================================================================================================ rates
@@ -273,11 +272,11 @@ describe('R13 rates', () => {
   });
 
   // Right: $0m. The floor is 2% and the base rate 1%, so one more point only brings it up to the floor. Its own row for 1.5% shows a change of 0.
-  it.fails('counts the floor in what one point more costs', () => { expect(rateChange({ floating: 400, margin: 0.03, floor: 0.02 }, [0.01, 0.015]).perPoint).toBeCloseTo(0, 9); });
+  it('counts the floor in what one point more costs', () => { expect(rateChange({ floating: 400, margin: 0.03, floor: 0.02 }, [0.01, 0.015]).perPoint).toBeCloseTo(0, 9); });
   // Right: null. With a floor of 4% and a margin of 3% the loan never costs less than 7%, so it never costs the same as 6%. The engine says 3%.
-  it.fails('has no even rate below the floor', () => { expect(rateChange({ floating: 400, margin: 0.03, floor: 0.04, fixed: 200, fixedRate: 0.06 }, [0.03]).even).toBeNull(); });
+  it('has no even rate below the floor', () => { expect(rateChange({ floating: 400, margin: 0.03, floor: 0.04, fixed: 200, fixedRate: 0.06 }, [0.03]).even).toBeNull(); });
   // Right: this curve has a hump. Five years pays 1.5 points more than one year and 1.4 more than ten, so long loans do not all "pay about the same as short ones".
-  it.fails('does not call a hump flat', () => { expect(readCurve([{ years: 1, yield: 0.04 }, { years: 5, yield: 0.055 }, { years: 10, yield: 0.041 }]).say).not.toMatch(/curve is flat/); });
+  it('does not call a hump flat', () => { expect(readCurve([{ years: 1, yield: 0.04 }, { years: 5, yield: 0.055 }, { years: 10, yield: 0.041 }]).say).not.toMatch(/curve is flat/); });
 });
 
 // ================================================================================================ ratios
@@ -320,23 +319,23 @@ describe('R13 ratios', () => {
   });
 
   // Right: EBITDA can fall by 20.7%, to $79.33m, because tax falls with it. The engine holds tax still and says "EBITDA can fall by 15.5%, to $84.5m, before the promise is broken", but at $84.5m its own ratio is 1.342x.
-  it.fails('finds the fixed charge headroom that breaks the promise when it is put back in', () => {
+  it('finds the fixed charge headroom that breaks the promise when it is put back in', () => {
     const b: Borrower = { ebitda: 100, debt: 400, rate: 0.08, capex: 20, repayments: 10 }, [t] = testCovenants(b, [{ kind: 'fixedCharge', limit: 1.25 }]);
     expect(ratiosOf({ ...b, ebitda: t.lowest }).fixedCharge).toBeCloseTo(1.25, 4);
   });
   // Right: a company with no interest and nothing to repay cannot break a promise about covering them. The engine says "The promise is broken. It takes $60m of EBITDA, and the company has $50m."
-  it.fails('does not break a fixed charge promise when there is no charge', () => { expect(testCovenants({ ebitda: 50, debt: 0, interest: 0, capex: 60 }, [{ kind: 'fixedCharge', limit: 2 }])[0].ok).toBe(true); });
+  it('does not break a fixed charge promise when there is no charge', () => { expect(testCovenants({ ebitda: 50, debt: 0, interest: 0, capex: 60 }, [{ kind: 'fixedCharge', limit: 2 }])[0].ok).toBe(true); });
   // Right: refuse a fall in percent when there is no EBITDA to fall, or make the loss bigger. The engine turns a loss of $10m into one of $8m, and the company burns less cash in its bad year.
-  it.fails('does not make a loss smaller in a bad year', () => {
+  it('does not make a loss smaller in a bad year', () => {
     const b: Borrower = { ebitda: -10, debt: 100, rate: 0.08, capex: 5 }; let worse = true; try { const s = stress(b, 0.2); worse = s.after.freeCash <= s.before.freeCash; } catch { worse = true; } expect(worse).toBe(true);
   });
   // Right: tax was given as $10m and stays there, so nothing falls but EBITDA. The page says "Only tax falls, to $10m." With `tax: 0` it says "there is no profit to tax" next to a profit of $28m.
-  it.fails('does not say that tax falls when it is held still', () => { expect(words(stress({ ebitda: 100, debt: 400, rate: 0.08, tax: 10, capex: 20 }, 0.2).steps, 'Free cash flow')).not.toMatch(/Only tax falls, to \$10m/); });
-  it.fails('does not say that there is no profit when tax was given as zero', () => { expect(words(stress({ ebitda: 100, debt: 400, rate: 0.08, tax: 0, capex: 20 }, 0.2).steps, 'Free cash flow')).not.toMatch(/no profit to tax/); });
+  it('does not say that tax falls when it is held still', () => { expect(words(stress({ ebitda: 100, debt: 400, rate: 0.08, tax: 10, capex: 20 }, 0.2).steps, 'Free cash flow')).not.toMatch(/Only tax falls, to \$10m/); });
+  it('does not say that there is no profit when tax was given as zero', () => { expect(words(stress({ ebitda: 100, debt: 400, rate: 0.08, tax: 0, capex: 20 }, 0.2).steps, 'Free cash flow')).not.toMatch(/no profit to tax/); });
   // Right: a loan that costs nothing is easier to carry than one that costs 1%. The engine gives BB with no interest and AA- with $1m of it.
-  it.fails('does not mark a company down because its debt costs nothing', () => { const at = (interest: number): number => GRADES.indexOf(scorecard({ ebitda: 100, debt: 100, interest }).grade); expect(at(0)).toBeLessThanOrEqual(at(1)); });
+  it('does not mark a company down because its debt costs nothing', () => { const at = (interest: number): number => GRADES.indexOf(scorecard({ ebitda: 100, debt: 100, interest }).grade); expect(at(0)).toBeLessThanOrEqual(at(1)); });
   // Right: there is no multiple of an EBITDA of zero. It says "or ∞x EBITDA".
-  it.fails('prints no endless multiple', () => { expect(debtCapacity({ ebitda: 0, rate: 0.08, repay: { cash: 10, years: 5 } }).say).not.toMatch(/∞|Infinity/); });
+  it('prints no endless multiple', () => { expect(debtCapacity({ ebitda: 0, rate: 0.08, repay: { cash: 10, years: 5 } }).say).not.toMatch(/∞|Infinity/); });
 });
 
 // ================================================================================================ who gets what
@@ -482,20 +481,20 @@ describe('R13 equity', () => {
     for (let i = 0; i < 300; i++) {
       const stock = 10 + Math.round(r() * 80), amount = pick([100, 200, 500]), coupon = Math.round(r() * 40) / 1000, years = pick([3, 5, 7]), perYear = pick([1, 2]), straight = 0.04 + Math.round(r() * 60) / 1000, conversionPrice = Math.round(stock * (1 + r() * 0.6) * 10) / 10, trades = 900 + Math.round(r() * 500), c = convertibleBond({ amount, coupon, years, perYear, straight, stock, conversionPrice, trades }), at = JSON.stringify({ stock, amount, coupon, years, perYear, straight, conversionPrice, trades });
       const each = 1000 / conversionPrice, floor = 10 * fullOf(straight, perYear, flowsOf(coupon, years, perYear)); near(c.shares * conversionPrice, amount, at); near(c.parity, each * stock, at); near(c.floor, floor, at); near(c.least, Math.max(floor, each * stock), at); near(c.overParity, trades / (each * stock) - 1, at); near(c.overFloor, trades / floor - 1, at); near(c.premium, conversionPrice / stock - 1, at); near(c.saved, amount * straight - amount * coupon, at);
-      const later = 5 + r() * 150, e = c.atEnd(later), given = Math.max(0, c.shares * later - amount); near(e.holder, Math.max(1000, each * later), at); near(e.given, given, at); near(c.shares * c.even - amount, c.saved * years, at); expect(e.better, at).toBe(c.saved * years >= given);
+      const later = 5 + r() * 150, e = c.atEnd(later), given = Math.max(0, c.shares * later - amount); near(e.holder, Math.max(1000, each * later), at); near(e.given, given, at); near(c.shares * (c.even ?? NaN) - amount, c.saved * years, at); expect(e.better, at).toBe(c.saved * years >= given);
     }
   });
 
   // Right: the option price is the IPO price less the banks' part, so they earn that part on these shares too. For 3m shares at $20 and 7% it is $4.2m. "Nothing is made on the extra shares" needs "beyond their usual part".
-  it.fails('does not say that the banks make nothing on the extra shares', () => { expect(words(greenshoe({ base: 20, price: 20, later: 25 }).steps, 'The banks make')).not.toMatch(/nothing is made on the extra shares\.$/); });
+  it('does not say that the banks make nothing on the extra shares', () => { expect(words(greenshoe({ base: 20, price: 20, later: 25 }).steps, 'The banks make')).not.toMatch(/nothing is made on the extra shares\.$/); });
   // Right: at the IPO price they sold and bought at the same price. "They sold high and bought back lower. 3m * ($20.00 - $20.00) = $0m" is not true.
-  it.fails('does not say that the banks bought back lower when the stock is at the price', () => { expect(words(greenshoe({ base: 20, price: 20, later: 20 }).steps, 'The banks make')).not.toMatch(/bought back lower/); });
+  it('does not say that the banks bought back lower when the stock is at the price', () => { expect(words(greenshoe({ base: 20, price: 20, later: 20 }).steps, 'The banks make')).not.toMatch(/bought back lower/); });
   // Right: with `size: 0` there is no option and there are no extra shares.
-  it.fails('does not use an option that is not there', () => { const g = greenshoe({ base: 20, price: 20, later: 25, size: 0 }); expect(g.fromCompany).toBe(0); expect(words(g.steps, 'Taken from the company')).not.toMatch(/worth using/); });
+  it('does not use an option that is not there', () => { const g = greenshoe({ base: 20, price: 20, later: 25, size: 0 }); expect(g.fromCompany).toBe(0); expect(words(g.steps, 'Taken from the company')).not.toMatch(/worth using/); });
   // Right: the shares are worth as much as a bond that trades at $1,100 once the stock is up 43%. 30% is how far it has to rise to reach the conversion price.
-  it.fails('does not call the way to the conversion price the way to the price of the bond', () => {
+  it('does not call the way to the conversion price the way to the price of the bond', () => {
     const c = convertibleBond({ amount: 200, coupon: 0.02, years: 5, straight: 0.07, stock: 40, conversionPrice: 52, trades: 1100 }); expect((c.ratio * 40 * (1 + c.premium)) / 1100).toBeLessThan(0.95); expect(words(c.steps, 'Conversion premium')).not.toMatch(/worth as much as the bond/);
   });
   // Right: the loss for each share gets smaller. `change` says -9.1%, which reads as a fall.
-  it.fails('does not show a smaller loss a share as a fall', () => { const f = followOn({ existing: 100, price: 20, newShares: 10, netIncome: -50 }); expect(f.eps?.after ?? 0).toBeGreaterThan(f.eps?.before ?? 0); expect(f.eps?.change ?? 0).toBeGreaterThan(0); });
+  it('does not show a smaller loss a share as a fall', () => { const f = followOn({ existing: 100, price: 20, newShares: 10, netIncome: -50 }); expect(f.eps?.after ?? 0).toBeGreaterThan(f.eps?.before ?? 0); expect(f.eps?.change).toBeNull(); });
 });

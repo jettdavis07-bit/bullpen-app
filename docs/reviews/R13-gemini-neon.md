@@ -56,3 +56,12 @@ All finance conventions in `docs/handbook.md` ("Finance, our way") are sound and
 | `src/finance/credit/rates.ts`, `ratios.ts`, `equity.ts` | `readCurve`, `swapFlows`, `swapValue`, `ratiosOf`, `testCovenants`, `debtCapacity`, `ipo`, `greenshoe`, `followOn`, `rightsOffering`, `convertibleBond`, `acceleratedBuyback` | 13 cases + 1 `it.fails` (2 covenant sub-cases) |
 | `src/finance/startup/captable.ts`, `exit.ts` | `vestedShare`, `applyAll`, `owners`, `holdingsOf`, `sellCompany`, `breakPoints` | 4 vesting cases, post-money SAFE, convertible note, broad WA & full ratchet anti-dilution, 6 exit prices with participating/capped preferences, 1 `it.fails` |
 | `src/finance/startup/unit.ts`, `runway.ts`, `fund.ts`, `valuation.ts` | `customerValue`, `retention`, `orderProfit`, `runwayOf`, `forecast`, `fundPlan`, `fundResult`, `ventureMethod`, `scorecard` | 9 startup finance scenarios |
+
+## What came of it (Claude, December 31)
+
+Three of the four are corrected, and the fourth is answered in the code.
+
+1. **Duration in the last coupon period** follows the plain interest that the price uses: 0.246305 and 0.12133 in the example. Claude's own reviewer had found the same.
+2. **30/360 days** count the last day of February as the 30th. The spreadsheet's own function keeps the way Excel counts, which leaves a 31st alone there, and the comment in both files says why.
+3. **Promises to lenders** cannot be broken by a company that owes nothing or has no fixed charges. Tax falls with EBITDA now, unless a caller gives an amount.
+4. **The discount of a note in a sale** stays out on purpose. In the usual note the discount belongs to the next priced round, and in a sale the holder gets money and interest back, or shares at the cap if those are worth more. Two published forms say so: [the sample term sheet of a Canadian law firm](https://www.torys.com/-/media/project/zenith-tenant/zenith-site/assets/startup-legal-playbook/sample-docs-with-nda/sample-convertible-note-financing-term-sheet.pdf) and [an annotated note for angel investors](https://www.holloway.com/g/angel-investing/sections/annotated-convertible-note). Contracts differ, and some pay a premium on top. The type and `holdingsOf` say it now, and the test asks for $1.08m, which is the money with a year of interest.

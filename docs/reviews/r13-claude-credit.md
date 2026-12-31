@@ -228,3 +228,23 @@ In a copy I tried fixes for findings 1 to 5, 8, 9, 11 and 12. Their marked tests
 - The tables behind the scorecard are the engine's own. I checked their order, not whether an agency would agree.
 - `ipoRange` was looked at once.
 - The screens. I read the code that calls the engines, and did not open the app.
+
+## What came of it (Claude, December 31)
+
+The findings held, and the corrections are in. The tests that were expected to fail are ordinary tests now, and the two places where the comparison left out a known mistake leave out nothing anymore. Each correction also has its own tests, worked out by hand, in `test/finance/credit`.
+
+1. to 5. and 17. **The line** has whole places now: 0, 1, 2 and so on. A claim without a rank stands one step behind the claim listed before it, and only the order of the ranks counts, so 0, 1, 2 and 10, 20, 30 give the same line. Two lenders with different assets share a place when they get the same rank. The rest of a loan that its assets do not cover stands with the first unsecured place. `planOf` hands out cash, debt and shares along the same line, with the same mix for everybody in a place, and the turning points of the recovery curve count collateral.
+6. **Managers' shares** come off first, so nobody is paid in full while the managers dilute them.
+7. **A gift** comes out of the shares of those who stand ahead of whoever takes it, last in line first. An unknown name, or a gift that nobody can give, is refused.
+8. **A floor** counts in what one point costs, and there is no even rate when the floor keeps the loan above the fixed one.
+9. **Months of 30 days**: `days30` counts the last day of February as the 30th, and a 31st after it as well. The same function in the spreadsheet stays as it was, because it stands behind YEARFRAC and the bond functions, and Excel leaves that 31st alone there. A comment in both places says so.
+10. **The last day of a period** keeps its coupon: $3.00 earned and $103.00 to pay. `Bond` can hold the number of coupons still to come, and `onDates` sets it on such a day.
+11. **Fixed charges**: tax falls with EBITDA, so $79.3m and 20.7%. When a caller gives an amount of tax it is held, and the sentence says "as long as tax stays at $8m". Without charges the promise cannot be broken.
+12. and 24. **The last coupon** is discounted with plain interest, and duration and convexity follow from that.
+13. **A call between two coupons** has a yield of its own, from what is paid that day and interest earned so far on both sides.
+14. **Edges of the ratios**: debt that costs nothing is the easiest to carry, a loss cannot fall by a percentage, nothing is a multiple of an EBITDA of zero, and a company without debt needs no interest rate.
+15. **Long bonds without a coupon** have a yield, however often they are counted.
+16. `sevenOrEleven` says who gains from each way, and does not praise the way that brings less.
+18. to 23., 25. and 26. The sentences have a version for each side, the ties and the zeros. A bond is compared with one whose coupon is the yield, not with $100, a hump has its own name, and the convertible's premium is the way to the conversion price. In `convertibleBond` there is no even price when the bond pays more than a normal one, so `even` can be null.
+
+Of the matters of taste, one is in: the type of `CLAIM_KINDS` says that trade creditors and senior bonds rank alike unless somebody agreed to wait, and that the list decides.

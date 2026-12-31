@@ -4,7 +4,8 @@
  *
  * Every oracle below is written from first-principles finance/engineering definitions
  * and the public type contracts, using plain loops and no engine helpers.
- * Tests marked `it.fails` document confirmed bugs in the engines.
+ * The cases called "Confirmed bug" were mistakes when this was written. The engines have been corrected since, and the cases stay to keep it that way.
+ * One of them was a question of terms, and the answer stands beside it.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -347,7 +348,7 @@ describe('R13 oracle: credit/bond.ts', () => {
   // fullPrice uses simple interest P(y) = (F + C) / (1 + t * y), whose true modified duration is t / (1 + t * y)
   // and true convexity is 2 * t^2 / (1 + t * y)^2. riskOf() instead uses the multi-period compound formulas,
   // overstating convexity by ~45% and making moveOf().missed negative on a yield rise.
-  it.fails('riskOf and moveOf match the exact derivatives of fullPrice when less than one coupon period remains', () => {
+  it('riskOf and moveOf match the exact derivatives of fullPrice when less than one coupon period remains', () => {
     const b: Bond = { coupon: 0.05, years: 0.25, perYear: 2 };
     const y = 0.06;
     const risk = riskOf(b, y);
@@ -360,7 +361,7 @@ describe('R13 oracle: credit/bond.ts', () => {
   // Confirmed bug 2 (credit/bond.ts, days30): Under US 30/360 (NASD/SIA), when the start date is the last day of February
   // (so d1 becomes 30) and the end date is the 31st of a month, d2 must also become 30. days30('2026-02-28', '2026-03-31')
   // returns 31 instead of 30.
-  it.fails('days30 returns 30 (not 31) from end of February to March 31 under US 30/360', () => {
+  it('days30 returns 30 (not 31) from end of February to March 31 under US 30/360', () => {
     expect(days30('2026-02-28', '2026-03-31')).toBe(30);
   });
 });
@@ -425,7 +426,7 @@ describe('R13 oracle: credit/waterfall.ts, rates.ts, ratios.ts, equity.ts', () =
   //     "The company owes nothing that counts here, so it cannot break this promise."
   // (b) When fixed charges (interest + repayments) === 0 and capex + tax > ebitda, fixedCharge returns ok: false
   //     even though actual is null (there are no fixed charges to cover).
-  it.fails('testCovenants passes when debt or fixed charges are zero instead of contradicting itself', () => {
+  it('testCovenants passes when debt or fixed charges are zero instead of contradicting itself', () => {
     const lev = testCovenants({ ebitda: -10, debt: 0, interest: 0 }, [{ kind: 'leverage', limit: 4 }])[0];
     expect(lev.ok).toBe(true);
 
@@ -521,16 +522,19 @@ describe('R13 oracle: startup/captable.ts & exit.ts', () => {
     expect(holdingsOf(res.table).length).toBe(2);
   });
 
-  // Confirmed bug 4 (startup/exit.ts, holdingsOf): When an open convertible note with a discount (and no cap)
-  // is converted to a Holding for a company sale, holdingsOf() drops its discount (`discount: p.kind === 'safe' ? own.discount : undefined`).
-  it.fails('holdingsOf preserves the discount on an open convertible note in a company sale', () => {
+  // Finding 4 (startup/exit.ts, holdingsOf): the discount of an open convertible note is left out when the company is sold.
+  // That is on purpose, and the engine says so now. In the usual note the discount is for the next priced round. In a sale the holder gets
+  // money and interest back, or shares at the cap if those are worth more: 1 * (1 + 8%) = 1.08 here, and not 1.08 / 80% = 1.35.
+  it('holdingsOf keeps the discount of a note for a round, and gives money and interest back in a sale', () => {
     const res = applyAll([
       { type: 'found', month: 0, holders: [{ name: 'Founder', shares: 10 }] },
       { type: 'note', month: 0, from: 'Angel', amount: 1, rate: 0.08, discount: 0.2 },
     ]);
     const hs = holdingsOf(res.table, { month: 12 });
     const note = hs.find((h) => h.holder === 'Angel')!;
-    expect(note.discount).toBeCloseTo(0.2, 8);
+    expect(note.discount).toBeUndefined();
+    expect(note.money).toBeCloseTo(1.08, 8);
+    expect(sellCompany({ value: 20, holdings: hs }).payouts.find((x) => x.holder === 'Angel')!.amount).toBeCloseTo(1.08, 8);
   });
 
   it('unit economics, runway, fund math, and startup valuation match definitions', () => {

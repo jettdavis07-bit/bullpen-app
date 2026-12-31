@@ -31,7 +31,7 @@ export interface Holding {
   /** For a SAFE or note: the valuation cap, and whether it counts the SAFEs themselves. */
   valuationCap?: number;
   capOn?: 'post' | 'pre';
-  /** For a SAFE: what it takes off the price of a share in the sale, such as 0.2. */
+  /** For a SAFE: what it takes off the price of a share in the sale, such as 0.2. A note’s discount is for a priced round, so in a sale it has none. */
   discount?: number;
 }
 export type Choice = 'share' | 'preference' | 'both' | 'capped' | 'converts' | 'discount' | 'exercises' | 'nothing';
@@ -52,7 +52,8 @@ export function holdingsOf(t: CapTable, o: { month?: number; /** Leave out what 
   });
   // An open SAFE may take over the terms of one that came later. The lowest cap is worth the most to it.
   const termsOf = (p: Promised, i: number): Promised => (p.mfn ? t.promised.slice(i + 1).filter((q) => !q.mfn).sort((a, b) => (a.cap ?? 1e12) - (b.cap ?? 1e12) || (b.discount ?? 0) - (a.discount ?? 0))[0] ?? p : p);
-  // A note is a loan, so it is paid ahead of preferred stock. A SAFE stands next to preferred stock.
+  // A note is a loan, so it is paid ahead of preferred stock. In a sale the usual one gives money and interest back, or shares at its cap, and its discount is for the next round.
+  // A SAFE stands next to preferred stock, and its discount counts in a sale too.
   return [...stakes, ...t.promised.map((p, i): Holding => { const own = termsOf(p, i); return { holder: p.from, name: p.kind === 'safe' ? 'SAFE' : 'Note', kind: p.kind, shares: 0, money: p.amount * (1 + (p.rate * Math.max(0, month - p.month)) / 12), multiple: 1, rank: p.kind === 'note' ? -99 : 0, valuationCap: own.cap, capOn: own.capOn, discount: p.kind === 'safe' ? own.discount : undefined }; })];
 }
 

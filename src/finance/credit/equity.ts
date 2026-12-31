@@ -3,6 +3,7 @@
  * Shares are in millions, prices are dollars a share, and amounts are in millions of dollars. Every function takes its own small set of inputs.
  */
 import type { Rich } from '~/core/exercise';
+import { say } from '~/core/fmt';
 import { $, pct } from '../events/words';
 import { allFinite, need, num, plus, ps, sh, work, type Working } from '../tvm';
 import { priceAt } from './bond';
@@ -67,10 +68,10 @@ export function ipo({ existing, primary, secondary = 0, price, spread = 0.07, cl
       ...(primary ? [work('After the banks’ part', netToCompany, 'usdm', `The banks keep ${pct(spread)}.`, `${$(toCompany)} * (1 - ${pct(spread)}) = ${$(netToCompany)}`)] : []),
       work('Post-money', postMoney, 'usdm', primary ? 'Count the new shares as well. That is what the whole company is worth once their money is in.' : 'No new shares, so the company is worth the same after as before.', `${sh(sharesAfter)} * ${ps(price)} = ${$(postMoney)}`),
       work('What the buyers own', sold / sharesAfter, 'pct', 'Their shares out of all the shares there are afterward.', `${sh(sold)} / ${sh(sharesAfter)} = ${pct(sold / sharesAfter)}`),
-      ...(worth === undefined ? [] : [work('Discount', 1 - price / worth, 'pct', price <= worth ? 'New investors want something for the risk of buying a stock nobody has traded yet.' : 'The price is above what a share is thought to be worth, so buyers may stay away.', `1 - ${ps(price)} / ${ps(worth)} = ${pct(1 - price / worth)}`)]),
+      ...(worth === undefined ? [] : [work('Discount', 1 - price / worth, 'pct', price < worth ? 'New investors want something for the risk of buying a stock nobody has traded yet.' : price === worth ? 'The price is what a share is thought to be worth, so new investors get nothing for the risk of buying a stock nobody has traded yet.' : 'The price is above what a share is thought to be worth, so buyers may stay away.', `1 - ${ps(price)} / ${ps(worth)} = ${pct(1 - price / worth)}`)]),
       ...(close === undefined ? [] : [work(close >= price ? 'Left on the table' : 'Better than the market', Math.abs(leftOnTable!), 'usdm', close > price ? `People were ready to pay ${ps(close)} a day later. The gain went to whoever got shares.` : close < price ? `The stock closed at ${ps(close)}, so the sellers got more than the market would have paid a day later.` : 'The stock closed where it was sold.', close >= price ? `${sh(sold)} * (${ps(close)} - ${ps(price)}) = ${$(leftOnTable!)}` : `${sh(sold)} * (${ps(price)} - ${ps(close)}) = ${$(-leftOnTable!)}`)]),
     ],
-    say: `The company sells ${secondary ? `${sh(primary)} of the ${shares(sold)}` : shares(sold)} at ${ps(price)}${primary ? ` and keeps ${$(netToCompany)} after the banks’ part` : ', so it gets no cash'}. It is worth ${$(postMoney)} afterward, and the new holders own ${pct(sold / sharesAfter)}.${jump !== null && jump > 0 ? ` The stock then rose ${pct(jump)}, which left ${$(leftOnTable!)} on the table.` : ''}`,
+    say: `${primary ? `The company sells ${secondary ? `${sh(primary)} of the ${shares(sold)}` : shares(sold)} at ${ps(price)} and keeps ${$(netToCompany)} after the banks’ part` : `Owners sell ${shares(sold)} at ${ps(price)}, and the company gets no cash`}. It is worth ${$(postMoney)} afterward, and the new holders own ${pct(sold / sharesAfter)}.${jump === null || !jump ? '' : jump > 0 ? ` The stock then rose ${pct(jump)}, which left ${$(leftOnTable!)} on the table.` : ` The stock then fell ${pct(-jump)}.`}`,
   };
 }
 /** The same IPO at the low end, the middle and the top of its price range. */
@@ -87,7 +88,7 @@ export interface Greenshoe {
   /** What the company sells in the end, and what it raises before the banks’ part. */
   sold: number;
   raised: number;
-  /** Made or lost on the extra shares, apart from the banks’ part of the sale. */
+  /** Made or lost on the extra shares by buying them at another price. The banks’ usual part of what they sell comes on top, on these shares as on the others. */
   banks: number;
   steps: Working[];
   say: Rich;
@@ -99,17 +100,17 @@ export interface Greenshoe {
 export function greenshoe({ base, price, later, size = 0.15, beyond = 0 }: { base: number; price: number; later: number; size?: number; beyond?: number }): Greenshoe {
   above(base, 'The number of shares in the deal'); above(price, 'The IPO price'); notBelow(later, 'The later price'); notBelow(beyond, 'What is sold beyond the option');
   need(size >= 0 && size <= 0.15 + 1e-9, 'The option covers at most 15% of the deal.');
-  const option = base * size, owed = option + beyond, use = later > price, fromCompany = use ? option : 0, fromMarket = owed - fromCompany, sold = base + fromCompany, raised = sold * price, banks = fromMarket * (price - later) + 0;
+  const option = base * size, owed = option + beyond, up = later > price, same = later === price, use = up && option > 0, fromCompany = use ? option : 0, fromMarket = owed - fromCompany, sold = base + fromCompany, raised = sold * price, banks = fromMarket * (price - later) + 0;
   return {
     owed, fromCompany, fromMarket, sold, raised, banks,
     steps: [
-      work('Sold by the banks', base + owed, 'shares', `They sell ${sh(owed)} more than the company set out to sell${beyond ? `, and ${sh(beyond)} of that is not covered by the option` : ''}.`, `${sh(base)} + ${sh(owed)} = ${sh(base + owed)}`),
-      work('Taken from the company', fromCompany, 'shares', use ? `The stock is at ${ps(later)}, so the option to buy at ${ps(price)} is worth using.` : `The stock is at ${ps(later)}. Nobody pays the company ${ps(price)} for that, so the option is left to run out.`),
-      work('Bought in the market', fromMarket, 'shares', fromMarket < 1e-9 ? 'The option covers everything the banks owe.' : use ? 'The option does not cover all of it. The rest has to be bought at the higher price.' : 'They buy what they owe in the market. That buying is what holds the price up in the first weeks.'),
+      work('Sold by the banks', base + owed, 'shares', !owed ? 'They sell what the company set out to sell, and owe nobody a share.' : !option ? `They sell ${sh(beyond)} more than the company set out to sell, and no option covers that.` : `They sell ${sh(owed)} more than the company set out to sell${beyond ? `, and ${sh(beyond)} of that is not covered by the option` : ''}.`, owed ? `${sh(base)} + ${sh(owed)} = ${sh(base + owed)}` : undefined),
+      ...(option ? [work('Taken from the company', fromCompany, 'shares', use ? `The stock is at ${ps(later)}, so the option to buy at ${ps(price)} is worth using.` : same ? `The stock is at ${ps(later)} as well, so the option is worth nothing and is left to run out.` : `The stock is at ${ps(later)}. Nobody pays the company ${ps(price)} for that, so the option is left to run out.`)] : []),
+      ...(owed ? [work('Bought in the market', fromMarket, 'shares', fromMarket < 1e-9 ? 'The option covers everything the banks owe.' : use ? 'The option does not cover all of it. The rest has to be bought at the higher price.' : up ? 'There is no option, so all of it has to be bought at the higher price.' : `They buy what they owe in the market.${same ? '' : ' That buying helps to hold the price up in the first weeks.'}`)] : []),
       work('The company raises', raised, 'usdm', use ? 'It sells the extra shares too, so there are more shares and more cash.' : 'It raises what it set out to raise, and the number of shares does not change.', `${sh(sold)} * ${ps(price)} = ${$(raised)}`),
-      work('The banks make', banks, 'usdm', fromMarket < 1e-9 ? 'They sold at the IPO price and bought at the IPO price, so nothing is made on the extra shares.' : banks >= 0 ? 'They sold high and bought back lower.' : 'They sold low and had to buy back higher.', fromMarket < 1e-9 ? undefined : `${sh(fromMarket)} * (${ps(price)} - ${ps(later)}) = ${$(banks)}`),
+      ...(owed ? [work('The banks make', banks, 'usdm', fromMarket < 1e-9 || same ? 'They buy the extra shares back at the price they sold them for, so nothing comes on top of their usual part of the sale.' : `They sold ${up ? 'low and had to buy back higher' : 'high and bought back lower'}. This is apart from their usual part of the sale.`, fromMarket < 1e-9 || same ? undefined : `${sh(fromMarket)} * (${ps(price)} - ${ps(later)}) = ${$(banks)}`)] : []),
     ],
-    say: use ? `At ${ps(later)} the banks buy ${shares(fromCompany)} from the company at ${ps(price)}. It raises ${$(raised)}.${banks < -1e-9 ? ` They lose ${$(-banks)} on the shares the option does not cover.` : ''}` : `At ${ps(later)} the banks buy the ${shares(owed)} they owe in the market. The company raises ${$(raised)}${banks > 1e-9 ? ` and the banks make ${$(banks)}` : ''}.`,
+    say: !owed ? `The banks sold no extra shares, so the company raises ${$(raised)} wherever the stock goes.` : use ? `At ${ps(later)} the banks buy ${shares(fromCompany)} from the company at ${ps(price)}. It raises ${$(raised)}.${banks < -1e-9 ? ` They lose ${$(-banks)} on the shares the option does not cover.` : ''}` : `At ${ps(later)} the banks buy the ${shares(owed)} they owe in the market. The company raises ${$(raised)}${same ? '' : banks > 0 ? `, and the banks make ${$(banks)} on top of their usual part` : `, and the banks lose ${$(-banks)}`}.`,
   };
 }
 
@@ -125,7 +126,8 @@ export interface FollowOn {
   cost: number;
   /** The part of the company the old holders keep. */
   kept: number;
-  eps: { before: number; after: number; change: number; /** What the new money has to earn after tax to make up for it. */ needed: number } | null;
+  /** `change` is null when there was no profit to begin with. `needed` is what the new money has to earn after tax to make up for the new shares, and zero for a loss. */
+  eps: { before: number; after: number; change: number | null; needed: number } | null;
   steps: Working[];
   say: Rich;
 }
@@ -133,16 +135,16 @@ export interface FollowOn {
 export function followOn({ existing, price, newShares, discount = 0, netIncome }: { existing: number; price: number; newShares: number; discount?: number; netIncome?: number }): FollowOn {
   above(existing, 'The number of shares'); above(price, 'The share price'); above(newShares, 'The number of new shares'); need(discount >= 0 && discount < 1, 'A discount lies between 0% and 100%.');
   const offer = price * (1 - discount), raised = offer * newShares, sharesAfter = existing + newShares, fair = (existing * price + raised) / sharesAfter, cost = price - fair, kept = existing / sharesAfter;
-  const before = (netIncome ?? 0) / existing, after = (netIncome ?? 0) / sharesAfter, eps = netIncome === undefined ? null : { before, after, change: before ? after / before - 1 : 0, needed: before * newShares };
+  const before = (netIncome ?? 0) / existing, after = (netIncome ?? 0) / sharesAfter, eps = netIncome === undefined ? null : { before, after, change: before > 0 ? after / before - 1 : null, needed: Math.max(0, before) * newShares };
   return {
     offer, raised, sharesAfter, fair, cost, kept, eps,
     steps: [
       work('Raised', raised, 'usdm', discount ? `To sell this many shares at once the company goes ${pct(discount)} below the market.` : 'The new shares are sold at the market price.', `${sh(newShares)} * ${ps(offer)} = ${$(raised)}`),
       work('Price afterward', fair, 'ps', 'Add the cash to what the company was worth, and divide by all the shares.', `(${sh(existing)} * ${ps(price)} + ${$(raised)}) / ${sh(sharesAfter)} = ${ps(fair)}`),
-      work('Cost to old holders', cost, 'ps', cost < 5e-3 ? 'Selling at the market price takes nothing from them. They own a smaller part of a company with more cash.' : 'The discount is a small gift to the buyers, and the old holders pay for it.', `${ps(price)} - ${ps(fair)} = ${ps(cost)}`),
-      ...(eps ? [work('Earnings per share', after, 'ps', `The same profit is spread over more shares${before > 0 ? `, so it falls from ${ps(before)}. The new money has to earn ${$(eps.needed)} a year after tax to make up for it` : ''}.`, `${$(netIncome!)} / ${sh(sharesAfter)} = ${ps(after)}`)] : []),
+      work('Cost to old holders', cost, 'ps', !discount ? 'Selling at the market price takes nothing from them. They own a smaller part of a company with more cash.' : `The discount is a ${discount < 0.1 ? 'small ' : ''}gift to the buyers, and the old holders pay for it.`, `${ps(price)} - ${ps(fair)} = ${ps(cost)}`),
+      ...(eps ? [work('Earnings per share', after, 'ps', before > 0 ? `The same profit is spread over more shares, so it falls from ${ps(before)}. The new money has to earn ${$(eps.needed)} a year after tax to make up for it.` : before < 0 ? `The same loss is spread over more shares, so it is smaller for each of them than the ${ps(-before)} before. The company does not lose less.` : 'There is no profit to spread over the shares, old or new.', `${$(netIncome!)} / ${sh(sharesAfter)} = ${ps(after)}`)] : []),
     ],
-    say: `The company raises ${$(raised)}. If the sale tells people nothing new, the stock goes from ${ps(price)} to ${ps(fair)}, and the old holders own ${pct(kept)} of the company.`,
+    say: `The company raises ${$(raised)}. If the sale tells people nothing new, the stock ${ps(price) === ps(fair) ? `stays ${discount ? 'close to' : 'at'} ${ps(price)}` : `goes from ${ps(price)} to ${ps(fair)}`}, and the old holders own ${pct(kept)} of the company.`,
   };
 }
 
@@ -164,16 +166,16 @@ export function rightsOffering(o: { existing: number; price: number; give: numbe
   const { existing, price, give, at } = o, per = o.for;
   above(existing, 'The number of shares'); above(price, 'The share price'); above(give, 'The number of new shares'); above(per, 'The number of old shares'); notBelow(at, 'The price of the new shares');
   need(at <= price, 'Nobody uses a right to pay more than the market price.');
-  const newShares = (existing * give) / per, raised = newShares * at, exRights = (per * price + give * at) / (per + give), perOldShare = price - exRights, perNewShare = exRights - at;
+  const newShares = (existing * give) / per, raised = newShares * at, exRights = at === price ? price : (per * price + give * at) / (per + give), perOldShare = price - exRights, perNewShare = exRights - at, worthless = at === price;
   return {
     newShares, raised, exRights, perOldShare, perNewShare, holder: { use: ((per + give) * exRights - give * at) / per, sell: exRights + perOldShare, nothing: exRights },
     steps: [
       work('Raised', raised, 'usdm', `Every ${num(per)} old shares may buy ${num(give)}, so there are ${sh(newShares)} new ones.`, `${sh(newShares)} * ${ps(at)} = ${$(raised)}`),
-      work('Price after the rights come off', exRights, 'ps', `Take ${num(per)} old shares at the market price and ${num(give)} new at the lower one, and average them.`, `(${num(per)} * ${ps(price)} + ${num(give)} * ${ps(at)}) / (${num(per)} + ${num(give)}) = ${ps(exRights)}`),
+      work('Price after the rights come off', exRights, 'ps', `Take ${num(per)} old shares at the market price and ${num(give)} new at ${worthless ? 'the same one' : 'the lower one'}, and average them.`, `(${num(per)} * ${ps(price)} + ${num(give)} * ${ps(at)}) / (${num(per)} + ${num(give)}) = ${ps(exRights)}`),
       work('Worth of the right to one new share', perNewShare, 'ps', 'What the share is worth, less what the holder pays for it.', `${ps(exRights)} - ${ps(at)} = ${ps(perNewShare)}`),
-      work('For each old share', perOldShare, 'ps', 'What an old share loses when the right comes off it. A holder who does nothing loses this, and one who uses or sells the right is no worse off.', `${ps(price)} - ${ps(exRights)} = ${ps(perOldShare)}`),
+      work('For each old share', perOldShare, 'ps', worthless ? 'The new shares cost what the old ones do, so the right is worth nothing and nobody loses anything.' : 'What an old share loses when the right comes off it. A holder who does nothing loses this, and one who uses or sells the right is no worse off.', `${ps(price)} - ${ps(exRights)} = ${ps(perOldShare)}`),
     ],
-    say: `The stock should trade at ${ps(exRights)} once the rights come off, down from ${ps(price)}. The right that comes with each old share is worth ${ps(perOldShare)}, so nobody loses who uses it or sells it.`,
+    say: worthless ? `The new shares cost what the old ones do, so the stock should stay at ${ps(price)} and the rights are worth nothing.` : `The stock should trade at ${ps(exRights)} once the rights come off, down from ${ps(price)}. The right that comes with each old share is worth ${ps(perOldShare)}, so nobody loses who uses it or sells it.`,
   };
 }
 
@@ -197,7 +199,7 @@ export interface ConvertibleBond {
   /** Shares for each $1,000, and for the whole issue. */
   ratio: number;
   shares: number;
-  /** How far the stock has to rise before converting pays. */
+  /** How far the stock is below the conversion price, which is what a new issue is sold on. Below zero when it is above it. */
   premium: number;
   /** For each $1,000: the shares today, and the bond with no right to convert. */
   parity: number;
@@ -211,31 +213,31 @@ export interface ConvertibleBond {
   saved: number;
   /** On the last day, at a stock price. */
   atEnd(stock: number): { converts: boolean; /** For each $1,000. */ holder: number; /** Shares handed over, what they are worth above the debt they replace, and the interest saved by then. No time value. */ shares: number; given: number; savedInAll: number; better: boolean; say: Rich };
-  /** The stock price at the end where the shares given up cost as much as the interest saved. */
-  even: number;
+  /** The stock price at the end where the shares given up cost as much as the interest saved. Null when this bond pays more than a normal one: then that one is cheaper at any price. */
+  even: number | null;
   steps: Working[];
   say: Rich;
 }
 /** A bond the holder can swap for shares: what each side gets, and what the company saves and risks against a normal bond. */
 export function convertibleBond({ amount, coupon, years, perYear = 1, straight, stock, conversionPrice, trades = 1000 }: ConvertibleInput): ConvertibleBond {
   above(amount, 'The amount'); above(years, 'The number of years'); above(stock, 'The stock price'); above(conversionPrice, 'The conversion price'); above(trades, 'The price of the bond'); notBelow(coupon, 'The coupon'); need(allFinite(straight) && straight > -1, 'The yield of a normal bond has to be a number.');
-  const ratio = 1000 / conversionPrice, all = amount / conversionPrice, premium = conversionPrice / stock - 1, parity = ratio * stock, floor = priceAt({ coupon, years, perYear }, straight) * 10, least = Math.max(parity, floor), saved = amount * (straight - coupon), even = conversionPrice + (saved * years) / all;
+  const ratio = 1000 / conversionPrice, all = amount / conversionPrice, premium = conversionPrice / stock - 1, cheaper = coupon < straight - 1e-12, dearer = coupon > straight + 1e-12, parity = ratio * stock, floor = priceAt({ coupon, years, perYear }, straight) * 10, least = Math.max(parity, floor), saved = amount * (straight - coupon), even = dearer ? null : conversionPrice + (saved * years) / all;
   return {
     ratio, shares: all, premium, parity, floor, least, overParity: trades / parity - 1, overFloor: trades / floor - 1, saved, even,
     atEnd(later) {
       notBelow(later, 'The later stock price');
       const converts = later > conversionPrice, given = converts ? all * (later - conversionPrice) : 0, savedInAll = saved * years, better = savedInAll >= given;
-      return { converts, holder: converts ? ratio * later : 1000, shares: converts ? all : 0, given, savedInAll, better, say: converts ? `At ${ps(later)} holders take ${shares(all)} worth ${$(all * later)} for the ${$(amount)} they lent. That costs the old shareholders ${$(given)}, and lower interest saved ${$(savedInAll)}.` : `At ${ps(later)} the shares are worth no more than the bond, so holders want their ${$(amount)} back. The company had cheap debt and saved ${$(savedInAll)} of interest.` };
+      return { converts, holder: converts ? ratio * later : 1000, shares: converts ? all : 0, given, savedInAll, better, say: converts ? `At ${ps(later)} holders take ${shares(all)} worth ${$(all * later)} for the ${$(amount)} they lent. That costs the old shareholders ${$(given)}, and ${cheaper ? `lower interest saved ${$(savedInAll)}` : dearer ? `interest cost ${$(-savedInAll)} more on top` : 'the interest saved nothing'}.` : `At ${ps(later)} the shares are worth no more than the ${$(amount)} that was lent, so holders want their money back. ${cheaper ? `The company had cheap debt and saved ${$(savedInAll)} of interest.` : dearer ? `The company paid ${$(-savedInAll)} more interest than on a normal bond, and got nothing for it.` : 'The company paid what it would have paid on a normal bond.'}` };
     },
     steps: [
       work('Shares for each $1,000', ratio, 'num', 'Divide by the price at which it converts.', `1000 / ${ps(conversionPrice)} = ${num(ratio, 4)}`),
-      work('Conversion premium', premium, 'pct', 'How far the stock has to rise before the shares are worth as much as the bond.', `${ps(conversionPrice)} / ${ps(stock)} - 1 = ${pct(premium)}`),
+      work('Conversion premium', premium, 'pct', premium > 1e-9 ? 'How far the stock has to rise to reach the conversion price. From there on the shares are worth more than the money that was lent.' : premium < -1e-9 ? 'The stock is above the conversion price already, so the shares are worth more than the money that was lent.' : 'The stock is at the conversion price, so the shares are worth just the money that was lent.', `${ps(conversionPrice)} / ${ps(stock)} - 1 = ${pct(premium)}`),
       work('Parity', parity, 'usd', 'What the shares would fetch today.', `${num(ratio, 4)} * ${ps(stock)} = ${ps(parity)}`),
       work('Bond floor', floor, 'usd', `What it would be worth with no right to convert: its payments at the ${pct(straight)} a normal bond pays.`),
-      work('Interest saved a year', saved, 'usdm', 'What a normal bond would cost, less what this one does.', `${$(amount)} * (${pct(straight)} - ${pct(coupon)}) = ${$(saved)}`),
-      work('Even at the end', even, 'ps', `Add the interest saved over ${num(years)} years, for each share. Above this price a normal bond would have been the cheaper one.`, `${ps(conversionPrice)} + ${$(saved * years)} / ${sh(all)} = ${ps(even)}`),
+      work(dearer ? 'More interest a year' : 'Interest saved a year', Math.abs(saved), 'usdm', dearer ? 'What this bond costs, less what a normal one would.' : 'What a normal bond would cost, less what this one does.', dearer ? `${$(amount)} * (${pct(coupon)} - ${pct(straight)}) = ${$(-saved)}` : `${$(amount)} * (${pct(straight)} - ${pct(coupon)}) = ${$(saved)}`),
+      ...(cheaper && even !== null ? [work('Even at the end', even, 'ps', `Add the interest saved over ${say(years, 'years')}, for each share. Above this price a normal bond would have been the cheaper one.`, `${ps(conversionPrice)} + ${$(saved * years)} / ${sh(all)} = ${ps(even)}`)] : []),
     ],
-    say: `Each $1,000 can become ${num(ratio)} shares, so holders are agreeing to ${ps(conversionPrice)} a share when the stock is at ${ps(stock)}. In return the company pays ${pct(coupon)} and not ${pct(straight)}, which saves ${$(saved)} a year.`,
+    say: `Each $1,000 can become ${num(ratio)} shares, so holders are agreeing to ${ps(conversionPrice)} a share when the stock is at ${ps(stock)}. ${cheaper ? `In return the company pays ${pct(coupon)} and not ${pct(straight)}, which saves ${$(saved)} a year.` : dearer ? `The company still pays ${pct(coupon)}, and ${pct(straight)} would do without the shares. That costs it ${$(-saved)} a year, so it should not sell this bond.` : `The company still pays the ${pct(straight)} it would pay without the shares, so it gives them away for nothing.`}`,
   };
 }
 
@@ -268,9 +270,9 @@ export function acceleratedBuyback({ amount, price, average, discount = 0, upfro
     steps: [
       work('First day', first, 'shares', `The company pays all ${$(amount)}. The bank hands over ${pct(upfront)} of it in shares at today’s price, which it borrows.`, `${$(amount)} * ${pct(upfront)} / ${ps(price)} = ${sh(first)}`),
       work('In all', total, 'shares', `The stock averages ${ps(average)} while the bank buys${discount ? `, and the company gets ${ps(discount)} a share off` : ''}.`, `${$(amount)} / ${discount ? `(${ps(average)} - ${ps(discount)})` : ps(average)} = ${sh(total)}`),
-      work('At the end', last, 'shares', last >= 0 ? 'The bank hands over the rest.' : 'The stock rose so much that the company got too many on the first day. It gives some back, or pays the bank.', `${sh(total)} - ${sh(first)} = ${sh(last)}`),
-      ...(eps ? [work('Earnings per share', eps.after, 'ps', `The same profit is spread over fewer shares. It was ${ps(eps.before)}.`, `${$(netIncome!)} / ${sh(sharesAfter)} = ${ps(eps.after)}`)] : []),
+      work('At the end', last, 'shares', Math.abs(last) < 1e-9 ? 'The company got all of them on the first day, so nobody owes anything.' : last > 0 ? 'The bank hands over the rest.' : 'The stock rose so much that the company got too many on the first day. It gives some back, or pays the bank.', `${sh(total)} - ${sh(first)} = ${sh(last)}`),
+      ...(eps ? [work('Earnings per share', eps.after, 'ps', eps.before > 0 ? `The same profit is spread over fewer shares. It was ${ps(eps.before)}.` : eps.before < 0 ? `The same loss is spread over fewer shares, so it is bigger for each of them than the ${ps(-eps.before)} before.` : 'There is no profit to spread over the shares.', `${$(netIncome!)} / ${sh(sharesAfter)} = ${ps(eps.after)}`)] : []),
     ],
-    say: `The company pays ${$(amount)} and gets ${shares(total)} at ${ps(paid)} each. ${pct(Math.min(1, first / total))} of them come on the first day, so the share count falls at once. If the average price goes up, it gets fewer.`,
+    say: `The company pays ${$(amount)} and gets ${shares(total)} at ${ps(paid)} each. ${last < -1e-9 ? `It had ${sh(first)} on the first day, so it gives ${sh(-last)} back or pays for them.` : `${!first ? 'All of them come at the end.' : last < 1e-9 ? 'All of them come on the first day, so the share count falls at once.' : `${pct(first / total)} of them come on the first day, so the share count falls at once.`} Had the average price been higher, it would have got fewer.`}`,
   };
 }
