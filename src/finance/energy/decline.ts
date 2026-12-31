@@ -117,8 +117,8 @@ export interface Recovery { volume: number; years: number; /** What ended it. */
 export function eur(c: Curve, { limit = 0, years = 50 }: End = {}): Recovery {
   positive('A well has to run for some years.', years);
   notBelow('The rate at which a well stops is zero or more.', limit);
-  const t = timeToRate(c, limit), by = t !== null && t < years ? 'limit' : 'years', end = by === 'limit' ? t! : years, volume = cumulative(c, end);
-  return { volume, years: end, by, steps: [
+  const t = timeToRate(c, limit), by = t !== null && t <= years ? 'limit' : 'years', end = by === 'limit' ? t! : years, volume = cumulative(c, end);
+  return { volume, years: end, by, steps: end === 0 ? [work('EUR', 0, 'int', `A well stops paying at ${num(limit, 1)} barrels a day, and this one starts no higher. So it never pays, and no barrel counts.`)] : [
     work('When it stops', end, 'years', by === 'limit' ? `The well falls to ${num(limit, 1)} barrels a day after ${span(end)}, and stops paying.` : `The forecast stops after ${span(years)}${limit > 0 ? ', before the well falls to the rate at which it stops paying' : ''}.`),
     ...working.volume(c, end).map((s, i, all) => (i === all.length - 1 ? { ...s, label: 'EUR' } : s)),
   ] };
@@ -148,7 +148,9 @@ export function afterDrillingStops({ curve, years, watch = 3 }: { curve: Curve; 
   need(Number.isInteger(years) && years > 0 && years <= 40 && Number.isInteger(watch) && watch > 0 && watch <= 40, 'Give whole years of drilling and of watching, from 1 to 40.');
   const output = (later: number): number => sum(Array.from({ length: years * 12 }, (_, k) => rateAt(curve, (k + 0.5) / 12 + later))), start = output(0);
   const left = Array.from({ length: watch }, (_, i) => output(i + 1) / start), lost = left.map((x, i) => 1 - x / (i ? left[i - 1] : 1));
-  return { left, lost, steps: left.map((x, i) => work(`After ${span(i + 1)}`, x, 'pct', i ? `Another ${pct(lost[i])} of what was left is gone. The wells still flowing are older, and older wells fall more gently.` : `The wells already flowing keep going, and ${pct(lost[i])} of the output is gone. Most of it came from young wells, which fall fastest.`)) };
+  // On a curve that never eases, an old well falls as fast as a new one.
+  const eases = curve.b > 0 && switchTime(curve) !== 0;
+  return { left, lost, steps: left.map((x, i) => work(`After ${span(i + 1)}`, x, 'pct', i ? `Another ${pct(lost[i])} of what was left is gone.${eases ? ' The wells still flowing are older, and older wells fall more gently.' : ''}` : `The wells already flowing keep going, and ${pct(lost[i])} of the output is gone. ${eases ? 'The youngest wells lose the most, because they fall fastest.' : 'On this curve every well loses the same share each year, young or old.'}`)) };
 }
 
 // ------------------------------------------------------------------------------------------------ the working, and a picture

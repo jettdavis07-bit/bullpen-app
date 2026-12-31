@@ -8,7 +8,7 @@ import { sum } from '~/core/num';
 import { $, a, pct } from '../events/words';
 import { statsOf } from '../multiples';
 import { about, allFinite, need, num, perpetuity, plus, ps, times, work, type Working } from '../tvm';
-import { boe, DAYS, MCF_PER_BOE, mm, notBelow, perUnit, positive, share, usd, whole, type Volumes } from './units';
+import { boe, DAYS, MCF_PER_BOE, mm, notBelow, perUnit, positive, share, usd, wells, whole, type Volumes } from './units';
 import { NGL_OF_OIL } from './well';
 
 export { recycleRatio, reserveLife } from './reserves';
@@ -37,7 +37,7 @@ export function ebitdax({ netIncome, interest, tax, dda, exploration = 0, impair
   const rows: [string, number][] = [['Net income', netIncome], ['Interest', interest], ['Tax', tax], ['DD&A', dda], ['EBITDA', ebitda], ['Exploration', exploration], ...(impairment ? [['Write-downs', impairment] as [string, number]] : []), ...(paperHedgeLoss ? [[paperHedgeLoss > 0 ? 'Paper loss on hedges' : 'Paper gain on hedges', paperHedgeLoss] as [string, number]] : []), ['EBITDAX', value]];
   return { ebitda, ebitdax: value, withStockPay, table: { type: 'table', rows: rows.map(([label, x]) => [label, fmt(x, 'usdm')]), totals: [4, rows.length - 1] }, steps: [
     work('EBITDA', ebitda, 'usdm', 'Start from net income and put back interest, tax and DD&A. The second D is depletion, the cost of the reserves that were pumped out.', `${plus([netIncome, interest, tax, dda])} = ${$(ebitda)}`),
-    work('EBITDAX', value, 'usdm', `${more.length ? `Put back ${list(more)} as well.` : 'There is no exploration cost to put back.'}${paperHedgeLoss < 0 ? ` Take out the paper gain on hedges, because no cash came in.` : ''}${exploration ? ' Exploration goes back because one company charges a dry hole right away and another spreads it over years, and this puts the two side by side.' : ' A company on full cost has none on its income statement, so its EBITDA and EBITDAX are the same on this line.'}`, more.length || paperHedgeLoss ? `${plus([ebitda, ...[exploration, impairment, paperHedgeLoss].filter((x) => x)])} = ${$(value)}` : undefined),
+    work('EBITDAX', value, 'usdm', [more.length ? `Put back ${list(more)} as well.` : '', paperHedgeLoss < 0 ? 'Take out the paper gain on hedges, because no cash came in.' : '', exploration ? 'Exploration goes back because one company charges a dry hole right away and another spreads it over years, and this puts the two side by side.' : `There is no exploration cost to put back. A company on full cost ${more.length || paperHedgeLoss ? 'never shows one' : 'has none on its income statement, so its EBITDA and EBITDAX are the same on this line'}.`].filter(Boolean).join(' '), more.length || paperHedgeLoss ? `${plus([ebitda, ...[exploration, impairment, paperHedgeLoss].filter((x) => x)])} = ${$(value)}` : undefined),
     ...(stockPay ? [work('With stock pay added back', withStockPay, 'usdm', `Many companies also add back the ${$(stockPay)} they pay in stock. It uses no cash, but shareholders pay for it with new shares, so leave it in as a cost and say that others do not.`, `${plus([value, stockPay])} = ${$(withStockPay)}`)] : []),
   ] };
 }
@@ -70,15 +70,17 @@ export const MISSES: Record<MeasureId, string> = {
   debtEbitdax: 'It moves with prices even when debt stays where it is, so ask what it would be at a low price.',
 };
 export interface Measure { id: MeasureId; label: string; value: number; unit: Unit; misses: string }
-/** Every multiple a producer is quoted on, from one set of numbers. */
+/** Every multiple a producer is quoted on, from one set of numbers. The ones that would mean nothing are left out: a multiple of a value below zero, and debt that is not there. */
 export function multiples({ equity, netDebt, ebitdax: x, production, proved, price, nav, freeCash }: Trading): { ev: number; measures: Measure[]; steps: Working[] } {
   need(allFinite(equity, netDebt) && equity >= 0, 'The shares are worth zero or more.');
   positive('Multiples need EBITDAX, production and proved reserves above zero.', x, production, proved);
-  const ev = equity + netDebt, steps: Working[] = [work('Enterprise value', ev, 'usdm', netDebt < 0 ? 'Add what the shares are worth and take off the cash beyond debt.' : 'Add what the shares are worth and net debt.', `${plus([equity, netDebt])} = ${$(ev)}`)], measures: Measure[] = [];
+  const ev = equity + netDebt, steps: Working[] = [work('Enterprise value', ev, 'usdm', netDebt < 0 ? `Add what the shares are worth and take off the cash beyond debt.${equity + netDebt > 0 ? '' : ' It holds more cash than all of its shares cost, so no multiple of this means anything.'}` : 'Add what the shares are worth and net debt.', `${plus([equity, netDebt])} = ${$(ev)}`)], measures: Measure[] = [];
   const add = (id: MeasureId, label: string, value: number, unit: Unit, says: string, math: string): void => { measures.push({ id, label, value, unit, misses: MISSES[id] }); steps.push(work(label, value, unit, `${says} ${MISSES[id]}`, math)); };
+  if (ev > 0) {
   add('evEbitdax', 'EV to EBITDAX', ev / x, 'x', 'This is the price of a year of cash earnings before drilling.', `${$(ev)} / ${$(x)} = ${times(ev / x)}`);
   add('evFlowing', 'EV for each flowing boe a day', (ev * 1e6) / production, 'usd', 'This is the price of one barrel a day of production.', `${usd(ev * 1e6)} / ${whole(production)} = ${usd((ev * 1e6) / production)}`);
   add('evProved', 'EV for each proved boe', ev / proved, 'ps', 'This is the price of one barrel of proved reserves in the ground.', `${num(ev)} / ${num(proved)} = ${ps(ev / proved)}`);
+  }
   if (price !== undefined && nav !== undefined) { positive('Price to NAV needs a share price and a NAV above zero.', price, nav); add('priceNav', 'Price to NAV', price / nav, 'x', price < nav ? 'The shares trade for less than the NAV says they are worth.' : 'The shares trade for at least what the NAV says they are worth.', `${ps(price)} / ${ps(nav)} = ${times(price / nav)}`); }
   if (freeCash !== undefined && equity > 0) add('freeCashYield', 'Free cash flow yield', freeCash / equity, 'pct', 'This is the cash left for shareholders in a year, for each dollar their shares are worth.', `${$(freeCash)} / ${$(equity)} = ${about(freeCash / equity)}`);
   if (netDebt > 0) add('debtEbitdax', 'Net debt to EBITDAX', netDebt / x, 'x', 'This is how many years of cash earnings the debt comes to.', `${$(netDebt)} / ${$(x)} = ${times(netDebt / x)}`);
@@ -97,7 +99,7 @@ export function flowingBarrel({ paid, production, margin, decline, rate = 0.1 }:
     work('What it costs', price, 'usdm', `${whole(production)} boe a day at ${usd(paid)} each.`, `${num(production / 1e6, 6)} * ${num(paid)} = ${$(price)}`),
     work('Cash in the next year', cash, 'usdm', `Each boe leaves ${ps(margin)}.`, `${num(production / 1e6, 6)} * ${DAYS} * ${num(margin)} = ${$(cash)}`),
     work('Multiple of cash', multiple, 'x', 'Price over cash for the year.', `${$(price)} / ${$(cash)} = ${times(multiple)}`),
-    work('What the wells are worth', worth, 'usdm', `The cash falls ${pct(decline)} a year from there, so divide it by the return you want plus the decline. ${worth > price ? `The wells alone are worth ${$(worth - price)} more than the price.` : `The wells alone fall ${$(price - worth)} short of the price, so the rest has to come from wells that are still to be drilled.`}`, `${$(cash)} / (${pct(rate)} + ${pct(decline)}) = ${$(worth)}`),
+    work('What the wells are worth', worth, 'usdm', `The cash falls ${pct(decline)} a year from there, so divide it by the return you want plus the decline. ${Math.abs(worth - price) < 0.05 ? 'The wells alone are worth what they cost, so any well still to be drilled comes for free.' : worth > price ? `The wells alone are worth ${$(worth - price)} more than the price.` : `The wells alone fall ${$(price - worth)} short of the price, so the rest has to come from wells that are still to be drilled.`}`, `${$(cash)} / (${pct(rate)} + ${pct(decline)}) = ${$(worth)}`),
   ] };
 }
 
@@ -110,10 +112,10 @@ export function landPrice({ price, production, perFlowing, acres, locations }: L
   notBelow('Production and the price of a flowing barrel are zero or more.', production, perFlowing);
   const flowing = (production * perFlowing) / 1e6, land = price - flowing, perAcre = (land * 1e6) / acres, headline = (price * 1e6) / acres, perLocation = locations ? land / locations : null;
   return { flowing, land, perAcre, headline, perLocation, steps: [
-    work('Paid for the wells already flowing', flowing, 'usdm', `${whole(production)} boe a day at ${usd(perFlowing)} each. That price is a judgment: fast-falling wells and wells full of gas are worth less.`, `${num(production / 1e6, 6)} * ${num(perFlowing)} = ${$(flowing)}`),
-    work('Left for the land', land, 'usdm', land < 0 ? 'The wells alone are worth more than the price at that figure, so the land came for nothing or the figure is too high.' : 'Take that off the price. The rest pays for wells nobody has drilled yet.', `${plus([price, -flowing])} = ${$(land)}`),
-    work('For each acre', perAcre, 'usd', `Divide by ${whole(acres)} acres. Without taking the wells out it would look like ${usd(headline)}, and that is the mistake to avoid.`, `${usd(land * 1e6)} / ${whole(acres)} = ${usd(perAcre)}`),
-    ...(perLocation !== null ? [work('For each well still to drill', perLocation, 'usdm', `Divide by ${whole(locations!)} wells. This is better than acres, because one acre can hold more wells than another.`, `${$(land)} / ${whole(locations!)} = ${$(perLocation)}`)] : []),
+    ...(flowing > 0 ? [work('Paid for the wells already flowing', flowing, 'usdm', `${whole(production)} boe a day at ${usd(perFlowing)} each. That price is a judgment: fast-falling wells and wells full of gas are worth less.`, `${num(production / 1e6, 6)} * ${num(perFlowing)} = ${$(flowing)}`)] : []),
+    work('Left for the land', land, 'usdm', flowing === 0 ? 'No flowing wells are taken out, so all of the price is for wells nobody has drilled yet.' : land < 0 ? 'The wells alone are worth more than the price at that figure, so the land came for nothing or the figure is too high.' : 'Take that off the price. The rest pays for wells nobody has drilled yet.', flowing > 0 ? `${plus([price, -flowing])} = ${$(land)}` : undefined),
+    work('For each acre', perAcre, 'usd', `Divide by ${whole(acres)} acres.${flowing > 0 ? ` Without taking the wells out it would look like ${usd(headline)}, and that is the mistake to avoid.` : ''}`, `${usd(land * 1e6)} / ${whole(acres)} = ${usd(perAcre)}`),
+    ...(perLocation !== null ? [work('For each well still to drill', perLocation, 'usdm', `Divide by ${wells(locations!)}. This is better than acres, because one acre can hold more wells than another.`, `${$(land)} / ${whole(locations!)} = ${$(perLocation)}`)] : []),
   ] };
 }
 
@@ -156,7 +158,7 @@ export function allInCost(price: number, c: UnitCosts): { cash: number; allIn: n
   return { cash, allIn, margin, table: perUnit(['', 'For each boe'], [...parts, ['Cash cost', cash], ['Finding and developing', c.finding], ['All-in cost', allIn]], [parts.length, parts.length + 2]), steps: [
     work('Cash cost', cash, 'ps', 'Add what goes out the door on every boe, head office and interest included.', `${plus(parts.map((x) => x[1]), ps)} = ${ps(cash)}`),
     work('All-in cost', allIn, 'ps', 'Add what it costs to replace the boe that was sold. A company that leaves this out is selling off its own future.', `${ps(cash)} + ${ps(c.finding)} = ${ps(allIn)}`),
-    work('Left over', margin, 'ps', margin > 0 ? 'What is left can grow the company or go to shareholders.' : 'At this price the company cannot replace what it sells and cover its bills.', `${plus([price, -allIn], ps)} = ${ps(margin)}`),
+    work('Left over', margin, 'ps', Math.abs(margin) < 0.005 ? 'The price covers everything and leaves nothing over.' : margin > 0 ? 'What is left can grow the company or go to shareholders.' : 'At this price the company cannot replace what it sells and cover its bills.', `${plus([price, -allIn], ps)} = ${ps(margin)}`),
   ] };
 }
 
@@ -171,7 +173,7 @@ export function standStill({ production, decline, perFlowing, ebitdax: x }: Upke
   return { lost, capital, left, part, steps: [
     work('Production lost in a year', lost, 'int', 'This much is gone in a year if no new well is drilled.', `${whole(production)} * ${pct(decline)} = ${whole(lost)}`),
     work('Cost of standing still', capital, 'usdm', `Buying each of them back with new wells costs ${usd(perFlowing)}.`, `${num(lost / 1e6, 6)} * ${num(perFlowing)} = ${$(capital)}`),
-    ...(left !== null ? [work('Left after standing still', left, 'usdm', left > 0 ? `That takes ${about(part!)} of EBITDAX. What is left pays interest, tax and shareholders, or drills for growth.` : 'Standing still costs more than the company earns, so it shrinks or borrows.', `${plus([x!, -capital])} = ${$(left)}`)] : []),
+    ...(left !== null ? [work('Left after standing still', left, 'usdm', Math.abs(left) < 0.05 ? 'Standing still takes everything the company earns, so nothing is left for interest, tax or shareholders.' : left > 0 ? `That takes ${about(part!)} of EBITDAX. What is left pays interest, tax and shareholders, or drills for growth.` : 'Standing still costs more than the company earns, so it shrinks or borrows.', `${plus([x!, -capital])} = ${$(left)}`)] : []),
   ] };
 }
 /** What each new boe a day really cost, counting the ones that only replaced the decline. */
@@ -182,7 +184,7 @@ export function capitalEfficiency({ spent, start, end, decline }: { /** Millions
   need(added > 0, 'Production fell by more than the decline, so the new wells added nothing.');
   const perFlowing = (spent * 1e6) / added;
   return { replaced, added, perFlowing, steps: [
-    work('Production from new wells', added, 'int', `Production went from ${whole(start)} to ${whole(end)} boe a day. The old wells lost ${whole(replaced)} on the way, and new ones made up for that too.`, `${whole(end)} - ${whole(start)} + ${whole(replaced)} = ${whole(added)}`),
+    work('Production from new wells', added, 'int', `Production went from ${whole(start)} to ${whole(end)} boe a day. The old wells lost ${whole(replaced)} on the way, and new ones ${end > start ? 'made up for that too' : end === start ? 'made up for exactly that' : `made up for only ${whole(added)} of that`}.`, `${whole(end)} - ${whole(start)} + ${whole(replaced)} = ${whole(added)}`),
     work('Cost of each new boe a day', perFlowing, 'usd', 'Divide what was spent by all of it. The lower this is, the less it takes to stand still.', `${usd(spent * 1e6)} / ${whole(added)} = ${usd(perFlowing)}`),
   ] };
 }
@@ -219,7 +221,7 @@ export function valueAt(target: Omit<EnergyPeer, 'equity' | 'price' | 'freeCash'
 export const PEERS: readonly EnergyPeer[] = [
   { name: 'Saddle Notch Petroleum', equity: 9600, netDebt: 1900, ebitdax: 2450, production: 215_000, proved: 980, price: 48, nav: 56, freeCash: 860, oil: 0.56, decline: 0.34 },
   { name: 'Harrow Draw Oil', equity: 4160, netDebt: 1500, ebitdax: 1420, production: 118_000, proved: 455, price: 26, nav: 36, freeCash: 450, oil: 0.62, decline: 0.38 },
-  { name: 'Cinder Mesa Energy', equity: 1870, netDebt: 1380, ebitdax: 705, production: 70_000, proved: 265, price: 22, nav: 30.46, freeCash: 160, oil: 0.6, decline: 0.33 },
+  { name: 'Cinder Mesa Energy', equity: 1870, netDebt: 1380, ebitdax: 705, production: 70_000, proved: 265, price: 22, nav: 30.46, freeCash: 160, oil: 0.55, decline: 0.33 },
   { name: 'Lantern Fork Gas', equity: 6820, netDebt: 2300, ebitdax: 1750, production: 530_000, proved: 3100, price: 31, nav: 35, freeCash: 520, oil: 0.02, decline: 0.24 },
   { name: 'Copperleaf Basin Energy', equity: 1260, netDebt: 260, ebitdax: 610, production: 61_000, proved: 240, price: 14, nav: 21, freeCash: 175, oil: 0.41, decline: 0.18 },
 ];
@@ -232,6 +234,6 @@ export function afterUpkeep({ multiple, ebitda, upkeep }: { multiple: number; eb
   return { ev, left, multiple: real, steps: [
     work('Enterprise value', ev, 'usdm', `It trades at ${times(multiple)} its EBITDA.`, `${num(multiple)} * ${$(ebitda)} = ${$(ev)}`),
     work('EBITDA after upkeep', left, 'usdm', `It has to spend ${$(upkeep)} a year to stay where it is.`, `${plus([ebitda, -upkeep])} = ${$(left)}`),
-    work('Multiple of what is left', real, 'x', upkeep / ebitda > 0.4 ? 'So much goes back into the ground that the low multiple was never as cheap as it looked.' : 'Little has to go back in, so most of what it earns is really there.', `${$(ev)} / ${$(left)} = ${times(real)}`),
+    work('Multiple of what is left', real, 'x', upkeep / ebitda > 0.4 ? 'So much goes back in that the first multiple was never as cheap as it looked.' : upkeep / ebitda > 0.2 ? 'A good part of it goes back in, so this is the multiple to compare.' : 'Little has to go back in, so most of what it earns is really there.', `${$(ev)} / ${$(left)} = ${times(real)}`),
   ] };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sum } from '~/core/num';
 import type { Rng } from '~/core/rng';
-import { annuity, annuityFuture, cagr, discountTable, effectiveRate, futureValue, growthFactor, irr, irrReport, loanPayment, loanSchedule, nominalRate, npv, num, perpetuity, presentValue, ps, rateToDouble, sh, times, working, xirr, xnpv, yearsBetween, yearsToDouble, yearsToReach, type Dated, type Working } from '~/finance/tvm';
+import { annuity, annuityFuture, cagr, discountTable, effectiveRate, futureValue, growthFactor, irr, irrReport, loanPayment, loanSchedule, nominalRate, npv, num, perpetuity, plus, presentValue, ps, rateToDouble, sh, times, working, xirr, xnpv, yearsBetween, yearsToDouble, yearsToReach, type Dated, type Working } from '~/finance/tvm';
 import { badWorking, broken, complaint, many, near, sentences } from './helpers';
 
 describe('one amount', () => {
@@ -233,6 +233,12 @@ describe('the edges', () => {
 });
 
 describe('the working', () => {
+  it('writes a sum as a person does, and a zero keeps the sign it was given', () => {
+    expect(plus([50, -20, 5])).toBe('$50m - $20m + $5m');
+    expect(plus([-50, 20])).toBe('-$50m + $20m');
+    expect([plus([5, 0]), plus([5, -0])]).toEqual(['$5m + $0m', '$5m - $0m']); // "less nothing" is still something taken off
+    expect(plus([0.1, -0.02], (x) => `${Math.round(x * 100)}%`)).toBe('10% - 2%');
+  });
   const end = (steps: Working[]) => steps[steps.length - 1];
   it('writes the sums the way a person would', () => {
     expect(end(working.presentValue(100, 0.1, 5)).math).toBe('$100m / (1 + 10%)^5 = $62.09m');

@@ -133,6 +133,22 @@ describe('words', () => {
     expect(possible(40, 45)).toContain('does not pay at either price');
     expect(possible(70, 60)).toContain('not 10% a year on top');
   });
+  it('and in the corners', () => {
+    const said = (a: number, b: number) => String(R.priceMove(R.EXAMPLE_GROUPS, a, b).say), total = (p: number) => R.reserveReport(R.EXAMPLE_GROUPS, p).pv10;
+    expect(said(45, 45)).toBe('The price did not move, so there is no change to compare.');
+    expect(said(15, 16)).toBe('No proved class pays at either price, so there are no proved reserves to compare.');
+    expect(said(15, 70)).toBe('At $15.00 no proved class pays, so there are no proved reserves. At $70.00 there are 106.2m boe, with a PV-10 of $1,951.6m.');
+    expect(said(70, 15)).toBe('At $15.00 no proved class pays any more, so all 106.2m boe of proved reserves are gone. The oil is still in the ground.');
+    // From $43 to $44 the wells still to drill earn back their cost and join the list. At 10% they lose more than the flowing wells gain, so more barrels are worth less.
+    expect(total(44)).toBeLessThan(total(43));
+    expect(said(43, 44)).toMatch(/^The price rises 2\.3%\. Proved reserves go from 75\.7m boe to 100\.6m boe, and the PV-10 falls 3\.6%\. Wells that earn back their cost, but not 10% a year on top/);
+    expect(said(44, 43)).toMatch(/^The price falls 2\.3%\..* and the PV-10 rises 3\.7%\. Wells that earn back their cost/);
+    expect(said(44, 45)).toMatch(/Proved reserves stay at 100\.6m boe, and the PV-10 rises 7\.6%\. Costs do not move with the price/);
+    // No number stands behind "none" when there was nothing before.
+    expect(R.priceMove(R.EXAMPLE_GROUPS, 15, 70).rows.map((r) => r.value)).toEqual([null, null, null, null, null]);
+    expect(sentences([[45, 45], [15, 16], [15, 70], [70, 15], [43, 44], [44, 43], [44, 45]].flatMap(([a, b]) => { const m = R.priceMove(R.EXAMPLE_GROUPS, a, b); return [m.say, ...m.rows.map((r) => r.why)]; }))).toEqual([]);
+  });
+  it('a drilling plan has no half wells', () => { for (const f of [() => R.fiveYearRule({ locations: 100, perYear: 1.5 }), () => R.fiveYearRule({ locations: 10.5, perYear: 2 }), () => R.fiveYearRule({ locations: 10, perYear: 2, years: 2.5 })]) expect(complaint(f)).toContain('whole numbers'); });
   it('inputs that make no sense get a sentence', () => {
     for (const f of [() => R.secPrice([70]), () => R.pvTen([]), () => R.rollForward({ opening: 10, produced: 20, drilled: 0 }), () => R.reserveLife({ reserves: 0, production: 1 }), () => R.haircut([]), () => R.recycleRatio({ netback: 1, finding: 0 })]) expect(complaint(f)).not.toBe('');
   });

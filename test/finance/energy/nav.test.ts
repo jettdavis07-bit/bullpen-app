@@ -78,6 +78,32 @@ describe('by hand', () => {
     hand('25 at 10 a year, the last five in year three', N.inventory({ locations: 25, perYear: 10, each: 1 }).value, 21.1119, 0.0001); // 10/1.1 + 10/1.21 + 5/1.331
     for (const x of [{ locations: 500, perYear: 25, each: 4 }, { locations: 25, perYear: 10, each: 1.5, keep: 0.6 }]) wellWritten(N.inventory(x).steps);
   });
+  it('places wait through a bad year, and stay where they are when a new well stops paying for good', () => {
+    // A well drilled at the end of a year sells its oil over the next one. At $25 the paper well brings in 438,000 * ($25 * 0.75 * 0.95 - $8) = $4.3m less $1.2m of running costs, against a cost of $10m.
+    const area = small.areas[0], bad = N.runArea(area, { oil: [70, 25, 70], gas: 3 }), over = N.runArea(area, { oil: [70, 70, 25], gas: 3 }), good = N.runArea(area, at70), north = (oil: number[]) => N.runNav(small, { oil, gas: 3 }).steps.find((s) => s.label === 'North')!;
+    expect(good.rows.map((r) => [r.year, r.wells])).toEqual([[1, 10], [2, 10], [3, 10]]);
+    expect(bad.rows.map((r) => [r.year, r.wells])).toEqual([[2, 10], [3, 10], [4, 10]]); expect([bad.drilled, bad.years]).toEqual([30, 4]);
+    hand('one year later', bad.full, 156.297 / 1.1, 0.005); // the same three years of drilling, each a year further away
+    expect(over.rows.map((r) => [r.year, r.wells])).toEqual([[1, 10]]); expect([over.drilled, over.years]).toEqual([10, 1]);
+    hand('the first year alone', over.full, 57.135, 0.002); // 62.849 / 1.1
+    expect(north([70, 25, 70]).say).toBe('30 wells, 10 a year, so the last is 4 years away. In one of those years a new well would lose money, so the places wait. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
+    expect(north([70, 70, 25]).say).toBe('10 of the 30 wells get drilled, 10 a year, so the last is 1 year away. After that a new well would lose money for good. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
+    expect(north([25]).say).toBe('At this price a new well here does not earn back its cost, so none is drilled.');
+    // At $45 the well brings in 438,000 * ($45 * 0.7125 - $8) = $10.539m less $1.2m, so $9.3m: not enough. At $48 it is $10.275m, which is the money back and not 10% on top.
+    expect(north([45]).say).toBe('At this price a new well here does not earn back its cost, so none is drilled.');
+    expect(north([48]).say).toBe('At this price a new well here earns back its cost, but not 10% a year on top. So none is drilled.');
+    // The market pays for wells in the order they get drilled, and a year without drilling is not a year of drilling.
+    const paid = N.impliedByPrice({ ...small, areas: [{ ...area, keep: 1 }], price: 12 }, { oil: [70, 25, 70], gas: 3 }); expect(paid.of).toBe(30); hand('years of drilling', paid.wells / 10, paid.years, 1e-9);
+    wellWritten(N.runNav(small, { oil: [70, 25, 70], gas: 3 }).steps); wellWritten(N.runNav(small, { oil: [70, 70, 25], gas: 3 }).steps);
+  });
+  it('shares lose no more than all they have, and wells that lose money get shut', () => {
+    // $50 less a fifth is $40, so the margin goes from $30 to $20 and the wells from 3,000 to 2,000. The debt of 2,700 is 700 more than that.
+    const under = N.priceLever({ kept: 50, cost: 20, wells: 3000, debt: 2700, move: -0.2 }), shut = N.priceLever({ kept: 50, cost: 20, wells: 3000, debt: 1000, move: -0.7 });
+    hand('wells', under.after.wells, 2000, 1e-9); hand('shares', under.shares, -1); hand('left', under.after.equity, 0); hand('the lenders are short', under.after.short, 700, 1e-9);
+    // $50 less 70% is $15, and a barrel costs $20.
+    hand('margin', shut.after.margin, -5, 1e-9); hand('wells that get shut', shut.after.wells, 0); hand('all of their value', shut.wells, -1); hand('shares then', shut.shares, -1); hand('lenders then', shut.after.short, 1000);
+    wellWritten(under.steps); wellWritten(shut.steps);
+  });
   it('energy.nav-08: oil up or down 10%', () => {
     const up = N.priceLever({ kept: 50, cost: 25, wells: 2000, debt: 800, move: 0.1 }), down = N.priceLever({ kept: 50, cost: 25, wells: 2000, debt: 800, move: -0.1 });
     hand('margin', up.margin, 0.2, 1e-12); // 30 / 25
@@ -147,7 +173,11 @@ describe('what always holds', () => {
     expect(n.areas[0].rows.every((r) => r.each === 0)).toBe(true);
     wellWritten(n.steps);
   });
-  it('every well gets drilled, and none twice', () => { for (const p of N.PRODUCERS) for (const a of N.runNav(p, at70).areas) expect(sum(a.rows.map((r) => r.wells))).toBeCloseTo(a.locations, 9); });
+  it('at one price every well gets drilled or none does, and none twice', () => {
+    const seen = new Set<string>();
+    for (const p of N.PRODUCERS) for (const at of [at70, { oil: 70, gas: 3.5 }, { oil: 30, gas: 2 }]) for (const a of N.runNav(p, at).areas) { const drilled = sum(a.rows.map((r) => r.wells)); expect(a.drilled).toBeCloseTo(drilled, 9); expect([0, a.locations]).toContain(Math.round(drilled * 1e6) / 1e6); expect(a.rows.every((r) => r.each > 0)).toBe(true); seen.add(drilled ? 'all' : 'none'); }
+    expect([...seen].sort()).toEqual(['all', 'none']);
+  });
   it('drilling faster is worth more', () => { const v = [10, 25, 50, 100].map((perYear) => N.inventory({ locations: 500, perYear, each: 4 }).value); expect(v).toEqual([...v].sort((a, b) => a - b)); });
 });
 

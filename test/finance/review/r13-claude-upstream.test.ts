@@ -1,7 +1,7 @@
 /**
  * R13, the upstream part: units, decline, well, reserves, nav, rbl, hedging and metrics, checked blind.
  * Everything here that works a number out was written from the definitions before the engines were opened, in plain loops. Only the function being checked comes from the engine.
- * `it.fails` marks a mistake that is still in the engine, and the comment says what is right. Once the engine is mended the mark has to go.
+ * The cases with a comment above them were mistakes when this was written. The engines have been corrected since, and the cases stay to keep it that way. The comments say what the engine said before.
  */
 import { describe, expect, it } from 'vitest';
 import * as D from '~/finance/energy/decline';
@@ -163,13 +163,13 @@ describe('well', () => {
 
   const quick: W.Well = { ...W.area('midland').well, cost: 1.5, wait: 1 };
   // The well costs $1.5m, is worth $15.9m and pays back in two months. Its flows change sign twice, because sealing it comes last, so two rates fit: -32.7% and about 5,869% a year. The second is the answer, as it is without the $0.1m of plugging. The engine says -32.7%.
-  it.fails('IRR of a well that pays back very fast is the positive rate', () => { const run = W.runWell(quick, { oil: 70, gas: 3.5 }); expect(run.npv).toBeGreaterThan(14); expect(run.irr).toBeGreaterThan(50); });
+  it('IRR of a well that pays back very fast is the positive rate', () => { const run = W.runWell(quick, { oil: 70, gas: 3.5 }); expect(run.npv).toBeGreaterThan(14); expect(run.irr).toBeGreaterThan(50); });
   // The table runs 64%, 316%, 827%, -32.9%, -32.7%. It should go on rising: 1,762% at $50 and 5,869% at $70.
-  it.fails('a higher price never lowers the IRR', () => { const t = W.priceTable(quick, { oil: 70, gas: 3.5 }, [20, 30, 40, 50, 70]); for (let i = 1; i < t.length; i++) expect(t[i].irr!).toBeGreaterThan(t[i - 1].irr!); });
+  it('a higher price never lowers the IRR', () => { const t = W.priceTable(quick, { oil: 70, gas: 3.5 }, [20, 30, 40, 50, 70]); for (let i = 1; i < t.length; i++) expect(t[i].irr!).toBeGreaterThan(t[i - 1].irr!); });
   // Texas has no state property tax: counties and school districts set it and collect it (comptroller.texas.gov, property tax basics). The state and the county take a share.
-  it.fails('property tax does not go to the state', () => { expect(words(W.monthSteps(W.runWell(W.area('midland').well, { oil: 70, gas: 3.5 })))).not.toMatch(/The state takes a share of what is left, for production tax and property tax/); });
+  it('property tax does not go to the state', () => { expect(words(W.monthSteps(W.runWell(W.area('midland').well, { oil: 70, gas: 3.5 })))).not.toMatch(/The state takes a share of what is left, for production tax and property tax/); });
   // A company with half of an $8m well pays $4m, and half of the $0.1m it costs to seal. The sentences say the well costs $4m and sealing it costs $0.05m.
-  it.fails('a part interest does not change what the whole well costs', () => { expect(words(W.runWell({ ...W.area('midland').well, working: 0.5 }, { oil: 70, gas: 3.5 }).steps)).not.toMatch(/the \$4m the well costs|\$0\.05m it costs to seal/); });
+  it('a part interest does not change what the whole well costs', () => { expect(words(W.runWell({ ...W.area('midland').well, working: 0.5 }, { oil: 70, gas: 3.5 }).steps)).not.toMatch(/the \$4m the well costs|\$0\.05m it costs to seal/); });
 });
 
 describe('reserves', () => {
@@ -201,13 +201,13 @@ describe('reserves', () => {
   });
 
   // From $15 to $70 every class comes onto the list and proved reserves go from nothing to 106.2m boe. The engine says "There is no change to compare."
-  it.fails('a price that brings all of the reserves back is a change', () => { const m = R.priceMove(R.EXAMPLE_GROUPS, 15, 70); expect(m.after.proved).toBeGreaterThan(100); expect(JSON.stringify(m.say)).not.toMatch(/no change/i); });
+  it('a price that brings all of the reserves back is a change', () => { const m = R.priceMove(R.EXAMPLE_GROUPS, 15, 70); expect(m.after.proved).toBeGreaterThan(100); expect(JSON.stringify(m.say)).not.toMatch(/no change/i); });
   // The undrilled wells go from -$50.2m at $45 to +$244.0m at $70. The engine calls that -5.86, a fall of 586%. A value below zero is no base for a percentage, so the answer is null.
-  it.fails('a class that gains value never shows a fall', () => { for (const m of R.priceMove(R.EXAMPLE_GROUPS, 45, 70).rows) if (m.after.value > m.before.value) expect(m.value === null || m.value > 0, m.category.short).toBe(true); });
+  it('a class that gains value never shows a fall', () => { for (const m of R.priceMove(R.EXAMPLE_GROUPS, 45, 70).rows) if (m.after.value > m.before.value) expect(m.value === null || m.value > 0, m.category.short).toBe(true); });
   // With `keep: 1` for undrilled wells the engine says "These are flowing or as good as flowing". They are not drilled. Say that the buyer counts them in full.
-  it.fails('undrilled wells are not flowing, whatever a buyer counts', () => { expect(words(R.haircut([{ category: 'pud', value: 200, keep: 1 }]).steps)).not.toMatch(/flowing/); });
+  it('undrilled wells are not flowing, whatever a buyer counts', () => { expect(words(R.haircut([{ category: 'pud', value: 200, keep: 1 }]).steps)).not.toMatch(/flowing/); });
   // Undrilled wells worth -$50m take $30m off what a buyer would pay. Nobody has to drill them, so they count for nothing, as they do in rbl.ts.
-  it.fails('wells nobody would drill do not lower the price', () => { expect(R.haircut([{ category: 'pdp', value: 300 }, { category: 'pud', value: -50 }]).counted).toBeCloseTo(300, 6); });
+  it('wells nobody would drill do not lower the price', () => { expect(R.haircut([{ category: 'pdp', value: 300 }, { category: 'pud', value: -50 }]).counted).toBeCloseTo(300, 6); });
 });
 
 describe('the reserve-based loan', () => {
@@ -257,15 +257,15 @@ describe('hedging', () => {
 
   const put: H.Hedge = { kind: 'put', floor: 60, premium: 3 };
   // The file says a premium counts on the day the hedge pays out. A $60 put for $3, on 1m barrels a quarter, pays -$3m at $70 and +$2m at $55, so -$1m, and that is what hedgeBook says. markToMarket says +$5m and never mentions the premium. Take it off, or say it has been paid already.
-  it.fails('a hedge that is worth something today counts its premium, or says that it does not', () => { const e = H.markToMarket({ hedge: put, volumes: [1, 1], forwards: [70, 55], rate: 0 }); expect(Math.abs(e.value + 1) < 1e-9 || /premium/i.test(words(e.steps))).toBe(true); });
+  it('a hedge that is worth something today counts its premium, or says that it does not', () => { const e = H.markToMarket({ hedge: put, volumes: [1, 1], forwards: [70, 55], rate: 0 }); expect(Math.abs(e.value + 1) < 1e-9 || /premium/i.test(words(e.steps))).toBe(true); });
   // A bought put never makes its owner pay more than the premium. The sentence belongs to swaps and to calls that were sold.
-  it.fails('a company with too many puts owes nothing when prices rise', () => { const e = H.hedgeBook({ produced: [1, 1], positions: [{ hedge: { kind: 'put', floor: 60 }, volumes: [1.5, 1.5] }], markets: [70, 72] }); expect(e.settled).toBe(0); expect(words(e.steps)).not.toMatch(/If prices rise it owes money/); });
+  it('a company with too many puts owes nothing when prices rise', () => { const e = H.hedgeBook({ produced: [1, 1], positions: [{ hedge: { kind: 'put', floor: 60 }, volumes: [1.5, 1.5] }], markets: [70, 72] }); expect(e.settled).toBe(0); expect(words(e.steps)).not.toMatch(/If prices rise it owes money/); });
   // At $59 and $58 the $60 put pays $1 and $2, less than its premium of $3. The hedges cost money while the barrels sold for less than the floor, so nothing made up for it.
-  it.fails('a premium that is lost just under the floor is not made up by better sales', () => { const e = H.hedgeBook({ produced: [2, 2], positions: [{ hedge: put, volumes: [1, 1] }], markets: [59, 58] }); expect(e.settled).toBeLessThan(0); expect(words(e.steps)).not.toMatch(/sold for more to make up for it/); });
+  it('a premium that is lost just under the floor is not made up by better sales', () => { const e = H.hedgeBook({ produced: [2, 2], positions: [{ hedge: put, volumes: [1, 1] }], markets: [59, 58] }); expect(e.settled).toBeLessThan(0); expect(words(e.steps)).not.toMatch(/sold for more to make up for it/); });
   // Twice as many barrels hedged as produced: the swaps lose $52m, and the barrels bring in $26m more than at $68. Only half is made up.
-  it.fails('barrels that were never produced make up for nothing', () => { const e = H.hedgeBook({ produced: [1, 1], positions: [{ hedge: { kind: 'swap', price: 68 }, volumes: [2, 2] }], markets: [80, 82] }); expect(e.settled).toBeCloseTo(-52, 6); expect(words(e.steps)).not.toMatch(/sold for more to make up for it/); });
+  it('barrels that were never produced make up for nothing', () => { const e = H.hedgeBook({ produced: [1, 1], positions: [{ hedge: { kind: 'swap', price: 68 }, volumes: [2, 2] }], markets: [80, 82] }); expect(e.settled).toBeCloseTo(-52, 6); expect(words(e.steps)).not.toMatch(/sold for more to make up for it/); });
   // The market is at $90 and the company's own barrel brings $86. The engine calls $86 "the market price", and the $90 that explains the $12 loss at a $78 cap is never named.
-  it.fails('the price of the local barrel is not called the market price', () => { expect(words(H.realizedPrice({ volume: 10, hedged: 6, hedge: { kind: 'collar', floor: 60, cap: 78 }, market: 90, local: 86 }).steps)).not.toMatch(/market price of \$86/); });
+  it('the price of the local barrel is not called the market price', () => { expect(words(H.realizedPrice({ volume: 10, hedged: 6, hedge: { kind: 'collar', floor: 60, cap: 78 }, market: 90, local: 86 }).steps)).not.toMatch(/market price of \$86/); });
 });
 
 describe('metrics', () => {
@@ -292,13 +292,13 @@ describe('metrics', () => {
   });
 
   // -$20m of EBITDA and $480m of EBITDAX, with "A company on full cost has none on its income statement, so its EBITDA and EBITDAX are the same on this line." They differ by $500m, and "none" now points at the write-down, which is what full cost companies take when they fail the ceiling test (Regulation S-X 4-10(c)(4)). Say it only when nothing else is put back, and name the exploration cost.
-  for (const [name, more] of [['a write-down', { impairment: 500 }], ['a paper loss on hedges', { paperHedgeLoss: 40 }], ['a paper gain on hedges', { paperHedgeLoss: -40 }]] as const) it.fails(`EBITDA and EBITDAX are not called the same after ${name}`, () => { const e = M.ebitdax({ netIncome: 200, interest: 60, tax: 70, dda: 300, ...more }); expect(e.ebitda).not.toBeCloseTo(e.ebitdax, 6); expect(words(e.steps)).not.toMatch(/EBITDA and EBITDAX are the same/); });
+  for (const [name, more] of [['a write-down', { impairment: 500 }], ['a paper loss on hedges', { paperHedgeLoss: 40 }], ['a paper gain on hedges', { paperHedgeLoss: -40 }]] as const) it(`EBITDA and EBITDAX are not called the same after ${name}`, () => { const e = M.ebitdax({ netIncome: 200, interest: 60, tax: 70, dda: 300, ...more }); expect(e.ebitda).not.toBeCloseTo(e.ebitdax, 6); expect(words(e.steps)).not.toMatch(/EBITDA and EBITDAX are the same/); });
   // Production falls from 70,000 to 60,000. The old wells lost 24,500 and the new ones brought 14,500, so they made up for part of it.
-  it.fails('new wells do not make up for the decline when production falls', () => { expect(words(M.capitalEfficiency({ spent: 700, start: 70000, end: 60000, decline: 0.35 }).steps)).not.toMatch(/new ones made up for that too/); });
+  it('new wells do not make up for the decline when production falls', () => { expect(words(M.capitalEfficiency({ spent: 700, start: 70000, end: 60000, decline: 0.35 }).steps)).not.toMatch(/new ones made up for that too/); });
   // Net cash above the market value gives an EV of -$400m and "-1.0x EBITDAX". The engine leaves debt to EBITDAX out when there is net cash, and should leave these out as well.
-  it.fails('a multiple of a value below zero is left out', () => { for (const m of M.multiples({ equity: 100, netDebt: -500, ebitdax: 400, production: 40000, proved: 150 }).measures) expect(m.value, m.id).toBeGreaterThanOrEqual(0); });
+  it('a multiple of a value below zero is left out', () => { for (const m of M.multiples({ equity: 100, netDebt: -500, ebitdax: 400, production: 40000, proved: 150 }).measures) expect(m.value, m.id).toBeGreaterThanOrEqual(0); });
   // The comment on PEERS says Cinder Mesa Energy is the producer with a full NAV in nav.ts. Everything else about the two agrees.
-  it.fails('Cinder Mesa Energy makes the same share of oil in both files', () => { const peer = M.PEERS.find((p) => p.name === 'Cinder Mesa Energy')!, full = N.PRODUCERS.find((p) => p.name === 'Cinder Mesa Energy')!; expect(peer.oil).toBeCloseTo(full.base.mix.oil, 6); });
+  it('Cinder Mesa Energy makes the same share of oil in both files', () => { const peer = M.PEERS.find((p) => p.name === 'Cinder Mesa Energy')!, full = N.PRODUCERS.find((p) => p.name === 'Cinder Mesa Energy')!; expect(peer.oil).toBeCloseTo(full.base.mix.oil, 6); });
 });
 
 describe('net asset value', () => {
@@ -321,16 +321,16 @@ describe('net asset value', () => {
       const p = { flowing: r.between(100, 5000), undrilled: r.between(0, 4000), hedges: r.maybe(r.between(-300, 300)), overhead: r.between(0, 700), plugging: r.maybe(r.between(0, 200)), netDebt: r.between(-300, 3000), shares: r.between(10, 400), price: r.between(1, 80) }, e = N.navFromParts(p), equity = p.flowing + p.undrilled + (p.hedges ?? 0) - p.overhead - (p.plugging ?? 0) - p.netDebt; same(e.equity, equity, () => p); same(e.perShare, equity / p.shares, () => p); if (equity > 0) same(e.priceToNav, (p.price * p.shares) / equity, () => p); else expect(e.priceToNav).toBeNull();
       const v = { locations: r.int(1, 400), perYear: r.int(1, 80), each: r.between(0.5, 12), rate: r.between(0.01, 0.25), keep: r.between(0.1, 1) }, yearly: number[] = []; for (let left = v.locations; left > 0; left -= v.perYear) yearly.push(Math.min(left, v.perYear) * v.each); const n = N.inventory(v); same(n.value, bank(yearly, v.rate) * v.keep, () => v); expect(n.years).toBe(yearly.length);
       const g = { nav: r.between(2, 90), price: r.between(1, 90), oil: r.between(40, 110), perDollar: r.between(0.1, 4), undrilled: r.between(0, 60) }, q = N.closeTheGap(g); same(g.nav + (q.oil - g.oil) * g.perDollar, g.price, () => g); same(g.nav - g.undrilled + q.undrilled!, g.price, () => g);
-      const l = { kept: r.between(30, 90), cost: r.between(0, 25), wells: 3000, debt: r.between(0, 2500), move: r.between(-0.15, 0.4) }, k = N.priceLever(l), after = (3000 * (l.kept * (1 + l.move) - l.cost)) / (l.kept - l.cost); same(k.after.wells, after, () => l); same(k.shares, (after - l.debt) / (3000 - l.debt) - 1, () => l);
+      const l = { kept: r.between(30, 90), cost: r.between(0, 25), wells: 3000, debt: r.between(0, 2500), move: r.between(-0.15, 0.4) }, k = N.priceLever(l), after = (3000 * (l.kept * (1 + l.move) - l.cost)) / (l.kept - l.cost); same(k.after.wells, after, () => l); same(k.shares, Math.max(0, after - l.debt) / (3000 - l.debt) - 1, () => l);
     }
   });
 
   // At $38 oil a new Delaware well brings back 1.05 times its cost and earns 1.3% a year. It fails the test at 10%, and it does earn back its cost. reserves.ts says it right: "It still earns back its cost, but not 10% a year on top".
-  it.fails('a well that earns back its cost, but not ten percent, is not said to lose it', () => { const c = N.PRODUCERS[0], p = { oil: 38, gas: 3.5 }; expect(W.runWell(c.areas[0].well, p).multiple).toBeGreaterThan(1); expect(words(N.runNav(c, p).steps)).not.toMatch(/does not earn back its cost/); });
+  it('a well that earns back its cost, but not ten percent, is not said to lose it', () => { const c = N.PRODUCERS[0], p = { oil: 38, gas: 3.5 }; expect(W.runWell(c.areas[0].well, p).multiple).toBeGreaterThan(1); expect(words(N.runNav(c, p).steps)).not.toMatch(/does not earn back its cost/); });
   // Oil is at $25 for four years and then at $70. In the first year a well loses money, so none is drilled, and yet 40 of the 320 places are used up: "The first ones are worth $0m each on the day they are drilled." A place that is not drilled is still there. With the 40 waiting a year the land is worth $1,482m before the haircut, and the engine says $1,309m.
-  it.fails('places that are not drilled in a bad year are still there', () => { const c = N.PRODUCERS[0], a = N.runArea(c.areas[0], { oil: [25, 25, 25, 25, 70], gas: 3.5 }); expect(total(a.rows.filter((x) => x.each > 0).map((x) => x.wells))).toBe(320); });
+  it('places that are not drilled in a bad year are still there', () => { const c = N.PRODUCERS[0], a = N.runArea(c.areas[0], { oil: [25, 25, 25, 25, 70], gas: 3.5 }); expect(total(a.rows.filter((x) => x.each > 0).map((x) => x.wells))).toBe(320); });
   // Debt of $2,700m on wells worth $3,000m. A 20% fall in price takes a third off the wells, so nothing is left for the shares, and the lenders are $700m short. The engine says the shares fall by 333%. Shares cannot lose more than all of their value.
-  it.fails('shares never lose more than everything', () => { expect(N.priceLever({ kept: 50, cost: 20, wells: 3000, debt: 2700, move: -0.2 }).shares).toBeGreaterThanOrEqual(-1); });
+  it('shares never lose more than everything', () => { expect(N.priceLever({ kept: 50, cost: 20, wells: 3000, debt: 2700, move: -0.2 }).shares).toBeGreaterThanOrEqual(-1); });
 });
 
 describe('sentences that are wrong when two numbers are equal, or one is zero', () => {
@@ -354,12 +354,12 @@ describe('sentences that are wrong when two numbers are equal, or one is zero', 
     // On an exponential curve every well falls by the same share, old or young. The engine's own numbers say 32.97% in each year.
     ['drilling stops and the curve never eases', () => words(D.afterDrillingStops({ curve: { initial: 100, decline: 0.4, b: 0 }, years: 5, watch: 3 }).steps), /young wells, which fall fastest|older wells fall more gently/],
   ];
-  for (const [name, said, not] of wrong) it.fails(name, () => { expect(said()).not.toMatch(not); });
+  for (const [name, said, not] of wrong) it(name, () => { expect(said()).not.toMatch(not); });
 
   // Taking nothing off should print "- $0m". It prints "+ $0m" wherever a zero is taken off: here, in the standardized measure with no tax, and in a sale of wells the bank counts for nothing.
-  it.fails('taking off nothing is not printed as adding', () => { expect(sums(B.liquidity({ base: 500, drawn: 0 }).steps)).not.toMatch(/\+ \$0m/); });
+  it('taking off nothing is not printed as adding', () => { expect(sums(B.liquidity({ base: 500, drawn: 0 }).steps)).not.toMatch(/\+ \$0m/); });
   // 1.5 wells a year for five years are 7.5 wells. The sum on the screen reads "2 * 5 = 8". Refuse a pace that is not whole, or print it.
-  it.fails('the sum under the five-year rule can be done by hand', () => { let shown = ''; try { shown = sums(R.fiveYearRule({ locations: 12, perYear: 1.5 }).steps); } catch { return; } expect(shown).not.toMatch(/2 \* 5 = 8/); });
+  it('the sum under the five-year rule can be done by hand', () => { let shown = ''; try { shown = sums(R.fiveYearRule({ locations: 12, perYear: 1.5 }).steps); } catch { return; } expect(shown).not.toMatch(/2 \* 5 = 8/); });
   // With no discounting the sum divides by 0%.
-  it.fails('no sum divides by zero', () => { expect(sums(N.inventory({ locations: 50, perYear: 10, each: 10, rate: 0 }).steps)).not.toMatch(/\/ 0%/); });
+  it('no sum divides by zero', () => { expect(sums(N.inventory({ locations: 50, perYear: 10, each: 10, rate: 0 }).steps)).not.toMatch(/\/ 0%/); });
 });

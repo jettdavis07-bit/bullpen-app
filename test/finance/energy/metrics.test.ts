@@ -157,6 +157,16 @@ describe('the comps table', () => {
   });
   it('writes a table with the median on its last line', () => { const t = c.table; if (t.type !== 'table') throw new Error('a table'); expect(t.rows).toHaveLength(M.PEERS.length + 1); expect(t.rows.at(-1)![0]).toBe('Median'); expect(t.rows.every((r) => r.length === t.head!.length)).toBe(true); });
   it('says so when a producer has more cash than debt', () => { const x = M.energyComps([{ ...M.PEERS[0], netDebt: -100 }]); expect(JSON.stringify(x.table)).toContain('net cash'); wellWritten(M.multiples({ ...M.PEERS[0], netDebt: -100 }).steps); });
+  it('has no multiple for a producer that holds more cash than its shares cost', () => {
+    const co = { equity: 100, netDebt: -500, ebitdax: 400, production: 40_000, proved: 150 }, m = M.multiples(co);
+    expect(m.ev).toBe(-400);
+    expect(m.measures).toEqual([]);
+    wellWritten(m.steps);
+    // It stands in the table with its value, and it does not pull the median down.
+    const x = M.energyComps([...M.PEERS, { ...M.PEERS[0], ...co, price: undefined, nav: undefined, freeCash: undefined, name: 'Test' }]);
+    expect(x.rows.at(-1)!.values.evEbitdax).toBeNull();
+    expect(x.median.evEbitdax).toBe(c.median.evEbitdax);
+  });
 });
 
 describe('what always holds', () => {

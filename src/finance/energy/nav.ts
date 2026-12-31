@@ -8,7 +8,7 @@ import { bisect, sum } from '~/core/num';
 import { $, pct } from '../events/words';
 import { about, allFinite, annuity, growthFactor, need, num, plus, ps, times, work, type Working } from '../tvm';
 import { area, NGL_OF_OIL, strip, valueWell, type Deck, type Prices, type Streams, type Well } from './well';
-import { at, DAYS, MCF_PER_BOE, notBelow, positive, share, whole, years as span } from './units';
+import { at, DAYS, MCF_PER_BOE, notBelow, positive, share, wells, whole, years as span } from './units';
 
 // ------------------------------------------------------------------------------------------------ inputs
 
@@ -102,20 +102,19 @@ export function runBase(b: Base, p: YearPrices, { rate = 0.1, mid = false }: Nav
 }
 
 export interface AreaYear { year: number; wells: number; /** What one well is worth on the day it is drilled. */ each: number; /** All of them, today, after the haircut. */ present: number }
-export interface AreaValue { name: string; rows: AreaYear[]; locations: number; keep: number; /** Years until the last one is drilled. */ years: number; /** Before and after the haircut. */ full: number; value: number }
-/** The wells still to drill in one area, at the pace the rigs allow. A well that would lose money is not drilled. */
+export interface AreaValue { name: string; /** The years in which wells are drilled. */ rows: AreaYear[]; locations: number; /** Fewer than all of them when a new well stops paying for good. */ drilled: number; keep: number; /** Years until the last one is drilled. */ years: number; /** Before and after the haircut. */ full: number; value: number }
+/** The wells still to drill in one area, at the pace the rigs allow. In a year when a new well would lose money none is drilled, and the places wait for a better one. */
 export function runArea(a: DrillArea, p: YearPrices, { rate = 0.1, mid = false }: NavOptions = {}): AreaValue {
   const r = a.rate ?? rate, prices = decks(p), flat = 12 * Math.max(listed(p.oil), listed(p.gas), listed(p.ngl)), seen = new Map<number, number>(), rows: AreaYear[] = [];
   // Once the price list has run out, every later well is worth the same.
   const worth = (after: number): number => { const key = Math.min(after, flat); if (!seen.has(key)) seen.set(key, Math.max(0, valueWell(a.well, prices, { rate: r, after: key }).npv)); return seen.get(key)!; };
   let left = a.locations;
-  for (let year = (a.begins ?? 0) + 1; left > 1e-9 && year <= 200; year++) {
-    const wells = Math.min(a.perYear, left), when = mid ? year - 0.5 : year, each = worth(Math.round(when * 12));
-    rows.push({ year, wells, each, present: (wells * each * a.keep) / growthFactor(r, when) });
-    left -= wells;
+  for (let year = (a.begins ?? 0) + 1; left > 1e-9 && year <= 400; year++) {
+    const count = Math.min(a.perYear, left), when = mid ? year - 0.5 : year, month = Math.round(when * 12), each = worth(month);
+    if (each > 0) { rows.push({ year, wells: count, each, present: (count * each * a.keep) / growthFactor(r, when) }); left -= count; } else if (month >= flat) break;
   }
   const value = sum(rows.map((x) => x.present));
-  return { name: a.name, rows, locations: a.locations, keep: a.keep, years: rows.length ? rows[rows.length - 1].year : 0, full: a.keep ? value / a.keep : 0, value };
+  return { name: a.name, rows, locations: a.locations, drilled: a.locations - left, keep: a.keep, years: rows.length ? rows[rows.length - 1].year : 0, full: a.keep ? value / a.keep : 0, value };
 }
 
 // ------------------------------------------------------------------------------------------------ adding it up
@@ -154,10 +153,20 @@ export function runNav(p: Producer, prices: YearPrices, o: NavOptions = {}): Nav
   const first = base.rows[0], each = (x: number): string => ps(x / p.shares);
   const steps: Working[] = [
     { ...work('Flowing wells', base.value, 'usdm', first ? `They bring in ${$(first.cash)} next year after running costs and fade from there. Discount each year at ${pct(rate)}, until they stop paying after ${span(base.rows.length)}.` : 'At this price the flowing wells do not pay for themselves.'), show: baseTable(base.rows) },
-    ...areas.map((a, i) => work(a.name, a.value, 'usdm', a.value > 0 ? `${whole(a.locations)} wells, ${whole(p.areas[i].perYear)} a year, so the last is ${span(a.years)} away. The first ones are worth ${$(a.rows[0].each)} each on the day they are drilled. ${a.keep < 1 ? `Count ${pct(a.keep)} of the total, for wells that disappoint.` : 'Nothing is taken off for risk.'}` : 'At this price a new well here does not earn back its cost, so none is drilled.', a.value > 0 && a.keep < 1 ? `${$(a.full)} * ${pct(a.keep)} = ${$(a.value)}` : undefined)),
+    ...areas.map((a, i) => work(a.name, a.value, 'usdm', areaWords(a, p.areas[i], prices, rate), a.value > 0 && a.keep < 1 ? `${$(a.full)} * ${pct(a.keep)} = ${$(a.value)}` : undefined)),
     ...n.steps,
   ];
   return { ...n, base, areas, undrilledFull, undrilled, overhead, steps, table: { type: 'table', head: ['', 'Value', 'A share'], rows: [...n.parts.map((x) => [x.label, $(x.value), each(x.value)]), ['Worth to shareholders', $(n.equity), each(n.equity)]], totals: [n.parts.length] } };
+}
+/** One area in words: how many wells, how far away the last one is, and what is taken off. */
+function areaWords(a: AreaValue, { perYear, begins = 0, well, rate: own }: DrillArea, prices: YearPrices, rate: number): string {
+  if (!a.drilled) {
+    // Whether the well at least gives the money back, on its best start.
+    const last = 12 * Math.max(listed(prices.oil), listed(prices.gas), listed(prices.ngl), begins + 1), back = Array.from({ length: last / 12 }, (_, i) => valueWell(well, decks(prices), { rate: 0, after: 12 * (i + 1) }).npv).some((x) => x > 0);
+    return back ? `At this price a new well here earns back its cost, but not ${pct(own ?? rate)} a year on top. So none is drilled.` : 'At this price a new well here does not earn back its cost, so none is drilled.';
+  }
+  const some = a.drilled < a.locations - 1e-9, idle = a.years - begins - a.rows.length;
+  return `${some ? `${whole(a.drilled)} of the ${wells(a.locations)} get drilled` : wells(a.locations)}, ${whole(perYear)} a year, so the last is ${span(a.years)} away.${idle > 0 ? ` In ${idle === 1 ? 'one of those years' : `${whole(idle)} of those years`} a new well would lose money, so the places wait.` : ''}${some ? ' After that a new well would lose money for good.' : ''} The first one is worth ${$(a.rows[0].each)} on the day it is drilled. ${a.keep < 1 ? `Count ${pct(a.keep)} of the total, for wells that disappoint.` : 'Nothing is taken off for risk.'}`;
 }
 function baseTable(rows: readonly BaseYear[]): Extract<Block, { type: 'table' }> {
   const some = rows.slice(0, 6), rest = rows.slice(6), line = (label: string, of: (r: BaseYear) => number) => [label, ...some.map(of), ...(rest.length ? [sum(rest.map(of))] : []), sum(rows.map(of))];
@@ -182,30 +191,31 @@ export interface Implied {
 /** What someone has to believe to pay today’s share price. */
 export function impliedByPrice(p: Producer, prices: YearPrices, o: NavOptions = {}): Implied {
   need(p.price !== undefined && p.price > 0, 'This works backward from a share price, so it needs one.');
-  const n = runNav(p, prices, o), ev = p.price! * p.shares + p.debt - p.cash, paid = ev - (n.firm - n.undrilled), of = sum(p.areas.map((a) => a.locations)), last = Math.max(0, ...n.areas.map((a) => a.years));
-  let left = Math.max(0, paid), wells = 0, years = 0;
+  const n = runNav(p, prices, o), ev = p.price! * p.shares + p.debt - p.cash, paid = ev - (n.firm - n.undrilled), of = sum(n.areas.map((a) => a.drilled)), last = Math.max(0, ...n.areas.map((a) => a.years));
+  let left = Math.max(0, paid), count = 0, years = 0;
   for (let year = 1; year <= last && left > 1e-9; year++) {
     const now = n.areas.flatMap((a) => a.rows.filter((r) => r.year === year)), value = sum(now.map((r) => r.present)), part = value > left ? left / value : 1;
-    wells += part * sum(now.map((r) => r.wells)); years += part; left -= part * value;
+    if (!now.length) continue;
+    count += part * sum(now.map((r) => r.wells)); years += part; left -= part * value;
   }
   const priced = p.base.mix.gas > 0.5 ? 'gas' : 'oil', gap = (x: number): number => runNav(p, { ...prices, [priced]: x }, o).perShare - p.price!, price = bisect(gap, 0, priced === 'oil' ? 300 : 50, 40), part = n.undrilled > 0 ? paid / n.undrilled : null, name = priced === 'oil' ? 'Oil' : 'Gas';
-  return { ev, paid, part, wells, of, years, price, priced, steps: [
+  return { ev, paid, part, wells: count, of, years, price, priced, steps: [
     work('What the market says the company is worth', ev, 'usdm', 'Multiply the share price by the shares and add net debt.', `${ps(p.price!)} * ${num(p.shares)}m + ${$(p.debt)} - ${$(p.cash)} = ${$(ev)}`),
     work('Left for undrilled wells', paid, 'usdm', `Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup.${paid <= 0 ? ' Nothing is left, so on these prices the undrilled wells come for free.' : ''}`, `${$(ev)} - ${n.firm - n.undrilled < 0 ? `(${$(n.firm - n.undrilled)})` : $(n.firm - n.undrilled)} = ${$(paid)}`),
-    ...(paid > 0 && part !== null ? [work('Wells that pays for', wells, 'int', part >= 1 ? `This NAV puts ${$(n.undrilled)} on all ${whole(of)} of them. The market pays more than that, so it expects better wells, more of them, or a higher price.` : `This NAV puts ${$(n.undrilled)} on ${whole(of)} wells. The market pays ${about(part)} of that, which covers the first ${whole(wells)}, or ${span(years)} of drilling.`)] : []),
-    ...(price !== null ? [work(`${name} price in the shares`, price, priced === 'oil' ? 'bbl' : 'mcf', `The other way to close the gap is the price. With ${priced} at ${ps(price)} for good and everything else the same, this NAV comes out at the share price.`)] : []),
+    ...(paid > 0 && part !== null ? [work('Wells that pays for', count, 'int', Math.abs(part - 1) < 0.0005 ? `This NAV puts ${$(n.undrilled)} on all ${whole(of)} of them, and the market pays the same. It expects about what this NAV does.` : part > 1 ? `This NAV puts ${$(n.undrilled)} on all ${whole(of)} of them. The market pays more than that, so it expects better wells, more of them, or a higher price.` : `This NAV puts ${$(n.undrilled)} on ${wells(of)}. The market pays ${about(part)} of that, which covers the first ${whole(count)}, or ${span(years)} of drilling.`)] : []),
+    ...(price !== null ? [work(`${name} price in the shares`, price, priced === 'oil' ? 'bbl' : 'mcf', `${part !== null && Math.abs(part - 1) < 0.0005 ? '' : 'The other way to close the gap is the price. '}With ${priced} at ${ps(price)} for good and everything else the same, this NAV comes out at the share price.`)] : []),
   ] };
 }
 
 /** The same question on the back of an envelope: what oil price, or how much less for undrilled wells, would close the gap on its own. All of it is for one share. */
-export function closeTheGap({ nav, price, oil, perDollar, undrilled }: { nav: number; price: number; /** The oil price in the NAV. */ oil: number; /** What a dollar on oil does to the NAV. */ perDollar: number; /** How much of the NAV is undrilled wells. */ undrilled?: number }): { gap: number; ratio: number; oil: number; undrilled: number | null; steps: Working[] } {
+export function closeTheGap({ nav, price, oil, perDollar, undrilled }: { nav: number; price: number; /** The oil price in the NAV. */ oil: number; /** What a dollar on oil does to the NAV. */ perDollar: number; /** How much of the NAV is undrilled wells. */ undrilled?: number }): { gap: number; ratio: number; /** Below zero when no oil price explains the gap. */ oil: number; undrilled: number | null; steps: Working[] } {
   positive('This needs a NAV, a share price, an oil price and what a dollar on oil is worth, all above zero.', nav, price, oil, perDollar);
   notBelow('What undrilled wells are worth is zero or more.', undrilled ?? 0);
-  const gap = nav - price, implied = oil - gap / perDollar, left = undrilled === undefined ? null : undrilled - gap;
+  const gap = nav - price, implied = oil - gap / perDollar, left = undrilled === undefined ? null : undrilled - gap, even = Math.abs(gap) < 0.005;
   return { gap, ratio: price / nav, oil: implied, undrilled: left, steps: [
-    work('The gap', gap, 'ps', `The shares trade at ${times(price / nav)} NAV. ${gap > 0 ? 'Someone who pays this price believes something worse than the model does.' : 'Someone who pays this price believes something better than the model does.'}`, `${ps(nav)} - ${ps(price)} = ${ps(gap)}`),
-    work('Oil price that closes it', implied, 'bbl', `Each dollar on oil moves the NAV by ${ps(perDollar)}. So this is the price that explains the whole gap, if it lasts for good.`, `${ps(oil)} - ${gap < 0 ? `(${ps(gap)})` : ps(gap)} / ${num(perDollar)} = ${ps(implied)}`),
-    ...(left !== null && gap > 0 ? [work('Undrilled wells that close it', left, 'ps', left > 0 ? `Or leave oil alone and believe less in the drilling. The model counts ${ps(undrilled!)} a share for undrilled wells, and this is what the market would be counting.` : 'Giving the undrilled wells no value at all would not close the gap, so something else is wrong as well.', `${ps(undrilled!)} - ${ps(gap)} = ${ps(left)}`)] : []),
+    work('The gap', gap, 'ps', `The shares trade at ${times(price / nav)} NAV. ${even ? 'The price and the model agree, so there is nothing to explain.' : gap > 0 ? 'Someone who pays this price believes something worse than the model does.' : 'Someone who pays this price believes something better than the model does.'}`, `${ps(nav)} - ${ps(price)} = ${ps(gap)}`),
+    ...(even ? [] : [work('Oil price that closes it', implied, 'bbl', `Each dollar on oil moves the NAV by ${ps(perDollar)}. ${implied >= 0 ? 'So this is the price that explains the whole gap, if it lasts for good.' : 'No price is that low, so oil alone cannot explain the gap.'}`, `${ps(oil)} - ${gap < 0 ? `(${ps(gap)})` : ps(gap)} / ${num(perDollar)} = ${ps(implied)}`)]),
+    ...(left !== null && gap > 0 && !even ? [work('Undrilled wells that close it', left, 'ps', left > 0 ? `Or leave oil alone and believe less in the drilling. The model counts ${ps(undrilled!)} a share for undrilled wells, and this is what the market would be counting.` : left > -0.005 ? 'Giving the undrilled wells no value at all closes the gap exactly.' : 'Giving the undrilled wells no value at all would not close the gap, so something else is wrong as well.', `${ps(undrilled!)} - ${ps(gap)} = ${ps(left)}`)] : []),
   ] };
 }
 
@@ -223,20 +233,20 @@ export function inventory({ locations, perYear, each, rate = 0.1, keep = 1 }: { 
   share('What counts is a share between 0% and 100%.', keep);
   const count = Math.ceil(locations / perYear - 1e-9), rows = Array.from({ length: count }, (_, i) => { const wells = Math.min(perYear, locations - i * perYear); return { year: i + 1, wells, present: (wells * each) / growthFactor(rate, i + 1) }; }), full = sum(rows.map((r) => r.present)), today = locations * each, even = Math.abs(count * perYear - locations) < 1e-9, a = perYear * each;
   return { years: count, value: full * keep, today, rows, steps: [
-    work('A year of drilling', a, 'usdm', `It drills ${whole(perYear)} wells a year, and each adds ${$(each)} on the day it is drilled.`, `${whole(perYear)} * ${$(each)} = ${$(a)}`),
-    work('Worth today', full, 'usdm', `That goes on for ${span(count)}. Discounted at ${pct(rate)}, it is worth ${about(full / today)} of the ${$(today)} it would be if they could all be drilled today.`, even ? `${$(a)} * (1 - 1 / (1 + ${pct(rate)})^${count}) / ${pct(rate)} = ${$(full)}` : undefined),
+    work('A year of drilling', a, 'usdm', `It drills ${wells(perYear)} a year, and each adds ${$(each)} on the day it is drilled.`, `${whole(perYear)} * ${$(each)} = ${$(a)}`),
+    work('Worth today', full, 'usdm', `That goes on for ${span(count)}. ${rate ? `Discounted at ${pct(rate)}, it is worth ${about(full / today)} of the ${$(today)} it would be if they could all be drilled today.` : 'At a rate of 0% waiting costs nothing, so it is worth as much as if they could all be drilled today.'}`, even ? rate ? `${$(a)} * (1 - 1 / (1 + ${pct(rate)})^${count}) / ${pct(rate)} = ${$(full)}` : `${$(a)} * ${count} = ${$(full)}` : undefined),
     ...(keep < 1 ? [work('After the haircut', full * keep, 'usdm', `Count ${pct(keep)}, because some wells disappoint and some never get drilled.`, `${$(full)} * ${pct(keep)} = ${$(full * keep)}`)] : []),
   ] };
 }
 
-/** Why a producer’s value moves more than the oil price, and its shares more again. */
-export function priceLever({ kept, cost, wells, debt, move }: { /** Dollars a barrel after royalty and production tax. */ kept: number; /** Dollars a barrel to drill and run the wells. */ cost: number; /** What the wells are worth today, in millions. */ wells: number; debt: number; /** The change in price, as a fraction. */ move: number }): { margin: number; wells: number; shares: number | null; after: { kept: number; margin: number; wells: number; equity: number }; steps: Working[] } {
+/** Why a producer’s value moves more than the oil price, and its shares more again. Wells that lose money on every barrel get shut, so they are worth nothing and not less, and shareholders cannot lose more than all they have. */
+export function priceLever({ kept, cost, wells, debt, move }: { /** Dollars a barrel after royalty and production tax. */ kept: number; /** Dollars a barrel to drill and run the wells. */ cost: number; /** What the wells are worth today, in millions. */ wells: number; debt: number; /** The change in price, as a fraction. */ move: number }): { margin: number; wells: number; shares: number | null; after: { kept: number; margin: number; wells: number; equity: number; /** What the lenders do not get back out of the wells. */ short: number }; steps: Working[] } {
   need(allFinite(kept, cost, wells, debt, move) && kept > cost && cost >= 0 && wells > 0, 'A barrel has to leave something after its costs for this to mean anything.');
-  const margin = kept - cost, then = kept * (1 + move), next = then - cost, change = next / margin - 1, value = wells * (1 + change), equity = wells - debt, later = value - debt, shares = equity > 0 ? later / equity - 1 : null, verb = (x: number): Rich => (x < 0 ? 'falls' : 'rises');
-  return { margin: change, wells: change, shares, after: { kept: then, margin: next, wells: value, equity: later }, steps: [
+  const margin = kept - cost, then = kept * (1 + move), next = then - cost, change = next / margin - 1, shut = next <= 0, value = shut ? 0 : wells * (1 + change), equity = wells - debt, later = Math.max(0, value - debt), short = Math.max(0, debt - value), shares = equity > 0 ? later / equity - 1 : null, verb = (x: number): Rich => (x < 0 ? 'falls' : 'rises');
+  return { margin: change, wells: value / wells - 1, shares, after: { kept: then, margin: next, wells: value, equity: later, short }, steps: [
     work('Change in the margin', change, 'pct', `What the company keeps goes from ${ps(kept)} to ${ps(then)} a barrel. The cost stays at ${ps(cost)}, so the margin ${verb(change)} from ${ps(margin)} to ${ps(next)}.`, `${ps(next)} / ${ps(margin)} - 1 = ${pct(change)}`),
-    work('Value of the wells', value, 'usdm', 'If the new price lasts, the value of the wells moves with the margin.', `${$(wells)} * ${change < 0 ? `(1 - ${pct(-change)})` : `(1 + ${pct(change)})`} = ${$(value)}`),
-    ...(shares === null ? [] : [work('Change for shareholders', shares, 'pct', `The debt stays at ${$(debt)}. What is left for shareholders goes from ${$(equity)} to ${$(later)}.`, `${$(later)} / ${$(equity)} - 1 = ${pct(shares)}`)]),
+    shut ? work('Value of the wells', value, 'usdm', 'A barrel leaves nothing any more, so the wells get shut. That makes them worth nothing, and not less than nothing.') : work('Value of the wells', value, 'usdm', 'If the new price lasts, the value of the wells moves with the margin.', `${$(wells)} * ${change < 0 ? `(1 - ${pct(-change)})` : `(1 + ${pct(change)})`} = ${$(value)}`),
+    ...(shares === null ? [] : [work('Change for shareholders', shares, 'pct', `The debt stays at ${$(debt)}. ${short > 0 ? `That is ${$(short)} more than the wells are worth now, so the lenders are short and nothing is left for shareholders.` : `What is left for shareholders goes from ${$(equity)} to ${$(later)}.`}`, `${$(later)} / ${$(equity)} - 1 = ${pct(shares)}`)]),
   ] };
 }
 

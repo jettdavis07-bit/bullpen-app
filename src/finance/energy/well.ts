@@ -6,7 +6,7 @@
 import type { Block, ChartSpec } from '~/core/exercise';
 import { bisect, sum } from '~/core/num';
 import { $, pct } from '../events/words';
-import { effectiveRate, irr, need, nominalRate, npv, num, plus, ps, work, type Working } from '../tvm';
+import { effectiveRate, irrReport, need, nominalRate, npv, num, plus, ps, work, type Working } from '../tvm';
 import { curveFrom, monthly, type Curve } from './decline';
 import { at, boe, months as spell, notBelow, positive, share, usd, whole, years as span } from './units';
 
@@ -172,7 +172,8 @@ export function runWell(w: Well, p: Prices, when: When = {}): WellRun {
   const plug = (w.plugging ?? 0) * w.working, worth = v.npv + spent, perBarrel = (x: number): number => (all.boe ? (x * 1e6) / (all.boe * w.working) : 0);
   let left = -spent, payback: number | null = spent > 0 ? null : 0;
   for (const m of v.months) { left += m.cash; if (payback === null && left >= 0) payback = m.month; }
-  const each = spent > 0 ? irr(v.flows) : null, yearly = each === null ? null : effectiveRate(each * 12, 12), life = v.months.length / 12, netEur = all.boe * w.working * (1 - w.royalty);
+  // Sealing the well comes last, so the cash changes direction twice and two rates can fit. The highest one is the well’s return. The other is what the cost of sealing it does to a rate far below zero.
+  const each = spent > 0 ? irrReport(v.flows).all.at(-1) ?? null : null, yearly = each === null ? null : effectiveRate(each * 12, 12), life = v.months.length / 12, netEur = all.boe * w.working * (1 - w.royalty);
   const multiple = spent > 0 ? all.cash / spent : null, perDollar = spent > 0 ? v.npv / spent : null;
   const margin: Margin = { sales: perBarrel(all.sales), royalty: perBarrel(all.royalty), taxes: perBarrel(all.taxes), running: perBarrel(all.running), moving: perBarrel(all.moving), netback: perBarrel(all.cash) };
   return {
@@ -181,9 +182,9 @@ export function runWell(w: Well, p: Prices, when: When = {}): WellRun {
     steps: [
       work('Barrels over its life', all.boe, 'int', v.months.length ? `The well runs for ${span(life)} and makes ${whole(all.boe)} barrels of oil equivalent. Then it stops paying for itself, or the forecast ends.` : 'At these prices the well never pays for itself, so it is not worth running.'),
       { ...work('Cash after running costs', all.cash, 'usdm', 'Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.', `${plus([all.sales, -all.royalty, -all.taxes, -all.running, -all.moving])} = ${$(all.cash)}`), show: wellTable(years) },
-      work('Worth today', worth, 'usdm', `Discount each month at ${pct(rate)} a year.${plug ? ` The ${$(plug)} it costs to seal the well at the end is in here too.` : ''}`),
+      work('Worth today', worth, 'usdm', `Discount each month at ${pct(rate)} a year.${plug ? w.working < 1 ? ` The company’s ${$(plug)} of the cost of sealing the well at the end is in here too.` : ` The ${$(plug)} it costs to seal the well at the end is in here too.` : ''}`),
       ...(spent > 0 ? [
-        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} the well costs. ${v.npv > 0 ? 'What is left is what drilling it adds.' : 'It costs more than it brings back.'}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
+        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} ${w.working < 1 ? `the company pays for its ${pct(w.working)} of the well` : 'the well costs'}. ${v.npv > 0 ? 'What is left is what drilling it adds.' : 'It costs more than it brings back.'}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
         ...(yearly !== null ? [work('IRR', yearly, 'pct', 'At this yearly rate, the cash is worth exactly what the well cost. Shale wells give money back early, so the rate can look huge on a small gain.')] : []),
         ...(payback !== null ? [work('Payback', payback, 'num', `The money is back after ${spell(payback)} of sales.`)] : []),
         work('For each dollar spent', perDollar!, 'num', v.npv >= 0 ? `Each dollar put into this well adds ${ps(perDollar!)} of value on top of itself.` : `Each dollar put into this well loses ${ps(-perDollar!)} of value.`, `${$(v.npv)} / ${$(spent)} = ${num(perDollar!)}`),
@@ -207,7 +208,7 @@ export function monthSteps(run: WellRun, month = 1): Working[] {
   return [
     work('Sales', m.sales, 'usdm', `In month ${month} the well makes ${[m.oil ? `${whole(m.oil)} barrels of oil` : '', m.dryGas ? `${whole(m.dryGas)} mcf of gas to sell` : '', m.ngl ? `${whole(m.ngl)} barrels of NGLs` : ''].filter(Boolean).join(', ')}.${w.working < 1 ? ` This is the company’s ${pct(w.working)} of the sales.` : ''}`),
     work('Royalty', m.royalty, 'usdm', `The owners of the minerals take ${pct(w.royalty)} of sales before any cost comes off.`, `${$(m.sales)} * ${pct(w.royalty)} = ${$(m.royalty)}`),
-    work('Taxes', m.taxes, 'usdm', 'The state takes a share of what is left, for production tax and property tax.'),
+    work('Taxes', m.taxes, 'usdm', w.adValorem ? 'The state and the county take a share of what is left, for production tax and property tax.' : 'The state takes a share of what is left as production tax.'),
     work('Running and moving', m.running + m.moving, 'usdm', 'Then come the pumps, the crew, the water, and the pipe or truck that takes it away.', `${plus([m.running, m.moving])} = ${$(m.running + m.moving)}`),
     work('Cash', m.cash, 'usdm', 'What is left is the company’s, before head office, interest and income tax.', `${plus([m.sales, ...off])} = ${$(m.cash)}`),
   ];

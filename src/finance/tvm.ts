@@ -26,7 +26,7 @@ export const num = (x: number, decimals = 2): string => say(x, 'num', decimals);
 /** A percentage that only has to give the size of something: "6.7%". */
 export const about = (x: number): string => say(x, 'pct', 1);
 /** "$50m - $20m + $5m": a sum as a person writes it, whatever the signs. */
-export const plus = (xs: readonly number[], write: (x: number) => string = $): string => xs.map((x, i) => (i === 0 ? write(x) : `${x < 0 ? '-' : '+'} ${write(Math.abs(x))}`)).join(' ');
+export const plus = (xs: readonly number[], write: (x: number) => string = $): string => xs.map((x, i) => (i === 0 ? write(x) : `${x < 0 || Object.is(x, -0) ? '-' : '+'} ${write(Math.abs(x))}`)).join(' ');
 export const sh = (x: number): string => say(x, 'shares', Math.abs(x * 10 - Math.round(x * 10)) < 1e-6 ? 1 : 2);
 
 const needRate = (rate: number): void => need(Number.isFinite(rate) && rate > -1, 'A rate has to be above -100%.');

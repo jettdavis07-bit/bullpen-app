@@ -61,7 +61,7 @@ export function settle(h: Hedge, market: number, local = market): { hedge: numbe
   return { hedge, realized, steps: [
     work('What the hedge pays', paid, 'ps', says()),
     ...(premium ? [work('After the premium', hedge, 'ps', 'Take off what the hedge cost to buy.', `${plus([paid, -premium], ps)} = ${ps(hedge)}`)] : []),
-    work('What the barrel brings in', realized, 'ps', 'The barrel is sold at the market price as always. Add what the hedge pays, or take off what it costs.', `${plus([local, hedge], ps)} = ${ps(realized)}`),
+    work('What the barrel brings in', realized, 'ps', `The barrel is sold at the ${local === market ? 'market price' : `local price of ${ps(local)}`} as always. Add what the hedge pays, or take off what it costs.`, `${plus([local, hedge], ps)} = ${ps(realized)}`),
   ] };
 }
 
@@ -78,10 +78,10 @@ export interface Realized { /** Millions. */ sales: number; settled: number; tot
 export function realizedPrice({ volume, hedged, hedge, market, local = market }: { volume: number; hedged: number; hedge: Hedge; market: number; local?: number }): Realized {
   positive('This needs barrels to sell.', volume);
   notBelow('What is hedged is zero or more.', hedged);
-  const each = payoff(hedge, market, local), sales = volume * local, settled = hedged * each, total = sales + settled, average = total / volume, extra = Math.max(0, hedged - volume), extraMade = extra * each, hedgedShare = hedged / volume;
+  const each = payoff(hedge, market, local), sales = volume * local, settled = hedged * each, total = sales + settled, average = total / volume, extra = Math.max(0, hedged - volume), extraMade = extra * each, hedgedShare = hedged / volume, here = local === market ? 'market' : 'local';
   return { sales, settled, total, average, hedgedShare, extra, extraMade, steps: [
-    work('Sales at the market price', sales, 'usdm', `All ${num(volume)}m barrels are sold at the market price of ${ps(local)}. The hedge is a separate contract and no oil moves under it.`, `${num(volume)} * ${ps(local)} = ${$(sales)}`),
-    work('Paid by the hedge', settled, 'usdm', `The hedge covers ${num(hedged)}m barrels and ${each >= 0 ? `pays ${ps(each)}` : `costs ${ps(-each)}`} on each.`, `${num(hedged)} * ${each < 0 ? `(${ps(each)})` : ps(each)} = ${$(settled)}`),
+    work(`Sales at the ${here} price`, sales, 'usdm', `All ${num(volume)}m barrels are sold at the ${here} price of ${ps(local)}. The hedge is a separate contract and no oil moves under it.`, `${num(volume)} * ${ps(local)} = ${$(sales)}`),
+    work('Paid by the hedge', settled, 'usdm', `${local === market ? '' : hedge.kind === 'basis' ? `The hedge settles on the gap between that and the benchmark, which is at ${ps(market)}. ` : `The hedge settles on the benchmark, which is at ${ps(market)}. `}${local === market ? 'The hedge' : 'It'} covers ${num(hedged)}m barrels and ${each >= 0 ? `pays ${ps(each)}` : `costs ${ps(-each)}`} on each.`, `${num(hedged)} * ${each < 0 ? `(${ps(each)})` : ps(each)} = ${$(settled)}`),
     work('Average price', average, 'ps', `Divide what came in by the barrels sold. ${about(hedgedShare)} of them ${hedged === 1 ? 'was' : 'were'} hedged.`, `${$(total)} / ${num(volume)}m = ${ps(average)}`),
     ...(extra > 1e-12 ? [work(extraMade < 0 ? 'Lost on barrels it never had' : 'Made on barrels it never had', Math.abs(extraMade), 'usdm', `It hedged ${num(extra)}m barrels more than it produced. There is no sale to set against those, so they are a bet on the price${extraMade < 0 ? ', and this one lost' : ''}.`, `${num(extra)} * ${ps(Math.abs(each))} = ${$(Math.abs(extraMade))}`)] : []),
   ] };
@@ -99,24 +99,28 @@ export function hedgeBook({ produced, positions, markets, locals }: { produced: 
     return { quarter: i + 1, market, produced: q, covered, share: covered / q, settled, realized: local + settled / q };
   });
   const settled = sum(rows.map((r) => r.settled)), all = sum(rows.map((r) => r.produced)), covered = sum(rows.map((r) => r.covered)), over = rows.filter((r) => r.share > 1 + 1e-9).map((r) => r.quarter), first = rows[0], end = rows[rows.length - 1];
+  // A put that was bought never costs more than its premium. A swap, a collar or a three-way can cost money on barrels that were never produced.
+  const owing = (r: BookQuarter): number => sum(positions.filter((p) => p.hedge.kind !== 'basis' && p.hedge.kind !== 'put').map((p) => p.volumes[r.quarter - 1] ?? 0)), bare = rows.filter((r) => owing(r) > r.produced * (1 + 1e-9)), swaps = positions.some((p) => p.hedge.kind === 'swap');
+  const premiums = sum(rows.map((r) => sum(positions.map((p) => (p.volumes[r.quarter - 1] ?? 0) * ('premium' in p.hedge ? p.hedge.premium ?? 0 : 0))))), moved = settled + premiums;
+  const cost = moved >= 0 ? 'What the hedges paid does not cover their premiums. That is what the protection cost.' : `The hedges cost the company money, and its barrels sold for more ${bare.length ? 'too. That does not make up for all of it, because some of the hedged barrels were never produced' : 'to make up for it'}${premiums > 0 ? '. The premiums come on top' : ''}.`;
   return { rows, settled, share: covered / all, over, table: { type: 'table', head: ['', ...rows.map((r) => `Quarter ${r.quarter}`)], rows: [['Market price', ...rows.map((r) => fmt(r.market, 'ps'))], ['Produced (m bbl)', ...rows.map((r) => fmt(r.produced, 'num'))], ['Hedged', ...rows.map((r) => fmt(r.share, 'pct'))], ['Paid by hedges', ...rows.map((r) => fmt(r.settled, 'usdm'))], ['Price after hedges', ...rows.map((r) => fmt(r.realized, 'ps'))]], totals: [4] }, steps: [
     work('Share hedged', covered / all, 'pct', `Compare barrels under a hedge with barrels produced.${rows.length > 1 && first.share > end.share + 0.005 ? ` It goes from ${about(first.share)} in the first quarter to ${about(end.share)} in the last, so the protection runs out over time.` : ''}`, `${num(covered)} / ${num(all)} = ${about(covered / all)}`),
-    ...(over.length ? [work('Quarters with too much hedged', over.length, 'int', `In ${over.length === 1 ? `quarter ${over[0]}` : 'these quarters'} the company hedged more than it produced. If prices rise it owes money on barrels it never had to sell.`)] : []),
-    work('Paid by the hedges', settled, 'usdm', settled >= 0 ? 'Add up every quarter. This is cash on top of what the barrels sold for.' : 'Add up every quarter. The hedges cost the company money, and its barrels sold for more to make up for it.', rows.length <= 8 ? `${plus(rows.map((r) => r.settled))} = ${$(settled)}` : undefined),
+    ...(over.length ? [work('Quarters with too much hedged', over.length, 'int', `In ${over.length === 1 ? `quarter ${over[0]}` : 'these quarters'} the company hedged more than it produced. ${bare.length ? `If prices rise ${swaps ? '' : 'above the cap '}it owes money on barrels it never had to sell.` : 'Puts cost no more than their premium when prices rise. Without barrels to sell they are still a bet that prices fall.'}`)] : []),
+    work('Paid by the hedges', settled, 'usdm', `Add up every quarter. ${settled > 0 ? 'This is cash on top of what the barrels sold for.' : settled < 0 ? cost : 'In the end the hedges neither paid nor cost anything.'}`, rows.length <= 8 ? `${plus(rows.map((r) => r.settled))} = ${$(settled)}` : undefined),
   ] };
 }
 
 /**
  * What a hedge is worth today, in simple form: what it would pay if every forward price came true, discounted.
  * An option is worth more than this, because prices may move before it settles. That part is left out, and the working says so.
+ * A premium is still to be paid here, on the day the hedge settles, as everywhere in this file. Leave it out of the hedge once it has been paid.
  */
 export function markToMarket({ hedge, volumes, forwards, rate = 0.05 }: { hedge: Exclude<Hedge, { kind: 'basis' }>; /** Millions of barrels a quarter. */ volumes: readonly number[]; forwards: readonly number[]; /** Per year. */ rate?: number }): { value: number; rows: { quarter: number; forward: number; each: number; cash: number; present: number }[]; steps: Working[] } {
   need(volumes.length > 0 && forwards.length > 0, 'This needs barrels and a forward price for at least one quarter.');
   notBelow('Hedged barrels are zero or more.', ...volumes);
-  // A premium that has been paid is gone, so it is not part of what the hedge is worth now.
-  const bare: Hedge = hedge.kind === 'swap' ? hedge : { ...hedge, premium: 0 }, rows = volumes.map((v, i) => { const forward = at(forwards, i), each = payoff(bare, forward), cash = v * each; return { quarter: i + 1, forward, each, cash, present: cash / growthFactor(rate, (i + 1) / 4) }; }), cash = sum(rows.map((r) => r.cash)), value = sum(rows.map((r) => r.present));
+  const premium = hedge.kind === 'swap' ? 0 : hedge.premium ?? 0, rows = volumes.map((v, i) => { const forward = at(forwards, i), each = payoff(hedge, forward), cash = v * each; return { quarter: i + 1, forward, each, cash, present: cash / growthFactor(rate, (i + 1) / 4) }; }), cash = sum(rows.map((r) => r.cash)), value = sum(rows.map((r) => r.present));
   return { value, rows, steps: [
-    { ...work('If forward prices come true', cash, 'usdm', `Each quarter, take what the hedge would pay at the forward price and multiply by the barrels. ${hedge.kind === 'swap' ? 'A swap is worth something when forward prices are below its fixed price.' : 'This is only what the options would pay if prices went exactly there.'}`, rows.length <= 8 ? `${plus(rows.map((r) => r.cash))} = ${$(cash)}` : undefined), show: { type: 'table', head: ['', ...rows.map((r) => `Quarter ${r.quarter}`)], rows: [['Forward price', ...rows.map((r) => fmt(r.forward, 'ps'))], ['Pays for each barrel', ...rows.map((r) => fmt(r.each, 'ps'))], ['Pays in all', ...rows.map((r) => fmt(r.cash, 'usdm'))], ['Worth today', ...rows.map((r) => fmt(r.present, 'usdm'))]], totals: [3] } },
+    { ...work('If forward prices come true', cash, 'usdm', `Each quarter, take what the hedge would pay at the forward price and multiply by the barrels. ${hedge.kind === 'swap' ? 'A swap is worth something when forward prices are below its fixed price.' : `This is only what the options would pay if prices went exactly there.${premium ? ` The premium of ${ps(premium)} on each barrel is still to be paid, so it comes off.` : ''}`}`, rows.length <= 8 ? `${plus(rows.map((r) => r.cash))} = ${$(cash)}` : undefined), show: { type: 'table', head: ['', ...rows.map((r) => `Quarter ${r.quarter}`)], rows: [['Forward price', ...rows.map((r) => fmt(r.forward, 'ps'))], ['Pays for each barrel', ...rows.map((r) => fmt(r.each, 'ps'))], ['Pays in all', ...rows.map((r) => fmt(r.cash, 'usdm'))], ['Worth today', ...rows.map((r) => fmt(r.present, 'usdm'))]], totals: [3] } },
     work('Worth today', value, 'usdm', `Discount each quarter at ${pct(rate)} a year. ${value > 0 ? 'This is an asset, and it goes into a net asset value on its own line.' : value < 0 ? 'This is something the company owes, and it comes off a net asset value.' : 'It is worth nothing at these prices.'}${hedge.kind === 'swap' ? '' : ' A bank would pay more for the options the company owns, and ask more for the ones it sold, because prices can still move.'}`),
   ] };
 }

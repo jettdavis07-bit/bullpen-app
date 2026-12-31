@@ -88,6 +88,18 @@ describe('what always holds', () => {
     expect(many('irr', 40, (rng) => { const w = some(rng), p = prices(rng), r = W.runWell(w, p); if (r.irr === null) return []; found++; const v = W.valueWell(w, p, { rate: r.irr }).npv; return Math.abs(v) < 1e-6 * w.cost ? [] : [`${v} at ${r.irr}`]; })).toEqual([]);
     expect(found).toBeGreaterThan(25);
   });
+  it('sealing the well at the end can leave two rates that fit, and the one on the cash that comes first is the return', () => {
+    let found = 0;
+    expect(many('quick', 60, (rng) => {
+      const w: W.Well = { ...some(rng), cost: rng.float(0.5, 2), wait: 0, plugging: rng.float(0.2, 2) }, p = prices(rng), r = W.runWell(w, p);
+      if (r.irr === null) return [];
+      found++;
+      // Nothing above the return fits: from there on the well is worth less than it cost, however high the rate.
+      const worth = (rate: number) => npv(W.perMonth(rate), r.flows);
+      return [...(Math.abs(worth(r.irr)) < 1e-6 ? [] : ['does not fit']), ...([1.02, 1.2, 2, 5, 20, 100].every((k) => worth((1 + r.irr!) * k - 1) < 0) ? [] : ['a higher rate fits as well'])];
+    })).toEqual([]);
+    expect(found).toBeGreaterThan(40);
+  });
   it('at the breakeven price the net present value at 10% is zero', () => {
     expect(many('breakeven', 25, (rng) => {
       const w = some(rng), p = prices(rng), of = w.oil && rng.chance(0.5) ? 'oil' as const : 'gas' as const, b = W.breakeven(w, p, { of }).price;

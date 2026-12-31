@@ -29,6 +29,8 @@ const counted = (one: string) => (x: number, decimals = 1): string => { const n 
 /** "1 year", "2.5 years". */
 export const years = counted('year');
 export const months = counted('month');
+/** "1 well", "1,200 wells". */
+export const wells = (x: number): string => { const n = whole(x); return `${n} well${n === '1' ? '' : 's'}`; };
 
 export const positive = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x > 0), words);
 export const notBelow = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x >= 0), words);

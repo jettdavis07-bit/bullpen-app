@@ -4,9 +4,10 @@
  */
 import type { Block, Rich } from '~/core/exercise';
 import { bisect, sum } from '~/core/num';
+import { list } from '~/core/fmt';
 import { $, pct } from '../events/words';
 import { about, allFinite, discountTable, need, npv, num, plus, ps, times, work, type Working } from '../tvm';
-import { mm, notBelow, positive, share, whole, years as span } from './units';
+import { mm, notBelow, positive, share, wells, whole, years as span } from './units';
 
 // ------------------------------------------------------------------------------------------------ the classes
 
@@ -47,10 +48,11 @@ export function secPrice(firsts: readonly number[]): { price: number; steps: Wor
 /** How many undrilled wells can count as proved: only the ones there is a plan and money for. */
 export function fiveYearRule({ locations, perYear, years = 5 }: { locations: number; perYear: number; years?: number }): { counted: number; left: number; steps: Working[] } {
   notBelow('Locations, wells a year and years are zero or more.', locations, perYear, years);
+  need([locations, perYear, years].every(Number.isInteger), 'Locations, wells a year and years are whole numbers.');
   const room = perYear * years, counted = Math.min(locations, room), left = locations - counted;
   return { counted, left, steps: [
-    work('Can be drilled in time', room, 'int', `The plan drills ${whole(perYear)} wells a year, and the rule looks ${span(years)} ahead.`, `${whole(perYear)} * ${num(years)} = ${whole(room)}`),
-    work('Counted as proved', counted, 'int', left > 0 ? `The other ${whole(left)} stay out. The rock may be just as good, but no money stands behind them.` : 'All of them fit inside the plan, so all of them can count.', left > 0 ? `${whole(locations)} - ${whole(left)} = ${whole(counted)}` : undefined),
+    work('Can be drilled in time', room, 'int', `The plan drills ${wells(perYear)} a year, and the rule looks ${span(years)} ahead.`, `${whole(perYear)} * ${num(years)} = ${whole(room)}`),
+    work('Counted as proved', counted, 'int', left > 0 ? `The other ${left === 1 ? 'one stays' : `${whole(left)} stay`} out. The rock may be just as good, but no money stands behind ${left === 1 ? 'it' : 'them'}.` : 'All of them fit inside the plan, so all of them can count.', left > 0 ? `${whole(locations)} - ${whole(left)} = ${whole(counted)}` : undefined),
   ] };
 }
 
@@ -75,13 +77,14 @@ export function fading({ first, decline, rate = 0.1 }: { /** Cash over the next 
   return { value, steps: [work('Worth today', value, 'usdm', `The cash shrinks ${pct(decline)} a year for good. Divide the first year by the discount rate plus the decline.`, `${$(first)} / (${pct(rate)} + ${pct(decline)}) = ${$(value)}`)] };
 }
 
-/** What a buyer would count of each class. Use a haircut or a higher discount rate, and never both on the same barrels. */
+/** What a buyer would count of each class. Use a haircut or a higher discount rate, and never both on the same barrels. A class worth less than nothing counts for nothing, because nobody has to go on with it. */
 export function haircut(parts: readonly { category: CategoryId; value: number; keep?: number }[]): { rows: { category: Category; value: number; keep: number; counted: number }[]; value: number; counted: number; steps: Working[] } {
   need(parts.length > 0 && allFinite(...parts.map((p) => p.value)), 'Give the value of at least one class.');
   share('What a buyer counts is a share between 0% and 100%.', ...parts.map((p) => p.keep ?? 1));
-  const rows = parts.map((p) => { const category = categoryOf(p.category), keep = p.keep ?? category.keep; return { category, value: p.value, keep, counted: p.value * keep }; }), value = sum(rows.map((r) => r.value)), counted = sum(rows.map((r) => r.counted));
+  const rows = parts.map((p) => { const category = categoryOf(p.category), keep = p.keep ?? category.keep; return { category, value: p.value, keep, counted: Math.max(0, p.value) * keep }; }), value = sum(rows.map((r) => r.value)), counted = sum(rows.map((r) => r.counted));
   return { rows, value, counted, steps: [
-    ...rows.map((r) => work(r.category.short, r.counted, 'usdm', r.keep === 1 ? 'These are flowing or as good as flowing, so they count in full.' : `Count ${pct(r.keep)}. ${r.category.what}`, `${$(r.value)} * ${pct(r.keep)} = ${$(r.counted)}`)),
+    ...rows.map((r) => r.value < 0 ? work(r.category.short, r.counted, 'usdm', `These would lose ${$(-r.value)}. Nobody has to go on with them, so they count for nothing.`)
+      : work(r.category.short, r.counted, 'usdm', r.keep < 1 ? `Count ${pct(r.keep)}. ${r.category.what}` : r.category.id === 'pdp' ? 'These are flowing, so they count in full.' : `Count all of it. ${r.category.what}`, `${$(r.value)} * ${pct(r.keep)} = ${$(r.counted)}`)),
     work('What to pay for', counted, 'usdm', `Add them up. The report itself says ${$(value)}, as if every well were certain to be paid for, drilled on time and good.`, `${plus(rows.map((r) => r.counted))} = ${$(counted)}`),
   ] };
 }
@@ -135,18 +138,26 @@ export function reserveReport(groups: readonly Group[], price: number, rate = 0.
     work(rate === 0.1 ? 'PV-10' : 'Value of proved', pv10, 'usdm', 'Add up what they are worth. Probable and possible barrels stay out of this number.', `${plus(sure.map((r) => r.value))} = ${$(pv10)}`),
   ] };
 }
-export interface Move { category: Category; before: GroupValue; after: GroupValue; /** As fractions. Null when there was nothing before. */ volume: number | null; value: number | null; why: Rich }
+export interface Move { category: Category; before: GroupValue; after: GroupValue; /** As fractions. Null when there was nothing before. */ volume: number | null; /** Null as well when it was worth less than nothing before, because a change cannot be a share of that. */ value: number | null; why: Rich }
 /** What a new price does to every class. The closer a class is to not paying, the harder it is hit. */
 export function priceMove(groups: readonly Group[], from: number, to: number, rate = 0.1): { rows: Move[]; before: ReserveReport; after: ReserveReport; say: Rich } {
-  const before = reserveReport(groups, from, rate), after = reserveReport(groups, to, rate), change = (a: number, b: number) => (a ? b / a - 1 : null), down = to < from;
+  const before = reserveReport(groups, from, rate), after = reserveReport(groups, to, rate), change = (a: number, b: number) => (a > 0 ? b / a - 1 : null), down = to < from;
   const rows = before.rows.map((b, i): Move => {
     const a = after.rows[i], id = b.category.id, gone = b.counts && !a.counts, back = !b.counts && a.counts, moved = Math.abs(b.years - a.years);
     const why = !b.counts && !a.counts ? 'It does not pay at either price.' : gone ? 'It no longer earns back what it costs, so all of it drops out.' : back ? 'It earns back its cost at the new price, so it comes onto the list.'
       : from === to ? 'The price did not move.' : a.value < 0 ? `It still earns back its cost, but not ${pct(rate)} a year on top, so a buyer would give nothing for it.` : id === 'pdp' || id === 'pdnp' ? `Each barrel leaves ${down ? 'less' : 'more'}${moved ? `, and the wells stop paying ${span(moved)} ${down ? 'sooner' : 'later'}` : ''}.` : `Each barrel leaves ${down ? 'less' : 'more'} and the cost of drilling stays the same, so ${down ? 'the loss' : 'the gain'} lands on what was left after it.`;
     return { category: b.category, before: b, after: a, volume: change(b.volume, a.volume), value: change(b.value, a.value), why };
   });
-  const price = to / from - 1, value = change(before.pv10, after.pv10);
-  return { rows, before, after, say: value === null || price === 0 ? 'There is no change to compare.' : `The price ${price < 0 ? 'falls' : 'rises'} ${about(Math.abs(price))}. Proved reserves go from ${mm(before.proved)} to ${mm(after.proved)}, and the PV-10 ${value < 0 ? 'falls' : 'rises'} ${about(Math.abs(value))}. Costs do not move with the price, so value always moves more.` };
+  const price = to / from - 1, value = change(before.pv10, after.pv10), worth = rate === 0.1 ? 'PV-10' : 'value of proved';
+  const barrels = Math.abs(after.proved - before.proved) < 0.005 ? `Proved reserves stay at ${mm(before.proved)}` : `Proved reserves go from ${mm(before.proved)} to ${mm(after.proved)}`;
+  // Wells that earn back their cost and still lose at 10% count as barrels and take value off, so a class that joins or leaves the list can turn the total the other way.
+  const why = value !== null && price * value > 0 && Math.abs(value) > Math.abs(price) ? 'Costs do not move with the price, so value moves more.' : `Wells that earn back their cost, but not ${pct(rate)} a year on top, count as barrels and take value away. That is why the total can go its own way when they join the list or leave it.`;
+  return { rows, before, after, say: from === to ? 'The price did not move, so there is no change to compare.'
+    : !before.proved && !after.proved ? 'No proved class pays at either price, so there are no proved reserves to compare.'
+    : !before.proved ? `At ${ps(from)} no proved class pays, so there are no proved reserves. At ${ps(to)} there are ${mm(after.proved)}, with a ${worth} of ${$(after.pv10)}.`
+    : !after.proved ? `At ${ps(to)} no proved class pays any more, so all ${mm(before.proved)} of proved reserves are gone. The oil is still in the ground.`
+    : value === null ? `The price ${price < 0 ? 'falls' : 'rises'} ${about(Math.abs(price))}. ${barrels}, and the ${worth} goes from ${$(before.pv10)} to ${$(after.pv10)}.`
+    : `The price ${price < 0 ? 'falls' : 'rises'} ${about(Math.abs(price))}. ${barrels}, and the ${worth} ${value < 0 ? 'falls' : 'rises'} ${about(Math.abs(value))}. ${why}` };
 }
 
 /** A made-up producer’s reserves, for learning: older flowing wells, a little waiting behind pipe, and wells still to drill. */
@@ -180,8 +191,8 @@ export function rollForward({ opening, produced, drilled, bought = 0, sold = 0, 
   const added = drilled + bought + revised, closing = opening - produced + added - sold, all = added / produced, byDrilling = drilled / produced, finding = spent !== undefined && drilled > 0 ? spent / drilled : null, allIn = spent !== undefined && paid !== undefined && drilled + bought > 0 ? (spent + paid) / (drilled + bought) : null, n = (x: number): string => num(x);
   need(closing >= 0, 'More barrels leave than there are.');
   return { closing, change: closing / opening - 1, all, byDrilling, finding, allIn, steps: [
-    work('Closing reserves', closing, 'mmboe', 'Start with the opening barrels, take off what was produced, and add what was drilled, bought and revised.', `${plus([opening, -produced, drilled, ...(bought ? [bought] : []), ...(revised ? [revised] : []), ...(sold ? [-sold] : [])], n)} = ${n(closing)}`),
-    work('Replaced in all', all, 'pct', 'Divide everything that was added by production.', `${revised || bought ? `(${plus([drilled, ...(bought ? [bought] : []), ...(revised ? [revised] : [])], n)})` : n(drilled)} / ${n(produced)} = ${pct(all)}`),
+    work('Closing reserves', closing, 'mmboe', `Start with the opening barrels. Take off what was produced${sold ? ' and sold' : ''}, and add what was ${list(['drilled', ...(bought ? ['bought'] : []), ...(revised ? ['revised'] : [])])}.`, `${plus([opening, -produced, drilled, ...(bought ? [bought] : []), ...(revised ? [revised] : []), ...(sold ? [-sold] : [])], n)} = ${n(closing)}`),
+    work('Replaced in all', all, 'pct', `Divide everything that was added by production.${sold ? ' Barrels it sold are not in here, so ask about those as well.' : ''}`, `${revised || bought ? `(${plus([drilled, ...(bought ? [bought] : []), ...(revised ? [revised] : [])], n)})` : n(drilled)} / ${n(produced)} = ${pct(all)}`),
     work('Replaced by drilling', byDrilling, 'pct', 'Now count only the barrels the company drilled for. Buying takes money, and a higher price takes no work at all.', `${n(drilled)} / ${n(produced)} = ${pct(byDrilling)}`),
     ...(finding === null ? [] : [work('Cost of each new barrel', finding, 'ps', 'Divide what was spent on drilling by the barrels it added.', `${$(spent!)} / ${n(drilled)} = ${ps(finding)}`)]),
     ...(allIn === null ? [] : [work('With the ones it bought', allIn, 'ps', 'Add what it paid for wells, and the barrels that came with them.', `(${plus([spent!, paid!])}) / (${plus([drilled, bought], n)}) = ${ps(allIn)}`)]),

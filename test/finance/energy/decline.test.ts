@@ -45,6 +45,9 @@ describe('by hand', () => {
     hand('years', r.years, 9.2103, 0.0001); // ln 100 / 0.5
     expect(r.by).toBe('limit');
     expect(D.eur(steady, { limit: 10, years: 5 })).toMatchObject({ by: 'years', years: 5 });
+    // It loses 90% a year, so 1,000 barrels a day are 10 after exactly two years, which is also the last day of the forecast. The limit is what stops it.
+    expect(D.eur({ initial: 1000, decline: Math.LN10, b: 0 }, { limit: 10, years: 2 })).toMatchObject({ by: 'limit', years: 2 });
+    expect(D.eur({ initial: 10, decline: 0.5, b: 0 }, { limit: 10 })).toMatchObject({ volume: 0, years: 0 });
   });
   it('two wells a month', () => {
     const one = D.monthly(steady, 3).map((m) => m.volume);

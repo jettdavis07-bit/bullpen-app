@@ -68,7 +68,12 @@ describe('by hand', () => {
     const m = H.markToMarket({ hedge: swap, volumes: [1, 1, 1, 1], forwards: [65, 64, 63, 62], rate: 0.08 });
     hand('discounted at 8% a year', m.value, 24.693, 0.0005); // 4.9047 + 5.7735 + 6.6074 + 7.4074
     hand('not discounted', H.markToMarket({ hedge: swap, volumes: [1, 1, 1, 1], forwards: [65, 64, 63, 62], rate: 0 }).value, 26);
-    hand('a paid premium is gone', H.markToMarket({ hedge: put, volumes: [2], forwards: [55], rate: 0 }).value, 10); // 2 * (60 - 55)
+    // A premium is paid on the day the hedge settles, here as in `payoff`. Once it has been paid it is left out of the hedge.
+    hand('a premium that is still owed', H.markToMarket({ hedge: put, volumes: [2], forwards: [55], rate: 0 }).value, 4); // 2 * (60 - 55 - 3)
+    hand('a premium that has been paid', H.markToMarket({ hedge: { ...put, premium: 0 }, volumes: [2], forwards: [55], rate: 0 }).value, 10); // 2 * (60 - 55)
+    const both = { hedge: put, volumes: [1, 1], rate: 0 }, book = H.hedgeBook({ produced: [2, 2], positions: [both], markets: [70, 55] });
+    hand('the same as the book when forward prices come true', H.markToMarket({ ...both, forwards: [70, 55] }).value, book.settled, 1e-12); hand('which loses the premium twice and wins once', book.settled, -1); // -3 + (5 - 3)
+    wellWritten(H.markToMarket({ ...both, forwards: [70, 55] }).steps);
     wellWritten([...m.steps, ...H.markToMarket({ hedge: collar, volumes: [1, 1], forwards: [90, 85] }).steps, ...H.markToMarket({ hedge: collar, volumes: [1], forwards: [70] }).steps]);
   });
 });

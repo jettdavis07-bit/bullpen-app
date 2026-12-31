@@ -110,3 +110,18 @@ My own versions, in scratch scripts first (the larger counts below) and then a s
 To see whether the tests notice anything, I put eight mistakes into my own versions (360 days, NGLs at 31% of oil, tax on dry gas only, plugging paid in full by a part owner, a 34% count, a 31% cap, a three-way without the sold put, a quarter less of discounting). Each one was caught.
 
 **Not reached.** I did not open the Society of Petroleum Engineers' own definitions, only the SEC's. I looked at `curveChart`, `paybackChart` and `wellTable` against the numbers by eye, for one well. I did not check whether the example wells and producers are realistic.
+
+## What came of it (Claude, December 31)
+
+All 20 findings held, and all 20 are fixed. The 34 tests that were expected to fail are ordinary tests now. Each fix also has its own tests, worked out by hand, in `test/finance/energy`. The sentences with two sides stand in one table there, `FORKS` in `words.test.ts`.
+
+1. **A well that pays back very fast** gets the highest rate that fits, as proposed. Sixty random quick wells are checked for a rate above it that would also fit, and there is none.
+2. **Places in a bad year** wait now. They are drilled once a new well earns back its cost again, and what is never drilled is counted and said. Delaware land with oil at $25 for four years comes to $1,482.2m before the haircut, which is the number in the finding.
+3. and 10. **A price move** has no percentage when there was nothing before, or less than nothing, and it says in words what happened. Working on it turned up one more case: from $43 to $44 a barrel the value of the example's proved reserves falls 3.6%, because wells that earn back their cost but not 10% on top join the list. The sentence said that costs do not move with the price, so value moves more. It has its own words now.
+4. **A hedge book** at market prices takes off a premium that is still owed, like the two functions beside it. Leave the premium out once it is paid.
+5. **Shares** lose 100% at most, and then the sentence is about the lenders.
+6. **A haircut** counts a class that would lose money as zero, because nobody has to drill it.
+7. **Multiples** of an enterprise value below zero are left out, with a sentence that says why.
+8. to 20. The sentences have a version for each side, the ties and the zeros, and Cinder Mesa Energy makes 55% oil in both places.
+
+Of the matters of taste, `afterUpkeep` has three bands now (up to 20%, up to 40% and above), and `rollForward` tells the reader to ask about barrels that were sold. Two stay as they are. `ebitdax` keeps a write-down inside EBITDA, and the drill that uses it says so. Production tax on gas sold below zero can fall below zero, because nobody has found a source for the opposite.
