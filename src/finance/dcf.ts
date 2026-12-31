@@ -7,7 +7,7 @@ import type { Block, ChartSpec, Rich } from '~/core/exercise';
 import { fmt, type Unit } from '~/core/fmt';
 import { last, sum } from '~/core/num';
 import { daysBetween, isDay, type Day } from '~/core/time';
-import { bridgeBack, claimWords, land, shareStep, toPrice, type Bridge, type Claims } from './bridge';
+import { bridgeBack, claimSay, claimWords, land, shareStep, toPrice, type Bridge, type Claims } from './bridge';
 import type { Solved, Stack } from './dilution';
 import { $, A, pct } from './events/words';
 import { allFinite, growthFactor, need, num, outgrows, plus, times, work, type Working } from './tvm';
@@ -292,7 +292,7 @@ export function runDcf(i: DcfInput): DcfResult {
       work('Its value today', m.present, 'usdm', i.mid ? 'Bring it back to today. A sale happens on one day at the end of the year, so it is discounted from there even with mid-year cash flows.' : 'Bring it back to today with the last year’s factor.', `${$(m.value)} / ${root(rate, m.t)} = ${$(m.present)}`),
     ] : []),
     work('Enterprise value', v.ev, 'usdm', used.length > 1 ? 'Average the two terminal values and add the forecast years.' : 'Add the two parts. This is what the business is worth to everyone who paid for it.', used.length > 1 ? `${$(v.forecastPresent)} + (${plus([g!.present, m!.present])}) / 2 = ${$(v.ev)}` : `${$(v.forecastPresent)} ${v.terminalPresent < 0 ? '-' : '+'} ${$(Math.abs(v.terminalPresent))} = ${$(v.ev)}`),
-    ...(bridge.steps.length > 2 ? [work('Equity value', v.equity, 'usdm', 'Take off what is owed to everyone who is paid before shareholders. Add the cash and anything else that is not part of the business.', `${$(v.ev)} ${claimWords(claims, i.stack, v.price)} = ${$(v.equity)}`)] : []),
+    ...(bridge.steps.length > 2 ? [work('Equity value', v.equity, 'usdm', claimSay(claims, i.stack, v.price), `${$(v.ev)} ${claimWords(claims, i.stack, v.price)} = ${$(v.equity)}`)] : []),
     ...(landed ? [shareStep(v.equity, landed.price, i.stack!)] : []),
   ];
   return { ...v, bridge, solved: landed?.solved ?? null, warnings: warningsOf(i, v), steps };
@@ -518,7 +518,7 @@ export function apv(i: ApvInput): ApvResult {
       : `Interest is deductible, so it saves ${pct(tax)} of itself in tax every year.${shieldNote(debts, lines, tax)}${end.closing ? ` After the forecast the debt ${pace(debtGrowth)}.` : ''} Discount those savings at ${pct(shieldRate)}${shieldRate === ru ? (debtGrowth === i.growth ? ', because the debt moves with the business' : ', as if they were as risky as the business') : shieldRate === interestRate ? ', because they are about as safe as the debt' : ''}.`, saves ? `${$(sum(shields.map((s) => s.present)))} + ${$(shieldAfter)} = ${$(shieldValue)}` : undefined),
     ...(distress ? [work('Risk of trouble', -harm, 'usdm', `${A(pct(distress.chance))} chance of losing ${$(distress.cost)} costs ${$(harm)} today.`, `${pct(distress.chance)} * ${$(distress.cost)} = ${$(harm)}`)] : []),
     work('Enterprise value', ev, 'usdm', `Add ${distress ? 'the first two and take off the third' : 'the two together'}.`, `${$(unlevered.ev)} + ${$(shieldValue)}${distress ? ` - ${$(harm)}` : ''} = ${$(ev)}`),
-    work('Equity value', equity, 'usdm', i.debt[0] ? 'Now the debt comes off, along with the rest of the bridge.' : shown ? 'There is no debt to take off, so only the rest of the bridge is left.' : 'Nobody comes before the shareholders, so all of it is theirs.', shown ? `${$(ev)} ${shown} = ${$(equity)}` : undefined),
+    work('Equity value', equity, 'usdm', i.debt[0] && shown === claimWords({ debt: i.debt[0] }) ? 'Now the debt comes off.' : claimSay(all, i.stack, price), shown ? `${$(ev)} ${shown} = ${$(equity)}` : undefined),
     ...(i.stack ? [shareStep(equity, price!, i.stack)] : []),
   ] };
 }

@@ -4,11 +4,11 @@
     With no debt, $1,000.0m: Value the business as if it had no debt, at the 10% its owners would want then.  [$90.9m + $909.1m = $1,000m]
     Tax savings, $0.0m: There is no debt, so there is no interest and no tax to save.
     Enterprise value, $1,000.0m: Add the two together.  [$1,000m + $0m = $1,000m]
-    Equity value, $1,000.0m: Nobody comes before the shareholders, so all of it is theirs.
+    Equity value, $1,000.0m: Nobody is paid before the shareholders, so all of it is theirs.
 
   {"forecast":[100],"tax":0.3,"unleveredCost":0.1,"growth":0,"debt":[50],"interestRate":0}
     Tax savings, $0.0m: Interest saves no tax here.
-    Equity value, $950.0m: Now the debt comes off, along with the rest of the bridge.  [$1,000m - $50m = $950m]
+    Equity value, $950.0m: Now the debt comes off.  [$1,000m - $50m = $950m]
     (2 more like those above)
 
   {"forecast":[8],"tax":0.3,"debt":[200],"interestRate":0.1,"growth":0,"unleveredCost":0.1}
@@ -129,7 +129,7 @@
     label: Enterprise value
     why: Start with the $0m the whole business is worth.
     label: Equity value
-    why: What is left for the common shares is $0m.
+    why: The business itself is worth nothing, so the common shares have nothing.
     say: On these numbers the business itself is worth nothing, before anybody with a claim on it is paid. The shares are worth nothing.
     say: The last year of the forecast brings in no cash, so a growth rate cannot give it a value. Forecast further out, or use a multiple.
     Forecast years, $0.0m: Discount the free cash flow of year 1 at 10%.  [$0m]
@@ -141,11 +141,10 @@
     Enterprise value, $0.0m: Add the two parts. This is what the business is worth to everyone who paid for it.  [$0m + $0m = $0m]
 
   {"forecast":[-50,5],"rate":0.1,"terminal":{"growth":0}}
-    why: The claims come to $0m more than the business is worth, so the common shares have nothing.
     say: On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid. The shares are worth nothing.
     Forecast years, ($41.3m): Discount each year’s free cash flow at 10% and add up the results.  [-$45.5m + $4.1m = -$41.3m]
     Terminal value, by growth, $50.0m: After year 2, cash flow stays level forever, and the first one is $5m. Divide it by the discount rate.  [$5m / 10% = $50m]
-    (8 more like those above)
+    (9 more like those above)
 
   {"forecast":[50,-5],"rate":0.1,"terminal":{"growth":0}}
     say: The claims ahead of the shareholders take all that the business is worth. On these numbers the shares are worth nothing.
@@ -153,8 +152,9 @@
     (11 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0.04}}
+    why: What is left for the common shares is $1,666.7m.
     say: The terminal value is 95% of the total. Nearly all of the answer rests on what happens after year 1.
-    (11 more like those above)
+    (10 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0.071}}
     say: Growing 7.1% a year forever is faster than the economy can be expected to grow. In the end the company would be bigger than the economy.
@@ -188,8 +188,9 @@
     (11 more like those above)
 
   {"forecast":[-20],"rate":0.1,"terminal":{"multiple":8,"metric":0}}
+    why: The business itself is worth less than nothing, so the common shares have nothing.
     say: The last year’s EBITDA is $0m, and a multiple only says something about a profit. Bankers write NM there, for not meaningful. Forecast further out, until there is a profit to multiply.
-    (12 more like those above)
+    (11 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"multiple":1,"metric":600}}
     say: Selling at 1x means cash flow then shrinks 5.71% a year forever. That is a low multiple for a healthy business.
@@ -215,12 +216,14 @@
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0},"claims":{"debt":1000}}
     why: Lenders are paid before shareholders, so the $1,000m they are owed comes off.
-    Equity value, $0.0m: Take off what is owed to everyone who is paid before shareholders. Add the cash and anything else that is not part of the business.  [$1,000m - $1,000m = $0m]
-    (13 more like those above)
+    why: The claims take all that the business is worth, so nothing is left for the common shares.
+    Equity value, $0.0m: Take off what is owed to everyone who is paid before shareholders.  [$1,000m - $1,000m = $0m]
+    (12 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0},"claims":{"debt":1001}}
+    why: The claims come to $1m more than the business is worth, so the common shares have nothing.
     say: The claims ahead of the shareholders are worth more than the business. On these numbers the shares are worth nothing.
-    (14 more like those above)
+    (13 more like those above)
 
   {"forecast":[100],"rate":0.1,"terminal":{"growth":0,"multiple":1,"metric":800}}
     Enterprise value, $909.1m: Average the two terminal values and add the forecast years.  [$90.9m + ($909.1m + $727.3m) / 2 = $909.1m]
@@ -254,7 +257,8 @@
     why: The $40m promised to retirees and never set aside has to be paid first.
     label: Stakes in other companies
     why: The $3m of stakes in other companies belongs to the shareholders on top of the business, so it goes back on.
-    (13 more like those above)
+    Equity value, $391.6m: Take off what is owed to everyone who is paid before shareholders, and add the stakes in other companies.  [$428.6m - $40m + $3m = $391.6m]
+    (12 more like those above)
 
   {"forecast":[70],"rate":0.08,"terminal":{"growth":0.04},"claims":{"financeLeases":30,"owed":30}}
     label: Finance leases
@@ -269,7 +273,7 @@
 
   {"forecast":[20],"rate":0.1,"terminal":{"growth":0.03},"stack":{"basicShares":10,"convertibles":[{"principal":80,"conversionPrice":40}]}}
     label: Convertible debt
-    why: The share price is below the conversion price, so the $80m has to be paid back before shareholders get anything.
+    why: The share price is no higher than the conversion price, so the $80m has to be paid back before shareholders get anything.
     why: The price of $20.57 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $80m stays in debt.
     Convertible at $40.00, 0.0m: The price of $20.57 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $80m stays in debt.
     Left for the shares, $205.7m: At the final price, holders of $80m of convertible debt would rather be paid back, so it comes off like any other debt.  [$285.7m - $80m = $205.7m]
@@ -318,7 +322,8 @@
 
   {"forecast":{"revenue":1000,"years":5,"growth":[0.05],"ebitdaMargin":[0.1],"da":[0.03],"capex":[0.03],"workingCapital":[0],"tax":0.3},"rate":0.1,"terminal":{"multiple":8},"claims":{"cash":2000}}
     why: The $2,000m of cash belongs to the shareholders on top of the business, so it goes back on.
-    (17 more like those above)
+    Equity value, $2,847.5m: Nobody is paid before the shareholders, so just add the cash.  [$847.5m + $2,000m = $2,847.5m]
+    (16 more like those above)
 
   {"forecast":{"revenue":1000,"years":2,"growth":[0.1],"ebitMargin":[0.2],"da":[0.05],"capex":[0.06],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"multiple":8},"stack":{"basicShares":100,"options":[{"count":10,"strike":10}]}}
     why: The price of $21.29 is above the $10.00 strike. Holders of 10m options pay in $100m, which buys back 4.7m shares at $21.29, so 5.3m new shares are left.
@@ -331,12 +336,13 @@
   {"forecast":{"revenue":1000,"years":5,"growth":[0.08],"ebitMargin":[0.1],"da":[0.04],"capex":[0.05],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"multiple":9},"stack":{"basicShares":40,"convertibles":[{"principal":40,"conversionPrice":20}]}}
     why: The price of $33.30 is above the $20.00 conversion price, so holders would rather have the 2m shares. The $40m comes out of debt.
     Convertible at $20.00, 2.0m: The price of $33.30 is above the $20.00 conversion price, so holders would rather have the 2m shares. The $40m comes out of debt.  [$40m / $20.00 = 2m]
-    (24 more like those above)
+    First guess, $33.96: Start with only the shares that count at any price, and take off all $40m of convertible debt.  [$1,358.5m / 40m = $33.96]
+    (23 more like those above)
 
   {"forecast":{"revenue":1000,"years":2,"growth":[0.1],"ebitMargin":[0.2],"da":[0.05],"capex":[0.06],"workingCapital":[0.1],"tax":0.3},"rate":0.1,"terminal":{"growth":0.03},"claims":{"debt":5000},"stack":{"basicShares":100,"options":[{"count":10,"strike":10}]}}
     why: The price of $0.00 is no higher than the $10.00 strike, so nobody would use these options today.
     Options at $10.00, 0.0m: The price of $0.00 is no higher than the $10.00 strike, so nobody would use these options today.
-    Price per share, $0.00: The claims ahead of the shares are worth more than the business, so nothing is left for the shares.
+    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
     Price per share, $0.00: Nothing is left for the shares.
     (24 more like those above)
 
@@ -1295,7 +1301,7 @@
     (2 more like those above)
 
   "ebitda", 40, {"low":10,"high":10}, {"claims":{"debt":80}}
-    Equity value, $320.0m: Walk down the bridge: take off what is owed to everyone who comes before shareholders, and add the cash.  [$400m - $80m = $320m]
+    Equity value, $320.0m: Walk down the bridge. Take off what is owed to everyone who is paid before shareholders.  [$400m - $80m = $320m]
     (3 more like those above)
 
   "netIncome", 50, {"low":20,"high":20}, {"stack":{"basicShares":30}}

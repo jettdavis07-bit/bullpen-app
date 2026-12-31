@@ -6,7 +6,7 @@
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { list, say } from '~/core/fmt';
 import { last, sum } from '~/core/num';
-import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
+import { claimSay, claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { countShares, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, growthFactor, need, num, plus, ps, times, work, type Working } from './tvm';
@@ -93,11 +93,11 @@ export function bankDividends({ capital, years, target, costOfEquity: ke, growth
   need(ke > 0 && g > -1 && g < ke, 'Growth forever has to stay below the cost of equity.');
   let held = capital;
   const rows = years.map((y, i): BankPayout => { const needed = target * y.assets, dividend = held + y.netIncome - needed; held = needed; return { year: i + 1, netIncome: y.netIncome, needed, dividend, present: dividend / growthFactor(ke, i + 1) }; });
-  const next = last(rows).netIncome * (1 + g) - g * held, short = rows.filter((r) => r.dividend < 0);
+  const next = last(rows).netIncome * (1 + g) - g * held, short = rows.filter((r) => r.dividend < 0), n = rows.length, when = short.length === 1 ? `year ${short[0].year}` : short.length < n ? `${short.length} of the ${n} years` : n === 2 ? 'both years' : `all ${n} years`;
   need(next > 0, 'After the forecast this bank would need more capital for its growth than it earns, so it would never pay anything out. Slower growth fixes that.');
   const terminal = next / (ke - g), later = terminal / growthFactor(ke, rows.length), early = sum(rows.map((r) => r.present)), value = early + later;
   return { rows, terminal, value, toBook: value / capital, steps: [
-    { ...work('Dividends in the forecast', early, 'usdm', `The bank keeps ${pct(target)} of its risk-weighted assets as capital and pays out the rest of what it earns. Discount that at ${pct(ke)}.${!short.length ? '' : ` In ${short.length === 1 ? `year ${short[0].year}` : `${short.length} of the ${rows.length} years`} it does not earn enough to do that, so shareholders have to put ${$(-sum(short.map((r) => r.dividend)))} in${short.length === 1 ? '' : ' altogether'}.`}`), show: { type: 'table', head: ['', ...rows.map((r) => `Year ${r.year}`)], unit: 'usdm', rows: [['Net income', ...rows.map((r) => r.netIncome)], ['Capital needed', ...rows.map((r) => r.needed)], ['Can be paid out', ...rows.map((r) => r.dividend)], ['Worth today', ...rows.map((r) => r.present)]], totals: [2, 3] } },
+    { ...work('Dividends in the forecast', early, 'usdm', `The bank keeps ${pct(target)} of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at ${pct(ke)}.${capital > rows[0].needed + 0.0005 && rows[0].dividend > 0 ? ' In year 1 that is more than it earns, because it starts with more capital than it needs.' : ''}${!short.length ? '' : ` In ${when} it does not earn enough to keep that much, so shareholders have to put ${$(-sum(short.map((r) => r.dividend)))} in${short.length === 1 ? '' : ' altogether'}.`}`), show: { type: 'table', head: ['', ...rows.map((r) => `Year ${r.year}`)], unit: 'usdm', rows: [['Net income', ...rows.map((r) => r.netIncome)], ['Capital needed', ...rows.map((r) => r.needed)], ['Can be paid out', ...rows.map((r) => r.dividend)], ['Worth today', ...rows.map((r) => r.present)]], totals: [2, 3] } },
     work('Dividends after that', terminal, 'usdm', `The year after, it earns ${$(last(rows).netIncome * (1 + g))}${g === 0 ? ' and needs no more capital, because it no longer grows' : g > 0 ? ` and has to keep ${$(g * held)} of that as capital, because it grows` : ` and can also pay out ${$(-g * held)} of its capital, because it shrinks`}. Divide what it can pay out by the cost of equity less growth.`, `${$(next)} / (${plus([ke, -g], pct)}) = ${$(terminal)}`),
     work('Value of the shares', value, 'usdm', 'Bring that back to today and add the dividends in the forecast.', `${plus([early, later])} = ${$(value)}`),
     work('Against capital', value / capital, 'x', 'Divide by the capital it has today, which is close to its tangible book value.', `${$(value)} / ${$(capital)} = ${times(value / capital)}`),
@@ -189,7 +189,7 @@ export function propertyNav({ properties, claims = {}, stack, price }: NavInput)
   const now = stack && price !== undefined ? countShares(stack, price) : null, market = now ? price! * now.shares + now.convertibleDebt + netClaims(claims) : 0, implied = market > 0 ? noi / market : null;
   return { rows, assets, nav, perShare, implied, steps: [
     { ...work('Property', assets, 'usdm', one ? 'Divide net operating income by the cap rate that buildings like these sell at.' : `Divide each net operating income by the cap rate that buildings like it sell at, and add them up. Together that is a cap rate of ${about(sells)}.`, one ? `${$(noi)} / ${pct(properties[0].capRate)} = ${$(assets)}` : `${plus(rows.map((r) => r.value))} = ${$(assets)}`), show: { type: 'table', head: ['', 'Income', 'Cap rate', 'Value'], rows: properties.map((p, i) => [p.name, $(p.noi), pct(p.capRate), $(rows[i].value)]) } },
-    work('Net asset value', nav, 'usdm', !walk ? 'Nothing is owed, so all of it belongs to shareholders.' : nav < 0 ? 'Take off what is owed and add the cash. More is owed than the buildings are worth.' : 'Take off what is owed and add the cash. The rest belongs to shareholders.', walk ? `${$(assets)} ${walk} = ${$(nav)}` : undefined),
+    work('Net asset value', nav, 'usdm', `${claimSay(claims, stack, perShare)}${nav < 0 ? ' More is owed than the buildings are worth.' : ''}`, walk ? `${$(assets)} ${walk} = ${$(nav)}` : undefined),
     ...(stack ? [shareStep(nav, perShare!, stack, price !== undefined && perShare! > 0 ? against(price, perShare!) : '', 'Per share')] : []),
     ...(implied !== null ? [work('Implied cap rate', implied, 'pct', `Now turn it around. At ${ps(price!)} a share, the market values the buildings at ${$(market)}, and the income is ${about(implied)} of that. ${Math.abs(implied / sells - 1) < 0.005 ? 'That is what such buildings sell at.' : implied > sells ? 'Such buildings sell at a lower rate, so the shares are the cheaper way to own them.' : 'Such buildings sell at a higher rate, so buying them directly is cheaper than buying the shares.'}`, `${$(noi)} / ${$(market)} = ${pct(implied)}`)] : []),
   ] };
@@ -301,7 +301,7 @@ export function drugValue({ name, stages, profits }: Drug, rate: number): DrugVa
   return { rows, chance: alive, value, certain, steps: stages.length ? [
     work('Chance of reaching the market', alive, 'pct', stages.length > 1 ? 'Multiply the chances of getting through each stage.' : 'There is one stage left to get through.', stages.length > 1 ? `${stages.map((s) => pct(s.chance)).join(' * ')} = ${pct(alive)}` : undefined),
     work('Cost of getting there', cost, 'usdm', 'Multiply each year’s cost by the chance that the drug is still alive that year, and discount it to today.'),
-    work('Profit if approved', gain, 'usdm', `Multiply each year’s profit by the ${about(alive)} chance of getting that far, and discount it to today.`),
+    work('Profit, times the chance of getting there', gain, 'usdm', `Multiply each year’s profit by the ${about(alive)} chance of getting that far, and discount it to today.`),
     work(`Value of ${name}`, value, 'usdm', `Add the two. If nothing could fail, it would be worth ${$(certain)}.`, `${plus([cost, gain])} = ${$(value)}`),
   ] : [
     work('Chance of reaching the market', 1, 'pct', 'It is approved already.'),
@@ -316,7 +316,7 @@ export function pipeline({ drugs, rate, overhead = 0, claims = {}, stack }: { dr
   return { drugs: each, ev, equity, price, steps: [
     ...each.map((d, i) => work(drugs[i].name, d.value, 'usdm', drugs[i].stages.length ? `It has ${a(about(d.chance))} chance of reaching the market.` : 'It is approved already.')),
     work('The pipeline', ev, 'usdm', overhead ? 'Add the drugs up and take off what head office will cost.' : 'Add the drugs up.', `${plus([...each.map((d) => d.value), ...(overhead ? [-overhead] : [])])} = ${$(ev)}`),
-    ...(walk ? [work('Equity value', equity, 'usdm', 'Take off what is owed and add the cash. For a company with nothing to sell yet, cash is often a large part of the value.', `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)}${claims.cash && drugs.every((d) => d.stages.length) ? ' For a company with nothing to sell yet, cash is often a large part of the value.' : ''}`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
     ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }
@@ -336,7 +336,7 @@ export function sumOfParts({ parts, overhead, claims = {}, stack, marketEv }: Pa
     ...parts.map((p, i) => work(p.name, rows[i].value, 'usdm', `Use the multiple of companies like it${p.owned !== undefined && p.owned < 1 ? `, and count only the ${pct(p.owned)} the company owns` : ''}.${p.ebitda < 0 ? ' It loses money, so this takes value away. If it is meant to grow into a profit, value it on revenue instead.' : ''}`, `${$(p.ebitda)} * ${times(p.multiple)}${p.owned !== undefined && p.owned < 1 ? ` * ${pct(p.owned)}` : ''} = ${$(rows[i].value)}`)),
     ...(drag ? [work('Head office', -drag, 'usdm', 'Somebody has to pay for head office, and none of the parts does. Take it off at a multiple too, because the cost comes back every year.', `${$(-overhead!.cost)} * ${times(factor)} = ${$(-drag)}`)] : []),
     work('Enterprise value', ev, 'usdm', `Add them up.${gap === null ? '' : Math.abs(gap) < 0.005 ? ' The company trades at about that.' : ` The company trades ${about(Math.abs(gap))} ${gap < 0 ? 'below that, which people call a conglomerate discount' : 'above that'}.`}`, `${plus([...rows.map((r) => r.value), ...(drag ? [-drag] : [])])} = ${$(ev)}`),
-    ...(walk ? [work('Equity value', equity, 'usdm', 'Take off debt and add cash once, for the whole company.', `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)} Do it once, for the whole company.`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
     ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }

@@ -357,7 +357,7 @@ describe('the tax savings on their own', () => {
       expect(r.ev).toBeCloseTo(1000, 9); expect(r.steps[1].say).toBe(say);
     }
     const free = apv({ ...alone, debt: [0], interestRate: 0.06 }).steps.at(-1)!;
-    expect([free.say, free.math]).toEqual(['Nobody comes before the shareholders, so all of it is theirs.', undefined]);
+    expect([free.say, free.math]).toEqual(['Nobody is paid before the shareholders, so all of it is theirs.', undefined]);
   });
   it('takes the tax rate from the drivers', () => {
     expect(apv({ forecast: DRIVERS, unleveredCost: 0.1, debt: [400], interestRate: 0.06, growth: 0.03 }).shieldValue).toBeCloseTo(100, 9);

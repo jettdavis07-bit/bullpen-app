@@ -197,11 +197,12 @@ export function atOffer(stack: Stack, marketPrice: number, premium: number): Off
   need(premium > -1, 'An offer cannot be for less than nothing.');
   const price = marketPrice * (1 + premium), before = diluted(stack, marketPrice), at = diluted(stack, price), extraShares = at.shares - before.shares;
   const options = at.options.filter((o, i) => o.inTheMoney && !before.options[i].inTheMoney), notes = at.convertibles.filter((c, i) => c.inTheMoney && !before.convertibles[i].inTheMoney);
-  const newly = [...options.map((o) => `the options at ${ps(o.strike)}`), ...notes.map((c) => `the convertible at ${ps(c.conversionPrice)}`)];
+  // Two groups at one price are named once
+  const newly = [...new Set([...options.map((o) => `the options at ${ps(o.strike)}`), ...notes.map((c) => `the ${notes.filter((d) => d.conversionPrice === c.conversionPrice).length > 1 ? 'convertibles' : 'convertible'} at ${ps(c.conversionPrice)}`)])];
   const steps = [
     work('Offer price', price, 'ps', premium === 0 ? 'The offer is the market price.' : `The offer is ${pct(Math.abs(premium))} ${premium > 0 ? 'above' : 'below'} ${ps(marketPrice)}.`, `${ps(marketPrice)} * (1 ${premium < 0 ? '-' : '+'} ${pct(Math.abs(premium))}) = ${ps(price)}`),
     work('Shares at the offer', at.shares, 'shares', extraShares > 1e-9
-      ? `Count the shares again at the offer. There are ${sh(extraShares)} more than at the market price, because ${newly.length ? `${list(newly)} ${options.length || newly.length > 1 ? 'are' : 'is'} now in the money${before.options.some((o) => o.bought > 0) ? ', and the money from the other options buys back fewer shares' : ''}` : 'the option money buys back fewer shares'}.`
+      ? `Count the shares again at the offer. There are ${sh(extraShares)} more than at the market price, because ${newly.length ? `${list(newly)} ${options.length || notes.length > 1 ? 'are' : 'is'} now in the money${before.options.some((o) => o.bought > 0) ? ', and the money from the other options buys back fewer shares' : ''}` : 'the option money buys back fewer shares'}.`
       : `Count the shares again at the offer. There are ${extraShares < -1e-9 ? `${sh(-extraShares)} fewer than` : 'as many as'} at the market price.`),
     work('Price for all the stock', at.equityValue, 'usdm', 'Multiply the offer by every share that counts at the offer.', `${ps(price)} * ${sh(at.shares)} = ${$(at.equityValue)}`),
   ];
@@ -231,10 +232,10 @@ export function solvePrice(stack: Stack, value: number): Solved {
     guess = next;
   }
   const more = at.shares > start.shares;
-  const steps = price === 0 ? [work('Price per share', 0, 'ps', 'The claims ahead of the shares are worth more than the business, so nothing is left for the shares.')] : [
+  const steps = price === 0 ? [work('Price per share', 0, 'ps', 'Nothing is left for the shares once everyone ahead of them has been paid.')] : [
     ...(still ? [work('Left for the shares', left, 'usdm', `At the final price, holders of ${$(still)} of convertible debt would rather be paid back, so it comes off like any other debt.`, `${$(value)} - ${$(still)} = ${$(left)}`)] : []),
     ...(more ? [
-      work('First guess', rounds[0].price, 'ps', 'Start with only the shares that count at any price.', `${$(value - start.owed)} / ${sh(start.shares)} = ${ps(rounds[0].price)}`),
+      work('First guess', rounds[0].price, 'ps', `Start with only the shares that count at any price${start.owed ? `, and take off all ${$(start.owed)} of convertible debt` : ''}.`, `${$(value - start.owed)} / ${sh(start.shares)} = ${ps(rounds[0].price)}`),
       work('Diluted shares', at.shares, 'shares', `More shares count at that price, which lowers it, which changes the count again. It settles at ${ps(price)}, where ${sh(at.shares)} shares count.`),
     ] : []),
     work('Price per share', price, 'ps', more ? 'Divide what is left by those shares.' : stack.rsus ? 'Only the basic and the restricted shares count at this price, so divide by those.' : 'Nothing dilutes at this price, so divide by the shares there are.', `${$(left)} / ${sh(at.shares)} = ${ps(price)}`),

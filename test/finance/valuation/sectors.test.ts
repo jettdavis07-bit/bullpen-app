@@ -71,11 +71,21 @@ describe('banks', () => {
     })).toEqual([]);
     const tight = S.bankDividends({ ...plan, years: [{ netIncome: 50, assets: 12000 }, { netIncome: 158, assets: 12100 }] });
     expect(tight.rows[0].dividend).toBeCloseTo(-150, 9); // 1,000 + 50 - 1,200
-    expect(tight.steps[0].say).toContain('In year 1 it does not earn enough to do that, so shareholders have to put $150m in.');
+    expect(tight.steps[0].say).toContain('In year 1 it does not earn enough to keep that much, so shareholders have to put $150m in.');
     // 1,000 + 50 - 1,200 = -150, then 1,200 + 40 - 1,300 = -60, then 1,300 + 300 - 1,310 = 290.
     const twice = S.bankDividends({ ...plan, years: [{ netIncome: 50, assets: 12000 }, { netIncome: 40, assets: 13000 }, { netIncome: 300, assets: 13100 }] });
     expect(twice.rows.map((r) => Math.round(r.dividend))).toEqual([-150, -60, 290]);
-    expect(twice.steps[0].say).toContain('In 2 of the 3 years it does not earn enough to do that, so shareholders have to put $210m in altogether.');
+    const short = (years: S.BankDividends['years']) => S.bankDividends({ ...plan, years }).steps[0].say, bad = [{ netIncome: 50, assets: 12000 }, { netIncome: 40, assets: 13000 }];
+    expect(twice.steps[0].say).toContain('In 2 of the 3 years it does not earn enough to keep that much, so shareholders have to put $210m in altogether.');
+    expect(short([...bad, { netIncome: 90, assets: 14000 }])).toContain('In all 3 years it does not earn enough to keep that much, so shareholders have to put $220m in altogether.'); // 1,300 + 90 - 1,400 = -10
+    expect(short([bad[0], { netIncome: 90, assets: 13000 }])).toContain('In both years it does not earn enough to keep that much, so shareholders have to put $160m in altogether.'); // and 1,200 + 90 - 1,300 = -10
+  });
+  it('a bank that starts with more capital than it needs pays the rest out too', () => {
+    // 800 + 200 - 100 is 900, far more than the 200 it earns
+    const spare = S.bankDividends({ capital: 800, years: [{ netIncome: 200, assets: 1000 }], target: 0.1, costOfEquity: 0.2, growth: 0 });
+    expect(spare.rows[0].dividend).toBe(900);
+    expect(spare.steps[0]).toMatchObject({ value: 750, say: 'The bank keeps 10% of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at 20%. In year 1 that is more than it earns, because it starts with more capital than it needs.' });
+    expect(S.bankDividends(plan).steps[0].say).toBe('The bank keeps 10% of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at 10%.');
   });
 });
 

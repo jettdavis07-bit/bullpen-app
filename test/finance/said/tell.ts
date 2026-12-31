@@ -6,16 +6,29 @@ import { fmt, type Unit } from '~/core/fmt';
 import { text } from '~/core/rich';
 import { EVENTS, startValues, type EventKind, type Values } from '~/finance/events';
 import { lenders, runLbo, valueBridge, warnings, type LboInput } from '~/finance/lbo';
+import { contribution, mergerNotes, mergerSteps, runMerger, valueSplit, verdict, type MergerInput } from '~/finance/merger';
+import { goodwillChart, purchaseSteps, runPurchase, unwindChart, yearsAfter, type PurchaseInput } from '~/finance/ppa';
+import { exchangeAt, exchangeSay, type ExchangeInput } from '~/finance/structure';
 
 /** One way to call an engine: `file.function` under src/finance, or a name from `TOGETHER`, and what goes in. */
 export type Case = readonly [name: string, ...input: unknown[]];
 type Say = (...input: never[]) => unknown;
 
-/** Functions that need the result of another one. */
+/** Functions that need the result of another one. They get what went into that one, so that nobody can type in a result that contradicts itself. */
 const TOGETHER: Readonly<Record<string, Say>> = {
   'lbo.valueBridge': (d: LboInput) => valueBridge(runLbo(d)),
   'lbo.warnings': (d: LboInput) => warnings(runLbo(d)),
   'lbo.lenders': (d: LboInput) => lenders(runLbo(d)),
+  'merger.contribution': (d: MergerInput) => contribution(runMerger(d)),
+  'merger.mergerNotes': (d: MergerInput) => mergerNotes(runMerger(d)),
+  'merger.mergerSteps': (d: MergerInput, year?: number) => mergerSteps(runMerger(d), year),
+  'merger.valueSplit': (d: MergerInput, rate: number) => valueSplit(runMerger(d), rate),
+  'merger.verdict': (d: MergerInput, year?: number) => verdict(runMerger(d), year),
+  'ppa.goodwillChart': (d: PurchaseInput) => goodwillChart(runPurchase(d)),
+  'ppa.purchaseSteps': (d: PurchaseInput) => purchaseSteps(runPurchase(d)),
+  'ppa.unwindChart': (d: PurchaseInput) => unwindChart(runPurchase(d)),
+  'ppa.yearsAfter': (d: PurchaseInput) => yearsAfter(runPurchase(d)),
+  'structure.exchangeSay': (d: ExchangeInput, price: number) => exchangeSay(exchangeAt(d, price)),
 };
 export async function find(name: string): Promise<Say> {
   if (TOGETHER[name]) return TOGETHER[name];

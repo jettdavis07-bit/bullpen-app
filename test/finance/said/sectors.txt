@@ -25,7 +25,7 @@
 
   {"equity":5000,"convertibles":600,"preferred":100,"nci":300,"cash":2000,"investments":400}, {"equity":20,"items":{}}
     label: Convertible debt
-    why: The share price is below the conversion price, so holders want their $600m back. It counts as debt.
+    why: The share price is no higher than the conversion price, so holders want their $600m back. It counts as debt.
     label: Preferred stock
     why: Preferred holders get their $100m before common shareholders get anything, so a buyer has to deal with them too.
     label: Noncontrolling interest
@@ -50,7 +50,7 @@
 
   {"equity":80,"cash":100}
     why: A buyer gets the $100m of cash along with the company, so it lowers what the business itself costs.
-    why: Cash and stakes are worth $20m more than the shares and every other claim together, so the market puts a value below zero on the business itself.
+    why: Its cash is worth $20m more than the shares and every other claim together, so the market puts a value below zero on the business itself.
     (3 more like those above)
 
   {"equity":900,"debt":600}
@@ -84,7 +84,7 @@
 
   {"equity":3000,"convertibles":300}
     label: Convertible debt
-    why: The share price is below the conversion price, so holders want their $300m back. It counts as debt.
+    why: The share price is no higher than the conversion price, so holders want their $300m back. It counts as debt.
     (4 more like those above)
 
 == bridge.bridgeBack
@@ -123,7 +123,7 @@
 
   500, {"convertibles":80}
     label: Convertible debt
-    why: The share price is below the conversion price, so the $80m has to be paid back before shareholders get anything.
+    why: The share price is no higher than the conversion price, so the $80m has to be paid back before shareholders get anything.
     (4 more like those above)
 
   4000, {"investments":200}
@@ -138,7 +138,7 @@
 
 == bridge.marketValue
 
-  {"sharePrice":0.5,"basicShares":80,"debt":[{"amount":100}],"cash":300}
+  {"sharePrice":0.5,"basicShares":80,"debt":[{"amount":100}],"cash":300,"investments":80}
     Basic shares, 80.0m: Start with the 80m shares that exist today.
     Diluted shares, 80.0m: Nothing else counts at this price.
     Equity value, $40.0m: Multiply by the price.  [80m * $0.50 = $40m]
@@ -146,8 +146,10 @@
     why: Start with the $40m the common shares are worth.
     why: Lenders have a claim on the business too. A buyer takes on the $100m it owes or pays it off.
     why: A buyer gets the $300m of cash along with the company, so it lowers what the business itself costs.
+    label: Stakes in other companies
+    why: The company owns $80m of other businesses whose EBITDA is not in its numbers, so their value comes out too.
     label: Enterprise value
-    why: Cash and stakes are worth $160m more than the shares and every other claim together, so the market puts a value below zero on the business itself.
+    why: Its cash and its stakes in other companies are worth $240m more than the shares and every other claim together, so the market puts a value below zero on the business itself.
 
   {"sharePrice":0.5,"basicShares":100,"options":[{"count":0.6,"strike":30}],"debt":[{"amount":500}]}
     why: The price of $0.50 is no higher than the $30.00 strike, so nobody would use these options today.
@@ -160,15 +162,13 @@
     why: Preferred holders get their $90m before common shareholders get anything, so a buyer has to deal with them too.
     label: Noncontrolling interest
     why: Outside owners hold $20m of a subsidiary whose whole EBITDA is in the numbers, so their part has to be in the value as well.
-    label: Stakes in other companies
-    why: The company owns $30m of other businesses whose EBITDA is not in its numbers, so their value comes out too.
-    (8 more like those above)
+    (10 more like those above)
 
   {"basicShares":100,"convertibles":[{"principal":200,"conversionPrice":40}],"debt":[{"amount":300}]}, 30
     why: The price of $30.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
     Convertible at $40.00, 0.0m: The price of $30.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
     label: Convertible debt
-    why: The share price is below the conversion price, so holders want their $200m back. It counts as debt.
+    why: The share price is no higher than the conversion price, so holders want their $200m back. It counts as debt.
     (8 more like those above)
 
   {"sharePrice":50,"basicShares":100,"options":[{"count":10,"strike":20}],"rsus":2,"convertibles":[{"principal":200,"conversionPrice":40}],"debt":[{"amount":300}],"cash":200}
@@ -201,14 +201,15 @@
     Equity value, $3,919.0m: Multiply by the price.  [20m * $195.95 = $3,919m]
     Price per share, $195.95: Nothing dilutes at this price, so divide by the shares there are.  [$3,919m / 20m = $195.95]
 
-  450, {"debt":400}, {"basicShares":100,"convertibles":[{"principal":200,"conversionPrice":40}]}
+  450, {"debt":400,"cash":150}, {"basicShares":100,"convertibles":[{"principal":200,"conversionPrice":40}]}
     why: Lenders are paid before shareholders, so the $400m they are owed comes off.
     label: Convertible debt
-    why: The share price is below the conversion price, so the $200m has to be paid back before shareholders get anything.
-    why: The claims come to $150m more than the business is worth, so the common shares have nothing.
+    why: The share price is no higher than the conversion price, so the $200m has to be paid back before shareholders get anything.
+    why: The $150m of cash belongs to the shareholders on top of the business, so it goes back on.
+    why: The claims take all that the business and its cash are worth, so nothing is left for the common shares.
     why: The price of $0.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
     Convertible at $40.00, 0.0m: The price of $0.00 is no higher than the $40.00 conversion price, so holders would rather be paid back. The $200m stays in debt.
-    Price per share, $0.00: The claims ahead of the shares are worth more than the business, so nothing is left for the shares.
+    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
     (6 more like those above)
 
   500, {}, {"basicShares":100,"options":[{"count":10,"strike":20}],"rsus":2,"convertibles":[{"principal":200,"conversionPrice":40}]}
@@ -223,15 +224,14 @@
   2000, {"debt":300,"preferred":20,"cash":50}, {"basicShares":40,"options":[{"count":4,"strike":10}],"rsus":1,"convertibles":[{"principal":40,"conversionPrice":20}]}
     label: Preferred stock
     why: Preferred holders get their $20m before common shareholders get anything.
-    why: The $50m of cash belongs to the shareholders on top of the business, so it goes back on.
     why: The price of $37.66 is above the $10.00 strike. Holders of 4m options pay in $40m, which buys back 1.06m shares at $37.66, so 2.94m new shares are left.
     why: The price of $37.66 is above the $20.00 conversion price, so holders would rather have the 2m shares. The $40m comes out of debt.
     Options at $10.00, 2.9m: The price of $37.66 is above the $10.00 strike. Holders of 4m options pay in $40m, which buys back 1.06m shares at $37.66, so 2.94m new shares are left.  [4m - 4m * $10.00 / $37.66 = 2.94m]
     Convertible at $20.00, 2.0m: The price of $37.66 is above the $20.00 conversion price, so holders would rather have the 2m shares. The $40m comes out of debt.  [$40m / $20.00 = 2m]
-    First guess, $41.22: Start with only the shares that count at any price.  [$1,690m / 41m = $41.22]
+    First guess, $41.22: Start with only the shares that count at any price, and take off all $40m of convertible debt.  [$1,690m / 41m = $41.22]
     Diluted shares, 45.9m: More shares count at that price, which lowers it, which changes the count again. It settles at $37.66, where 45.94m shares count.
     Price per share, $37.66: Divide what is left by those shares.  [$1,730m / 45.94m = $37.66]
-    (9 more like those above)
+    (10 more like those above)
 
 == dilution.atOffer
 
@@ -301,24 +301,24 @@
     Shares at the offer, 318.3m: Count the shares again at the offer. There are 18.33m more than at the market price, because the convertible at $60.00 and the convertible at $80.00 are now in the money.
     (16 more like those above)
 
-  {"basicShares":500,"options":[{"count":10,"strike":40},{"count":30,"strike":5},{"count":20,"strike":40},{"count":4,"strike":40}]}, 30, 0.4
-    Shares at the offer, 528.0m: Count the shares again at the offer. There are 3.05m more than at the market price, because the options at $40.00, the options at $40.00, and the options at $40.00 are now in the money, and the money from the other options buys back fewer shares.
+  {"basicShares":500,"options":[{"count":10,"strike":40},{"count":30,"strike":5},{"count":20,"strike":40.1},{"count":4,"strike":38}]}, 30, 0.4
+    Shares at the offer, 528.2m: Count the shares again at the offer. There are 3.19m more than at the market price, because the options at $40.00, the options at $40.10, and the options at $38.00 are now in the money, and the money from the other options buys back fewer shares.
     (24 more like those above)
 
   {"basicShares":300,"options":[{"count":2,"strike":45},{"count":6,"strike":3}],"convertibles":[{"principal":700,"conversionPrice":40}]}, 40, 0.3
     Shares at the offer, 323.4m: Count the shares again at the offer. There are 17.87m more than at the market price, because the options at $45.00 and the convertible at $40.00 are now in the money, and the money from the other options buys back fewer shares.
     (20 more like those above)
 
-  {"basicShares":400,"options":[{"count":10,"strike":50},{"count":30,"strike":50}],"convertibles":[{"principal":800,"conversionPrice":50}]}, 30, 0.8
-    Shares at the offer, 419.0m: Count the shares again at the offer. There are 18.96m more than at the market price, because the options at $50.00, the options at $50.00, and the convertible at $50.00 are now in the money.
+  {"basicShares":400,"options":[{"count":10,"strike":50},{"count":30,"strike":48}],"convertibles":[{"principal":800,"conversionPrice":50}]}, 30, 0.8
+    Shares at the offer, 420.1m: Count the shares again at the offer. There are 20.07m more than at the market price, because the options at $50.00, the options at $48.00, and the convertible at $50.00 are now in the money.
     (20 more like those above)
 
   {"basicShares":200,"options":[{"count":30,"strike":9}],"convertibles":[{"principal":600,"conversionPrice":70},{"principal":200,"conversionPrice":60}]}, 50, 0.9
     Shares at the offer, 239.1m: Count the shares again at the offer. There are 14.46m more than at the market price, because the convertible at $70.00 and the convertible at $60.00 are now in the money, and the money from the other options buys back fewer shares.
     (20 more like those above)
 
-  {"basicShares":70,"options":[{"count":30,"strike":20},{"count":7,"strike":40},{"count":5,"strike":40}],"convertibles":[{"principal":800,"conversionPrice":50}]}, 30, 0.9
-    Shares at the offer, 109.1m: Count the shares again at the offer. There are 29.05m more than at the market price, because the options at $40.00, the options at $40.00, and the convertible at $50.00 are now in the money, and the money from the other options buys back fewer shares.
+  {"basicShares":70,"options":[{"count":30,"strike":20},{"count":7,"strike":40},{"count":5,"strike":40.1}],"convertibles":[{"principal":800,"conversionPrice":50}]}, 30, 0.9
+    Shares at the offer, 109.0m: Count the shares again at the offer. There are 29.04m more than at the market price, because the options at $40.00, the options at $40.10, and the convertible at $50.00 are now in the money, and the money from the other options buys back fewer shares.
     (24 more like those above)
 
 == dilution.converted
@@ -378,7 +378,7 @@
     Basic shares, 90.0m: Start with the 90m shares that exist today.
     Diluted shares, 90.0m: Nothing else counts at this price.
     Equity value, $0.0m: Multiply by the price.  [90m * $0.00 = $0m]
-    Price per share, $0.00: The claims ahead of the shares are worth more than the business, so nothing is left for the shares.
+    Price per share, $0.00: Nothing is left for the shares once everyone ahead of them has been paid.
 
   {"basicShares":100,"rsus":2}, 1000
     Restricted stock, 2.0m: Restricted stock costs its holders nothing, so all 2m shares count.
@@ -409,7 +409,8 @@
   {"basicShares":100,"convertibles":[{"principal":200,"conversionPrice":40}]}, 5000
     why: The price of $47.62 is above the $40.00 conversion price, so holders would rather have the 5m shares. The $200m comes out of debt.
     Convertible at $40.00, 5.0m: The price of $47.62 is above the $40.00 conversion price, so holders would rather have the 5m shares. The $200m comes out of debt.  [$200m / $40.00 = 5m]
-    (6 more like those above)
+    First guess, $48.00: Start with only the shares that count at any price, and take off all $200m of convertible debt.  [$4,800m / 100m = $48.00]
+    (5 more like those above)
 
 == dilution.treasury
 
@@ -422,7 +423,7 @@
 == sectors.bankDividends
 
   {"capital":800,"years":[{"netIncome":200,"assets":1000}],"target":0.1,"costOfEquity":0.2,"growth":0}
-    Dividends in the forecast, $750.0m: The bank keeps 10% of its risk-weighted assets as capital and pays out the rest of what it earns. Discount that at 20%.
+    Dividends in the forecast, $750.0m: The bank keeps 10% of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at 20%. In year 1 that is more than it earns, because it starts with more capital than it needs.
     rows: Net income
     rows: Capital needed
     rows: Can be paid out
@@ -440,11 +441,11 @@
     (7 more like those above)
 
   {"capital":1000,"years":[{"netIncome":50,"assets":12000}],"target":0.1,"costOfEquity":0.1,"growth":0.03}
-    Dividends in the forecast, ($136.4m): The bank keeps 10% of its risk-weighted assets as capital and pays out the rest of what it earns. Discount that at 10%. In year 1 it does not earn enough to do that, so shareholders have to put $150m in.
+    Dividends in the forecast, ($136.4m): The bank keeps 10% of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at 10%. In year 1 it does not earn enough to keep that much, so shareholders have to put $150m in.
     (7 more like those above)
 
-  {"capital":1000,"years":[{"netIncome":50,"assets":12000},{"netIncome":40,"assets":13000}],"target":0.1,"costOfEquity":0.1,"growth":0.03}
-    Dividends in the forecast, ($186.0m): The bank keeps 10% of its risk-weighted assets as capital and pays out the rest of what it earns. Discount that at 10%. In 2 of the 2 years it does not earn enough to do that, so shareholders have to put $210m in altogether.
+  {"capital":1000,"years":[{"netIncome":50,"assets":12000},{"netIncome":40,"assets":10000},{"netIncome":300,"assets":13100}],"target":0.1,"costOfEquity":0.1,"growth":0.03}
+    Dividends in the forecast, $54.5m: The bank keeps 10% of its risk-weighted assets as capital and pays out everything above that. Discount what it pays out at 10%. In 2 of the 3 years it does not earn enough to keep that much, so shareholders have to put $160m in altogether.
     (7 more like those above)
 
 == sectors.bankYear
@@ -501,7 +502,7 @@
   {"name":"Drug 61","stages":[{"years":2,"cost":10,"chance":0}],"profits":[70]}, 0.1
     Chance of reaching the market, 0.0%: There is one stage left to get through.
     Cost of getting there, ($8.7m): Multiply each year’s cost by the chance that the drug is still alive that year, and discount it to today.
-    Profit if approved, $0.0m: Multiply each year’s profit by the 0% chance of getting that far, and discount it to today.
+    Profit, times the chance of getting there, $0.0m: Multiply each year’s profit by the 0% chance of getting that far, and discount it to today.
     Value of Drug 61, ($8.7m): Add the two. If nothing could fail, it would be worth $43.9m.  [-$8.7m + $0m = -$8.7m]
     (1 more like those above)
 
@@ -627,25 +628,30 @@
     Drug Alder, $181.8m: It is approved already.
     The pipeline, $151.8m: Add the drugs up and take off what head office will cost.  [$181.8m - $30m = $151.8m]
 
-  {"rate":0.1,"claims":{"cash":10},"drugs":[{"name":"Drug Alder","stages":[],"profits":[200]}]}
+  {"rate":0.1,"claims":{"debt":200,"cash":10},"drugs":[{"name":"Drug Alder","stages":[],"profits":[200]}]}
     The pipeline, $181.8m: Add the drugs up.  [$181.8m = $181.8m]
-    Equity value, $191.8m: Take off what is owed and add the cash. For a company with nothing to sell yet, cash is often a large part of the value.  [$181.8m + $10m = $191.8m]
+    Equity value, ($8.2m): Take off what is owed to everyone who is paid before shareholders, and add the cash.  [$181.8m - $200m + $10m = -$8.2m]
     (4 more like those above)
-
-  {"rate":0.05,"stack":{"basicShares":20},"drugs":[{"name":"Drug Alder","stages":[],"profits":[40]}]}
-    Price per share, $1.90: Divide by the 20m diluted shares that count at this price.  [$38.1m / 20m = $1.90]
-    (5 more like those above)
 
   {"rate":0.06,"drugs":[{"name":"Drug Alder","stages":[{"years":2,"cost":60,"chance":0.3}],"profits":[80]}]}
     Chance of reaching the market, 30.0%: There is one stage left to get through.
     Cost of getting there, ($55.0m): Multiply each year’s cost by the chance that the drug is still alive that year, and discount it to today.
-    Profit if approved, $20.2m: Multiply each year’s profit by the 30% chance of getting that far, and discount it to today.
+    Profit, times the chance of getting there, $20.2m: Multiply each year’s profit by the 30% chance of getting that far, and discount it to today.
     Value of Drug Alder, ($34.9m): Add the two. If nothing could fail, it would be worth $12.2m.  [-$55m + $20.2m = -$34.9m]
     Drug Alder, ($34.9m): It has a 30% chance of reaching the market.
     (2 more like those above)
 
+  {"drugs":[{"name":"D1","stages":[{"years":2,"cost":20,"chance":0.5}],"profits":[200]}],"rate":0.1,"claims":{"cash":50}}
+    Equity value, $107.8m: Nobody is paid before the shareholders, so just add the cash. For a company with nothing to sell yet, cash is often a large part of the value.  [$57.8m + $50m = $107.8m]
+    (7 more like those above)
+
   {"rate":0.1,"claims":{"debt":600},"stack":{"basicShares":40},"drugs":[{"name":"Drug Alder","stages":[],"profits":[100]}]}
+    Equity value, ($509.1m): Take off what is owed to everyone who is paid before shareholders.  [$90.9m - $600m = -$509.1m]
     Price per share, $0.00: Nothing is left for the shares.
+    (5 more like those above)
+
+  {"rate":0.05,"claims":{"cash":300},"stack":{"basicShares":20},"drugs":[{"name":"Drug Alder","stages":[],"profits":[40]}]}
+    Price per share, $16.90: Divide by the 20m diluted shares that count at this price.  [$338.1m / 20m = $16.90]
     (6 more like those above)
 
   {"rate":0.2,"drugs":[{"name":"Drug Alder","stages":[{"years":3,"cost":20,"chance":1},{"years":2,"cost":10,"chance":0.1}],"profits":[100]}]}
@@ -672,19 +678,23 @@
 
 == sectors.propertyNav
 
-  {"properties":[{"noi":60,"capRate":0.1}],"claims":{"cash":200}}
-    Property, $600.0m: Divide net operating income by the cap rate that buildings like these sell at.  [$60m / 10% = $600m]
+  {"properties":[{"noi":30,"capRate":0.06}],"claims":{"debt":200}}
+    Property, $500.0m: Divide net operating income by the cap rate that buildings like these sell at.  [$30m / 6% = $500m]
     head: Cap rate
-    Net asset value, $800.0m: Take off what is owed and add the cash. The rest belongs to shareholders.  [$600m + $200m = $800m]
+    Net asset value, $300.0m: Take off what is owed to everyone who is paid before shareholders.  [$500m - $200m = $300m]
 
   {"properties":[{"noi":80,"capRate":0.11}],"claims":{"debt":800}}
-    Net asset value, ($72.7m): Take off what is owed and add the cash. More is owed than the buildings are worth.  [$727.3m - $800m = -$72.7m]
+    Net asset value, ($72.7m): Take off what is owed to everyone who is paid before shareholders. More is owed than the buildings are worth.  [$727.3m - $800m = -$72.7m]
     (2 more like those above)
 
   {"properties":[{"noi":70,"capRate":0.08},{"noi":80,"capRate":0.07}]}
     Property, $2,017.9m: Divide each net operating income by the cap rate that buildings like it sell at, and add them up. Together that is a cap rate of 7.4%.  [$875m + $1,142.9m = $2,017.9m]
-    Net asset value, $2,017.9m: Nothing is owed, so all of it belongs to shareholders.
+    Net asset value, $2,017.9m: Nobody is paid before the shareholders, so all of it is theirs.
     (1 more like those above)
+
+  {"properties":[{"noi":60,"capRate":0.1}],"claims":{"debt":600,"cash":200}}
+    Net asset value, $200.0m: Take off what is owed to everyone who is paid before shareholders, and add the cash.  [$600m - $600m + $200m = $200m]
+    (2 more like those above)
 
   {"properties":[{"noi":60,"capRate":0.06}],"stack":{"basicShares":50},"price":6}
     Per share, $20.00: Divide by the 50m diluted shares that count at this price. The shares trade 70% below that.  [$1,000m / 50m = $20.00]
@@ -752,10 +762,6 @@
     Enterprise value, $2,825.0m: Add them up. The company trades at about that.  [$1,575m + $1,250m = $2,825m]
     (3 more like those above)
 
-  {"parts":[{"ebitda":50,"multiple":1},{"ebitda":80,"multiple":2}],"claims":{"cash":100}}
-    Equity value, $310.0m: Take off debt and add cash once, for the whole company.  [$210m + $100m = $310m]
-    (4 more like those above)
-
   {"parts":[{"ebitda":100,"multiple":7},{"ebitda":50,"multiple":20}],"overhead":{"cost":10}}
     label: Head office
     Head office, ($113.3m): Somebody has to pay for head office, and none of the parts does. Take it off at a multiple too, because the cost comes back every year.  [-$10m * 11.3x = -$113.3m]
@@ -765,19 +771,24 @@
     Price per share, $115.00: Divide by the 20m diluted shares that count at this price.  [$2,300m / 20m = $115.00]
     (4 more like those above)
 
-  {"parts":[{"ebitda":30,"multiple":4},{"ebitda":30,"multiple":10}],"claims":{"debt":800},"stack":{"basicShares":100}}
-    Price per share, $0.00: Nothing is left for the shares.
-    (5 more like those above)
+  {"parts":[{"ebitda":50,"multiple":1},{"ebitda":80,"multiple":2}],"claims":{"debt":300,"cash":100}}
+    Equity value, $10.0m: Take off what is owed to everyone who is paid before shareholders, and add the cash. Do it once, for the whole company.  [$210m - $300m + $100m = $10m]
+    (4 more like those above)
 
-  {"parts":[{"name":"A","ebitda":100,"multiple":10},{"name":"B","ebitda":50,"multiple":8,"owned":0.6}],"overhead":{"cost":10},"claims":{"cash":50},"stack":{"basicShares":50}}
+  {"parts":[{"ebitda":30,"multiple":4},{"ebitda":30,"multiple":10}],"claims":{"debt":800},"stack":{"basicShares":100}}
+    Equity value, ($380.0m): Take off what is owed to everyone who is paid before shareholders. Do it once, for the whole company.  [$420m - $800m = -$380m]
+    Price per share, $0.00: Nothing is left for the shares.
+    (4 more like those above)
+
+  {"parts":[{"name":"A","ebitda":100,"multiple":10},{"name":"B","ebitda":50,"multiple":8,"owned":0.6}],"overhead":{"cost":10},"claims":{"debt":200,"cash":50},"stack":{"basicShares":50}}
     label: Head office
     label: Enterprise value
     A, $1,000.0m: Use the multiple of companies like it.  [$100m * 10x = $1,000m]
     B, $240.0m: Use the multiple of companies like it, and count only the 60% the company owns.  [$50m * 8x * 60% = $240m]
     Head office, ($95.4m): Somebody has to pay for head office, and none of the parts does. Take it off at a multiple too, because the cost comes back every year.  [-$10m * 9.54x = -$95.4m]
     Enterprise value, $1,144.6m: Add them up.  [$1,000m + $240m - $95.4m = $1,144.6m]
-    Equity value, $1,194.6m: Take off debt and add cash once, for the whole company.  [$1,144.6m + $50m = $1,194.6m]
-    Price per share, $23.89: Divide by the 50m diluted shares that count at this price.  [$1,194.6m / 50m = $23.89]
+    Equity value, $994.6m: Take off what is owed to everyone who is paid before shareholders, and add the cash. Do it once, for the whole company.  [$1,144.6m - $200m + $50m = $994.6m]
+    Price per share, $19.89: Divide by the 50m diluted shares that count at this price.  [$994.6m / 50m = $19.89]
 
 == sectors.utilityYear
 

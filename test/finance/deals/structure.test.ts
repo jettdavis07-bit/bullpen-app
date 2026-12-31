@@ -250,6 +250,16 @@ describe('what it says', () => {
     const exempt = assetOrStock(sale('sCorp', { buyerRate: 0 })); expect(exempt.steps.map((s) => s.label)).not.toContain('Tax saved each year'); expect(exempt.steps.at(-2)).toMatchObject({ label: 'Worth to the buyer', value: 0, say: 'The buyer pays no tax, so the deductions save it nothing.' });
     for (const assetBasis of [200, 300]) { const r = assetOrStock(sale('sCorp', { price: 50, assetBasis, discountRate: 0 })); near(r.buyerMost, assetBasis === 200 ? 0 : -100 / 3); expect(r.steps.at(-1)!.say).toBe('The deductions a buyer of the assets would lose are worth at least as much as the shares cost, so it would pay nothing for the assets.'); expect(r.say).toBe('A stock deal is better. The sellers would need $50m for the assets to keep as much, and the buyer would pay nothing for them.'); }
   });
+  it('says what the numbers are about', () => {
+    // 150 of debt comes off 100 and the 20 of cash, so 30 is missing
+    const paid = (more: Partial<ClosingInput>) => closingPrice({ headline: 100, peg: 10, workingCapital: 10, ...more }).say.split('. ')[0];
+    expect(paid({ cash: 20, debt: 150 })).toBe('What comes off is $30m more than the price and what is added to it, so there is nothing for the sellers'); expect(paid({ debt: 110, workingCapital: 15 })).toBe('What comes off is $5m more than the price and what is added to it, so there is nothing for the sellers');
+    // A share of nothing is nothing, with a limit and without one
+    for (const most of [undefined, 10]) expect(valueEarnout({ rate: 0.1, terms: { kind: 'share', over: 1, share: 0, most }, scenarios: [{ name: 'A', chance: 1, results: [5, 6] }] })).toMatchObject({ most: 0, say: 'The earnout can never pay anything, so it is worth nothing.' });
+    // 60 + 40% of 121 / 1.21 is 100, and 60 + 80% of it is 140
+    const gap = closeGap({ price: 100, chance: 0.4 }, { price: 140, chance: 0.8 }, { years: 2, rate: 0.1 })!; near(gap.upfront, 60); near(gap.pay, 121);
+    expect(gap.say).toBe('The buyer pays $60m now and $121m more if the goal is reached. Counting 2 years of waiting at 10%, the buyer sees a chance of 40%, which makes that worth $100m today. The seller sees 80%, which makes it worth $140m.');
+  });
   it('works, and finds words, for 200 of each with round numbers', () => {
     const rng = new Rng('round structure'), pick = <T>(...xs: T[]): T => rng.pick(xs), bad = new Set<string>(), note = (...said: (string | undefined)[]) => { for (const s of said) if (s !== undefined) for (const x of badly(s)) bad.add(x); }, steps = (all: Parameters<typeof badSteps>[0]) => { for (const x of badSteps(all)) bad.add(x); };
     for (let i = 0; i < 200; i++) {

@@ -298,7 +298,7 @@ export function bestMix(input: MergerInput, { maxLeverage, minCash = 0 }: { maxL
     ...(over ? [`The two companies already owe more than ${times(maxLeverage)} EBITDA, so there is no room for new debt.`] : []),
     ...(short ? [minCash > 0 ? `The buyer has less than ${$(minCash)} of cash${spendable + minCash < (buyer.cash ?? 0) ? ' once the fees are paid' : ''}, so none of it can go into the price.` : 'The buyer does not have the cash to pay the fees.'] : []),
     ...(!short && debt < wanted - 1e-9 ? [debt > 0 ? `There is only enough cash to pay the fees on ${$(debt)} of new debt.` : 'There is no cash to pay the fees on new debt.'] : []),
-  ], inside = [...(over ? [] : [`inside a limit of ${times(maxLeverage)} EBITDA of debt`]), ...(minCash > 0 && !short ? [`with ${$(minCash)} of cash left`] : [])];
+  ], inside = [...(over ? [] : [`inside a limit of ${times(maxLeverage)} EBITDA of debt`]), ...(minCash > 0 && !short ? [`with at least ${$(minCash)} of cash left`] : [])];
   return { mix: best.mix, result: best.result, tried: tried.map(({ mix, eps }) => ({ mix, eps })), say: [...before, `Paying with ${words} gives the highest EPS, ${eps(best.eps, 2)} in year ${year}${inside.length ? `, ${inside.join(' and ')}` : ''}.`].join(' ') };
 }
 
@@ -372,7 +372,7 @@ export function valueSplit({ input, price, funding, ownership }: MergerResult, r
   const steps = synergies?.reached?.length ?? 1, yearly = (synergies?.yearly ?? 0) * (1 - rateOf(buyer)), worth = sum(range(steps, 1).map((y) => (yearly * inYear(synergies?.reached, y, 1)) / (1 + rate) ** y)) + (yearly * inYear(synergies?.reached, steps, 1)) / rate / (1 + rate) ** steps;
   const mine = buyer.price * buyer.shares, theirs = target.price * target.shares, paid = funding.cash + funding.debt, together = mine + theirs + worth - paid - funding.fees, gain = ownership.buyer * together - mine, premium = price.equity - theirs;
   const none = (x: number): boolean => Math.abs(x) < 0.0005, show = apart(worth, premium, $, 'usdm'), against = none(premium) ? 'there is no premium' : premium > 0 ? `the premium is ${show(premium)}` : `the price is ${$(-premium)} below the market value`;
-  const all = [none(worth) ? 'There are no synergies' : `At ${pct(rate)} the synergies are worth ${show(worth)} today`, against, ...(none(funding.fees) ? [] : [`the fees are ${$(funding.fees)}`])];
+  const all = [none(worth) ? 'There are no synergies' : `At ${pct(rate)} the synergies are worth ${show(worth)} today${rateOf(buyer) > 0 ? ' after tax' : ''}`, against, ...(none(funding.fees) ? [] : [`the fees are ${$(funding.fees)}`])];
   // Whoever holds shares afterwards takes part in what the synergies leave over the premium and the fees, the sellers too
   const left = worth - premium - funding.fees, shared = none(left) || ownership.target < 0.0005 ? '' : ` The sellers own ${pct(roundTo(ownership.target, 3))} of the company afterwards, so ${left > 0 ? `that much of the ${$(left)} ${none(worth) ? 'gain' : 'that is left'} goes to them` : `they carry that much of the ${$(-left)} loss`}.`;
   return { synergies: worth, buyer: gain, target: paid + ownership.target * together - theirs, premium, say: `${all.slice(0, -1).join(', ')}, and ${all[all.length - 1]}.${shared} The buyer’s shareholders ${none(gain) ? 'end up where they were' : `end up ${$(Math.abs(gain))} ${gain > 0 ? 'better' : 'worse'} off`}.` };

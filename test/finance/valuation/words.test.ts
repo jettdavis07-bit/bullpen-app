@@ -163,6 +163,10 @@ describe('words with a number, a side or a reason in them', () => {
   });
   it('in a share count, about who comes in and who does not', () => {
     const more = (options: { count: number; strike: number }[]) => at(atOffer({ basicShares: 100, options }, 20, 0.3), 'Shares at the offer');
+    // Two groups at one price are named once
+    expect(more([{ count: 10, strike: 25 }, { count: 5, strike: 25 }])).toMatch(/because the options at \$25\.00 are now in the money\.$/);
+    const bonds = (n: number) => at(atOffer({ basicShares: 100, convertibles: Array.from({ length: n }, () => ({ principal: 50, conversionPrice: 25 })) }, 20, 0.3), 'Shares at the offer');
+    expect([1, 2].map((n) => bonds(n).split('because ')[1])).toEqual(['the convertible at $25.00 is now in the money.', 'the convertibles at $25.00 are now in the money.']);
     expect(more([{ count: 5, strike: 10 }, { count: 4, strike: 24 }])).toMatch(/because the options at \$24\.00 are now in the money, and the money from the other options buys back fewer shares\.$/);
     expect(more([{ count: 4, strike: 24 }])).toMatch(/because the options at \$24\.00 are now in the money\.$/);
     expect(more([{ count: 5, strike: 10 }])).toMatch(/because the option money buys back fewer shares\.$/);

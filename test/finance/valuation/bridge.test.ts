@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rng } from '~/core/rng';
-import { bridge, bridgeBack, bridgeChart, CLAIMS, claimsOf, LEFT_OUT, marketValue, netClaims, priceAt, toPrice, type ClaimId, type Claims } from '~/finance/bridge';
+import { bridge, bridgeBack, bridgeChart, CLAIMS, claimSay, claimsOf, LEFT_OUT, marketValue, netClaims, priceAt, toPrice, type ClaimId, type Claims } from '~/finance/bridge';
 import type { Capital } from '~/finance/types';
 import { problems } from '../../helpers/text';
 import { broken, complaint, many, near, sentences } from './helpers';
@@ -21,6 +21,31 @@ describe('the bridge', () => {
     expect(b.steps.map((s) => s.change)).toEqual([1240, -300, -50, -40, 120, 30, 0]);
     expect(bridgeBack(100, { debt: 150 }).equity).toBe(-50);
     expect(bridgeBack(100, { debt: 150 }).steps.at(-1)!.why).toMatch(/nothing/);
+  });
+  it('says why the common shares have nothing', () => {
+    const end = (ev: number, claims: Claims) => bridgeBack(ev, claims).steps.at(-1)!.why;
+    expect(end(100, { debt: 40 })).toBe('What is left for the common shares is $60m.');
+    expect(end(100, { debt: 150 })).toBe('The claims come to $50m more than the business is worth, so the common shares have nothing.');
+    // Lenders are owed 300, and the business and its cash are 150
+    expect(end(100, { debt: 300, cash: 50 })).toBe('The claims come to $150m more than the business and its cash are worth, so the common shares have nothing.');
+    expect(end(100, { debt: 300, cash: 50, investments: 30 })).toBe('The claims come to $120m more than the business, its cash, and its stakes in other companies are worth, so the common shares have nothing.');
+    // On a computer 100.1 + 200.2 - 300.3 is a hair away from zero
+    expect(100.1 + 200.2 - 300.3).not.toBe(0);
+    expect(end(100.1 + 200.2, { debt: 300.3 })).toBe('The claims take all that the business is worth, so nothing is left for the common shares.');
+    expect([end(-18, {}), end(-18, { cash: 10 }), end(0, {})]).toEqual(['The business itself is worth less than nothing, so the common shares have nothing.', 'The business itself is worth less than nothing, so the common shares have nothing, even with its cash.', 'The business itself is worth nothing, so the common shares have nothing.']);
+  });
+  it('says what the market thinks of the business itself', () => {
+    const end = (equity: number, claims: Claims) => bridge({ equity, ...claims }).steps.at(-1)!.why;
+    expect([end(100, { debt: 50 }), end(100, { cash: 100 })]).toEqual(['The business itself is worth $150m, whoever paid for it.', 'The market puts no value on the business itself.']);
+    expect(end(100, { cash: 130 })).toBe('Its cash is worth $30m more than the shares and every other claim together, so the market puts a value below zero on the business itself.');
+    expect(end(100, { cash: 70, investments: 60 })).toMatch(/^Its cash and its stakes in other companies are worth \$30m more than/);
+  });
+  it('tells the way down in words that name only what is there', () => {
+    const all = 'Take off what is owed to everyone who is paid before shareholders';
+    expect([{ debt: 10 }, { debt: 10, cash: 5 }, { preferred: 10, cash: 5, investments: 5 }, { cash: 5 }, {}].map((c) => claimSay(c))).toEqual([`${all}.`, `${all}, and add the cash.`, `${all}, and add the cash and the stakes in other companies.`, 'Nobody is paid before the shareholders, so just add the cash.', 'Nobody is paid before the shareholders, so all of it is theirs.']);
+    // A convertible is owed only while it stays a bond
+    const stack = { basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 40 }] };
+    expect([30, 50].map((price) => claimSay({}, stack, price))).toEqual([`${all}.`, 'Nobody is paid before the shareholders, so all of it is theirs.']);
   });
   it('comes back to where it started, whatever is in it', () => {
     expect(many('round trip', 500, (rng) => {

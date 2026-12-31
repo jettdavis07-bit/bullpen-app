@@ -5,7 +5,7 @@
 import type { Block, ChartSpec, Rich } from '~/core/exercise';
 import { fmt, list, say } from '~/core/fmt';
 import { mean, median, percentile, sum } from '~/core/num';
-import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
+import { claimSay, claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { atOffer, countShares, priceOfEquity, splitAt, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, need, num, plus, ps, times, work, type Working } from './tvm';
@@ -241,7 +241,7 @@ export function applyMultiple(id: RatioId, amount: number, range: Range, { claim
   return { label: `${info.multiple}, ${times(low.multiple)} to ${times(high.multiple)}`, low, mid, high, table: { type: 'table', head: ['', 'Low', 'Middle', 'High'], unit: 'usdm', rows: [[info.multiple, ...[low, mid, high].map((c) => fmt(c.multiple, 'x'))], ...ends([low, mid, high])] }, steps: [
     ...(info.side === 'ev' ? [
       work('Enterprise value', mid.ev, 'usdm', `Multiply ${info.name} by the middle of the range. That gives the value of the whole business.`, `${value} = ${$(mid.ev)}`),
-      ...(mid.equity === mid.ev ? [] : [work('Equity value', mid.equity, 'usdm', 'Walk down the bridge: take off what is owed to everyone who comes before shareholders, and add the cash.', `${$(mid.ev)} ${claimWords(claims, stack, mid.price)} = ${$(mid.equity)}`)]),
+      ...(mid.equity === mid.ev ? [] : [work('Equity value', mid.equity, 'usdm', `Walk down the bridge. ${claimSay(claims, stack, mid.price)}`, `${$(mid.ev)} ${claimWords(claims, stack, mid.price)} = ${$(mid.equity)}`)]),
     ] : [work('Equity value', mid.equity, 'usdm', `Multiply ${info.name} by the middle of the range. ${info.multiple} gives the value of the shares directly, so there is no bridge to walk.`, `${value} = ${$(mid.equity)}`)]),
     ...(stack ? [shareStep(mid.equity, mid.price!, stack)] : []),
   ] };

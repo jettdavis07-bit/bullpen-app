@@ -3,7 +3,7 @@
  * pays the tax, what the sellers are really paid at closing, and what it costs to walk away. Money is in millions of dollars, prices are dollars a share.
  */
 import type { ChartSpec, Rich } from '~/core/exercise';
-import { cap, list, say } from '~/core/fmt';
+import { cap, list, many, say } from '~/core/fmt';
 import { bisect, clamp, mean, range, roundTo, same, sum } from '~/core/num';
 import { $, pct } from './events/words';
 import { some } from './lbo/apart';
@@ -62,7 +62,7 @@ export function valueEarnout({ upfront = 0, terms, scenarios, rate, measure = 'E
   need([upfront, ...(terms.kind === 'all' ? [terms.pay] : [terms.share, terms.most ?? 0])].every((x) => x >= 0), 'What the sellers get, on the day and later, has to be zero or more.');
   need(scenarios.every((s) => isShare(s.chance)) && same(sum(scenarios.map((s) => s.chance)), 1), 'The chances have to add up to 100%.');
   const cases = scenarios.map((s): EarnoutCase => { const payments = s.results.map((x) => earned(terms, x)); return { ...s, payments, total: sum(payments), worth: today(payments) }; });
-  const weigh = (f: (c: EarnoutCase) => number): number => sum(cases.map((c) => c.chance * f(c))), expected = weigh((c) => c.total), worth = weigh((c) => c.worth), yearly = terms.kind === 'all' ? terms.pay : terms.most, most = yearly === undefined ? null : yearly * years;
+  const weigh = (f: (c: EarnoutCase) => number): number => sum(cases.map((c) => c.chance * f(c))), expected = weigh((c) => c.total), worth = weigh((c) => c.worth), yearly = terms.kind === 'all' ? terms.pay : terms.share === 0 ? 0 : terms.most, most = yearly === undefined ? null : yearly * years;
   const steps = [
     ...cases.map((c) => work(c.name, c.worth, 'usdm', `${measure} comes to ${then(c.results)}, so the earnout pays ${c.total === 0 ? 'nothing' : `${then(c.payments)}. That is worth ${$(c.worth)} today`}.`)),
     work('The earnout today', worth, 'usdm', `Weighted by how likely each case is, the earnout is worth ${some(worth)} today.`, `${cases.map((c) => `${pct(c.chance)} * ${$(c.worth)}`).join(' + ')} = ${$(worth)}`),
@@ -82,9 +82,9 @@ export function closeGap(buyer: View, seller: View, { years = 1, rate = 0 }: { y
   discountRateFits(rate);
   need([buyer, seller].every((v) => isShare(v.chance) && v.price > 0), 'Each side needs a price above zero and a chance between 0% and 100%.');
   if (seller.price <= buyer.price || seller.chance <= buyer.chance) return null;
-  const today = (seller.price - buyer.price) / (seller.chance - buyer.chance), pay = today * growthFactor(rate, years), upfront = buyer.price - buyer.chance * today;
+  const today = (seller.price - buyer.price) / (seller.chance - buyer.chance), pay = today * growthFactor(rate, years), upfront = buyer.price - buyer.chance * today, waits = rate > 0 && years > 0;
   if (upfront < -HAIR) return null;
-  return { upfront: Math.max(0, upfront), pay, say: `The buyer pays ${some(upfront)} now and ${$(pay)} more if the goal is reached. The buyer sees a chance of ${pct(roundTo(buyer.chance, 3))}, which makes that worth ${$(buyer.price)}. The seller sees ${pct(roundTo(seller.chance, 3))}, which makes it worth ${$(seller.price)}.` };
+  return { upfront: Math.max(0, upfront), pay, say: `The buyer pays ${some(upfront)} now and ${$(pay)} more if the goal is reached. ${waits ? `Counting ${many(years, 'year')} of waiting at ${pct(rate)}, the` : 'The'} buyer sees a chance of ${pct(roundTo(buyer.chance, 3))}, which makes that worth ${$(buyer.price)}${waits ? ' today' : ''}. The seller sees ${pct(roundTo(seller.chance, 3))}, which makes it worth ${$(seller.price)}.` };
 }
 
 // ------------------------------------------------------------------------------------------------ paying in shares
@@ -289,7 +289,7 @@ export function closingPrice({ headline, cash = 0, debt = 0, peg: given, working
   need(typeof given === 'number' || given.length > 0, 'A peg needs at least one month to take the average of.');
   need(band >= 0 && cash >= 0 && debt >= 0, 'Cash, debt and the band have to be zero or more.');
   const peg = pegOf(given), off = workingCapital - peg, difference = Math.abs(off) < 0.0005 ? 0 : roundTo(off, 9), adjustment = adjust(difference, band, beyondOnly), paid = headline + cash - debt + adjustment, more = difference > 0, zero = (x: number): boolean => Math.abs(x) < 0.0005;
-  const gap = `On the day there is ${zero(workingCapital) ? 'none' : $(workingCapital)}, ${$(Math.abs(difference))} ${more ? 'more' : 'less'} than normal.`, end = paid <= -0.0005 ? `What comes off is ${$(-paid)} more than the price, so there is nothing for the sellers.` : `The sellers get ${some(paid)} at closing.`;
+  const gap = `On the day there is ${zero(workingCapital) ? 'none' : $(workingCapital)}, ${$(Math.abs(difference))} ${more ? 'more' : 'less'} than normal.`, end = paid <= -0.0005 ? `What comes off is ${$(-paid)} more than the price${cash > 0 || adjustment > 0 ? ' and what is added to it' : ''}, so there is nothing for the sellers.` : `The sellers get ${some(paid)} at closing.`;
   const words: Rich = difference === 0 ? 'On the day there is exactly that much, so the price does not change.' : adjustment === 0 ? `${gap} That is inside the ${$(band)} both sides agreed to ignore, so the price does not change.`
     : `${gap} ${band > 0 ? (beyondOnly ? `Only what is beyond the band of ${$(band)} counts, so the price goes ${more ? 'up' : 'down'} by ${$(Math.abs(adjustment))}.` : `That is past the band of ${$(band)}, so all of it counts and the price goes ${more ? 'up' : 'down'} by ${$(Math.abs(adjustment))}.`) : more ? `The buyer pays for the extra, dollar for dollar.` : `The buyer will have to put that in, so the price goes down by the same amount.`}`;
   const steps = [

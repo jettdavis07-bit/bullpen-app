@@ -97,7 +97,13 @@ describe('price and share count together', () => {
   it('leaves nothing for the shares when the claims ahead are bigger', () => {
     expect(solvePrice(STACK, -50).price).toBe(0);
     expect(solvePrice(STACK, 150).price).toBe(0); // holders of the $200m convertible take it all
-    expect(solvePrice(STACK, 150).steps[0].say).toMatch(/nothing is left/);
+    expect(solvePrice(STACK, 150).steps[0].say).toBe('Nothing is left for the shares once everyone ahead of them has been paid.');
+  });
+  it('says what the first guess leaves out', () => {
+    const guess = (stack: Stack) => solvePrice(stack, 5650).steps.find((s) => s.label === 'First guess')!;
+    // 5,650 less the 200 bond is 5,450, for 100m shares
+    expect(guess({ basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 40 }] })).toMatchObject({ value: 54.5, say: 'Start with only the shares that count at any price, and take off all $200m of convertible debt.', math: '$5,450m / 100m = $54.50' });
+    expect(guess({ basicShares: 100, options: [{ count: 10, strike: 20 }] })).toMatchObject({ value: 56.5, say: 'Start with only the shares that count at any price.' });
   });
   it('agrees with a separate search, for any mix', () => {
     expect(many('solve', 600, (rng) => {

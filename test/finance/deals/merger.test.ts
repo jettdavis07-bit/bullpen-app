@@ -229,7 +229,7 @@ describe('turned around', () => {
   it('says which limit is in the way, and never claims to be inside one that is already broken', () => {
     const at = (buyer: Partial<Side>, limits: { maxLeverage: number; minCash?: number }, more: Partial<MergerInput> = {}) => bestMix(deal({ debtRate: 0.04, ...more }, { ebitda: 60 }, { ebitda: 200, ...buyer }), limits).say;
     // 200 at 1.5% and 300 at 3%: 118 over 50m
-    expect(at({ cash: 250 }, { maxLeverage: 2, minCash: 50 }, { cashRate: 0.02 })).toBe('Paying with 40% cash and 60% debt gives the highest EPS, $2.36 in year 1, inside a limit of 2x EBITDA of debt and with $50m of cash left.');
+    expect(at({ cash: 250 }, { maxLeverage: 2, minCash: 50 }, { cashRate: 0.02 })).toBe('Paying with 40% cash and 60% debt gives the highest EPS, $2.36 in year 1, inside a limit of 2x EBITDA of debt and with at least $50m of cash left.');
     // 600 is owed and 2x would be 520. Cash pays 150 of the 500: 125.5 over 58.75m
     expect(at({ debt: 600, cash: 150 }, { maxLeverage: 2 })).toBe('The two companies already owe more than 2x EBITDA, so there is no room for new debt. Paying with 30% cash and 70% stock gives the highest EPS, $2.14 in year 1.');
     // 260 of debt: 122.2 over 56m. Fees of 10 cost another 0.3
@@ -240,7 +240,7 @@ describe('turned around', () => {
     expect(at({ cash: 4 }, { maxLeverage: 2 }, { fees: { financing: 0.02 } })).toBe('There is only enough cash to pay the fees on $200m of new debt. Paying with 40% debt and 60% stock gives the highest EPS, $2.15 in year 1, inside a limit of 2x EBITDA of debt.');
     expect(at({}, { maxLeverage: 1, minCash: 50 })).toBe('The buyer has less than $50m of cash, so none of it can go into the price. Paying with 52% debt and 48% stock gives the highest EPS, $2.18 in year 1, inside a limit of 1x EBITDA of debt.');
     // The target owes nothing, so refinancing costs no fee, and the buyer has exactly what it wants to keep
-    expect(at({ cash: 50 }, { maxLeverage: 2, minCash: 50 }, { fees: { financing: 0.02 }, refinance: { rate: 0.05 } })).toBe('There is no cash to pay the fees on new debt. Paying with 100% stock gives the highest EPS, $2.08 in year 1, inside a limit of 2x EBITDA of debt and with $50m of cash left.');
+    expect(at({ cash: 50 }, { maxLeverage: 2, minCash: 50 }, { fees: { financing: 0.02 }, refinance: { rate: 0.05 } })).toBe('There is no cash to pay the fees on new debt. Paying with 100% stock gives the highest EPS, $2.08 in year 1, inside a limit of 2x EBITDA of debt and with at least $50m of cash left.');
     expect(at({}, { maxLeverage: 2 }, { fees: { financing: 0.02 } })).toBe('There is no cash to pay the fees on new debt. Paying with 100% stock gives the highest EPS, $2.08 in year 1, inside a limit of 2x EBITDA of debt.');
   });
   it('asks for what it needs', () => { for (const ebitda of [undefined, -200, -60]) expect(() => bestMix(deal({}, { ebitda: 60 }, { ebitda }), { maxLeverage: 3 })).toThrow('A limit on leverage needs EBITDA for both companies, and more than zero together.'); for (const less of [{ cashRate: undefined }, { debtRate: undefined }]) expect(() => bestMix(deal(less, { ebitda: 60 }, { ebitda: 200 }), { maxLeverage: 3 })).toThrow('Say what the cash was earning and what new debt costs, so that they can be compared.'); });
@@ -349,18 +349,18 @@ describe('what it says', () => {
   it('says what synergies it takes, or how much it can lose', () => { expect(synergiesToBreakEven(deal({ offer: { premium: 1 } })).say).toBe('It takes $13.3m of synergies before tax to keep EPS where it is in year 1.'); expect(synergiesToBreakEven(deal(), 2).say).toBe('The deal needs no synergies in year 2. It could even lose $6.7m before tax and still not be dilutive.'); });
   // 15 a year after tax at 10% is 150. For cash the premium of 100 leaves 50. At $18 a share the price is 40 under the market
   it('says who gains', () => {
-    const at = (more: Partial<MergerInput>) => valueSplit(runMerger(deal({ mix: { cash: 1 }, ...more })), 0.1).say, synergies = { yearly: 20 }; expect(at({ synergies })).toBe('At 10% the synergies are worth $150m today, and the premium is $100m. The buyer’s shareholders end up $50m better off.');
-    expect(at({ synergies: { yearly: 4 } })).toBe('At 10% the synergies are worth $30m today, and the premium is $100m. The buyer’s shareholders end up $70m worse off.'); expect(at({ offer: { perShare: 18 } })).toBe('There are no synergies, and the price is $40m below the market value. The buyer’s shareholders end up $40m better off.');
+    const at = (more: Partial<MergerInput>) => valueSplit(runMerger(deal({ mix: { cash: 1 }, ...more })), 0.1).say, synergies = { yearly: 20 }; expect(at({ synergies })).toBe('At 10% the synergies are worth $150m today after tax, and the premium is $100m. The buyer’s shareholders end up $50m better off.');
+    expect(at({ synergies: { yearly: 4 } })).toBe('At 10% the synergies are worth $30m today after tax, and the premium is $100m. The buyer’s shareholders end up $70m worse off.'); expect(at({ offer: { perShare: 18 } })).toBe('There are no synergies, and the price is $40m below the market value. The buyer’s shareholders end up $40m better off.');
     // 13.3384 after tax is 10.0038 a year, worth 100.038 at 10%. Written as $100m it would look the same as the premium
-    expect(at({ synergies: { yearly: 13.3384 } })).toBe('At 10% the synergies are worth $100.04m today, and the premium is $100m. The buyer’s shareholders end up $0.038m better off.');
+    expect(at({ synergies: { yearly: 13.3384 } })).toBe('At 10% the synergies are worth $100.04m today after tax, and the premium is $100m. The buyer’s shareholders end up $0.038m better off.');
     // $9.2m under the market and $25m of fees is 15.8 lost
     expect(at({ offer: { total: 390.8 }, fees: { deal: 25 } })).toBe('There are no synergies, the price is $9.2m below the market value, and the fees are $25m. The buyer’s shareholders end up $15.8m worse off.');
     // Shares worth 400 next to 2,000 are a sixth of the company, so the old holders carry five sixths of the 10
     expect(at({ mix: { stock: 1 }, offer: { premium: 0 }, fees: { deal: 10 } })).toBe('There are no synergies, there is no premium, and the fees are $10m. The sellers own 16.7% of the company afterwards, so they carry that much of the $10m loss. The buyer’s shareholders end up $8.3m worse off.'); expect(at({ mix: { stock: 1 }, offer: { premium: -0.05 } })).toBe('There are no synergies, and the price is $20m below the market value. The sellers own 16% of the company afterwards, so that much of the $20m gain goes to them. The buyer’s shareholders end up $16.8m better off.');
     // 11.25 / 1.1 + 225 / 1.1 is 214.8. Less 120 and 25 leaves 69.8. The sellers get 6.5m of 56.5m shares, so 50 of every 56.5 stay with the old holders: 61.7
-    expect(at({ mix: { cash: 0.5, stock: 0.5 }, offer: { premium: 0.3 }, synergies: { yearly: 30, reached: [0.5, 1] }, fees: { deal: 25 } })).toBe('At 10% the synergies are worth $214.8m today, the premium is $120m, and the fees are $25m. The sellers own 11.5% of the company afterwards, so that much of the $69.8m that is left goes to them. The buyer’s shareholders end up $61.7m better off.');
+    expect(at({ mix: { cash: 0.5, stock: 0.5 }, offer: { premium: 0.3 }, synergies: { yearly: 30, reached: [0.5, 1] }, fees: { deal: 25 } })).toBe('At 10% the synergies are worth $214.8m today after tax, the premium is $120m, and the fees are $25m. The sellers own 11.5% of the company afterwards, so that much of the $69.8m that is left goes to them. The buyer’s shareholders end up $61.7m better off.');
     // What the synergies are worth is exactly the premium, so there is nothing to share
-    expect(at({ mix: { stock: 1 }, synergies: { yearly: 40 / 3 } })).toBe('At 10% the synergies are worth $100m today, and the premium is $100m. The buyer’s shareholders end up where they were.');
+    expect(at({ mix: { stock: 1 }, synergies: { yearly: 40 / 3 } })).toBe('At 10% the synergies are worth $100m today after tax, and the premium is $100m. The buyer’s shareholders end up where they were.');
   });
   it('brings up what matters', () => {
     const said = (d: MergerInput) => mergerNotes(runMerger(d)).map((n) => n.id);

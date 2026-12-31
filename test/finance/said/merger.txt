@@ -76,7 +76,7 @@
     (9 more like those above)
 
   {"buyer":{"shares":40,"price":80,"cash":2000,"ebitda":200},"target":{"shares":200,"debt":600,"ebitda":90},"offer":{"total":2000},"cashRate":0.02,"debtRate":0.07}, {"maxLeverage":2,"minCash":50}
-    say: The two companies already owe more than 2x EBITDA, so there is no room for new debt. Paying with 100% stock gives the highest EPS, $0.00 in year 1, with $50m of cash left.
+    say: The two companies already owe more than 2x EBITDA, so there is no room for new debt. Paying with 100% stock gives the highest EPS, $0.00 in year 1, with at least $50m of cash left.
     (6 more like those above)
 
   {"buyer":{"shares":50,"price":40,"ebitda":200},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.04,"fees":{"financing":0.02}}, {"maxLeverage":2}
@@ -92,7 +92,7 @@
     (9 more like those above)
 
   {"buyer":{"shares":50,"price":40,"ebitda":200,"cash":50},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.04,"fees":{}}, {"maxLeverage":2,"minCash":50}
-    say: Paying with 100% stock gives the highest EPS, $0.00 in year 1, inside a limit of 2x EBITDA of debt and with $50m of cash left.
+    say: Paying with 100% stock gives the highest EPS, $0.00 in year 1, inside a limit of 2x EBITDA of debt and with at least $50m of cash left.
     (6 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"debt":600,"cash":200},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.04}, {"maxLeverage":2}
@@ -100,23 +100,23 @@
     (9 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"cash":300},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.02,"debtRate":0.04}, {"maxLeverage":2,"minCash":50}
-    say: Paying with 48.1% cash and 51.9% debt gives the highest EPS, $1.76 in year 1, inside a limit of 2x EBITDA of debt and with $50m of cash left.
+    say: Paying with 48.1% cash and 51.9% debt gives the highest EPS, $1.76 in year 1, inside a limit of 2x EBITDA of debt and with at least $50m of cash left.
     (12 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"cash":300,"ebitda":200},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.6},"cashRate":0.04,"debtRate":0.08}, {"maxLeverage":3,"minCash":50}, 1
-    say: Paying with 39.1% cash and 60.9% stock gives the highest EPS, $1.55 in year 1, inside a limit of 3x EBITDA of debt and with $50m of cash left.
+    say: Paying with 39.1% cash and 60.9% stock gives the highest EPS, $1.55 in year 1, inside a limit of 3x EBITDA of debt and with at least $50m of cash left.
     (9 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"cash":200},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.03}, {"maxLeverage":4,"minCash":30}, 5
-    say: Paying with 100% debt gives the highest EPS, $1.77 in year 5, inside a limit of 4x EBITDA of debt and with $30m of cash left.
+    say: Paying with 100% debt gives the highest EPS, $1.77 in year 5, inside a limit of 4x EBITDA of debt and with at least $30m of cash left.
     (15 more like those above)
 
   {"buyer":{"shares":50,"price":40,"ebitda":200,"cash":700},"target":{"netIncome":[45],"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.02,"debtRate":0.07}, {"maxLeverage":3,"minCash":30}, 3
-    say: Paying with 100% cash gives the highest EPS, $0.74 in year 3, inside a limit of 3x EBITDA of debt and with $30m of cash left.
+    say: Paying with 100% cash gives the highest EPS, $0.74 in year 3, inside a limit of 3x EBITDA of debt and with at least $30m of cash left.
     (9 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"cash":80},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.05}, {"maxLeverage":1.6,"minCash":30}, 5
-    say: Paying with 9.6% cash, 80% debt, and 10.4% stock gives the highest EPS, $1.61 in year 5, inside a limit of 1.6x EBITDA of debt and with $30m of cash left.
+    say: Paying with 9.6% cash, 80% debt, and 10.4% stock gives the highest EPS, $1.61 in year 5, inside a limit of 1.6x EBITDA of debt and with at least $30m of cash left.
     (20 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"cash":4},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.04,"debtRate":0.04,"fees":{"financing":0.02}}, {"maxLeverage":2}
@@ -125,11 +125,11 @@
     (14 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"debt":600,"cash":700},"target":{"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.03,"debtRate":0.1}, {"maxLeverage":2,"minCash":30}, 1
-    say: The two companies already owe more than 2x EBITDA, so there is no room for new debt. Paying with 100% cash gives the highest EPS, $1.77 in year 1, with $30m of cash left.
+    say: The two companies already owe more than 2x EBITDA, so there is no room for new debt. Paying with 100% cash gives the highest EPS, $1.77 in year 1, with at least $30m of cash left.
     (9 more like those above)
 
   {"buyer":{"netIncome":100,"shares":50,"price":40,"ebitda":200,"debt":700,"cash":400},"target":{"netIncome":[30],"shares":20,"price":20,"ebitda":60},"offer":{"premium":0.3},"cashRate":0.06,"debtRate":0.07}, {"maxLeverage":1,"minCash":30}, 3
-    say: The two companies already owe more than 1x EBITDA, so there is no room for new debt. Paying with 71.2% cash and 28.8% stock gives the highest EPS, $2.11 in year 3, with $30m of cash left.
+    say: The two companies already owe more than 1x EBITDA, so there is no room for new debt. Paying with 71.2% cash and 28.8% stock gives the highest EPS, $2.11 in year 3, with at least $30m of cash left.
     (9 more like those above)
 
 == merger.buyerShares
@@ -145,11 +145,9 @@
 
 == merger.contribution
 
-  {"input":{"buyer":{"price":40},"target":{"price":20}}}
-    metric: Market value
-
-  {"input":{"buyer":{"netIncome":100},"target":{"netIncome":2}}}
+  {"buyer":{"netIncome":100,"shares":80,"price":10},"target":{"netIncome":20,"shares":20,"price":10},"offer":{"total":200},"mix":{"stock":1}}
     metric: Net income
+    metric: Market value
 
 == merger.highestPremium
 
@@ -191,165 +189,155 @@
 
 == merger.mergerNotes
 
-  {"input":{"buyer":{}},"funding":{},"ownership":{"target":0.55},"years":[{}]}
-    say: The target’s shareholders own 55% of the company afterwards, so they are the ones in control.
+  {"buyer":{"shares":80,"price":10},"target":{"shares":20},"offer":{"total":200},"mix":{"stock":1}}
+    say: The buyer issues new shares equal to 25% of those it has now. At 20% or more, NYSE and Nasdaq rules make a listed buyer ask its own shareholders.
 
-  {"input":{"buyer":{}},"funding":{},"ownership":{},"after":{},"years":[{"leverage":70}]}
-    say: Debt comes to 70x EBITDA, more than most companies with a good credit rating carry.
-
-  {"input":{"buyer":{}},"funding":{},"ownership":{"target":0.5000499950005},"years":[{}]}
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20},"offer":{"total":2000.4},"mix":{"stock":1}}
     say: The target’s shareholders own just over half of the company afterwards, so they are the ones in control.
+    (1 more like those above)
 
-  {"input":{"buyer":{"shares":10}},"funding":{"newShares":10},"ownership":{},"years":[{}]}
-    say: The buyer issues new shares equal to 100% of those it has now. At 20% or more, NYSE and Nasdaq rules make a listed buyer ask its own shareholders.
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20},"offer":{"perShare":120},"mix":{"stock":1}}
+    say: The target’s shareholders own 54.5% of the company afterwards, so they are the ones in control.
+    (1 more like those above)
 
-  {"input":{"buyer":{}},"funding":{},"ownership":{},"years":[{"alone":0,"accretion":-0.3,"cashEps":0.3}]}
-    say: Without the amortization, EPS would not fall. Amortization uses no cash, so many buyers quote EPS before it.
-
-  {"input":{"buyer":{}},"funding":{},"ownership":{},"years":[{"accretion":-0.1},{"year":3,"accretion":0.1}]}
-    say: The deal is dilutive in year 1 and accretive by year 3, so say which year you mean.
-
-  {"input":{"buyer":{}},"funding":{},"ownership":{},"years":[{"accretion":0.1},{"year":2,"accretion":-0.03}]}
-    say: The deal is accretive in year 1 and dilutive by year 2, so say which year you mean.
-
-  {"input":{"buyer":{"cash":200},"target":{}},"funding":{},"ownership":{},"after":{"cash":-300},"years":[{}]}
-    say: The deal uses $300m more cash than the buyer has.
-
-  {"input":{"buyer":{"cash":0},"target":{"cash":0}},"funding":{},"ownership":{},"after":{"cash":-200},"years":[{}]}
+  {"buyer":{"shares":50,"price":40,"cash":0},"target":{"shares":10,"cash":0},"offer":{"perShare":20},"mix":{"cash":1},"cashRate":0}
     say: The deal uses $200m more cash than the two companies have.
 
-  {"input":{"buyer":{}},"funding":{},"ownership":{},"years":[{"alone":2,"accretion":-0.04,"cashEps":2,"cashPercent":0.04}]}
-    say: Without the amortization, EPS would rise 4%. Amortization uses no cash, so many buyers quote EPS before it.
+  {"buyer":{"shares":50,"price":40,"cash":200},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"cash":1},"cashRate":0.04}
+    say: The deal uses $320m more cash than the buyer has.
+
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1},"writeUps":{"intangibles":500}}
+    say: Without the amortization, EPS would not fall. Amortization uses no cash, so many buyers quote EPS before it.
+    (1 more like those above)
+
+  {"buyer":{"netIncome":100,"shares":50,"price":40},"target":{"netIncome":[30,50],"shares":20,"price":20},"offer":{"premium":1},"mix":{"stock":1}}
+    say: The deal is dilutive in year 1 and accretive by year 3, so say which year you mean.
+    (1 more like those above)
+
+  {"buyer":{"netIncome":100,"shares":50,"price":40},"target":{"netIncome":[50,38],"shares":20,"price":20},"offer":{"premium":1},"mix":{"stock":1}}
+    say: The deal is accretive in year 1 and dilutive by year 3, so say which year you mean.
+    (1 more like those above)
+
+  {"buyer":{"shares":10,"price":10,"ebitda":20},"target":{"shares":50,"price":40,"ebitda":20},"offer":{"premium":0},"mix":{"cash":0.1,"debt":0.9},"cashRate":0,"debtRate":0}
+    say: Debt comes to 45x EBITDA, more than most companies with a good credit rating carry.
+
+  {"buyer":{"netIncome":100,"shares":50,"price":40},"target":{"netIncome":30,"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1},"writeUps":{"intangibles":100}}
+    say: Without the amortization, EPS would rise 3.2%. Amortization uses no cash, so many buyers quote EPS before it.
+    (1 more like those above)
 
 == merger.mergerSteps
 
-  {"input":{"buyer":{},"target":{"shares":10}},"price":{"perShare":10,"equity":100,"pe":null},"funding":{"cash":100},"shares":10,"years":[{},{},{"lines":[{"after":0}],"netIncome":0,"eps":0,"alone":0}]}, 3
-    Price, $100.0m: 10m shares at $10.00 cost $100m. The target makes no profit, so there is no P/E to compare.  [10m * $10.00 = $100m]
-    How it is paid, $100.0m: The buyer pays with $100m of cash on hand.
-    Net income together, $0.0m: Add the two companies’ net income and everything that changes. That comes to nothing.  [$0m = $0m]
-    Shares, 10.0m: No new shares are issued, so there are still 10m.
-    EPS, $0.00: Spread over 10m shares, that is $0.00 each.  [$0m // 10m = $0.00]
-    Accretion: EPS goes from $0.00 to $0.00 in year 3, down less than a tenth of a cent, so the deal is 0% dilutive.
+  {"buyer":{"shares":10,"price":40},"target":{"shares":10},"offer":{"perShare":40},"mix":{"stock":1}}
+    Price, $400.0m: 10m shares at $40.00 cost $400m. The target makes no profit, so there is no P/E to compare.  [10m * $40.00 = $400m]
+    How it is paid, $400.0m: The buyer pays with $400m of new shares.
+    New shares, 10.0m: At the buyer’s price of $40.00, $400m is 10m new shares. Each target share gets one buyer share.  [$400m // $40.00 = 10m]
+    Net income together, $0.0m: Add the two companies’ net income and everything that changes. That comes to nothing.  [$0m + $0m = $0m]
+    Shares, 20.0m: The buyer had 10m shares and issues 10m more.  [10m + 10m = 20m]
+    EPS, $0.00: Spread over 20m shares, that is $0.00 each.  [$0m // 20m = $0.00]
+    Accretion, $0.00: EPS stays at $0.00 in year 1, so the deal breaks even.
 
-  {"input":{"buyer":{},"target":{"shares":10}},"price":{"perShare":30,"equity":300,"pe":null},"funding":{},"shares":100,"years":[{"lines":[{"after":0}],"netIncome":-20,"eps":-0.2,"alone":0,"percent":null}]}, 1
-    How it is paid, $300.0m: The buyer pays with .
-    Net income together, ($20.0m): Add the two companies’ net income and everything that changes. That comes to -$20m.  [$0m = -$20m]
-    Accretion: EPS goes from $0.00 to -$0.20 in year 1, down $0.20, so the deal is dilutive.
-    (3 more like those above)
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1}}
+    Offer per share, $26.00: The target trades at $20.00. With a premium of 30%, the offer is $26.00.  [$20.00 * (1 + 30%) = $26.00]
+    New shares, 13.0m: At the buyer’s price of $40.00, $520m is 13m new shares. Each target share gets 0.65 of a buyer share.  [$520m // $40.00 = 13m]
+    (6 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"stock":500},"shares":60,"years":[{"lines":[{"after":0}],"netIncome":30,"eps":0.5,"alone":0}]}
-    Price, $500.0m: 20m shares at $30.00 cost $500m, which is 20x earnings.  [20m * $30.00 = $500m]
-    How it is paid, $500.0m: The buyer pays with $500m of new shares.
-    Accretion: EPS goes from $0.00 to $0.50 in year 1, down $0.50, so the deal is 0% dilutive.
-    (3 more like those above)
+  {"buyer":{"shares":80,"price":10},"target":{"shares":20},"offer":{"total":200},"mix":{"stock":1},"synergies":{"yearly":10}}
+    Synergies, $7.5m: Synergies of $10m come in this year. After tax at 25% that is $7.5m.
+    Net income together, $7.5m: Add the two companies’ net income and everything that changes. That comes to $7.5m.  [$0m + $0m + $7.5m = $7.5m]
+    Accretion, $0.08: EPS goes from $0.00 to $0.08 in year 1, up $0.08, so the deal is accretive.
+    (5 more like those above)
 
-  {"input":{"buyer":{},"target":{"shares":50}},"price":{"perShare":40,"equity":2000,"pe":null},"funding":{"cash":200,"debt":2000},"shares":10,"years":[{},{"lines":[{"after":0}],"netIncome":0,"eps":0,"alone":0,"accretion":0}]}, 2
-    How it is paid, $2,000.0m: The buyer pays with $200m of cash on hand and $2,000m of new debt.
-    Accretion, 0.0%: EPS stays at $0.00 in year 2, so the deal breaks even.
+  {"buyer":{"shares":50,"price":40},"target":{"netIncome":5,"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1}}
+    Price, $520.0m: 20m shares at $26.00 cost $520m, which is 104x earnings.  [20m * $26.00 = $520m]
+    (7 more like those above)
+
+  {"buyer":{"shares":100,"price":20},"target":{"shares":50},"offer":{"total":500},"mix":{"cash":0.2,"stock":0.8},"cashRate":0}
+    How it is paid, $500.0m: The buyer pays with $100m of cash on hand and $400m of new shares.
+    New shares, 20.0m: At the buyer’s price of $20.00, $400m is 20m new shares. Each target share gets 0.4 of a buyer share and $2.00 in cash.  [$400m // $20.00 = 20m]
+    (5 more like those above)
+
+  {"buyer":{"shares":100,"price":20},"target":{"shares":10},"offer":{"total":500},"mix":{"cash":0.3,"stock":0.7},"cashRate":0}
+    New shares, 17.5m: At the buyer’s price of $20.00, $350m is 17.5m new shares. Each target share gets 1.75 buyer shares and $15.00 in cash.  [$350m // $20.00 = 17.5m]
+    (6 more like those above)
+
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"debt":1},"debtRate":0.08}
+    How it is paid, $520.0m: The buyer pays with $520m of new debt.
+    Interest on new debt, ($31.2m): $520m of new debt at 8% costs $41.6m a year. After tax at 25% that is $31.2m.
+    Shares, 50.0m: No new shares are issued, so there are still 50m.
+    Accretion, ($0.62): EPS goes from $0.00 to -$0.62 in year 1, down $0.62, so the deal is dilutive.
     (4 more like those above)
 
-  {"input":{"buyer":{},"target":{"shares":100}},"price":{"perShare":20,"equity":2000,"pe":10},"funding":{},"shares":100,"years":[{"lines":[{"id":"financing","before":-4,"after":-4}],"netIncome":400,"eps":4,"alone":2,"accretion":2}]}, 1
-    say: Fees for raising the debt are spread over 7 years, $4m of them this year. After tax at 25% that is $4m.
-    Accretion, 200.0%: EPS goes from $2.00 to $4.00 in year 1, up $2.00, so the deal is 100% accretive.
-    (5 more like those above)
-
-  {"input":{"buyer":{},"target":{"shares":100}},"price":{"perShare":20,"equity":2000,"pe":10},"funding":{},"shares":10,"years":[{},{"lines":[{"id":"depreciation","before":-5,"after":-4}],"netIncome":200,"eps":20,"alone":5,"accretion":20}]}, 2
-    say: PP&E is written up by $0m. Spread over 10 years, that is $5m more depreciation this year. After tax at 25% that is $4m.
-    (6 more like those above)
-
-  {"input":{"buyer":{},"target":{"shares":100,"price":10}},"price":{"perShare":5,"premium":-0.5,"equity":500,"pe":10},"funding":{"debt":500},"shares":10,"years":[{},{},{"lines":[{"after":10}],"netIncome":60,"eps":6,"alone":1,"accretion":5}]}, 3
-    Offer per share, $5.00: The target trades at $10.00, and the offer of $5.00 is below that.  [$10.00 * (1 - 50%) = $5.00]
-    How it is paid, $500.0m: The buyer pays with $500m of new debt.
-    (5 more like those above)
-
-  {"input":{"buyer":{"taxRate":0},"target":{"shares":100}},"price":{"perShare":5,"equity":500,"pe":10},"funding":{"cash":500,"fees":0},"shares":50,"years":[{"lines":[{"id":"cash","before":-20,"after":-20}],"netIncome":30,"eps":0.6,"alone":0}]}, 1
-    say: The $500m of cash spent was earning 0%, so $20m of interest is gone. With no tax that is $20m.
-    (6 more like those above)
-
-  {"input":{"buyer":{"shares":50,"price":10},"target":{"shares":50}},"price":{"perShare":20,"equity":1000,"pe":null},"funding":{"cash":800,"debt":100,"stock":100},"shares":60,"years":[{},{},{"lines":[{"after":0}],"netIncome":0,"eps":0,"alone":0}]}, 3
-    How it is paid, $1,000.0m: The buyer pays with $800m of cash on hand, $100m of new debt, and $100m of new shares.
-    (5 more like those above)
-
-  {"input":{"buyer":{},"target":{"shares":50}},"price":{"perShare":10,"equity":500,"pe":10},"funding":{},"shares":50,"years":[{},{},{"lines":[{"id":"synergies","label":"Synergies","before":20,"after":20}],"netIncome":200,"eps":3,"alone":2,"accretion":1}]}, 3
-    Synergies, $20.0m: Synergies of $20m come in this year. After tax at 25% that is $20m.
-    (6 more like those above)
-
-  {"input":{"buyer":{"shares":50,"price":10},"target":{"shares":50}},"price":{"perShare":20,"equity":1000,"pe":null},"funding":{"debt":500,"stock":500},"shares":100,"years":[{},{"lines":[{"after":10}],"netIncome":-50,"eps":-0.5,"alone":0.2,"accretion":-0.7}]}, 2
+  {"buyer":{"shares":50,"price":10},"target":{"shares":50},"offer":{"perShare":20},"mix":{"debt":0.5,"stock":0.5},"debtRate":0.08}
     How it is paid, $1,000.0m: The buyer pays with $500m of new debt and $500m of new shares.
-    (5 more like those above)
-
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":100}},"price":{"perShare":30,"equity":3000,"pe":null},"funding":{"stock":2000},"shares":100,"years":[{},{},{"lines":[{"id":"synergies","before":-10,"after":-8}],"netIncome":-8,"eps":-0.07,"alone":0}]}, 3
-    say: Together the two companies make $10m less this year than they would apart. After tax at 25% that is $8m.
+    New shares, 50.0m: At the buyer’s price of $10.00, $500m is 50m new shares. Each target share gets one buyer share and $10.00 in cash.  [$500m // $10.00 = 50m]
     (6 more like those above)
 
-  {"input":{"buyer":{},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"debt":500},"shares":50,"years":[{"lines":[{"id":"debt","label":"Interest on new debt","before":-40,"after":-30}],"netIncome":100,"eps":2,"alone":2,"accretion":0}]}
-    Interest on new debt, ($30.0m): $500m of new debt at 0% costs $40m a year. After tax at 25% that is $30m.
+  {"buyer":{"netIncome":100,"shares":80,"price":10},"target":{"netIncome":20,"shares":15,"price":10},"offer":{"total":200},"mix":{"stock":1}}
+    New shares, 20.0m: At the buyer’s price of $10.00, $200m is 20m new shares. Each target share gets 1.3333 buyer shares.  [$200m // $10.00 = 20m]
+    Accretion, (4.0%): EPS goes from $1.25 to $1.20 in year 1, down $0.05, so the deal is 4% dilutive.
     (6 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"stock":500},"shares":60,"years":[{"lines":[{"id":"amortization","before":3,"after":2}],"netIncome":100,"eps":2,"alone":2,"accretion":0.08}]}, 1
-    say: The target’s intangibles are written down by $0m. Spread over 10 years, that is $3m less amortization this year. After tax at 25% that is $2m.
-    Accretion, 8.0%: EPS goes from $2.00 to $2.00 in year 1, up less than a tenth of a cent, so the deal is 4% accretive.
-    (5 more like those above)
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1},"writeUps":{"intangibles":500}}
+    Amortization of new intangibles, ($37.5m): The deal puts $500m of intangibles on the books. Spread over 10 years, that is $50m of amortization this year. After tax at 25% that is $37.5m.
+    (8 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":3}},"price":{"perShare":40,"equity":100,"pe":4},"funding":{"stock":100,"newShares":3,"exchangeRatio":1.02},"shares":50,"years":[{"lines":[{"after":100}],"netIncome":100,"eps":2,"alone":2,"accretion":0.5}]}
-    New shares, 3.0m: At the buyer’s price of $40.00, $100m is 3m new shares. Each target share gets 1.02 buyer shares.  [$100m // $40.00 = 3m]
-    Shares, 50.0m: The buyer had 50m shares and issues 3m more.  [50m + 3m = 50m]
-    (5 more like those above)
-
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"stock":500,"refinanced":100},"shares":60,"years":[{"lines":[{"id":"refinance","after":0}],"netIncome":100,"eps":2,"alone":2,"accretion":0.08}]}
-    say: The target’s $100m of debt is replaced at 0%, after costing 0%. After tax that makes no difference.
+  {"buyer":{"netIncome":5,"shares":50,"price":40},"target":{"netIncome":0.02,"shares":20,"price":20},"offer":{"total":0.000001},"mix":{"stock":1}}
+    Offer per share, $0.00: The target trades at $20.00, and the offer of $0.00 is below that.  [$20.00 * (1 - 100%) = $0.00]
+    Accretion, 0.4%: EPS goes from $0.10 to $0.10 in year 1, up less than a tenth of a cent, so the deal is 0.4% accretive.
     (6 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"stock":500,"refinanced":100},"shares":60,"years":[{"lines":[{"id":"refinance","after":-2}],"netIncome":100,"eps":2,"alone":2,"accretion":0.05}]}
-    say: The target’s $100m of debt is replaced at 0%, after costing 0%. After tax that costs $2m a year.
+  {"buyer":{"shares":100,"price":50},"target":{"shares":100,"price":10},"offer":{"premium":0.2},"mix":{"cash":1},"cashRate":0.04,"fees":{"deal":30}}
+    How it is paid, $1,200.0m: The buyer pays with $1,200m of cash on hand.
+    Interest lost on cash, ($36.9m): The $1,230m of cash spent, fees included, was earning 4%, so $49.2m of interest is gone. After tax at 25% that is $36.9m.
     (6 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":10},"target":{"shares":50}},"price":{"perShare":40,"equity":2000,"pe":200},"funding":{"stock":2000},"shares":300,"years":[{"lines":[{"id":"depreciation","before":2,"after":2}],"netIncome":100,"eps":0.4,"alone":2,"accretion":-2}]}, 1
-    say: PP&E is written down by $0m. Spread over 10 years, that is $2m less depreciation this year. After tax at 25% that is $2m.
+  {"buyer":{"shares":10,"price":10},"target":{"shares":50,"price":40},"offer":{"premium":0},"mix":{"cash":0.1,"debt":0.9},"cashRate":0,"debtRate":0}
+    How it is paid, $2,000.0m: The buyer pays with $200m of cash on hand and $1,800m of new debt.
     (6 more like those above)
 
-  {"input":{"buyer":{"shares":100,"price":40},"target":{"shares":10}},"price":{"perShare":20,"equity":200,"pe":4},"funding":{"cash":100,"stock":30,"fees":10},"shares":100,"years":[{},{},{"lines":[{"id":"cash","before":-6,"after":-6}],"netIncome":40,"eps":0.4,"alone":0}]}, 3
-    How it is paid, $200.0m: The buyer pays with $100m of cash on hand and $30m of new shares.
-    say: The $110m of cash spent, fees included, was earning 0%, so $6m of interest is gone. After tax at 25% that is $6m.
-    (5 more like those above)
-
-  {"input":{"buyer":{"shares":50,"price":20},"target":{"shares":50}},"price":{"perShare":20,"equity":1000,"pe":10},"funding":{"stock":1000,"newShares":50,"exchangeRatio":1},"shares":100,"years":[{},{"lines":[{"after":100}],"netIncome":200,"eps":2,"alone":2,"accretion":0}]}, 2
-    New shares, 50.0m: At the buyer’s price of $20.00, $1,000m is 50m new shares. Each target share gets one buyer share.  [$1,000m // $20.00 = 50m]
+  {"buyer":{"netIncome":100,"shares":50,"price":40},"target":{"netIncome":30,"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"cash":1},"cashRate":0.04}
+    Interest lost on cash, ($15.6m): The $520m of cash spent was earning 4%, so $20.8m of interest is gone. After tax at 25% that is $15.6m.
+    Accretion, 14.4%: EPS goes from $2.00 to $2.29 in year 1, up $0.29, so the deal is 14.4% accretive.
     (6 more like those above)
 
-  {"input":{"buyer":{"shares":10,"price":10},"target":{"shares":10}},"price":{"perShare":40,"equity":400,"pe":8},"funding":{"stock":100,"refinanced":400},"shares":20,"years":[{},{"lines":[{"id":"refinance","after":40}],"netIncome":200,"eps":10,"alone":10,"accretion":-0.5}]}, 2
-    say: The target’s $400m of debt is replaced at 0%, after costing 0%. After tax that saves $40m a year.
-    (6 more like those above)
+  {"buyer":{"shares":10,"price":10},"target":{"shares":10,"price":10},"offer":{"premium":0},"mix":{"cash":0.2,"stock":0.8},"cashRate":0,"writeUps":{"ppe":50}}
+    Extra depreciation, ($3.8m): PP&E is written up by $50m. Spread over 10 years, that is $5m more depreciation this year. After tax at 25% that is $3.75m.
+    (8 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20}},"price":{"perShare":30,"equity":500,"pe":20},"funding":{"stock":500},"shares":60,"years":[{},{},{"lines":[{"id":"amortization","before":-20,"after":-20}],"netIncome":100,"eps":2,"alone":2,"accretion":-0.2}]}, 3
-    say: The deal puts $0m of intangibles on the books. Spread over 10 years, that is $20m of amortization this year. After tax at 25% that is $20m.
-    (6 more like those above)
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20,"debt":100,"taxRate":0.4},"offer":{"premium":0.3},"mix":{"stock":1},"debtRate":0.08,"refinance":{}}
+    Target’s debt at a new rate, ($6.0m): The target’s $100m of debt is replaced at 8%, after costing 0%. After tax that costs $6m a year.
+    (8 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":10},"target":{"shares":100}},"price":{"perShare":20,"equity":2000,"pe":null},"funding":{"stock":1000,"newShares":100,"exchangeRatio":1,"cashPerShare":10},"shares":200,"years":[{},{},{"lines":[{"after":0}],"netIncome":20,"eps":0.1,"alone":0}]}, 3
-    New shares, 100.0m: At the buyer’s price of $10.00, $1,000m is 100m new shares. Each target share gets one buyer share and $10.00 in cash.  [$1,000m // $10.00 = 100m]
-    (6 more like those above)
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20,"taxRate":0},"offer":{"premium":0.3},"mix":{"stock":1},"debtRate":0.08,"writeUps":{"intangibles":20}}
+    Amortization of new intangibles, ($2.0m): The deal puts $20m of intangibles on the books. Spread over 10 years, that is $2m of amortization this year. With no tax that is $2m.
+    (8 more like those above)
 
-  {"input":{"buyer":{},"target":{"shares":50},"synergies":{"reached":[0]}},"price":{"perShare":40,"equity":2000,"pe":null},"funding":{},"shares":100,"years":[{},{"lines":[{"id":"synergies","label":"Synergies","before":10,"after":10}],"netIncome":60,"eps":0.6,"alone":0.5,"accretion":0.1}]}, 2
-    Synergies, $10.0m: Synergies of $10m, 0% of the full amount, come in this year. After tax at 25% that is $10m.
-    (6 more like those above)
+  {"buyer":{"shares":90,"price":20},"target":{"shares":100},"offer":{"total":2000},"mix":{"cash":1},"cashRate":0.04,"debtRate":0.07,"writeUps":{"intangibles":200,"years":1}}
+    Amortization of new intangibles, ($150.0m): The deal puts $200m of intangibles on the books. Spread over 1 year, that is $200m of amortization this year. After tax at 25% that is $150m.
+    (7 more like those above)
 
-  {"input":{"buyer":{"shares":100,"price":20},"target":{"shares":10}},"price":{"perShare":50,"equity":500,"pe":null},"funding":{"stock":400,"newShares":20,"exchangeRatio":2,"cashPerShare":20},"shares":100,"years":[{},{"lines":[{"after":200}],"netIncome":200,"eps":2,"alone":2,"accretion":-0.3}]}, 2
-    New shares, 20.0m: At the buyer’s price of $20.00, $400m is 20m new shares. Each target share gets 2 buyer shares and $20.00 in cash.  [$400m // $20.00 = 20m]
-    (6 more like those above)
+  {"buyer":{"shares":50,"price":20},"target":{"shares":100,"price":10},"offer":{"premium":0},"mix":{"cash":0.6,"debt":0.4},"cashRate":0.04,"debtRate":0,"fees":{"financing":0.02}}
+    Financing fees, ($0.9m): Fees for raising the debt are spread over 7 years, $1.1m of them this year. After tax at 25% that is $0.857m.
+    (8 more like those above)
 
-  {"input":{"buyer":{},"target":{"shares":100},"writeUps":{"years":1}},"price":{"perShare":20,"equity":2000,"pe":6},"funding":{"cash":2000,"fees":10,"refinanced":100},"shares":90,"years":[{"lines":[{"id":"amortization","before":-200,"after":-100}],"netIncome":400,"eps":4,"alone":3,"accretion":0.9}]}, 1
-    say: The deal puts $0m of intangibles on the books. Spread over 1 year, that is $200m of amortization this year. After tax at 25% that is $100m.
-    (6 more like those above)
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1},"writeUps":{"intangibles":-30,"ppe":-20},"synergies":{"yearly":-10}}
+    Synergies, ($7.5m): Together the two companies make $10m less this year than they would apart. After tax at 25% that is $7.5m.
+    Amortization of new intangibles, $2.3m: The target’s intangibles are written down by $30m. Spread over 10 years, that is $3m less amortization this year. After tax at 25% that is $2.25m.
+    Extra depreciation, $1.5m: PP&E is written down by $20m. Spread over 10 years, that is $2m less depreciation this year. After tax at 25% that is $1.5m.
+    (8 more like those above)
 
-  {"input":{"buyer":{"shares":100,"price":20},"target":{"shares":50}},"price":{"perShare":10,"equity":500,"pe":50},"funding":{"cash":100,"stock":400,"newShares":20,"exchangeRatio":0.4,"cashPerShare":2},"shares":100,"years":[{"lines":[{"after":50}],"netIncome":60,"eps":0.5,"alone":0.5,"accretion":0}]}, 1
-    New shares, 20.0m: At the buyer’s price of $20.00, $400m is 20m new shares. Each target share gets 0.4 of a buyer share and $2.00 in cash.  [$400m // $20.00 = 20m]
-    (6 more like those above)
+  {"buyer":{"shares":50,"price":40,"taxRate":0.2},"target":{"shares":20,"price":20,"debt":100,"taxRate":0.4},"offer":{"premium":0.3},"mix":{"stock":1},"debtRate":0.06,"refinance":{"rate":0.08}}
+    Target’s debt at a new rate, $0.0m: The target’s $100m of debt is replaced at 6%, after costing 8%. After tax that makes no difference.
+    (8 more like those above)
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20}},"price":{"perShare":30,"premium":0.3,"equity":500,"pe":100},"funding":{"stock":500,"newShares":10,"exchangeRatio":0.6},"shares":60,"years":[{"lines":[{"after":-5}],"netIncome":0,"eps":0,"alone":-0.1,"accretion":0.1,"percent":null}]}
-    Offer per share, $30.00: The target trades at $20.00. With a premium of 30%, the offer is $30.00.  [$20.00 * (1 + 30%) = $30.00]
-    New shares, 10.0m: At the buyer’s price of $40.00, $500m is 10m new shares. Each target share gets 0.6 of a buyer share.  [$500m // $40.00 = 10m]
-    Accretion, $0.10: EPS goes from -$0.10 to $0.00 in year 1, up $0.10, so the deal is accretive.
-    (5 more like those above)
+  {"buyer":{"shares":100,"price":10},"target":{"shares":10,"price":40},"offer":{"premium":0.3},"mix":{"cash":0.5,"debt":0.5},"cashRate":0,"debtRate":0.08,"synergies":{"yearly":20,"reached":[0.5]}}, 2
+    Synergies, $7.5m: Synergies of $10m, 50% of the full amount, come in this year. After tax at 25% that is $7.5m.
+    (8 more like those above)
+
+  {"buyer":{"shares":10,"price":10},"target":{"shares":10,"price":40,"debt":400},"offer":{"premium":0},"mix":{"cash":0.5,"debt":0.25,"stock":0.25},"cashRate":0,"debtRate":0,"refinance":{"rate":0.1}}
+    How it is paid, $400.0m: The buyer pays with $200m of cash on hand, $100m of new debt, and $100m of new shares.
+    Target’s debt at a new rate, $30.0m: The target’s $400m of debt is replaced at 0%, after costing 10%. After tax that saves $30m a year.
+    (7 more like those above)
 
 == merger.runMerger
 
@@ -395,91 +383,97 @@
 
 == merger.valueSplit
 
-  {"input":{"buyer":{"shares":10,"price":10},"target":{"shares":50,"price":40}},"price":{"equity":2000},"funding":{"cash":200,"debt":1800,"fees":0},"ownership":{"buyer":1}}, 0.1
-    say: There are no synergies, and there is no premium. The buyer’s shareholders end up where they were.
-
-  {"input":{"buyer":{"shares":10,"price":10},"target":{"shares":100,"price":10}},"price":{"equity":500},"funding":{"cash":0,"debt":500,"fees":0},"ownership":{"buyer":1,"target":0}}, 0.1
-    say: There are no synergies, and the price is $500m below the market value. The buyer’s shareholders end up $500m better off.
-
-  {"input":{"buyer":{"shares":80,"price":10},"target":{"shares":15,"price":10}},"price":{"equity":200},"funding":{"cash":0,"debt":0,"fees":0},"ownership":{"buyer":0.8,"target":0.2}}, 0.1
+  {"buyer":{"shares":80,"price":10},"target":{"shares":15,"price":10},"offer":{"total":200},"mix":{"stock":1}}, 0.1
     say: There are no synergies, and the premium is $50m. The sellers own 20% of the company afterwards, so they carry that much of the $50m loss. The buyer’s shareholders end up $40m worse off.
 
-  {"input":{"buyer":{"shares":100,"price":10},"target":{"shares":10,"price":20}},"price":{"equity":300},"funding":{"cash":300,"debt":0,"fees":10},"ownership":{"buyer":1,"target":0}}, 0.1
-    say: There are no synergies, the premium is $100m, and the fees are $10m. The buyer’s shareholders end up $110m worse off.
+  {"buyer":{"shares":50,"price":40},"target":{"shares":3,"price":40.8},"offer":{"total":122.4},"mix":{"stock":1}}, 0.1
+    say: There are no synergies, and there is no premium. The buyer’s shareholders end up where they were.
 
-  {"input":{"buyer":{"shares":50,"price":20},"target":{"shares":100,"price":40}},"price":{"equity":500},"funding":{"cash":0,"debt":0,"fees":0},"ownership":{"buyer":0.7,"target":0.3}}, 0.1
-    say: There are no synergies, and the price is $3,500m below the market value. The sellers own 30% of the company afterwards, so that much of the $3,500m gain goes to them. The buyer’s shareholders end up $2,500m better off.
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"total":0.000001},"mix":{"stock":1}}, 0.1
+    say: There are no synergies, and the price is $400m below the market value. The buyer’s shareholders end up $400m better off.
 
-  {"input":{"buyer":{"shares":300,"price":50},"target":{"shares":300,"price":60}},"price":{"equity":10000},"funding":{"cash":10000,"debt":0,"fees":5},"ownership":{"buyer":1,"target":0}}, 0.1
-    say: There are no synergies, the price is $8,000m below the market value, and the fees are $5m. The buyer’s shareholders end up $7,995m better off.
+  {"buyer":{"shares":80,"price":10},"target":{"shares":15,"price":10},"offer":{"total":200},"mix":{"stock":1},"synergies":{"yearly":10}}, 0.1
+    say: At 10% the synergies are worth $75m today after tax, and the premium is $50m. The sellers own 20% of the company afterwards, so that much of the $25m that is left goes to them. The buyer’s shareholders end up $20m better off.
 
-  {"input":{"buyer":{"shares":300,"price":60},"target":{"shares":3,"price":10},"synergies":{"yearly":2}},"price":{"equity":50},"funding":{"cash":0,"debt":0,"fees":0},"ownership":{"buyer":1,"target":0.003}}, 0.1
-    say: At 10% the synergies are worth $15m today, and the premium is $20m. The sellers own 0.3% of the company afterwards, so they carry that much of the $5m loss. The buyer’s shareholders end up $45m better off.
+  {"buyer":{"shares":50,"price":10},"target":{"shares":50,"price":40},"offer":{"perShare":20},"mix":{"debt":0.5,"stock":0.5},"debtRate":0.08}, 0.1
+    say: There are no synergies, and the price is $1,000m below the market value. The sellers own 50% of the company afterwards, so that much of the $1,000m gain goes to them. The buyer’s shareholders end up $500m better off.
 
-  {"input":{"buyer":{"shares":200,"price":90},"target":{"shares":15,"price":20},"synergies":{"yearly":6}},"price":{"equity":200},"funding":{"cash":0,"debt":90,"fees":0},"ownership":{"buyer":1,"target":0.008}}, 0.1
-    say: At 10% the synergies are worth $45m today, and the price is $100m below the market value. The sellers own 0.8% of the company afterwards, so that much of the $145m that is left goes to them. The buyer’s shareholders end up $255m better off.
+  {"buyer":{"shares":100,"price":10},"target":{"shares":10,"price":20},"offer":{"premium":0.3},"mix":{"cash":1},"cashRate":0,"fees":{"deal":10}}, 0.1
+    say: There are no synergies, the premium is $60m, and the fees are $10m. The buyer’s shareholders end up $70m worse off.
 
-  {"input":{"buyer":{"shares":10,"price":50},"target":{"shares":200,"price":50},"synergies":{"yearly":50}},"price":{"equity":7000},"funding":{"cash":0,"debt":7000,"fees":30},"ownership":{"buyer":1,"target":0}}, 0.08
-    say: At 8% the synergies are worth $468.75m today, the price is $3,000m below the market value, and the fees are $30m. The buyer’s shareholders end up $3,438.75m better off.
+  {"buyer":{"shares":50,"price":40},"target":{"shares":10,"price":40},"offer":{"perShare":20},"mix":{"cash":1},"cashRate":0,"synergies":{"yearly":20}}, 0.1
+    say: At 10% the synergies are worth $150m today after tax, and the price is $200m below the market value. The buyer’s shareholders end up $350m better off.
 
-  {"input":{"buyer":{"shares":900,"price":90},"target":{"shares":30,"price":7},"synergies":{"yearly":20}},"price":{"equity":300},"funding":{"cash":30,"debt":200,"fees":30},"ownership":{"buyer":1,"target":0.001}}, 0.08
-    say: At 8% the synergies are worth $187.5m today, the premium is $90m, and the fees are $30m. The sellers own 0.1% of the company afterwards, so that much of the $67.5m that is left goes to them. The buyer’s shareholders end up $137.5m better off.
+  {"buyer":{"shares":100,"price":10,"taxRate":0},"target":{"shares":50,"price":40},"offer":{"premium":0},"mix":{"debt":1},"debtRate":0,"synergies":{"yearly":20}}, 0.1
+    say: At 10% the synergies are worth $200m today, and there is no premium. The buyer’s shareholders end up $200m better off.
 
-  {"input":{"buyer":{"shares":80,"price":70},"target":{"shares":26.492882603779435,"price":24.828676806762815}},"price":{"equity":657.7832198487486},"funding":{"cash":0,"debt":0,"fees":30},"ownership":{"buyer":0.9,"target":0.1}}, 0.1
-    say: There are no synergies, there is no premium, and the fees are $30m. The sellers own 10% of the company afterwards, so they carry that much of the $30m loss. The buyer’s shareholders end up $5m better off.
+  {"buyer":{"shares":50,"price":10},"target":{"shares":50,"price":10},"offer":{"total":500},"mix":{"cash":1},"cashRate":0,"debtRate":0.08,"synergies":{"yearly":20}}, 0.1
+    say: At 10% the synergies are worth $150m today after tax, and there is no premium. The buyer’s shareholders end up $150m better off.
 
-  {"input":{"buyer":{"shares":50,"price":40},"target":{"shares":10,"price":40},"synergies":{"yearly":20}},"price":{"equity":200},"funding":{"cash":200,"debt":0,"fees":0},"ownership":{"buyer":1,"target":0},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.1
-    say: At 10% the synergies are worth $150m today, and the price is $200m below the market value. The buyer’s shareholders end up $350m better off.
+  {"buyer":{"shares":100,"price":50},"target":{"shares":100,"price":10},"offer":{"premium":0.2},"mix":{"cash":1},"cashRate":0.04,"synergies":{"yearly":30},"fees":{"deal":30}}, 0.1
+    say: At 10% the synergies are worth $225m today after tax, the premium is $200m, and the fees are $30m. The buyer’s shareholders end up $5m worse off.
 
-  {"input":{"buyer":{"shares":80,"price":10},"target":{"shares":15,"price":10},"synergies":{"yearly":10}},"price":{"equity":200},"funding":{"cash":0,"debt":0,"fees":0},"ownership":{"buyer":0.8,"target":0.2},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.1
-    say: At 10% the synergies are worth $75m today, and the premium is $50m. The sellers own 20% of the company afterwards, so that much of the $25m that is left goes to them. The buyer’s shareholders end up $20m better off.
+  {"buyer":{"shares":10,"price":10,"taxRate":0},"target":{"shares":10,"price":40},"offer":{"total":500},"mix":{"cash":0.6,"stock":0.4},"cashRate":0,"synergies":{"yearly":-10}}, 0.1
+    say: At 10% the synergies are worth -$100m today, and the premium is $100m. The sellers own 66.7% of the company afterwards, so they carry that much of the $200m loss. The buyer’s shareholders end up $66.7m worse off.
 
-  {"input":{"buyer":{"shares":100,"price":80},"target":{"shares":60,"price":20},"synergies":{"yearly":30}},"price":{"equity":1300},"funding":{"cash":1000,"debt":0,"fees":5},"ownership":{"buyer":1,"target":0},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.08
-    say: At 8% the synergies are worth $281.25m today, the premium is $100m, and the fees are $5m. The buyer’s shareholders end up $476.25m better off.
+  {"buyer":{"shares":50,"price":20},"target":{"shares":100,"price":10},"offer":{"premium":0},"mix":{"cash":0.6,"debt":0.4},"cashRate":0.04,"debtRate":0,"fees":{"financing":0.02}}, 0.1
+    say: There are no synergies, there is no premium, and the fees are $8m. The buyer’s shareholders end up $8m worse off.
 
-  {"input":{"buyer":{"shares":30,"price":30},"target":{"shares":87.08131204359233,"price":40.042647041380405},"synergies":{"yearly":20}},"price":{"equity":3486.9662420618765},"funding":{"cash":0,"debt":3000,"fees":0},"ownership":{"buyer":1,"target":0}}, 0.08
-    say: At 8% the synergies are worth $187.5m today, and there is no premium. The buyer’s shareholders end up $674.5m better off.
+  {"buyer":{"shares":90,"price":20},"target":{"shares":100,"price":70},"offer":{"total":2000},"mix":{"cash":1},"cashRate":0.04,"debtRate":0.07,"synergies":{"yearly":6},"fees":{"deal":8}}, 0.1
+    say: At 10% the synergies are worth $45m today after tax, the price is $5,000m below the market value, and the fees are $8m. The buyer’s shareholders end up $5,037m better off.
 
-  {"input":{"buyer":{"shares":100,"price":30},"target":{"shares":200,"price":30},"synergies":{"yearly":100}},"price":{"equity":5600},"funding":{"cash":4000,"debt":0,"fees":30},"ownership":{"buyer":0.7,"target":0.3},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.1
-    say: At 10% the synergies are worth $750m today, the price is $400m below the market value, and the fees are $30m. The sellers own 30% of the company afterwards, so that much of the $1,120m that is left goes to them. The buyer’s shareholders end up $1,004m better off.
+  {"buyer":{"shares":300,"price":80},"target":{"shares":7,"price":4},"offer":{"premium":-0.1},"mix":{"cash":0.1,"debt":0.6,"stock":0.3},"cashRate":0,"debtRate":0.1,"fees":{"financing":0.01}}, 0.1
+    say: There are no synergies, the price is $2.8m below the market value, and the fees are $0.151m. The buyer’s shareholders end up $2.6m better off.
 
-  {"input":{"buyer":{"shares":1000,"price":80},"target":{"shares":3.9244971482548863,"price":60.26260683964938},"synergies":{"yearly":4}},"price":{"equity":236.5},"funding":{"cash":0,"debt":0,"fees":5},"ownership":{"buyer":1,"target":0.003},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.1
-    say: At 10% the synergies are worth $30m today, there is no premium, and the fees are $5m. The sellers own 0.3% of the company afterwards, so that much of the $25m that is left goes to them. The buyer’s shareholders end up $261.5m better off.
+  {"buyer":{"shares":10,"price":10},"target":{"shares":50,"price":20},"offer":{"perShare":20},"mix":{"cash":0.8,"debt":0.2},"cashRate":0,"debtRate":0,"fees":{"deal":10},"synergies":{"yearly":-10}}, 0.1
+    say: At 10% the synergies are worth -$75m today after tax, there is no premium, and the fees are $10m. The buyer’s shareholders end up $85m worse off.
 
-  {"input":{"buyer":{"shares":1000,"price":30},"target":{"shares":4.571578190661967,"price":60.832754482515156},"synergies":{"yearly":3}},"price":{"equity":278.1016936701603},"funding":{"cash":0,"debt":0,"fees":0},"ownership":{"buyer":1,"target":0.008},"years":[{"lines":[{"label":"Synergies"}]}]}, 0.1
-    say: At 10% the synergies are worth $22.5m today, and there is no premium. The sellers own 0.8% of the company afterwards, so that much of the $22.5m that is left goes to them. The buyer’s shareholders end up $300.6m better off.
+  {"buyer":{"shares":100,"price":40,"taxRate":0},"target":{"shares":10,"price":20},"offer":{"perShare":20},"mix":{"cash":0.1,"stock":0.9},"cashRate":0,"fees":{"deal":10},"synergies":{"yearly":-10}}, 0.1
+    say: At 10% the synergies are worth -$100m today, there is no premium, and the fees are $10m. The sellers own 4.3% of the company afterwards, so they carry that much of the $110m loss. The buyer’s shareholders end up $105.3m worse off.
+
+  {"buyer":{"shares":10,"price":50,"taxRate":0},"target":{"shares":200,"price":50},"offer":{"premium":-0.1},"mix":{"debt":1},"cashRate":0,"debtRate":0.07,"fees":{"deal":30},"synergies":{"yearly":50}}, 0.1
+    say: At 10% the synergies are worth $500m today, the price is $1,000m below the market value, and the fees are $30m. The buyer’s shareholders end up $1,470m better off.
+
+  {"buyer":{"shares":100,"price":40,"taxRate":0},"target":{"shares":100,"price":10},"offer":{"perShare":20},"mix":{"cash":0.3,"debt":0.7},"cashRate":0,"debtRate":0,"fees":{"financing":0.02},"synergies":{"yearly":20}}, 0.1
+    say: At 10% the synergies are worth $200m today, the premium is $1,000m, and the fees are $28m. The buyer’s shareholders end up $828m worse off.
 
 == merger.verdict
 
-  {"years":[{"alone":0,"accretion":0}]}
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1}}
     says: EPS stays at $0.00 in year 1, so the deal breaks even.
 
-  {"years":[{"eps":1,"alone":2,"accretion":-0.6}]}
-    says: EPS goes from $2.00 to $1.00 in year 1, down $1.00, so the deal is 30% dilutive.
+  {"buyer":{"netIncome":100,"shares":80,"price":10},"target":{"shares":20},"offer":{"total":200},"mix":{"stock":1}}
+    says: EPS goes from $1.25 to $1.00 in year 1, down $0.25, so the deal is 20% dilutive.
 
-  {"years":[{"eps":-0.2,"alone":0,"percent":null}]}, 1
-    says: EPS goes from $0.00 to -$0.20 in year 1, down $0.20, so the deal is dilutive.
+  {"buyer":{"shares":50,"price":40},"target":{"netIncome":5,"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1}}
+    says: EPS goes from $0.00 to $0.08 in year 1, up $0.08, so the deal is accretive.
 
-  {"years":[{},{},{"eps":6,"alone":1,"accretion":5}]}, 3
-    says: EPS goes from $1.00 to $6.00 in year 3, up $5.00, so the deal is 500% accretive.
-
-  {"years":[{"eps":0.1,"alone":0.1,"accretion":0.0004}]}
+  {"buyer":{"netIncome":5,"shares":50,"price":40},"target":{"netIncome":0.02,"shares":20},"offer":{"total":0.000001},"mix":{"stock":1}}
     says: EPS goes from $0.10 to $0.10 in year 1, up less than a tenth of a cent, so the deal is 0.4% accretive.
 
-  {"years":[{"eps":0.5,"alone":0,"accretion":0.5,"percent":null}]}, 1
-    says: EPS goes from $0.00 to $0.50 in year 1, up $0.50, so the deal is accretive.
+  {"buyer":{"shares":50,"price":40},"target":{"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"stock":1},"writeUps":{"intangibles":500}}
+    says: EPS goes from $0.00 to -$0.60 in year 1, down $0.60, so the deal is dilutive.
+
+  {"buyer":{"netIncome":100,"shares":50,"price":40},"target":{"netIncome":30,"shares":20,"price":20},"offer":{"premium":0.3},"mix":{"cash":1},"cashRate":0.04}
+    says: EPS goes from $2.00 to $2.29 in year 1, up $0.29, so the deal is 14.4% accretive.
 
 == ppa.goodwillChart
 
-  {"input":{}}
+  {"price":0}
     title: From the price to goodwill
     label: Book equity
-    label: Old deferred tax
-    label: New deferred tax
 
-  {"input":{"oldGoodwill":30}}
+  {"price":90,"oldGoodwill":30}
     label: Old goodwill
-    (4 more like those above)
+    (2 more like those above)
+
+  {"price":100,"writeUps":{"inventory":10}}
+    label: New deferred tax
+    (2 more like those above)
+
+  {"price":100,"oldDeferredTax":10,"kind":"asset"}
+    label: Old deferred tax
+    (3 more like those above)
 
 == ppa.openingBalance
 
@@ -613,270 +607,264 @@
 
 == ppa.purchaseSteps
 
-  {"input":{"price":0,"bookEquity":-10},"paid":0,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":-10}
+  {"price":0,"bookEquity":50}
     Price, $0.0m: The buyer pays nothing.
-    Book equity, ($10.0m): On the target’s own books, its equity is -$10m.
-    Net assets, ($10.0m): Everything the buyer can name, less everything the target owes, is worth -$10m.
-    Goodwill: The buyer pays nothing for a company that owes $10m more than everything it has is worth. All of that is goodwill.
+    Book equity, $50.0m: On the target’s own books, its equity is $50m.
+    Net assets, $50.0m: Everything the buyer can name, less everything the target owes, is worth $50m.
+    Gain, $50.0m: The buyer pays nothing for net assets worth $50m. Goodwill cannot be negative, so the $50m is a gain on the income statement that day.
 
-  {"input":{"price":100,"bookEquity":0},"paid":100,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":0}
-    Price, $100.0m: The buyer pays $100m.
-    Book equity, $0.0m: On the target’s own books, its equity is zero.
-    Net assets, $0.0m: Everything the buyer can name, less everything the target owes, is worth nothing.
-    Goodwill: The buyer pays $100m for net assets worth nothing, so all of it is goodwill.
-
-  {"input":{"price":0,"bookEquity":0},"writeUps":10,"oldTaxGone":-10,"deferredTax":0,"netAssets":0,"goodwill":0}
-    Old deferred tax, ($10.0m): The target was counting on $10m of tax savings from its past. They do not pass to the buyer, so they come off.
-    Net assets, $0.0m: Everything the buyer can name, less everything the target owes, is worth nothing.  [$0m - $10m + $10m = $0m]
-    Goodwill, $0.0m: The buyer pays exactly what the net assets are worth, so there is no goodwill.
+  {"price":10,"bookEquity":5}
+    Price, $10.0m: The buyer pays $10m.
+    Goodwill, $5.0m: The buyer pays $10m for net assets worth $5m. The other $5m is goodwill.  [$10m - $5m = $5m]
     (2 more like those above)
 
-  {"input":{"price":0,"earnout":30,"bookEquity":0},"paid":30,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":0}
-    Price, $30.0m: The buyer pays nothing now and may have to pay more later. That promise is worth $30m today, so the price is $30m.  [$0m + $30m = $30m]
+  {"price":100,"bookEquity":0}
+    Book equity, $0.0m: On the target’s own books, its equity is zero.
+    Net assets, $0.0m: Everything the buyer can name, less everything the target owes, is worth nothing.
+    Goodwill, $100.0m: The buyer pays $100m for net assets worth nothing, so all of it is goodwill.
+    (1 more like those above)
+
+  {"price":0,"bookEquity":-10}
+    Goodwill, $10.0m: The buyer pays nothing for a company that owes $10m more than everything it has is worth. All of that is goodwill.
     (3 more like those above)
 
-  {"input":{"price":0,"bookEquity":50},"paid":0,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":50,"bargain":50}
-    Gain, $50.0m: The buyer pays nothing for net assets worth $50m. Goodwill cannot be negative, so the $50m is a gain on the income statement that day.
+  {"price":80,"bookEquity":100}
+    Gain, $20.0m: The buyer pays $80m for net assets worth $100m. Goodwill cannot be negative, so the $20m is a gain on the income statement that day.  [$100m - $80m = $20m]
     (3 more like those above)
 
-  {"input":{"price":50,"bookEquity":50},"paid":80,"writeUps":30,"oldTaxGone":10,"deferredTax":0,"netAssets":90,"bargain":20}
-    Old deferred tax, $10.0m: The target’s books owe $10m for tax it put off. The tax return starts again at the price, so the buyer never gets that bill and the amount goes back on.
-    Gain, $20.0m: The buyer pays $80m for net assets worth $90m. Goodwill cannot be negative, so the $20m is a gain on the income statement that day.  [$90m - $80m = $20m]
-    (3 more like those above)
-
-  {"input":{"price":200,"bookEquity":200},"paid":200,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":200,"goodwill":0}
+  {"price":200,"bookEquity":200}
     Goodwill, $0.0m: The buyer pays exactly what the net assets are worth, so there is no goodwill.  [$200m - $200m = $0m]
     (3 more like those above)
 
-  {"input":{"price":100,"bookEquity":-20},"paid":100,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":-20,"goodwill":100}
-    Goodwill, $100.0m: The buyer pays $100m for a company that owes $20m more than everything it has is worth. Both amounts end up in goodwill, $100m in all.  [$100m + $20m = $100m]
+  {"price":100,"bookEquity":-20}
+    Goodwill, $120.0m: The buyer pays $100m for a company that owes $20m more than everything it has is worth. Both amounts end up in goodwill, $120m in all.  [$100m + $20m = $120m]
     (3 more like those above)
 
-  {"input":{"price":500,"bookEquity":50,"earnout":30},"paid":500,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":30,"goodwill":500}
-    Price, $500.0m: The buyer pays $500m now and may have to pay more later. That promise is worth $30m today, so the price is $500m.  [$500m + $30m = $500m]
-    Goodwill, $500.0m: The buyer pays $500m for net assets worth $30m. The other $500m is goodwill.  [$500m - $30m = $500m]
-    (2 more like those above)
+  {"price":0,"earnout":30,"bookEquity":0}
+    Price, $30.0m: The buyer pays nothing now and may have to pay later. That promise is worth $30m today, so the price is $30m.  [$0m + $30m = $30m]
+    (3 more like those above)
 
-  {"input":{"price":50,"bookEquity":50,"oldGoodwill":20},"paid":50,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":30,"goodwill":20}
-    Old goodwill, ($20.0m): $20m of the target’s assets is goodwill from deals it did itself. The buyer works goodwill out again from its own price, so the old amount comes off.
-    (4 more like those above)
+  {"price":200,"bookEquity":200,"earnout":50}
+    Price, $250.0m: The buyer pays $200m now and may have to pay more later. That promise is worth $50m today, so the price is $250m.  [$200m + $50m = $250m]
+    (3 more like those above)
 
-  {"input":{"price":0,"bookEquity":50},"taxRate":0.3,"paid":0,"writeUps":0,"oldTaxGone":-10,"gap":20,"deferredTax":5,"netAssets":20,"bargain":20}
-    Deferred tax, ($5.0m): The price is $20m less than all of this is worth, so the tax return starts that far below the books. Tax at 30% on it is $5m, which is a liability.  [30% * $20m = $5m]
-    (5 more like those above)
+  {"price":90,"bookEquity":200,"oldGoodwill":30}
+    Old goodwill, ($30.0m): $30m of the target’s assets is goodwill from deals it did itself. The buyer works goodwill out again from its own price, so the old amount comes off.
+    Net assets, $170.0m: Everything the buyer can name, less everything the target owes, is worth $170m.  [$200m - $30m = $170m]
+    (3 more like those above)
 
-  {"input":{"price":0,"bookEquity":0},"kind":"stock","taxRate":0.3,"paid":0,"writeUps":-10,"oldTaxGone":0,"gap":-10,"deferredTax":-3,"netAssets":-8}
-    Deferred tax, $3.0m: The books now show $10m less than the tax return can still deduct. Tax at 30% on that is $3m saved later, which is an asset now.  [30% * $10m = $3m]
-    (4 more like those above)
-
-  {"input":{"price":100,"bookEquity":100,"writeUps":{"ppe":-20}},"paid":100,"writeUps":-20,"oldTaxGone":0,"deferredTax":0,"netAssets":80,"goodwill":20}
-    Write-ups, ($20.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say.
-    Deferred tax, $0.0m: The tax return starts again at the same values as the books, so there is no gap between the two and no deferred tax.
-    (4 more like those above)
-
-  {"input":{"price":0,"bookEquity":50,"writeUps":{"ppe":20}},"paid":0,"writeUps":20,"oldTaxGone":0,"gap":20,"deferredTax":0,"netAssets":50,"bargain":50}
+  {"price":0,"bookEquity":50,"writeUps":{"ppe":20}}
     Write-ups, $20.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say.
-    Deferred tax, $0.0m: The tax rate is 0%, so there is no deferred tax.
+    Deferred tax, ($5.0m): The books will write this off over the years, and the tax return will not. Tax at 25% on $20m is $5m, and it goes on as a liability now.  [25% * $20m = $5m]
     (4 more like those above)
 
-  {"input":{"price":0,"bookEquity":100,"writeUps":{"intangibles":-10}},"paid":0,"writeUps":-10,"oldTaxGone":0,"deferredTax":0,"netAssets":90,"bargain":90}
-    Write-ups, ($10.0m): The buyer counts everything at what it is worth. Intangibles are worth $10m less than the books say.
-    (5 more like those above)
+  {"price":100,"bookEquity":100,"writeUps":{"ppe":-20}}
+    Write-ups, ($20.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say.
+    Deferred tax, $5.0m: The books now show $20m less than the tax return can still deduct. Tax at 25% on that is $5m saved later, which is an asset now.  [25% * $20m = $5m]
+    (4 more like those above)
 
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"inventory":-10}},"paid":50,"writeUps":-10,"oldTaxGone":0,"deferredTax":0,"netAssets":90,"bargain":40}
+  {"price":0,"bookEquity":0,"writeUps":{"inventory":-10}}
     Write-ups, ($10.0m): The buyer counts everything at what it is worth. Inventory is worth $10m less than the books say.
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":-50,"writeUps":{"intangibles":40}},"paid":100,"writeUps":40,"oldTaxGone":0,"deferredTax":0,"netAssets":-10,"goodwill":100}
+  {"price":100,"bookEquity":80,"writeUps":{"inventory":10}}
+    Write-ups, $10.0m: The buyer counts everything at what it is worth. Inventory is worth $10m more than the books say.
+    Deferred tax, ($2.5m): The books will write this off in year 1, and the tax return will not. Tax at 25% on $10m is $2.5m, and it goes on as a liability now.  [25% * $10m = $2.5m]
+    (4 more like those above)
+
+  {"price":80,"bookEquity":60,"writeUps":{"intangibles":40}}
     Write-ups, $40.0m: The buyer counts everything at what it is worth. Intangibles such as customer lists are worth $40m.
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":0,"writeUps":{"ppe":20,"inventory":10}},"paid":100,"writeUps":30,"oldTaxGone":0,"deferredTax":0,"netAssets":10,"goodwill":90}
+  {"price":0,"bookEquity":100,"writeUps":{"intangibles":-10}}
+    Write-ups, ($10.0m): The buyer counts everything at what it is worth. Intangibles are worth $10m less than the books say.
+    (5 more like those above)
+
+  {"price":100,"bookEquity":90,"oldDeferredTax":10,"kind":"asset"}
+    Old deferred tax, $10.0m: The target’s books owe $10m for tax it put off. The tax return starts again at the price, so the buyer never gets that bill and the amount goes back on.
+    (4 more like those above)
+
+  {"price":0,"bookEquity":0,"oldDeferredTax":-10,"kind":"election"}
+    Old deferred tax, ($10.0m): The target was counting on $10m of tax savings from its past. They do not pass to the buyer, so they come off.
+    (4 more like those above)
+
+  {"price":100,"bookEquity":0,"writeUps":{"ppe":20,"inventory":10}}
     Write-ups, $30.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and inventory is worth $10m more than the books say.  [$20m + $10m = $30m]
-    (5 more like those above)
+    Deferred tax, ($7.5m): The books will write these off over the years, and the tax return will not. Tax at 25% on $30m is $7.5m, and it goes on as a liability now.  [25% * $30m = $7.5m]
+    (4 more like those above)
 
-  {"input":{"price":50,"bookEquity":0,"writeUps":{"ppe":20,"inventory":-10}},"paid":50,"writeUps":10,"oldTaxGone":0,"deferredTax":0,"netAssets":-10,"goodwill":60}
-    Write-ups, $10.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and inventory is worth $10m less than the books say.  [$20m - $10m = $10m]
-    (5 more like those above)
-
-  {"input":{"price":0,"bookEquity":100,"writeUps":{"ppe":-20,"inventory":-10}},"paid":30,"writeUps":-30,"oldTaxGone":0,"deferredTax":0,"netAssets":50,"bargain":30}
-    Write-ups, ($30.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say and inventory is worth $10m less than the books say.  [-$20m - $10m = -$30m]
-    (5 more like those above)
-
-  {"input":{"price":0,"bookEquity":0,"earnout":30,"writeUps":{"inventory":-10}},"paid":30,"writeUps":10,"oldTaxGone":10,"deferredTax":0,"netAssets":20,"goodwill":5}
-    Deferred tax, $0.0m: The tax return starts again at the price, the same as the books. The later payment joins it once it is paid, and until then accountants treat it as if it had been, so there is no deferred tax.
-    (6 more like those above)
-
-  {"input":{"price":100,"bookEquity":0,"writeUps":{"ppe":-20,"inventory":10}},"paid":100,"writeUps":-10,"oldTaxGone":0,"deferredTax":0,"netAssets":-30,"goodwill":200}
+  {"price":100,"bookEquity":0,"writeUps":{"ppe":-20,"inventory":10}}
     Write-ups, ($10.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say and inventory is worth $10m more than the books say.  [-$20m + $10m = -$10m]
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":50,"writeUps":{"ppe":-20,"intangibles":40}},"paid":100,"writeUps":20,"oldTaxGone":0,"deferredTax":0,"netAssets":70,"goodwill":60}
-    Write-ups, $20.0m: The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say and intangibles such as customer lists are worth $40m.  [-$20m + $40m = $20m]
-    (5 more like those above)
-
-  {"input":{"price":100,"bookEquity":-50,"writeUps":{"ppe":20,"intangibles":40}},"paid":100,"writeUps":60,"oldTaxGone":0,"deferredTax":0,"netAssets":10,"goodwill":90}
-    Write-ups, $60.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and intangibles such as customer lists are worth $40m.  [$20m + $40m = $60m]
-    (5 more like those above)
-
-  {"input":{"price":100,"bookEquity":0,"writeUps":{"ppe":20,"intangibles":-10}},"paid":100,"writeUps":10,"oldTaxGone":0,"deferredTax":0,"netAssets":-10,"goodwill":100}
-    Write-ups, $10.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and intangibles are worth $10m less than the books say.  [$20m - $10m = $10m]
-    (5 more like those above)
-
-  {"input":{"price":0,"bookEquity":50,"writeUps":{"intangibles":40,"inventory":10}},"paid":0,"writeUps":50,"oldTaxGone":0,"deferredTax":0,"netAssets":100,"bargain":100}
-    Write-ups, $50.0m: The buyer counts everything at what it is worth. Intangibles such as customer lists are worth $40m and inventory is worth $10m more than the books say.  [$40m + $10m = $50m]
-    (5 more like those above)
-
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"intangibles":-10,"inventory":10}},"paid":80,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":80,"bargain":5}
-    Write-ups, $0.0m: The buyer counts everything at what it is worth. Intangibles are worth $10m less than the books say and inventory is worth $10m more than the books say.  [-$10m + $10m = $0m]
-    (5 more like those above)
-
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"intangibles":40,"inventory":-10}},"paid":50,"writeUps":30,"oldTaxGone":0,"deferredTax":0,"netAssets":100,"bargain":80}
-    Write-ups, $30.0m: The buyer counts everything at what it is worth. Intangibles such as customer lists are worth $40m and inventory is worth $10m less than the books say.  [$40m - $10m = $30m]
-    (5 more like those above)
-
-  {"input":{"price":0,"bookEquity":0,"writeUps":{"ppe":-20,"intangibles":-10}},"taxRate":0.3,"paid":0,"writeUps":-30,"oldTaxGone":0,"gap":-30,"deferredTax":-8,"netAssets":-40}
+  {"price":0,"bookEquity":0,"writeUps":{"ppe":-20,"intangibles":-10}}
     Write-ups, ($30.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say and intangibles are worth $10m less than the books say.  [-$20m - $10m = -$30m]
     (5 more like those above)
 
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"ppe":20,"intangibles":-10,"inventory":-10}},"paid":80,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":80,"bargain":5}
-    Write-ups, $0.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m less than the books say.  [$20m - $10m - $10m = $0m]
+  {"price":0,"bookEquity":100,"writeUps":{"ppe":-20,"inventory":-10}}
+    Write-ups, ($30.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say and inventory is worth $10m less than the books say.  [-$20m - $10m = -$30m]
     (5 more like those above)
 
-  {"input":{"price":50,"bookEquity":0},"kind":"stock","taxRate":0.3,"paid":80,"writeUps":50,"oldTaxGone":0,"gap":50,"deferredTax":10,"netAssets":20,"goodwill":60,"years":[{},{}]}
-    Deferred tax, ($10.0m): The books will write these off over the years, and the tax return will not. Tax at 30% on $50m is $10m, and it goes on as a liability now.  [30% * $50m = $10m]
-    (4 more like those above)
-
-  {"input":{"price":50,"bookEquity":30,"writeUps":{"ppe":0.3,"intangibles":0.7,"inventory":-1}},"paid":50,"writeUps":0,"oldTaxGone":0,"deferredTax":0,"netAssets":30,"goodwill":20}
-    Write-ups, $0.0m: The buyer counts everything at what it is worth. PP&E is worth $0.3m more than the books say, intangibles such as customer lists are worth $0.7m, and inventory is worth $1m less than the books say.  [$0.3m + $0.7m - $1m = $0m]
+  {"price":300,"bookEquity":200,"writeUps":{"inventory":-30,"ppe":20}}
+    Write-ups, ($10.0m): The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and inventory is worth $30m less than the books say.  [$20m - $30m = -$10m]
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":100,"writeUps":{"ppe":20,"intangibles":40,"inventory":10}},"paid":100,"writeUps":70,"oldTaxGone":0,"deferredTax":0,"netAssets":200,"bargain":30}
-    Write-ups, $70.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles such as customer lists are worth $40m, and inventory is worth $10m more than the books say.  [$20m + $40m + $10m = $70m]
+  {"price":300,"bookEquity":200,"writeUps":{"ppe":20,"intangibles":-40}}
+    Write-ups, ($20.0m): The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say and intangibles are worth $40m less than the books say.  [$20m - $40m = -$20m]
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":100,"writeUps":{"ppe":-20,"intangibles":40,"inventory":10}},"paid":100,"writeUps":30,"oldTaxGone":0,"deferredTax":0,"netAssets":100,"goodwill":20}
-    Write-ups, $30.0m: The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles such as customer lists are worth $40m, and inventory is worth $10m more than the books say.  [-$20m + $40m + $10m = $30m]
+  {"price":300,"bookEquity":200,"writeUps":{"ppe":-40,"intangibles":30}}
+    Write-ups, ($10.0m): The buyer counts everything at what it is worth. PP&E is worth $40m less than the books say and intangibles such as customer lists are worth $30m.  [-$40m + $30m = -$10m]
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":-50,"writeUps":{"ppe":-20,"intangibles":40,"inventory":-10}},"paid":100,"writeUps":10,"oldTaxGone":0,"deferredTax":0,"netAssets":-40,"goodwill":200}
-    Write-ups, $10.0m: The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles such as customer lists are worth $40m, and inventory is worth $10m less than the books say.  [-$20m + $40m - $10m = $10m]
+  {"price":50,"bookEquity":50,"writeUps":{"intangibles":40,"inventory":-10}}
+    Write-ups, $30.0m: The buyer counts everything at what it is worth. Intangibles such as customer lists are worth $40m and inventory is worth $10m less than the books say.  [$40m - $10m = $30m]
     (5 more like those above)
 
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"intangibles":-10,"inventory":-10}},"taxRate":0.3,"paid":80,"writeUps":-20,"oldTaxGone":0,"gap":-20,"deferredTax":-5,"netAssets":70,"goodwill":10}
+  {"price":500,"bookEquity":100,"kind":"asset","writeUps":{"intangibles":300}}
+    Deferred tax, $0.0m: The tax return starts again at the same values as the books, so there is no gap between the two and no deferred tax.
+    (5 more like those above)
+
+  {"price":50,"bookEquity":100,"writeUps":{"intangibles":-10,"inventory":-10}}
     Write-ups, ($20.0m): The buyer counts everything at what it is worth. Intangibles are worth $10m less than the books say and inventory is worth $10m less than the books say.  [-$10m - $10m = -$20m]
     (5 more like those above)
 
-  {"input":{"price":300,"bookEquity":200,"writeUps":{"inventory":20}},"kind":"stock","taxRate":0.3,"paid":300,"writeUps":20,"oldTaxGone":0,"gap":20,"deferredTax":5,"netAssets":200,"goodwill":90,"years":[{}]}
-    Write-ups, $20.0m: The buyer counts everything at what it is worth. Inventory is worth $20m more than the books say.
-    Deferred tax, ($5.0m): The books will write this off in year 1, and the tax return will not. Tax at 30% on $20m is $5m, and it goes on as a liability now.  [30% * $20m = $5m]
-    (4 more like those above)
-
-  {"input":{"price":50,"bookEquity":100,"writeUps":{"ppe":-20,"intangibles":-10,"inventory":-10}},"taxRate":0.3,"paid":50,"writeUps":-40,"oldTaxGone":0,"gap":-40,"deferredTax":-10,"netAssets":70,"bargain":20}
-    Write-ups, ($40.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m less than the books say.  [-$20m - $10m - $10m = -$40m]
+  {"price":0,"bookEquity":-50,"writeUps":{"ppe":20,"inventory":10,"ppeYears":1}}
+    Deferred tax, ($7.5m): The books will write these off in year 1, and the tax return will not. Tax at 25% on $30m is $7.5m, and it goes on as a liability now.  [25% * $30m = $7.5m]
     (5 more like those above)
 
-  {"input":{"price":100,"bookEquity":0,"writeUps":{"ppe":-20,"intangibles":-10,"inventory":10}},"taxRate":0.3,"paid":100,"writeUps":-20,"oldTaxGone":0,"gap":-20,"deferredTax":-5,"netAssets":-20,"goodwill":100}
+  {"price":0,"bookEquity":0,"writeUps":{"ppe":20,"intangibles":-10,"inventory":10}}
+    Write-ups, $20.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m more than the books say.  [$20m - $10m + $10m = $20m]
+    (5 more like those above)
+
+  {"price":90,"bookEquity":60,"writeUps":{"intangibles":20,"ppe":40},"kind":"asset"}
+    Write-ups, $60.0m: The buyer counts everything at what it is worth. PP&E is worth $40m more than the books say and intangibles such as customer lists are worth $20m.  [$40m + $20m = $60m]
+    Deferred tax, ($7.5m): The price is $30m less than all of this is worth, so the tax return starts that far below the books. Tax at 25% on it is $7.5m, which is a liability.  [25% * $30m = $7.5m]
+    (4 more like those above)
+
+  {"price":50,"bookEquity":50,"writeUps":{"ppe":20,"intangibles":40,"inventory":10}}
+    Write-ups, $70.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles such as customer lists are worth $40m, and inventory is worth $10m more than the books say.  [$20m + $40m + $10m = $70m]
+    (5 more like those above)
+
+  {"price":50,"bookEquity":30,"writeUps":{"ppe":0.3,"intangibles":0.7,"inventory":-1}}
+    Write-ups, $0.0m: The buyer counts everything at what it is worth. PP&E is worth $0.3m more than the books say, intangibles such as customer lists are worth $0.7m, and inventory is worth $1m less than the books say.  [$0.3m + $0.7m - $1m = $0m]
+    (4 more like those above)
+
+  {"price":0,"bookEquity":50,"taxRate":0,"writeUps":{"intangibles":40,"inventory":10}}
+    Write-ups, $50.0m: The buyer counts everything at what it is worth. Intangibles such as customer lists are worth $40m and inventory is worth $10m more than the books say.  [$40m + $10m = $50m]
+    Deferred tax, $0.0m: The tax rate is 0%, so there is no deferred tax.
+    (4 more like those above)
+
+  {"price":100,"bookEquity":0,"writeUps":{"ppe":-20,"intangibles":-10,"inventory":10}}
     Write-ups, ($20.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m more than the books say.  [-$20m - $10m + $10m = -$20m]
     (5 more like those above)
 
-  {"input":{"price":700,"writeUps":{"ppe":100},"bookEquity":400},"kind":"stock","taxRate":0.3,"paid":700,"writeUps":100,"oldTaxGone":0,"gap":100,"deferredTax":30,"netAssets":500,"goodwill":200,"years":[{},{}]}
-    Deferred tax, ($30.0m): The books will write this off over the years, and the tax return will not. Tax at 30% on $100m is $30m, and it goes on as a liability now.  [30% * $100m = $30m]
+  {"price":300,"bookEquity":200,"writeUps":{"inventory":30,"ppe":-20,"intangibles":10}}
+    Write-ups, $20.0m: The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles such as customer lists are worth $10m, and inventory is worth $30m more than the books say.  [-$20m + $10m + $30m = $20m]
     (5 more like those above)
 
-  {"input":{"price":0,"bookEquity":-50,"writeUps":{"ppe":20,"intangibles":-10,"inventory":10}},"kind":"stock","taxRate":0.3,"paid":30,"writeUps":20,"oldTaxGone":0,"gap":20,"deferredTax":5,"netAssets":-40,"goodwill":60,"years":[{}]}
-    Write-ups, $20.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m more than the books say.  [$20m - $10m + $10m = $20m]
-    Deferred tax, ($5.0m): The books will write these off in year 1, and the tax return will not. Tax at 30% on $20m is $5m, and it goes on as a liability now.  [30% * $20m = $5m]
+  {"price":50,"bookEquity":100,"writeUps":{"ppe":20,"intangibles":-10,"inventory":-10}}
+    Write-ups, $0.0m: The buyer counts everything at what it is worth. PP&E is worth $20m more than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m less than the books say.  [$20m - $10m - $10m = $0m]
+    (4 more like those above)
+
+  {"price":100,"bookEquity":-50,"writeUps":{"ppe":-20,"intangibles":40,"inventory":-10}}
+    Write-ups, $10.0m: The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles such as customer lists are worth $40m, and inventory is worth $10m less than the books say.  [-$20m + $40m - $10m = $10m]
+    (5 more like those above)
+
+  {"price":50,"bookEquity":100,"writeUps":{"ppe":-20,"intangibles":-10,"inventory":-10}}
+    Write-ups, ($40.0m): The buyer counts everything at what it is worth. PP&E is worth $20m less than the books say, intangibles are worth $10m less than the books say, and inventory is worth $10m less than the books say.  [-$20m - $10m - $10m = -$40m]
+    (5 more like those above)
+
+  {"price":50,"bookEquity":-50,"earnout":30,"kind":"asset","writeUps":{"intangibles":-10,"inventory":10}}
+    Write-ups, $0.0m: The buyer counts everything at what it is worth. Intangibles are worth $10m less than the books say and inventory is worth $10m more than the books say.  [-$10m + $10m = $0m]
+    Deferred tax, $0.0m: The tax return starts again at the price, the same as the books. The later payment joins it once it is paid, and until then accountants treat it as if it had been, so there is no deferred tax.
     (4 more like those above)
 
 == ppa.unwindChart
 
-  {"years":[]}
+  {"price":0}
     title: What is left at the end of each year
     name: Deferred tax liability
 
 == ppa.yearsAfter
 
-  {"years":[]}
+  {"price":0}
     says: Nothing was written up, and goodwill is not amortized, so the deal adds no costs in the years after.
 
-  {"input":{"writeUps":{"inventory":-1}},"years":[{}]}
-    says: Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was. The tax rate is 0%, so deductions save nothing and no cash moves.
+  {"price":900,"writeUps":{"ppe":-40}}
+    says: In year 1 the books write off $4m less than the target would have, so net income is $3m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax asset shrinks by $1m in year 1 and is gone after 10 years.
 
-  {"input":{},"kind":"stock","taxRate":0.3,"gap":-20,"years":[{"year":1}]}
-    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return does not change, so no cash moves. The deferred tax asset stays at $6m in year 1 and is gone after 2 years.
+  {"price":0,"writeUps":{"inventory":-10}}
+    says: In year 1 the books write off $10m less than the target would have, so net income is $7.5m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax asset is gone by the end of year 1.
 
-  {"years":[{"cogs":0,"depreciation":20,"amortization":0,"netIncome":-20}]}
-    says: In year 1 the books write off $20m more than the target would have, so net income is $20m lower. The tax rate is 0%, so deductions save nothing and no cash moves.
+  {"price":100,"writeUps":{"inventory":10}}
+    says: In year 1 the books write off $10m more than the target would have, so net income is $7.5m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability is gone by the end of year 1.
 
-  {"years":[{"cogs":0,"depreciation":0,"amortization":-10,"netIncome":10}]}
-    says: In year 1 the books write off $10m less than the target would have, so net income is $10m higher. The tax rate is 0%, so deductions save nothing and no cash moves.
+  {"price":80,"writeUps":{"intangibles":40}}
+    says: In year 1 the books write off $4m more than the target would have, so net income is $3m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability shrinks by $1m in year 1 and is gone after 10 years.
 
-  {"input":{},"kind":"stock","taxRate":0.3,"gap":20,"years":[{"year":1,"deferredTax":5}]}
-    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return does not change, so no cash moves. The deferred tax liability stays at $6m in year 1 and is gone after 2 years.
+  {"price":300,"bookEquity":200,"kind":"asset"}
+    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $6.7m more, which saves $1.7m of cash tax. It writes goodwill off over 15 years while the books keep it, so a deferred tax liability builds up, to $25m by year 15.
 
-  {"input":{},"taxRate":0.3,"regained":-40,"deductible":{"goodwill":0},"years":[{"deducted":-60,"saved":-20}]}
-    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $60m less, which costs $20m of cash tax. The target’s old tax return still had $40m to deduct that was gone from its books. The new one does not get that.
+  {"price":300,"writeUps":{"inventory":-30,"ppe":20}}
+    says: In year 1 the books write off $28m less than the target would have, so net income is $21m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax asset turns into a liability in year 1, $4.5m at its largest, and that is gone after 10 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":-10,"years":[{"cogs":-10,"depreciation":0,"amortization":0,"netIncome":8}]}
-    says: In year 1 the books write off $10m less than the target would have, so net income is $8m higher after tax at 30%. The tax return does not change, so no cash moves. The deferred tax asset is gone by the end of year 1.
+  {"price":600,"writeUps":{"ppe":-50,"inventory":10}}
+    says: In year 1 the books write off $5m more than the target would have, so net income is $3.75m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax asset grows by $1.25m in year 1 and is gone after 10 years.
 
-  {"taxRate":0.3,"years":[{"year":1,"cogs":-10,"depreciation":0,"amortization":0,"netIncome":8,"deferredTax":-6}]}
-    says: In year 1 the books write off $10m less than the target would have, so net income is $8m higher after tax at 30%. The tax return deducts the same as before, so no cash moves. The later payment is not in these deductions. By year 1 there is a deferred tax asset of $6m, for what the tax return can write off once it is paid.
+  {"price":0,"taxRate":0,"writeUps":{"intangibles":-10}}
+    says: In year 1 the books write off $1m less than the target would have, so net income is $1m higher. The tax return does not change, so no cash moves.
 
-  {"taxRate":0.3,"deductible":{"goodwill":0},"years":[{"cogs":0,"depreciation":20,"amortization":0,"netIncome":-20}]}
-    says: In year 1 the books write off $20m more than the target would have, so net income is $20m lower after tax at 30%. The tax return deducts the same as before, so no cash moves.
+  {"price":180,"bookEquity":200,"earnout":50,"kind":"asset"}
+    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $2m less, which costs $0.5m of cash tax. The later payment is not in these deductions. By year 10 there is a deferred tax asset of $5m, for what the tax return can write off once it is paid.
 
-  {"kind":"stock","taxRate":0.2,"gap":-40,"years":[{"year":1,"cogs":0,"depreciation":-10,"amortization":0,"netIncome":10}]}
-    says: In year 1 the books write off $10m less than the target would have, so net income is $10m higher after tax at 20%. The tax return does not change, so no cash moves. The deferred tax asset shrinks by $2m in year 1 and is gone after 2 years.
+  {"price":0,"bookEquity":50,"oldDeferredTax":-10,"kind":"asset"}
+    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $8m less, which costs $2m of cash tax. The target’s old tax return still had $40m to deduct that was gone from its books. The new one does not get that.
 
-  {"kind":"stock","taxRate":0.3,"gap":-40,"years":[{"year":1,"cogs":10,"depreciation":-9,"amortization":0,"netIncome":-0.5}]}
-    says: In year 1 the books write off $1m more than the target would have, so net income is $0.5m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax asset grows by $0.3m in year 1 and is gone after 2 years.
+  {"price":500,"writeUps":{"ppe":-20,"intangibles":40,"years":5}}
+    says: In year 1 the books write off $6m more than the target would have, so net income is $4.5m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability shrinks by $1.5m in year 1. In year 4 it turns into an asset, $2.5m at its largest, and that is gone after 10 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":10,"years":[{"cogs":10,"depreciation":0,"amortization":0,"netIncome":-8,"deferredTax":0}]}
-    says: In year 1 the books write off $10m more than the target would have, so net income is $8m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability is gone by the end of year 1.
+  {"price":100,"bookEquity":90,"oldDeferredTax":10,"kind":"asset"}
+    says: Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $4m more, which saves $1m of cash tax. The target’s old tax return had already used up $40m of deductions, and the new one gets them again.
 
-  {"taxRate":0.3,"regained":40,"deductible":{"goodwill":0},"years":[{"cogs":0,"depreciation":20,"amortization":0,"netIncome":-20}]}
-    says: In year 1 the books write off $20m more than the target would have, so net income is $20m lower after tax at 30%. The tax return deducts the same as before, so no cash moves. The target’s old tax return had already used up $40m of deductions, and the new one gets them again.
+  {"price":300,"writeUps":{"ppe":20,"intangibles":-40,"years":20}}
+    says: Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was. The tax return does not change, so no cash moves. The deferred tax asset stays at $5m in year 1 and is gone after 20 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":-10,"years":[{"year":3,"cogs":0,"depreciation":-9,"amortization":4,"netIncome":3,"deferredTax":1}]}
-    says: In year 1 the books write off $5m less than the target would have, so net income is $3m higher after tax at 30%. The tax return does not change, so no cash moves. The deferred tax asset shrinks by $1.5m in year 1. In year 3 it turns into a liability, $1m at its largest, and that is gone after 4 years.
+  {"price":0,"writeUps":{"ppe":20,"intangibles":-10,"ppeYears":1}}
+    says: In year 1 the books write off $19m more than the target would have, so net income is $14.25m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability turns into an asset in year 1, $2.25m at its largest, and that is gone after 10 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":50,"years":[{"year":1,"cogs":10,"depreciation":0,"amortization":8,"netIncome":-10,"deferredTax":8}]}
-    says: In year 1 the books write off $18m more than the target would have, so net income is $10m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability shrinks by $5.4m in year 1 and is gone after 2 years.
+  {"price":0,"writeUps":{"ppe":-20,"intangibles":40,"ppeYears":1}}
+    says: In year 1 the books write off $16m less than the target would have, so net income is $12m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability grows by $4m in year 1 and is gone after 10 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":30,"years":[{"year":1,"cogs":10,"depreciation":-20,"amortization":8,"netIncome":2,"deferredTax":8}]}
-    says: In year 1 the books write off $2m less than the target would have, so net income is $2m higher after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability grows by $0.6m in year 1 and is gone after 2 years.
+  {"price":300,"writeUps":{"ppe":-40,"intangibles":30,"ppeYears":5}}
+    says: In year 1 the books write off $5m less than the target would have, so net income is $3.75m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax asset shrinks by $1.25m in year 1. In year 3 it turns into a liability, $3.75m at its largest, and that is gone after 10 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":-5,"years":[{"year":1,"cogs":-30,"depreciation":2,"amortization":0,"netIncome":20,"deferredTax":5}]}
-    says: In year 1 the books write off $28m less than the target would have, so net income is $20m higher after tax at 30%. The tax return does not change, so no cash moves. The deferred tax asset turns into a liability in year 1, $5m at its largest, and that is gone after 2 years.
+  {"price":0,"taxRate":0,"kind":"asset","writeUps":{"inventory":10}}
+    says: In year 1 the books write off $10m more than the target would have, so net income is $10m lower. The tax rate is 0%, so deductions save nothing and no cash moves.
 
-  {"kind":"stock","taxRate":0.3,"gap":10,"years":[{"year":1,"cogs":0,"depreciation":20,"amortization":-2,"netIncome":-10,"deferredTax":-2}]}
-    says: In year 1 the books write off $18m more than the target would have, so net income is $10m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability turns into an asset in year 1, $2m at its largest, and that is gone after 2 years.
+  {"price":300,"writeUps":{"ppe":40,"ppeYears":20,"intangibles":-20}}
+    says: Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was. The tax return does not change, so no cash moves. The deferred tax liability stays at $5m in year 1 and is gone after 20 years.
 
-  {"kind":"stock","taxRate":0.3,"gap":30,"years":[{"year":4,"cogs":0,"depreciation":-3,"amortization":8,"netIncome":-4,"deferredTax":-0.5}]}
-    says: In year 1 the books write off $5m more than the target would have, so net income is $4m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability shrinks by $1.5m in year 1. In year 4 it turns into an asset, $0.5m at its largest, and that is gone after 5 years.
+  {"price":50,"bookEquity":50,"kind":"election","writeUps":{"ppe":20}}
+    says: In year 1 the books write off $2m more than the target would have, so net income is $1.5m lower after tax at 25%. The tax return deducts the same as before, so no cash moves.
 
-  {"kind":"stock","taxRate":0.3,"gap":20,"years":[{"cogs":30,"depreciation":-7,"amortization":1,"netIncome":-20},{"year":2,"deferredTax":0.3}]}
-    says: In year 1 the books write off $24m more than the target would have, so net income is $20m lower after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability changes sides more than once on the way, and is gone after 3 years.
+  {"price":500,"writeUps":{"ppe":-20,"intangibles":40,"inventory":-10,"years":5}}
+    says: In year 1 the books write off $4m less than the target would have, so net income is $3m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability grows by $1m in year 1. In year 4 it turns into an asset, $2.5m at its largest, and that is gone after 10 years.
 
-  {"taxRate":0.3,"deductible":{},"years":[{"cogs":0,"depreciation":3,"amortization":-10,"netIncome":6,"deferredTax":2.5},{"year":2,"deferredTax":2.5}]}
-    says: In year 1 the books write off $7m less than the target would have, so net income is $6m higher after tax at 30%. The tax return deducts the same as before, so no cash moves. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $2.5m by year 2.
+  {"price":300,"writeUps":{"inventory":30,"ppe":-20,"ppeYears":3,"intangibles":10}}
+    says: In year 1 the books write off $24.3m more than the target would have, so net income is $18.25m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability changes sides more than once on the way, and is gone after 10 years.
 
-  {"taxRate":0.3,"deductible":{},"years":[{"year":1,"cogs":-10,"depreciation":0,"amortization":8,"deducted":30,"saved":8,"netIncome":2,"deferredTax":8}]}
-    says: In year 1 the books write off $2m less than the target would have, so net income is $2m higher after tax at 30%. The tax return deducts $30m more, which saves $8m of cash tax. It writes goodwill off over 15 years while the books keep it, so a deferred tax liability builds up, to $8m by year 1.
+  {"price":500,"bookEquity":100,"kind":"asset","writeUps":{"intangibles":300,"years":20}}
+    says: In year 1 the books write off $15m more than the target would have, so net income is $11.25m lower after tax at 25%. The tax return deducts $26.7m more, which saves $6.7m of cash tax. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.
 
-  {"taxRate":0.3,"deductible":{},"years":[{"cogs":0,"depreciation":10,"amortization":60,"netIncome":-50,"deferredTax":10},{},{"year":20,"deferredTax":5}]}
-    says: In year 1 the books write off $70m more than the target would have, so net income is $50m lower after tax at 30%. The tax return deducts the same as before, so no cash moves. The books and the tax return write things off at different speeds, so the deferred tax changes sides on the way. By year 20 it is a liability of $5m, because the tax return has written goodwill off and the books have not.
+  {"price":100,"bookEquity":50,"oldGoodwill":20,"kind":"asset","writeUps":{"intangibles":40,"years":1}}
+    says: In year 1 the books write off $40m more than the target would have, so net income is $30m lower after tax at 25%. The tax return deducts $4.7m more, which saves $1.2m of cash tax. At first the books write off more than the tax return, so there is a deferred tax asset, $8.8m at its largest in year 1. But the tax return also writes goodwill off, over 15 years, and the books keep it. So from year 9 there is a deferred tax liability, $7.5m by year 15.
 
-  {"kind":"stock","taxRate":0.3,"gap":10,"years":[{"cogs":-10,"depreciation":-3,"amortization":8,"netIncome":3,"deferredTax":4},{"year":4,"deferredTax":-0.5}]}
-    says: In year 1 the books write off $5m less than the target would have, so net income is $3m higher after tax at 30%. The tax return does not change, so no cash moves. The deferred tax liability grows by $1.5m in year 1. In year 4 it turns into an asset, $0.5m at its largest, and that is gone after 5 years.
+  {"price":520,"bookEquity":100,"kind":"asset","ppeTaxYears":1,"writeUps":{"ppe":100,"intangibles":300}}
+    says: In year 1 the books write off $40m more than the target would have, so net income is $30m lower after tax at 25%. The tax return deducts $121.3m more, which saves $30.3m of cash tax. The books and the tax return write things off at different speeds, so the deferred tax changes sides on the way. By year 15 it is a liability of $5m, because the tax return has written goodwill off and the books have not.
 
-  {"taxRate":0.3,"deductible":{},"years":[{"year":1,"cogs":10,"depreciation":3,"amortization":-0.7,"netIncome":-9,"deferredTax":5},{"year":2,"deferredTax":4}]}
-    says: In year 1 the books write off $12.3m more than the target would have, so net income is $9m lower after tax at 30%. The tax return deducts the same as before, so no cash moves. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $5m at its largest in year 1 and $4m by year 2.
-
-  {"taxRate":0.3,"deductible":{},"years":[{"year":1,"cogs":10,"depreciation":0,"amortization":40,"netIncome":-40,"deferredTax":-9},{"year":10,"deferredTax":1}]}
-    says: In year 1 the books write off $50m more than the target would have, so net income is $40m lower after tax at 30%. The tax return deducts the same as before, so no cash moves. At first the books write off more than the tax return, so there is a deferred tax asset, $9m at its largest in year 1. But the tax return also writes goodwill off, over 15 years, and the books keep it. So from year 10 there is a deferred tax liability, $1m by year 10.
+  {"price":0,"bookEquity":0,"oldGoodwill":20,"kind":"asset","writeUps":{"ppe":20,"intangibles":-10,"years":1}}
+    says: In year 1 the books write off $8m less than the target would have, so net income is $6m higher after tax at 25%. The tax return deducts $2m more, which saves $0.5m of cash tax. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $2.5m by year 10.
 
 == structure.assetOrStock
 
@@ -1105,6 +1093,10 @@
     say: The sellers get $430m at closing. The headline price was $600m, and cash adds $30m and debt takes off $200m.
     (6 more like those above)
 
+  {"headline":100,"cash":20,"debt":500,"peg":0,"workingCapital":0}
+    say: What comes off is $380m more than the price and what is added to it, so there is nothing for the sellers. The headline price was $100m, and cash adds $20m and debt takes off $500m.
+    (6 more like those above)
+
   {"headline":100,"peg":20,"workingCapital":0,"cash":20,"debt":100}
     say: The sellers get nothing at closing. The headline price was $100m, and cash adds $20m, debt takes off $100m, and working capital takes off $20m.
     (6 more like those above)
@@ -1163,20 +1155,17 @@
 
 == structure.exchangeSay
 
-  {"price":1,"ratio":1,"perShare":1,"newShares":20,"targetOwns":0.3,"change":-1}
-    says: With the buyer at $1.00, each target share gets one buyer share, worth $1.00. That is 100% less than on the day of signing. The buyer issues 20m shares, and the target’s holders own 30% of the company.
+  {"terms":{"ratio":0.5},"targetShares":30,"buyerShares":60,"signed":40}, 30
+    says: With the buyer at $30.00, each target share gets 0.5 of a buyer share, worth $15.00. That is 25% less than on the day of signing. The buyer issues 15m shares, and the target’s holders own 20% of the company.
 
-  {"price":8,"ratio":3,"perShare":20,"newShares":20,"targetOwns":0.09,"change":0}
-    says: With the buyer at $8.00, each target share gets 3 buyer shares, worth $20.00. That is the same as on the day of signing. The buyer issues 20m shares, and the target’s holders own 9% of the company.
+  {"terms":{"ratio":0.5},"targetShares":30,"buyerShares":60,"signed":40}, 40
+    says: With the buyer at $40.00, each target share gets 0.5 of a buyer share, worth $20.00. That is the same as on the day of signing. The buyer issues 15m shares, and the target’s holders own 20% of the company.
 
-  {"price":80,"ratio":1,"perShare":80,"newShares":20,"targetOwns":0.3,"change":1}
-    says: With the buyer at $80.00, each target share gets one buyer share, worth $80.00. That is 100% more than on the day of signing. The buyer issues 20m shares, and the target’s holders own 30% of the company.
+  {"terms":{"ratio":0.5},"targetShares":30,"buyerShares":60,"signed":40}, 44
+    says: With the buyer at $44.00, each target share gets 0.5 of a buyer share, worth $22.00. That is 10% more than on the day of signing. The buyer issues 15m shares, and the target’s holders own 20% of the company.
 
-  {"price":40,"ratio":0.5,"perShare":20,"newShares":5,"targetOwns":0.2,"change":0}
-    says: With the buyer at $40.00, each target share gets 0.5 of a buyer share, worth $20.00. That is the same as on the day of signing. The buyer issues 5m shares, and the target’s holders own 20% of the company.
-
-  {"price":1,"ratio":30,"perShare":30,"newShares":500,"targetOwns":0.9,"change":0,"walk":true}
-    says: With the buyer at $1.00, each target share gets 30 buyer shares, worth $30.00. That is the same as on the day of signing. The buyer issues 500m shares, and the target’s holders own 90% of the company. The price is low enough for the target to call the deal off.
+  {"terms":{"ratio":0.5},"targetShares":30,"buyerShares":60,"signed":40,"walkBelow":32}, 30
+    says: With the buyer at $30.00, each target share gets 0.5 of a buyer share, worth $15.00. That is 25% less than on the day of signing. The buyer issues 15m shares, and the target’s holders own 20% of the company. The price is low enough for the target to call the deal off.
 
 == structure.pegChart
 
@@ -1196,11 +1185,6 @@
     say: EBITDA comes to nothing, so the earnout pays nothing.
     (1 more like those above)
 
-  {"rate":0,"terms":{"over":1,"share":0},"scenarios":[{"name":"A","chance":1,"results":[1]}]}
-    say: There is no limit to what the earnout can pay. Counting how likely each case is and how long the wait is, it is worth nothing today.
-    A, $0.0m: EBITDA comes to $1m, so the earnout pays nothing.
-    The earnout today, $0.0m: Weighted by how likely each case is, the earnout is worth nothing today.  [100% * $0m = $0m]
-
   {"rate":0,"terms":{"over":20,"share":0.4},"scenarios":[{"name":"A","chance":1,"results":[100]}]}
     say: There is no limit to what the earnout can pay. Counting how likely each case is and how long the wait is, it is worth $32m today.
     A, $32.0m: EBITDA comes to $100m, so the earnout pays $32m. That is worth $32m today.
@@ -1208,7 +1192,8 @@
 
   {"rate":0.1,"terms":{"kind":"all","pay":0},"scenarios":[{"name":"A","chance":1,"results":[60]}]}
     say: The earnout can never pay anything, so it is worth nothing.
-    (2 more like those above)
+    A, $0.0m: EBITDA comes to $60m, so the earnout pays nothing.
+    The earnout today, $0.0m: Weighted by how likely each case is, the earnout is worth nothing today.  [100% * $0m = $0m]
 
   {"rate":0,"terms":{"kind":"all","over":50,"pay":10},"scenarios":[{"chance":1,"results":[50,0]}]}
     say: The earnout can pay up to $20m. Counting how likely each case is and how long the wait is, it is worth $10m today.
