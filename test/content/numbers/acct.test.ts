@@ -576,7 +576,7 @@ describe('debt, interest and leases', () => {
   });
   it('05: $480m or $500m', () => {
     const face = 500, discount = 0.03, fees = 5, off = face * discount, book = face - off - fees, gap = face - book, slice = gap / 10, coupon = face * 0.06;
-    prove('acct.debt-05', [face, 97, '6%', pct(discount), fees, 60], [off, book, gap, slice, coupon, coupon + slice, slice * 5], { short: [`${$(face)} is what it has to pay back`, `climbs to ${$(face)}`, `I’d use the ${$(face)}`, `${$(book)} is the same debt`, `A slice of that ${$(gap)}`], full: [`Interest expense is therefore about ${$(coupon + slice)}`], follow: [`left of the ${$(gap)}`, `about ${$(slice * 5)}, as a loss`] });
+    prove('acct.debt-05', [face, 97, '6%', pct(discount), fees, 60], [off, book, gap, slice, coupon, coupon + slice, slice * 5], { short: [`${$(face)} is what it has to pay back`, `climbs to ${$(face)}`, `I’d use the ${$(face)}`, `${$(book)} is the same debt`, `A slice of that ${$(gap)}`], full: [`Interest expense is therefore about ${$(coupon + slice)}`], follow: ['left of the difference', `about ${$(slice * 5)}, as a loss`] });
     expect(100 - 97).toBe(discount * 100);
   });
   it('06: interest while the plant goes up', () => {

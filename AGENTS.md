@@ -36,4 +36,5 @@ node scripts/read.mjs drill acct.wc       two of each drill of one skill, with a
 node test/helpers/walk.mjs lesson acct.link --phone    pictures of every step, joined together (build first). Also: drill acct.wc, deal gifts
 node test/helpers/wide.mjs acct.wc        tables that are wider than a phone (build first)
 node scripts/workbooks.mjs .tmp/workbooks    every spreadsheet model as an Excel file, with what we say is in each cell
+npx vitest run test/finance/said -u          after you change what an engine says: writes its list of sentences again. Read the difference
 ```

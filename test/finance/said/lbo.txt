@@ -1,0 +1,1468 @@
+== lbo.valueBridge
+
+  {"revenue":200,"ebitda":50,"price":10,"plan":{"margin":0}}
+    Revenue growth: Revenue is $200m at the end, as it was at the start, so it adds nothing.
+    Margin: The EBITDA margin goes from 25% to 0%. On revenue of $200m, at the entry multiple, that costs $500m.
+    Multiple: The business has no EBITDA to sell at the end, so the multiple makes no difference.
+    Cash made: After interest, tax and investment the business made no cash, so this adds nothing.
+    title: Where the gain came from
+    label: Put in
+    label: Got back
+    (2 more like those above)
+
+  {"revenue":100,"ebitda":10,"price":4,"plan":{"growth":-0.1}}
+    Revenue growth: Revenue goes from $100m to $59m. At the old margin of 10% and the entry multiple of 4x, that costs $16.4m.
+    Margin: The EBITDA margin is still 10%, so it adds nothing.
+    Multiple: The business is bought and sold at 4x, so the multiple adds nothing.
+    Cash made: After interest, tax and investment the business made $27.6m of cash. All of it is still in the bank.
+    (5 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":8,"plan":{"margin":0.2}}
+    Margin: The EBITDA margin goes from 10% to 20%. On revenue of $1,000m, at the entry multiple, that is worth $800m.
+    (8 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":10,"exit":{"multiple":5}}
+    Multiple: The business is bought at 10x and sold at 5x. On EBITDA of $100m, the difference costs $500m.
+    (8 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":8,"exit":{"multiple":10}}
+    Multiple: The business is bought at 8x and sold at 10x. On EBITDA of $100m, the difference is worth $200m.
+    (8 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":10,"plan":{"margin":0,"capex":0.02}}
+    Cash used: After interest, tax and investment the business used up $10m of cash. $10m of bills went unpaid.
+    Bills nobody paid: The company ran out of cash, and the sale does not cover $10m of the bills it left behind. Owners cannot lose more than they put in, so somebody else bears that.
+    (9 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":8,"minCash":10,"plan":{"margin":-0.05}}
+    Multiple: The business has no EBITDA to sell at the end. A price cannot go below nothing, and that puts $400m back.
+    Cash used: After interest, tax and investment the business used up $250m of cash. $10m came out of the bank and $240m of bills went unpaid.
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":300,"price":13,"rollover":300,"exit":{"year":3,"multiple":10}}
+    Other owners: Management bears $17.3m of the loss.
+    (10 more like those above)
+
+  {"revenue":600,"ebitda":100,"price":10,"addOns":[{"year":1,"ebitda":10,"multiple":10}]}
+    Revenue growth: Without the add-ons, revenue is $600m at the end, as it was at the start, so it adds nothing.
+    Margin: Without the add-ons, the EBITDA margin is still 16.67%, so it adds nothing.
+    Add-ons: The add-ons cost $100m and bring in $10m of EBITDA. At the entry multiple of 10x it is worth $100m.
+    Cash made: After interest, tax and investment the business made $412.5m of cash. Of that, $100m paid for the add-ons and $312.5m is still in the bank.
+    (6 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":6,"rollover":100,"plan":{"growth":0.05},"exit":{"fees":0.02}}
+    Revenue growth: Revenue goes from $500m to $638.1m. At the old margin of 20% and the entry multiple of 6x, that is worth $165.8m.
+    Fees: Fees, discounts and early repayment premiums took $15.3m between the day of the deal and the sale.
+    Other owners: Management takes $97.6m of the gain.
+    (9 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":8,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":2}]}
+    Cash made: After interest, tax and investment the business made $320.8m of cash. All of it is still in the bank. Interest of $43.3m was added to its loans, which leaves $277.5m.
+    (8 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":10,"exit":{"year":1},"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    Cash made: After interest, tax and investment the business made $45m of cash. $50m paid for the add-ons. $5m of bills went unpaid.
+    (9 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":4,"debt":[{"kind":"unitranche","rate":0.05,"sweep":true,"turns":2}]}
+    Cash made: After interest, tax and investment the business made $1,080.6m of cash. Of that, $600m repaid lenders and $480.6m is still in the bank.
+    (8 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":4}]}
+    Cash made: After interest, tax and investment the business made $287.5m of cash. All of it repaid lenders.
+    (8 more like those above)
+
+  {"revenue":200,"ebitda":90,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":12,"exit":{"multiple":8}}
+    Other owners: Warrant holders get $42.3m, although the deal as a whole loses $22.5m. The sponsor pays for that.
+    (10 more like those above)
+
+  {"revenue":2000,"ebitda":300,"debt":[{"kind":"mezzanine","rate":0.08,"call":[0.03],"turns":7,"sweep":true}],"price":10}
+    Cash made: After interest, tax and investment the business made $558.2m of cash. Of that, $555.3m repaid lenders and $2.9m covered fees.
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":50,"price":4,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":30}],"plan":{"margin":-0.05}}
+    Cash used: After interest, tax and investment the business used up $133.05m of cash. $30m more came from lenders and $103.05m of bills went unpaid.
+    Lost by lenders: The business owes $30m more than it brings in. Owners cannot lose more than they put in, so lenders bear that.
+    (11 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":10,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1}],"plan":{"margin":-0.05}}
+    Cash used: After interest, tax and investment the business used up $96.7m of cash. $96.7m of bills went unpaid. Interest of $10.8m was added to its loans, which makes it $107.5m worse off.
+    (12 more like those above)
+
+  {"revenue":300,"ebitda":100,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"call":[0.02],"turns":1,"sweep":true}],"price":9}
+    Cash made: After interest, tax and investment the business made $364.3m of cash. Of that, $100m repaid lenders, $1.3m covered fees, and $262.9m is still in the bank.
+    (9 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":6,"debt":[{"kind":"termB","rate":{"spread":0.04},"repay":0.01,"turns":3}],"plan":{"margin":0}}
+    Cash used: After interest, tax and investment the business used up $117.6m of cash. $15m repaid lenders. $132.6m of bills went unpaid.
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":6,"recap":{"year":2,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04},"sweep":true,"fee":0.02}}}
+    Cash made: After interest, tax and investment the business made $1,052.1m of cash. Of that, $882m went to the owners, $18m covered fees, and $152.1m is still in the bank.
+    (9 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":6,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":30}],"plan":{"margin":-0.05},"exit":{"year":1}}
+    Cash used: After interest, tax and investment the business used up $10m of cash. $10m more came from lenders.
+    (10 more like those above)
+
+  {"revenue":900,"ebitda":400,"price":10,"plan":{"sweep":0.8},"recap":{"year":3,"leverage":6,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    Cash made: After interest, tax and investment the business made $1,213.7m of cash. $2,376m went to the owners, $24m covered fees, and $1,213.7m is still in the bank. $2,400m more came from lenders.
+    (9 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":4,"debt":[{"kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":1}],"addOns":[{"year":2,"ebitda":10,"multiple":10}]}
+    Cash made: After interest, tax and investment the business made $66.2m of cash. $6.9m repaid lenders and $100m paid for the add-ons. $40.7m of bills went unpaid.
+    (9 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":10,"minCash":10,"management":{"options":{"share":0.1,"strike":0}},"plan":{"margin":-0.05,"cashRate":0.03},"exit":{"year":1}}
+    Cash used: After interest, tax and investment the business used up $9.7m of cash. $9.7m came out of the bank.
+    Other owners: Management gets $0.03m, although the deal as a whole loses $1,009.7m. The sponsor pays for that.
+    (9 more like those above)
+
+  {"revenue":200,"ebitda":100,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":{"share":80,"premium":0.4,"shares":10,"debt":100,"cash":30},"rollover":40}
+    Other owners: Management and warrant holders take $73.1m of the gain.
+    (10 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":8,"recap":{"year":1,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"fee":0.02}},"addOns":[{"year":1,"ebitda":10,"multiple":10}]}
+    Cash made: After interest, tax and investment the business made $51.3m of cash. $100m paid for the add-ons, $98m went to the owners, and $2m covered fees. $100m more came from lenders and $48.7m of bills went unpaid.
+    (10 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":4,"plan":{"margin":0.1,"capex":0.05},"recap":{"year":3,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04},"sweep":true,"fee":0.02}}}
+    Cash made: After interest, tax and investment the business made $18.9m of cash. $58.8m went to the owners and $1.2m covered fees. $41.1m more came from lenders.
+    (9 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":{"share":20,"premium":0.2,"shares":10,"debt":0,"cash":0},"plan":{"growth":0.05,"margin":-0.05},"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    Revenue growth: Without the add-ons, revenue goes from $200m to $255.3m. At the old margin of 25% and the entry multiple of 4.8x, that is worth $66.3m.
+    Margin: Without the add-ons, the EBITDA margin goes from 25% to -5%. On revenue of $255.3m, at the entry multiple, that costs $367.6m.
+    (10 more like those above)
+
+  {"revenue":2000,"ebitda":300,"debt":[{"id":"sellerNote","kind":"sellerNote","rate":0.06}],"price":9,"addOns":[{"year":1,"ebitda":30,"multiple":8,"borrow":{"loan":"sellerNote","turns":3}}]}
+    Cash made: After interest, tax and investment the business made $1,217.25m of cash. $240m paid for the add-ons and $1,067.25m is still in the bank. $90m more came from lenders.
+    (9 more like those above)
+
+  {"revenue":1000,"ebitda":300,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":{"share":60,"premium":0.2,"shares":70,"debt":300,"cash":90},"rollover":300,"exit":{"multiple":6.6}}
+    Other owners: Management loses $129.7m and warrant holders get $124.2m. The sponsor is spared the difference.
+    (10 more like those above)
+
+  {"revenue":1000,"ebitda":300,"debt":[{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"call":[0.02],"turns":5,"sweep":true}],"price":7,"addOns":[{"year":2,"ebitda":30,"multiple":5}]}
+    Cash made: After interest, tax and investment the business made $660.1m of cash. Of that, $508.1m repaid lenders, $150m paid for the add-ons, and $2m covered fees.
+    (10 more like those above)
+
+  {"revenue":800,"ebitda":100,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":{"share":40,"premium":0.1,"shares":25,"debt":100,"cash":30},"rollover":60,"plan":{"growth":-0.06,"capex":0.03}}
+    Other owners: Management loses $7.3m and warrant holders get $42.9m. The sponsor pays for the difference.
+    (10 more like those above)
+
+  {"revenue":1300,"ebitda":300,"price":{"share":50,"premium":0.2,"shares":60,"debt":300,"cash":100},"minCash":10,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":100}],"plan":{"margin":0,"capex":0.02}}
+    Cash used: After interest, tax and investment the business used up $148.4m of cash. $100m more came from lenders, $10m came out of the bank, and $38.4m of bills went unpaid.
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":4,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"sweep":true,"turns":1}],"plan":{"growth":0.1,"margin":0.1},"exit":{"year":3},"addOns":[{"year":1,"ebitda":10,"multiple":10}]}
+    Cash made: After interest, tax and investment the business made $233.7m of cash. Of that, $133.7m repaid lenders and $100m paid for the add-ons.
+    (9 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":10,"minCash":10,"plan":{"growth":0.1,"taxRate":0},"recap":{"year":2,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"repay":0.01}},"addOns":[{"year":1,"ebitda":10,"multiple":10}]}
+    Cash made: After interest, tax and investment the business made $100.8m of cash. $100m paid for the add-ons and $115.5m went to the owners. $112m more came from lenders and $2.7m came out of the bank.
+    (9 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":10,"debt":[{"kind":"termA","rate":{"spread":0.03},"sweep":true,"turns":4}],"plan":{"depreciation":0.05,"interestOn":"average"},"exit":{"year":7},"addOns":[{"year":2,"ebitda":10,"multiple":5}]}
+    Cash made: After interest, tax and investment the business made $90.2m of cash. Of that, $40m repaid lenders, $50m paid for the add-ons, and $0.2m is still in the bank.
+    (9 more like those above)
+
+  {"revenue":300,"ebitda":100,"debt":[{"kind":"subNotes","rate":0.1,"call":[0.1],"turns":3,"sweep":true},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":10,"plan":{"sweep":0.8},"addOns":[{"year":2,"ebitda":10,"multiple":8}]}
+    Cash made: After interest, tax and investment the business made $315.9m of cash. Of that, $193.4m repaid lenders, $80m paid for the add-ons, $3.9m covered fees, and $38.6m is still in the bank.
+    Other owners: Warrant holders take $41.3m of the gain.
+    (11 more like those above)
+
+  {"revenue":400,"ebitda":200,"debt":[{"kind":"subNotes","rate":0.1,"turns":3},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"call":[0.03],"turns":3,"sweep":true}],"price":10,"plan":{"growth":-0.08,"margin":[0.44],"capex":[0.04],"interestLimit":"ebit"}}
+    Cash used: After interest, tax and investment the business used up $29.6m of cash. $12.7m repaid lenders and $0.316m covered fees. $42.6m of bills went unpaid.
+    (13 more like those above)
+
+  {"revenue":400,"ebitda":100,"debt":[{"kind":"mezzanine","rate":0.08,"turns":3}],"price":6,"recap":{"year":2,"leverage":4,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"sweep":true,"discount":0.01}},"addOns":[{"year":2,"ebitda":10,"multiple":6}]}
+    Cash made: After interest, tax and investment the business made $305.4m of cash. Of that, $60m paid for the add-ons, $138.6m went to the owners, $1.4m covered fees, and $105.4m is still in the bank.
+    (10 more like those above)
+
+  {"revenue":640,"ebitda":250,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.04}}],"price":10,"plan":{"sweep":0.5},"recap":{"year":3,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}},"addOns":[{"year":3,"ebitda":30,"multiple":4}]}
+    Cash made: After interest, tax and investment the business made $904.8m of cash. $120m paid for the add-ons, $831.6m went to the owners, $8.4m covered fees, and $784.8m is still in the bank. $840m more came from lenders.
+    (10 more like those above)
+
+  {"revenue":800,"ebitda":200,"debt":[{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":3},{"kind":"subNotes","rate":0.1,"call":[0.1],"turns":3,"sweep":true}],"price":10,"plan":{"margin":[0.19],"capex":0.03},"addOns":[{"year":2,"ebitda":20,"multiple":5,"borrow":{"turns":3}}]}
+    Cash made: After interest, tax and investment the business made $81.1m of cash. $100m paid for the add-ons and $0.837m covered fees. $19.7m more came from lenders.
+    (10 more like those above)
+
+  {"revenue":500,"ebitda":50,"price":8,"debt":[{"kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":1},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":2}],"recap":{"year":3,"leverage":3,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"sweep":true,"fee":0.02}}}
+    Cash made: After interest, tax and investment the business made $157.9m of cash. Of that, $50m repaid lenders, $49m went to the owners, $1m covered fees, and $57.9m is still in the bank.
+    (9 more like those above)
+
+  {"revenue":700,"ebitda":100,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":60},{"id":"subNotes","kind":"subNotes","rate":0.1,"call":[0.1],"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"call":[0.03],"turns":2,"sweep":true}],"price":9,"plan":{"margin":[0.14,0.08],"capex":[0.04]}}
+    Cash used: After interest, tax and investment the business used up $32.9m of cash. $0.543m covered fees. $33.5m more came from lenders.
+    (9 more like those above)
+
+  {"revenue":40,"ebitda":10,"price":{"share":20,"premium":0.2,"shares":2,"debt":0,"cash":0},"debt":[{"kind":"sellerNote","rate":0.06,"turns":3},{"id":"termB","kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":4}],"plan":{"growth":0.1},"recap":{"year":3,"leverage":5,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"fee":0.02}}}
+    Cash made: After interest, tax and investment the business made $33.4m of cash. Of that, $19.9m repaid lenders, $13.2m went to the owners, and $0.27m covered fees.
+    (9 more like those above)
+
+  {"revenue":700,"ebitda":100,"debt":[{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2,"sweep":true},{"kind":"mezzanine","rate":0.08,"turns":2}],"price":7,"exit":{"year":7},"recap":{"year":5,"leverage":4,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"sweep":true,"discount":0.01}},"addOns":[{"year":3,"ebitda":10,"multiple":5}]}
+    Cash made: After interest, tax and investment the business made $424.2m of cash. Of that, $134.2m repaid lenders, $50m paid for the add-ons, $237.6m went to the owners, and $2.4m covered fees.
+    (10 more like those above)
+
+  {"revenue":800,"ebitda":200,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":1.6,"sweep":true},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":1.6}],"price":10,"plan":{"sweep":0.8},"recap":{"year":2,"leverage":5.5,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}},"addOns":[{"year":3,"ebitda":20,"multiple":5}]}
+    Cash made: After interest, tax and investment the business made $521.8m of cash. Of that, $103.7m repaid lenders, $100m paid for the add-ons, $214.1m went to the owners, $2.2m covered fees, and $101.8m is still in the bank.
+    (10 more like those above)
+
+== lbo.warnings
+
+  {"revenue":500,"ebitda":100,"price":6}
+    say: An IRR of 10.2% is well short of the 20% that most buyout funds aim for.
+
+  {"revenue":200,"ebitda":50,"price":10,"plan":{"margin":0}}
+    say: A sale in year 5 brings in nothing, so the owners get nothing.
+
+  {"revenue":1000,"ebitda":100,"price":10,"exit":{"multiple":5}}
+    say: The sponsor loses money. It gets back 0.88x what it put in.
+
+  {"revenue":1000,"ebitda":100,"price":8,"exit":{"multiple":10}}
+    say: The plan counts on selling at 10x after buying at 8x. At the same multiple the IRR would be 8%.
+    (1 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":8,"plan":{"margin":-0.05}}
+    say: The company runs out of cash in year 1, and there is no revolver to draw on.
+    say: A sale in year 5 leaves $250m of the bills the company could not pay, so the owners get nothing.
+
+  {"revenue":100,"ebitda":50,"price":10,"minCash":10,"plan":{"margin":0,"capex":0.02}}
+    say: Cash falls $2m below the minimum in year 1, and there is no revolver to draw on.
+    (1 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":4,"rollover":50,"debt":[{"kind":"termB","rate":0.2,"turns":4}]}
+    say: Debt and the rollover pay for the whole deal, so the sponsor puts in nothing and there is no return to measure.
+    say: Interest is covered only 1.3 times in year 1.
+
+  {"revenue":300,"ebitda":50,"price":10,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1}]}
+    say: The company owes more at exit than on the day of the deal: $60.8m against $50m.
+    (1 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":10,"exit":{"year":1},"addOns":[{"year":2,"ebitda":10,"multiple":5}]}
+    say: The add-on in year 2 comes after the sale in year 1, so it changes nothing.
+    (1 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":4,"debt":[{"kind":"mezzanine","rate":0.08,"fee":0.03,"turns":4}]}
+    say: Equity pays for only 3% of the deal. Lenders usually want 20% to 30% at the very least.
+
+  {"revenue":200,"ebitda":100,"price":6,"debt":[{"kind":"subNotes","rate":0.1,"turns":3}],"plan":{"growth":-0.1}}
+    say: Interest is covered a little less than 2 times in year 5.
+    (1 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":6,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":3}],"plan":{"margin":0}}
+    say: A sale in year 5 does not bring in enough to repay the lenders. They end up $300m short, and the owners get nothing.
+    say: The business makes no EBITDA in year 1, so nothing pays the interest.
+    (1 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":10,"recap":{"year":3,"leverage":0,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: The recap in year 3 borrows nothing, because debt is already at 0x EBITDA or more.
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":50,"price":4,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":30}],"plan":{"margin":-0.05}}
+    say: The company runs out of cash in year 2, even with the revolver fully drawn.
+    say: The company owes more at exit than on the day of the deal: $30m against nothing.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":4,"debt":[{"kind":"secondLien","rate":0.2,"turns":2}],"plan":{"margin":0.1,"capex":0.05}}
+    say: A sale in year 5 repays the lenders and still leaves $87.5m of the bills the company could not pay, so the owners get nothing.
+    say: In year 1, EBITDA after capital spending and tax falls short of interest and required repayments.
+    (2 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":10,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":4}],"plan":{"margin":0.1}}
+    say: EBITDA pays for only 50% of the interest in year 1.
+    (2 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":4,"debt":[{"kind":"secondLien","rate":0,"turns":4}],"covenants":[{"kind":"senior","limit":4}]}
+    say: Debt pays for the whole deal, so the sponsor puts in nothing and there is no return to measure.
+    say: The covenant on senior leverage is only just met in year 1. Almost any drop in EBITDA would break it.
+
+  {"revenue":200,"ebitda":100,"price":8,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":4}],"plan":{"interestLimit":"ebitda"}}
+    say: In year 1, $2m of interest is over the tax limit. It cannot be deducted yet, so tax is higher.
+    (1 more like those above)
+
+  {"revenue":40,"ebitda":10,"price":8,"debt":[{"kind":"seniorNotes","rate":0.1,"turns":4}],"plan":{"margin":0,"interestLimit":"ebit"}}
+    say: In year 1, $4m of interest is over the tax limit. It has to wait for a later year. No tax is due in this one, so it costs nothing yet.
+    (3 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":8,"debt":[{"kind":"subNotes","rate":0.05,"turns":2}],"covenants":[{"kind":"leverage","limit":2}]}
+    say: The covenant on total leverage is only just met in year 1. Almost any drop in EBITDA would break it.
+    (1 more like those above)
+
+  {"revenue":40,"ebitda":10,"price":6,"debt":[{"kind":"unitranche","rate":0.05,"turns":4}],"covenants":[{"kind":"leverage","limit":2}]}
+    say: The covenant on total leverage is broken in year 1: 4x, when the most allowed is 2x.
+
+  {"revenue":200,"ebitda":50,"price":6,"exit":{"year":1},"recap":{"year":3,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: The recap is planned for year 3, and the business is sold in year 1, so it does not happen.
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":4,"exit":{"year":1},"recap":{"year":1,"leverage":0,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: The recap is planned for year 1, and the business is sold then, so it does not happen.
+
+  {"revenue":400,"ebitda":100,"price":10,"debt":[{"name":"Revolver","kind":"revolver","rate":{"spread":0.03},"limit":0}],"plan":{"margin":0,"capex":0.02}}
+    say: The company runs out of cash in year 1, even with the revolver fully drawn.
+    (1 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":4,"debt":[{"kind":"sellerNote","rate":0.06,"turns":1}],"plan":{"margin":0},"covenants":[{"kind":"coverage","limit":6}]}
+    say: The covenant on interest coverage is broken in year 1: 0x, when the least allowed is 6x.
+    (3 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":8,"debt":[{"kind":"mezzanine","rate":0.08,"turns":2}],"plan":{"capex":0.05},"covenants":[{"kind":"fixedCharge","limit":4}]}
+    say: The covenant on fixed charge coverage is broken in year 1: 1.81x, when the least allowed is 4x.
+    (1 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":8,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":2}],"plan":{"margin":0.1},"covenants":[{"kind":"senior","limit":2}]}
+    say: The covenant on senior leverage is broken in year 1: 10x, when the most allowed is 2x.
+    (2 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":10,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":4},{"id":"termB","kind":"termB","rate":{"spread":0.04},"turns":4}]}
+    say: Debt starts at 8x EBITDA, which is a lot for most businesses.
+    (3 more like those above)
+
+  {"revenue":900,"ebitda":400,"price":10,"covenants":[{"kind":"leverage","limit":[6]}],"recap":{"year":3,"leverage":5.6,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: EBITDA only has to come in 6.7% lower in year 3 to break the covenant on total leverage.
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":4,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":50}],"plan":{"margin":-0.05},"covenants":[{"kind":"senior","limit":4}]}
+    say: The covenant on senior leverage is broken in year 1, because there is no EBITDA to test.
+    (4 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":10,"debt":[{"kind":"termA","rate":0.1,"sweep":true,"turns":2}],"plan":{"growth":0.1,"capex":0.02,"interestOn":"average"},"covenants":[{"kind":"coverage","limit":6}]}
+    say: EBITDA only has to come in 8.8% lower in year 1 to break the covenant on interest coverage.
+
+  {"revenue":1250,"ebitda":250,"price":10,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":3},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":3}],"plan":{"growth":0.1,"margin":0.1}}
+    say: EBITDA only just covers the interest in year 1.
+    (1 more like those above)
+
+  {"revenue":600,"ebitda":100,"price":{"share":20,"premium":0,"shares":20,"debt":100,"cash":60},"debt":[{"kind":"subNotes","rate":0.1,"turns":4},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2}]}
+    say: Debt and the target’s own cash pay for the whole deal, so the sponsor puts in nothing and there is no return to measure.
+    (1 more like those above)
+
+  {"revenue":50,"ebitda":10,"price":{"share":20,"premium":0.3,"shares":2,"debt":10,"cash":0},"debt":[{"name":"Unitranche","kind":"unitranche","rate":{"spread":0.06},"term":6,"turns":3}],"plan":{},"exit":{"year":7}}
+    say: The $30m still owed on the unitranche falls due in year 6, before the sale. The plan counts on borrowing it again on the same terms.
+    (1 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":{"share":50,"premium":0.2,"shares":10,"debt":0,"cash":30},"debt":[{"kind":"sellerNote","rate":0.1,"turns":3}],"plan":{"margin":-0.05},"covenants":[{"kind":"leverage","limit":6}]}
+    say: The covenant on total leverage is broken in year 1, because there is no EBITDA to test.
+    (3 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":4,"plan":{"interestOn":"average"},"covenants":[{"kind":"fixedCharge","limit":2}],"recap":{"year":1,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"repay":0.01,"sweep":true}}}
+    say: EBITDA only has to come in 3.7% lower in year 2 to break the covenant on fixed charge coverage.
+
+  {"revenue":300,"ebitda":50,"price":{"share":20,"premium":0,"shares":10,"debt":0,"cash":30},"rollover":50,"debt":[{"kind":"sellerNote","rate":0.06,"turns":2},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2}]}
+    say: Debt, the rollover, and the target’s own cash pay for the whole deal, so the sponsor puts in nothing and there is no return to measure.
+
+  {"revenue":1000,"ebitda":300,"price":{"share":50,"premium":0.2,"shares":60,"debt":300,"cash":100},"minCash":10,"debt":[{"name":"Revolver","kind":"revolver","rate":{"spread":0.03},"limit":130}],"plan":{"growth":0.05,"margin":0,"capex":0.02}}
+    say: Cash falls $2.6m below the minimum in year 5, even with the revolver fully drawn.
+    (3 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":4,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"turns":2},{"id":"subNotes","kind":"subNotes","rate":0.1,"call":[0.14],"turns":2},{"id":"termB","kind":"termB","rate":0,"turns":4}],"exit":{"year":1,"multiple":8,"fees":0.02}}
+    say: A sale in year 1 brings in just enough to repay the lenders, so the owners get nothing.
+    (2 more like those above)
+
+  {"revenue":200,"ebitda":40,"debt":[{"name":"Term loan B","kind":"termB","rate":{"spread":0.04},"turns":2},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"term":8}],"price":6,"plan":{},"exit":{"year":8},"recap":{"year":4,"leverage":7,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}}}
+    say: The $80m still owed on term loan B falls due in year 7, before the sale. The plan counts on borrowing it again on the same terms.
+    (2 more like those above)
+
+  {"revenue":600,"ebitda":190,"debt":[{"name":"Revolver","kind":"revolver","rate":{"spread":0.03},"term":5,"limit":60},{"id":"unitranche","name":"Unitranche","kind":"unitranche","rate":{"spread":0.06},"sweep":true,"turns":6}],"price":10,"plan":{"growth":-0.1,"margin":[0.25],"capex":[0.04],"workingCapital":0.2,"baseRate":0.02,"sweep":0.8},"exit":{"year":8}}
+    say: In year 6 the plan borrows $10.8m on the revolver, which ran out in year 5. It counts on a new one on the same terms.
+    (6 more like those above)
+
+== lbo/deal.runLbo
+
+  {"revenue":500,"ebitda":100,"price":10,"minCash":50}
+    label: Sponsor equity
+    label: Price of the business
+    label: Cash left in the business
+
+  {"revenue":500,"ebitda":100,"price":6,"dealFees":0.01}
+    label: Deal fees
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"rollover":1000}
+    label: Rollover equity
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0,"shares":20,"debt":0,"cash":0}}
+    label: Price of the shares
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.1,"warrants":0.05}]}
+    name: Warrant holders
+    (8 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.3,"shares":20,"debt":200,"cash":50}}
+    label: The target’s own cash
+    label: Repay the target’s debt
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1,"fee":0.02}]}
+    label: Financing fees
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1,"discount":0.02}]}
+    label: Discount to lenders
+    (2 more like those above)
+
+== lbo/debt.loan
+
+  "termB", {}
+    name: Term loan B
+
+  "termA", {}
+    name: Term loan A
+
+  "subNotes", {}
+    name: Subordinated notes
+
+  "mezzanine", {}
+    name: Mezzanine debt
+
+  "sellerNote", {}
+    name: Seller note
+
+  "secondLien", {}
+    name: Second lien loan
+
+  "seniorNotes", {}
+    name: Senior notes
+
+== lbo/entry.open
+
+  {"price":10}
+    label: Sponsor equity
+    label: Price of the business
+    label: Deal fees
+
+  {"price":{"cash":30},"minCash":30,"rollover":100}
+    label: The target’s own cash
+    label: Rollover equity
+    label: Price of the shares
+    label: Repay the target’s debt
+    label: Cash left in the business
+    (2 more like those above)
+
+  {"price":10,"debt":[{"kind":"revolver","fee":0.02,"limit":400}]}
+    label: Financing fees
+    label: Discount to lenders
+    (3 more like those above)
+
+== lbo/paper.paperLbo
+
+  {"revenue":500,"ebitda":100,"price":10}
+    say: On paper the deal makes about 6% a year. The full model says 6.6%, so the pencil is 0.6 points too low. The biggest reason is rounding.
+    Price, $1,000.0m: The business costs 10x its EBITDA of $100m, which is $1,000m.  [10x * $100m = $1,000m]
+    Sponsor equity, $1,000.0m: Nobody lends, so the sponsor puts in all $1,000m.
+    EBITDA in year 5, $100.0m: Revenue stays at $500m. At a margin of 20%, EBITDA in year 5 is $100m.  [20% * $500m = $100m]
+    Cash in year 1, $75.0m: There is no interest and no depreciation, so all $100m of EBITDA is taxed. Tax takes $25m. So $75m is left.  [$100m - $25m = $75m]
+    Cash over 5 years, $375.0m: The other years come out the same, so over 5 years that is $375m.  [5 * $75m = $375m]
+    Sale, $1,000.0m: At 10x, EBITDA of $100m sells for $1,000m.  [10x * $100m = $1,000m]
+    Equity at the end, $1,375.0m: The cash is still there, $375m of it. Added to the sale, that makes $1,375m for the owners.  [$1,000m + $375m = $1,375m]
+    Multiple of money, 1.4x: $1,375m back on $1,000m is about 1.4x.  [$1,375m // $1,000m = 1.4x]
+    IRR, 6.0%: 1x in 5 years is about 0%. 1.5x is about 8%. 1.4x is 80% of the way from one to the other, so about 6%.
+    label: Price of the business
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"exit":{"year":1}}
+    say: On paper the deal makes about 10% a year. The full model says 7.5%, so the pencil is 2.5 points too high. The biggest reason is rounding.
+    IRR, 10.0%: 1x in 1 year is about 0%. 1.5x is about 50%. 1.1x is 20% of the way from one to the other, so about 10%.
+    (9 more like those above)
+
+  {"revenue":40,"ebitda":8,"price":6,"plan":{"growth":0.05}}
+    say: On paper the deal makes about 15% a year. The full model says 14.9%, so the pencil is good enough.
+    EBITDA in year 5, $10.2m: Revenue goes from $40m to $51m, at 5% a year. At a margin of 20%, EBITDA in year 5 is $10.2m.  [20% * $51m = $10.2m]
+    Cash over 5 years, $34.8m: Do the same for each year: $6.3m, $6.6m, $7m, $7.3m, and $7.6m. Together that is $34.8m.
+    IRR, 15.0%: 2x in 5 years is one to know: about 15%.
+    (8 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"margin":0}}
+    say: On paper the owners lose everything. The full model says the same.
+    EBITDA in year 5, $0.0m: Revenue stays at $500m. At a margin of 0%, EBITDA in year 5 is nothing.  [0% * $500m = $0m]
+    Cash in year 1, $0.0m: EBITDA is nothing, with no interest and no depreciation to take off. There is no tax to pay. So nothing is left.
+    Cash over 5 years, $0.0m: The other years come out the same, so no cash builds up.
+    Sale, $0.0m: There is no EBITDA to sell in year 5, so the business brings in nothing.
+    Equity at the end, $0.0m: The company owes nothing. The sale brings in nothing, so the owners get nothing.
+    Multiple of money, 0.0x: Nothing comes back, so the multiple is 0x.
+    IRR, (100.0%): Everything is lost, so the return is -100%.
+    (4 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"capex":0.15}}
+    say: On paper the owners only get their money back. The full model says 0%, so the pencil is good enough.
+    Cash in year 1, $0.0m: There is no interest and no depreciation, so all $100m of EBITDA is taxed. Tax takes $25m. Then take off $75m of capital spending, and nothing is left.  [$100m - $25m - $75m = $0m]
+    Equity at the end, $1,000.0m: The company owes nothing. That leaves $1,000m for the owners.
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"exit":{"multiple":0}}
+    say: On paper the deal loses about 17% a year. The full model says -17.8%, so the pencil is 0.8 points too high. The biggest reason is rounding.
+    Sale, $0.0m: At 0x, EBITDA of $100m sells for nothing.  [0x * $100m = $0m]
+    IRR, (17.0%): 0.4x is outside the range of the shortcuts. A calculator says about -17%.
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"margin":-0.02}}
+    Cash in year 1, ($10.0m): EBITDA is -$10m, with no interest and no depreciation to take off. There is no tax to pay. So the company is $10m short.
+    Equity at the end, $0.0m: The company uses more cash than it makes, so it ends up owing $50m. That is more than the business sells for, so the owners get nothing.
+    (10 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"growth":[0.1]}}
+    EBITDA in year 5, $161.0m: Revenue goes from $500m to $806m. At a margin of 20%, EBITDA in year 5 is $161m.  [20% * $806m = $161m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"margin":[-0.4,0.4]}}
+    say: On paper the deal makes about 19% a year. The full model says 19.6%, so the pencil is 0.6 points too low. The biggest reason is the tax that early losses save later, which the pencil forgets.
+    (11 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":10,"plan":{"margin":0,"depreciation":0.05}}
+    Cash in year 1, $0.0m: There is no EBITDA, and after $15m of depreciation that makes -$15m before tax. There is no tax to pay. Then put back the $15m of depreciation, and nothing is left.  [-$15m + $15m = $0m]
+    (11 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":10,"plan":{"growth":-0.1,"workingCapital":0.1}}
+    Cash in year 1, $36.0m: There is no interest and no depreciation, so all $45m of EBITDA is taxed. Tax takes $11m. Then add $2m that working capital sets free, and $36m is left.  [$45m - $11m + $2m = $36m]
+    (11 more like those above)
+
+  {"revenue":50,"ebitda":10,"price":10,"debt":[{"kind":"termB","turns":8,"rate":0.1}]}
+    Sponsor equity, $20.0m: Lenders put in $80m, or 8x EBITDA. The sponsor puts in the rest, $20m.  [$100m - $80m = $20m]
+    Interest, $8.0m: Interest is 10% of $80m, or $8m. Keep it the same every year.  [10% * $80m = $8m]
+    Cash in year 1, $1.5m: EBITDA of $10m less $8m of interest is $2m before tax. Tax takes $0.5m. So $1.5m is left.  [$2m - $0.5m = $1.5m]
+    Equity at the end, $27.5m: All that cash goes to the debt, which ends at $72.5m. That leaves $27.5m for the owners.  [$100m - $72.5m = $27.5m]
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":1,"rate":0.1}]}
+    Equity at the end, $1,235.0m: The cash pays off all the debt, with $235m to spare. Added to the sale, that makes $1,235m for the owners.  [$1,000m + $235m = $1,235m]
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":4,"minCash":10,"exit":{"multiple":8,"fees":0.02}}
+    say: On paper the deal makes about 24% a year. The full model says 23.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees and the cash left in the business.
+    label: Cash left in the business
+    leftOut: the cash left in the business
+    (11 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":4,"addOns":[{"year":2,"ebitda":10,"multiple":10}]}
+    say: On paper the deal makes about 14% a year. The full model says 13.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: the add-ons.
+    leftOut: the add-ons
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":3.75,"rate":0}]}
+    Equity at the end, $1,000.0m: The cash pays off all the debt. That leaves $1,000m for the owners.
+    (11 more like those above)
+
+  {"revenue":50,"ebitda":10,"price":6,"minCash":10,"plan":{"margin":0.1},"exit":{"year":1}}
+    say: On paper the deal loses about 40% a year. The full model says -37.5%, so the pencil is 2.5 points too low. The biggest reason is what the pencil leaves out: the cash left in the business.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.1,"warrants":0.05}]}
+    say: On paper the deal makes about 6% a year. The full model says 5.5%, so the pencil is 0.5 points too high. The biggest reason is what the pencil leaves out: what managers and warrant holders get.
+    name: Warrant holders
+    leftOut: what managers and warrant holders get
+    (17 more like those above)
+
+  {"revenue":40,"ebitda":8,"price":6,"plan":{"growth":0.05,"capex":0.01,"workingCapital":0.2}}
+    Cash in year 1, $5.5m: There is no interest and no depreciation, so all $8.4m of EBITDA is taxed. Tax takes $2.1m. Then take off $0.4m of capital spending and $0.4m of working capital, and $5.5m is left.  [$8.4m - $2.1m - $0.4m - $0.4m = $5.5m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.2,"shares":10,"debt":0,"cash":0}}
+    Price, $600.0m: The shares cost $60.00 each, $600m in all, or 6x EBITDA.
+    label: Price of the shares
+    (10 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.2,"shares":20,"debt":0,"cash":80}}
+    Price, $1,120.0m: The shares cost $60.00 each, $1,200m in all. Take off $80m of cash to get $1,120m, or 11.2x EBITDA.
+    label: The target’s own cash
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.2,"shares":20,"debt":100,"cash":0}}
+    Price, $1,300.0m: The shares cost $60.00 each, $1,200m in all. Add $100m of debt to get $1,300m, or 13x EBITDA.
+    label: Repay the target’s debt
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.3,"shares":20,"debt":200,"cash":50}}
+    Price, $1,450.0m: The shares cost $65.00 each, $1,300m in all. Add $200m of debt and take off $50m of cash to get $1,450m, or 14.5x EBITDA.
+    (13 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"minCash":10,"plan":{"growth":0.05,"workingCapital":0.1}}
+    Cash in year 1, $76.0m: There is no interest and no depreciation, so all $105m of EBITDA is taxed. Tax takes $26m. Then take off $3m of working capital, and $76m is left.  [$105m - $26m - $3m = $76m]
+    (13 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1,"fee":0.01}]}
+    label: Financing fees
+    (13 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.02,"pik":0.1}]}
+    say: On paper the deal makes about 5% a year. The full model says 2.1%, so the pencil is 2.9 points too high. The biggest reason is interest, which the pencil keeps the same while in the model it moves with the debt.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"growth":-0.05,"workingCapital":0.2,"capex":0.02}}
+    Cash in year 1, $66.0m: There is no interest and no depreciation, so all $95m of EBITDA is taxed. Tax takes $24m. Then add $5m that working capital sets free and take off $10m of capital spending, and $66m is left.  [$95m - $24m - $10m + $5m = $66m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"capex":0.03,"depreciation":0.05,"margin":[-0.05]}}
+    Cash in year 1, ($40.0m): EBITDA of -$25m less $25m of depreciation is -$50m before tax. There is no tax to pay. Then put back the $25m of depreciation and take off $15m of capital spending, and the company is $40m short.  [-$50m + $25m - $15m = -$40m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":7,"rate":0.1,"sweep":true}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.5%, so the pencil is 1.5 points too low. The biggest reason is interest, which the pencil keeps the same while the model lets it fall as debt is repaid.
+    (12 more like those above)
+
+  {"revenue":40,"ebitda":10,"price":8,"minCash":10,"dealFees":0.02,"plan":{"cashRate":0.03},"exit":{}}
+    say: On paper the deal makes about 8% a year. The full model says 7.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and interest earned on cash.
+    label: Deal fees
+    leftOut: interest earned on cash
+    (13 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":10,"minCash":10,"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.8%, so the pencil is 1.8 points too low. The biggest reason is what the pencil leaves out: the cash left in the business and the add-ons.
+    (14 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"rollover":400}
+    say: On paper the deal makes about 6% a year. In the full model the sponsor puts nothing in, so there is no return to compare.
+    label: Rollover equity
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1,"discount":0.01}]}
+    label: Discount to lenders
+    (13 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":10,"plan":{"growth":0.1,"depreciation":0.05,"workingCapital":0.1}}
+    Cash in year 1, $84.0m: EBITDA of $110m less $22m of depreciation is $88m before tax. Tax takes $22m. Then put back the $22m of depreciation and take off $4m of working capital, and $84m is left.  [$88m - $22m + $22m - $4m = $84m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"plan":{"margin":0}}
+    Cash in year 1, ($60.0m): There is no EBITDA, and after $60m of interest that makes -$60m before tax. There is no tax to pay. So the company is $60m short.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"plan":{"capex":0.1}}
+    Cash in year 1, ($20.0m): EBITDA of $100m less $60m of interest is $40m before tax. Tax takes $10m. Then take off $50m of capital spending, and the company is $20m short.  [$40m - $10m - $50m = -$20m]
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"plan":{"capex":0.06}}
+    Equity at the end, $400.0m: Nothing is repaid, so the debt is still $600m. That leaves $400m for the owners.  [$1,000m - $600m = $400m]
+    (12 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":8,"plan":{"growth":0.05,"margin":-0.05,"capex":0.02,"workingCapital":0.1}}
+    Cash in year 1, ($24.0m): EBITDA is -$16m, with no interest and no depreciation to take off. There is no tax to pay. Then take off $6m of capital spending and $2m of working capital, and the company is $24m short.  [-$16m - $6m - $2m = -$24m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"exit":{"multiple":4.5}}
+    Equity at the end, $0.0m: All that cash goes to the debt, which ends at $450m. That is all that the business sells for, so the owners get nothing.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":300,"price":4,"minCash":10,"management":{"options":{"share":0.1}},"exit":{"fees":0.02}}
+    say: On paper the deal makes about 14% a year. The full model says 12.7%, so the pencil is 1.3 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and what managers and warrant holders get.
+    (14 more like those above)
+
+  {"revenue":3000,"ebitda":300,"price":6,"plan":{"growth":-0.1,"margin":-0.05,"capex":0.02,"workingCapital":0.1}}
+    Cash in year 1, ($159.0m): EBITDA is -$135m, with no interest and no depreciation to take off. There is no tax to pay. Then add $30m that working capital sets free and take off $54m of capital spending, and the company is $159m short.  [-$135m - $54m + $30m = -$159m]
+    (11 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":6,"plan":{"growth":-0.1,"capex":0.05,"depreciation":0.02,"workingCapital":0.1}}
+    Cash in year 1, $24.0m: EBITDA of $45m less $5m of depreciation is $40m before tax. Tax takes $10m. Then put back the $5m of depreciation, add $3m that working capital sets free, and take off $14m of capital spending, and $24m is left.  [$40m - $10m + $5m - $14m + $3m = $24m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"growth":0.1,"depreciation":0.03,"capex":0.04,"workingCapital":0.2}}
+    Cash in year 1, $55.0m: EBITDA of $110m less $17m of depreciation is $93m before tax. Tax takes $23m. Then put back the $17m of depreciation and take off $22m of capital spending and $10m of working capital, and $55m is left.  [$93m - $23m + $17m - $22m - $10m = $55m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":50,"price":10,"management":{"options":{"share":0.1}},"plan":{"margin":0.2,"cashRate":0.03}}
+    say: On paper the deal makes about 23% a year. The full model says 21.1%, so the pencil is 1.9 points too high. The biggest reason is what the pencil leaves out: interest earned on cash and what managers and warrant holders get.
+    (13 more like those above)
+
+  {"revenue":3000,"ebitda":300,"price":10,"plan":{"growth":0.1,"margin":-0.05,"depreciation":0.02,"workingCapital":0.1}}
+    Cash in year 1, ($195.0m): EBITDA of -$165m less $66m of depreciation is -$231m before tax. There is no tax to pay. Then put back the $66m of depreciation and take off $30m of working capital, and the company is $195m short.  [-$231m + $66m - $30m = -$195m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"plan":{"growth":0.1,"capex":0.02}}
+    say: On paper the deal makes about 26% a year. The full model says 25%, so the pencil is 1 point too high. The biggest reason is rounding.
+    Cash in year 1, $26.0m: EBITDA of $110m less $60m of interest is $50m before tax. Tax takes $13m. Then take off $11m of capital spending, and $26m is left.  [$50m - $13m - $11m = $26m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"plan":{"margin":0,"depreciation":0.03}}
+    Cash in year 1, ($60.0m): There is no EBITDA, and after $15m of depreciation and $60m of interest that makes -$75m before tax. There is no tax to pay. Then put back the $15m of depreciation, and the company is $60m short.  [-$75m + $15m = -$60m]
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.09,"turns":6}],"plan":{"growth":0.08},"dealFees":0.03}
+    say: On paper the deal makes about 24% a year. The full model says 21.6%, so the pencil is 2.4 points too high. The biggest reason is what the pencil leaves out: fees.
+    (13 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.08}],"plan":{"depreciation":0.05,"capex":0.05}}
+    Cash in year 1, $16.0m: EBITDA of $50m less $5m of depreciation and $24m of interest is $21m before tax. Tax takes $5m. Then put back the $5m of depreciation and take off $5m of capital spending, and $16m is left.  [$21m - $5m + $5m - $5m = $16m]
+    (12 more like those above)
+
+  {"revenue":1300,"ebitda":250,"price":13,"plan":{"growth":0.05,"margin":0.1,"depreciation":0.05},"exit":{"year":1,"multiple":10}}
+    Cash in year 1, $120.0m: EBITDA of $137m less $68m of depreciation is $69m before tax. Tax takes $17m. Then put back the $68m of depreciation, and $120m is left.  [$69m - $17m + $68m = $120m]
+    IRR, (50.0%): 0.5x in 1 year is one to know: about -50%.
+    (9 more like those above)
+
+  {"revenue":3000,"ebitda":300,"price":10,"plan":{"growth":-0.1,"margin":0,"capex":0.02,"depreciation":0.02,"workingCapital":0.1}}
+    Cash in year 1, ($24.0m): There is no EBITDA, and after $54m of depreciation that makes -$54m before tax. There is no tax to pay. Then put back the $54m of depreciation, add $30m that working capital sets free, and take off $54m of capital spending, and the company is $24m short.  [-$54m + $54m - $54m + $30m = -$24m]
+    (11 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"dealFees":0.02,"plan":{"managementFee":2}}
+    say: On paper the deal makes about 6% a year. The full model says 5.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees and the sponsor’s yearly fee.
+    leftOut: the sponsor’s yearly fee
+    (13 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":0.1}],"exit":{"year":2},"plan":{"capex":[0,0.12]}}
+    Cash over 2 years, $0.0m: Do the same for each year: $30m and -$30m. Together that is nothing.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":{"spread":0.05}}],"plan":{"baseRate":[0.01,0.04]}}
+    say: On paper the deal makes about 9% a year. The full model says 7.9%, so the pencil is 1.1 points too high. The biggest reason is interest, which the pencil keeps the same while the base rate moves.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"plan":{"growth":0.05,"margin":-0.05,"capex":0.05,"depreciation":0.02,"workingCapital":0.1}}
+    Cash in year 1, ($55.0m): EBITDA of -$26m less $11m of depreciation is -$37m before tax. There is no tax to pay. Then put back the $11m of depreciation and take off $26m of capital spending and $3m of working capital, and the company is $55m short.  [-$37m + $11m - $26m - $3m = -$55m]
+    (11 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":6,"minCash":10,"plan":{"growth":0.1,"margin":0.2,"capex":0.02,"cashRate":0.03},"exit":{"year":1}}
+    say: On paper the deal loses about 50% a year. The full model says -49.5%, so the pencil is 0.5 points too low. The biggest reason is what the pencil leaves out: the cash left in the business and interest earned on cash.
+    (13 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":10,"plan":{"cashRate":0.03},"exit":{"fees":0.02},"addOns":[{"year":2,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.7%, so the pencil is 1.7 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, and the add-ons.
+    (13 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":4,"debt":[{"kind":"subNotes","rate":0.1,"fee":0.03,"turns":3}],"plan":{"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 29% a year. The full model says 27.2%, so the pencil is 1.8 points too high. The biggest reason is what the pencil leaves out: fees and the tax limit on interest.
+    leftOut: the tax limit on interest
+    (13 more like those above)
+
+  {"revenue":2000,"ebitda":300,"price":7,"minCash":90,"dealFees":0.04,"plan":{"managementFee":8,"cashRate":0.02},"exit":{"multiple":10}}
+    say: On paper the deal makes about 15% a year. The full model says 13.2%, so the pencil is 1.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and interest earned on cash.
+    (16 more like those above)
+
+  {"revenue":1300,"ebitda":100,"price":10,"minCash":40,"dealFees":0.04,"plan":{"managementFee":3},"management":{"options":{"share":0.04}}}
+    say: On paper the deal makes about 6% a year. The full model says 5.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and what managers and warrant holders get.
+    (16 more like those above)
+
+  {"revenue":4,"ebitda":0.8,"price":5,"debt":[{"kind":"termB","turns":3,"rate":0.1},{"id":"second","kind":"termB","turns":0.5,"rate":0.1}]}
+    Interest, $0.3m: Interest is 10% of $2.4m and 10% of $0.4m, $0.3m in all. Keep it the same every year.  [10% * $2.4m + 10% * $0.4m = $0.3m]
+    (12 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":13,"management":{"options":{"share":0.1}},"plan":{"capex":0.05,"cashRate":0.03},"exit":{"fees":0.02}}
+    say: On paper the deal makes about 5% a year. The full model says 4%, so the pencil is 1 point too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, and what managers and warrant holders get.
+    (13 more like those above)
+
+  {"revenue":250,"ebitda":50,"price":12,"debt":[{"kind":"termB","turns":4,"rate":0.06,"sweep":true}],"plan":{"capex":0.02,"depreciation":0.02}}
+    say: On paper the deal makes about 5% a year. The full model says 6%, so the pencil is 1 point too low. The biggest reason is rounding.
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":4,"minCash":10,"recap":{"year":1,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"fee":0.02}}}
+    say: On paper the deal makes about 14% a year. The full model says 32.6%, so the pencil is 18.6 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and the recap.
+    leftOut: the recap
+    (13 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":{"spread":0.05},"sweep":true}],"plan":{"baseRate":[0.01,0.05]}}
+    say: On paper the deal makes about 9% a year. The full model says 8.4%, so the pencil is 0.6 points too high. The biggest reason is interest, which the pencil keeps the same while in the model it moves with the debt and the base rate.
+    (12 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":10,"minCash":30,"plan":{"margin":[-0.009],"capex":0.02,"managementFee":1,"cashRate":0.02},"exit":{"year":2}}
+    say: On paper the owners lose everything. The full model says -92.5%, so the pencil is 7.5 points too low. The biggest reason is what the pencil leaves out: the cash left in the business, the sponsor’s yearly fee, and interest earned on cash.
+    (15 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":10,"management":{"options":{"share":0.1}},"plan":{"cashRate":0.03},"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.5%, so the pencil is 2.5 points too low. The biggest reason is what the pencil leaves out: interest earned on cash, what managers and warrant holders get, and the add-ons.
+    (14 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":{"share":20,"premium":0,"shares":20,"debt":100,"cash":50},"plan":{"growth":0.05,"margin":-0.05,"workingCapital":0.1}}
+    Cash in year 1, ($58.0m): EBITDA is -$53m, with no interest and no depreciation to take off. There is no tax to pay. Then take off $5m of working capital, and the company is $58m short.  [-$53m - $5m = -$58m]
+    (13 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":8,"management":{"options":{"share":0.1,"strike":0}},"exit":{"fees":0.02},"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 8% a year. The full model says 6.6%, so the pencil is 1.4 points too high. The biggest reason is what the pencil leaves out: fees, what managers and warrant holders get, and the add-ons.
+    (13 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":{"share":50,"premium":0.3,"shares":10,"debt":50,"cash":30},"plan":{"growth":-0.1,"depreciation":0.02,"workingCapital":0.1}}
+    Cash in year 1, $35.0m: EBITDA of $45m less $2m of depreciation is $43m before tax. Tax takes $11m. Then put back the $2m of depreciation and add $1m that working capital sets free, and $35m is left.  [$43m - $11m + $2m + $1m = $35m]
+    (13 more like those above)
+
+  {"revenue":20,"ebitda":10,"price":10,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"fee":0.03,"turns":1}],"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 18.5%, so the pencil is 12.5 points too low. The biggest reason is what the pencil leaves out: fees and the add-ons.
+    (14 more like those above)
+
+  {"revenue":1000,"ebitda":200,"price":10,"minCash":30,"dealFees":0.04,"plan":{"growth":0.09,"intangibles":{"amount":400,"years":20,"deductible":true}},"exit":{}}
+    say: On paper the deal makes about 15% a year. The full model says 14.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and the tax saved on intangibles.
+    leftOut: the tax saved on intangibles
+    (14 more like those above)
+
+  {"revenue":40,"ebitda":10,"price":10,"debt":[{"kind":"termA","rate":0.05,"turns":4},{"id":"subNotes","kind":"subNotes","rate":0.2,"turns":3}],"plan":{"margin":0.2}}
+    Cash in year 1, $0.0m: EBITDA of $8m less $8m of interest is nothing before tax. There is no tax to pay. So nothing is left.
+    (12 more like those above)
+
+  {"revenue":500,"ebitda":300,"price":10,"debt":[{"kind":"sellerNote","rate":0.06,"turns":1}],"plan":{"growth":-0.1,"margin":0,"depreciation":0.05,"workingCapital":0.1}}
+    Cash in year 1, ($13.0m): There is no EBITDA, and after $23m of depreciation and $18m of interest that makes -$41m before tax. There is no tax to pay. Then put back the $23m of depreciation and add $5m that working capital sets free, and the company is $13m short.  [-$41m + $23m + $5m = -$13m]
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":13,"minCash":10,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"fee":0.03,"turns":3}],"plan":{"capex":0.05,"interestLimit":"ebit"}}
+    say: On paper the owners only get their money back. The full model says -0.8%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and the tax limit on interest.
+    (16 more like those above)
+
+  {"revenue":600,"ebitda":50,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"fee":0.03,"turns":7}],"price":10,"minCash":7,"plan":{"managementFee":1,"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 5% a year. The full model says 0.1%, so the pencil is 4.9 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and the tax limit on interest.
+    (17 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":8,"debt":[{"kind":"sellerNote","rate":0.06,"turns":1}],"plan":{"growth":0.1,"margin":0.1,"capex":0.05,"depreciation":0.05,"workingCapital":0.1}}
+    Cash in year 1, $0.0m: EBITDA of $11m less $6m of depreciation and $3m of interest is $2m before tax. Tax takes $1m. Then put back the $6m of depreciation and take off $6m of capital spending and $1m of working capital, and nothing is left.  [$2m - $1m + $6m - $6m - $1m = $0m]
+    Cash over 5 years, $7.0m: Do the same for each year: nothing, $1m, $1m, $3m, and $2m. Together that is $7m.
+    (11 more like those above)
+
+  {"revenue":100,"ebitda":30,"debt":[{"kind":"mezzanine","rate":0.08,"fee":0.03,"turns":6,"warrants":0.04}],"price":10,"minCash":2,"plan":{"cashRate":0.02,"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 8% a year. The full model says 5.9%, so the pencil is 2.1 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, and what managers and warrant holders get.
+    (25 more like those above)
+
+  {"revenue":3000,"ebitda":300,"price":10,"plan":{"growth":-0.1,"capex":0.02,"cashRate":0.03},"recap":{"year":2,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04},"fee":0.02}}}
+    say: On paper the deal loses about 5% a year. The full model says -6.6%, so the pencil is 1.6 points too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, and the recap.
+    (13 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":6,"minCash":1,"management":{"options":{"share":0.03}},"addOns":[{"year":1,"ebitda":5,"multiple":4,"fees":0.02},{"year":2,"ebitda":3,"multiple":5}]}
+    say: On paper the deal makes about 9% a year. The full model says 11.6%, so the pencil is 2.6 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, what managers and warrant holders get, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":6,"management":{"options":{"share":0.1}},"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"fee":0.03,"turns":3}],"plan":{"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 12% a year. The full model says 10%, so the pencil is 2 points too high. The biggest reason is what the pencil leaves out: fees, the tax limit on interest, and what managers and warrant holders get.
+    (15 more like those above)
+
+  {"revenue":1500,"ebitda":151,"price":9,"dealFees":0.02,"plan":{"growth":0.1253,"capex":[0.02,0.03,0.04,0.03],"intangibles":{"amount":200,"years":8,"deductible":true},"managementFee":4}}
+    say: On paper the deal makes about 17% a year. The full model says 16.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and the tax saved on intangibles.
+    (14 more like those above)
+
+  {"revenue":2000,"ebitda":500,"price":10,"debt":[{"id":"termA","kind":"termA","rate":{"spread":0.03},"fee":0.02,"turns":1}],"addOns":[{"year":4,"ebitda":100,"multiple":6}],"minCash":200}
+    say: On paper the deal makes about 6% a year. The full model says 8.2%, so the pencil is 2.2 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":240,"ebitda":120,"price":6,"minCash":10,"debt":[{"kind":"subNotes","rate":0.1,"fee":0.03,"turns":1}],"plan":{"growth":0.1,"margin":0.1,"cashRate":0.03,"interestLimit":"ebitda"}}
+    say: On paper the deal loses about 21% a year. The full model says -20%, so the pencil is 1 point too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, and the tax limit on interest.
+    (17 more like those above)
+
+  {"revenue":1250,"ebitda":250,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":3}],"plan":{"growth":0.05,"margin":0.1,"capex":0.05,"depreciation":0.05,"workingCapital":0.1}}
+    Cash over 5 years, $13.0m: Do the same for each year: -$2m, nothing, $3m, $5m, and $7m. Together that is $13m.
+    (12 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":9,"debt":[{"kind":"seniorNotes","rate":0.08,"turns":2}],"dealFees":0.04,"plan":{"intangibles":{"amount":100,"years":5,"deductible":true}},"exit":{"year":1}}
+    say: On paper the deal makes about 10% a year. The full model says 5%, so the pencil is 5 points too high. The biggest reason is what the pencil leaves out: fees and the tax saved on intangibles.
+    (13 more like those above)
+
+  {"revenue":100,"ebitda":60,"debt":[{"id":"subNotes","kind":"subNotes","rate":0.1}],"price":10,"minCash":2,"plan":{"managementFee":1},"addOns":[{"year":2,"ebitda":6,"multiple":7,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.4%, so the pencil is 1.4 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":1500,"ebitda":300,"price":10,"plan":{"growth":0.05,"managementFee":5,"cashRate":0.04},"recap":{"year":2,"leverage":4,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 11% a year. The full model says 12.9%, so the pencil is 1.9 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, and the recap.
+    (14 more like those above)
+
+  {"revenue":1000,"ebitda":200,"price":6,"debt":[{"id":"mezzanine","kind":"mezzanine","rate":0.08,"fee":0.03,"turns":1}],"addOns":[{"year":1,"ebitda":40,"multiple":6}],"plan":{"managementFee":4}}
+    say: On paper the deal makes about 11% a year. The full model says 12.7%, so the pencil is 1.7 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":10,"debt":[{"kind":"secondLien","rate":0.2,"turns":4},{"id":"termA","kind":"termA","rate":0.1,"turns":1}],"plan":{"capex":0.05,"depreciation":0.02,"taxRate":0}}
+    Cash in year 1, $0.0m: EBITDA of $50m less $2m of depreciation and $45m of interest is $3m before tax. There is no tax to pay. Then put back the $2m of depreciation and take off $5m of capital spending, and nothing is left.  [$3m + $2m - $5m = $0m]
+    (12 more like those above)
+
+  {"revenue":1000,"ebitda":400,"price":10,"minCash":90,"plan":{"intangibles":{"amount":400,"years":10,"deductible":true},"managementFee":8},"addOns":[{"year":3,"ebitda":40,"multiple":7,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.3%, so the pencil is 1.3 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, the tax saved on intangibles, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":700,"ebitda":100,"price":8,"minCash":8,"dealFees":0.01,"plan":{"capex":[0.05],"managementFee":2},"exit":{},"recap":{"year":4,"leverage":6,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: On paper the deal makes about 5% a year. The full model says 3.9%, so the pencil is 1.1 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and the recap.
+    (16 more like those above)
+
+  {"revenue":700,"ebitda":200,"price":7,"plan":{"intangibles":{"amount":300,"years":20,"deductible":true},"managementFee":6},"exit":{"multiple":10,"fees":0.02},"management":{"options":{"share":0.08}}}
+    say: On paper the deal makes about 15% a year. The full model says 13.2%, so the pencil is 1.8 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, the tax saved on intangibles, and what managers and warrant holders get.
+    (14 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"id":"seniorNotes","kind":"seniorNotes","rate":0.08}],"addOns":[{"year":1,"ebitda":20,"multiple":5,"fees":0.02}],"minCash":50,"plan":{"cashRate":0.04}}
+    say: On paper the deal makes about 6% a year. The full model says 9.1%, so the pencil is 3.1 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":300,"ebitda":100,"debt":[{"kind":"subNotes","rate":0.1,"turns":4.42}],"price":10,"plan":{"cashRate":0.02,"interestLimit":"ebit"},"addOns":[{"year":1,"ebitda":10,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.7%, so the pencil is 2.7 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax limit on interest, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":8,"debt":[{"kind":"sellerNote","rate":0.1,"turns":1},{"id":"seniorNotes","kind":"seniorNotes","rate":0,"turns":2},{"id":"termB","kind":"termB","rate":0,"turns":4}]}
+    Interest, $10.0m: Interest is 10% of $100m, 0% of $200m, and 0% of $400m, $10m in all. Keep it the same every year.  [10% * $100m + 0% * $200m + 0% * $400m = $10m]
+    (12 more like those above)
+
+  {"revenue":800,"ebitda":300,"price":9,"plan":{"cashRate":0.02},"recap":{"year":3,"leverage":4,"loan":{"kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":2,"ebitda":30,"multiple":7,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.6%, so the pencil is 2.6 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the recap, and the add-ons.
+    (14 more like those above)
+
+  {"revenue":1250,"ebitda":300,"price":{"share":20,"premium":0.2,"shares":50,"debt":0,"cash":0},"dealFees":0.02,"plan":{"margin":0.1,"capex":0.05,"depreciation":0.05,"cashRate":0.03},"exit":{"multiple":0}}
+    say: On paper the deal loses about 28% a year. The full model says -27.5%, so the pencil is 0.5 points too low. The biggest reason is what the pencil leaves out: fees and interest earned on cash.
+    (13 more like those above)
+
+  {"revenue":400,"ebitda":100,"price":10,"minCash":20,"dealFees":0.01,"plan":{"growth":[0.1],"capex":0.06,"intangibles":{"amount":100,"years":10,"deductible":true},"managementFee":3,"taxRate":0.3},"exit":{}}
+    say: On paper the deal makes about 14% a year. The full model says 13.5%, so the pencil is 0.5 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, and the tax saved on intangibles.
+    (16 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":{"share":50,"premium":0,"shares":60,"debt":300,"cash":0},"management":{"options":{"share":0.1,"strike":0}},"debt":[{"kind":"mezzanine","rate":0.08,"fee":0.03,"turns":2}]}
+    say: On paper the deal makes about 6% a year. The full model says 3.9%, so the pencil is 2.1 points too high. The biggest reason is what the pencil leaves out: fees and what managers and warrant holders get.
+    (15 more like those above)
+
+  {"revenue":800,"ebitda":300,"price":10,"minCash":1,"management":{"ratchet":[{"above":1.5,"share":0.1}]},"plan":{"growth":[0.088],"intangibles":{"amount":300,"years":9,"deductible":true}},"exit":{"fees":0.004}}
+    say: On paper the deal makes about 15% a year. The full model says 14.5%, so the pencil is 0.5 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax saved on intangibles, and what managers and warrant holders get.
+    (15 more like those above)
+
+  {"revenue":100,"ebitda":30,"price":9,"minCash":3,"plan":{"margin":[0.34],"cashRate":0.02,"interestLimit":"ebitda"},"recap":{"year":2,"leverage":7,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 9% a year. The full model says 12.3%, so the pencil is 3.3 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, and the recap.
+    (16 more like those above)
+
+  {"revenue":900,"ebitda":300,"price":{"share":80,"premium":0.4,"shares":60,"debt":300,"cash":70},"management":{"options":{"share":0.1}},"plan":{"capex":0.04,"managementFee":6,"taxRate":0.16},"exit":{"fees":0.02}}
+    say: On paper the deal makes about 3% a year. The full model says 2.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and what managers and warrant holders get.
+    (15 more like those above)
+
+  {"revenue":900,"ebitda":300,"price":10,"minCash":50,"plan":{"intangibles":{"amount":300,"years":10,"deductible":true},"managementFee":6,"cashRate":0.02},"addOns":[{"year":1,"ebitda":30,"multiple":8,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.5%, so the pencil is 1.5 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax saved on intangibles, and the add-ons.
+    (17 more like those above)
+
+  {"revenue":1000,"ebitda":400,"price":8,"plan":{"margin":0.5,"depreciation":[0.05],"intangibles":{"amount":1000,"years":20,"deductible":true},"taxRate":0.2},"exit":{"fees":0.02},"management":{"options":{"share":0.1}}}
+    say: On paper the deal makes about 14% a year. The full model says 12.4%, so the pencil is 1.6 points too high. The biggest reason is what the pencil leaves out: fees, the tax saved on intangibles, and what managers and warrant holders get.
+    (13 more like those above)
+
+  {"revenue":2000,"ebitda":200,"debt":[{"kind":"mezzanine","rate":0.08,"fee":0.03,"turns":0.9,"warrants":0.04}],"price":10,"plan":{"growth":0.2,"intangibles":{"amount":200,"years":10,"deductible":true},"cashRate":0.02}}
+    say: On paper the deal makes about 27% a year. The full model says 26.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax saved on intangibles, and what managers and warrant holders get.
+    (23 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":8,"management":{"options":{"share":0.1}},"debt":[{"kind":"revolver","rate":{"spread":0.03},"fee":0.02,"limit":50}],"plan":{"cashRate":0.03},"addOns":[{"year":1,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 8% a year. The full model says 8.6%, so the pencil is 0.6 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, what managers and warrant holders get, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":2000,"ebitda":700,"price":10,"debt":[{"id":"mezzanine","kind":"mezzanine","rate":0.08,"fee":0.03,"turns":0.5}],"addOns":[{"year":1,"ebitda":100,"multiple":6}],"minCash":100,"plan":{"managementFee":4,"cashRate":0.02}}
+    say: On paper the deal makes about 6% a year. The full model says 8.3%, so the pencil is 2.3 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":220,"ebitda":50,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":4}],"price":{"share":40,"premium":0.2,"shares":6,"debt":50,"cash":10},"plan":{"growth":-0.1,"capex":0.04,"depreciation":0.03},"exit":{"year":6}}
+    Cash over 6 years, $19.0m: Do the same for each year: $9m, $6m, $4m, $2m, nothing, and -$2m. Together that is $19m.
+    (14 more like those above)
+
+  {"revenue":1000,"ebitda":500,"price":9,"plan":{"intangibles":{"amount":800,"years":8,"deductible":true},"managementFee":2,"cashRate":0.04,"interestOn":"average"},"exit":{"year":1,"fees":0.02},"management":{"options":{"share":0.08}}}
+    say: On paper the deal makes about 10% a year. The full model says 6.4%, so the pencil is 3.6 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax saved on intangibles, and what managers and warrant holders get.
+    (14 more like those above)
+
+  {"revenue":100,"ebitda":20,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":10,"minCash":5,"plan":{"intangibles":{"amount":20,"years":9,"deductible":true}},"addOns":[{"year":1,"ebitda":2.1,"multiple":4,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.3%, so the pencil is 1.3 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (23 more like those above)
+
+  {"revenue":3000,"ebitda":200,"price":7,"minCash":30,"dealFees":0.01,"plan":{"capex":[0.03],"intangibles":{"amount":200,"years":8,"deductible":true},"managementFee":5,"taxRate":0.3,"cashRate":0.02},"exit":{"multiple":10.3,"fees":0.03}}
+    say: On paper the deal makes about 11% a year. The full model says 9.8%, so the pencil is 1.2 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, and the tax saved on intangibles.
+    (17 more like those above)
+
+  {"revenue":2000,"ebitda":600,"price":10,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":700}],"dealFees":0.04,"plan":{"growth":0.1,"managementFee":9,"cashRate":0.02},"exit":{},"management":{"ratchet":[{"above":2,"share":0.1}]}}
+    say: On paper the deal makes about 16% a year. The full model says 15.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, and what managers and warrant holders get.
+    (15 more like those above)
+
+  {"revenue":1000,"ebitda":400,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":2}],"price":6,"plan":{"managementFee":8},"recap":{"year":3,"leverage":7,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 12% a year. The full model says 14.3%, so the pencil is 2.3 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and the recap.
+    (14 more like those above)
+
+  {"revenue":2500,"ebitda":200,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"sweep":true,"fee":0.03,"turns":6}],"price":8,"plan":{"margin":[0.1],"taxRate":0.33,"interestLimit":"ebitda"},"addOns":[{"year":3,"ebitda":20,"multiple":8}]}
+    say: On paper the deal makes about 26% a year. The full model says 23.9%, so the pencil is 2.1 points too high. The biggest reason is what the pencil leaves out: fees, the tax limit on interest, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":600,"ebitda":200,"price":10,"debt":[{"id":"mezzanine","kind":"mezzanine","rate":0.08}],"addOns":[{"year":4,"ebitda":50,"multiple":5,"fees":0.02}],"plan":{"intangibles":{"amount":400,"years":20,"deductible":true},"cashRate":0.04}}
+    say: On paper the deal makes about 6% a year. The full model says 9.4%, so the pencil is 3.4 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax saved on intangibles, and the add-ons.
+    (14 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":10,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"turns":3},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.04,"fee":0.03,"turns":2}],"plan":{"cashRate":0.03,"interestLimit":"ebit"},"exit":{}}
+    say: On paper the deal makes about 5% a year. The full model says 4.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, and the tax limit on interest.
+    (15 more like those above)
+
+  {"revenue":900,"ebitda":300,"debt":[{"id":"seniorNotes","kind":"seniorNotes","rate":0.08}],"price":10,"plan":{"intangibles":{"amount":300,"years":3,"deductible":true},"managementFee":6},"addOns":[{"year":2,"ebitda":30,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 6% a year. The full model says 8%, so the pencil is 2 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, the tax saved on intangibles, and the add-ons.
+    (14 more like those above)
+
+  {"revenue":800,"ebitda":100,"price":10,"minCash":60,"plan":{"managementFee":2,"cashRate":0.02},"recap":{"year":3,"leverage":4,"loan":{"kind":"termA","rate":{"spread":0.03},"call":[0.02,0.01]}},"management":{"options":{"share":0.1,"strike":0.5}}}
+    say: On paper the deal makes about 6% a year. The full model says 5%, so the pencil is 1 point too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, what managers and warrant holders get, and the recap.
+    (17 more like those above)
+
+  {"revenue":500,"ebitda":100,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":7,"plan":{"growth":0.07,"interestLimit":"ebit"},"recap":{"year":3,"leverage":5,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 16% a year. The full model says 17.4%, so the pencil is 1.4 points too low. The biggest reason is what the pencil leaves out: fees, the tax limit on interest, what managers and warrant holders get, and the recap.
+    (21 more like those above)
+
+  {"revenue":1000,"ebitda":250,"price":{"share":50,"premium":0.25,"shares":62.5,"debt":0,"cash":100},"management":{"options":{"share":0.1}},"exit":{"multiple":13,"fees":0.02},"recap":{"year":2,"leverage":3,"loan":{"kind":"termB","rate":{"spread":0.04}}}}
+    say: On paper the deal makes about 2% a year. The full model says 1%, so the pencil is 1 point too high. The biggest reason is what the pencil leaves out: fees, what managers and warrant holders get, and the recap.
+    (14 more like those above)
+
+  {"revenue":700,"ebitda":100,"price":10,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.03}}],"addOns":[{"year":2,"ebitda":40,"multiple":6,"fees":0.02}],"minCash":40,"plan":{"intangibles":{"amount":300,"years":8,"deductible":true},"cashRate":0.02}}
+    say: On paper the deal makes about 6% a year. The full model says 10.9%, so the pencil is 4.9 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax saved on intangibles, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":2000,"ebitda":350,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1.6,"discount":0.02,"warrants":0.04}],"price":9,"plan":{"margin":[0.2,0.1],"depreciation":0.04,"managementFee":7,"taxRate":0.2,"cashRate":0.02,"interestLimit":"ebitda"}}
+    say: On paper the deal loses about 5% a year. The full model says -6%, so the pencil is 1 point too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, and what managers and warrant holders get.
+    (24 more like those above)
+
+  {"revenue":600,"ebitda":200,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.04}}],"price":8,"plan":{"intangibles":{"amount":200,"years":3,"deductible":true},"managementFee":5,"cashRate":0.02},"addOns":[{"year":3,"ebitda":20,"multiple":8,"fees":0.02}]}
+    say: On paper the deal makes about 8% a year. The full model says 8.8%, so the pencil is 0.8 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax saved on intangibles, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":800,"ebitda":300,"debt":[{"kind":"revolver","rate":{"spread":0.03},"fee":0.02,"limit":200},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":7}],"price":10,"minCash":30,"management":{"options":{"share":0.1}},"plan":{"interestLimit":"ebit"}}
+    say: On paper the deal makes about 11% a year. The full model says 9.6%, so the pencil is 1.4 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, and what managers and warrant holders get.
+    (17 more like those above)
+
+  {"revenue":1000,"ebitda":390,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"fee":0.03,"turns":4}],"price":9,"minCash":9,"plan":{"capex":0.05,"intangibles":{"amount":400,"years":10,"deductible":true},"managementFee":8,"cashRate":0.02,"interestLimit":"ebit"}}
+    say: On paper the deal makes about 5% a year. The full model says 3.1%, so the pencil is 1.9 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, and the tax saved on intangibles.
+    (19 more like those above)
+
+  {"revenue":2000,"ebitda":400,"price":10,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.02}],"minCash":80,"dealFees":0.04,"plan":{"growth":0.08,"workingCapital":0.2,"intangibles":{"amount":1000,"years":5,"deductible":true},"cashRate":0.02},"exit":{"year":4}}
+    say: On paper the deal makes about 14% a year. The full model says 13.1%, so the pencil is 0.9 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax saved on intangibles, and what managers and warrant holders get.
+    (24 more like those above)
+
+  {"revenue":1000,"ebitda":400,"price":8,"minCash":4,"management":{"options":{"share":0.03}},"plan":{"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"year":6,"multiple":10},"recap":{"year":3,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 10% a year. The full model says 11.6%, so the pencil is 1.6 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, what managers and warrant holders get, and the recap.
+    (17 more like those above)
+
+  {"revenue":2000,"ebitda":750,"price":9.4,"debt":[{"kind":"revolver","rate":{"spread":0.03},"amount":200,"limit":1000}],"minCash":40,"plan":{"growth":0.016,"cashRate":0.02},"exit":{"year":4,"multiple":11.8,"fees":0.02},"management":{"ratchet":[{"above":1.5,"share":0.1}]}}
+    say: On paper the deal makes about 14% a year. The full model says 13.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, and what managers and warrant holders get.
+    (16 more like those above)
+
+  {"revenue":1000,"ebitda":200,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":10,"plan":{"intangibles":{"amount":200,"years":10,"deductible":true},"managementFee":5,"cashRate":0.02},"addOns":[{"year":3,"ebitda":24,"multiple":6,"fees":0.02,"synergies":2}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.2%, so the pencil is 1.2 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (23 more like those above)
+
+  {"revenue":1000,"ebitda":250,"price":10,"debt":[{"kind":"seniorNotes","rate":0.08,"turns":4},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.075},"turns":4},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":1}],"plan":{"growth":0.05,"depreciation":0.05}}
+    Cash in year 1, $53.0m: EBITDA of $263m less $53m of depreciation and $210m of interest is nothing before tax. There is no tax to pay. Then put back the $53m of depreciation, and $53m is left.  [$0m + $53m = $53m]
+    (12 more like those above)
+
+  {"revenue":2000,"ebitda":300,"price":{"share":20,"premium":0.3,"shares":70,"debt":100,"cash":70},"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.02}}],"addOns":[{"year":1,"ebitda":20,"multiple":5,"fees":0.02}],"plan":{"managementFee":4,"taxRate":0,"cashRate":0.02}}
+    say: On paper the deal makes about 12% a year. The full model says 13.6%, so the pencil is 1.6 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":900,"ebitda":90,"price":10,"debt":[{"kind":"revolver","rate":{"spread":0.03},"fee":0.02,"limit":100},{"id":"termB","kind":"termB","rate":{"spread":0.04},"fee":0.02,"turns":3,"call":[0.02]}],"minCash":2,"plan":{"margin":0.1,"managementFee":0.5},"exit":{"year":1}}
+    say: On paper the deal makes about 10% a year. The full model says 6%, so the pencil is 4 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, and the sponsor’s yearly fee.
+    (15 more like those above)
+
+  {"revenue":1000,"ebitda":400,"price":{"share":80,"premium":0.4,"shares":50,"debt":400,"cash":90},"minCash":60,"plan":{"cashRate":0.02},"recap":{"year":2,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":2,"ebitda":40,"multiple":6,"fees":0.02}]}
+    say: On paper the deal makes about 5% a year. The full model says 6%, so the pencil is 1 point too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the recap, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":1000,"ebitda":600,"price":10,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"termB","kind":"termB","rate":{"spread":0.03},"turns":3},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":1},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":0.3}]}
+    Interest, $269.0m: Interest is 7% of $1,200m, 7% of $1,800m, 8% of $600m, and 6% of $180m, $269m in all. Keep it the same every year.  [7% * $1,200m + 7% * $1,800m + 8% * $600m + 6% * $180m = $269m]
+    (12 more like those above)
+
+  {"revenue":3000,"ebitda":400,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":2},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":2,"discount":0.02}],"price":7,"plan":{"managementFee":7,"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 23% a year. The full model says 18.7%, so the pencil is 4.3 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and the tax limit on interest.
+    (15 more like those above)
+
+  {"revenue":900,"ebitda":300,"price":9,"debt":[{"kind":"termB","rate":{"spread":0.03},"fee":0.02,"turns":4},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"warrants":0.05}],"minCash":50,"plan":{"growth":[0.08],"intangibles":{"amount":400,"years":3,"deductible":true},"managementFee":2}}
+    say: On paper the deal makes about 21% a year. The full model says 19.4%, so the pencil is 1.6 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, the tax saved on intangibles, and what managers and warrant holders get.
+    (25 more like those above)
+
+  {"revenue":800,"ebitda":200,"price":10,"minCash":9,"plan":{"capex":[0.06,0.024],"intangibles":{"amount":200,"years":20,"deductible":true},"taxRate":0.34,"cashRate":0.02,"interestLimit":"ebitda"},"recap":{"year":2,"leverage":7,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 5% a year. The full model says 4.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, the tax saved on intangibles, and the recap.
+    (17 more like those above)
+
+  {"revenue":400,"ebitda":150,"debt":[{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.04,"turns":3}],"price":8,"minCash":4,"plan":{"growth":[0.1],"cashRate":0.02,"interestLimit":"ebit"},"addOns":[{"year":1,"ebitda":10,"multiple":8,"fees":0.02,"borrow":{"loan":"mezzanine","turns":3}}]}
+    say: On paper the deal makes about 22% a year. The full model says 22.8%, so the pencil is 0.8 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, and the add-ons.
+    (17 more like those above)
+
+  {"revenue":1000,"ebitda":300,"price":{"share":40,"premium":0.3,"shares":30,"debt":300,"cash":70},"minCash":50,"plan":{"intangibles":{"amount":300,"years":6,"deductible":true},"interestLimit":"ebit"},"recap":{"year":2,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 9% a year. The full model says 12.7%, so the pencil is 3.7 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, the tax saved on intangibles, and the recap.
+    (18 more like those above)
+
+  {"revenue":600,"ebitda":200,"debt":[{"id":"seniorNotes","kind":"seniorNotes","rate":0.08}],"price":{"share":70,"premium":0.2,"shares":30,"debt":200,"cash":60},"minCash":30,"plan":{"intangibles":{"amount":200,"years":4,"deductible":true}},"addOns":[{"year":2,"ebitda":20,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 5% a year. The full model says 6.7%, so the pencil is 1.7 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax saved on intangibles, and the add-ons.
+    (17 more like those above)
+
+  {"revenue":800,"ebitda":100,"price":7,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":90}],"minCash":30,"plan":{"growth":0.1,"cashRate":0.02},"recap":{"year":2,"leverage":5,"loan":{"id":"recap","kind":"termA","rate":{"spread":0.03},"discount":0.01}},"management":{"options":{"share":0.05}}}
+    say: On paper the deal makes about 18% a year. The full model says 22.9%, so the pencil is 4.9 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, what managers and warrant holders get, and the recap.
+    (16 more like those above)
+
+  {"revenue":2000,"ebitda":300,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":200}],"price":8,"plan":{"cashRate":0.02,"interestLimit":"ebit"},"recap":{"year":3,"leverage":5,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":2,"ebitda":30,"multiple":7,"fees":0.02}]}
+    say: On paper the deal makes about 8% a year. The full model says 9.6%, so the pencil is 1.6 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax limit on interest, the recap, and the add-ons.
+    (15 more like those above)
+
+  {"revenue":700,"ebitda":200,"debt":[{"id":"termA","kind":"termA","rate":{"spread":0.03},"turns":2},{"kind":"unitranche","rate":{"spread":0.06},"turns":2}],"price":10,"minCash":40,"plan":{"interestLimit":"ebitda"},"addOns":[{"year":3,"ebitda":20,"multiple":8,"fees":0.02},{"year":4,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.7%, so the pencil is 2.7 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":1260,"ebitda":400,"debt":[{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":2.4,"warrants":0.04}],"price":12,"minCash":20,"dealFees":0.02,"plan":{"growth":-0.112,"capex":[0.03],"workingCapital":0.1,"intangibles":{"amount":400,"years":5,"deductible":true},"cashRate":0.02,"interestLimit":"ebitda"}}
+    say: On paper the deal loses about 10% a year. The full model says -10.9%, so the pencil is 0.9 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, the tax saved on intangibles, and what managers and warrant holders get.
+    (26 more like those above)
+
+  {"revenue":1000,"ebitda":400,"price":9,"minCash":10,"management":{"options":{"share":0.03}},"plan":{"managementFee":7,"cashRate":0.02},"recap":{"year":3,"leverage":5,"loan":{"kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":3,"ebitda":40,"multiple":7,"fees":0.02},{"year":4,"ebitda":20,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.7%, so the pencil is 2.7 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, what managers and warrant holders get, the recap, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":500,"ebitda":100,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":3},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.075},"turns":3,"discount":0.02}],"price":10,"minCash":4,"plan":{"depreciation":[0.04],"intangibles":{"amount":100,"years":4,"deductible":true},"interestLimit":"ebit"}}
+    say: On paper the deal makes about 6% a year. The full model says 5.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, and the tax saved on intangibles.
+    (17 more like those above)
+
+  {"revenue":500,"ebitda":70,"price":{"share":70,"premium":0.4,"shares":10,"debt":70,"cash":20},"minCash":0.9,"plan":{"margin":[0.09],"managementFee":1,"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"year":8,"multiple":8},"recap":{"year":5,"leverage":6,"loan":{"kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal loses about 6% a year. The full model says -8.1%, so the pencil is 2.1 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, and the recap.
+    (19 more like those above)
+
+  {"revenue":700,"ebitda":200,"debt":[{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":3}],"price":7,"dealFees":0.026,"management":{"options":{"share":0.04}},"plan":{"taxRate":0.2,"baseRate":0.034,"cashRate":0.02,"interestLimit":"ebitda"},"addOns":[{"year":3,"ebitda":20,"multiple":4,"synergies":2}]}
+    say: On paper the deal makes about 11% a year. The full model says 11.9%, so the pencil is 0.9 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax limit on interest, what managers and warrant holders get, and the add-ons.
+    (17 more like those above)
+
+  {"revenue":300,"ebitda":30,"price":8,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.05}],"minCash":10,"plan":{"capex":[0.05],"intangibles":{"amount":20,"years":20,"deductible":true},"managementFee":0.5},"recap":{"year":3,"leverage":5,"loan":{"id":"recap","kind":"termA","rate":{"spread":0.03},"call":[0.02,0.01]}}}
+    say: On paper the deal makes about 3% a year. The full model says 1.4%, so the pencil is 1.6 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, the tax saved on intangibles, what managers and warrant holders get, and the recap.
+    (24 more like those above)
+
+  {"revenue":900,"ebitda":300,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":1.6},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":1.57},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"fee":0.03,"turns":1.6}],"price":7.5,"plan":{"managementFee":5,"cashRate":0.02,"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 12% a year. The full model says 11.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, and the tax limit on interest.
+    (16 more like those above)
+
+  {"revenue":200,"ebitda":50,"price":{"share":50,"premium":0,"shares":10,"debt":50,"cash":30},"minCash":10,"management":{"options":{"share":0.1,"strike":0}},"debt":[{"kind":"seniorNotes","rate":0.1,"call":[0.09,0.07,0.04],"turns":3}],"plan":{"cashRate":0.03},"exit":{"year":3},"addOns":[{"year":2,"ebitda":10,"multiple":10}]}
+    say: On paper the deal makes about 6% a year. The full model says 3.8%, so the pencil is 2.2 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, what managers and warrant holders get, and the add-ons.
+    (19 more like those above)
+
+  {"revenue":2000,"ebitda":700,"price":9,"plan":{"capex":[0.05],"depreciation":0.05,"intangibles":{"amount":700,"years":15,"deductible":true},"cashRate":0.02,"interestOn":"average"},"recap":{"year":2,"leverage":5.5,"loan":{"kind":"termA","rate":{"spread":0.03},"repay":[0.1],"discount":0.01}},"management":{"options":{"share":0.1}}}
+    say: On paper the deal makes about 6% a year. The full model says 6.8%, so the pencil is 0.8 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax saved on intangibles, what managers and warrant holders get, and the recap.
+    (15 more like those above)
+
+  {"revenue":640,"ebitda":280,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":2.2},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"fee":0.03,"turns":2},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":2.2}],"price":7.7,"plan":{"intangibles":{"amount":300,"years":20,"deductible":true},"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 19% a year. The full model says 16.7%, so the pencil is 2.3 points too high. The biggest reason is what the pencil leaves out: fees, the tax limit on interest, and the tax saved on intangibles.
+    (15 more like those above)
+
+  {"revenue":900,"ebitda":300,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":6}],"price":7.3,"minCash":50,"dealFees":0.02,"plan":{"growth":[0.04],"margin":[0.4],"capex":0.04,"workingCapital":0.2,"intangibles":{"amount":300,"years":10,"deductible":true},"cashRate":0.02,"interestLimit":"ebitda"},"addOns":[{"year":2,"ebitda":30,"multiple":8}]}
+    say: On paper the deal makes about 38% a year. The full model says 34.4%, so the pencil is 3.6 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, the tax saved on intangibles, and the add-ons.
+    (19 more like those above)
+
+  {"revenue":2000,"ebitda":500,"price":9,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":1},{"id":"termB","kind":"termB","rate":{"spread":0.0445},"turns":4,"discount":0.01},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2}],"plan":{"growth":0.036,"capex":0.06,"depreciation":0.03,"workingCapital":0.1,"managementFee":4,"cashRate":0.02}}
+    say: On paper the deal makes about 18% a year. The full model says 17.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, and interest earned on cash.
+    (15 more like those above)
+
+  {"revenue":800,"ebitda":260,"debt":[{"id":"termA","kind":"termA","rate":{"spread":0.03}},{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":{"share":43,"premium":0.2,"shares":60,"debt":300,"cash":70},"minCash":30,"plan":{"intangibles":{"amount":300,"years":9,"deductible":true},"cashRate":0.02},"addOns":[{"year":1,"ebitda":30,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 5% a year. The full model says 6.3%, so the pencil is 1.3 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (26 more like those above)
+
+  {"revenue":2000,"ebitda":200,"debt":[{"kind":"termA","rate":{"spread":0.03},"sweep":true,"turns":3},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":3,"discount":0.02}],"price":10,"management":{"options":{"share":0.1}},"plan":{"intangibles":{"amount":200,"years":10,"deductible":true},"managementFee":4,"taxRate":0.3,"baseRate":0.054,"interestLimit":"ebit"}}
+    say: On paper the deal makes about 6% a year. The full model says 5.5%, so the pencil is 0.5 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, the tax limit on interest, the tax saved on intangibles, and what managers and warrant holders get.
+    (17 more like those above)
+
+  {"revenue":900,"ebitda":400,"debt":[{"kind":"seniorNotes","rate":0.08,"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":2,"warrants":0.04}],"price":10,"minCash":90,"plan":{"margin":[0.4],"intangibles":{"amount":400,"years":5,"deductible":true},"cashRate":0.02,"interestLimit":"ebitda"},"addOns":[{"year":1,"ebitda":40,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 3% a year. The full model says 5.8%, so the pencil is 2.8 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (26 more like those above)
+
+  {"revenue":300,"ebitda":90,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":2},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":2,"warrants":0.04}],"price":7,"minCash":20,"plan":{"interestLimit":"ebit"},"exit":{},"addOns":[{"year":3,"ebitda":9,"multiple":5,"fees":0.02}]}
+    say: On paper the deal makes about 21% a year. The full model says 17.8%, so the pencil is 3.2 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, what managers and warrant holders get, and the add-ons.
+    (24 more like those above)
+
+  {"revenue":1000,"ebitda":400,"debt":[{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07}},{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":6,"minCash":8,"plan":{"cashRate":0.02},"exit":{"year":8},"recap":{"year":5,"leverage":7,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":3,"ebitda":40,"multiple":4,"fees":0.02}]}
+    say: On paper the deal makes about 9% a year. The full model says 11.5%, so the pencil is 2.5 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, what managers and warrant holders get, the recap, and the add-ons.
+    (25 more like those above)
+
+  {"revenue":700,"ebitda":100,"debt":[{"kind":"termA","rate":{"spread":0.03},"sweep":true,"turns":1.5},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"fee":0.03,"turns":1.5,"discount":0.02,"warrants":0.04}],"price":7.2,"plan":{"growth":[-0.1,-0.04],"capex":[0.01,0.06,0.0287],"depreciation":[0.03],"baseRate":0.05,"cashRate":0.02,"interestLimit":"ebit","sweep":0.8}}
+    say: On paper the owners only get their money back. The full model says -1.1%, so the pencil is 1.1 points too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax limit on interest, and what managers and warrant holders get.
+    (24 more like those above)
+
+  {"revenue":910,"ebitda":316,"debt":[{"kind":"unitranche","rate":{"spread":0.055},"turns":1.9},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":1.9},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1.9}],"price":7,"plan":{"growth":-0.05,"margin":[0.284],"capex":[0.053],"depreciation":0.04,"workingCapital":[0.2],"baseRate":0.023},"exit":{"year":7}}
+    Cash over 7 years, ($9.0m): Do the same for each year: $22m, $14m, $7m, nothing, -$9m, -$18m, and -$25m. Together that is -$9m.
+    (12 more like those above)
+
+  {"revenue":400,"ebitda":50,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":1.35}],"price":10,"minCash":10,"dealFees":0.03,"management":{"options":{"share":0.07},"ratchet":[{"above":1.5,"share":0.1}]},"plan":{"depreciation":[0.02],"managementFee":1},"addOns":[{"year":1,"ebitda":5.5,"multiple":6,"synergies":0.5},{"year":2,"ebitda":3,"multiple":5,"revenue":30}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.9%, so the pencil is 1.9 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, what managers and warrant holders get, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":700,"ebitda":140,"price":{"share":20,"premium":0,"shares":50,"debt":100,"cash":90},"debt":[{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":0.8},{"kind":"mezzanine","rate":0.08,"turns":1}],"addOns":[{"year":4,"ebitda":10,"multiple":8,"fees":0.02}],"plan":{"margin":[0.04,0.1],"capex":[0.05],"intangibles":{"amount":200,"years":8,"deductible":true}}}
+    say: On paper the deal loses about 21% a year. The full model says -19.7%, so the pencil is 1.3 points too low. The biggest reason is what the pencil leaves out: fees, the tax saved on intangibles, and the add-ons.
+    (16 more like those above)
+
+  {"revenue":400,"ebitda":120,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.05},"sweep":true,"turns":1.3},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2}],"dealFees":0.02,"plan":{"growth":[0.1],"cashRate":0.02},"exit":{},"recap":{"year":2,"leverage":5,"loan":{"id":"recap","kind":"termA","rate":{"spread":0.03}}},"management":{"ratchet":[{"above":2,"share":0.1}]}}
+    say: On paper the deal makes about 20% a year. The full model says 23.5%, so the pencil is 3.5 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, what managers and warrant holders get, and the recap.
+    (16 more like those above)
+
+  {"revenue":700,"ebitda":200,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"termB","kind":"termB","rate":{"spread":0.04}},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"fee":0.03,"turns":2}],"price":7,"minCash":40,"management":{"options":{"share":0.03}},"plan":{"growth":[-0.1,0.09],"intangibles":{"amount":200,"years":6,"deductible":true},"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 20% a year. The full model says 19.1%, so the pencil is 0.9 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, the tax saved on intangibles, and what managers and warrant holders get.
+    (18 more like those above)
+
+  {"revenue":800,"ebitda":300,"debt":[{"id":"unitranche","kind":"unitranche","rate":{"spread":0.06},"turns":1},{"kind":"secondLien","rate":{"spread":0.07},"turns":1},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":1.3}],"price":10,"minCash":70,"plan":{"managementFee":6,"cashRate":0.02,"interestLimit":"ebitda"},"addOns":[{"year":1,"ebitda":30,"multiple":7,"fees":0.02,"borrow":{"turns":3}}]}
+    say: On paper the deal makes about 6% a year. The full model says 7.7%, so the pencil is 1.7 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":200,"ebitda":60,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":1},{"id":"termB","kind":"termB","rate":{"spread":0.04},"turns":1},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":1},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":1,"warrants":0.04}],"price":8,"minCash":4,"plan":{"growth":[0.07],"managementFee":1,"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"fees":0.03}}
+    say: On paper the deal makes about 21% a year. The full model says 19.6%, so the pencil is 1.4 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, and what managers and warrant holders get.
+    (25 more like those above)
+
+  {"revenue":1000,"ebitda":100,"price":{"share":20,"premium":0,"shares":50,"debt":200,"cash":70},"debt":[{"kind":"termB","rate":{"spread":0.02},"turns":3},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":1},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":1},{"id":"sellerNote","kind":"sellerNote","rate":0,"turns":0.3}]}
+    Interest, $53.0m: Interest is 6% of $300m, 11% of $100m, 8% of $200m, 8% of $100m, and 0% of $30m, $53m in all. Keep it the same every year.  [6% * $300m + 11% * $100m + 8% * $200m + 8% * $100m + 0% * $30m = $53m]
+    (14 more like those above)
+
+  {"revenue":825,"ebitda":110,"debt":[{"kind":"termB","rate":{"spread":0.04},"turns":1.6},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":1.567},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":1.567},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":1.567}],"price":8,"plan":{"growth":-0.118,"margin":[0.127],"capex":0.038,"depreciation":[0.01],"workingCapital":0.22,"baseRate":[0.02]}}
+    Cash over 5 years, $60.0m: Do the same for each year: $25m, $19m, $11m, $5m, and nothing. Together that is $60m.
+    (12 more like those above)
+
+  {"revenue":1400,"ebitda":260,"debt":[{"kind":"seniorNotes","rate":0.08,"turns":5.6,"discount":0.02}],"price":10,"minCash":20,"management":{"options":{"share":0.1}},"plan":{"growth":[0.1],"margin":[0.2],"capex":[0.03],"depreciation":[0.01],"workingCapital":0.16,"taxRate":0.3},"recap":{"year":4,"leverage":3.4,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":3,"ebitda":30,"multiple":7}]}
+    say: On paper the deal makes about 26% a year. The full model says 24.4%, so the pencil is 1.6 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, what managers and warrant holders get, the recap, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":1400,"ebitda":490,"price":10,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"termB","kind":"termB","rate":{"spread":0.05},"turns":1.5,"discount":0.01},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"call":[0.09,0.07],"fee":0.03,"turns":2}],"plan":{"margin":0.3,"capex":[0.02],"intangibles":{"amount":1000,"years":20,"deductible":true},"baseRate":0.06,"cashRate":0.04},"exit":{"year":2}}
+    say: On paper the deal loses about 12% a year. The full model says -13.7%, so the pencil is 1.7 points too high. The biggest reason is what the pencil leaves out: fees, interest earned on cash, and the tax saved on intangibles.
+    (16 more like those above)
+
+  {"revenue":1150,"ebitda":400,"price":{"share":20,"premium":0.2,"shares":200,"debt":400,"cash":80},"debt":[{"kind":"termA","rate":{"spread":0.03},"repay":[0.05],"fee":0.02,"turns":2},{"id":"termB","kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":1.3},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.1,"warrants":0.05}],"minCash":200,"plan":{"margin":0.4,"capex":0.05,"managementFee":4,"cashRate":0.04}}
+    say: On paper the deal makes about 8% a year. The full model says 7.2%, so the pencil is 0.8 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, and what managers and warrant holders get.
+    (27 more like those above)
+
+  {"revenue":900,"ebitda":300,"price":9,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":0.8},{"id":"termB","kind":"termB","rate":{"spread":0.02},"turns":3},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":0.8},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"turns":1},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":0.5}]}
+    Interest, $178.0m: Interest is 7% of $240m, 6% of $900m, 11% of $240m, 8% of $600m, 8% of $300m, and 6% of $150m, $178m in all. Keep it the same every year.  [7% * $240m + 6% * $900m + 11% * $240m + 8% * $600m + 8% * $300m + 6% * $150m = $178m]
+    (12 more like those above)
+
+  {"revenue":200,"ebitda":70,"debt":[{"id":"unitranche","kind":"unitranche","rate":{"spread":0.06}},{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":10,"plan":{"growth":[0.1],"managementFee":1,"baseRate":[0.06],"cashRate":0.02,"interestLimit":"ebit"},"exit":{"year":8},"recap":{"year":5,"leverage":4,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":1,"ebitda":7,"multiple":6,"fees":0.02}]}
+    say: On paper the deal makes about 15% a year. The full model says 17%, so the pencil is 2 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, what managers and warrant holders get, the recap, and the add-ons.
+    (25 more like those above)
+
+  {"revenue":2000,"ebitda":360,"price":11,"debt":[{"kind":"seniorNotes","rate":0.08,"call":[0.09,0.07],"fee":0.03,"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.12,"call":[0.03,0.02],"fee":0.03,"turns":1.3}],"minCash":120,"plan":{"growth":0.076,"capex":0.04,"intangibles":{"amount":600,"years":3,"deductible":true},"managementFee":7,"cashRate":0.02},"exit":{"year":2},"management":{"options":{"share":0.05}}}
+    say: On paper the deal makes about 13% a year. The full model says 12.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax saved on intangibles, and what managers and warrant holders get.
+    (19 more like those above)
+
+  {"revenue":1200,"ebitda":345,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.05,"floor":0.05},"turns":1.5},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"call":[0.02],"fee":0.03,"turns":1.5}],"minCash":50,"plan":{"growth":[0.037,0.12],"margin":0.3,"capex":0.044,"workingCapital":0.2,"intangibles":{"amount":800,"years":20,"deductible":true},"taxRate":0.2,"cashRate":0.02},"exit":{"year":2,"multiple":10.3}}
+    say: On paper the deal makes about 22% a year. The full model says 21.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, and the tax saved on intangibles.
+    (17 more like those above)
+
+  {"revenue":500,"ebitda":200,"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"fee":0.03,"turns":2}],"price":{"share":30,"premium":0.2,"shares":40,"debt":200,"cash":60},"minCash":50,"management":{"options":{"share":0.08}},"plan":{"intangibles":{"amount":200,"years":4,"deductible":true},"managementFee":5,"taxRate":0.2,"baseRate":0.02,"cashRate":0.02,"interestLimit":"ebit"}}
+    say: On paper the deal makes about 12% a year. The full model says 11%, so the pencil is 1 point too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, the tax saved on intangibles, and what managers and warrant holders get.
+    (22 more like those above)
+
+  {"revenue":600,"ebitda":200,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.04}},{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":{"share":80,"premium":0.4,"shares":20,"debt":200,"cash":40},"plan":{"growth":0.2,"managementFee":3,"cashRate":0.02},"exit":{"year":6},"recap":{"year":5,"leverage":5,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":2,"ebitda":20,"multiple":8,"fees":0.02}]}
+    say: On paper the deal makes about 24% a year. The full model says 26.2%, so the pencil is 2.2 points too low. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, what managers and warrant holders get, the recap, and the add-ons.
+    (25 more like those above)
+
+  {"revenue":200,"ebitda":60,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.04},"sweep":true,"turns":1.4},{"kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1.4,"warrants":0.04},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":1.4}],"price":7,"minCash":10,"plan":{"intangibles":{"amount":60,"years":10,"deductible":true},"interestLimit":"ebitda"},"addOns":[{"year":1,"ebitda":6,"multiple":5,"fees":0.02,"synergies":0.6}]}
+    say: On paper the deal makes about 12% a year. The full model says 15.4%, so the pencil is 3.4 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (25 more like those above)
+
+  {"revenue":200,"ebitda":56,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":30}],"price":{"share":20,"premium":0.4,"shares":9,"debt":60,"cash":10},"minCash":10,"management":{"ratchet":[{"above":2,"share":0.1}]},"plan":{"growth":0.1,"intangibles":{"amount":60,"years":20,"deductible":true},"cashRate":0.02,"interestLimit":"ebit"},"recap":{"year":3,"leverage":6,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 20% a year. The full model says 25.6%, so the pencil is 5.6 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the recap.
+    (20 more like those above)
+
+  {"revenue":500,"ebitda":90,"debt":[{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":2},{"kind":"subNotes","rate":0.1,"turns":2}],"price":8,"minCash":10,"management":{"options":{"share":0.1},"ratchet":[{"above":1.5,"share":0.1}]},"plan":{"growth":0.023,"depreciation":0.03,"workingCapital":0.2,"baseRate":0.045,"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"multiple":11},"addOns":[{"year":3,"ebitda":9,"multiple":6,"fees":0.02}]}
+    say: On paper the deal makes about 22% a year. The full model says 20.5%, so the pencil is 1.5 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, what managers and warrant holders get, and the add-ons.
+    (18 more like those above)
+
+  {"revenue":140,"ebitda":50,"debt":[{"kind":"secondLien","rate":{"spread":0.07},"turns":1}],"price":9,"management":{"options":{"share":0.09}},"plan":{"growth":[0.077,0.15,-0.091,0.177,-0.073],"margin":[0.3,0.24],"capex":[0.03,0.06,0.01],"intangibles":{"amount":50,"years":6,"deductible":true},"managementFee":0.9,"cashRate":0.02,"interestLimit":"ebit"},"recap":{"year":3,"leverage":5.3,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 2% a year. The full model says 1.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the recap.
+    (18 more like those above)
+
+  {"revenue":2000,"ebitda":300,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":200,"turns":0.1},{"id":"termA","kind":"termA","rate":{"spread":0.03},"turns":2},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.075},"turns":2},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"fee":0.03,"turns":2}],"price":8,"minCash":40,"plan":{"growth":[0.05],"intangibles":{"amount":300,"years":7,"deductible":true},"cashRate":0.02,"interestLimit":"ebitda"}}
+    say: On paper the deal makes about 28% a year. The full model says 26%, so the pencil is 2 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, and the tax saved on intangibles.
+    (18 more like those above)
+
+  {"revenue":400,"ebitda":100,"debt":[{"id":"unitranche","kind":"unitranche","rate":{"spread":0.06},"turns":1},{"kind":"secondLien","rate":{"spread":0.075},"fee":0.03,"turns":1.44}],"price":10,"minCash":18,"management":{"options":{"share":0.03}},"plan":{"capex":0.03,"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"year":6},"recap":{"year":5,"leverage":4,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04}}},"addOns":[{"year":1,"ebitda":10,"multiple":4}]}
+    say: On paper the deal makes about 4% a year. The full model says 6.4%, so the pencil is 2.4 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, interest earned on cash, the tax limit on interest, what managers and warrant holders get, the recap, and the add-ons.
+    (20 more like those above)
+
+  {"revenue":700,"ebitda":170,"debt":[{"kind":"unitranche","rate":{"spread":0.06},"turns":1},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"turns":1},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":1},{"id":"sellerNote","kind":"sellerNote","rate":0.06,"turns":1}],"price":10,"minCash":30,"plan":{"capex":[0.036],"managementFee":3,"taxRate":0.2,"baseRate":0.03,"cashRate":0.02,"interestLimit":"ebitda"},"exit":{"multiple":10.98,"fees":0.02}}
+    say: On paper the deal makes about 8% a year. The full model says 7.5%, so the pencil is 0.5 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, and the tax limit on interest.
+    (17 more like those above)
+
+  {"revenue":360,"ebitda":100,"debt":[{"id":"termB","kind":"termB","rate":{"spread":0.04},"turns":0.9},{"kind":"seniorNotes","rate":0.08,"turns":0.9},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.04,"turns":0.9,"warrants":0.04}],"price":10,"minCash":4,"plan":{"margin":[0.2],"capex":0.029,"intangibles":{"amount":100,"years":10,"deductible":true},"managementFee":2,"interestLimit":"ebit"},"exit":{},"addOns":[{"year":3,"ebitda":10,"multiple":6,"fees":0.02}]}
+    say: On paper the deal loses about 5% a year. The full model says -3.8%, so the pencil is 1.2 points too low. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (26 more like those above)
+
+  {"revenue":485,"ebitda":112,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":50,"turns":0.1},{"id":"termB","kind":"termB","rate":{"spread":0.04},"turns":1.1},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"turns":1.1},{"id":"subNotes","kind":"subNotes","rate":0.1,"call":[0.1],"turns":1},{"id":"mezzanine","kind":"mezzanine","rate":0.08,"pik":0.04,"turns":1,"warrants":0.04}],"price":10,"plan":{"intangibles":{"amount":100,"years":7,"deductible":true},"interestLimit":"ebit"},"exit":{"fees":0.02}}
+    say: On paper the deal makes about 6% a year. The full model says 5.3%, so the pencil is 0.7 points too high. The biggest reason is what the pencil leaves out: fees, the tax limit on interest, the tax saved on intangibles, and what managers and warrant holders get.
+    (22 more like those above)
+
+  {"revenue":1000,"ebitda":200,"debt":[{"kind":"termA","rate":{"spread":0.03},"sweep":true,"fee":0.02,"turns":1},{"id":"unitranche","kind":"unitranche","rate":{"spread":0.06},"sweep":true,"fee":0.03,"turns":1},{"id":"seniorNotes","kind":"seniorNotes","rate":0.08,"fee":0.03,"turns":1}],"price":6.3,"minCash":2,"dealFees":0.025,"management":{"options":{"share":0.05}},"plan":{"growth":[-0.09,0.09,-0.04,0.05],"capex":0.02,"depreciation":0.041,"managementFee":4,"cashRate":0.02,"interestLimit":"ebit"},"addOns":[{"year":3,"ebitda":20,"multiple":7}]}
+    say: On paper the deal makes about 14% a year. The full model says 12.3%, so the pencil is 1.7 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, interest earned on cash, the tax limit on interest, what managers and warrant holders get, and the add-ons.
+    (21 more like those above)
+
+  {"revenue":1980,"ebitda":295,"price":{"share":20,"premium":-0.05,"shares":150,"debt":600,"cash":300},"debt":[{"kind":"termA","rate":{"spread":0.03},"turns":1},{"id":"termB","kind":"termB","rate":{"spread":0.04},"repay":0.01,"fee":0.02,"turns":3,"discount":0.02},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"fee":0.03,"turns":1}],"plan":{"growth":-0.015,"margin":[0.16,0.15,0.14,0.2],"depreciation":[0.05],"workingCapital":0.2,"intangibles":{"amount":200,"years":20,"deductible":true},"managementFee":3,"taxRate":0.2,"baseRate":[0.02],"cashRate":0.02}}
+    say: On paper the deal makes about 16% a year. The full model says 15.4%, so the pencil is 0.6 points too high. The biggest reason is what the pencil leaves out: fees, the sponsor’s yearly fee, interest earned on cash, and the tax saved on intangibles.
+    (19 more like those above)
+
+  {"revenue":900,"ebitda":300,"debt":[{"kind":"termA","rate":{"spread":0.03},"fee":0.02,"turns":2},{"id":"termB","kind":"termB","rate":{"spread":0.04},"turns":2.1,"discount":0.02},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.07},"fee":0.03,"turns":2.1}],"price":{"share":70,"premium":0.14,"shares":40,"debt":300,"cash":71},"management":{"options":{"share":0.1},"ratchet":[{"above":2,"share":0.1}]},"plan":{"intangibles":{"amount":300,"years":10,"deductible":true},"baseRate":[0.02],"cashRate":0.02,"interestLimit":"ebitda"},"exit":{},"addOns":[{"year":3,"ebitda":30,"multiple":6},{"year":4,"ebitda":10,"multiple":5}]}
+    say: On paper the deal makes about 6% a year. The full model says 8.9%, so the pencil is 2.9 points too low. The biggest reason is what the pencil leaves out: fees, interest earned on cash, the tax limit on interest, the tax saved on intangibles, what managers and warrant holders get, and the add-ons.
+    (21 more like those above)
+
+  {"revenue":1658,"ebitda":331.2,"debt":[{"kind":"revolver","rate":{"spread":0.03},"limit":200,"turns":0.1},{"id":"termA","kind":"termA","rate":{"spread":0.03},"repay":[0.1],"turns":2},{"id":"secondLien","kind":"secondLien","rate":{"spread":0.075},"turns":2},{"id":"subNotes","kind":"subNotes","rate":0.1,"turns":2}],"price":10,"minCash":70,"management":{"options":{"share":0.09}},"plan":{"growth":0.1395,"margin":[0.1716],"capex":[0.0553],"depreciation":0.015,"workingCapital":0.202,"managementFee":7,"taxRate":0.33,"baseRate":0.058,"interestLimit":"ebitda"},"exit":{"year":7},"recap":{"year":4,"leverage":4.2,"loan":{"id":"recap","kind":"termB","rate":{"spread":0.04},"discount":0.01}}}
+    say: On paper the deal makes about 21% a year. The full model says 18.7%, so the pencil is 2.3 points too high. The biggest reason is what the pencil leaves out: fees, the cash left in the business, the sponsor’s yearly fee, the tax limit on interest, what managers and warrant holders get, and the recap.
+    Cash over 7 years, ($203.0m): Do the same for each year: -$69m, -$58m, -$47m, -$33m, -$17m, nothing, and $21m. Together that is -$203m.
+    (17 more like those above)
+
+== lbo/solve.sensitivity
+
+  {"revenue":500,"ebitda":100,"price":1}
+    rowLabel: Entry multiple
+    colLabel: Exit multiple
+
+  {"revenue":500,"ebitda":100,"price":10}, {"rows":{"knob":"base"}}
+    rowLabel: Base rate
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10}, {"rows":{"knob":"margin"}}
+    rowLabel: EBITDA margin
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10}, {"rows":{"knob":"growth"}}
+    rowLabel: Revenue growth
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10}, {"cols":{"knob":"year"},"show":"moic"}
+    title: Multiple of money
+    colLabel: Exit year
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.1}]}, {"rows":{"knob":"leverage"}}
+    rowLabel: Debt to EBITDA
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","turns":1,"rate":0.1,"limit":200},{"id":"loan","kind":"termB","rate":0.1}]}, {"rows":{"knob":"leverage"}}
+    rowLabel: Debt to EBITDA, without the revolver
+    (1 more like those above)
+
+== lbo/solve.solveEntry
+
+  {"revenue":500,"ebitda":100,"price":10}, 0.4
+    say: At 2.56x EBITDA, or $255.7m, the sponsor makes 40% by selling at 10x in year 5. Any more and the return falls below that.
+    label: Sponsor equity
+    label: Price of the business
+
+  {"revenue":300,"ebitda":50,"price":8,"rollover":50}, 0
+    label: Rollover equity
+    (3 more like those above)
+
+  {"revenue":300,"ebitda":60,"price":10,"minCash":20}, 0.2
+    label: Cash left in the business
+    (3 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0,"shares":20,"debt":100,"cash":0}}, 0.2
+    say: At $24.64 a share, 50.7% below the market price, the sponsor makes 20% by selling at 11x in year 5. Any more and the return falls below that.
+    label: Price of the shares
+    label: Repay the target’s debt
+    (1 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0,"shares":20,"debt":0,"cash":0}}, 0.0658
+    say: At $49.99 a share, the market price, the sponsor makes 6.58% by selling at 10x in year 5. Any more and the return falls below that.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.3,"shares":20,"debt":200,"cash":50}}, 0.4
+    label: The target’s own cash
+    (4 more like those above)
+
+  {"revenue":500,"ebitda":10,"price":30,"debt":[{"kind":"termB","rate":{"spread":0.04},"fee":0.02,"turns":4}]}, 0.1
+    label: Financing fees
+    (3 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":{"share":50,"premium":0.3,"shares":20,"debt":200,"cash":50},"dealFees":0.02}, 0.1
+    label: Deal fees
+    (5 more like those above)
+
+  {"revenue":800,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.05},"turns":2,"discount":0.02}]}, 0.3
+    label: Discount to lenders
+    (3 more like those above)
+
+  {"revenue":500,"ebitda":150,"price":{"share":50,"premium":0.3,"shares":20,"debt":200,"cash":50},"debt":[{"kind":"termB","turns":6,"rate":0.1}]}, 0.1
+    say: At $61.56 a share, a premium of 23.1%, the sponsor makes 10% by selling at 9.67x in year 5. Any more and the return falls below that.
+    (4 more like those above)
+
+  {"revenue":800,"ebitda":90,"price":{"share":20,"premium":0.3,"shares":40,"debt":80,"cash":60},"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.05}]}, 0.3
+    name: Warrant holders
+    (11 more like those above)
+
+== lbo/solve.solveFor
+
+  {"revenue":500,"ebitda":100,"price":10}, "exit", -0.1
+    say: The sponsor makes -10% when the exit multiple is 2.15x.
+    label: Sponsor equity
+    label: Price of the business
+
+  {"revenue":500,"ebitda":100,"price":10}, "entry", 0.2
+    say: The sponsor makes 20% when the entry multiple is 5.53x.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10}, "growth", 0.2
+    say: The sponsor makes 20% when revenue growth is 13.98%.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10}, "margin", 0.2
+    say: The sponsor makes 20% when the EBITDA margin is 36.19%.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.05}]}, "leverage", 0.2
+    say: The sponsor makes 20% when debt to EBITDA is 8.56x.
+    (2 more like those above)
+
+  {"revenue":1000,"ebitda":200,"price":8,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.05}]}, "exit", 0.1
+    name: Warrant holders
+    (9 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","turns":6,"rate":{"spread":0.05}}]}, "base", 0.06
+    say: The sponsor makes 6% when the base rate is 5.65%.
+    (2 more like those above)
+
+  {"revenue":1000,"ebitda":200,"price":7,"debt":[{"kind":"termB","rate":{"spread":0.04},"fee":0.02,"turns":3,"discount":0.01}]}, "exit", 0.2
+    label: Financing fees
+    label: Discount to lenders
+    (3 more like those above)
+
+  {"revenue":2000,"ebitda":500,"price":{"share":20,"premium":0.3,"shares":300,"debt":400,"cash":30},"minCash":30,"dealFees":0.02,"rollover":100}, "exit", 0.2
+    label: The target’s own cash
+    label: Rollover equity
+    label: Price of the shares
+    label: Repay the target’s debt
+    label: Cash left in the business
+    label: Deal fees
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","turns":1,"rate":0.05,"limit":100},{"id":"loan","kind":"termB","rate":0.05}]}, "leverage", 0.2
+    say: The sponsor makes 20% when debt to EBITDA is 7.46x, on top of 1x drawn on the revolver.
+    (2 more like those above)
+
+== lbo/solve.solveLeverage
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.04}]}, 3
+    say: No amount of debt gets this deal to 300%. The best is about 195.7%, with debt of 9.99x EBITDA.
+    label: Sponsor equity
+    label: Price of the business
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.04}]}, 1
+    say: It takes debt of 9.93x EBITDA to reach 100%. The sponsor then puts in $7.3m.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.1}]}, 0.05
+    say: The deal makes 6.6% with no debt at all, so it needs none to reach 5%.
+    (2 more like those above)
+
+  {"revenue":200,"ebitda":100,"price":10,"rollover":100,"debt":[{"kind":"secondLien","rate":0.05}]}, 0
+    label: Rollover equity
+    (3 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"termB","rate":0.1}],"plan":{"capex":0.1}}, 0.2
+    say: No amount of debt gets this deal to 20%. The best is about 2.4%, with no debt at all.
+    (2 more like those above)
+
+  {"revenue":3000,"ebitda":300,"debt":[{"kind":"mezzanine","rate":0.08,"warrants":0.04}],"price":10}, 0.1
+    name: Warrant holders
+    (9 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":10,"dealFees":0.02,"debt":[{"kind":"termB","rate":{"spread":0.04}}]}, 0
+    label: Deal fees
+    (3 more like those above)
+
+  {"revenue":100,"ebitda":50,"price":8,"minCash":10,"debt":[{"kind":"secondLien","rate":{"spread":0.07}}]}, 0
+    label: Cash left in the business
+    (3 more like those above)
+
+  {"revenue":800,"ebitda":200,"price":10,"debt":[{"kind":"termB","rate":{"spread":0.03},"discount":0.02}]}, 0.1
+    label: Discount to lenders
+    (3 more like those above)
+
+  {"revenue":600,"ebitda":100,"price":{"share":50,"premium":0.3,"shares":30,"debt":0,"cash":60},"debt":[{"kind":"termB","rate":0.1}]}, 0
+    label: The target’s own cash
+    label: Price of the shares
+    (2 more like those above)
+
+  {"revenue":300,"ebitda":50,"price":{"share":50,"premium":0.2,"shares":10,"debt":50,"cash":0},"debt":[{"kind":"subNotes","rate":0.2}]}, 0
+    label: Repay the target’s debt
+    (3 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","turns":1,"rate":0.05,"limit":100},{"id":"loan","kind":"termB","rate":0.05}]}, 4
+    say: No amount of debt gets this deal to 400%. The best is about 194.8%, with debt of 9.99x EBITDA, 1x of it on the revolver.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","turns":1,"rate":0.05,"limit":100},{"id":"loan","kind":"termB","rate":0.05}]}, 0.2
+    say: It takes debt of 8.46x EBITDA, 1x of it on the revolver, to reach 20%. The sponsor then puts in $153.7m.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","turns":1,"rate":0.05,"limit":100},{"id":"loan","kind":"termB","rate":0.05}]}, 0.05
+    say: The deal makes 7.1% with nothing but the 1x EBITDA drawn on the revolver, so it needs no other debt to reach 5%.
+    (2 more like those above)
+
+  {"revenue":500,"ebitda":100,"price":10,"debt":[{"kind":"revolver","name":"Revolver","rate":{"spread":0.03},"turns":1,"limit":200},{"id":"termB","kind":"termB","rate":{"spread":0.04},"fee":0.02}]}, 0.3
+    say: It takes debt of 9.9x EBITDA, 1x of it on the revolver, to reach 30%. The sponsor then puts in $28.3m.
+    label: Financing fees
+    (2 more like those above)
+
+  {"revenue":800,"ebitda":100,"price":{"share":20,"premium":-0.05,"shares":50,"debt":30,"cash":70},"debt":[{"kind":"revolver","name":"Revolver","rate":{"spread":0.03},"amount":10,"limit":100},{"id":"termB","kind":"termB","rate":{"spread":0.05}}],"exit":{"multiple":6}}, 0.3
+    say: No amount of debt gets this deal to 30%. The best is about 1.4%, with nothing but the 0.1x EBITDA drawn on the revolver.
+    (4 more like those above)

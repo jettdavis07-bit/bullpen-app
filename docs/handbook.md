@@ -32,6 +32,7 @@ When several people build in the same folder at once:
 - Names are full words. Money is in **millions of dollars** unless the name says otherwise. Percentages are **fractions** (0.125). Shares are in millions.
 - Import from `~/core/...`. Use what is there: `fmt`/`say`/`delta`/`plain` (`fmt.ts`), `readNumber` (`parse.ts`), `Rng`, `clamp`/`sum`/`roundTo`/`bisect` (`num.ts`).
 - Tests go in `test/<your area>/`. Write the ones that would catch a real mistake: known answers worked out by hand, things that must always hold (it balances, sources equal uses), and edge cases.
+- The text files in `test/finance/said/` hold one example of every kind of sentence the finance engines can say, each under the numbers it belongs to. When you change what an engine says, a test there fails. Run `npx vitest run test/finance/said -u`, read the difference, and ask of each sentence whether it is true for the numbers above it. When you add a sentence, add a line to the `.json` file that brings it out.
 - Check your work with `npx tsc --noEmit 2>&1 | grep <your folder>` and `npx vitest run test/<your area>`. Other people's half-finished files may show errors; ignore those.
 
 ## How it is written

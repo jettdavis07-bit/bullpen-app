@@ -278,7 +278,7 @@ export function holdBond(b: Bond, o: { at: number; years: number; sellAt?: numbe
       ...(c ? [work('Coupons', coupons, 'ps', `${m === 1 ? 'One coupon comes' : `${m} coupons come`} in.`, `${m} * ${num(c, 4)} = ${ps(coupons)}`)] : []),
       ...(c && m > 1 ? [work('Interest on the coupons', onCoupons, 'ps', `Put to work at ${pct(reinvest)} until the end, they earn ${ps(onCoupons)} more.`)] : []),
       work('Got at the end', sold, 'ps', end ? `The bond is repaid at ${ps(FACE)}.` : `With ${say((n - m) / f, 'years')} left and a yield of ${pct(sellAt)}, it sells for ${ps(sold)}.`),
-      work('Total return', total, 'pct', 'Add up everything that came in and compare it with what was paid.', `(${plus([sold, ...(c ? [coupons] : []), ...(c && m > 1 ? [onCoupons] : [])], ps)}) / ${ps(bought)} - 1 = ${pct(total)}`),
+      work('Total return', total, 'pct', 'Add up everything that came in and compare it with what was paid.', `${c ? `(${plus([sold, coupons, ...(m > 1 ? [onCoupons] : [])], ps)})` : ps(sold)} / ${ps(bought)} - 1 = ${pct(total)}`),
       work('A year', yearly, 'pct', years === 1 ? 'It was held for one year, so that is the return for a year.' : `Turn it into growth for one year. It took ${say(years, 'years')}.`, years === 1 ? undefined : `(1 + ${pct(total)})^(1 / ${num(years)}) - 1 = ${pct(yearly)}`),
       ...(f > 1 ? [work('The same as a yield', asYield, 'pct', `Yields on this bond count ${f} periods a year. Turn the return into growth for one period and multiply.`, `${f} * ((1 + ${pct(total)})^(1 / ${m}) - 1) = ${pct(asYield)}`)] : []),
     ],
