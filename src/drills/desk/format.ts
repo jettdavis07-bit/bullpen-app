@@ -86,7 +86,7 @@ export const drills: Drill[] = [
       show: [{ type: 'table', title: 'Sales, in $m', head: ['', ...cols], rows: shown.map((x, i) => [rows[i], ...x]), unit: 'num', decimals: 0, totals: [3] }],
       fields: [
         blank('says', 'The wrong number says', v.wrong, 'num', { decimals: 0, traps: [trap(v.right, 'That is what it should say. The first question is what the page says now.')] }),
-        blank('should', 'It should say', v.right, 'num', { decimals: 0, traps: [trap(v.wrong, 'That is what it says now.'), trap(Math.abs(gap), 'That is how far it is off.'), trap(v.wrong + gap, 'You have gone the wrong way. Take the difference off.')] }),
+        blank('should', 'It should say', v.right, 'num', { decimals: 0, traps: [trap(v.wrong, 'That is what it says now.'), trap(Math.abs(gap), 'That is how far it is off.'), trap(v.wrong + gap, `You have gone the wrong way. The number on the page is too ${gap > 0 ? 'high, so take the difference off' : 'low, so add the difference'}.`)] }),
       ],
       hints: ['Add up each row, and compare it with its total. Then do the same with the columns.', `The row that is off is ${v.row === 3 ? 'the one with the totals' : names[v.row]}. Now find the column.`],
       solution: solution(`${where} says ${n0(v.wrong)}, and it should say ${n0(v.right)}.`, [

@@ -358,11 +358,11 @@ describe('Excel', () => {
   hand('excel/dollars', 1, 0, ['F5 holds `=$A$5*C1`', '1 row down'], ['`=$A$5*C2`']);
   hand('excel/dollars', 2, 0, ['Profits stand in B4 to D6', 'tax rate is in C1'], ['`=B4*$C$1`']);
   hand('excel/dollars', 3, 0, ['grows 5%', 'Tax rate  20%', 'Margin  35%', 'South 140', 'West 540'], [168, 147, 729, 567]);
-  hand('excel/lookup', 1, 0, ['VLOOKUP("Juneberry Home Health",A2:D5,3,FALSE)', 'INDEX(D2:D5,MATCH("Kestwick Medical Supply",A2:A5,0))', '590 27 245', '190 37 105'], [27, 105]);
-  hand('excel/lookup', 2, 0, ['VLOOKUP("Birchmoor Tool",A2:D5,4,FALSE)', '570 19 115', 'has 4,900'], [19, 115]);
-  hand('excel/lookup', 3, 0, ['VLOOKUP("Lynwick Machine Works",A2:D5,3)', 'Larkhollow Pet Supply 960 24 125', 'Nettlebrook Data'], [4, 24]);
-  hand('excel/gap', 1, 0, ['is $160m', 'says $249m', 'Repairs 89'], ['Repairs, $89m, is missing']);
-  hand('excel/gap', 2, 0, ['is $194m', 'says $255m', 'Advertising 61'], ['Advertising, $61m, is missing']);
+  hand('excel/lookup', 1, 0, ['VLOOKUP("Juneberry Home Health",A2:D5,3,FALSE)', 'INDEX(D2:D5,MATCH("Kestwick Medical Supply",A2:A5,0))', '590 59 175', '190 21 30'], [59, 30]);
+  hand('excel/lookup', 2, 0, ['VLOOKUP("Birchmoor Tool",A2:D5,4,FALSE)', '570 51 80', 'has 2,000'], [51, 80]);
+  hand('excel/lookup', 3, 0, ['VLOOKUP("Nettlebrook Data",A2:D5,3)', 'Lynwick Machine Works 260 36 55'], [5, 36]);
+  hand('excel/gap', 1, 0, ['is $160m', 'says $249m', 'Service 89'], ['Service, $89m, is missing']);
+  hand('excel/gap', 2, 0, ['is $194m', 'says $255m', 'Engineering 61'], ['Engineering, $61m, is missing']);
   hand('excel/sides', 3, 0, ['debt of 4 times EBITDA', '$26m and 8x'], [104, 176]);
   hand('excel/f4', 1, 0, ['It says C10, and you want C$10', 'you want $E$15'], [2, 2, 3, 1, 3, 1]);
   hand('excel/f4', 2, 0, ['It says $B$21, and you want B$21', 'It says $A$9, and you want A9'], [1, 2, 3, 1, 3, 3]);
@@ -573,7 +573,7 @@ describe('writing', () => {
   hand('email/cut', 2, 0, ['from $28.6m to $25.4m', 'At 7 times EBITDA, that takes $22.4m off the price.'], ['stays', 'stays', 'stays', 'goes', 'goes', 'goes', 'goes', 'stays']);
   hand('email/price', 1, 0, ['EBITDA is $9.9m, and it was $9.4m', '8 times'], [0.5, 4]);
   hand('email/price', 2, 0, ['EBITDA is $38.6m, and it was $39.8m', '11 times EBITDA, less $55m', '15 million shares'], [13.2, 0.88, 24.64]);
-  hand('email/subject', 1, 0, ['Version 9 of the Project Willow book', 'She has nothing to do.'], ['Project Willow: final book as sent to the client']);
+  hand('email/subject', 1, 0, ['Version 9 of the Project Willow book', 'She has nothing to do.'], ['Project Willow: version 9 of the book, as sent to the client']);
   hand('email/subject', 2, 0, ['$350m to $410m', 'about lunch'], ['OK to tell the client $350m to $410m? Need it by 2 p.m.']);
   hand('email/order', 1, 0, ['Kestwick Cloud'], ['She offers you a time', 'thank her for picking up', 'Before you hang up', 'A few hours after the call', 'her old boss', 'In the next season']);
   hand('email/order', 2, 0, ['Project Willow'], ['Could you OK the new pages by 4 p.m.?', 'EBITDA goes from $18.3m to $16.9m', 'The price drops by $12.6m', 'It is on pages 5, 7, and 14', 'the printer has the book at 5 p.m.']);
@@ -589,7 +589,7 @@ describe('writing', () => {
 
 /** The answer in a sentence, and the one to say out loud, have the numbers of the blanks in the right places. A # is a number, and `a` holds the blanks in the order of the page. */
 const LINES: [id: string, level: 1 | 2 | 3, where: 'answer' | 'say', sentence: (a: number[]) => string, want: (a: number[]) => number[]][] = [
-  ['role/hours', 1, 'answer', () => '^# hours? do(?:n’t|esn’t) fit', (a) => [a[3]]], ['role/hours', 1, 'say', () => 'Together that is # hours, and I have #\\.', (a) => [a[2], a[1]]],
+  ['role/hours', 1, 'answer', () => '^# hours? do(?:n’t|esn’t) fit', (a) => [a[3]]], ['role/hours', 1, 'say', () => 'Together that is # hours, and I have # good ones before then\\.', (a) => [a[2], a[1]]],
   ['role/hours', 2, 'answer', () => '^# pages?\\.', (a) => [a[3]]], ['role/hours', 2, 'say', () => 'come to # minutes, and I have #\\. I am # minutes over, so I need somebody to take # page', (a) => a],
   ['role/mistake', 2, 'answer', () => 'It shows #x, and it should show #x', (a) => [a[1], a[2]]], ['role/mistake', 2, 'say', () => 'on page \\d+ from #x to #x', (a) => [a[1], a[2]]],
   ['role/mistake', 3, 'answer', () => 'The page says # and should say #\\. EBITDA is # too \\w+, and the price is # too', (a) => a], ['role/mistake', 3, 'say', () => 'per share says #, and it should be #\\. That is # too', (a) => [a[0], a[1], a[3]]],

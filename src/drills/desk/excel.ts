@@ -88,7 +88,7 @@ const LAYOUTS: ((r: Rng) => Layout)[] = [
 
 // ------------------------------------------------------------------------------------------------ a total that is off
 
-const COSTS = ['Wages', 'Rent', 'Freight', 'Insurance', 'Repairs', 'Power', 'Software', 'Travel', 'Advertising', 'Fuel'];
+const COSTS = ['Production', 'Research', 'Marketing', 'Shipping', 'Service', 'Administration', 'Support', 'Warehousing', 'Engineering', 'Design'];
 interface Slip { say: string; off: number; how: string }
 
 export const drills: Drill[] = [
@@ -110,13 +110,13 @@ export const drills: Drill[] = [
       kind: 'number', prompt: `${move.tell(c)} What does the total show then, and what is the real total of all the states?`,
       show: [corner([['Sales, in $m', ''], ...c.names.map((n, i) => [n, c.sales[i]]), ['Total', code('=SUM(B2:B6)')]], 1, 'Before')],
       fields: [
-        blank('shown', 'The total shows', shown, 'num', { decimals: 0, traps: [trap(real, 'That is what it should say. Look at which cells the range still covers.'), spare(first, `${plain(first)} is the total before anything happened.`), move.trap && spare(move.trap(c), 'Look at which cells the range covers after that.')] }),
+        blank('shown', 'The total shows', shown, 'num', { decimals: 0, traps: [trap(real, 'That is what it should say. Which numbers are in the sum now, and how often?'), spare(first, `${plain(first)} is the total before anything happened.`), move.trap && spare(move.trap(c), 'Look at which cells the range covers after that.')] }),
         blank('real', 'The real total', real, 'num', { decimals: 0, traps: [trap(shown, 'That is what the cell shows. Add up the states yourself.'), spare(first, `${plain(first)} is the total before anything happened.`)] }),
       ],
-      hints: ['Before anything happens, the total reads B2 to B6. Which cells does it read afterwards?', `At the start the total is ${plain(first)}.`],
+      hints: ['Before anything happens, the total adds up five numbers. Which numbers does it add up afterwards?', `At the start the total is ${plain(first)}.`],
       solution: solution(fine ? `Both are ${plain(real)}. Nothing is wrong here.` : `It shows ${plain(shown)}, and the real total is ${plain(real)}.`, [
-        step('Before.', `${c.sales.join(' + ')} = ${plain(first)}`), step(move.why(c)), ...(fine ? [] : [step(`So the total is off by ${plain(Math.abs(real - shown))}, and nothing on the page tells you.`, `${plain(Math.max(real, shown))} - ${plain(Math.min(real, shown))} = ${plain(Math.abs(real - shown))}`)]), step(move.after),
-      ], 'After a change, press F2 on the total and read its range.', `I’d expect ${plain(shown)}${fine ? ', and that is right' : `, and it should be ${plain(real)}`}. ${move.why(c)} ${fine ? 'I’d still read the range, because it costs a second.' : 'I’d press F2 on the total and look at which cells it reads.'}`),
+        step('Before.', `${c.sales.join(' + ')} = ${plain(first)}`), step(move.why(c)), ...(fine ? [] : [step(`So the total is off by ${plain(Math.abs(real - shown))}. At best, Excel puts a small green triangle in the corner of a cell.`, `${plain(Math.max(real, shown))} - ${plain(Math.min(real, shown))} = ${plain(Math.abs(real - shown))}`)]), step(move.after),
+      ], 'After a change, press F2 on the total and read its range. Then use COUNT to see how many numbers are in it.', `I’d expect ${plain(shown)}${fine ? ', and that is right' : `, and it should be ${plain(real)}`}. ${move.why(c)} ${fine ? 'I’d still read the range, because it costs a second.' : 'I’d press F2 on the total to read its range, and use COUNT to see how many numbers are in it.'}`),
       seconds: level === 1 ? 55 : 65,
     };
   }),
@@ -177,7 +177,7 @@ export const drills: Drill[] = [
   }),
 
   drill('desk.excel/lookup', 'What does the lookup bring back?', [1, 2, 3], (rng, level) => {
-    const names = companyNames(rng, 5).sort((x, y) => x.localeCompare(y, 'en')), v = draw(rng, (r) => ({ sales: [0, 0, 0, 0].map(() => r.step(80, 960, 10)), ebitda: [0, 0, 0, 0].map(() => r.int(12, 99)), debt: [0, 0, 0, 0].map(() => r.step(105, 395, 10)), people: [0, 0, 0, 0].map(() => r.step(1100, 8900, 100)), k: r.int(0, 3), out: r.int(1, 4), col: r.pick([3, 4]) }), (v) => new Set([...v.sales, ...v.ebitda, ...v.debt, ...v.people]).size === 16);
+    const names = companyNames(rng, 5).sort((x, y) => x.localeCompare(y, 'en')), v = draw(rng, (r) => { const sales = [0, 0, 0, 0].map(() => r.step(80, 960, 10)), ebitda = sales.map((s) => Math.round((s * r.int(8, 20)) / 100)), debt = ebitda.map((e) => 5 * Math.round((e * r.int(15, 45)) / 50)), people = sales.map((s, i) => 50 * Math.round((s * 20) / (/Health|Services|Staffing|Security/.test(names[i]) ? r.int(60, 130) : r.int(180, 400)))); return { sales, ebitda, debt, people, k: r.int(0, 3), out: r.int(1, 4), col: r.pick([3, 4]) }; }, (v) => new Set([...v.sales, ...v.ebitda, ...v.debt, ...v.people]).size === 16);
     const heads = ['Sales', 'EBITDA', 'Debt'], values = [v.sales, v.ebitda, v.debt];
     // Four companies on the page. At level 3 the fifth is looked up, and it isn't there.
     const listed = level === 3 ? names.filter((_, i) => i !== v.out) : names.slice(0, 4), wanted = level === 3 ? names[v.out] : listed[v.k], row = level === 3 ? v.out - 1 : v.k;
@@ -247,7 +247,7 @@ export const drills: Drill[] = [
     for (const s of [...near, ...others]) if (wrong.length < 3 && [it, ...wrong].filter((o) => kinds(o) === kinds(s)).length < 2 && !wrong.some((o) => o.off === s.off)) wrong.push(s);
     const name = companyName(rng), high = off > 0, gap = Math.abs(off);
     return {
-      kind: 'choice', prompt: `Your total of what ${name} spent is ${usd(right + off)}. The company says ${usd(right)}, and these are its lines. The refund is taken off the rest. You made one mistake. Which one?`,
+      kind: 'choice', prompt: `Your total of what ${name} spent is ${usd(right + off)}. The company says ${usd(right)}, and this is what its departments spent. The refund is taken off the rest. You made one mistake. Which one?`,
       show: [facts([...v.costs.map((c, i) => fact(c, v.at[i], 'usdm', 0)), fact('Refund from a supplier', -v.back, 'usdm', 0)])],
       options: options(it.say, `Yes: ${it.how}.`, wrong.map((s) => [s.say, `No: ${s.how}.`] as [Rich, Rich])),
       hints: [`You are ${usd(gap)} too ${high ? 'high' : 'low'}. Look for a line of that size first.`, 'A wrong sign counts twice. Two swapped digits are off by something that divides by 9.'],

@@ -113,7 +113,7 @@ export const lesson: Lesson = {
       solution: solution('Getting numbers right, making pages, and keeping track.', [step('That is also a good answer to “What do you think you’d be doing here all day?”')]),
     }),
     ask((rng) => {
-      const list = rng.int(1, 3), model = rng.int(5, 7), both = many(list + model, 'hour');
+      const list = rng.int(1, 3), model = rng.int(10, 11), both = many(list + model, 'hour');
       return {
         kind: 'recall', talk: 40, seconds: 75,
         prompt: `Your turn, out loud. “It’s six in the evening. I want a buyer list by eight tomorrow. Another team wants a model, also by eight. You can only finish one. What do you do?” You think the list takes ${many(list, 'hour')} and the model ${many(model, 'hour')}.`,
@@ -124,7 +124,7 @@ export const lesson: Lesson = {
           { id: 'why', text: 'You ask what each one is for, in case one of them can wait.' },
           { id: 'staffer', text: 'If neither can move, you take it to the staffer.' },
         ],
-        solution: solution(`I’d ask what each one is for, because one of them may be able to wait. Then I’d tell both of you before half past six. The list is about ${many(list, 'hour')} and the model about ${many(model, 'hour')}, so together that’s ${both}, and I can’t do both of them well tonight. I’d suggest that I finish your list tonight and they get the model by noon. If that doesn’t work for either of you, I’d ask the staffer, because it isn’t for me to choose between you.`, [step('Ask what for, add up the hours, tell both, suggest an order.')]),
+        solution: solution(`I’d ask what each one is for, because one of them may be able to wait. Then I’d tell both of you before half past six. The list is about ${many(list, 'hour')} and the model about ${many(model, 'hour')}, so together that’s ${both}, and I can’t do both of them well tonight. I’d suggest that I finish your list tonight and they get the model by two tomorrow afternoon. If that doesn’t work for either of you, I’d ask the staffer, because it isn’t for me to choose between you.`, [step('Ask what for, add up the hours, tell both, suggest an order.')]),
         follow: [
           { ask: 'What do you think you’d be doing here all day?', answer: 'Three things, mostly. Numbers: building the model, and tracing every figure to where it came from. Pages: the book, the pitches, and round after round of comments. And lists: who has signed, who has asked what, and what the client still owes us.' },
           { ask: 'You sent a page to the client an hour ago, and now you find a mistake in it.', answer: 'I tell the associate right away: what is wrong, what is right, and every page it is on. I get the corrected pages ready. How the client hears about it is not my decision.' },

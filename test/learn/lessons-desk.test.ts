@@ -68,11 +68,13 @@ describe('role: one evening, four jobs', () => {
   it('adds up the hours of the last question, and the plan in the answer can be kept', () => {
     const sizes = new Set<string>();
     for (const t of drawn(role, 'recall', /buyer list by eight/)) {
-      const [list, model] = [/list takes (one|\d) hours?/, /model (one|\d) hours?/].map((r) => { const n = r.exec(text(t.prompt))![1]; return n === 'one' ? 1 : Number(n); });
+      const [list, model] = [/list takes (one|\d) hours?/, /model (\d+) hours/].map((r) => { const n = r.exec(text(t.prompt))![1]; return n === 'one' ? 1 : Number(n); });
       sizes.add(`${list} and ${model}`);
       expect(text(t.points[1].text)).toContain(`${list} and ${model}, so ${list + model} hours`);
       expect(text(t.solution.answer)).toContain(`together that’s ${list + model} hours`);
-      expect(list + model).toBeLessThanOrEqual(10); // six to midnight, and eight to noon
+      // From six in the evening there are 14 hours until eight, and nobody works through the night: with an hour to eat and five of sleep, two in the afternoon is the earliest.
+      expect(list + model).toBeGreaterThanOrEqual(11);
+      expect(18 + list + model + 1 + 5).toBeLessThanOrEqual(24 + 14);
     }
     expect(sizes.size).toBeGreaterThan(5);
   });

@@ -23,10 +23,10 @@ const PAGES: Card[] = [
 ];
 /** When does a buyer first see it? */
 const WHEN: Card[] = [
-  [(r) => `“Sales of about ${usd(r.step(30, 90, 10))}.”`, 'page', 'It is rounded, so it tells them the size and nothing else.'],
+  [(r) => `“Sales of about ${usd(r.step(50, 90, 10))}.”`, 'page', 'It is rounded, so it tells them the size and nothing else.'],
   [(r) => `“A maker of ${r.pick(['pumps', 'boat trailers', 'steel doors', 'pet food'])} in the ${r.pick(['Southwest', 'Southeast', 'Midwest'])}.”`, 'page', 'What it does, and roughly where. A buyer can tell whether it fits.'],
   ['“In business for more than forty years.”', 'page', 'Many companies can say that.'],
-  [(r) => `“About ${r.step(200, 600, 100)} employees.”`, 'page', 'A round number fits many companies.'],
+  [(r) => `“About ${r.step(200, 400, 100)} employees.”`, 'page', 'A round number fits many companies.'],
   ['“EBITDA margin in the high teens.”', 'page', 'It is good enough to call about, and too rough to look up.'],
   ['Whom to call at the bank', 'page', 'That is what the page is for: the right buyers should call.'],
   ['The company’s name', 'book', 'It is the first thing that they get for signing.'],
@@ -46,9 +46,9 @@ const WHEN: Card[] = [
 interface Line { about: string; make: (r: Rng) => string }
 const SAFE: Line[] = [
   { about: 'age', make: () => 'In business for more than forty years' },
-  { about: 'size', make: (r) => `Sales of about ${usd(r.step(30, 90, 10))}, and growing` },
+  { about: 'size', make: (r) => `Sales of about ${usd(r.step(50, 90, 10))}, and growing` },
   { about: 'margin', make: () => 'EBITDA margin in the high teens' },
-  { about: 'people', make: (r) => `About ${r.step(200, 600, 100)} employees` },
+  { about: 'people', make: (r) => `About ${r.step(200, 400, 100)} employees` },
   { about: 'customers', make: (r) => `More than ${r.pick([200, 300, 500])} customers, and none of them above 10% of sales` },
   { about: 'place', make: (r) => `Based in the ${r.pick(['Southwest', 'Southeast', 'Midwest'])}` },
   { about: 'founder', make: () => 'The founder would like to retire' },
@@ -59,7 +59,7 @@ interface Clue { level: 1 | 2; about: string; make: (r: Rng) => [line: string, s
 const CLUES: Clue[] = [
   { level: 1, about: 'age', make: (r) => [`Founded in ${r.int(1951, 1984)} by two brothers in ${r.pick(TOWNS)}`, 'In business for more than forty years'], why: 'A year, a town and a family: one search finds it.' },
   { level: 1, about: 'place', make: (r) => [`The only maker of its kind in ${r.pick(STATES)}`, 'One of a few in the region'], why: 'There is only one of those, so it is a name.' },
-  { level: 1, about: 'people', make: (r) => [`The largest employer in ${r.pick(TOWNS)} after the hospital`, 'Several hundred employees'], why: 'Anybody in that town can say which one it is.' },
+  { level: 1, about: 'people', make: (r) => [`The largest employer in ${r.pick(['Snyder', 'Pampa', 'Childress', 'Perryton'])} after the hospital`, 'Several hundred employees'], why: 'Anybody in that town can say which one it is.' },
   { level: 1, about: 'prize', make: (r) => [`Named exporter of the year in ${r.pick(STATES)} in ${r.pick([2022, 2023, 2024])}`, 'Sells in more than a dozen countries'], why: 'There is one winner a year, and the list is public.' },
   { level: 1, about: 'founder', make: (r) => [`The founder is also the mayor of ${r.pick(TOWNS)}`, 'The founder would like to retire'], why: 'A town has one mayor.' },
   { level: 1, about: 'customers', make: (r) => [`Built the seats in the new airport in ${r.pick(['Tulsa', 'Mobile', 'Wichita', 'El Paso'])}`, 'Supplies large public buildings'], why: 'It is easy to find out who built the seats there.' },
@@ -68,7 +68,7 @@ const CLUES: Clue[] = [
   { level: 2, about: 'place', make: (r) => [`Moved to a new plant near ${r.pick(TOWNS)} in ${r.pick([2021, 2022, 2023])}`, 'Works from a new plant'], why: 'Local papers write about new plants, and the story has the name in it.' },
   { level: 2, about: 'customers', make: (r) => [`Its largest customer is the city of ${r.pick(['Omaha', 'Tulsa', 'Boise'])}`, 'A few large customers'], why: 'What a city buys is public, and so are the names of the companies it buys from.' },
   { level: 2, about: 'words', make: (r) => [`Known for its promise: “${r.pick(['We answer before it rings twice', 'Fixed by Friday or it’s free', 'If it squeaks, we come back'])}”`, 'Known for fast service'], why: 'Put a slogan in quotation marks into a search engine, and the company’s own page comes up.' },
-  { level: 2, about: 'patent', make: (r) => [`Holds the patent on the ${r.pick(['folding boat ramp', 'two-sided dock plate', 'self-closing barn door'])}`, 'Owns several patents'], why: 'Patents are public, and the owner’s name is on them.' },
+  { level: 2, about: 'patent', make: (r) => [`Holds the patent on the ${r.pick(['folding boat ramp', 'two-sided dock plate', 'self-closing barn door'])}`, 'Its product is patented'], why: 'Patents are public, and the owner’s name is on them.' },
 ];
 
 /** What somebody wants to know, and the filing to open for it. The company's year ends in December. */
@@ -162,7 +162,7 @@ export const drills: Drill[] = [
       solution: solution(`The fourth quarter ${way(v.up)}, from ${usd(v.old)} to ${usd(now)}. The whole year ${way(growth)}.`, [
         step('Last year: twelve months less nine.', `${usd(year)} - ${usd(v.nine)} = ${usd(now)}`), step('The same for the year before.', `${usd(yearOld)} - ${usd(v.nineOld)} = ${usd(v.old)}`), step('One against the other.', `${usd(now)} // ${usd(v.old)} - 1 = ${pct(v.up)}`),
         step(`The full year hides it: growth was ${v.up < growth ? 'lower' : 'higher'} in the last three months than in the first nine.`),
-      ], 'Fourth quarter: the full year less the first nine months. Then compare it with the same quarter a year earlier.', `Sales ${way(growth)} for the year, but the last quarter ${way(v.up)}. The company doesn’t file that quarter by itself, so I took the full year and subtracted the first nine months, for both years. I’d find out why before the meeting.`),
+      ], 'Fourth quarter: the full year less the first nine months. Then compare it with the same quarter a year earlier.', `Sales ${way(growth)} for the year, but the last quarter ${way(v.up)}. There’s no 10-Q for that quarter, so I took the full year and subtracted the first nine months, for both years. Before the call I’d check it against the press release with the year’s results, which usually shows the quarter too, and find out why the last quarter was different.`),
       seconds: 100,
     };
   }),
@@ -190,7 +190,7 @@ export const drills: Drill[] = [
   }),
 
   drill('desk.docs/guess', 'It says nothing about sales', [1, 2], (rng, level) => {
-    const [name, ...rest] = companyNames(rng, 3), kind = name.slice(name.indexOf(' ')), [big, second] = rest.map((c) => c.slice(0, c.indexOf(' ')) + kind);
+    const [name, ...rest] = companyNames(rng, 3).map((c) => c.replace(/ (?:Home Health|Facility Services|Staffing|Security)$/, ' Medical Supply')), kind = name.slice(name.indexOf(' ')), [big, second] = rest.map((c) => c.slice(0, c.indexOf(' ')) + kind);
     if (level === 1) {
       const v = draw(rng, (r) => ({ people: r.step(2, 12, 0.5), per: r.step(120, 400, 10), here: r.step(60, 400, 10) }), (v) => whole(v.people * v.per, (v.here * v.per) / 1000) && v.people * v.per >= 400 && v.here * v.per >= 12000);
       const sales = v.people * v.per, guess = (v.here * v.per) / 1000, heads = v.people * 1000;
@@ -234,7 +234,7 @@ export const drills: Drill[] = [
       kind: 'match', prompt: `The annual report of ${name} has ${long} pages, and you have twenty minutes. In which part do you look for each answer?`,
       pairs: used.map((p) => ({ left: p.asks[at], right: p.part })), extra: picks.slice(5).map((p) => p.part),
       hints: ['The numbered items come first. The financial statements are in Item 8, and the notes come right after them.', 'Management’s discussion says why the numbers moved. The notes say what is behind a single number.'],
-      solution: solution('Go straight to the part that answers your question.', used.map((p) => step(`**${p.asks[at]}** ${p.part}.`)), 'Every 10-K has the same parts in the same order, so you can learn the way once.', 'I’d skip around. Five minutes on the business, for what it sells and who buys it. Five on management’s discussion, for why sales moved. Then the cash flow statement, to see whether the profit turned into cash. Then the notes on debt and on segments. If two minutes were left, I’d look for a risk that wasn’t there a year ago.'),
+      solution: solution('Go straight to the part that answers your question.', used.map((p) => step(`**${p.asks[at]}** ${p.part}.`)), 'Every 10-K has the same numbered parts, nearly always in the same order, so you can learn the way once.', 'I’d skip around. Five minutes on the business, for what it sells and who buys it. Five on management’s discussion, for why sales moved. Then the cash flow statement, to see whether the profit turned into cash. Then the notes on debt and on segments. If two minutes were left, I’d look for a risk that wasn’t there a year ago.'),
       seconds: level === 1 ? 55 : 65,
     };
   }),
