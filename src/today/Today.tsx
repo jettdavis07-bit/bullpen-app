@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { dates, isDone, me, mindSource, nextDate, toys } from '~/core/app';
 import { cap, list, many, minutes, plain, uncap } from '~/core/fmt';
 import { readiness } from '~/core/mastery';
-import { nextSkill } from '~/core/planner';
+import { canPractice, nextSkill } from '~/core/planner';
 import { hash } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug, type SkillId } from '~/core/skills';
@@ -31,6 +31,8 @@ export function Today() {
   const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
   const r = useMemo(() => readiness(mind, who.also), [mind, who.also]);
   const next = nextDate(), first = !mind.attempts.length, need = FIRST - mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && left > 0 && left < run.lines.length;
+  const interview = next?.day === day && next.kind === 'interview';
+  const gain = r.gains.find((g) => canPractice(mind, g.id));
   const about = [...new Set(plan.map((p) => uncap(skill(p.item.skills[0]).name)))], secs = plan.reduce((a, p) => a + p.seconds, 0);
   const lesson = lessonList.find((l) => l.id === nextLesson(nextSkill(mind, who.also)));
   return (
@@ -38,14 +40,15 @@ export function Today() {
       <section class="hero on-field">
         <div class="hero-inner">
           <div class="hero-words">
-            <p class="hero-day">{next ? <>{weekday(day)}. {next.title}{next.firm ? ` with ${next.firm}` : ''} is {inDays(next.day)}.</> : <>{longDay(day)}.</>}</p>
+            <p class="hero-day">{next ? <button type="button" class="link" onClick={() => go('firms')}>{weekday(day)}. {next.title}{next.firm ? ` with ${next.firm}` : ''} is {inDays(next.day)}.</button> : <>{longDay(day)}.</>}</p>
             <h1>{first ? 'Let’s see where you stand.' : r.known ? <>If the interview were today, you would get about <span class="hero-n">{plain(r.expect, 0)} of {r.of}</span>.</> : 'You are on your way.'}</h1>
-            {!first && !r.known && <p class="hero-sub">{need > 0 ? `${cap(count(need))} ${need === 1 ? 'more answer' : 'more answers'} and this page will tell you how an interview would go.` : 'Your answers are all on a few topics so far. A mixed warm-up would let this page say how one would go.'}</p>}
-            {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {r.gains[0] ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(r.gains[0].id))}>{uncap(skill(r.gains[0].id).name)}</button>.</> : null}</p>}
+            {!first && !r.known && <p class="hero-sub">{need > 0 ? `${cap(count(need))} ${need === 1 ? 'more answer' : 'more answers'}, on three topics or more, and this page will tell you how an interview would go.` : 'Your answers are all on a few topics so far. A mixed warm-up would let this page say how one would go.'}</p>}
+            {r.known && <p class="hero-sub">Most likely between {r.low} and {r.high}. {gain && !interview ? <>What would raise it most: <button type="button" class="link" onClick={() => go('skill', slug(gain.id))}>{uncap(skill(gain.id).name)}</button>.</> : null}</p>}
+            {interview && <div class="hero-go"><Button kind="main" size="l" onClick={() => go('firms')}>{next.firm ? 'Open today’s interview' : 'Add the firm for today'}</Button></div>}
             {open ? (
-              <div class="hero-go"><Button kind="main" size="l" onClick={() => go('session')}>Carry on, {left} left</Button><Button size="l" onClick={() => startSession({ minutes: length, seed })}>Start fresh</Button></div>
+              <div class="hero-go"><Button kind={interview ? 'plain' : 'main'} size="l" onClick={() => go('session')}>Carry on, {left} left</Button><Button size="l" onClick={() => startSession({ minutes: length, seed })}>Start fresh</Button></div>
             ) : (
-              <div class="hero-go"><Button kind="main" size="l" disabled={!plan.length} onClick={() => startSession({ minutes: length, seed, look: first, title: first ? 'Where you stand' : 'Warm-up' })}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(length)}`}</Button>
+              <div class="hero-go"><Button kind={interview ? 'plain' : 'main'} size="l" disabled={!plan.length} onClick={() => startSession({ minutes: length, seed, look: first, title: first ? 'Where you stand' : 'Warm-up' })}>{first ? 'Start with 5 minutes' : `Warm up, ${minutes(length)}`}</Button>
                 {!first && <span class="hero-times" role="group" aria-label="How long">{TIMES.map((t) => <button key={t} type="button" aria-pressed={t === length} onClick={() => setLength(t)}>{t} min</button>)}</span>}</div>
             )}
             {plan.length > 0 && !open && <p class="hero-plan">{many(plan.length, 'question')}, about {minutes(Math.max(1, secs / 60))}{about.length ? `: ${list([...about.slice(0, 3), ...(about.length > 3 ? [many(about.length - 3, 'more topic', 'more topics')] : [])])}` : ''}.</p>}
@@ -56,13 +59,13 @@ export function Today() {
       <div class="page today-rest">
         <Hallway key={day} />
         <Puzzle />
-        {lesson && (
+        {lesson && !interview && (
           <section class="today-row">
             <div><h2>{lesson.title}</h2><p class="soft">{lesson.blurb}</p></div>
             <Button icon="book" onClick={() => go('lesson', slug(lesson.id))}>Lesson, {minutes(lesson.minutes)}</Button>
           </section>
         )}
-        {!first && <Longer />}
+        {!first && !interview && <Longer />}
         <Shelf />
       </div>
     </div>

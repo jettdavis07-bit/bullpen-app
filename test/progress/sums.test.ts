@@ -194,7 +194,7 @@ describe('what has been done', () => {
 describe('a look back at the last seven days', () => {
   const back = (xs: Attempt[], done: (Done & { id: string })[] = []) => { const m = mindOf(xs); return lookBack(m, readiness(m), WHO, done, HAS); };
   it('is nothing when there was nothing', () => { expect(back([])).toBeNull(); expect(back(PEOPLE['back after three months'])).toBeNull(); });
-  it('is one or two sentences after one answer', () => { expect(back(PEOPLE['one answer'])!.says).toEqual(['In the last seven days you answered 1 question in 1 min.', '19 more answers and this page can say how an interview would go.']); });
+  it('is one or two sentences after one answer', () => { expect(back(PEOPLE['one answer'])!.says).toEqual(['In the last seven days you answered 1 question in 1 min.', '19 more answers, on three topics or more, and this page can say how an interview would go.']); });
   it('says what was done, what moved, what was hard and where that leaves them', () => {
     const before = person({ answers: 120, days: 60, skip: (d) => d < 20, seed: 5, good: () => 0.5 });
     const xs = [...before, ...[6, 5, 4, 3, 2, 1].map((d) => answer('d:acct.wc/one:2', d, true)), ...[5.5, 4.5, 3.5, 2.5].map((d, i) => answer('d:val.comps/one:2', d, i === 3))].sort((a, b) => a.at - b.at), r = back(xs, [{ id: 'lesson:acct.wc', kind: 'lesson', at: AT - DAY, times: 1 }, { id: 'sheet:three', kind: 'sheet', at: AT - DAY, times: 1 }, { id: 'lesson:acct.bs', kind: 'lesson', at: AT - 20 * DAY, times: 1 }])!;
@@ -206,7 +206,7 @@ describe('a look back at the last seven days', () => {
     expect(r.next).toBe('val.comps');
   });
   it('does not claim a skill moved when it had never been tried', () => { const xs = [0.4, 0.3, 0.2, 0.1].map((d) => answer('d:acct.wc/one:2', d, true)); expect(back(xs)!.says[1]).toMatch(/^Working capital went best: .* about \d times in 10\.$/); });
-  it('is kind when nothing went right', () => { const r = back(Array.from({ length: 6 }, (_, i) => answer('d:acct.wc/one:2', 1 - i / 100, false)))!; expect(r.says).toEqual(['In the last seven days you answered 6 questions in 5 min, all on accounting.', 'None went right yet, and that is what the lessons are for.', 'Working capital gave the most trouble, with six of six missed.', '14 more answers and this page can say how an interview would go.']); });
+  it('is kind when nothing went right', () => { const r = back(Array.from({ length: 6 }, (_, i) => answer('d:acct.wc/one:2', 1 - i / 100, false)))!; expect(r.says).toEqual(['In the last seven days you answered 6 questions in 5 min, all on accounting.', 'None went right yet, and that is what the lessons are for.', 'Working capital gave the most trouble, with six of six missed.', '14 more answers, on three topics or more, and this page can say how an interview would go.']); });
   it('does not blame the skill it has just praised', () => {
     const on = (name: string, n: number, right: number, at: number) => Array.from({ length: n }, (_, i) => answer(name, at - i / 100, i < right)), rest = ['val.comps', 'dcf.wacc', 'ev.bridge', 'lbo.basics'].flatMap((id, i) => on(`d:${id}/one:2`, 1, i % 2, 2 - i / 10));
     const long = person({ answers: 400, days: 90, skip: (d) => d < 12, seed: 8, good: () => 0.9, topics: ['acct'] }); // so that nothing moves much this week

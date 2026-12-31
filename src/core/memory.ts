@@ -2,6 +2,7 @@
  * When to show something again. This is FSRS-6, the open scheduler used by Anki, with its published default weights.
  * Each item has a stability (days until recall falls to 90%) and a difficulty from 1 to 10.
  */
+import { practiceIndex } from './time';
 import { clamp } from './num';
 
 export type Grade = 1 | 2 | 3 | 4; // forgot, hard, good, easy
@@ -22,7 +23,7 @@ const nextDifficulty = (d: number, g: Grade): number => clamp(W[7] * firstDiffic
 
 export function review(c: Card | undefined, g: Grade, at: number): Card {
   if (!c) return { s: Math.max(W[g - 1], 0.1), d: clamp(firstDifficulty(g), 1, 10), at, seen: 1, lapses: g === 1 ? 1 : 0 };
-  const days = Math.max(0, (at - c.at) / DAY), d = nextDifficulty(c.d, g);
+  const days = Math.max(0, practiceIndex(at) - practiceIndex(c.at)), d = nextDifficulty(c.d, g);
   let s: number;
   if (days < 1) {
     // Again on the same day: a small push, never a step back for a right answer.

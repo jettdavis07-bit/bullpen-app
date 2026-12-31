@@ -13,7 +13,7 @@
  * A big thing has one time for all of it, so there the newest version wins as a whole.
  */
 import type { Db, DbError, DocSnap, QuerySnap } from './platform';
-import { today, type Day } from './time';
+import { practiceDay as dayFrom, today, type Day } from './time';
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 export type Cell = readonly [at: number, value: Json];
@@ -785,4 +785,3 @@ export function kit(store: Store) {
   }
   return { record, shelf, parts, journal, drawer };
 }
-const dayFrom = (at: number): Day => { const d = new Date(at - 4 * 3_600_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

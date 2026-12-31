@@ -6,7 +6,7 @@ import { pack, think, unpack, type Mind, type Packed, type Start, type Sure, typ
 import { framed, use as capability } from './platform';
 import { deviceDisk, kit as makeKit, Store, type Source, type SyncState } from './store';
 import type { SkillId, TopicId } from './skills';
-import { dayOf, HOUR, MINUTE, moment, now, today, type Day } from './time';
+import { practiceDay, HOUR, MINUTE, moment, now, today, type Day } from './time';
 
 export const store = new Store();
 export const kit = makeKit(store);
@@ -114,7 +114,7 @@ export function nextDate(kinds?: DateItem['kind'][]): (DateItem & { id: string }
 /** Minutes of answering, by day, for a quiet record. Nothing in the app ever points at an empty day. */
 export function minutesByDay(m: Mind = mind()): Map<Day, number> {
   const by = new Map<Day, number>();
-  for (const a of m.attempts) { const d = dayOf(a.at - 4 * HOUR); by.set(d, (by.get(d) ?? 0) + Math.min(a.ms, 600_000) / 60_000); }
+  for (const a of m.attempts) { const d = practiceDay(a.at); by.set(d, (by.get(d) ?? 0) + Math.min(a.ms, 600_000) / 60_000); }
   return by;
 }
 

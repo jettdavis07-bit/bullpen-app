@@ -12,8 +12,8 @@ import { clamp, median } from './num';
 import { Rng } from './rng';
 import { ALL_SKILLS, skill, topicOf, type SkillId, type TopicId } from './skills';
 
-export type Why = 'warm' | 'due' | 'weak' | 'new' | 'win' | 'look' | 'pick';
-export const WHY: Record<Why, string> = { warm: 'An easy one first', due: 'Due again', weak: 'Asked often, still shaky', new: 'New', win: 'You can do this one', look: 'Seeing where you stand', pick: 'You picked this' };
+export type Why = 'warm' | 'due' | 'weak' | 'new' | 'win' | 'look' | 'pick' | 'level' | 'keep';
+export const WHY: Record<Why, string> = { warm: 'An easy one first', due: 'Due again', weak: 'Asked often, still shaky', new: 'New', win: 'You can do this one', look: 'Seeing where you stand', pick: 'You picked this', level: 'At your level', keep: 'Keeping it fresh' };
 
 export interface Planned { item: CatalogItem; seed: number; why: Why; /** Ask a question as multiple choice. */ quick: boolean; /** Seconds we expect it to take this person. */ seconds: number }
 
@@ -54,7 +54,7 @@ export function plan(o: PlanOptions): Planned[] {
   const seconds = (c: CatalogItem, quick: boolean) => (quick ? 35 : c.seconds) * speed;
   const p = (c: CatalogItem) => chance(sk(c.skills[0]), c.level);
   /** A skill is open once the ones before it have been met, unless it was asked for by name. */
-  const open = (id: SkillId) => !!o.only?.skill || sk(id).tries > 0 || skill(id).after.every((a) => { const s = mind.skills.get(a as SkillId); return !s || s.tries > 0 && strength(s) > 0.42 || strength(s) > 0.62; });
+  const open = (id: SkillId) => !!o.only?.skill || canPractice(mind, id);
   const jitter = () => 0.85 + rng.next() * 0.3;
 
   if (!mind.attempts.length && !o.only) return firstLook(pool, rng, budget, weights, o.start ?? 'some');
@@ -62,23 +62,39 @@ export function plan(o: PlanOptions): Planned[] {
   const days = o.daysLeft ?? 60, fresh = days <= 2 ? 0 : days <= 7 ? 0.1 : 0.22;
   type Scored = { c: CatalogItem; score: number; why: Why };
   const due: Scored[] = [], weak: Scored[] = [], brandNew: Scored[] = [], easy: Scored[] = [];
+  const available = new Map(pool.map(c => [c.item, c]));
+  const last = new Map(mind.attempts.map(a => [a.item, a]));
+  const misses = new Map<string, number>();
+  for (const a of mind.attempts) misses.set(a.item, a.right ? 0 : (misses.get(a.item) ?? 0) + 1);
+  const reserveCards: Scored[] = [];
+  const confident = mind.attempts.slice(-20).filter(a => a.right && !a.hints).length >= 15;
   for (const c of pool) {
     const id = c.skills[0], s = sk(id), card = mind.cards.get(c.item), w = (weights.get(id) ?? skill(id).asks ** 1.7) * (0.6 + 0.1 * c.asks), chanceNow = p(c), fits = 1 - Math.abs(chanceNow - SWEET);
     if (card) {
       const r = recallAt(card, o.now), idle = (o.now - card.at) / 3_600_000;
-      if (r < TARGET && idle > 6) due.push({ c, why: 'due', score: (TARGET + 0.05 - r) * w * (r < 0.3 ? 0.7 : 1) * jitter() });
-      if (r >= TARGET || idle <= 6) { if (chanceNow > 0.8) easy.push({ c, why: 'warm', score: chanceNow * jitter() }); continue; }
+      const next = c.type === 'drill' && c.level < 3 ? available.get(c.item.slice(0, -1) + (c.level + 1)) : undefined;
+      if (idle < 96 && (misses.get(c.item) ?? 0) >= 3 && !o.only) continue;
+      if (next && last.get(next.item)?.right && last.get(c.item)?.right) continue;
+      if (r < TARGET && idle > 6) {
+        const promote = next && last.get(c.item)?.right && chanceNow > 0.75 && !mind.cards.has(next.item) && days > 2;
+        const urgent = days <= 2 && !last.get(c.item)?.right;
+        due.push({ c: promote ? next : c, why: 'due', score: (urgent ? 100 : 0) + (promote ? 1.5 : 0) + (TARGET + 0.05 - r) * w * (r < 0.3 ? 0.7 : 1) * jitter() });
+      } else {
+        reserveCards.push({ c, why: 'keep', score: w * fits * (1 - r) * jitter() });
+        if (chanceNow > 0.8 && idle > 6) easy.push({ c, why: 'warm', score: chanceNow * jitter() });
+      }
+      continue;
     }
-    if (chanceNow > 0.82 && s.tries) easy.push({ c, why: 'warm', score: (chanceNow + (card ? 0 : 0.1)) * jitter() });
+    if (chanceNow > 0.82 && s.tries) easy.push({ c, why: 'warm', score: fits * jitter() });
     const early = open(id) ? 1 : 0.2; // working through one topic, the later skills are allowed, just not first
     if (early < 1 && !o.only) continue;
     const st = standing(s);
-    if (st === 'untried') { if (c.level === 1 || chanceNow > 0.55 || o.only) brandNew.push({ c, why: 'new', score: early * w * fits * (c.level === 1 ? 1.3 : 1) * jitter() }); }
-    else if (!card && st !== 'strong') weak.push({ c, why: strength(s) < 0.6 ? 'weak' : 'pick', score: early * w * (1 - strength(s)) * fits * jitter() });
-    else if (!card) weak.push({ c, why: 'pick', score: 0.15 * w * fits * jitter() });
+    if (st === 'untried') { if (c.level === 1 || chanceNow > 0.55 || o.only) brandNew.push({ c, why: 'new', score: early * w * fits * (c.level === 1 && chanceNow < 0.8 ? 1.3 : 1) * (o.daysLeft != null && c.asks === 5 ? 2 : 1) * jitter() }); }
+    else if (!card && st !== 'strong') weak.push({ c, why: strength(s) < 0.6 ? 'weak' : o.only ? 'pick' : 'level', score: early * w * (1 - strength(s)) * fits * jitter() });
+    else if (!card) weak.push({ c, why: o.only ? 'pick' : 'level', score: 0.15 * w * fits * jitter() });
   }
   const by = (a: Scored, b: Scored) => b.score - a.score;
-  for (const l of [due, weak, brandNew, easy]) l.sort(by);
+  for (const l of [due, weak, brandNew, easy, reserveCards]) l.sort(by);
 
   const out: Planned[] = [], used = new Set<string>(), usedDrill = new Set<string>(), perSkill = new Map<SkillId, number>();
   let left = budget, spoken = 0, newSkill: SkillId | null = null;
@@ -98,13 +114,17 @@ export function plan(o: PlanOptions): Planned[] {
   const take = (l: Scored[], ok: (x: Scored) => boolean = () => true, why?: Why): boolean => { for (const x of l) if (ok(x) && add(x, why ?? x.why)) return true; return false; };
 
   // Start with something short that they can do.
-  take(easy, (x) => seconds(x.c, false) <= 60 * speed, 'warm') || take([...weak, ...brandNew], (x) => x.c.level === 1 && x.c.kind !== 'recall' && x.c.seconds <= 60, 'warm');
+  if (days > 2 || !(due.length || reserveCards.length)) {
+    const short = (x: Scored) => x.c.seconds <= 60 && x.c.kind !== 'recall';
+    if (confident) take([...weak, ...easy], x => short(x) && x.c.level > 1 && p(x.c) >= 0.65, 'warm');
+    if (!out.length) take(easy, short, 'warm') || take([...weak, ...brandNew], x => x.c.level === 1 && short(x));
+  }
   const reserve = Math.min(60, budget * 0.15);
   for (let guard = 0; left > reserve && guard < 200; guard++) {
     const done = budget - left, share = (w: Why[]) => out.filter((x) => w.includes(x.why)).reduce((a, x) => a + x.seconds, 0) / Math.max(1, done);
     const wantNew = share(['new']) < fresh && brandNew.length > 0, wantDue = share(['due']) < 0.45;
     const isNew = (x: Scored) => { const id = x.c.skills[0]; return !newSkill || newSkill === id || o.minutes >= 20 || !!o.only; };
-    const got = (wantDue && take(due)) || (wantNew && take(brandNew, isNew) && ((newSkill ??= out[out.length - 1].item.skills[0]), true)) || take(weak) || take(due) || (fresh > 0 && take(brandNew, isNew)) || take(brandNew) || take(easy, undefined, 'pick');
+    const got = (days <= 2 && (take(due) || take(reserveCards))) || (wantDue && take(due)) || (wantNew && take(brandNew, isNew) && ((newSkill ??= out[out.length - 1].item.skills[0]), true)) || take(weak) || take(due) || (fresh > 0 && take(brandNew, isNew)) || take(brandNew) || take(reserveCards) || take(easy, undefined, o.only ? 'pick' : 'keep');
     if (!got) break;
   }
   return arrange(out, p, rng);
@@ -119,6 +139,17 @@ function arrange(xs: Planned[], p: (c: CatalogItem) => number, rng: Rng): Planne
     out.push(middle.splice(Math.max(0, j), 1)[0]);
   }
   return [...out, p(last.item) > 0.6 ? { ...last, why: last.why === 'due' ? 'due' : 'win' } : last];
+}
+
+/** How many other skills depend on this one, directly or through another skill. */
+const reach = new Map<string, number>();
+export function foundations(id: string): number {
+  if (!reach.has(id)) {
+    const seen = new Set([id]);
+    for (const from of seen) for (const s of ALL_SKILLS) if (s.after.some(a => a === from)) seen.add(s.id);
+    reach.set(id, seen.size - 1);
+  }
+  return reach.get(id)!;
 }
 
 /** How many skills come before this one, one after the other. */
@@ -141,7 +172,7 @@ function firstLook(pool: readonly CatalogItem[], rng: Rng, budget: number, weigh
   const seen = new Set<SkillId>();
   for (let round = 0; left > 20 && round < 6; round++) for (const t of topics) {
     if (left <= 20) break;
-    const level = levels[round % levels.length], xs = short.filter((c) => topicOf(c.skills[0]) === t && !seen.has(c.skills[0]) && c.level === level);
+    const level = levels[(out.length + round) % levels.length], xs = short.filter((c) => topicOf(c.skills[0]) === t && !seen.has(c.skills[0]) && c.level === level);
     if (!xs.length) continue;
     const taps = xs.filter((c) => c.kind === 'choice' || c.quick); // the first one of all only takes a tap
     const c = rng.weighted(out.length || !taps.length ? xs : taps, (x) => (weights.get(x.skills[0]) ?? 0.1) * x.asks ** 1.5 * (x.kind === 'choice' || x.quick ? 1.5 : 1) * (start === 'new' && depth(x.skills[0]) ? 0.4 : 1)), quick = c.type === 'question', s = quick ? 35 : c.seconds;
@@ -154,6 +185,13 @@ function firstLook(pool: readonly CatalogItem[], rng: Rng, budget: number, weigh
 
 const OPTIONAL = new Set<TopicId>(['energy', 'founder']);
 const isOptional = (t: TopicId): boolean => OPTIONAL.has(t);
+
+export function canPractice(mind: Mind, id: SkillId): boolean {
+  return !!mind.skills.get(id)?.tries || skill(id).after.every(a => {
+    const s = mind.skills.get(a as SkillId);
+    return !s || s.tries >= 8 || s.tries > 0 && strength(s) > 0.42 || strength(s) > 0.62;
+  });
+}
 
 /** The one skill to look at next, for a suggestion in words. */
 export function nextSkill(mind: Mind, also: readonly TopicId[] = []): SkillId {

@@ -3,8 +3,8 @@ import { useRef, useState } from 'preact/hooks';
 import { dates } from '~/core/app';
 import { many } from '~/core/fmt';
 import { go, router } from '~/core/router';
-import { shortDay, today, weekday } from '~/core/time';
-import { Button, LinkButton, Menu } from '~/ui/controls';
+import { isDay, shortDay, today, weekday } from '~/core/time';
+import { Button, LinkButton, Menu, TextInput } from '~/ui/controls';
 import { openDialog, toast } from '~/ui/dialogs';
 import { useSource, useTick, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
@@ -46,7 +46,7 @@ function List({ all }: { all: readonly Firm[] }) {
       {!all.length && <p class="soft">Already keep a list in a spreadsheet? <LinkButton onClick={() => go('bring')}>Bring it in</LinkButton></p>}
       {name ? <ul class="skill-rows found">{found.map((f) => <Row key={f.id} e={{ firm: f, next: null }} stage />)}{!found.length && <li class="soft">No firm here by that name yet.</li>}</ul> : (
         <div class="topics board">
-          {loose.map((d) => <p key={d.id} class="loose"><span>{d.title}{d.firm ? ` with ${d.firm}` : ''} on {weekday(d.day)}, {shortDay(d.day)}. {d.firm ? 'This firm is not on your list yet.' : 'Which firm is it with?'}</span> <LinkButton onClick={() => { if (d.firm) { const id = addFirm({ name: d.firm, stage: d.kind === 'interview' ? 'interviewing' : 'talking' }); go('firm', id); } else void whose(d.id, d.kind === 'interview'); }}>{d.firm ? 'Add it' : 'Say which'}</LinkButton></p>)}
+          {loose.map((d) => <p key={d.id} class="loose"><span>{d.title}{d.firm ? ` with ${d.firm}` : ''} on {weekday(d.day)}, {shortDay(d.day)}. {d.firm ? 'This firm is not on your list yet.' : 'Which firm is it with?'}</span> <LinkButton onClick={() => { if (d.firm) { const id = addFirm({ name: d.firm, stage: d.kind === 'interview' ? 'interviewing' : 'talking' }); go('firm', id); } else void whose(d.id, d.kind === 'interview'); }}>{d.firm ? 'Add it' : 'Say which'}</LinkButton> <LinkButton onClick={() => void openDialog('Change the date', close => <ChangeDay id={d.id} day={d.day} close={close} />)}>Change the date</LinkButton></p>)}
           {b.soon.length > 0 && <Group name="Next up" rows={b.soon} stage />}
           {b.groups.map((g) => <Group key={g.stage} name={g.name} rows={g.rows} />)}
           {b.closed.length > 0 && <details class="closed"><summary><span>Closed, {many(b.closed.length, 'firm')}</span><Icon name="down" size={18} /></summary><ul class="skill-rows">{b.closed.map((e) => <Row key={e.firm.id} e={e} />)}</ul></details>}
@@ -81,6 +81,16 @@ function Row({ e: { firm: f, next }, stage, first }: { e: Entry; stage?: boolean
       {stage && <span class="firm-stage">{stageName(f.stage)}</span>}
     </button></li>
   );
+}
+
+function ChangeDay({ id, day, close }: { id: string; day: string; close(): void }) {
+  const [value, set] = useState(day);
+  return <div class="stack">
+    <h2>Change the date</h2>
+    <TextInput type="date" label="Day" value={value} onInput={set} />
+    <div class="row"><Button kind="main" disabled={!isDay(value)} onClick={() => { dates.patch(id, { day: value }); close(); }}>Save</Button>
+      <Button onClick={close}>Cancel</Button></div>
+  </div>;
 }
 
 /** Asks which firm a day belongs to. */

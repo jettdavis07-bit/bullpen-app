@@ -5,6 +5,7 @@
  * Each answer moves the level a little and narrows the doubt. Time away widens the doubt again and lets the level sink slowly.
  * It is worked out from the answers every time, never saved, so it can be improved later without losing anyone's history.
  */
+import { practiceIndex } from './time';
 import { clamp, sigmoid } from './num';
 import { readItem, type Level } from './exercise';
 import { review, type Card, type Grade } from './memory';
@@ -100,13 +101,17 @@ export interface Mind {
 export interface MindOptions { at: number; start?: Start; /** Expected seconds per item, to tell quick from slow. */ seconds?: (item: string) => number | undefined }
 
 export function think(attempts: readonly Attempt[], o: MindOptions): Mind {
-  const base = PRIOR[o.start ?? 'some'], cards = new Map<string, Card>();
+  const base = PRIOR.some + (PRIOR[o.start ?? 'some'] - PRIOR.some) * 30 / (30 + attempts.length), cards = new Map<string, Card>();
   for (const a of attempts) cards.set(a.item, review(cards.get(a.item), gradeOf(a, o.seconds?.(a.item)), a.at));
   // Two passes. The first asks how this person is doing overall and topic by topic; the second starts every skill from there,
   // so seven answers on a new skill are read in the light of the five hundred before them.
   const first = pass(attempts, o.at, () => base), lean = new Map<TopicId, number>();
   const tried = [...first.values()].filter((s) => s.tries), pull = (xs: typeof tried, from: number, weight: number) => (xs.length ? xs.reduce((a, s) => a + s.mu - from, 0) / (xs.length + weight) : 0);
-  const overall = base + pull(tried, base, 5);
+  const means = TOPICS.flatMap(t => {
+    const xs = tried.filter(s => topicOf(s.id) === t.id);
+    return xs.length ? [pull(xs, base, 1)] : [];
+  });
+  const overall = base + means.reduce((sum, x) => sum + x, 0) / (means.length + 2);
   for (const t of TOPICS) lean.set(t.id, clamp(overall + pull(tried.filter((s) => topicOf(s.id) === t.id), overall, 3), base - 1.5, base + 2.4));
   const prior = (id: SkillId) => lean.get(topicOf(id))!, last = pass(attempts, o.at, prior), skills = new Map<SkillId, SkillState>();
   for (const { id } of ALL_SKILLS) skills.set(id, last.get(id) ?? { id, mu: prior(id), v: DOUBT, tries: 0, right: 0, last: null, days: 0, ms: 0 });
@@ -135,7 +140,7 @@ function pass(attempts: readonly Attempt[], at: number, prior: (id: SkillId) => 
     s.last = a.at;
     if (i > 0) return;
     s.tries++; s.right += a.right ? 1 : 0; s.ms += a.ms;
-    const day = Math.floor((a.at - 4 * 3_600_000) / DAY);
+    const day = practiceIndex(a.at);
     if (day !== dayKey.get(id)) { dayKey.set(id, day); s.days++; }
   });
   for (const s of skills.values()) age(s, at);
@@ -184,8 +189,11 @@ export function readiness(m: Mind, also: readonly TopicId[] = [], of = 12): Read
   const at = (q: number) => { let c = 0; for (let i = 0; i <= of; i++) { c += spread[i]; if (c >= q) return i; } return of; };
   const target = { mu: 1.6, v: 0.25 };
   const gains = pool.map((p) => ({ id: p.id, gain: (p.weight / total) * Math.max(0, strength(target) - strength(m.skills.get(p.id)!)) * of })).sort((a, b) => b.gain - a.gain);
-  const seen = pool.filter((p) => m.skills.get(p.id)!.tries > 0).reduce((a, p) => a + p.weight, 0) / total;
-  return { expect: expect * of, of, low: at(0.1), high: at(0.9), spread, known: m.attempts.length >= 20 && seen > 0.15, gains };
+  const tried = pool.filter(p => m.skills.get(p.id)!.tries > 0);
+  const breadth = new Set(tried.map(p => topicOf(p.id))).size;
+  const answers = tried.reduce((sum, p) => sum + m.skills.get(p.id)!.tries, 0);
+  const seen = tried.reduce((a, p) => a + p.weight, 0) / total;
+  return { expect: expect * of, of, low: at(0.1), high: at(0.9), spread, known: answers >= 20 && breadth >= 3 && seen > 0.15, gains };
 }
 
 /** Were you as right as you felt? One row per level of confidence that has been used. */

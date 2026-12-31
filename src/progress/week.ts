@@ -40,7 +40,7 @@ function whatYouDid(xs: readonly Attempt[], finished: ReturnType<typeof did>): s
   return `In the last seven days you ${answered}${things.length ? `${answered ? (mostly ? ', and ' : ' and ') : ''}finished ${list(things)}` : ''}.`;
 }
 function whereThatLeaves(m: Mind, now: Readiness, then: Readiness | null): string {
-  if (!now.known) return m.attempts.length < FIRST ? `${m.attempts.length ? many(FIRST - m.attempts.length, 'more answer', 'more answers') : `${FIRST} answers`} and this page can say how an interview would go.` : 'So far the answers are all on a few topics. A mixed warm-up would let this page say how an interview would go.';
+  if (!now.known) return m.attempts.length < FIRST ? `${m.attempts.length ? many(FIRST - m.attempts.length, 'more answer', 'more answers') : `${FIRST} answers`}, on three topics or more, and this page can say how an interview would go.` : 'So far the answers are all on a few topics. A mixed warm-up would let this page say how an interview would go.';
   const a = plain(now.expect, 0), b = then?.known ? plain(then.expect, 0) : null;
   return `If the interview were today, you would get about ${a} of ${now.of}${b == null ? '' : +a > +b ? `, up from ${b} a week ago` : +a < +b ? `, down from ${b} a week ago` : ', the same as a week ago'}.`;
 }

@@ -44,7 +44,7 @@ describe('Progress, for', () => {
     if (now.known) {
       expect(top).toBe(verdict(p));
       expect(words(document.querySelector('.prog-now'))).toBe(`If the interview were today, you would get about ${Math.round(now.expect)} of 12 technical questions right, and most likely between ${now.low} and ${now.high}.`);
-    } else expect(top).toMatch(xs.length < 20 ? /^(20|\d+|[A-Z][a-z]+) (more )?answers? and this page can say\.$/ : /^Your answers are all on a few topics so far\.$/);
+    } else expect(top).toMatch(xs.length < 20 ? /^(Answer 20 questions to find out|[A-Z][a-z-]+ more answers? to reach the first 20)\.$/ : /^Try a wider mix of questions\.$/);
     // Everything else is there when there is something to say, and says what is missing when there is not.
     expect(!!part('What moved it')).toBe(now.known);
     const raise = part('What would raise it most'), adds = now.gains.filter((g) => g.gain >= 0.05);
@@ -160,7 +160,7 @@ describe('a press away', () => {
   });
   it('works for someone who has read a lesson and answered nothing', () => {
     me.set({ minutes: 20 }); done.put('lesson:acct.link', { kind: 'lesson', at: AT - 3_600_000, times: 1 }); open([]); reads('one lesson'); speaks('one lesson');
-    expect(all('.week p').map(words)).toEqual(['In the last seven days you finished 1 lesson.', '20 answers and this page can say how an interview would go.']); expect(words(part('What you have done'))).toContain('1 lesson');
+    expect(all('.week p').map(words)).toEqual(['In the last seven days you finished 1 lesson.', '20 answers, on three topics or more, and this page can say how an interview would go.']); expect(words(part('What you have done'))).toContain('1 lesson');
     press(button(/^Next: a warm-up, 5 min$/)); expect(running.get()).toMatchObject({ look: true, title: 'Where you stand' });
   });
   it('shows the newest glass first, and any other they pick', () => {

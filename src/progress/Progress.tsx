@@ -61,8 +61,8 @@ function Answer({ m, now, who, has }: { m: Mind; now: Readiness; who: Me; has: R
     <section class="prog-top on-field"><div class="prog-top-in">
       <div class="prog-words">
         <p class="prog-ask">Would you pass?</p>
-        <h1>{left > 0 ? `${cap(count(left))} ${first ? 'answers' : left === 1 ? 'more answer' : 'more answers'} and this page can say.` : 'Your answers are all on a few topics so far.'}</h1>
-        <p class="prog-sub">{first ? 'It works out how an interview would go today, and how sure it is of that.' : left > 0 ? 'Until then, everything below is already worked out from what you have answered.' : 'An interview goes wider than that. A mixed warm-up would let this page say how one would go.'}</p>
+        <h1>{first ? `Answer ${FIRST} questions to find out.` : left > 0 ? `${cap(count(left))} ${left === 1 ? 'more answer' : 'more answers'} to reach the first ${FIRST}.` : 'Try a wider mix of questions.'}</h1>
+        <p class="prog-sub">An estimate takes at least 20 answers across three or more interview topics. A mixed warm-up helps cover the questions interviewers ask most.</p>
         <div class="row"><Button kind="main" size="l" onClick={goWarm}>{warmLabel}</Button></div>
       </div>
     </div></section>

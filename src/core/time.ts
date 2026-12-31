@@ -11,7 +11,23 @@ const two = (n: number): string => String(n).padStart(2, '0');
 
 export const dayOf = (t: number | Date): Day => { const d = new Date(t); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 /** A day runs until 4 in the morning, so a late night belongs to the day it started. */
-export const today = (): Day => dayOf(now() - 4 * HOUR);
+/** Consecutive answers usually fall in the same local practice day. */
+let begins = 0, ends = 0, index = 0;
+export function practiceIndex(at: number): number {
+  if (at >= begins && at < ends) return index;
+  const d = new Date(at);
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  begins = d.setHours(4, 0, 0, 0);
+  index = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;
+  ends = d.setDate(d.getDate() + 1);
+  return index;
+}
+export function practiceDay(at: number): Day {
+  const d = new Date(at);
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  return dayOf(d);
+}
+export const today = (): Day => practiceDay(now());
 export const noon = (day: Day): Date => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 export const addDays = (day: Day, n: number): Day => { const d = noon(day); d.setDate(d.getDate() + n); return dayOf(d); };
 export const daysBetween = (a: Day, b: Day): number => Math.round((noon(b).getTime() - noon(a).getTime()) / DAY);

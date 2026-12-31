@@ -282,7 +282,7 @@ Where: Spreadsheet models, a very large sheet
 
 What already worked well: Sessions keep their time. What is planned is 85 to 113% of what the button says for 5, 10 and 20 minutes, and answering took about 1.05 times the label on average, for quick and for slow people (the plan learns their pace). Coming back after three weeks is gentle. 37 to 47 of 39 to 49 questions are due that day, and the session is still five minutes, with about a quarter of it new. The number fell by 0.1 to 0.2 only, and nothing on the page scolds. The number is calm and fair within a topic. In 3,300 sessions with every answer right it never fell once, and for people who come daily it moves by at most 0.6 of 12 from one day to the next. No question came twice in one session (0 of 7,004 sessions), and two questions in a row on the same topic are rare. A strong student who says 'I have been studying' gets a good mix (about 24% warm-ups, 38% interview level, 38% hard follow-ups on days 61 to 90) and goes from about 9.1 to 10.9 of 12. Progress has the right words for somebody who only did one small topic ('Your answers are all on a few topics so far. An interview goes wider than that.'). Findings 1 and 11 are about the places that do not use them.
 
-### months-1: serious
+### months-1: serious. **Done.** Estimate requires 20 counted answers, three primary topics and over 15% weighted coverage. Topics share influence on the starting estimate.
 
 Where: #today and #progress, laptop
 
@@ -292,7 +292,7 @@ Where: #today and #progress, laptop
 - Why: src/core/mastery.ts 107-112: the average over all topics is taken over skills, so 13 accounting skills lift every other topic. 188: 'known' asks only for 20 answers and 15% of the weight, and accounting alone is 26%.
 - A way to fix it: Take the overall average over topics instead of skills, and pull it towards the start by the number of topics tried. Call the number known only once the answers cover at least three topics (or 40% of the weight). Until then show the sentence Progress already has.
 
-### months-2: serious
+### months-2: serious. **Done.** Due drills advance when the easier answer went right and has over a 75% predicted chance. See the 90-day comparison in the H2 report.
 
 Where: #today, the five-minute warm-up, laptop
 
@@ -302,7 +302,7 @@ Where: #today, the five-minute warm-up, laptop
 - Why: src/core/planner.ts 101-107. A five-minute session has 4 or 5 places: one easy, about half for what is due (at the same level again), one new topic (level 1). The list 'weak', where the next level waits, gets 5 to 13% of the questions.
 - A way to fix it: When a drill comes back because it is due, its level is likely to go right (over 75%) and the next level was never asked, ask the next level in its place; and let the easier level rest once the harder one has gone right. Tried on a copy with the change of finding 3: first interview-level question on day 4 to 9 in all 8 lives, 71 to 82% warm-ups on days 15 to 30, the first hard follow-up on day 12 to 59, still 78 to 84% right, still 51 to 56 of 56 topics met. With the interview in 21 days, all 8 lives meet interview level (day 4 to 13). Keeping one place free for level 2 instead goes further (38 to 51% on days 15 to 30) but costs new topics: 25 to 54 of 56 in 90 days.
 
-### months-3: worth fixing
+### months-3: worth fixing. **Done.** A review uses local calendar days turning at 4 a.m.
 
 Where: #session, any device
 
@@ -312,7 +312,7 @@ Where: #session, any device
 - Why: src/core/memory.ts 25 and 27: days = (at - c.at) / DAY, and under 1.0 it counts as 'again on the same day', which gives almost nothing for a right answer.
 - A way to fix it: Count calendar days in the person's own time, with the day ending at 4 in the morning as in src/core/time.ts today(). On a copy the longest run of days with the same question fell from 3 to 7 down to 2 to 6 (five minutes a day) and from 3 to 6 down to 2 to 3 (strong).
 
-### months-4: worth fixing
+### months-4: worth fixing. **Done.** The date on Today opens Firms, with a date editor for unassigned interviews.
 
 Where: #today, #firms and every other page, laptop
 
@@ -322,7 +322,7 @@ Where: #today, #firms and every other page, laptop
 - Why: src/today/Today.tsx 39 (text only), src/firms/Firms.tsx 49 (a date without a firm only offers 'Say which').
 - A way to fix it: Make the sentence on Today a button that opens the form for the date, and put 'Change the date' next to 'Say which' on Firms.
 
-### months-5: worth fixing
+### months-5: worth fixing. **Done.** An interview today gets a direct button. The lesson and the longer task wait.
 
 Where: #today and #firms on the day of the interview, laptop
 
@@ -332,7 +332,7 @@ Where: #today and #firms on the day of the interview, laptop
 - Why: src/today/Today.tsx 39, 42 and 57-63: nothing there looks at whether the interview is today. src/firms/Firms.tsx 25-26 opens the page for the day only from Firms.
 - A way to fix it: On the day, make 'Interview with ... is today' the main button and lead to that page (or to 'Say which' if there is no firm), and leave out 'What would raise it most', the lesson and the longer thing. The day after, ask how it went.
 
-### months-6: worth fixing
+### months-6: worth fixing. **Done.** Automatic choices say At your level or Keeping it fresh.
 
 Where: #session, the line above the question, any device
 
@@ -342,7 +342,7 @@ Where: #session, the line above the question, any device
 - Why: src/core/planner.ts 77, 78 and 107 use the reason 'pick' for whatever is neither shaky nor due; 16 gives it the words. src/practice/Session.tsx 62 shows them.
 - A way to fix it: Give these a reason of their own ('At your level' on 77 and 78, 'Keeping it fresh' on 107), and keep 'pick' for sessions with o.only.
 
-### months-7: worth fixing
+### months-7: worth fixing. **Done.** Untried high-frequency skills have extra weight when an interview is scheduled. Time still limits coverage.
 
 Where: Welcome and #today, laptop
 
@@ -352,7 +352,7 @@ Where: Welcome and #today, laptop
 - Why: src/core/planner.ts 50: the ticked topic only makes the pool wider. 62: the days left only lower the share of new topics (0.1 in the last week, 0 in the last two days). Nothing looks ahead to what has never been asked, though 30 says 'more practice of what is asked most'.
 - A way to fix it: With a date set, let every skill asked in almost every interview, the ticked topic included, come at least once before the last two days: put those that were never asked first in the list of new ones, and lower 'fresh' only when there are none left.
 
-### months-8: worth fixing
+### months-8: worth fixing. **Done.** Today only suggests gains from skills that the planner can open.
 
 Where: #today, laptop
 
@@ -362,7 +362,7 @@ Where: #today, laptop
 - Why: src/today/Today.tsx 42 takes the largest gain from readiness(). The plan (src/core/planner.ts 104-107) never sees it, and for weak people it refuses the topic because the ones before it are shaky (57).
 - A way to fix it: Give the largest gain that is open one place in every session, and name on the first page only a topic that the planner would allow.
 
-### months-9: worth fixing
+### months-9: worth fixing. **Done.** The initial assessment loses half its weight after 30 answers.
 
 Where: Welcome and every page with the number
 
@@ -372,7 +372,7 @@ Where: Welcome and every page with the number
 - Why: src/core/mastery.ts 61, 103, 109 and 110: the start is the base for every topic for good, and the limits of each topic (base - 1.5 to base + 2.4) move with it.
 - A way to fix it: Let the start count as a few answers' worth and fade as real ones come in (for example, half its weight after 30 answers), or say on the welcome page that it matters. Let it be changed in Settings.
 
-### months-10: worth fixing
+### months-10: worth fixing. **Done.** The last two days prioritize misses and existing cards.
 
 Where: #today, the last evening before the interview
 
@@ -382,7 +382,7 @@ Where: #today, the last evening before the interview
 - Why: src/core/planner.ts 62: with two days or less, 'fresh' is 0, but that only keeps out new topics. Questions never asked on topics that were met before come through the list 'weak' (77, 78).
 - A way to fix it: With two days or less: open misses first, then what is due, and leave out what has no card yet as long as there is anything else.
 
-### months-11: worth fixing
+### months-11: worth fixing. **Done.** The estimate explains the minimum number of answers and topic breadth.
 
 Where: #today and the end of every session, laptop
 
@@ -392,7 +392,7 @@ Where: #today and the end of every session, laptop
 - Why: src/today/Today.tsx 41 and src/practice/Session.tsx 105 show the same sentence for 'too few answers' and for 'too few topics' (src/core/mastery.ts 188).
 - A way to fix it: From 20 answers on, use the sentence of src/progress/Progress.tsx: 'Your answers are all on a few topics so far. A mixed warm-up would let this page say how an interview would go.'
 
-### months-12: worth fixing
+### months-12: worth fixing. **Done.** Foundational skills rank by how many others build on them.
 
 Where: The end of the first session, and the lesson on the first page
 
@@ -402,7 +402,7 @@ Where: The end of the first session, and the lesson on the first page
 - Why: src/practice/Session.tsx 93 sorts by how many skills come before it (depth), then by how often it is asked. A skill that nothing builds on, with nothing before it, wins. src/core/planner.ts 159-162 (the lesson on the first page) does not look at it either.
 - A way to fix it: Sort the missed skills by how many others build on them, then by how often they are asked. That is one more small table next to depth().
 
-### months-13: worth fixing
+### months-13: worth fixing. **Done.** Three consecutive misses rest a card for four days in mixed practice.
 
 Where: #session, any device
 
@@ -412,7 +412,7 @@ Where: #session, any device
 - Why: src/core/planner.ts 69 brings back whatever is due, however often it has failed, and a missed question is due again by the next day. src/core/memory.ts 36 counts the failures (lapses), and nothing uses the count.
 - A way to fix it: After three misses in a row, take the level below (or, at warm-up level, show the lesson at the end of the session) and leave the question alone for four or five days.
 
-### months-14: worth fixing
+### months-14: worth fixing. **Done.** Eight attempts at each prerequisite open the next skill even after misses.
 
 Where: #today, the warm-up, for a weak student
 
@@ -422,7 +422,7 @@ Where: #today, the warm-up, for a weak student
 - Why: src/core/planner.ts 57: a skill opens only when every skill before it was tried and stands above 0.42, however long somebody has tried.
 - A way to fix it: Open a skill also after enough answers on the ones before it (say 8 on each), whatever the score.
 
-### months-15: worth fixing
+### months-15: worth fixing. **Done.** When due and new cards run out, other reviews compete on relevance and recall.
 
 Where: #today, the warm-up, once everything has been asked
 
@@ -432,7 +432,7 @@ Where: #today, the warm-up, once everything has been asked
 - Why: src/core/planner.ts 70 and 107: when nothing is due, the plan is filled from the list 'easy', which is sorted by the highest chance of a right answer.
 - A way to fix it: Fill it from everything that is not due, sorted by weight x fit x (1 - chance to recall). Tried on a copy: 26 to 27% warm-ups, 43 to 45% interview level and 28 to 31% hard follow-ups on days 31 to 90, and all 1,309 stay in turn.
 
-### months-16: small
+### months-16: small. **Not changed.** Keep the first unopened project in sequence for now. An unfinished project still comes first.
 
 Where: #today, the last row
 
@@ -442,7 +442,7 @@ Where: #today, the last row
 - Why: src/today/Today.tsx 82-101: nextListed() and nextModel() give the first one that was not opened, and only the coin between model and deal changes from day to day.
 - A way to fix it: If one has been shown on five days and not opened, show the next one, or choose the model by the topic that would raise the number most.
 
-### months-17: small
+### months-17: small. **Done.** Hall questions prefer unseen material and stay fixed for the day.
 
 Where: #today, the question in the hall
 
@@ -452,7 +452,7 @@ Where: #today, the question in the hall
 - Why: src/today/Hallway.tsx 21-24 draws from all questions with a seed made of the day, and never looks at what was asked before.
 - A way to fix it: Leave out whatever has a card in mind.cards, or was asked in the last 30 days.
 
-### months-18: small
+### months-18: small. **Done.** Skill days and progress use the same local cutoff as reviews.
 
 Where: Topic pages and Progress, any device
 

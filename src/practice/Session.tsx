@@ -6,7 +6,7 @@ import { catalog, finish, isDone, me, mind } from '~/core/app';
 import type { Exercise } from '~/core/exercise';
 import { many, minutes, plain } from '~/core/fmt';
 import { STANDING, standing } from '~/core/mastery';
-import { depth, WHY } from '~/core/planner';
+import { foundations, WHY } from '~/core/planner';
 import { newSeed } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
@@ -96,7 +96,7 @@ function Finish({ run }: { run: Run }) {
   /** After the first look: the lesson on what they missed that everything else stands on. */
   const lesson = useMemo(() => {
     if (!run.look) return undefined;
-    const of = new Map(catalog().map((c) => [c.item, c.skills[0]])), ids = missed.flatMap((l) => of.get(l.item) ?? []).sort((a, b) => depth(a) - depth(b) || skill(b).asks - skill(a).asks);
+    const of = new Map(catalog().map((c) => [c.item, c.skills[0]])), ids = missed.flatMap((l) => of.get(l.item) ?? []).sort((a, b) => foundations(b) - foundations(a) || skill(b).asks - skill(a).asks);
     return ids.flatMap((id) => lessonList.find((l) => l.id === id && !isDone('lesson', id)) ?? [])[0];
   }, [run.id]);
   useTitle('Done');

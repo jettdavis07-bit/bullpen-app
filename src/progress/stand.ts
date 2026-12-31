@@ -2,7 +2,7 @@
 import { chance, HEIGHT, type Attempt, type Mind, type SkillState } from '~/core/mastery';
 import { sigmoid } from '~/core/num';
 import { ALL_SKILLS, TOPICS, type Skill, type SkillId, type Topic } from '~/core/skills';
-import { dayOf, HOUR, type Day } from '~/core/time';
+import { practiceDay, type Day } from '~/core/time';
 
 /** 0 to 1. Eight times in ten the truth is between `low` and `high`. */
 export interface Likely { p: number; low: number; high: number }
@@ -29,7 +29,7 @@ export function byTopic(m: Mind, has: ReadonlySet<SkillId>): TopicStand[] {
 }
 
 /** The day an answer belongs to. A late night counts as the day it started. */
-export const dayAt = (at: number): Day => dayOf(at - 4 * HOUR);
+export const dayAt = (at: number): Day => practiceDay(at);
 /** How many answers there were by a moment. They are kept in order of time. */
 export function countBy(attempts: readonly Attempt[], at: number): number {
   let lo = 0, hi = attempts.length;
