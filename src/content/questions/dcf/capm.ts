@@ -15,7 +15,7 @@ export const questions: Question[] = [
     trap: 'Multiplying beta by the whole market return. If the market is expected to return 9%, beta goes on the 5% above the risk-free rate. Putting it on the 9% gives 14.8% in this example.',
     follow: [
       { ask: 'Is there another way to get it?', answer: 'Yes, from the dividend: next year’s dividend over the share price, plus its growth. A $2 dividend on a $40 share is 5%, and with 4% growth that makes 9%. It only works for companies with a steady dividend, so most people start with CAPM.' },
-      { ask: 'Which of the three inputs is hardest to pin down?', answer: 'The equity risk premium. The risk-free rate is on a screen and beta can be measured. Nobody can see what extra return investors expect, so it has to be estimated.' },
+      { ask: 'Which input of CAPM is hardest to pin down?', answer: 'The equity risk premium. The risk-free rate is on a screen and beta can be measured. Nobody can see what extra return investors expect, so it has to be estimated.' },
     ],
     options: [
       { text: 'Risk-free rate plus beta times the equity risk premium', correct: true, why: 'Beta scales only the extra return for owning shares.' },
@@ -106,7 +106,7 @@ export const questions: Question[] = [
     trap: 'Choosing the three-month bill because it is the safest. Its rate could double or halve within a year, and most of the cash you are discounting comes much later than that.',
     follow: [
       { ask: 'The company earns everything in Brazil. Do you still use US Treasuries?', answer: 'Only if the forecast is in dollars, and then I’d add something for the extra risk of the country. If the cash flows are in reais, the rate has to be a Brazilian one, because local inflation is in both.' },
-      { ask: 'Today’s yield, or an average of the last few years?', answer: 'Today’s. The valuation is as of today, and an investor could buy the bond today. In late December 2026 the ten-year paid about 5%, and I’d look it up again on the day. Some valuation firms use a smoothed rate when yields look unusually low, and they say so when they do.' },
+      { ask: 'Today’s yield, or an average of the last few years?', answer: 'Today’s. The valuation is as of today, and an investor could buy the bond today. I’d look it up on the day, because it can move by a point or more in a year. Some valuation firms use a smoothed rate when yields look unusually low, and they say so when they do.' },
     ],
   },
   {
@@ -139,8 +139,8 @@ export const questions: Question[] = [
     ],
     trap: 'Adding a point for size, a point for the big customer and a point for the new CEO. Each is a guess, and three extra points here take about 30% off the value.',
     follow: [
-      { ask: 'Would a $5bn company get one?', answer: 'A small one or none. In the published tables it shrinks as companies get bigger and is about zero for the largest.' },
-      { ask: 'If you leave it out, how do you show the risk?', answer: 'In the cash flows. If half of sales come from one customer, I’d run a case where that customer leaves and weight it by how likely that is. The client can look at that and tell me where I’m wrong.' },
+      { ask: 'Would you add anything for a $5bn company?', answer: 'A little or nothing. In the published tables the extra return shrinks as companies get bigger, and it’s about zero for the largest.' },
+      { ask: 'If you add nothing for size, how do you show the risk?', answer: 'In the cash flows. If half of sales come from one customer, I’d run a case where that customer leaves and weight it by how likely that is. The client can look at that and tell me where I’m wrong.' },
     ],
   },
   {

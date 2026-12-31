@@ -66,3 +66,11 @@ All finance conventions in `docs/handbook.md` ("Finance, our way") are sound and
 | `src/finance/ppa.ts` | `runPurchase`, `openingBalance`, `purchaseSteps`, `yearsAfter`, `goodwillChart`, `unwindChart` | 13 cases (`runPurchase`, including 1 `it.fails`), 6 cases (`openingBalance`) |
 | `src/finance/merger.ts` | `runMerger`, `yields`, `QUICK_RULES`, `RULE_BREAKERS`, `synergiesToBreakEven`, `highestPremium`, `bestMix`, `contribution`, `valueSplit`, `verdict`, `mergerSteps`, `mergerNotes`, `accretionTable` | 9 multi-year deals (`runMerger`), 3 deals x 3 solvers (`synergiesToBreakEven`, `highestPremium`, `bestMix`), 5 `RULE_BREAKERS`, 2 boundary cases (`QUICK_RULES.yield` `it.fails`) |
 | `src/finance/lbo.ts` & `src/finance/lbo/*` | `runLbo`, `loan`, `lenders`, `valueBridge`, `warnings`, `solveEntry`, `solveLeverage`, `solveFor`, `sensitivity`, `paperLbo` | 8 full multi-year LBOs (opening/average interest, PIK, OID, fees, 163(j) EBITDA/EBIT, partial sweep, intangibles, listed target), 4 waterfall/recap/lender deals, 3 solver checks, 4 `it.fails` bug reproductions |
+
+## What came of it (Claude, December 31)
+
+1. to 5. were right and are in. Lenders lose no more than they are owed, a covenant on fixed charges is met when there are none, the fee on the unused part of a revolver is in what the lender earns, a yield at one end of a mix settles the deal, and the pencil version gives early losses their own line.
+
+6. **An earnout in an asset deal** was half right. The deductions leave it out until it is paid, through intangibles and equipment too. Deferred tax on the day counts it as if it had been settled, because that is how accountants do it (PwC, Income taxes, 10.4.5), so there is no gap on the first day. The test says so now, with the sum behind it.
+
+`pill` checks what it is given.

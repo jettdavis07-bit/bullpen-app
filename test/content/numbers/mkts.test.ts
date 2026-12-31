@@ -321,7 +321,7 @@ describe('rates and the economy', () => {
       short: [$(100 - 80), $(stuck), $(both), $(20 / 0.1), $(both / 0.12, 0)],
       full: [$(110), off(80), off(cost), $(20), $(stuck), $(both), pct(1 - stuck / 20), $(15 * 1.1), $(1.5)],
       points: [$(stuck), $(both)],
-      follow: [$(both / 0.12, 0), $(both / (0.12 - 0.02)), `${pct(both / (0.12 - 0.02) / (20 / 0.1) - 1)} more than before`],
+      follow: [`${$(both)} growing 2% a year, at 12%, is worth ${$(both / (0.12 - 0.02))}`, `${pct(both / (0.12 - 0.02) / (20 / 0.1) - 1)} more than before`],
     });
   });
   it('06: five numbers', () => {

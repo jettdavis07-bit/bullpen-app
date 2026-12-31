@@ -70,7 +70,7 @@ it('lbo.basics-01: start to finish', () => {
   expect(1.2 ** 5).toBeCloseTo(2.5, 1);
   proves('lbo.basics-01', {
     short: [$(50 * 10), $(exitValue), $(out), 'two and a half times', `about ${pct(irr(equity, out), 0)}`], full: [$(500), $(exitValue), $(out), out / equity, pct(irr(equity, out), 0)], points: [`${out / equity}x`, pct(irr(equity, out), 0)], trap: [$(exitValue), exitValue / equity, $(out)],
-    follow: [`${$(out - equity)} of profit`, `${$(20 * 10)} from growth`, `${$(300 - 200)} from debt`, $(20), $(9 * 70), `is ${$(nine)}`, nine / equity, `about ${pct(irr(equity, nine))}`],
+    follow: [`puts in ${$(equity)} and gets back ${$(out)}`, `${$(20 * 10)} from growth`, `${$(300 - 200)} from debt`, $(20), $(9 * 70), `is ${$(nine)}`, nine / equity, `about ${pct(irr(equity, nine))}`, `${out / equity} times and about ${pct(irr(equity, out), 0)}`],
   }, ['$50m', '$300m', '$200m', '$100m', '$70m', '500', '200']);
 });
 
@@ -117,7 +117,7 @@ it('lbo.basics-08: a 20% fall', () => {
   for (const [name, k] of [['Debt to EBITDA', 'debt'], ['EBITDA to interest of $24m', 'cover'], ['Value at 10x', 'value'], ['Left for the fund', 'fund']] as const) expect(fullOf('lbo.basics-08')).toMatch(row(name, was[k], now[k], worse[k]));
   expect(300 / 40).toBe(7.5);
   expect(50 / 24).toBeCloseTo(2, 0);
-  proves('lbo.basics-08', { short: [$(50 * 0.8), 'seven and a half', (40 / 24).toFixed(1), now.value, now.fund, 'half of its money'], full: [was, now, worse].flatMap((v) => [v.debt, v.cover, v.value, v.fund]), trap: [`${$(500 - 400)} drop`], follow: [$(300 / 10), $(30 * 10), pct(1 - 30 / 50, 0)] }, ['20%', '$500m', '$50m', '$300m', '$24m', '$200m', '10x', '$30m']);
+  proves('lbo.basics-08', { short: [$(50 * 0.8), 'seven and a half', (40 / 24).toFixed(1), now.value, now.fund, 'half of its money'], full: [was, now, worse].flatMap((v) => [v.debt, v.cover, v.value, v.fund]), trap: [`${$(500 - 400)} drop`], follow: [$(300 / 10), $(30 * 10), pct(1 - 30 / 50, 0)], options: [`With ${pct(300 / 500, 0)} debt it falls by half`] }, ['20%', '$500m', '$50m', '$300m', '$24m', '$200m', '10x', '$30m']);
 });
 
 it('lbo.basics-09: who loses what', () => {
@@ -134,7 +134,7 @@ it('lbo.su-01: both sides of the table', () => {
   const uses = 500 + 15 + 10, debt = 200 + 100, equity = 25 + 200;
   expect(debt + equity).toBe(uses);
   expect(debt / 50).toBe(6);
-  proves('lbo.su-01', { short: [$(uses), $(debt), $(uses - debt - 25)], full: [$(uses), $(debt), $(equity), pct(equity / uses, 0)], follow: [pct(equity / uses, 0), `lose ${pct(1 - debt / 500, 0)} of its value`] }, ['$500m', '$15m', '$10m', '$25m', '$200m', '$100m', '$50m', '2026']);
+  proves('lbo.su-01', { short: [$(uses), $(debt), $(uses - debt - 25)], full: [$(uses), $(debt), $(equity), pct(equity / uses, 0)], follow: [pct(equity / uses, 0), `lose ${pct(1 - debt / 500, 0)} of its value`] }, ['$500m', '$15m', '$10m', '$25m', '$200m', '$100m', '$50m', /* The average share of equity in US buyouts: PitchBook LCD, as quoted by Axios on October 24, 2023. */ '41%', '2021', '2023']);
 });
 
 it('lbo.su-02: the size of the check', () => {
@@ -170,10 +170,12 @@ const CASH = (300 * 1.06 ** 5 - 200) / sum(range(5).map((i) => 1.06 ** i));
 
 it('lbo.su-05: lenders come back short', () => {
   expect(paydown(300, CASH, 0.06)).toBeCloseTo(200, 6);
-  const more = 700 - paydown(250, CASH, 0.06), note = 50 * 1.1 ** 5, seller = more - note, plan = 500;
+  const more = 700 - paydown(250, CASH, 0.06), note = 50 * 1.1 ** 5, plan = 500;
+  // The interest on the seller's note is added to it, and it lowers the tax bill each year all the same. The tax saved pays down the bank.
+  const bank = range(5).reduce((owed, i) => owed * 1.06 - CASH - 50 * 1.1 ** i * 0.1 * T, 250), seller = 700 - bank - note;
   const line = (name: string, put: number, back: number): void => expect(fullOf('lbo.su-05')).toMatch(row(name, $(put), $(back, 0), x(back / put), pct(irr(put, back), 0)));
   line('The plan, $300m of debt', 200, plan); line('A bigger check', 250, more); line('A seller note at 10%', 200, seller);
-  proves('lbo.su-05', { short: [`about ${pct(irr(200, plan), 0)} a year`, `about ${pct(irr(250, more), 0)}`, `near ${pct(irr(200, seller), 0)}`], full: [$(more, 0), $(seller, 0), x(more / 250), x(seller / 200), $(more - plan, 0), `about ${pct(irr(50, more - plan), 0)} a year`, $(note, 0)] }, ['$500m', '$300m', '$250m', '$50m', '$700m', '$200m', '2.5x', '20%', '10%', '6%', '$60m']);
+  proves('lbo.su-05', { short: [`about ${pct(irr(200, plan), 0)} a year`, `about ${pct(irr(250, more), 0)}`, `close to ${pct(irr(200, seller), 0)}`], full: [$(more, 0), $(seller, 0), x(more / 250), x(seller / 200), $(more - plan, 0), `about ${pct(irr(50, more - plan), 0)} a year`, $(note, 0), `costs ${pct(0.1 * (1 - T), 1)} a year`] }, ['$500m', '$300m', '$250m', '$50m', '$700m', '$200m', '2.5x', '20%', '10%', '6%', '$60m']);
 });
 
 it('lbo.su-06: the founder keeps some in', () => {
@@ -438,7 +440,7 @@ it('lbo.exit-02: a dividend from new debt', () => {
   expect(irrOf([-200, 0, 0, paid, 0, slow - later])).toBeLessThan(0.05);
   proves('lbo.exit-02', {
     short: [`extra ${$(paid)}`, `get ${$(last, 0)}`, `from ${pct(irr(200, 500), 0)} to about ${pct(irrOf(flows), 0)}`, `from 2.5 to ${((paid + last) / 200).toFixed(1)}`], full: [$(200 + later, 0), $(last, 0), $(paid + last, 0), '2.4x', pct(irr(200, 500)), pct(irrOf(flows)), `about ${$(later - paid, 0)} after tax`, `the ${$(500 - paid - last, 0)} missing`, `has ${pct(paid / 200, 0)} of its money`],
-    follow: [pct(0.08 * (1 - T), 0), `owes ${$(200 + later, 0)}`, `get ${$(poor, 0)}`, `${$(poor + paid, 0)} on $200m`, `had ${$(400 - 200)}`], options: [pct(paid / 200, 0)],
+    follow: [pct(0.08 * (1 - T), 0), `owes ${$(200 + later, 0)}`, `less ${$(200 + later, 0)} is ${$(poor, 0)}`, `${$(poor + paid, 0)} on $200m`, `had ${$(400 - 200)}`], options: [pct(paid / 200, 0)],
   }, ['$200m', '$60m', '$240m', '$500m', '$700m', '2.5x', '$120m', '5%', '$400m']);
   // The buyout engine moves both numbers the same way
   const base: LboInput = { revenue: 250, ebitda: 50, price: 10, debt: [loan('termB', { turns: 6, rate: 0.08, fee: 0, discount: 0 })], plan: { growth: 0.0696, capex: 0.03, depreciation: 0.03 } }, without = runLbo(base), recap = runLbo({ ...base, recap: { year: 3, leverage: 6, loan: loan('seniorNotes', { id: 'new', rate: 0.08, fee: 0, discount: 0, call: [] }) } });

@@ -88,3 +88,17 @@ All 52 exported functions (plus `SHORTCUTS`, `RULES`, and `working`) across the 
 | `src/finance/wacc.ts` | `costOfEquity`, `capm`, `afterTax`, `unlever`, `relever`, `peerBeta`, `wacc`, `waccCurve` (8) | 32 |
 | `src/finance/dcf.ts` | `project`, `fromStatements`, `flowSteps`, `stubOf`, `valueDcf`, `runDcf`, `warningsOf`, `dcfTable`, `breakdown`, `withVar`, `sensitivity`, `gridChart`, `tornado`, `tornadoChart`, `leveredDcf`, `apv` (16) | 71 |
 | **Total** | **52 exported functions (+ 4 constants/helpers)** | **1,248** |
+
+## What came of it (Claude, December 31)
+
+All seven were right, and all of them are in. The tests that failed pass now.
+
+1. **`xirr`** looks as far as the time between the flows needs, so flows a few days apart have an answer.
+2. **`wacc`** refuses preferred stock without a cost.
+3. **`peerBeta`** names preferred stock wherever there is some.
+4. **`loanPayment` and `loanSchedule`** refuse a time below zero.
+5. **`irrReport`** says that every rate works when flows on one day cancel out.
+6. **`runDcf`** gives the true reason for the factor in a forecast of part of one year.
+7. **A shrinking business** is written as (10% + 2%).
+
+Of the smaller observations, the sentence about claims that are not there is in, and debt below zero has a message of its own.

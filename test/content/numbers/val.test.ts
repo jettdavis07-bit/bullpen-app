@@ -186,14 +186,14 @@ describe('val.multiples', () => {
     prove('val.multiples-03', [a.pe, b.pe, pct(a.g), pct(b.g), '$1', '$1.00', 3, pct(0.1)], {
       short: [`it earns ${ps(eps(a, 3))} in three years, and today’s price is about ${n(later(a, 3), 0)} times that`, `it earns ${ps(eps(b, 3))}, and today’s price is about ${n(later(b, 3), 0)} times that`],
       full: [row('Share price today', PS(a.pe), PS(b.pe)), row('In three years', PS(eps(a, 3)), PS(eps(b, 3))), row('Today’s price over that', X(later(a, 3)), X(later(b, 3))), row('In five years', PS(eps(a, 5)), PS(eps(b, 5))), row('Today’s price over that', X(later(a, 5)), X(later(b, 5))), `25 over 25, or ${n(a.pe / 25)}, against 12 over 3, or ${n(b.pe / 3)}`],
-      follow: [`it earns ${ps(eps(a, 3, 0.1))}, and today’s price is still nearly ${Math.ceil(later(a, 3, 0.1))} times that`, `the same price is then ${n(b.pe / 0.5)} times earnings`],
+      follow: [`it earns ${ps(eps(a, 3, 0.1))} in three years, and today’s price is still nearly ${Math.ceil(later(a, 3, 0.1))} times that`, `the same price is then ${n(b.pe / 0.5)} times earnings`],
     });
     expect(later(a, 5)).toBeLessThan(later(b, 5));
     expect(eps(a, 5)).toBeGreaterThan(3); // "may triple in five years"
   });
   it('04: growth that costs too much', () => {
     const ebit = 100, after = ebit * (1 - tax), r = 0.1, value = (g: number, roic: number): number => (after * (1 - g / roic)) / (r - g), fast = { g: 0.05, roic: 0.08 }, slow = { g: 0.03, roic: 0.2 }, two = [fast, slow];
-    prove('val.multiples-04', [pct(r), $(ebit), '$100,000', '$8,000', '$10,000', '2010', 5, 8, ...two.flatMap((c) => [pct(c.g), pct(c.roic)])], {
+    prove('val.multiples-04', [pct(r), pct(tax), $(ebit), '$100,000', '$8,000', '$10,000', '2010', 5, 8, ...two.flatMap((c) => [pct(c.g), pct(c.roic)])], {
       short: [`Both make ${$(after)} after tax`, `has ${$(Math.round(after * (1 - fast.g / fast.roic)))} left`, `The rival has ${$(Math.round(after * (1 - slow.g / slow.roic)))} left`, `the fast one is worth ${n(value(fast.g, fast.roic) / ebit)} times EBIT and the slow one ${n(value(slow.g, slow.roic) / ebit)}`],
       full: [row('Put back in to grow', ...two.map((c) => M((-after * c.g) / c.roic))), row('Cash left for investors', ...two.map((c) => M(after * (1 - c.g / c.roic)))), row('Value, if they want 10%', ...two.map((c) => M(value(c.g, c.roic)))), row('EV / EBIT, on $100m', ...two.map((c) => X(value(c.g, c.roic) / ebit))), `or ${pct(fast.g / fast.roic)} of profit`, `it is only ${pct(slow.g / slow.roic)}`],
       follow: [`worth ${n(value(0, r) / ebit)} times EBIT`],
@@ -381,7 +381,7 @@ describe('val.sectors', () => {
     prove('val.sectors-02', [$(one), pct(cap), pct(up), $(rents), shares, $(ffo.ni), $(ffo.dep), $(ffo.gain), m, $(loan)], {
       short: [`it’s worth ${$(one / cap)}`],
       full: [row('$30m at a 6% cap rate', $(rents / cap)), row('Less debt', `(${$(D)})`), row('Net asset value', $(rents / cap - D)), row('Per share', ps((rents / cap - D) / shares)), row('FFO', $(sum)), `That is ${ps(sum / shares)} a share`, `worth ${ps((m * sum) / shares)} a share`],
-      follow: [`worth about ${$(Math.round(one / up))}, so it falls ${pct(1 - cap / up, 0)}`, `the owner’s ${$(one / cap - loan)} has become about ${$(Math.round(one / up - loan))}`],
+      follow: [`from ${$(one / cap)} to about ${$(Math.round(one / up))}, so it falls ${pct(1 - cap / up, 0)}`, `the owner’s ${$(one / cap - loan)} has become about ${$(Math.round(one / up - loan))}`],
     });
     expect((m * sum) / shares).toBe((rents / cap - D) / shares); // "the same as before"
   });
@@ -454,7 +454,7 @@ describe('against the engines', () => {
   it('banks, buildings, software and stores', () => {
     says(all, 'val.sectors-01', { full: [0.08, 0.1, 0.12].map((r) => row(pct(r), X(priceToBook({ returnOnBook: r, growth: 0.03, costOfEquity: 0.1 }).multiple))) });
     const ffo = fundsFromOperations({ netIncome: 8, depreciation: 14, gains: 2, shares: 20, price: 15 }), nav = propertyNav({ properties: [{ name: 'All', noi: 30, capRate: 0.06 }], claims: { debt: 200 }, stack: { basicShares: 20 } }), move = capRateMove({ noi: 6, from: 0.06, to: 0.07 });
-    says(all, 'val.sectors-02', { full: [row('FFO', $(ffo.ffo)), `That is ${ps(ffo.perShare)} a share`, row('Net asset value', $(nav.nav)), row('Per share', ps(nav.perShare!))], follow: [`worth about ${$(Math.round(move.after))}, so it falls ${pct(-move.change, 0)}`] });
+    says(all, 'val.sectors-02', { full: [row('FFO', $(ffo.ffo)), `That is ${ps(ffo.perShare)} a share`, row('Net asset value', $(nav.nav)), row('Per share', ps(nav.perShare!))], follow: [`to about ${$(Math.round(move.after))}, so it falls ${pct(-move.change, 0)}`] });
     expect(ffo.multiple).toBeCloseTo(15);
     for (const [growth, margin] of [[0.35, 0.05], [0.4, 0], [0.1, 0.3]]) expect(ruleOf40({ growth, margin })).toMatchObject({ passes: true });
     expect(ruleOf40({ growth: 0.08, margin: 0.1 }).passes).toBe(false);

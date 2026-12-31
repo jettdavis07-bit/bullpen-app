@@ -3,6 +3,7 @@
  *
  * The bank's personal questions were written around sample people. On a practice page that is fine, because the sample answer is there to read. Across a table it is not:
  * the interviewer would state things that never happened ("You got a C in accounting"), or ask about a part of the sample answer ("How did your trade-in sheet work?").
+ * The follow-ups of finance questions are written so that they make sense by themselves. See "Questions" in docs/handbook.md.
  */
 import type { Drill } from '~/core/exercise';
 import { text } from '~/core/rich';
@@ -10,10 +11,11 @@ import { Rng } from '~/core/rng';
 import { topicOf, type TopicId } from '~/core/skills';
 import type { Bank, Pool } from './script';
 
-/** Left out of interviews. The first row states a fact about the person that may not be true. The second only makes sense after another question. */
+/** Left out of interviews. The first row states a fact about the person that may not be true. The second only makes sense after another question. The third belongs to a first email and a first call. */
 export const LEFT_OUT: ReadonlySet<string> = new Set([
   'fit.story-07', 'fit.story-08', 'fit.story-09', 'fit.curve-02', 'fit.curve-03', 'fit.curve-05', 'fit.curve-07',
   'fit.deals-02', 'fit.deals-03', 'fit.deals-06', 'fit.markets-02', 'fit.markets-03',
+  'desk.email-01', 'desk.email-02', 'desk.email-03', 'desk.email-04', 'desk.email-05',
 ]);
 /** Follow-ups that anyone can be asked, whatever they just said. The others belong to the sample answer. */
 export const FOR_ANYONE: ReadonlySet<string> = new Set([

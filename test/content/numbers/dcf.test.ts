@@ -374,10 +374,10 @@ it('dcf.sens-02: growth or WACC', () => {
     const { growth = 0.05, wacc: r = 0.1, start = 20, last = 0.03 } = o, flows = range(5).map((i) => start * (1 + growth) ** (i + 1));
     return sum(flows.map((f, i) => pv(f, r, i + 1))) + pv(terminal(flows[4], r, last), r, 5);
   };
-  const base = worth(), gain = (v: number): string => pct(v / base - 1, 0), big = worth({ growth: 0.15 }), cheap = worth({ wacc: 0.09 }), sales = worth({ start: 22 }), small = worth({ growth: 0.055 }), one = worth({ growth: 0.06 }), always = worth({ last: 0.04 });
+  const base = worth(), gain = (v: number): string => pct(v / base - 1, 0), big = worth({ growth: 0.15 }), cheap = worth({ wacc: 0.09 }), sales = worth({ start: 22 }), small = worth({ growth: 0.055 }), one = worth({ growth: 0.06 }), always = worth({ last: 0.04 }), both = worth({ growth: 0.06, last: 0.04 });
   for (const [name, v] of [['Growth of 15% for five years', big], ['WACC of 9%', cheap], ['Sales 10% higher, same margins', sales], ['Growth of 5.5% for five years', small]] as const) expect(fullOf('dcf.sens-02')).toMatch(row(name, $(v, 0), gain(v)));
   expect((big / base - 1) / (cheap / base - 1)).toBeCloseTo(3, 0);
-  proves('dcf.sens-02', { short: [$(base, 0), `about ${gain(big)}`, gain(cheap), gain(small), `about ${gain(sales)}`], full: [base, big, cheap, sales, small].map((v) => $(v, 0)), follow: [`about ${pct((1.06 / 1.05) ** 5 - 1, 0)} bigger`, `${gain(one)} more`, gain(cheap), `${gain(always)} against ${gain(cheap)}`] }, ['10%', '1%', '15%', '5%', '5.5%', '$20m', '3%', '9%']);
+  proves('dcf.sens-02', { short: [$(base, 0), `about ${gain(big)}`, gain(cheap), gain(small), `about ${gain(sales)}`], full: [base, big, cheap, sales, small].map((v) => $(v, 0)), follow: [`about ${pct((1.06 / 1.05) ** 5 - 1, 0)} bigger`, `${gain(one)} more`, gain(cheap), `${gain(always)} against ${gain(cheap)}`, `about even: ${gain(both)} against ${gain(cheap)}`] }, ['10%', '1%', '15%', '5%', '5.5%', '$20m', '3%', '9%']);
 });
 
 it('dcf.sens-03: the table', () => {

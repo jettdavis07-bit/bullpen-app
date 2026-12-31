@@ -60,7 +60,7 @@ export const questions: Question[] = [
     trap: 'Using 1.5 for the first year. Mid-year cash comes sooner than year-end cash, so the count goes down to 0.5.',
     follow: [
       { ask: 'When wouldn’t you use it?', answer: 'When the cash really does arrive late in the year. A toy maker gets most of its money around the holidays, so full years are closer to the truth.' },
-      { ask: 'Why 5%? Would it be 5% for every company?', answer: 'It’s half a year of the discount rate, so about 5% at a 10% rate. At 8% it would be about 4%.' },
+      { ask: 'How much does it add to the value of the forecast years? Is that the same for every company?', answer: 'It adds half a year of the discount rate, so about 5% at a 10% rate. At 8% it would be about 4%.' },
     ],
     options: [
       { text: 'Treating each year’s cash as if it arrived halfway through the year', correct: true, why: 'Cash comes in all year long, so the middle is a fair average.' },
@@ -82,7 +82,7 @@ export const questions: Question[] = [
     ],
     trap: 'Using 4.5 years on the multiple too. The buyer doesn’t pay you half a year early, and it adds 5% that isn’t there.',
     follow: [
-      { ask: 'Some books use five years for both. Who’s right?', answer: 'For the growth formula, four and a half matches the timing of the cash. Five is a little cautious. I’d do it the way my bank does and write down which one it is, so nobody compares two numbers done differently.' },
+      { ask: 'Some books count the full five years, whichever way you got the terminal value. Who’s right?', answer: 'For the growth formula, four and a half matches the timing of the cash. Five is a little cautious. I’d do it the way my bank does and write down which one it is, so nobody compares two numbers done differently.' },
       { ask: 'How much does the switch change the whole company’s value?', answer: 'With the growth formula everything moves up together, about 5% at a 10% rate. With a multiple only the forecast years move. If they’re 28% of the total, the company’s value goes up only about 1.4%.' },
     ],
   },

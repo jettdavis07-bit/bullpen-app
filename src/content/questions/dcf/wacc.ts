@@ -155,7 +155,7 @@ export const questions: Question[] = [
     ],
     trap: 'Using the balance sheet to get out of the circle. It avoids the loop, but book equity can be very far from what the shares are worth.',
     follow: [
-      { ask: 'One of your five has 60% debt. Does it belong?', answer: 'I’d find out why it has so much. That’s also a reason to take the middle one. The average of the five is 30%, and one company did that.' },
+      { ask: 'Say one of the listed companies you look at has 60% debt. Does it belong?', answer: 'I’d find out why it has so much. It’s also a reason to take the middle one. In a group with 15%, 20%, 25%, 30% and 60%, the average is 30%, and one company did that.' },
       { ask: 'A buyout fund wants to buy it with 60% debt. Do you use 60%?', answer: 'Not to say what the business is worth. A normal owner wouldn’t keep that much debt for long, and the fund itself plans to pay it down. The fund’s own model uses the 60%, and it answers a different question: how much that fund can pay.' },
     ],
   },

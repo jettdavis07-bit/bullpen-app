@@ -15,7 +15,7 @@ export const questions: Question[] = [
     ],
     trap: 'Listing EBITDA, P/E and book value as methods. Those are figures that go into a method.',
     follow: [
-      { ask: 'What’s the real difference between the first two and the DCF?', answer: 'The first two compare: they price this company next to others. A DCF rests on its own forecast. If the whole market is too high, the first two are too high with it. The DCF isn’t, but it’s only as good as the forecast.' },
+      { ask: 'What’s the real difference between a DCF and the methods that use multiples?', answer: 'Multiples compare: they price this company next to others. A DCF rests on its own forecast. If the whole market is too high, the multiples are too high with it. The DCF isn’t, but it’s only as good as the forecast.' },
       { ask: 'You have ten minutes before a meeting. Which do you do?', answer: 'Comps and past deals, because the figures can be looked up. A ten-minute DCF is mostly guesses. I’d rather bring two numbers I can explain.' },
     ],
     options: [
@@ -141,7 +141,7 @@ export const questions: Question[] = [
     ],
     trap: 'Calling it what the company is worth to everybody. It is what it is worth to a buyer who borrows heavily and needs 20%.',
     follow: [
-      { ask: 'What if the fund would accept 15%?', answer: 'Then it needs about twice its money, so it can put in $500m and pay $900m, or 9 times. When funds have a lot of money to spend and few companies to buy, that’s how prices go up.' },
+      { ask: 'What if the fund would accept 15% a year instead of 20%?', answer: 'Then it can pay more. It needs about twice its money, so in my example it can put in $500m and pay $900m, or 9 times. When funds have a lot of money to spend and few companies to buy, that’s how prices go up.' },
       { ask: 'When does this tell you nothing?', answer: 'When no fund could buy the company that way. A young company without steady cash can’t carry the debt, and a very large one may cost more than any fund can write a check for.' },
     ],
   },
@@ -158,7 +158,7 @@ export const questions: Question[] = [
     ],
     trap: 'Forgetting the head office. Its costs are left out of the profit each business reports, so the parts add up to too much.',
     follow: [
-      { ask: 'Investors value the whole company at $1.2bn. Why less than the parts?', answer: 'They may think the software’s cash is being spent on pipes. They may not follow either business closely, because the company is hard to compare with anything. Shareholders who push for a break-up are betting that the $200m gap would close.' },
+      { ask: 'Investors often value a company like that at less than its parts. Why?', answer: 'They may think the cash from one business is being spent on the other. They may not follow either one closely, because the company is hard to compare with anything. If the parts add up to $1.4bn and the whole trades at $1.2bn, shareholders who push for a break-up are betting that the $200m gap would close.' },
       { ask: 'So should it split?', answer: 'Only if the gain is bigger than the cost. Each half would need its own head office, and selling one can mean a large tax bill. Handing one to shareholders as a separate company can often avoid that tax.' },
     ],
     options: [

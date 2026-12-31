@@ -100,7 +100,7 @@ export const questions: Question[] = [
     ],
     trap: 'Agreeing that the model is wrong and typing in $20m. That counts the interest saving once in the cash flow and again in WACC.',
     follow: [
-      { ask: 'What if the gap came from faster depreciation for tax instead?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. The tax saved on each machine is paid later, and once the company has settled down the yearly gain is small, so I’d keep it out of the terminal value.' },
+      { ask: 'What if the gap came from faster depreciation on the tax return?', answer: 'Then it belongs in the cash flow. Paying tax later is worth something, so I’d use the lower cash tax for the years it lasts. The tax saved on each machine is paid later, and once the company has settled down the yearly gain is small, so I’d keep it out of the terminal value.' },
       { ask: 'Which tax rate do you use?', answer: 'The rate on the next dollar of profit: 21% federal plus state tax, which comes to around 25% for many US companies. The rate a company reports can be lower because of credits or foreign income that may not last.' },
     ],
   },

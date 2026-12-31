@@ -16,7 +16,7 @@ export const questions: Question[] = [
     trap: 'Listing only the price under uses. The fees and the cash have to be paid by someone, and it is nearly always the fund.',
     follow: [
       { ask: 'The company already has cash in the bank. Where does that go?', answer: 'It depends on the deal. In a cash-free deal the seller keeps it, so it isn’t in the table at all. If the buyer gets to use it, it’s a source.' },
-      { ask: 'Why do lenders care about that 43%?', answer: 'It’s the cushion below them, because the owners lose their money first. The company cost $500m and owes $300m, so it could lose 40% of its value before the lenders lose a dollar. In 2026 many private lenders want the owners to put in at least half of the money, so 43% would look a little thin.' },
+      { ask: 'Say the owners put in 43% of the money. Why do lenders care about that number?', answer: 'It’s the cushion below them, because the owners lose their money first. The company cost $500m and owes $300m, so it could lose 40% of its value before the lenders lose a dollar. How big a cushion they want changes with the market. In US buyouts it averaged about 41% in the ten years to 2021, and in 2023 it passed half for the first time.' },
     ],
   },
   {
@@ -78,7 +78,7 @@ export const questions: Question[] = [
     ],
     trap: 'Adding the fund’s equity on top of the old equity. The old owners have been paid and are gone, so their equity goes to zero first.',
     follow: [
-      { ask: 'In a real deal, is all of it goodwill?', answer: 'No. Accountants first look for things of value that the old balance sheet didn’t show, such as the brand and the customer list. Those get their own line, and most of them are written off over some years. In a purchase of the shares they also bring a deferred tax liability. Goodwill is what’s left after all that.' },
+      { ask: 'In a real deal, is everything you pay above book value goodwill?', answer: 'No. Accountants first look for things of value that the old balance sheet didn’t show, such as the brand and the customer list. Those get their own line, and most of them are written off over some years. In a purchase of the shares they also bring a deferred tax liability. Goodwill is what’s left after all that.' },
       { ask: 'Does the goodwill change the cash flow?', answer: 'The accounting doesn’t. Goodwill isn’t cash, and writing it down later isn’t cash either. Taxes can. If we buy only the assets, or the shares under a special tax election, US law lets the company deduct the goodwill over 15 years. $300m of it is $20m a year, which saves $5m of tax at 25%.' },
     ],
     options: [
@@ -91,8 +91,8 @@ export const questions: Question[] = [
   {
     id: 'lbo.su-05', skills: ['lbo.su', 'lbo.debt', 'lbo.returns'], level: 2, asks: 3,
     ask: 'You’ve agreed to pay $500m and planned on $300m of debt. The lenders come back with $250m. How do you fill the gap?',
-    short: 'The simple way is a bigger check from the fund. It always works, but the return drops, here from about 20% a year to about 18%. Next I’d ask the seller to lend us the $50m, paid back with interest when we sell. That keeps the return near 19%. I could also borrow it from a mezzanine fund at a higher rate, ask the managers to put more back in, or make part of the price depend on next year’s results. If none of that works, the price is too high.',
-    full: 'Compare the first two, with $700m from the sale in five years and the same cash paying down debt.\n\n| | Fund puts in | Fund gets | Multiple | Yearly |\n|---|---:|---:|---:|---:|\n| The plan, $300m of debt | $200m | $500m | 2.5x | 20% |\n| A bigger check | $250m | $567m | 2.3x | 18% |\n| A [[seller note]] at 10% | $200m | $486m | 2.4x | 19% |\n\nThe extra $50m from the fund brings back only $67m, about 6% a year. All it does is save interest on a loan that would have cost 6% after tax. That is why funds hate filling gaps with their own money.\n\nThe seller’s $50m grows to $81m by the end, and it is repaid before the fund gets anything. It costs more than a bank loan and still much less than the 20% the fund wants to earn.',
+    short: 'The simple way is a bigger check from the fund. It always works, but the return drops, here from about 20% a year to about 18%. Next I’d ask the seller to lend us the $50m, paid back with interest when we sell. That keeps the return close to 20%. I could also borrow it from a mezzanine fund at a higher rate, ask the managers to put more back in, or make part of the price depend on next year’s results. If none of that works, the price is too high.',
+    full: 'Compare the first two, with $700m from the sale in five years and the same cash paying down debt.\n\n| | Fund puts in | Fund gets | Multiple | Yearly |\n|---|---:|---:|---:|---:|\n| The plan, $300m of debt | $200m | $500m | 2.5x | 20% |\n| A bigger check | $250m | $567m | 2.3x | 18% |\n| A [[seller note]] at 10% | $200m | $495m | 2.5x | 20% |\n\nThe extra $50m from the fund brings back only $67m, about 6% a year. All it does is save interest on a loan that would have cost 6% after tax. That is why funds hate filling gaps with their own money.\n\nThe seller’s $50m grows to $81m by the end, and it is repaid before the fund gets anything. After tax it costs 7.5% a year. That is more than the bank’s 6% and still much less than the 20% the fund wants to earn.',
     points: [
       { id: 'equity', text: 'More equity, which lowers the return.', must: true },
       { id: 'other', text: 'Names at least one other source: a seller note, mezzanine debt, a larger rollover or an earnout.', must: true },

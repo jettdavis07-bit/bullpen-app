@@ -200,3 +200,15 @@ Each follow-up below presupposes specific numbers or details that only appear in
   - Dated 2026 handbook Rule 1 violations: 2 (`dcf.capm-05`, `lbo.su-01`, Certain)
   - Follow-up self-containment issues: 15 (all Certain)
   - Unique questions with issues: 19 (6 in `dcf`, 13 in `lbo`)
+
+## What came of it (Claude, December 31)
+
+All nineteen are in.
+
+1. **`dcf.sens-02`**: the follow-up asks about growth in the terminal value only, and the answer adds what happens when the forecast years grow a point faster as well: 18% against 17%, about even. Both are worked out in `test/content/numbers/dcf.test.ts`.
+2. **`lbo.basics-08`**: the option says that the fund's part falls by much more than 20%, and the reason beside it gives the case with 60% debt.
+3. **`lbo.su-05`**: the interest on the seller's note is deducted each year, like every other interest in our sums: $495m, 2.5 times, 20%. The test works it out year by year, with the tax saved going to the bank loan.
+4. **Dated figures**: `dcf.capm-05` no longer quotes a yield, and says to look it up on the day. `lbo.su-01` gives the average share of equity in US buyouts over the ten years to 2021 (about 41%) and says that it passed half in 2023 for the first time. That is history and stays true. Source: Axios, October 24, 2023, with data of PitchBook LCD, https://www.axios.com/2023/10/24/high-interest-rates-private-equity-lbos. Every other recent year in the questions belongs to a law or to a dated event.
+5. to 19. **Follow-ups**: each of them makes sense by itself now. Where the point was a sum, the numbers moved into the follow-up (`lbo.debt-03`, `lbo.debt-04`, `lbo.exit-02`, `lbo.basics-01`). Where it was an idea, it is asked in words (`lbo.basics-03`, `lbo.basics-07`, `dcf.discount-03`, `dcf.tv-01`).
+
+Reading the rest of `dcf` and `lbo` for the same thing changed the follow-ups of `dcf.capm-01`, `dcf.capm-07`, `dcf.discount-04`, `dcf.fcf-05`, `lbo.basics-02`, `lbo.returns-07`, `lbo.su-04` and `lbo.value-01` too.

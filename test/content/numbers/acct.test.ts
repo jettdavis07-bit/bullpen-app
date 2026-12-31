@@ -377,7 +377,7 @@ describe('working capital', () => {
     expect(limit).toBeCloseTo(0.5, 10);
     prove('acct.wc-09', [sales, 15, 5, pct(wc), pct(margin), '25%', '100%', '10%', '$0.15', '$0.05'], [2 * sales, pct(limit), ...rows.flatMap((r) => [r.profit, r.needs, r.profit - r.needs]), 0.1 * 2 * sales], {
       short: [`from ${$(sales)} to ${$(2 * sales)}`, `another ${$(double.needs)} for inventory and receivables, and it earns ${$(double.profit)}`, `${$(double.needs - double.profit)} short`, `about ${pct(limit)} a year`],
-      follow: [`and it earns ${$(double.profit)}`, `need ${$(0.1 * 2 * sales)} in total`, `has ${$(sales * wc)} already, so ${$(0.1 * 2 * sales - sales * wc)} more`],
+      follow: [`it has ${$(sales)} of sales and ${$(sales * wc)} of working capital, and earns 5 cents`, `need ${$(0.1 * 2 * sales)} at ${$(2 * sales)} of sales`, `That’s ${$(0.1 * 2 * sales - sales * wc)} more, and it earns ${$(double.profit)}`],
     });
   });
   it('10: a good December', () => {
@@ -516,9 +516,9 @@ describe('stock-based pay', () => {
   it('04: options on 2 million shares', () => {
     const options = 2, strike = 10, price = 25, used = run('option-exercise', { options, strike }), gain = options * (price - strike), back = (options * strike) / price;
     expect(used('is.netIncome')).toBe(0);
-    prove('acct.sbc-04', [options, ps(strike, 0), ps(price, 0), '$8', pct(T)], [used('cf.cff'), ps(price - strike, 0), gain, gain * T, options * price, back, options - back], {
+    prove('acct.sbc-04', [options, ps(strike, 0), ps(price, 0), '$8', pct(T)], [used('cf.cff'), ps(price - strike, 0), gain, gain * T, options * price, back, options - back, used('cf.cff') + gain * T], {
       short: [`pay the company ${ps(strike, 0)} a share`, `The ${ps(price, 0)} matters`, `common stock goes up by ${$(used('cf.cff'))}`, `which is ${ps(price - strike, 0)} a share`, `deduct that ${$(gain)}`, `so ${$(used('cf.cff'))} of cash comes in`, `or ${$(gain)}`, `saves ${$(gain * T)} of tax`],
-      full: [`shares worth ${$(options * price)} and got ${$(options * strike)} for them`],
+      full: [`shares worth ${$(options * price)} and got ${$(options * strike)} for them`, `The ${$(gain * T)} of tax saved shows up in operations`, `Cash is up ${$(used('cf.cff'))}, or ${$(used('cf.cff') + gain * T)} once the tax is saved`],
       follow: [`assuming the ${$(options * strike)} is spent`, `counted ${options - back} million`, `buying back ${back} million`],
     });
   });
@@ -570,7 +570,7 @@ describe('debt, interest and leases', () => {
     expect(costs.reduce((a, b) => a + b)).toBeCloseTo(rent * years, 8); // "both add up to the $50m that gets paid"
     const one = (x: number) => roundTo(x, 1);
     expect(one(asset) + one(value * rate)).toBeCloseTo(one(costs[0]), 10);
-    prove('acct.debt-04', [rent, pct(rate), 0, '75%', '90%', 2019], [one(value), one(asset), one(value * rate), one(costs[0]), one(principal), one(costs[4]), rent * years], { short: [`for the same ${$(rent)} a year, EBITDA is ${$(rent)} higher`], full: [`Total cost this year | 10.0 | ${plain(costs[0], 1)}`, `the other ${$(one(principal))}`], follow: [`add up to the ${$(rent * years)}`, `${$(one(costs[0]))} in the first year, and less at the end, ${$(one(costs[4]))} in the last`] });
+    prove('acct.debt-04', [rent, pct(rate), 0, '75%', '90%', 2019], [one(value), one(asset), one(value * rate), one(costs[0]), one(principal), one(costs[4]), rent * years], { short: [`for the same ${$(rent)} a year, EBITDA is ${$(rent)} higher`], full: [`Total cost this year | 10.0 | ${plain(costs[0], 1)}`, `the other ${$(one(principal))}`], follow: [`Take ${$(rent * years)} of rent over five years, at ${pct(rate)}`, `${$(one(costs[0]))} in the first year and ${$(one(costs[4]))} in the last`] });
     expect(run('operating-lease', { rent, years, rate }, 1)('is.ebitda')).toBe(-rent);
     expect(run('finance-lease', {}, 1)('is.ebitda')).toBe(0);
   });
@@ -784,7 +784,7 @@ const SAID: Record<string, { short?: string[]; follow?: string[] }> = {
   'link-04': { follow: ['by the full $100m for now'] },
   'link-05': { short: ['Both take $50m out under financing', 'lower cash and equity by $50m'], follow: ['Debt is up $50m and equity is down $50m'] },
   'link-07': { follow: ['Net debt falls by $100m', 'equity value rises by $100m', 'buy that debt back for $80m', 'gets rid of $100m of debt for $80m', 'the $80m is in financing'] },
-  'link-09': { follow: ['free cash flow looks $30m better', 'The company owes the $30m'] },
+  'link-09': { follow: ['a company buys a $30m building', 'free cash flow looks $30m better', 'lent the company $30m for a building'] },
   'link-10': { follow: ['If depreciation had been $20m', 'started the year with $20m of cash'] },
   'da-01': { short: ['buy a $10m machine', 'instead of $10m on day one'] },
   'da-02': { follow: ['Net income falls by $10m, you add back $10m'] },

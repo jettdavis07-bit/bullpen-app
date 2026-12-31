@@ -7,7 +7,7 @@ import { gather, next } from '~/interview/script';
 import type { Kind, Plan, Turn } from '~/interview/types';
 import { topicDrills, topicQuestions } from '~/practice/library';
 
-const real = { questions: [...(await topicQuestions('fit')), ...(await topicQuestions('acct'))], drills: await topicDrills('acct') }, ours = fair(real);
+const real = { questions: [...(await topicQuestions('fit')), ...(await topicQuestions('acct')), ...(await topicQuestions('desk'))], drills: await topicDrills('acct') }, ours = fair(real);
 const personal = ours.questions.filter((q) => topicOf(q.skills[0]) === 'fit');
 
 describe('what can be asked of anyone', () => {
@@ -30,8 +30,10 @@ describe('what can be asked of anyone', () => {
     for (const a of ['How did your trade-in sheet work?', 'You went straight past the robotics club. Why?', 'What did those analysts tell you?', 'Which of those four deals interested you most?', 'Who else could have bought Juniper?']) expect(asks).not.toContain(a);
   });
   it('leaves the finance questions and the sums alone', () => {
-    const tech = (b: typeof real | typeof ours) => b.questions.filter((q) => topicOf(q.skills[0]) !== 'fit');
-    expect(tech(ours)).toEqual(tech(real));
+    const tech = (b: typeof real | typeof ours) => b.questions.filter((q) => topicOf(q.skills[0]) !== 'fit' && !LEFT_OUT.has(q.id));
+    expect(tech(ours)).toEqual(tech(real)); expect(tech(real).length).toBeGreaterThan(110);
+    // A first call with a banker is practiced on its own page. In an interview "Hi, thanks for calling" makes no sense.
+    expect(ours.questions.filter((q) => /thanks for calling|don’t really hire interns|have to run in a minute/.test(q.ask))).toEqual([]);
     expect(ours.drills).toBe(real.drills);
   });
   it('still fills every kind of interview with every interviewer', () => {

@@ -15,7 +15,7 @@ export const questions: Question[] = [
     trap: 'Saying it is added because it is a kind of debt. Nobody has to pay it back. It is a share of a subsidiary that other people own.',
     follow: [
       { ask: 'The balance sheet shows it at $30m. Is that the number you use?', answer: 'Most people do, because it’s right there and it’s usually small. It’s an old accounting figure, though. Here the subsidiary makes $50m of EBITDA, and at 8 times, 20% of it is worth $80m. When the gap is big enough to matter, I’d use that.' },
-      { ask: 'Is there another way to fix the mismatch?', answer: 'Take the other owners’ share out of EBITDA instead. That leaves $140m, and $1,120m over $140m is 8 times again. People rarely do it, because the company may not say how much EBITDA the subsidiary makes.' },
+      { ask: 'Is there another way to make the value and the EBITDA match?', answer: 'Take the other owners’ share out of EBITDA instead. In my example that leaves $140m, and $1,120m over $140m is 8 times again. People rarely do it, because the company may not say how much EBITDA the subsidiary makes.' },
     ],
     options: [
       { text: 'EBITDA counts the whole subsidiary, so the value has to as well', correct: true, why: 'The market cap covers only the company’s own share. Adding the rest makes the two match.' },
@@ -37,7 +37,7 @@ export const questions: Question[] = [
     ],
     trap: 'Adding it because it is an asset the buyer gets. The share price already includes it, so adding it counts it twice.',
     follow: [
-      { ask: 'The balance sheet has the stake at $60m. Do you take off $60m or $150m?', answer: 'The $150m, because that’s what’s in the share price. The $60m is what the company paid, plus its share of the profit since, less any dividends. If the other business is listed, 30% of its market cap gives a good figure. If not, I’d put a peer multiple on it.' },
+      { ask: 'The balance sheet has the stake at $60m, and you think it would sell for $150m. Which one do you take off?', answer: 'The $150m, because that’s what’s in the share price. The $60m is what the company paid, plus its share of the profit since, less any dividends. If the other business is listed, 30% of its market cap gives a good figure. If not, I’d put a peer multiple on it.' },
       { ask: 'What else that a company owns would you take off?', answer: 'Anything that has a value and adds nothing to EBITDA: land it isn’t using, a building up for sale, shares in other companies. Tax losses it has saved up can count too, though a buyer in the US can only use so much of them each year.' },
     ],
     options: [

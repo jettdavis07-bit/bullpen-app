@@ -38,7 +38,7 @@ export const questions: Question[] = [
     ],
     trap: 'Thinking that A is paid before B if the company fails. They usually rank the same. The letter describes how the loan is repaid and who buys it.',
     follow: [
-      { ask: 'If only 1% has to be paid, does the company sit on the rest of its cash?', answer: 'Usually not. Most of these loans make it hand over part of its spare cash each year. It can also pay early from its own cash, normally for free. There is often a 1% fee in the first six months, but only for swapping the loan for a cheaper one.' },
+      { ask: 'A term loan B only has to pay back about 1% a year. Does the company sit on the rest of its cash?', answer: 'Usually not. Most of these loans make it hand over part of its spare cash each year. It can also pay early from its own cash, normally for free. There is often a 1% fee in the first six months, but only for swapping the loan for a cheaper one.' },
       { ask: 'What does the lender in a term loan B worry about most?', answer: 'The last payment. Nobody expects the company to have $188m in the bank in year seven. It will have to borrow again, or be sold. So the lender is really betting that someone will want this company, or its debt, seven years from now.' },
     ],
   },
@@ -57,7 +57,7 @@ export const questions: Question[] = [
     follow: [
       { ask: 'How much does the interest rate matter?', answer: 'A lot. $300m at 7% costs $21m a year, and at 10% it costs $30m. For a company with $7.5m to spare, that’s the difference between comfortable and tight. So when rates go up, lenders give fewer times EBITDA.' },
       { ask: 'The company owns $400m of buildings. Does that help?', answer: 'Yes. If things go wrong, the lender can sell them, so it will lend more and charge less. But a building doesn’t pay the interest. The cash still has to be there every year.' },
-      { ask: 'At six times, can it deduct all $30m of interest?', answer: 'In the US, probably not. A large company can deduct interest up to about 30% of its EBITDA, so $15m here. The rest carries forward to later years. This year it pays tax on $25m of profit instead of $10m, and the bill goes from $2.5m to $6.25m. That takes half of the $7.5m that was left over.' },
+      { ask: 'A company with $50m of EBITDA pays $30m of interest. Can it deduct all of it?', answer: 'In the US, probably not. A large company can deduct interest up to about 30% of its EBITDA, so $15m here. The rest carries forward to later years. With $10m of depreciation, it pays tax this year on $25m of profit instead of $10m, and the bill goes from $2.5m to $6.25m. In my example that takes half of the $7.5m that was left over.' },
     ],
   },
   {
@@ -74,7 +74,7 @@ export const questions: Question[] = [
     trap: 'Thinking a covenant is only broken when a payment is missed. A company can pay every bill on time and still break one.',
     follow: [
       { ask: 'Why doesn’t the lender just take the company?', answer: 'It lends money for a living and has no wish to run a chain of gyms. If the company can still pay, a fee and a higher rate are worth more than a rushed sale.' },
-      { ask: 'EBITDA is now $40m. What would the owners have to put in to get back to six times?', answer: 'Six times $40m is $240m, and the company owes $250m, so $10m used to pay down debt would do it. In most US loan contracts it takes much less, because the owners’ money counts as extra EBITDA in the test. Then about $1.7m is enough, since six times $41.7m is $250m. The contract limits how often they can do this.' },
+      { ask: 'A company owes $250m and has promised to stay under six times EBITDA. EBITDA falls to $40m. What would the owners have to put in?', answer: 'Six times $40m is $240m, and the company owes $250m, so $10m used to pay down debt would do it. In most US loan contracts it takes much less, because the owners’ money counts as extra EBITDA in the test. Then about $1.7m is enough, since six times $41.7m is $250m. The contract limits how often they can do this.' },
     ],
     options: [
       { text: 'A promise in the loan contract, and breaking it lets the lender step in', correct: true, why: 'For example, debt stays under six times EBITDA. Breaking it usually costs a fee or a higher rate.' },

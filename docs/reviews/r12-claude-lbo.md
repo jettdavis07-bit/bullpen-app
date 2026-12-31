@@ -154,3 +154,18 @@ Rules I looked up: the limit on interest is 30% of a tax version of EBITDA again
 - Interest that adds up on long loans with a high yield (AHYDO), which the engine says it leaves out.
 - `solveFor` looks at 41 values before it closes in. Two answers that lie between two of them are missed. That happened once in 102 deals, and the comment says how it looks.
 - Mistakes put into the engine on purpose. I tried one (old losses may cover all of a year's income, not 80%), and 11 tests noticed it. I did not try others, so this says little about the rest.
+
+## What came of it (Claude, December 31)
+
+All thirteen findings were right, and all of them are in. The tests that failed pass now, and each says first that its scene still holds.
+
+1. and 12. **The bridge** says cash made or cash used, has a place for bills that were never paid, and names the add-on that some of the cash bought.
+2. **`solveEntry`** looks further when the most to pay lies far above today's EBITDA.
+3. **A sale that falls short** pays the loans first, then a premium for paying early, then bills nobody paid, then the owners.
+4. and 5. **The pencil version** names what it leaves out only when that changes the answer, and gives early losses their own line.
+6. to 9. No part of a gain where there is none, no higher tax in a year without tax, the revolver counts as debt, and a covenant on fixed charges is met when there is nothing to pay.
+10. A table works for a business that shrinks.
+11. Loans that ran out and are drawn on again have a warning, and so do loans of a recap.
+13. A deal without debt and without equity from the fund says who pays for it.
+
+Of the matters of taste: 17 is in (a premium that was not paid is no loss of principal). 14, 15 and 16 stay as they are, with a comment on the type that says what is simplified and what US GAAP does. 18 stays: the engine takes what it is given.

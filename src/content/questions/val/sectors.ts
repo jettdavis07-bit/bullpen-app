@@ -38,8 +38,8 @@ export const questions: Question[] = [
     ],
     trap: 'Getting the cap rate backward. A higher cap rate means a lower price, because buyers want more income for each dollar they pay.',
     follow: [
-      { ask: 'Cap rates go from 6% to 7%. What happens to the $100m building?', answer: 'The same $6m is now worth about $86m, so it falls 14%. If $60m of the price was borrowed, the owner’s $40m has become about $26m.' },
-      { ask: 'What does FFO leave out?', answer: 'The money it takes to keep a building full: a new roof, new elevators, new kitchens before the next tenants move in. Many analysts take those off as well, and call the result adjusted FFO.' },
+      { ask: 'A building makes $6m a year, and cap rates go from 6% to 7%. What happens to its value?', answer: 'It goes from $100m to about $86m, so it falls 14%. If $60m of the price was borrowed, the owner’s $40m has become about $26m.' },
+      { ask: 'What does funds from operations leave out?', answer: 'The money it takes to keep a building full: a new roof, new elevators, new kitchens before the next tenants move in. Many analysts take those off as well, and call the result adjusted FFO.' },
     ],
   },
   {
@@ -95,8 +95,8 @@ export const questions: Question[] = [
     ],
     trap: 'Adding back the rent and forgetting to add the buildings. The renter then looks very cheap, because its restaurants seem to cost nothing.',
     follow: [
-      { ask: 'Where does the $500m come from?', answer: 'From what the buildings would sell for. $40m of rent on $500m is 8%, about what a landlord might want. Another shortcut is 8 times the rent, which gives only $320m. The lease liability on the balance sheet is a third choice, and usually lower than the buildings, because it only covers the years left on the leases. The answer moves with it, so I’d show which one I used.' },
-      { ask: 'Then why not use EBITDAR for every company?', answer: 'Because rent is a real bill. In most industries it’s small and much the same for everyone, so you gain nothing. And a company that rents everything can look rich before rent and have little left to pay its lenders.' },
+      { ask: 'If you want to treat the one that rents as if it owned its buildings, what are they worth?', answer: 'What they would sell for. $40m of rent on $500m is 8%, about what a landlord might want. Another shortcut is 8 times the rent, which gives only $320m. The lease liability on the balance sheet is a third choice, and usually lower than the buildings, because it only covers the years left on the leases. The answer moves with it, so I’d show which one I used.' },
+      { ask: 'Some people add rent back and use EBITDAR. Why not do that for every company?', answer: 'Because rent is a real bill. In most industries it’s small and much the same for everyone, so you gain nothing. And a company that rents everything can look rich before rent and have little left to pay its lenders.' },
     ],
   },
 ];

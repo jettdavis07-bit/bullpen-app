@@ -509,7 +509,7 @@ describe('R11 tvm.ts independent checks', () => {
     }
   });
 
-  // --- Real mistakes found in tvm.ts (marked it.fails until fixed) ---
+  // --- Mistakes that were found in tvm.ts, each with what is right ---
 
   // Right behavior: xirr should find the annualized IRR for short-dated flows even when |ln(1 + r)| > 25,
   // e.g. scaling the search bound by the time span (end - first) instead of using a fixed EDGE = 25.
@@ -651,7 +651,7 @@ describe('R11 wacc.ts independent checks', () => {
     expect(curve.lowest.wacc).toBeLessThan(curve.points[0].wacc);
   });
 
-  // --- Real mistakes found in wacc.ts (marked it.fails until fixed) ---
+  // --- Mistakes that were found in wacc.ts, each with what is right ---
 
   // Right behavior: when a peer or target has preferred stock and zero debt, peerBeta adjusts the beta for
   // preferred stock, so its explanation must not say the beta is already unlevered or that nothing is put back in.
@@ -845,7 +845,7 @@ describe('R11 dcf.ts independent checks', () => {
     expect(working.futureValue(100, 0.1, 2).length).toBe(1);
   });
 
-  // --- Real mistakes found in dcf.ts (marked it.fails until fixed) ---
+  // --- Mistakes that were found in dcf.ts, each with what is right ---
 
   // Right behavior: for a 1-year forecast with stub < 1 and mid = true, Year 1 is discounted at t = stub / 2,
   // while perpetuity-growth terminal value is discounted at t = stub - 0.5. The prose must not claim they use the same factor.

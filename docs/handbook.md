@@ -119,7 +119,7 @@ A question is what an interviewer says, with an answer to say back. `src/content
 - `full` is for someone who did not follow the short one: 60 to 220 words, built up from something they already know, with an example that has numbers. It may use lists, tables, math and callouts.
 - `points` is the marking scheme: two to five things a good answer has to touch, `must` on the ones it fails without. Write them so that Claude or the student can tick them off.
 - `trap` is the mistake people really make.
-- `follow` is one to three follow-ups an interviewer would really ask, each with a complete answer in a sentence or three.
+- `follow` is one to three follow-ups an interviewer would really ask, each with a complete answer in a sentence or three. In a practice interview they are asked aloud right after the student’s own answer, before ours is shown. So a follow-up brings along every number and every thing it talks about, unless the question already has it. "Where does the 8% come from?" makes no sense to somebody who has not read our answer.
 - `options` for anything that works as multiple choice: four of them, about the same length, wrong ones tempting, each with a `why`.
 - Cover the skill: the questions everybody gets, the "why" behind them, the variations, and one or two that sort people. No two that ask the same thing.
 - Check with `ONLY=<topic> npx vitest run test/content/questions.test.ts`.

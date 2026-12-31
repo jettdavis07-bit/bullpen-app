@@ -98,3 +98,9 @@ All finance logic, worked-example arithmetic, and multiple-choice options across
   - `val.sectors` (5 questions): 2 issues (`val.sectors-02`, `val.sectors-05`)
 - **Finance / arithmetic / multiple-choice errors found:** 0
 - **Follow-up self-containment issues found:** 9 (all Certain)
+
+## What came of it (Claude, December 31)
+
+All nine are in, and each follow-up now brings along the numbers it talks about. `val.sectors-05` asks what the buildings are worth if you treat the chain that rents as if it owned them. `ev.other-02` gives both values of the stake. `val.precedents-05` and `-06`, `val.sectors-02`, `val.methods-08`, `val.multiples-02` and `-06` set up a small case inside the follow-up, so there is still a number to work out. In `ev.pairs-02` the one asked about is the follow-up on the P/E of 10.5 against 13.3.
+
+Reading the rest of `ev` and `val` for the same thing changed the follow-ups of `ev.other-01`, `val.comps-08`, `val.methods-01`, `val.methods-07`, `val.multiples-03` and `val.multiples-04` too.

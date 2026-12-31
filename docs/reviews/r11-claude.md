@@ -144,3 +144,18 @@ Words: about 176,000 lines of working were read by a program for odd wording and
 - `events/words.ts`, `core/fmt.ts` and the words of the bridge and the share count print parts of these lines. I read them only where they showed up.
 - I read the lessons on `dcf` by eye and searched the drills by program. Interview questions and models that repeat these ideas in their own words were not part of this.
 - The comment that riskier debt has a beta of 0.1 to 0.3 has not been checked against a source. No student sees it.
+
+## What came of it (Claude, December 31)
+
+All thirteen findings were right, and all of them are in. The tests that failed pass now.
+
+1. **WACC** names a share of the value. Nothing says any more who "put in" what.
+2. **Interest saves no more tax than there was to pay**, in `apv` and in `leveredDcf`, also in the years after the forecast.
+3. **A rate that equals the growth** but for the last digit has no value, in tables and in the formulas.
+4. **"Change each year"** reaches the normal year after the forecast.
+5. to 9. The best point of the WACC curve, debt that stays level, the warnings, the last factor and the normal year: each sentence has a version for the cases where it was false.
+10. and 11. Betas say what preferred stock does, two peers have no middle, and preferred stock without a cost is refused.
+12. No sign stands in front of a minus.
+13. All five edges.
+
+Of the remarks: how fast debt grows after the forecast can be set in `apv` now, and "has no end" took the place of "has no value". That mid-year cash pulls the three ways apart a little is the convention, and stays.

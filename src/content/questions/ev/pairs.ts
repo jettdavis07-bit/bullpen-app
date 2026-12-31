@@ -37,8 +37,8 @@ export const questions: Question[] = [
     ],
     trap: 'Saying the one with debt has the higher P/E because its earnings are lower. Its equity value is lower too, and by a bigger share.',
     follow: [
-      { ask: 'Show me one where it turns around.', answer: 'Say the business is valued at 30 times earnings, so $2,250m with no debt. Take off $400m of debt and divide by $57m, and the shares are at 32.5 times. This time the slice you took out, at 22.2 times, was below the 30, so what’s left is higher.' },
-      { ask: 'So is the one at 10.5 times the better buy?', answer: 'No. Its shares are cheaper for each dollar they earn because they carry more risk. If EBIT falls by half, the company with no debt loses half its net income. The other loses about two thirds, because its interest stays the same.' },
+      { ask: 'Show me a case where it’s the other way round.', answer: 'Say the business is valued at 30 times earnings, so $2,250m with no debt. Take off $400m of debt and divide by $57m, and the shares are at 32.5 times. This time the slice you took out, at 22.2 times, was below the 30, so what’s left is higher.' },
+      { ask: 'Say the one with debt trades at 10.5 times earnings and the other at 13.3. Is the first one the better buy?', answer: 'No. Its shares are cheaper for each dollar they earn because they carry more risk. If EBIT falls by half, the company with no debt loses half its net income. The other loses about two thirds, because its interest stays the same.' },
       { ask: 'What about their EV/EBITDA?', answer: 'The same for both. EBITDA is counted before interest, and enterprise value counts the lenders as well as the shareholders.' },
     ],
     options: [

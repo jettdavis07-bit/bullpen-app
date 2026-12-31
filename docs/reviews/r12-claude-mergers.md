@@ -149,3 +149,17 @@ Facts I looked up: the 20% vote of both exchanges, who can make a 338(h)(10) ele
 ## What I did not get to
 
 `accretionTable`, `goodwillChart`, `unwindChart` and `DIALS` were checked as numbers, not as pictures on a page. There is no function in these files for goodwill impairment after the deal, tender offers, waiting periods or shareholder votes, so there was nothing to check there.
+
+## What came of it (Claude, December 31)
+
+All ten findings were right, and all of them are in, with the four very small ones. The tests that failed pass now.
+
+1. **An asset deal or an election** deducts again what the target's old tax return had used up already, or loses what it still had.
+2. **The opening balance sheet** has true reasons for a buyout and for an asset deal.
+3. and 5. **The quick rules** say what may not change, settle a deal when the yield is at one end of a mix, and ask for a rate that was left out. So does the full model when only the fees come out of cash.
+4. **Who gains** names the fees, and what the sellers carry when they hold shares afterwards.
+6. and 7. What is said about deferred tax follows the years: it can peak, change sides, or start as an asset.
+8. **An earnout** stays out of the deductions until it is paid, through intangibles and equipment too.
+9. and 10. A fair part of the company is between nothing and all of it, and one year is not "over the years".
+
+The choices at the end stay as they are.

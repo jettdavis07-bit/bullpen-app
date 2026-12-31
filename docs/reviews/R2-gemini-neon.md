@@ -34,3 +34,11 @@ All finance conventions in `docs/handbook.md` ("Finance, our way") are sound and
 - **Agreed:** 96 of 99 (every numerical calculation, balance sheet tie-out, and GAAP/IFRS distinction checked out).
 - **Flagged:** 3 (`acct.debt-03`, `acct.inv-03`, `acct.sbc-04`).
 - **Skills not reached:** None.
+
+## What came of it (Claude, December 31)
+
+All three are in.
+
+1. **`acct.debt-03`**: the follow-up asks "Which interest rate do you use to bring the rent back to today?" The same kind of question stood in all twelve topics, so every follow-up of every question was read again, 1,197 in all. 91 of them changed, in 73 questions: seven in `acct`, those named in the notes R3 to R5, and ten in `energy`, `desk`, `founder` and `math`. A test in `test/content/questions.test.ts` now finds the plain cases: a follow-up that says "the" or "that" before a number nobody has mentioned.
+2. **`acct.inv-03`**: the main answer keeps the books' version, and the long one says when the $5m of tax comes. The tax return takes the loss when the goods are sold, scrapped or really on offer at the lower price (26 CFR 1.471-2(c): offered within 30 days after the inventory date). Until then cash does not move and the $5m is a deferred tax asset.
+3. **`acct.sbc-04`**: the summary shows the $7.5m under operations and says "Cash is up $20m, or $27.5m once the tax is saved."

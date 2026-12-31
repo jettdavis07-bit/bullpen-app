@@ -111,3 +111,9 @@ Each follow-up below presupposes specific numbers, facts, or entities that only 
   - Multiple-choice self-containment issues: 1 (`ma.rules-06`, Certain)
   - Follow-up self-containment issues: 8 (all Certain)
   - Unique questions with issues: 9 (4 in `ma`, 5 in `mkts`)
+
+## What came of it (Claude, December 31)
+
+All nine are in. The option of `ma.rules-06` has no figure any more. `mkts.credit-03`, `mkts.credit-06`, `mkts.rx-02`, `mkts.equity-04`, `ma.ppa-01`, `ma.process-09` and `ma.accretion-08` say in the follow-up itself what they are about, and `mkts.macro-05` asks about raising prices every year without "You said $183m".
+
+Reading the rest of `ma` and `mkts` for the same thing changed the follow-ups of `ma.accretion-09`, `ma.public-03`, `ma.rules-07`, `ma.structure-01`, `ma.structure-04`, `mkts.bonds-03`, `mkts.debt-02` and `mkts.rx-04` too. The questions about first emails and first calls (`desk.email-01` to `-05`) no longer come up in a practice interview, because "Hi, thanks for calling" makes no sense there.

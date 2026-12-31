@@ -15,7 +15,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying that the borrowing itself creates the return. Borrowing makes the fund’s check smaller, so the same gain is a bigger part of it. The gain still has to come from one of these three.',
     follow: [
-      { ask: 'Which of the three would you most like to see?', answer: 'Growth that comes from the business itself, because it lasts and the next buyer pays for it. Paying down debt is the most predictable. If a plan needs the multiple to go up, I’d want to see it work without that first.' },
+      { ask: 'Growth, a higher multiple, or paying down debt: which would you most like to see?', answer: 'Growth that comes from the business itself, because it lasts and the next buyer pays for it. Paying down debt is the most predictable. If a plan needs the multiple to go up, I’d want to see it work without that first.' },
       { ask: 'Why does paying down debt count as a gain? The company used its own cash.', answer: 'It’s my company, so it’s my cash. The company is still worth $500m, and lenders are owed $100m less of it. That $100m is now mine.' },
     ],
     options: [
@@ -131,8 +131,8 @@ export const questions: Question[] = [
     ],
     trap: 'Calling it free money. The $80m is only on paper until somebody pays ten times for the whole, and a loose bundle of small companies does not get that.',
     follow: [
-      { ask: 'Where does the $120m come from?', answer: 'Mostly from new loans, and from the company’s own cash. Lenders often agree to it when the first deal is done. At 8% the interest is $9.6m a year, and the five companies bring in $20m of EBITDA, so they can carry it.' },
-      { ask: 'And if the small ones cost nine times?', answer: 'Then the gain on paper is $20m, and one bad purchase wipes it out. I’d only do it if the savings were large and I could name them.' },
+      { ask: 'Where does the money to buy the small ones come from?', answer: 'Mostly from new loans, and from the company’s own cash. Lenders often agree to it when the first deal is done. Say the five cost $120m. At 8% the interest is $9.6m a year, and they bring in $20m of EBITDA, so they can carry it.' },
+      { ask: 'Say the big one is worth ten times EBITDA and the small ones cost nine. Would you still do it?', answer: 'In my example the gain on paper is then $20m, and one bad purchase wipes it out. I’d only do it if the savings were large and I could name them.' },
     ],
   },
   {

@@ -16,7 +16,7 @@ export const questions: Question[] = [
     trap: 'Adding it to the forecast years without discounting it. $515m in five years is only $320m today.',
     follow: [
       { ask: 'Why not forecast fifty years and skip it?', answer: 'You’d get almost the same number. At 10%, a dollar that arrives in year fifty is worth less than a cent today. And nobody knows anything about year thirty, so forty-five more columns would only look like knowledge.' },
-      { ask: 'Eight times which EBITDA?', answer: 'It has to match where the eight came from. If those companies sell for eight times the last twelve months, I use the last year of the forecast. If it’s eight times next year’s EBITDA, I need year six.' },
+      { ask: 'If you use a multiple, which year’s EBITDA do you put it on?', answer: 'It has to match where the multiple came from. Say similar companies sell for eight times. If that’s eight times the last twelve months, I use the last year of the forecast. If it’s eight times next year’s EBITDA, I need year six.' },
     ],
     options: [
       { text: 'What the company is worth at the end of the forecast, for all later years', correct: true, why: 'You get it from steady growth or from a multiple, and then discount it to today.' },

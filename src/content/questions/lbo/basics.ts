@@ -15,8 +15,8 @@ export const questions: Question[] = [
     ],
     trap: 'Stopping at the $700m sale price and calling it 3.5 times the money. Lenders are paid first. The fund’s part is $500m.',
     follow: [
-      { ask: 'Where did the $300m of profit come from?', answer: '$200m from growth, because $20m more EBITDA at ten times is $200m. $100m from debt that the company paid off with its own cash. Nothing came from the multiple, because it was ten both times.' },
-      { ask: 'What if it sells for nine times instead of ten?', answer: '$630m less $200m of debt is $430m. That’s 2.15 times its money, or about 16.5% a year.' },
+      { ask: 'A fund puts in $200m and gets back $500m. EBITDA went from $50m to $70m, at ten times both ways, and $100m of debt was paid off. Where did the profit come from?', answer: '$200m from growth, because $20m more EBITDA at ten times is $200m. $100m from debt that the company paid off with its own cash. Nothing came from the multiple, because it was ten both times.' },
+      { ask: 'Now it’s five years later, EBITDA is $70m, and $200m of debt is left. What does the fund make on its $200m if it sells at nine times?', answer: '$630m less $200m of debt is $430m. That’s 2.15 times its money, or about 16.5% a year. At ten times it would have been 2.5 times and about 20%.' },
     ],
   },
   {
@@ -32,7 +32,7 @@ export const questions: Question[] = [
     ],
     trap: 'Using words like leverage, sponsor or MOIC. The person asked for an explanation they can follow, and the interviewer is checking whether you can give one to a client.',
     follow: [
-      { ask: 'Where does the comparison stop working?', answer: 'With a mortgage, you owe the money yourself. In a buyout, the company owes it and the fund doesn’t. And a fund can change a company, with new managers, new products or lower costs. You can’t do much of that to a house.' },
+      { ask: 'People compare it to buying a house to rent out. Where does that stop working?', answer: 'With a mortgage, you owe the money yourself. In a buyout, the company owes it and the fund doesn’t. And a fund can change a company, with new managers, new products or lower costs. You can’t do much of that to a house.' },
       { ask: 'Your listener asks if that’s bad for the people who work there. What do you say?', answer: 'It can go either way. Some companies get money and attention they never had, and hire. Others cut jobs to pay the interest. More debt leaves less room for a bad year, and that risk is real for employees.' },
     ],
   },
@@ -49,8 +49,8 @@ export const questions: Question[] = [
     ],
     trap: 'Saying that debt raises the return and leaving it there. It makes good years better and bad years worse, and the interviewer wants both halves.',
     follow: [
-      { ask: 'Then why not borrow all $500m?', answer: 'Lenders wouldn’t do it. They want someone else’s money to be lost first. And interest at 8% would be $40m, most of what the company makes, so one bad year would finish it.' },
-      { ask: 'How much does the tax saving add?', answer: 'Interest of $24m saves up to $6m of tax a year at 25%. On my $200m that’s 3% a year. It can be less, because the US limits how much interest a large company may deduct. It’s a real help, but nobody buys a company for it.' },
+      { ask: 'Then why not borrow the whole price?', answer: 'Lenders wouldn’t do it. They want someone else’s money to be lost first. And interest at 8% on all $500m would be $40m, most of what the company makes, so one bad year would finish it.' },
+      { ask: 'How much does the tax saving on the interest add?', answer: 'Interest of $24m saves up to $6m of tax a year at 25%. On my $200m that’s 3% a year. It can be less, because the US limits how much interest a large company may deduct. It’s a real help, but nobody buys a company for it.' },
     ],
     options: [
       { text: 'Lenders get a fixed amount, so owners keep all the profit above it', correct: true, why: 'The same dollars of profit are earned on a smaller check, as long as the company earns more than the loan costs.' },
@@ -134,7 +134,7 @@ export const questions: Question[] = [
     ],
     trap: 'Blaming the debt. Debt is the cheap part, and it raises what the fund can pay. It’s the 20% on the fund’s own money that brings the price down.',
     follow: [
-      { ask: 'How would you use that $500m in front of a client?', answer: 'As a check on offers. If a fund could pay about $500m, an offer of $450m is weak, and we should call some funds. People call it a floor for that reason, though a fund doesn’t have to show up.' },
+      { ask: 'How would you use the LBO number in front of a client?', answer: 'As a check on offers. If a fund could pay about $500m, an offer of $450m is weak, and we should call some funds. People call it a floor for that reason, though a fund doesn’t have to show up.' },
       { ask: 'Your LBO comes out higher than your DCF. What do you check?', answer: 'The sale at the end. If the LBO sells at a higher multiple than the DCF’s terminal value implies, the two aren’t about the same company. Then I’d check whether anyone would really lend that much debt.' },
     ],
     options: [
@@ -161,7 +161,7 @@ export const questions: Question[] = [
       { ask: 'When would the fund put in more money?', answer: 'When the business is still sound and a small amount buys time. Adding $30m to protect a company that will be worth $500m again makes sense. If the business is broken, it’s better to stop and let the lenders have it.' },
     ],
     options: [
-      { text: 'The debt stays the same, so the fund’s part of the value falls by half', correct: true, why: 'At $40m of EBITDA the company is worth $400m, and $300m of that belongs to lenders.' },
+      { text: 'The debt stays the same, so the fund’s part of the value falls by much more than 20%', correct: true, why: 'With 60% debt it falls by half. At $40m of EBITDA the company is worth $400m, and $300m of that belongs to lenders.' },
       { text: 'Everyone’s part falls by 20%, because the company is worth 20% less', why: 'Lenders are owed a fixed $300m. The whole loss lands on the fund.' },
       { text: 'The lenders lose first, because they put in most of the money', why: 'Lenders are paid first. The fund’s $200m has to be gone before they lose anything.' },
       { text: 'Nothing until the sale, because the price was agreed at closing', why: 'Interest is due now, and lenders often test the debt against EBITDA every quarter.' },
@@ -203,7 +203,7 @@ export const questions: Question[] = [
     ],
     trap: 'Thinking the firm keeps the whole gain. When a fund makes $500m, about $400m of it goes to the pension funds and others whose money was at risk.',
     follow: [
-      { ask: 'What does the 8% do?', answer: 'It stops the firm from being paid extra for ordinary results. If the fund earns 6% a year, the firm gets its yearly fee and no share of the profit.' },
+      { ask: 'Most funds take a share of the profit only after investors have earned about 8% a year. What’s that for?', answer: 'It stops the firm from being paid extra for ordinary results. If the fund earns 6% a year, the firm gets its yearly fee and no share of the profit.' },
       { ask: 'Do the companies it owns pay it as well?', answer: 'Often. There can be a fee when a deal closes and a yearly fee for advice. Many investors now insist that most of that is taken off the management fee, because it’s paid with money that belongs to them.' },
     ],
   },

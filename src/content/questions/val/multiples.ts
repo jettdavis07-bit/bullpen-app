@@ -38,7 +38,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying the one at 15 is overvalued. That is possible, but first look for what investors are paying for.',
     follow: [
-      { ask: 'Growth at the first one slows from 4% to 3%. What happens to its multiple?', answer: '$60m divided by 5% is $1.2bn, so it falls from 15 times to 12. One point of growth takes off three turns, or $300m. In real life, slower growth also needs less new money, so there would be a little more cash and the fall would be smaller.' },
+      { ask: 'A company turns $100m of EBITDA into $60m of cash, and investors want 8%. Growth slows from 4% to 3%. What happens to its multiple?', answer: '$60m divided by 5% is $1.2bn, so it falls from 15 times to 12. One point of growth takes off three turns, or $300m. In real life, slower growth also needs less new money, so there would be a little more cash and the fall would be smaller.' },
       { ask: 'Could the whole gap be accounting?', answer: 'A good part of it could be. One may add stock pay back to EBITDA while the other doesn’t, or one may be coming off a terrible year. I’d put both on the same basis before explaining anything.' },
     ],
     options: [
@@ -60,7 +60,7 @@ export const questions: Question[] = [
     ],
     trap: 'Answering “the one at 12” without a question. Investors may expect its earnings to fall, and then it is not cheap at all.',
     follow: [
-      { ask: 'What if the one at 25 only manages 10% growth?', answer: 'In three years it earns $1.33, and today’s price is still nearly 19 times that. The price only makes sense if the growth arrives.' },
+      { ask: 'What if the one at 25 only grows 10% a year?', answer: 'If it earns $1 a share now, it earns $1.33 in three years, and today’s price is still nearly 19 times that. The price only makes sense if much faster growth arrives.' },
       { ask: 'How could a P/E of 12 fool you?', answer: 'If earnings are about to drop. Say they halve next year: the same price is then 24 times earnings. It could also be low because the company has a lot of debt, which makes the shares riskier.' },
     ],
     options: [
@@ -83,7 +83,7 @@ export const questions: Question[] = [
     ],
     trap: 'Assuming that growth always raises a multiple. It does when new money earns a good return, and that is the usual case, so people forget the condition.',
     follow: [
-      { ask: 'What if new money earns exactly what investors want?', answer: 'Then growth makes no difference to the value. If both are 10%, this company is worth 7.5 times EBIT whether it grows 5% a year or stands still.' },
+      { ask: 'What if the money a company puts into growing earns exactly what investors want?', answer: 'Then growth makes no difference to the value. If both are 10% and tax is 25%, a company is worth 7.5 times EBIT whether it grows 5% a year or stands still.' },
       { ask: 'Have you seen this happen anywhere?', answer: 'US shale in the 2010s. Producers raised output quickly and spent more on drilling than their wells brought in. In the end investors stopped rewarding the growth and asked for cash back.' },
     ],
     options: [
@@ -130,7 +130,7 @@ export const questions: Question[] = [
     trap: 'Reading a high multiple as praise every time. With a cyclical company, it can mean this year’s profit has collapsed.',
     follow: [
       { ask: 'How would you work out a normal year?', answer: 'I’d take the average margin over a full cycle, good years and bad, and put it on today’s sales. Then I’d check that nothing has changed for good, such as a mill that has closed.' },
-      { ask: 'Why is 5 times a warning?', answer: 'Because the profit under it is unusually high. If you pay $1bn and EBITDA goes back to $125m, you have paid 8 times. People who buy these companies because the multiple is low often buy at the top.' },
+      { ask: 'So when a steel company trades at 5 times, is it cheap?', answer: 'Often the opposite. The profit under it may be unusually high. If you pay $1bn at the peak and EBITDA goes back to $125m, you have paid 8 times. People who buy these companies because the multiple is low often buy at the top.' },
     ],
   },
   {

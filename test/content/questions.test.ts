@@ -17,6 +17,18 @@ it('has no two questions with the same id or the same words', () => {
   expect(asks.filter((x, i) => asks.indexOf(x) !== i)).toEqual([]);
 });
 
+/**
+ * "Where does the 8% come from?" In a practice interview a follow-up is asked aloud before our answer is shown, so a number with "the" or "that" in front of it has to be in the question,
+ * or earlier in the same follow-up. This finds the plain cases. A thing nobody has mentioned ("The rigs are under contract") takes a reader. Fit questions are sorted out in src/interview/fair.ts.
+ */
+const outOfNowhere = (question: string, follow: string): string[] =>
+  [...follow.matchAll(/\b(?:the|that|those|these|this|all|your|its|their) \$?(\d[\d,.]*\d|\d)(?!\d|-[KQ])/gi)].filter((m) => !question.includes(m[1]) && !follow.slice(0, m.index).includes(m[1])).map((m) => m[0]);
+it('asks follow-ups that make sense before our answer is shown', () => {
+  expect(outOfNowhere('What goes on its balance sheet that day?', 'Where does the 8% come from?')).toEqual(['the 8']); expect(outOfNowhere('What’s a sources and uses table?', 'Why do lenders care about that 43%?')).toEqual(['that 43']);
+  expect(outOfNowhere('What’s a sources and uses table?', 'Say the owners put in 43%. Why do lenders care about that 43%?')).toEqual([]); expect(outOfNowhere('It costs $500m.', 'Then why not borrow all $500m?')).toEqual([]);
+  expect(all.filter(({ q }) => topicOf(q.skills[0]) !== 'fit').flatMap(({ q }) => (q.follow ?? []).flatMap((f) => outOfNowhere(text(q.ask), text(f.ask)).map((x) => `${q.id}: “${f.ask}” speaks of “${x}”, and nobody has said it yet`)))).toEqual([]);
+});
+
 const groups = new Map<string, typeof all>();
 for (const x of all) if (x.q.id.startsWith(only)) groups.set(x.path, [...(groups.get(x.path) ?? []), x]);
 for (const [path, xs] of groups) describe(path.replace('../../src/content/questions/', ''), () => {

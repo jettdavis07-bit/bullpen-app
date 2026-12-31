@@ -39,7 +39,7 @@ export const questions: Question[] = [
     trap: 'Answering in one word. The interviewer left the question open to see whether you notice, and either word can be right.',
     follow: [
       { ask: 'Make it fair: one point more growth for five years, or one point less WACC?', answer: 'WACC, clearly. One more point of growth makes year five’s cash flow about 5% bigger, and the company worth 4% more. The point of WACC adds 17%.' },
-      { ask: 'And one more point of growth forever?', answer: 'Then it’s closer: 13% against 17%. The terminal value divides by the gap between WACC and growth, and a point on either side closes that gap by the same amount. WACC still wins, because it also helps the forecast years.' },
+      { ask: 'And one more point of growth in the terminal value?', answer: 'Then it’s closer: 13% against 17%. The terminal value divides by the gap between WACC and growth, and a point on either side closes that gap by the same amount. WACC still wins, because it also helps the forecast years. If growth is a point higher in the forecast years as well, it’s about even: 18% against 17%.' },
     ],
     options: [
       { text: 'It depends. Ten more points, or a tenth more?', correct: true, why: 'Going from 5% to 15% beats a point of WACC. Going from 5% to 5.5% does not come close.' },

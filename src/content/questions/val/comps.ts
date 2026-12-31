@@ -154,7 +154,7 @@ export const questions: Question[] = [
     ],
     trap: 'Saying there are no comparable companies and stopping there. Something is always close, and the client wants to see that you looked.',
     follow: [
-      { ask: 'How would you show two groups to the client?', answer: 'On one page, the closer group first, with a line under each that says what it has in common with them. I wouldn’t average the two. That gives a number that describes neither.' },
+      { ask: 'Say you end up with two groups that both fit a little. How would you show them to the client?', answer: 'On one page, the closer group first, with a line under each that says what it has in common with them. I wouldn’t average the two. That gives a number that describes neither.' },
       { ask: 'At what point would you give up on peers?', answer: 'When I can’t say in one sentence why a company is on the page. I’d keep the few that pass that test for reference, and let the DCF and past sales carry the answer.' },
     ],
   },

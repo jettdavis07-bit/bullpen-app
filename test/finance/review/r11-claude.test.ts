@@ -2,7 +2,7 @@
  * Blind check of dcf.ts, wacc.ts, tvm.ts and returns.ts (part r11-claude).
  * Everything under "my own versions" was written from the definitions, and run, before the sources were opened: plain loops, by another road
  * than the usual formula, with nothing from the engines in it. The rest compares the two over a few thousand made-up cases.
- * A test marked `it.fails` is a real mistake: its comment says what is right, and it starts to complain once the engine is put right.
+ * The last block has the mistakes that were found, each with what is right. They were `it.fails` until the engines were put right. `docs/reviews/r11-claude.md` has them in full.
  */
 import { describe, expect, it } from 'vitest';
 import type { Rich } from '~/core/exercise';
@@ -680,7 +680,7 @@ describe('three ways to one value', () => {
 
 // ================================================================================================ real mistakes
 
-describe('mistakes: each of these fails until the engine is put right', () => {
+describe('mistakes that were found, each with what is right', () => {
   const step = (steps: readonly { label: string; say?: Rich; math?: string }[], label: string): { say: string; math: string } => { const s = steps.find((x) => x.label === label)!; return { say: words(s.say!), math: s.math ?? '' }; };
   const says = (i: DcfInput, id: string): string => words(runDcf(i).warnings.find((w) => w.id === id)?.say ?? '');
 
@@ -787,5 +787,5 @@ describe('mistakes: each of these fails until the engine is put right', () => {
   // At 3% against 4% growth there is no answer to draw the bars around. It returns null under a type that promises a number.
   it('tornado: a starting point without an answer', () => { expect(refuses(() => tornado({ forecast: [100], rate: 0.03, terminal: { growth: 0.04 } }, [{ id: 'rate', from: 0.08, to: 0.1 }]))).toBe(true); });
   // 4x in 2 years is 100% a year and the rule says 72%: 28 points short is not "a little low".
-  it('explainIrr: how far off the rule of thumb is', () => { const [, exact, quick] = explainIrr(4, 2); if (exact.value - quick.value > 0.05) expect(words(quick.say)).not.toMatch(/a little low/); });
+  it('explainIrr: how far off the rule of thumb is', () => { const [, exact, quick] = explainIrr(4, 2); expect(exact.value - quick.value).toBeGreaterThan(0.05); expect(words(quick.say)).not.toMatch(/a little low/); });
 });

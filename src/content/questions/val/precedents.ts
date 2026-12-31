@@ -107,7 +107,7 @@ export const questions: Question[] = [
     ],
     trap: 'Counting every dollar of savings as if it were certain and free. A board has usually seen that go wrong before.',
     follow: [
-      { ask: 'When this deal goes in someone’s table of past deals, is it a 12 or an 8?', answer: 'A 12. People compare deals on what the company earned by itself, because outsiders can’t check the savings. If the buyer announced a figure, the 8 can go in a footnote.' },
+      { ask: 'Say $25m a year of savings makes it 8 times. When this deal goes in someone’s table of past deals, is it a 12 or an 8?', answer: 'A 12. People compare deals on what the company earned by itself, because outsiders can’t check the savings. If the buyer announced a figure, the 8 can go in a footnote.' },
       { ask: 'Who ends up with the value of the savings?', answer: 'It gets shared. At 9.5 times, the company alone would be worth $475m. This price hands the seller another $125m on the first day, and the buyer still has to go and make the savings happen.' },
     ],
   },
@@ -124,7 +124,7 @@ export const questions: Question[] = [
     ],
     trap: 'Averaging the two and calling it 9.5. Neither company sold for that, and you still do not know which one yours looks like.',
     follow: [
-      { ask: 'Suppose $30m of the $120m was an earnout. What multiple do you show?', answer: 'Both. $90m was certain, which is 9 times the $10m. It’s 12 times if every dollar of the earnout is paid. The press release will usually lead with the bigger one.' },
+      { ask: 'A company with $10m of EBITDA sold for $120m, and $30m of that is an earnout. What multiple do you show?', answer: 'Both. $90m was certain, which is 9 times the $10m. It’s 12 times if every dollar of the earnout is paid. The press release will usually lead with the bigger one.' },
       { ask: 'Your client has heard about the 12 and wants it. What do you say?', answer: 'I’d put the two deals side by side, with the reason for each number. If our client looks more like the one at 7, it’s better to hear that from us in the first meeting than from buyers in the third month.' },
     ],
   },

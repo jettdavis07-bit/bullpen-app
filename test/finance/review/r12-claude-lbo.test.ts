@@ -623,13 +623,13 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
   // Right: losses of the first two years save tax in the later ones, and the pencil forgets them.
   it('4b. paperLbo blames interest for the tax that old losses save', () => { expect(String(lossYears.say)).not.toMatch(/reason is interest/); });
 
-  // 5. The list of what the pencil leaves out names things that did nothing. Where a scene could stop being true, the test returns, and `it.fails` then complains.
+  // 5. The list of what the pencil leaves out named things that did nothing. Each test says first that its scene holds.
   const sweeping = { ...g, dealFees: 0.02, debt: [lend('termB', { turns: 4, fee: 0 })] };
   it('5a. paperLbo names a recap that comes after the sale', () => { expect(paperLbo({ ...sweeping, recap: { year: 7, leverage: 5, loan: { ...lend('termB'), id: 'recap', name: 'Recap loan' } } }).leftOut).toEqual(['fees']); });
   it('5b. paperLbo names an add-on that comes after the sale', () => { expect(paperLbo({ ...sweeping, addOns: [{ year: 7, ebitda: 10, multiple: 6 }] }).leftOut).toEqual(['fees']); });
-  it('5c. paperLbo names interest on cash when there is no cash', () => { const p = paperLbo({ ...sweeping, plan: plan({ cashRate: 0.03 }) }); if (p.full.years.slice(0, 5).some((y) => y.interestIncome > 0)) return; expect(p.leftOut).toEqual(['fees']); });
-  it('5d. paperLbo names options that are worth nothing', () => { const p = paperLbo({ ...sweeping, exit: { multiple: 5 }, management: { options: { share: 0.1 } } }); if (p.full.exit.management.options > 0) return; expect(p.leftOut).toEqual(['fees']); });
-  it('5e. paperLbo names a tax limit that never bites', () => { const p = paperLbo({ ...sweeping, debt: [lend('termB', { turns: 2, fee: 0 })], plan: plan({ interestLimit: 'ebitda' }) }); if (p.full.years.some((y) => y.putOff > 0)) return; expect(p.leftOut).toEqual(['fees']); });
+  it('5c. paperLbo names interest on cash when there is no cash', () => { const p = paperLbo({ ...sweeping, plan: plan({ cashRate: 0.03 }) }); expect(p.full.years.slice(0, 5).some((y) => y.interestIncome > 0)).toBe(false); expect(p.leftOut).toEqual(['fees']); });
+  it('5d. paperLbo names options that are worth nothing', () => { const p = paperLbo({ ...sweeping, exit: { multiple: 5 }, management: { options: { share: 0.1 } } }); expect(p.full.exit.management.options).toBe(0); expect(p.leftOut).toEqual(['fees']); });
+  it('5e. paperLbo names a tax limit that never bites', () => { const p = paperLbo({ ...sweeping, debt: [lend('termB', { turns: 2, fee: 0 })], plan: plan({ interestLimit: 'ebitda' }) }); expect(p.full.years.some((y) => y.putOff > 0)).toBe(false); expect(p.leftOut).toEqual(['fees']); });
 
   // 6. There is no gain to take a part of.
   const falling = runLbo({ ...g, debt: [lend('mezzanine', { turns: 4, warrants: 0.1 })], management: { options: { share: 0.1 } }, plan: plan({ growth: 0 }), exit: { multiple: 8 } });
@@ -657,8 +657,8 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
   // 8. Debt that is drawn on the revolver is debt.
   const drawn: LboInput = { ...g, debt: [lend('revolver', { turns: 1, limit: 150 }), lend('termB', { turns: 4 })], plan: plan({ growth: 0.06 }) };
   // Right: 7.78x, of which 1x on the revolver, or "on top of what the revolver lends".
-  it('8a. solveLeverage says how much debt it takes and leaves out the revolver', () => { const a = solveLeverage(drawn, 0.25), x = /debt of ([\d.]+)x/.exec(String(a.say)); if (!x) return; expect(Number(x[1])).toBeCloseTo(a.result.opening.debt / 100, 1); });
-  it('8b. solveLeverage says there is no debt at all when 100 is drawn', () => { const a = solveLeverage(drawn, 0.05); if (a.result.opening.debt !== 100) return; expect(String(a.say)).not.toMatch(/no debt at all/); });
+  it('8a. solveLeverage says how much debt it takes and leaves out the revolver', () => { const a = solveLeverage(drawn, 0.25), x = /debt of ([\d.]+)x/.exec(String(a.say)); expect(x, String(a.say)).not.toBeNull(); expect(Number(x![1])).toBeCloseTo(a.result.opening.debt / 100, 1); });
+  it('8b. solveLeverage says there is no debt at all when 100 is drawn', () => { const a = solveLeverage(drawn, 0.05); expect(a.result.opening.debt).toBeCloseTo(100, 6); expect(String(a.say)).not.toMatch(/no debt at all/); });
 
   // 9. A covenant on fixed charges, in a year without any.
   const repaid = runLbo({ ...g, debt: [lend('termB', { turns: 0.5, fee: 0 })], covenants: [{ kind: 'fixedCharge', limit: 1.1 }], plan: plan({ capex: [0.03, 0.03, 0.25] }) });
@@ -674,23 +674,23 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
   // Right: the recap loan of year 1 runs for three years, so 325 falls due in year 4.
   it('11a. nothing warns of a recap loan that falls due before the sale', () => {
     const r = runLbo({ ...g, debt: [lend('seniorNotes', { turns: 2, term: 12, call: [] })], recap: { year: 1, leverage: 5, loan: { ...lend('termB', { term: 3, sweep: false, repay: 0 }), id: 'recap', name: 'Recap loan' } }, exit: { year: 7 } });
-    if (r.years[4].loans[1].closing < 1) return;
+    expect(r.years[4].loans[1].closing).toBeGreaterThan(1);
     expect(told(r, 'refinance')).not.toBe('');
   });
   // Right: the revolver ran out in year 3, so the 41 that year 4 draws on it is not there.
   it('11b. nothing warns of a draw on a revolver that has run out', () => {
     const r = runLbo({ ...g, debt: [lend('revolver', { limit: 100, term: 3 }), lend('termB', { turns: 5 })], plan: plan({ margin: [0.2, 0.2, 0.2, 0.02, 0.2] }) });
-    if (r.years[3].drawn < 1) return;
+    expect(r.years[3].drawn).toBeGreaterThan(1);
     expect(told(r, 'refinance') + told(r, 'cash-short')).not.toBe('');
   });
 
   // 12. The cash that bought an add-on went to its seller.
   const bolted = runLbo({ ...g, debt: [lend('termB', { turns: 4 })], plan: plan({ growth: 0.03 }), addOns: [{ year: 2, ebitda: 10, multiple: 6, synergies: 2, fees: 0.03 }] });
-  // Right: say that part of it paid for the add-on. This looks at the sentence only through its numbers, and only while the sentence is there.
+  // Right: say that part of it paid for the add-on. What lenders and owners got, with what is still there, is 61.8 less than the cash.
   it('12. valueBridge says all the cash went to lenders and owners or is still there', () => {
     const { opening, exit } = bolted, cash = partOf(bolted, 'cash');
-    if (!/It repaid lenders, was paid out, or is still there/.test(String(cash.say))) return;
-    expect(opening.debt - exit.debt + exit.cash - opening.cash + exit.holders[0].dividends).toBeCloseTo(cash.value, 6);
+    expect(cash.value - (opening.debt - exit.debt + exit.cash - opening.cash + exit.holders[0].dividends)).toBeCloseTo(10 * 6 * 1.03, 6);
+    expect(String(cash.say)).toMatch(/add-on/); expect(String(cash.say)).not.toMatch(/It repaid lenders, was paid out, or is still there/);
   });
 
   // 13. Right: the managers’ shares pay for it. There is no debt.

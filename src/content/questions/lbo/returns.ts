@@ -134,7 +134,7 @@ export const questions: Question[] = [
     trap: 'Taking the managers’ 10% off the $700m. They own a tenth of the equity, so they get a tenth of what’s left after the lenders.',
     follow: [
       { ask: 'The buyer holds back $30m for a year in case something turns out to be wrong. What does that do to the return?', answer: 'If all of it is paid in the end, the multiple is the same. The IRR drops a little, because some of the money comes a year later.' },
-      { ask: 'Does the fund keep the $459m?', answer: 'No, it goes to the people who invested in the fund. The firm that runs it takes its share of the profit, usually 20%, once those investors have their money back and about 8% a year.' },
+      { ask: 'Does the fund keep all of that?', answer: 'No, it goes to the people who invested in the fund. The firm that runs it takes its share of the profit, usually 20%, once those investors have their money back and about 8% a year.' },
     ],
     options: [
       { text: '$459m', correct: true, why: '90% of the $510m left after debt, cash and costs.' },

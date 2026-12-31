@@ -4,7 +4,7 @@
  *
  * Every oracle below is written from first-principles finance rules and the
  * public type contracts, using plain loops and no engine helpers.
- * Tests marked `it.fails` document confirmed bugs in the engines.
+ * The bugs it found were `it.fails` until the engines were put right. `docs/reviews/R12-gemini-neon.md` has them in full.
  */
 import { describe, expect, it } from 'vitest';
 import {

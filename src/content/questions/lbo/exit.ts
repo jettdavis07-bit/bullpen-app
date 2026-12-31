@@ -40,7 +40,7 @@ export const questions: Question[] = [
     follow: [
       { ask: 'Why would lenders agree to it?', answer: 'Because the company has done well. It goes back to the six times they accepted on the first day, with more EBITDA behind it, and they earn fees and interest. When business is bad, nobody lends for this.' },
       { ask: 'Does the IRR always go up?', answer: 'It goes up when the deal earns more than the new debt costs, which here is about 6% after tax. If the fund was only making 5% a year, taking money out early would push its IRR down.' },
-      { ask: 'After the recap, EBITDA falls and you can only sell for $400m. How do you look?', answer: 'The company owes $335m, so I get $65m on top of the $120m. That’s $185m on $200m, a small loss. Without the recap I’d have had $200m, so just my money back.' },
+      { ask: 'You put in $200m and took out $120m in a recap, and the company now owes $335m. EBITDA falls, and you can only sell for $400m. How do you look?', answer: '$400m less $335m is $65m, on top of the $120m. That’s $185m on $200m, a small loss. Without the recap I’d have had $200m, so just my money back.' },
     ],
     options: [
       { text: 'IRR goes up, and the multiple of money goes down a little', correct: true, why: 'Money comes back sooner, and the extra interest comes out of the total.' },
@@ -62,8 +62,8 @@ export const questions: Question[] = [
     ],
     trap: 'Thinking the fund walks away with cash on the day of the IPO. A lot of what is sold that day is often new shares, and that money goes to the company.',
     follow: [
-      { ask: 'What would the company do with that money?', answer: 'Very often it pays off debt. A company coming out of a buyout may owe five times EBITDA, and stock market investors usually want to see much less than that.' },
-      { ask: 'So who decides how the shares get sold afterward?', answer: 'The fund does, once the 180 days are over. It usually sells in a few large blocks, because a steady trickle would hang over the price. Each block tends to go a little below the market price.' },
+      { ask: 'If the company sells new shares in the IPO, what does it do with the money?', answer: 'Very often it pays off debt. A company coming out of a buyout may owe five times EBITDA, and stock market investors usually want to see much less than that.' },
+      { ask: 'Once the company is listed, who decides when the fund’s other shares get sold?', answer: 'The fund does, once the lock-up of about 180 days is over. It usually sells in a few large blocks, because a steady trickle would hang over the price. Each block tends to go a little below the market price.' },
     ],
     options: [
       { text: 'It takes years to sell all the shares, and the price can fall meanwhile', correct: true, why: 'In a sale the fund is paid in full on one day.' },

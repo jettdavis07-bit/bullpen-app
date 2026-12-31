@@ -53,8 +53,8 @@ export const questions: Question[] = [
     ],
     trap: 'Valuing a bank on EV to EBITDA. Its interest is like a factory’s cost of steel, so a profit measure before interest makes no sense.',
     follow: [
-      { ask: 'How would you check that $1bn?', answer: 'I’d divide it by book value and by earnings and compare with similar banks. $1bn on $100m of profit is 10 times earnings. Banks are usually compared on price to book as well.' },
-      { ask: 'What happens to the value if regulators ask for more capital?', answer: 'It falls. The bank has to keep more of its profit, so less can be paid out. If it had to keep $50m and nothing else changed, the shares would be worth $833m.' },
+      { ask: 'Say you get $1bn for a bank that earns $100m a year. How would you check it?', answer: 'I’d divide it by earnings and by book value and compare with similar banks. $1bn on $100m of profit is 10 times earnings. Banks are usually compared on price to book as well.' },
+      { ask: 'What happens to a bank’s value if regulators ask it to hold more capital?', answer: 'It falls. The bank has to keep more of its profit, so less can be paid out. Say it earns $100m, keeps $40m of it and is worth $1bn. If it had to keep $50m and nothing else changed, the shares would be worth $833m.' },
     ],
   },
   {
