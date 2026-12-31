@@ -25,7 +25,7 @@ export function build(p: Purchase): Written {
       section('What the buyer pays, and what it finds'),
       cell('price', 'Price for all the shares', p.price),
       cell('borrowed', 'Part of it that is borrowed, and the rest is cash', p.borrowed),
-      cell('names', 'Customer lists and brands that stood on nobody’s books', p.names),
+      cell('names', 'Customer lists and technology that stood on nobody’s books', p.names),
       cell('life', 'Years they are written off over', p.life, { style: 'switch', unit: '' }),
       cell('up', 'Buildings and machines, above their book value', p.up),
       cell('up_years', 'Years that part is written off over', p.years, { style: 'switch', unit: '' }),
@@ -42,7 +42,7 @@ export function build(p: Purchase): Written {
         entry('cash', 'Cash in the bank', { ...assets('cash'), x: '=borrowed-price' }),
         entry('current', 'Receivables and inventory', { ...assets('current'), x: 0 }),
         entry('equipment', 'Buildings and machines', { ...assets('equipment'), x: '=up' }),
-        entry('intangibles', 'Customer lists and brands', { ...assets('intangibles'), x: '=names' }),
+        entry('intangibles', 'Customer lists and technology', { ...assets('intangibles'), x: '=names' }),
         entry('goodwill', 'Goodwill', { ...assets('goodwill'), x: '=old+rest' }),
       ], [{ key: 'assets', label: 'All assets', formula: '=SUM(column)', style: 'total' }]),
       table('owe', 'Who has a claim on it', [{ key: 'cb', label: 'Buyer' }, { key: 'ct', label: 'Target' }, { key: 'cx', label: 'The deal' }, { key: 'cboth', label: 'Together', formula: '=cb+ct+cx' }], [
@@ -53,7 +53,7 @@ export function build(p: Purchase): Written {
       ], [{ key: 'claims', label: 'All debts and equity', formula: '=SUM(column)', style: 'total' }]),
       cell('check', 'Check: assets less debts and equity', '=ROUND(at(assets,both)-at(claims,cboth),3)', 'check'),
       section('What the write-ups cost in the years after'),
-      row('names_cost', 'Customer lists and brands, one year’s part', '=names/life'),
+      row('names_cost', 'Customer lists and technology, one year’s part', '=names/life'),
       row('up_cost', 'Buildings and machines, one year’s part', '=up/up_years'),
       row('hit', 'Net income is lower by', '=(names_cost+up_cost)*(1-tax)', 'total'),
       row('left', 'Deferred tax from the deal, as the year ends', '=-dtl-(SUM(sofar(names_cost))+SUM(sofar(up_cost)))*tax'),
@@ -70,13 +70,13 @@ export const models: ModelTask[] = [{
     const p = draw(rng), w = build(p), { n, $ } = reading(w), plus = (key: string, column?: string | number): string => $(key, column).replace('-', '');
     return lab(w, [
       {
-        say: 'Start with what Tin Whistle’s own books say its owners have. Take the goodwill from its old deals out, because nobody can sell that. Then add both write-ups.',
+        say: 'Start with what Tin Whistle’s own books say its owners have. Put the goodwill from its old deals in as a minus, because nobody can sell that. Then add both write-ups.',
         fill: ['book', 'old', 'ups'],
         hints: ['Equity and goodwill of the target are in the balance sheets further down.', 'The old goodwill comes off, so it is a minus. The write-ups are the two amounts at the top.'],
         after: `The books say ${$('book')}, and ${plus('old')} of that is goodwill from old deals. The buyer found ${$('ups')} that the books did not show.`,
       },
       {
-        say: 'The write-ups will be charged against profit in the books and never on the tax return. So the books have to put the tax on them aside today. Then add up what the buyer can put a name to.',
+        say: 'The write-ups will be charged against profit in the books and never on the tax return. So the books have to put the tax on them aside today, and it is a minus here. Then add up what the buyer can put a name to.',
         fill: ['dtl', 'fair'],
         hints: ['The tax rate times both write-ups. It is something the company owes, so it is a minus here.', 'A sum of the four lines above.'],
         after: `${plus('dtl')} of deferred tax makes the net assets smaller. Nobody sends a bill for it. It stands for tax the company will pay in later years that its books do not show then.`,

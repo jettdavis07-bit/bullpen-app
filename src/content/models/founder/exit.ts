@@ -70,7 +70,7 @@ export const models: ModelTask[] = [{
         say: 'Version two is called participating. The investor takes the money back and then shares in the rest as if nothing had happened.',
         fill: all('both_first', 'both_share', 'both_left', 'cost_both'),
         hints: ['Take the money off the price first. The share is on what is left.', 'The cost to the others is what they get in version one, less what they get here.'],
-        after: `At ${$('sale', good)} it costs the others ${$('cost_both', good)}, and at ${$('sale', great)} still ${$('cost_both', great)}. It never goes away, because the investor is paid twice at every price.`,
+        after: `At ${$('sale', good)} it costs the others ${$('cost_both', good)}, and at ${$('sale', great)} still ${$('cost_both', great)}. It never goes away as the price rises, because the investor gets the money back and then a share as well.`,
       },
       {
         say: 'Version three gives twice the money first, or a share.',
@@ -86,5 +86,5 @@ export const models: ModelTask[] = [{
       },
     ], `Sold for ${$('sale', good)}, the others get ${$('left', good)} in version one, ${$('both_left', good)} in version two and ${$('twice_left', good)} in version three. The investor owns ${pc(n('part'))} in all of them.`);
   },
-  say: 'With a one-times non-participating preference, the investor takes the greater of the money invested and the as-converted share. The switch comes at the post-money valuation, so above that price the clause does nothing. With participating preferred they get their money back and also share in the rest, so it costs common holders something at every price. A two-times preference moves the switch to twice the post-money. When I compare term sheets I run each one through a low, a middle and a high exit, because the headline valuation can hide the worse offer.',
+  say: 'With a one-times non-participating preference, the investor takes the greater of the money invested and the as-converted share. The switch comes at the post-money valuation, so above that price the clause does nothing. With participating preferred they get their money back and also share in the rest, so common holders lose something at any price above the investment. A two-times preference moves the switch to twice the post-money. When I compare term sheets I run each one through a low, a middle and a high exit, because the headline valuation can hide the worse offer.',
 }];

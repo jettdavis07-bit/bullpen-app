@@ -94,7 +94,7 @@ const all = (...keys: string[]) => keys.flatMap((k) => YEARS.map((y) => [k, y] a
 export const models: ModelTask[] = [{
   id: 'energy.nav', kind: 'lab', title: 'What an oil company is worth', blurb: 'Value the wells that flow and the wells still to drill, take off head office and the debt, and compare it with the share price.',
   skills: ['energy.nav', 'energy.reserves'], level: 2, minutes: 20, from: 'renata',
-  note: 'An oil company sells what it owns, a barrel at a time, and then it is gone. A multiple of one good year says little about that, so people here value the barrels: a net asset value, NAV for short.\n\nCrooked Fence has wells that flow and land with room for more. The wells that flow only fade. The land is worth something because of wells that nobody has drilled yet, so count only a part of it. Then take off everything that has to be paid first. The client is meeting them on Thursday and wants to know if the shares are cheap.',
+  note: 'An oil company sells what it owns, a barrel at a time, and then it is gone. A multiple of one good year says little about that, so people here value the barrels: a net asset value, NAV for short.\n\nCrooked Fence has wells that flow and land with room for more. The wells that flow only fade. The land is worth something because of wells that nobody has drilled yet, so count only a part of it. Then take off everything that has to be paid first. Income tax is left out. The client is meeting them on Thursday and wants to know if the shares are cheap.',
   make(rng) {
     const w = build(draw(rng)), { n, $, x } = reading(w), usd = (v: number, d = 2): string => say(v, 'usd', d), whole = (v: number): string => say(v, 'pct', 0), part = n('paid_part');
     return lab(w, [
@@ -107,7 +107,7 @@ export const models: ModelTask[] = [{
       {
         say: 'Now the wells that flow. Build the barrels a day, the barrels in each year in millions, and the cash they leave.',
         fill: all('daily', 'volume', 'cash'),
-        hints: ['Each year is the year before, times one less its fall.', 'There are 365 days, and a million barrels in a million. The margin is the same in every year here.'],
+        hints: ['Each year is the year before, times one less its fall.', 'There are 365 days in a year. Divide by 1,000,000, so that the line reads in millions. The margin is the same in every year here.'],
         after: `Without a single new well, output goes from ${say(n('daily', 2027), 'num', 0)} barrels a day to ${say(n('daily', 2031), 'num', 0)} in four years. That is what a company in this business has to run against.`,
       },
       {
@@ -132,7 +132,7 @@ export const models: ModelTask[] = [{
         say: 'Now read the market. What does the share price pay for the wells that are not drilled yet?',
         fill: ['p_nav', 'no_drilling', 'paid_for', 'paid_part'],
         hints: ['Take the undrilled wells out of the net asset value to see what a share is worth if drilling stops.', 'The market value of the shares, less what is there without drilling, is what buyers pay for the rest.'],
-        after: `The shares trade at ${x('p_nav', undefined, 2)} NAV. With drilling stopped a share would be worth ${usd(n('no_drilling'))}, so at ${usd(n('traded'), 0)} the market pays for ${whole(part)} of the land. Either the land is cheap, or buyers believe in less of it, or in a lower oil price.`,
+        after: `The shares trade at ${x('p_nav', undefined, 2)} NAV. With drilling stopped a share would be worth ${usd(n('no_drilling'))}, so at ${usd(n('traded'), 0)} the market pays for ${whole(part)} of the land. Either the land is cheap, or buyers believe in less of it or in a lower oil price, or they count the income tax that this page leaves out.`,
       },
     ], `Net asset value is ${$('nav')}, or ${usd(n('per_share'))} a share. The shares trade at ${x('p_nav', undefined, 2)} of that.`);
   },

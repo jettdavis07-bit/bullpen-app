@@ -86,7 +86,7 @@ export const models: ModelTask[] = [{
         after: `In 2030 the customers pay for ${say(idle, 'num', 0)} thousand barrels a day that never enter the pipe. That holds EBITDA at ${$('ebitda', 2030)}. A year later the promise is gone, and it is ${$('ebitda', 2031)}.`,
       },
       {
-        say: 'Now 2027 for the owners. Take interest and upkeep off EBITDA. What is left is the cash that could be paid out. New pipes are not in it.',
+        say: 'Now 2027 for the owners. Take interest and upkeep off EBITDA. What is left is the cash that could be paid out. New pipes are not in it. Interest is on the debt at the start of the year.',
         fill: [['interest', 2027], ['free', 2027], ['per_unit', 2027], ['paid', 2027], ['coverage', 2027], ['kept', 2027]],
         hints: ['Interest is on the debt at the end of 2026.', 'The payout per unit goes up by the same rate each year. Multiply by the units.', 'Coverage is the cash that could be paid out over what is paid.'],
         after: `The payout is covered ${x('coverage', 2027, 2)}. Out of every dollar that could be paid, the company keeps ${say(1 - n('paid', 2027) / n('free', 2027), 'pct', 0)}.`,
@@ -107,7 +107,7 @@ export const models: ModelTask[] = [{
         say: 'What could the owners be paid in 2031 with the coverage they should have? Compare that with the plan.',
         fill: ['afford', 'cut'],
         hints: ['Divide the cash of 2031 by the coverage you want, and then by the units.'],
-        after: `EBITDA falls ${pc(n('ebitda', 2031) / n('ebitda', 2030) - 1)} when the contract ends, and the payout has to fall ${pc(n('cut'))}. Interest and upkeep stay the same, so the owners take all of it. Somebody who buys the units for the yield is buying a contract that ends in 2030.`,
+        after: `EBITDA falls ${pc(n('ebitda', 2031) / n('ebitda', 2030) - 1)} when the contract ends, and a payout that is covered ${x('wanted')} is ${pc(n('cut'))} below the plan. Interest and upkeep do not fall with EBITDA, so the owners take all of it. Somebody who buys the units for the yield is buying a contract that ends in 2030.`,
       },
     ], `Coverage falls from ${x('coverage', 2027, 2)} in 2027 to ${x('coverage', 2031, 2)} in 2031, after the contracts end. The company could then pay ${usd(n('afford'))} a unit, ${pc(n('cut'))} less than planned.`);
   },

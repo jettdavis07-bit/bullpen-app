@@ -23,7 +23,7 @@ function guided(rng: Rng): ModelRun {
       after: `${$('raise')} buys ${pc(n('lead_part'))}, because it goes into a company that is then worth ${$('post')}. Dividing by the ${$('pre')} from before the money is a common mistake.`,
     },
     {
-      say: 'Turn the SAFE into shares. You know the part it has to own at the end, and the others together own the rest. That tells you how many shares there have to be.',
+      say: 'Turn the SAFE into shares. You know the part it owns once it has turned, and the others together own the rest. That tells you how many shares there have to be.',
       fill: ['all_turned', ...col('turned', 'one', 'two', 'pool', 'safe'), ...col('turned_part', ...HOLDERS), ['everybody', 'turned'], ['everybody', 'turned_part']],
       hints: [`The old shares are what is left for everybody else. If the SAFE takes ${pc(n('safe_part'))}, they are ${pc(1 - n('safe_part'))} of the new total.`, 'So divide the old shares by one less the part of the SAFE. The others keep the shares they had.'],
       after: `The company makes ${say(n('safe', 'turned') * 1e6, 'num', 0)} new shares, and nobody gives any away. Yet the founders go from ${pc(before)} to ${pc(n('one', 'turned_part') + n('two', 'turned_part'))}. That is dilution.`,
@@ -95,7 +95,7 @@ function careless(rng: Rng): ModelRun {
   function* tries(): Generator<ModelRun> {
     for (let i = 0; i < 12; i++) {
       const run = broken(w, [rng.pick(parts), rng.pick(counts), typed, rng.pick(rows)], ''), bad = reading({ ...w, data: run.start });
-      yield { ...run, answer: `With all four put right, the parts add up to 100%, and the founders own ${pc(n('founders'))}. The page you were given said ${pc(bad.n('founders'))}, and its parts came to ${pc(bad.n('everybody', 'after_part'))}.` };
+      yield { ...run, answer: `With all four put right, both checks come to zero, and the founders own ${pc(n('founders'))}. The page you were given said ${pc(bad.n('founders'))}.` };
     }
   }
   return firstToShow(tries());
@@ -110,10 +110,10 @@ export const models: ModelTask[] = [
     say: 'I work in percentages first. The new investor owns the money raised over the post-money value. A post-money SAFE owns its amount over its cap, before the round dilutes it. The pool is whatever was agreed after the round. The founders and the SAFE holder share the rest, in proportion to the shares they had. From that I get the total number of shares, and the price is the post-money value over that total. The pool increase comes out of the old holders, so it lowers the price they are really getting.',
   },
   {
-    id: 'founder.careless', kind: 'fix', title: 'A cap table that does not add up', blurb: 'The parts come to more or less than 100%, and the lawyers want the page today. Find the four wrong cells.',
+    id: 'founder.careless', kind: 'fix', title: 'A cap table that does not add up', blurb: 'The shares do not add up to what was agreed, and the lawyers want the page today. Find the four wrong cells.',
     skills: ['founder.captable', 'founder.safe', 'desk.format'], level: 2, minutes: 12, from: 'dana',
-    note: 'A founder sent this over for Night Heron Apps, and the lawyers need it today. The parts do not come to 100%, so something is wrong. I count four mistakes, each in one cell. The five numbers that were agreed at the top are right, and so are the shares of the first day.\n\nThe SAFE has a cap after the money. The new investor wants a pool that is a part of the company after the round, and the old holders pay for it. Start with the parts, then the number of shares, then the table.',
+    note: 'A founder sent this over for Night Heron Apps, and the lawyers need it today. The first check at the bottom does not come to zero, so something is wrong. I count four mistakes, each in one cell. The five numbers that were agreed at the top are right, and so are the shares of the first day.\n\nThe SAFE has a cap after the money. The new investor wants a pool that is a part of the company after the round, and the old holders pay for it. Start with the parts, then the number of shares, then the table.',
     make: careless,
-    say: 'I check a cap table from the top. Do the parts come from the right values: the round over post-money, the SAFE over its cap? Is the pool a part of the company after the round? Then I look at the total: does it count every holder once, and does each part use the total of its own column? The parts have to come to 100 percent, and the money the investor paid over their shares has to give the price of a share. If those two hold, the rest usually does.',
+    say: 'I check a cap table from the top. Do the parts come from the right values: the round over post-money, the SAFE over its cap? Is the pool a part of the company after the round? Then I look at the total: does it count every holder once, and does each part use the total of its own column? The parts must come to 100 percent, all holdings to the post-money value, and the investor’s money over their shares to the price. A wrong part for the SAFE passes all three, so I start there.',
   },
 ];

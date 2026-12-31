@@ -7,9 +7,9 @@ import { lab, reading } from '../kit';
 
 export const PAYMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export interface Terms { coupon: number; yield: number; move: number }
-/** Five years, two payments a year. The yield has moved away from the coupon since the bond was sold, one way or the other. */
+/** Five years, two payments a year. The yield has moved away from the coupon since the bond was sold, one way or the other, and it stays above what the US government pays (about 4.9% for five years at the end of 2026). */
 export function draw(rng: Rng): Terms {
-  const coupon = rng.step(0.045, 0.08, 0.005), gap = rng.pick([-0.015, -0.01, 0.01, 0.015, 0.02]);
+  const coupon = rng.step(0.045, 0.08, 0.005), gap = rng.pick([-0.015, -0.01, -0.005, 0.005, 0.01, 0.015, 0.02].filter((g) => coupon + g > 0.0549));
   return { coupon, yield: Math.round((coupon + gap) * 1000) / 1000, move: rng.pick([0.01, 0.01, 0.015]) };
 }
 
@@ -36,7 +36,7 @@ export function build(b: Terms): Written {
       cell('macaulay', 'Average wait for the money, in years', '=at(sum,wait)/price', { style: 'factor', num: '0.00_)' }),
       cell('duration', 'Duration', '=macaulay/(1+yield/a_year)', { style: 'factor', num: '0.00_)' }),
       section('If yields move'),
-      cell('guess', 'Duration says the price moves by', '=duration*move', 'percent'),
+      cell('guess', 'Duration says the price moves this much, up or down', '=duration*move', 'percent'),
       cell('real_up', 'What a rise in yields really does', '=at(sum,pv_up)/price-1', 'percent'),
       cell('real_down', 'What a fall in yields really does', '=at(sum,pv_down)/price-1', 'percent'),
       cell('better', 'What the bend is worth, for each $100', '=(at(sum,pv_up)+at(sum,pv_down))/2-price', { style: 'price', num: '$0.000_)' }),

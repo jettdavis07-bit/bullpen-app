@@ -58,7 +58,7 @@ const all = (...keys: string[]) => keys.flatMap((k) => MONTHS.map((m) => [k, m] 
 export const models: ModelTask[] = [{
   id: 'founder.payback', kind: 'lab', title: 'Does a customer pay back?', blurb: 'What it costs to win a customer, what each month leaves, and the month in which the money is really back.',
   skills: ['founder.unit', 'founder.runway'], level: 1, minutes: 10, from: 'theo',
-  note: 'Coil & Cove sends out a box with hair care products every month. Sales are growing, the founder is proud, and the bank account keeps shrinking. That happens when each new customer costs money today and pays it back slowly.\n\nFind out what it costs to win one, what a month with them really leaves, and how long they stay. Then follow a customer month by month, because some leave before they have paid back what they cost. This is the first page any investor asks for, and it works for any business with customers who come back.',
+  note: 'Coil & Cove sends out a box with hair care products every month. Sales are growing, the founder is proud, and the bank account keeps shrinking. That happens when each new customer costs money today and pays it back slowly.\n\nFind out what it costs to win one, what a month with them really leaves, and how long they stay. Then follow a customer month by month, because some leave before they have paid back what they cost. This is one of the first pages an investor asks for, and it works for any business with customers who come back.',
   make(rng) {
     const s = draw(rng), w = build(s), { n, x } = reading(w), usd = (v: number): string => say(v, 'usd', 2), round = (v: number): string => say(v, 'usd', 0), num = (v: number): string => say(v, 'num', 1), back = MONTHS.find((m) => n('so_far', m) >= 0);
     return lab(w, [

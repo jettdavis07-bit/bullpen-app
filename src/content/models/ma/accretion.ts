@@ -64,7 +64,7 @@ export const models: ModelTask[] = [{
   skills: ['ma.accretion', 'ma.synergy', 'ma.structure'], level: 1, minutes: 14, from: 'dana',
   note: 'Kestrelwood makes paper and wants to buy Pinch & Fold, which makes the boxes. Its board has one question before all others: what does this do to our earnings per share?\n\nTo answer it you add the two profits, take off what the money costs, and divide by the new number of shares. Every way of paying has a price. Cash stops earning interest, debt costs interest, and new shares want a part of the profit. All three are compared after tax. The deal closes on the first day of the year, and we leave purchase accounting for another day.',
   make(rng) {
-    const w = build(draw(rng)), { n, $, pct } = reading(w), each = (key: string, column?: string): string => `$${n(key, column).toFixed(2)}`, size = Math.abs(n('change') * 100).toFixed(1), verdict = size === '0.0' ? 'neutral, which means it changes nothing' : `${n('change') > 0 ? 'accretive' : 'dilutive'} by ${size}%`, paid = n('price') / n('income', 'target');
+    const w = build(draw(rng)), { n, $, pct } = reading(w), each = (key: string, column?: string): string => `$${n(key, column).toFixed(2)}`, size = Math.abs(n('change') * 100).toFixed(1), verdict = size === '0.0' || each('alone', 'buyer') === each('eps') ? 'neutral, which means it changes next to nothing' : `${n('change') > 0 ? 'accretive' : 'dilutive'} by ${size}%`, paid = n('price') / n('income', 'target');
     return lab(w, [
       {
         say: 'What does Kestrelwood have to pay? The premium goes on top of the share price, and the offer goes to every share.',
@@ -82,7 +82,7 @@ export const models: ModelTask[] = [{
         say: 'Now put the profits together. Take both net incomes, then what the cash used to earn, what the debt costs, and the synergies. The last three are after tax, and the first two of them are minuses.',
         fill: ['ours', 'theirs', 'lost', 'interest', 'saved', 'together'],
         hints: ['After tax means times one minus the tax rate. Net income is after tax already, so leave it alone.', 'Cash that is spent no longer earns its rate. That is a cost, although nobody sends a bill for it.'],
-        after: `Together they earn ${$('together')}. The money for the deal costs ${$('interest').replace(/[-()]/g, '')} in interest and ${$('lost').replace(/[-()]/g, '')} in interest that is no longer earned.`,
+        after: `Together they earn ${$('together')}. After tax, the money for the deal costs ${$('interest').replace(/[-()]/g, '')} in interest and ${$('lost').replace(/[-()]/g, '')} in interest that is no longer earned.`,
       },
       {
         say: 'Divide by the new number of shares and compare with what the buyer would have earned per share on its own.',

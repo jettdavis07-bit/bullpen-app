@@ -63,7 +63,7 @@ export function build(w: Well): Written {
       row('pv', 'Present value', '=cash*factor', { past: '=cash*factor' }),
       cell('tail', 'Years after 2031, counted in years like 2031', '=(1-later)/(rate+later)', { style: 'number', unit: '' }),
       cell('after', 'Present value of the years after 2031', '=last(pv)*tail'),
-      cell('npv', 'What the well is worth to you today', '=SUM(all(pv))+after', 'total'),
+      cell('npv', 'What the well is worth to you today, less what it cost', '=SUM(all(pv))+after', 'total'),
       section('How low can oil go?'),
       cell('dollar', 'What $1 more on every barrel is worth', '=(SUMPRODUCT(ahead(yours),ahead(factor))+last(yours)*last(factor)*tail)*(1-ptax)/1000', { style: 'number', num: '#,##0.000_)' }),
       cell('even', 'Oil price at which the well only just pays', '=oil-npv/dollar', 'total price'),
@@ -92,7 +92,7 @@ export const models: ModelTask[] = [{
         after: `You pay ${pct('working', undefined, 0)} of the bills and get ${pct('net')} of the sales. People in Houston call the first your working interest and the second your net revenue interest.`,
       },
       {
-        say: 'Take off what each barrel costs you, and put in what the well cost to drill. Mind who pays what: the tax is on your own sales, and the running costs are on every barrel that comes up, at your part of the bills.',
+        say: 'Take off what each barrel costs you, and put in what the well cost to drill. Write the tax and the running costs as plus numbers, because the line for cash takes them off. Mind who pays what: the tax is on your own sales, and the running costs are on every barrel that comes up, at your part of the bills.',
         fill: [...all('taxes', 'running', 'cash'), ['cash', 2026]],
         hints: ['The running cost goes with the barrels the well makes. The royalty owners pay none of it.', 'In 2026 there is only the well itself: your part of its cost, as a minus.'],
         after: `2027 leaves ${$('cash', 2027)}, and 2031 leaves ${$('cash', 2031)}. The well cost you ${say(-n('cash', 2026), 'usdm')}.`,
@@ -107,7 +107,7 @@ export const models: ModelTask[] = [{
         say: 'What is it all worth today? Discount every year. The years after 2031 fall by the same share each year, so together they are worth a fixed number of years like 2031.',
         fill: [['factor', 2026], ...all('factor'), ['pv', 2026], ...all('pv'), 'tail', 'after', 'npv'],
         hints: ['The factor is one over one plus the rate, to the power of the years since 2026. In 2026 that power is zero.', 'Cash that shrinks forever works like cash that grows forever, with a minus: (1 - fall) / (rate + fall).', 'Multiply that by the present value of 2031, because 2031 is already in today’s money. Then add everything up, with the cost of the well.'],
-        after: `After 2031 the well still gives as much as ${say(n('tail'), 'num')} years like 2031, worth ${$('after')} today. All together it is worth ${$('npv')} more than it cost. In real life it stops one day, when a year no longer pays for the power and the person who looks after it, so this number is a little high.`,
+        after: `What the well gives after 2031 is worth as much as ${say(n('tail'), 'num')} years like 2031, which is ${$('after')} today. All together it is worth ${$('npv')} more than it cost. In real life it stops one day, when a year no longer pays for the power and the person who looks after it, so this number is a little high.`,
       },
       {
         say: 'One dollar on the oil price changes your cash by the same amount for each of your barrels. Value those barrels as you valued the cash, and you know how far oil can fall.',
