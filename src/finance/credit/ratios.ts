@@ -70,7 +70,10 @@ export interface Ratios {
 export function ratiosOf(b: Borrower): Ratios {
   const f = fill(b), { ebitda, debt, senior, cash, capex, tax, interest, repayments, workingCapital, value } = f;
   const freeCash = ebitda - interest - tax - capex - workingCapital, leverage = over(debt, ebitda), coverage = over(ebitda, interest), afterCapex = over(ebitda - capex, interest), fixedCharge = over(ebitda - capex - tax, interest + repayments), freeCashToDebt = over(freeCash, debt), toValue = value === null ? null : over(debt, value);
-  const taken = list([interest ? 'interest' : '', tax ? 'tax' : '', capex ? 'capital spending' : '', workingCapital > 0 ? 'working capital' : ''].filter(Boolean)), left = taken ? `What is left after ${taken}` : 'Nothing has to be paid first';
+  const taken = list([interest ? 'interest' : '', tax ? 'tax' : '', capex ? 'capital spending' : '', workingCapital > 0 ? 'working capital' : ''].filter(Boolean)), left = taken ? `What is left after ${taken}` : 'Nothing has to be paid', bank = cash + freeCash;
+  // Without anything left over, the cash in the bank is all there is to repay debt with, and a year that costs more than it earns takes from that first
+  const lean = cash <= 1e-9 ? 'Nothing is left to repay debt with, so it has to be borrowed again when it falls due.' : freeCash > -1e-9 ? `This year leaves nothing to repay debt with. The cash in the bank ${cash >= debt ? 'would cover all of it' : 'covers part of it, and the rest has to be borrowed again when it falls due'}.`
+    : bank <= 1e-9 ? 'This year leaves nothing to repay debt with and uses up the cash in the bank, so the debt has to be borrowed again when it falls due.' : `This year leaves nothing to repay debt with, and takes ${$(-freeCash)} out of the bank. The ${$(bank)} left there ${bank >= debt ? 'would cover all of the debt' : 'covers part of the debt, and the rest has to be borrowed again when it falls due'}.`;
   const line = (label: string, x: number | null, words: Rich, math: string, unit: 'x' | 'pct' = 'x') => (x === null ? [] : [work(label, x, unit, words, `${math} = ${unit === 'x' ? times(x) : pct(x)}`)]);
   return {
     leverage, senior: over(senior, ebitda), net: over(debt - cash, ebitda), coverage, afterCapex, fixedCharge, freeCash, freeCashToDebt, yearsToRepay: freeCash > 1e-9 ? debt / freeCash : null, toValue, tax, interest,
@@ -81,8 +84,8 @@ export function ratiosOf(b: Borrower): Ratios {
       ...line('EBITDA to interest', coverage, ebitda > 0 ? 'How many times earnings cover the interest.' : 'There are no earnings to cover the interest with.', `${$(ebitda)} / ${$(interest)}`),
       ...(capex ? line('After capital spending', afterCapex, 'Worn equipment has to be replaced, and that money cannot pay interest as well.', `(${$(ebitda)} - ${$(capex)}) / ${$(interest)}`) : []),
       ...(repayments || tax ? line('Fixed charge coverage', fixedCharge, `${cap([tax ? `take off tax${capex ? ' as well' : ''}` : '', repayments ? 'add what has to be repaid this year to the interest' : ''].filter(Boolean).join(', and '))}.`, `${capex || tax ? `(${plus([ebitda, ...(capex ? [-capex] : []), ...(tax ? [-tax] : [])])})` : $(ebitda)} / ${repayments ? `(${$(interest)} + ${$(repayments)})` : $(interest)}`) : []),
-      work('Free cash flow', freeCash, 'usdm', `${left}${workingCapital < 0 ? `, ${taken ? 'with the cash that working capital brings in' : 'and working capital brings in more cash'}` : taken ? '' : ', so all of EBITDA is left'}.`, taken || workingCapital ? `${plus([ebitda, ...[interest, tax, capex, workingCapital].filter((x) => x).map((x) => -x)])} = ${$(freeCash)}` : undefined),
-      ...line('Free cash flow to debt', freeCashToDebt, freeCash > 1e-9 && debt ? `The part of the debt one year could repay. At this pace all of it takes ${say(debt / freeCash, 'years')}.` : cash ? `This year leaves nothing to repay debt with. The cash in the bank ${cash >= debt ? 'would cover all of it' : 'covers part of it, and the rest has to be borrowed again when it falls due'}.` : 'Nothing is left to repay debt with, so it has to be borrowed again when it falls due.', `${freeCash < 0 ? `(${$(freeCash)})` : $(freeCash)} / ${$(debt)}`, 'pct'),
+      work('Free cash flow', freeCash, 'usdm', `${left}${workingCapital < 0 ? `, ${taken ? 'with the cash that working capital brings in' : `and working capital brings in ${$(-workingCapital)}`}` : taken ? '' : ', so free cash flow is the same as EBITDA'}.`, taken || workingCapital ? `${plus([ebitda, ...[interest, tax, capex, workingCapital].filter((x) => x).map((x) => -x)])} = ${$(freeCash)}` : undefined),
+      ...line('Free cash flow to debt', freeCashToDebt, freeCash > 1e-9 && debt ? `The part of the debt one year could repay. At this pace all of it takes ${say(debt / freeCash, 'years')}.` : lean, `${freeCash < 0 ? `(${$(freeCash)})` : $(freeCash)} / ${$(debt)}`, 'pct'),
       ...(value !== null ? line('Debt to value', toValue, debt > value + 1e-9 ? 'The company owes more than a sale would bring, so lenders could not all be paid from one.' : 'What share of a sale would go to lenders.', `${$(debt)} / ${$(value)}`, 'pct') : []),
     ],
   };
@@ -98,9 +101,9 @@ export function stress(b: Borrower, fall: number): Stress {
     fall, before, after, cashFall,
     steps: [
       work('EBITDA', low, 'usdm', fall ? `It falls by ${pct(fall)}.` : 'It stays where it is.', `${$(f.ebitda)} * (1 - ${pct(fall)}) = ${$(low)}`),
-      ...(after.leverage === null || before.leverage === null ? [] : [work('Debt to EBITDA', after.leverage, 'x', fall ? `The debt is the same, so the ratio goes from ${times(before.leverage)} to ${times(after.leverage)}.` : 'Nothing changes here either.', `${$(f.debt)} / ${$(low)} = ${times(after.leverage)}`)]),
-      ...(after.coverage === null || before.coverage === null ? [] : [work('EBITDA to interest', after.coverage, 'x', fall ? `The interest is the same as well. It was covered ${times(before.coverage)}.` : 'Nothing changes here either.', `${$(low)} / ${$(f.interest)} = ${times(after.coverage)}`)]),
-      work('Free cash flow', after.freeCash, 'usdm', !fall ? 'Nothing changes here either.' : `${held ? `${cap(held)} ${held.includes(' and ') ? 'take' : 'takes'} as much as in a good year${brings ? ', and working capital brings in as much' : ''}.` : brings ? 'Working capital brings in as much as in a good year.' : 'Nothing else has to be paid.'}${before.tax === after.tax ? '' : after.tax ? ` Only tax falls, to ${$(after.tax)}.` : ' There is no profit left to tax.'}`, [f.interest, after.tax, f.capex, f.workingCapital].some((x) => x) ? `${plus([low, ...[f.interest, after.tax, f.capex, f.workingCapital].filter((x) => x).map((x) => -x)])} = ${$(after.freeCash)}` : undefined),
+      ...(after.leverage === null || before.leverage === null ? [] : [work('Debt to EBITDA', after.leverage, 'x', !fall ? 'Nothing changes here either.' : f.debt ? `The debt is the same, so the ratio goes from ${times(before.leverage)} to ${times(after.leverage)}.` : 'There is no debt, so this stays at zero.', `${$(f.debt)} / ${$(low)} = ${times(after.leverage)}`)]),
+      ...(after.coverage === null || before.coverage === null ? [] : [work('EBITDA to interest', after.coverage, 'x', fall ? `${after.leverage === null || before.leverage === null ? 'The interest stays the same' : 'The interest is the same as well'}. It was covered ${times(before.coverage)}.` : 'Nothing changes here either.', `${$(low)} / ${$(f.interest)} = ${times(after.coverage)}`)]),
+      work('Free cash flow', after.freeCash, 'usdm', !fall ? 'Nothing changes here either.' : !held && !brings && after.tax && before.tax !== after.tax ? `Only tax has to be paid, and it falls to ${$(after.tax)}.` : `${held ? `${cap(held)} ${held.includes(' and ') ? 'take' : 'takes'} as much as in a good year${brings ? ', and working capital brings in as much' : ''}.` : brings ? 'Working capital brings in as much as in a good year.' : 'Nothing else has to be paid.'}${before.tax === after.tax ? '' : after.tax ? ` Only tax falls, to ${$(after.tax)}.` : ' There is no profit left to tax.'}`, [f.interest, after.tax, f.capex, f.workingCapital].some((x) => x) ? `${plus([low, ...[f.interest, after.tax, f.capex, f.workingCapital].filter((x) => x).map((x) => -x)])} = ${$(after.freeCash)}` : undefined),
     ],
     say: !fall ? 'EBITDA stays where it is, so nothing changes.' : cashFall === null ? `EBITDA falls by ${pct(fall)}, and there was no free cash flow to begin with.` : after.freeCash > 1e-9 ? `EBITDA falls by ${pct(fall)} and free cash flow by ${say(cashFall, 'pct', 0)}.` : `EBITDA falls by ${pct(fall)} and all of the free cash flow is gone.`,
   };
@@ -108,7 +111,11 @@ export function stress(b: Borrower, fall: number): Stress {
 /** The EBITDA at which nothing is left after interest, tax, capital spending and working capital, and how far away that is. */
 export function breakEven(b: Borrower): { ebitda: number; fall: number | null; say: Rich } {
   const f = fill(b), before = f.interest + f.capex + f.workingCapital, taxed = before - f.depreciation - f.interest, given = b.tax !== undefined, ebitda = given ? before + f.tax : taxed > 0 ? before + (f.taxRate * taxed) / (1 - f.taxRate) : before, fall = f.ebitda > 0 ? 1 - ebitda / f.ebitda : null;
-  return { ebitda, fall, say: ebitda < 1e-9 ? (f.workingCapital < 0 ? 'Working capital brings in enough to pay for everything, so the company gets by without any EBITDA.' : 'The company has nothing to pay, so it needs no EBITDA to get by.') : fall === null ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, and it has none.` : Math.abs(fall) < 0.0005 ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, which is what it has.` : fall >= 0 ? `EBITDA can fall by ${pct(fall)}, to ${$(ebitda)}, before nothing is left over.` : `EBITDA would have to rise by ${pct(-fall)}, to ${$(ebitda)}, before anything is left over.` };
+  // What it needs can be zero or less, and a company that loses money may still be below that
+  const lossy = f.ebitda < ebitda - 1e-9 ? ` ${ebitda < -1e-9 ? 'It loses' : 'Today it loses'} ${$(-f.ebitda)}.` : '';
+  const free = f.workingCapital < 0 ? (!lossy ? 'Working capital brings in enough to pay for everything, so the company gets by without any EBITDA.' : ebitda < -1e-9 ? `Working capital brings in more than the company has to pay, so it could lose ${$(-ebitda)} a year and still get by.${lossy}` : `Working capital brings in just enough to pay for everything else, so the company gets by as long as EBITDA is not below zero.${lossy}`)
+    : lossy ? `The company has nothing else to pay, so it gets by as long as EBITDA is not below zero.${lossy}` : 'The company has nothing to pay, so it needs no EBITDA to get by.';
+  return { ebitda, fall, say: ebitda < 1e-9 ? free : fall === null ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, and it has none.` : Math.abs(fall) < 0.0005 ? `The company needs ${$(ebitda)} of EBITDA to pay for everything, which is what it has.` : fall >= 0 ? `EBITDA can fall by ${pct(fall)}, to ${$(ebitda)}, before nothing is left over.` : `EBITDA would have to rise by ${pct(-fall)}, to ${$(ebitda)}, before anything is left over.` };
 }
 
 // ------------------------------------------------------------------------------------------------ how much it could borrow
@@ -120,6 +127,7 @@ export function debtCapacity(o: { ebitda: number; capex?: number; rate: number; 
   const { ebitda, capex = 0, rate, coverage, afterCapex = false, leverage, repay } = o, earned = Math.max(0, afterCapex ? ebitda - capex : ebitda);
   need(allFinite(ebitda, capex, rate) && rate > 0, 'Debt capacity needs EBITDA and an interest rate above zero.');
   need(coverage === undefined || coverage > 0, 'Interest has to be covered more than zero times.');
+  need(leverage === undefined || leverage > 0, 'The most turns of EBITDA have to be more than zero.');
   const limits: Capacity['limits'] = [], steps: Working[] = [];
   if (coverage !== undefined) {
     const interest = earned / coverage, debt = interest / rate;
@@ -181,7 +189,7 @@ export function testCovenants(b: Borrower, limits: readonly Limit[]): Test[] {
     return {
       kind, name, limit, actual, ok, lowest, headroom, room, missing,
       steps: [
-        ...(tax ? [work('Before tax', before, 'usdm', `What the limit asks for${capex ? ', with room for capital spending' : ''}.`, `${math} = ${$(before)}`), work('Lowest EBITDA', lowest, 'usdm', given ? `Tax comes on top, and it is held at ${$(tax)} here.` : `Tax comes on top. It falls with EBITDA, and this far down it is ${$(tax)}.`, `${$(before)} + ${$(tax)} = ${$(lowest)}`)]
+        ...(tax ? [work('Before tax', before, 'usdm', `What the limit asks for${capex ? ', with room for capital spending' : ''}.`, `${math} = ${$(before)}`), work('Lowest EBITDA', lowest, 'usdm', given ? `Tax comes on top, and it is held at ${$(tax)} here.` : `Tax comes on top. It moves with EBITDA, and at this level it is ${$(tax)}.`, `${$(before)} + ${$(tax)} = ${$(lowest)}`)]
           : [work('Lowest EBITDA', lowest, 'usdm', most ? 'Divide the debt by the limit.' : `Work out how much EBITDA the limit asks for.${fixed && f.tax ? ' There is no profit left to tax at that point.' : ''}`, `${math} = ${$(lowest)}`)]),
         ...(headroom === null ? [] : [work('Room', headroom, 'pct', ok ? 'Compare that with what the company earns today.' : 'EBITDA is already below that, so the promise is broken.', `1 - ${$(lowest)} / ${$(ebitda)} = ${pct(headroom)}`)]),
         ...(room === null ? [] : [work(ok ? 'Room to borrow' : 'To repay', Math.abs(room), 'usdm', ok ? (room > 1e-9 ? 'Or EBITDA holds, and the company borrows more.' : 'Nothing more can be borrowed at today’s EBITDA.') : 'Repaying this much would fix it at today’s EBITDA.', ok ? `${num(limit)} * ${$(Math.max(0, ebitda))} - ${$(owed)} = ${$(room)}` : `${$(owed)} - ${num(limit)} * ${$(Math.max(0, ebitda))} = ${$(-room)}`)]),
@@ -229,19 +237,24 @@ export interface Scorecard {
 }
 /** A grade from two ratios, then a notch up or down for everything else, each with its reason. This is a teaching tool of ours, and no agency works exactly like it. */
 export function scorecard(b: Borrower, c: Character = {}): Scorecard {
+  need(b.debt > 0 || !b.interest, 'A company without debt pays no interest, so give the debt as well.');
   // Without EBITDA it starts at the bottom. Debt that costs nothing is the easiest there is to carry
   const r = ratiosOf(b), from = r.leverage === null ? 16 : placeOf(LEVERAGE, r.leverage), cover = r.leverage === null ? 16 : r.coverage === null ? 0 : placeOf(COVERAGE, r.coverage), first = clamp(Math.round((from + cover) / 2), 0, GRADES.length - 1), notches: Notch[] = [], cash = b.cash ?? 0;
   const add = (steps: number, label: string, why: Rich) => { if (steps) notches.push({ steps, label, why }); }, { ebitda } = b, { worstFall, dueSoon, biggestCustomer, paysOut } = c;
   if (ebitda >= 1000) add(1, 'Size', `EBITDA of ${$(ebitda)} is large. A big company has more things to sell and more banks that want its business.`);
-  else if (ebitda < 50) add(ebitda < 15 ? -2 : -1, 'Size', `${ebitda > 0 ? `EBITDA of ${$(ebitda)} is small` : 'The company does not earn anything yet'}. One lost customer or one bad plant can decide the year.`);
-  if (r.freeCash < -1e-9) add(-2, 'Free cash flow', `The company spends more cash than it makes, so it ${cash > 0 ? `has to use up its cash or borrow${b.debt ? ' more' : ''} even if nothing goes wrong` : b.debt ? 'has to borrow more even if nothing goes wrong' : 'will have to borrow'}.`);
+  else if (ebitda < 50) add(ebitda < 15 ? -2 : -1, 'Size', `${ebitda > 0 ? `EBITDA of ${$(ebitda)} is small` : 'The company does not earn anything'}. One lost customer or one bad plant can decide the year.`);
+  // Cash that working capital sets free comes once. A company that has only that does not pay its way
+  const once = r.freeCash > 1e-9 && r.freeCash + (b.workingCapital ?? 0) < 1e-9;
+  if (r.freeCash < -1e-9) add(-2, 'Free cash flow', cash >= -r.freeCash - 1e-9 ? `The company spends more cash than it makes, so it has to use up its cash or borrow${b.debt ? ' more' : ''} even if nothing goes wrong.`
+    : cash > 0 ? 'The company spends more cash than it makes, and what it has in the bank does not cover the gap. So it needs new money even if nothing goes wrong.' : 'The company spends more cash than it makes, so it needs new money from its owners or from lenders even if nothing goes wrong.');
   else if (r.freeCashToDebt !== null) {
-    if (r.freeCashToDebt >= 0.15) add(1, 'Free cash flow', `Free cash flow is ${pct(r.freeCashToDebt)} of the debt, so the company can pay it down quickly by itself.`);
+    if (once) add(-1, 'Free cash flow', `Free cash flow is ${pct(r.freeCashToDebt)} of the debt, but all of it comes from working capital, and that cash can be set free only once.`);
+    else if (r.freeCashToDebt >= 0.15) add(1, 'Free cash flow', `Free cash flow is ${pct(r.freeCashToDebt)} of the debt, so the company can pay it down quickly by itself.`);
     else if (r.freeCashToDebt < 0.03) add(-1, 'Free cash flow', r.freeCash < 1e-9 ? 'The company spends all the cash it makes, so none of the debt gets repaid.' : `Free cash flow is ${pct(r.freeCashToDebt)} of the debt, so almost none of it gets repaid.`);
   }
   if (worstFall !== undefined) {
     need(worstFall >= 0 && worstFall <= 1, 'A fall lies between 0% and 100%.');
-    if (worstFall <= 0.1) add(ebitda > 0 ? 1 : 0, 'Steadiness', worstFall < 0.0005 ? 'EBITDA has not fallen in any year, so lenders can count on it.' : `In its worst year EBITDA fell by only ${pct(worstFall)}, so the ratios get only a little worse in a bad year.`);
+    if (worstFall <= 0.1) add(ebitda > 0 ? 1 : 0, 'Steadiness', worstFall < 0.0005 ? 'EBITDA has not fallen in any year, so lenders can count on it.' : `In its worst year EBITDA fell by only ${pct(worstFall)}, so ${b.debt ? 'the ratios get only a little worse in a bad year' : 'a bad year changes little'}.`);
     else if (worstFall >= 0.3) add(worstFall >= 0.5 ? -2 : -1, 'Steadiness', `In its worst year EBITDA fell by ${pct(worstFall)}. ${!b.debt ? 'A year like that is easier without debt, but it can come again.' : r.leverage === null ? 'Today there is none to pay lenders with.' : worstFall < 1 ? `The same debt would then be ${times(r.leverage / (1 - worstFall))} EBITDA.` : 'Then nothing is left to pay lenders with.'}`);
   }
   // What comes in over two years, and what is in the bank, may be enough to repay it without asking anybody

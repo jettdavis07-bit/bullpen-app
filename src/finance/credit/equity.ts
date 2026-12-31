@@ -64,7 +64,7 @@ export function ipo({ existing, primary, secondary = 0, price, spread = 0.07, cl
     steps: [
       work('Pre-money', preMoney, 'usdm', 'The shares there were before, at the price of the sale.', `${sh(existing)} * ${ps(price)} = ${$(preMoney)}`),
       work('Sold', raised, 'usdm', secondary ? `Buyers take ${shares(sold)}: ${sh(primary)} new ones and ${sh(secondary)} from owners.` : `Buyers take ${shares(sold)}, and all of them are new.`, `${sh(sold)} * ${ps(price)} = ${$(raised)}`),
-      ...(secondary ? [work('To the company', toCompany, 'usdm', `${primary ? 'Only the new shares bring the company cash. The other' : 'Only new shares would bring the company cash, and there are none. The'} ${$(toSellers)} ${spread ? 'is for the owners who sold, and the banks take their part from that too' : 'goes to the owners who sold'}.`, `${sh(primary)} * ${ps(price)} = ${$(toCompany)}`)] : []),
+      ...(secondary ? [work('To the company', toCompany, 'usdm', `${primary ? 'Only the new shares bring the company cash. The other' : 'Only new shares would bring the company cash, and there are none. The'} ${$(toSellers)} ${!spread ? 'goes to the owners who sold' : primary ? 'is for the owners who sold, and the banks take their part from that too' : 'is for the owners who sold, less the banks’ part'}.`, `${sh(primary)} * ${ps(price)} = ${$(toCompany)}`)] : []),
       ...(primary ? [work('After the banks’ part', netToCompany, 'usdm', `The banks keep ${pct(spread)}.`, `${$(toCompany)} * (1 - ${pct(spread)}) = ${$(netToCompany)}`)] : []),
       work('Post-money', postMoney, 'usdm', primary ? 'Count the new shares as well. That is what all the shares are worth once the new money is in.' : 'There are no new shares, so all of them together are worth the same after as before.', `${sh(sharesAfter)} * ${ps(price)} = ${$(postMoney)}`),
       work('What the buyers own', sold / sharesAfter, 'pct', 'Their shares out of all the shares there are afterward.', `${sh(sold)} / ${sh(sharesAfter)} = ${pct(sold / sharesAfter)}`),
@@ -170,8 +170,8 @@ export function rightsOffering(o: { existing: number; price: number; give: numbe
   return {
     newShares, raised, exRights, perOldShare, perNewShare, holder: { use: ((per + give) * exRights - give * at) / per, sell: exRights + perOldShare, nothing: exRights },
     steps: [
-      work('Raised', raised, 'usdm', `Every ${num(per)} old shares may buy ${num(give)}, so there are ${sh(newShares)} new ones.`, `${sh(newShares)} * ${ps(at)} = ${$(raised)}`),
-      work('Price after the rights come off', exRights, 'ps', `Take ${num(per)} old shares at the market price and ${num(give)} new at ${worthless ? 'the same one' : 'the lower one'}, and average them.`, `(${num(per)} * ${ps(price)} + ${num(give)} * ${ps(at)}) / (${num(per)} + ${num(give)}) = ${ps(exRights)}`),
+      work('Raised', raised, 'usdm', `Every ${per === 1 ? 'old share' : `${num(per)} old shares`} may buy ${num(give)}, so there are ${sh(newShares)} new ones.`, `${sh(newShares)} * ${ps(at)} = ${$(raised)}`),
+      work('Price after the rights come off', exRights, 'ps', `Take ${per === 1 ? '1 old share' : `${num(per)} old shares`} at the market price and ${num(give)} new ${give === 1 ? 'one' : 'ones'} at ${worthless ? 'the same price' : 'the lower price'}, and average them.`, `(${num(per)} * ${ps(price)} + ${num(give)} * ${ps(at)}) / (${num(per)} + ${num(give)}) = ${ps(exRights)}`),
       work('Worth of the right to one new share', perNewShare, 'ps', 'What the share is worth, less what the holder pays for it.', `${ps(exRights)} - ${ps(at)} = ${ps(perNewShare)}`),
       work('For each old share', perOldShare, 'ps', worthless ? 'The new shares cost what the old ones do, so the right is worth nothing and nobody loses anything.' : 'What an old share loses when the right comes off it. A holder who does nothing loses this, and one who uses or sells the right is no worse off.', `${ps(price)} - ${ps(exRights)} = ${ps(perOldShare)}`),
     ],

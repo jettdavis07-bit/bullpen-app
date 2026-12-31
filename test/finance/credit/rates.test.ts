@@ -16,12 +16,16 @@ describe('the yield curve', () => {
     // Lending twice comes to the same as lending once, whatever the curve.
     const c = readCurve(curve(0.05, 0.044, 0.04)), [a, b] = c.forwards; near(1.05 ** 0.25 * (1 + a!.rate) ** 1.75 * (1 + b!.rate) ** 8, 1.04 ** 10);
   });
-  it('sees a hump, and a dip between two equal ends', () => {
+  it('sees a hump, and a dip', () => {
     const at = (one: number, five: number, ten: number) => readCurve([{ years: 1, yield: one }, { years: 5, yield: five }, { years: 10, yield: ten }]);
     expect(at(0.04, 0.055, 0.041)).toMatchObject({ shape: 'humped', say: 'The curve has a hump. Lending for 5 years pays 5.5%, which is more than 4% for 1 year and 4.1% for 10 years.' });
     // A quarter of a point above both ends is a hump, and anything less is not. The longer end at 4.5% keeps the curve normal with a middle of 4.7%.
     expect([at(0.04, 0.0425, 0.04).shape, at(0.04, 0.0424, 0.04).shape, at(0.04, 0.047, 0.045).shape, at(0.05, 0.0524, 0.04).shape]).toEqual(['humped', 'flat', 'normal', 'upside down']);
-    expect(at(0.05, 0.04, 0.05)).toMatchObject({ shape: 'flat', say: 'Both ends of the curve pay about the same, and the middle pays less: 4% for 5 years.' }); expect(at(0.05, 0.049, 0.05).say).toBe('The curve is flat. Long loans pay about the same as short ones.');
+    expect(at(0.05, 0.04, 0.05)).toMatchObject({ shape: 'dipped', say: 'The curve dips in the middle. Lending for 5 years pays 4%, which is less than 5% for 1 year and 5% for 10 years.' });
+    // First down by 1.5 points, then up by 1.75. A quarter of a point below both ends is a dip, whatever the ends do, and anything less is not
+    expect(readCurve([{ years: 0.25, yield: 0.05 }, { years: 2, yield: 0.035 }, { years: 10, yield: 0.0525 }]).say).toBe('The curve dips in the middle. Lending for 2 years pays 3.5%, which is less than 5% for 3 months and 5.25% for 10 years.'); expect([at(0.04, 0.0375, 0.045).shape, at(0.04, 0.0376, 0.045).shape, at(0.05, 0.0374, 0.04).shape, at(0.05, 0.0376, 0.04).shape]).toEqual(['dipped', 'normal', 'dipped', 'upside down']);
+    // Up to 5.5%, down to 3%, and back to 4%: the dip is one point deep and the hump one and a half high
+    const both = [{ years: 1, yield: 0.04 }, { years: 3, yield: 0.055 }, { years: 5, yield: 0.03 }, { years: 10, yield: 0.04 }]; expect(readCurve(both).shape).toBe('humped'); expect(readCurve(both.map((p) => ({ ...p, yield: 0.08 - p.yield }))).shape).toBe('dipped'); expect(at(0.05, 0.049, 0.05).say).toBe('The curve is flat. Long loans pay about the same as short ones.');
     expect(wrong([at(0.04, 0.055, 0.041), at(0.05, 0.04, 0.05)])).toEqual([]);
   });
   it('reads between two points', () => {

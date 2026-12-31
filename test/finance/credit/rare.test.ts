@@ -52,7 +52,7 @@ describe('a gift', () => {
   // At 600 every creditor is whole and nothing is left for the old owners. A gift to them is one that nobody has to make, but the bonds may.
   it('can go to owners who get nothing by themselves', () => { const p = planOf({ value: 600, claims, newDebt: 200, gift: { to: 'common', share: 0.05 } }); near(by(p, 'common').stock, 20); expect(by(p, 'common').why).toMatch(/All of it is a gift from the junior bonds, so that this class votes for the plan\.$/); });
   // Worth 210 with 100 of debt: the gift is 20% of 110. The bonds are due 10 and give all 10, and the lenders the other 12.
-  it('cannot come from a class that is left with nothing', () => { const p = planOf({ value: 210, newDebt: 100, gift: { to: 'junior', share: 0.2 }, claims }); expect(by(p, 'junior').why).toMatch(/ The senior bonds get nothing, and the law counts that as voting no\. Then nobody behind them may get anything for an old claim, so a court can refuse this plan\.$/); });
+  it('cannot come from a class that is left with nothing', () => { const p = planOf({ value: 210, newDebt: 100, gift: { to: 'junior', share: 0.2 }, claims }); expect(by(p, 'junior').why).toMatch(/ The senior bonds get nothing, and the law counts that as voting no\. Then nobody behind them may get anything for an old claim or old shares, so a court can refuse this plan\.$/); });
   it('is nothing where there is no stock', () => { const p = planOf({ value: 100, newDebt: 100, management: 0.05, claims: [claims[0]], gift: { to: 'common', share: 0.05 } }); expect(by(p, 'management').why).toBe('There is no new stock, so managers get nothing.'); expect(by(p, 'common').why).toBe('Nothing is left when its turn comes.'); });
 });
 
@@ -68,16 +68,19 @@ describe('two claims of one kind without a name', () => {
 });
 
 describe('cash in the bank and cash that comes in', () => {
-  // 100 - 10 of interest - 95 of capital spending is 5 short, and there is no profit to tax.
+  // 100 - 10 of interest - 95 of capital spending is 5 short, and there is no profit to tax. Those 5 come out of the bank first.
   it('counts when a year leaves nothing', () => {
-    const at = (cash: number) => says(ratiosOf({ ebitda: 100, debt: 200, rate: 0.05, capex: 95, cash }), 'Free cash flow to debt'), more = 'This year leaves nothing to repay debt with. The cash in the bank ';
-    expect(at(500)).toBe(`${more}would cover all of it.`); expect(at(200)).toBe(`${more}would cover all of it.`); expect(at(50)).toBe(`${more}covers part of it, and the rest has to be borrowed again when it falls due.`); expect(at(0)).toBe('Nothing is left to repay debt with, so it has to be borrowed again when it falls due.');
+    const at = (cash: number) => says(ratiosOf({ ebitda: 100, debt: 200, rate: 0.05, capex: 95, cash }), 'Free cash flow to debt'), more = 'This year leaves nothing to repay debt with, and takes $5m out of the bank. ';
+    expect(at(500)).toBe(`${more}The $495m left there would cover all of the debt.`); expect(at(205)).toBe(`${more}The $200m left there would cover all of the debt.`); expect(at(200)).toBe(`${more}The $195m left there covers part of the debt, and the rest has to be borrowed again when it falls due.`);
+    for (const cash of [5, 3]) expect(at(cash)).toBe('This year leaves nothing to repay debt with and uses up the cash in the bank, so the debt has to be borrowed again when it falls due.');
+    // With 90 of capital spending the year comes out even, and the bank stays as it is
+    const even = (cash: number) => says(ratiosOf({ ebitda: 100, debt: 200, rate: 0.05, capex: 90, cash }), 'Free cash flow to debt'); expect(even(200)).toBe('This year leaves nothing to repay debt with. The cash in the bank would cover all of it.'); expect(even(50)).toBe('This year leaves nothing to repay debt with. The cash in the bank covers part of it, and the rest has to be borrowed again when it falls due.'); expect(at(0)).toBe('Nothing is left to repay debt with, so it has to be borrowed again when it falls due.');
   });
   // 100 - 10 - 22.5 + 10 = 77.5, and in the bad year 80 - 10 - 17.5 + 10 = 62.5. Without debt: 80 - 20 + 10 = 70, and 48 - 12 + 10 = 46.
   it('says that working capital brings cash in when it does', () => {
     const b: Borrower = { ebitda: 100, debt: 200, rate: 0.05, workingCapital: -10 }, x = stress(b, 0.2), y = stress({ ebitda: 80, debt: 0, workingCapital: -10 }, 0.4); near(x.before.freeCash, 77.5); near(x.after.freeCash, 62.5); near(y.before.freeCash, 70); near(y.after.freeCash, 46);
     expect(says(ratiosOf(b), 'Free cash flow')).toBe('What is left after interest and tax, with the cash that working capital brings in.'); expect(says(x, 'Free cash flow')).toBe('Interest takes as much as in a good year, and working capital brings in as much. Only tax falls, to $17.5m.'); expect(says(y, 'Free cash flow')).toBe('Working capital brings in as much as in a good year. Only tax falls, to $12m.');
-    const free = ratiosOf({ ebitda: 50, debt: 0, taxRate: 0, workingCapital: -10 }); near(free.freeCash, 60); expect(step(free, 'Free cash flow')).toMatchObject({ say: 'Nothing has to be paid first, and working capital brings in more cash.', math: '$50m + $10m = $60m' }); expect(says(ratiosOf({ ebitda: 50, debt: 0, taxRate: 0 }), 'Free cash flow')).toBe('Nothing has to be paid first, so all of EBITDA is left.');
+    const free = ratiosOf({ ebitda: 50, debt: 0, taxRate: 0, workingCapital: -10 }); near(free.freeCash, 60); expect(step(free, 'Free cash flow')).toMatchObject({ say: 'Nothing has to be paid, and working capital brings in $10m.', math: '$50m + $10m = $60m' }); expect(says(ratiosOf({ ebitda: 50, debt: 0, taxRate: 0 }), 'Free cash flow')).toBe('Nothing has to be paid, so free cash flow is the same as EBITDA.');
     expect(wrong([x, y, free])).toEqual([]);
   });
   // A buyer who paid 10x EBITDA of 80 would not pay it for 40, so the bad year has no price.
@@ -89,9 +92,9 @@ describe('the scorecard', () => {
   const why = (b: Borrower, label: string, c: Character = {}) => scorecard(b, c).notches.filter((x) => x.label === label).map((x) => [x.steps, x.why]);
   // Without debt: 60 - 200 is 140 short. AA, then AA- and A+.
   it('minds a company that spends more than it makes, with or without debt', () => {
-    const s = scorecard({ ebitda: 60, debt: 0, capex: 200 }); expect([s.start, s.grade]).toEqual(['AA', 'A+']); expect(why({ ebitda: 60, debt: 0, capex: 200 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it will have to borrow.']]);
-    expect(why({ ebitda: 60, debt: 0, capex: 200, cash: 90 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it has to use up its cash or borrow even if nothing goes wrong.']]); expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 95, cash: 500 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it has to use up its cash or borrow more even if nothing goes wrong.']]);
-    expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 95 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it has to borrow more even if nothing goes wrong.']]); expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 90 }, 'Free cash flow')).toEqual([[-1, 'The company spends all the cash it makes, so none of the debt gets repaid.']]);
+    const s = scorecard({ ebitda: 60, debt: 0, capex: 200 }); expect([s.start, s.grade]).toEqual(['AA', 'A+']); expect(why({ ebitda: 60, debt: 0, capex: 200 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it needs new money from its owners or from lenders even if nothing goes wrong.']]);
+    expect(why({ ebitda: 60, debt: 0, capex: 200, cash: 90 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, and what it has in the bank does not cover the gap. So it needs new money even if nothing goes wrong.']]); expect(why({ ebitda: 60, debt: 0, capex: 200, cash: 140 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it has to use up its cash or borrow even if nothing goes wrong.']]); expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 95, cash: 500 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it has to use up its cash or borrow more even if nothing goes wrong.']]);
+    expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 95 }, 'Free cash flow')).toEqual([[-2, 'The company spends more cash than it makes, so it needs new money from its owners or from lenders even if nothing goes wrong.']]); expect(why({ ebitda: 100, debt: 200, rate: 0.05, capex: 90 }, 'Free cash flow')).toEqual([[-1, 'The company spends all the cash it makes, so none of the debt gets repaid.']]);
   });
   // Half of 400 is 200. A year leaves 100 - 32 - 7 - 40 = 21, so two years and 157 in the bank are just short of it, and with 158 they are enough.
   it('minds debt that falls due only when cash cannot repay it', () => {
@@ -144,7 +147,7 @@ describe('selling shares and buying them back', () => {
   it('takes the banks’ part from owners as well', () => {
     const x = ipo({ existing: 40, primary: 6, secondary: 4, price: 20 }); near(x.spread, 14); expect(says(x, 'To the company')).toBe('Only the new shares bring the company cash. The other $80m is for the owners who sold, and the banks take their part from that too.'); expect(says(x, 'Post-money')).toBe('Count the new shares as well. That is what all the shares are worth once the new money is in.'); expect(x.say).toContain('All its shares are worth $920m afterward');
     expect(says(ipo({ existing: 40, primary: 6, secondary: 4, price: 20, spread: 0 }), 'To the company')).toBe('Only the new shares bring the company cash. The other $80m goes to the owners who sold.');
-    const old = ipo({ existing: 40, primary: 0, secondary: 4, price: 20 }); expect(says(old, 'To the company')).toBe('Only new shares would bring the company cash, and there are none. The $80m is for the owners who sold, and the banks take their part from that too.'); expect(says(old, 'Post-money')).toBe('There are no new shares, so all of them together are worth the same after as before.'); expect(wrong([x, old])).toEqual([]);
+    const old = ipo({ existing: 40, primary: 0, secondary: 4, price: 20 }); expect(says(old, 'To the company')).toBe('Only new shares would bring the company cash, and there are none. The $80m is for the owners who sold, less the banks’ part.'); expect(says(old, 'Post-money')).toBe('There are no new shares, so all of them together are worth the same after as before.'); expect(wrong([x, old])).toEqual([]);
   });
   it('sells no extra shares below the price', () => expect(says(greenshoe({ base: 10, price: 20, later: 18 }), 'The company raises')).toBe('It raises what it set out to raise, and no extra shares come on top.'));
   // 7% of 500 is 35 a year. Over 5 years that is 175 on 25 shares, or $7 a share on top of the $20.

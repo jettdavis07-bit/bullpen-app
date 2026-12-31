@@ -38,7 +38,7 @@ describe('the ratios', () => {
     expect(complaint(() => stress({ ...b, ebitda: -10 }, 0.2))).toBe('There is no EBITDA that could fall.'); near(stress({ ...b, ebitda: -10 }, 0).after.freeCash, -62);
   });
   it('need no interest rate without debt, and name what comes off', () => {
-    near(ratiosOf({ ebitda: 100, debt: 0 }).freeCash, 75); expect(step(ratiosOf({ ebitda: 100, debt: 0 }).steps, 'Free cash flow')).toBe('What is left after tax. $100m - $25m = $75m'); expect(step(ratiosOf({ ebitda: 100, debt: 0, taxRate: 0 }).steps, 'Free cash flow')).toBe('Nothing has to be paid first, so all of EBITDA is left.');
+    near(ratiosOf({ ebitda: 100, debt: 0 }).freeCash, 75); expect(step(ratiosOf({ ebitda: 100, debt: 0 }).steps, 'Free cash flow')).toBe('What is left after tax. $100m - $25m = $75m'); expect(step(ratiosOf({ ebitda: 100, debt: 0, taxRate: 0 }).steps, 'Free cash flow')).toBe('Nothing has to be paid, so free cash flow is the same as EBITDA.');
     const s = ratiosOf({ ebitda: 100, debt: 800, rate: 0.05, value: 700, repayments: 5 }).steps; expect(step(s, 'Free cash flow')).toMatch(/^What is left after interest and tax\. /); expect(step(s, 'Debt to value')).toMatch(/^The company owes more than a sale would bring, so lenders could not all be paid from one\. /);
     // Tax is 25% of 60, so 85 over 40 + 5. Without a profit there is no tax to take off, only the repayment to add.
     expect(step(s, 'Fixed charge coverage')).toBe('Take off tax, and add what has to be repaid this year to the interest. ($100m - $15m) / ($40m + $5m) = 1.89x'); expect(step(ratiosOf({ ebitda: 100, debt: 800, rate: 0.1, capex: 30, repayments: 5 }).steps, 'Fixed charge coverage')).toMatch(/^Add what has to be repaid this year to the interest\. /);

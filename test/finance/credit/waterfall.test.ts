@@ -175,7 +175,7 @@ describe('a plan', () => {
   // 11 U.S.C. 1126(g): a class that gets nothing counts as voting no. 1129(b)(2)(B)(ii): then nobody behind it may get anything for an old claim.
   it('says when a gift skips somebody', () => {
     const why = (claims: Claim[], to: string) => planOf({ value: 400, newDebt: 150, gift: { to, share: 0.05 }, claims }).rows.find((r) => r.id === to)!.why;
-    expect(why(all, 'common')).toMatch(/ The junior bonds get nothing, and the law counts that as voting no\. Then nobody behind them may get anything for an old claim, so a court can refuse this plan\.$/); expect(why([...all, { id: 'preferred', kind: 'preferred', owed: 40 }], 'common')).toContain('The junior bonds and the preferred holders get nothing, and the law counts that as voting no. Then nobody behind them may');
+    expect(why(all, 'common')).toMatch(/ The junior bonds get nothing, and the law counts that as voting no\. Then nobody behind them may get anything for an old claim or old shares, so a court can refuse this plan\.$/); expect(why([...all, { id: 'preferred', kind: 'preferred', owed: 40 }], 'common')).toContain('The junior bonds and the preferred holders get nothing, and the law counts that as voting no. Then nobody behind them may');
     expect(why([...all.slice(0, 2), { id: 'note', name: 'Holding company note', kind: 'subordinated', owed: 100 }], 'common')).toContain('The holding company note gets nothing, and the law counts that as voting no. Then nobody behind it may'); expect(why(all, 'junior')).not.toMatch(/voting no/); expect(why(all.slice(0, 2), 'common')).not.toMatch(/voting no/);
   });
   it('refuses a gift to nobody, and one that nobody can give', () => {

@@ -118,7 +118,10 @@ export function priceBond(b: Bond, y: number): Priced {
     work('Quoted price', price, 'ps', 'Take it off, because prices are quoted without it.', `${ps(full)} - ${ps(accrued)} = ${ps(price)}`),
   );
   const side = Math.abs(price - FACE) < 0.005 ? 0 : price - FACE, plain = n === 1 ? 'because the buyer pays for the interest earned so far today and gets it back only with the last payment' : 'because the interest earned so far is counted plainly and the price compounds';
-  const why = c === 0 ? (side < 0 ? `It pays nothing until the end, so all of what the buyer earns is the way from ${ps(price)} up to ${ps(FACE)}.` : side > 0 ? `It pays nothing until the end, and the buyer gives ${ps(price)} for ${ps(FACE)}. A yield below zero is a loss.` : 'It pays nothing until the end, and buyers ask for nothing.')
+  // Right before the end every bond is worth its face value to the cent, whether its coupon is what buyers want or not
+  const fits = pct(b.coupon) === pct(y), soon = `is repaid at ${ps(FACE)} so soon that a different yield hardly moves its price`;
+  const why = c === 0 ? (side < 0 ? `It pays nothing until the end, so all of what the buyer earns is the way from ${ps(price)} up to ${ps(FACE)}.` : side > 0 ? `It pays nothing until the end, and the buyer gives ${ps(price)} for ${ps(FACE)}. A yield below zero is a loss.` : fits ? 'It pays nothing until the end, and buyers ask for nothing.' : `It pays nothing until the end, and ${soon}.`)
+    : against === 'par' && !fits ? `It ${soon}.`
     : against === 'par' ? (side === 0 ? 'Its coupon is what buyers want, so it is worth its face value.' : `Its coupon is what buyers want, so it is a bond at face value. The quote is a little under ${ps(FACE)}, ${plain}.`)
     : against === 'discount' ? `It pays ${pct(b.coupon)} and buyers want ${pct(y)}, so it has to sell below ${ps(FACE)}.`
     : side > 0 ? `It pays ${pct(b.coupon)} and buyers would accept ${pct(y)}, so it sells above ${ps(FACE)}.` : `It pays ${pct(b.coupon)} and buyers would accept ${pct(y)}, so it is worth slightly more than a bond at face value. The quote is still no higher than ${ps(FACE)}, ${plain}.`;
@@ -243,7 +246,7 @@ export function creditSpread(o: { yield: number; treasury: number; defaults?: nu
         work('For the risk itself', even ? 0 : rest, 'pct', even ? 'The spread just covers the average loss. Nothing is left for taking the risk.' : rest > 0 ? 'The rest pays for not knowing when losses come, and for owning something that is harder to sell.' : 'The spread does not even cover the average loss, so the lender is paid too little.', `${pct(spread)} - ${pct(expected)} = ${pct(even ? 0 : rest)}`),
       ] : []),
     ],
-    say: `The bond pays ${Math.abs(spread) < 5e-6 ? 'the same as' : `${points(Math.abs(spread))} ${spread > 0 ? 'more' : 'less'} than`} a Treasury of the same length.${!defaults ? '' : expected < 5e-6 ? ' Lenders get everything back when such a company fails, so there is no average loss.' : even ? ` About ${pct(expected)} a year covers the average loss, and that is all of the spread.` : rest > 0 ? ` About ${pct(expected)} a year covers the average loss.` : ` The average loss is about ${pct(expected)} a year, and that is more than the spread.`}`,
+    say: `The bond pays ${Math.abs(spread) < 5e-6 ? 'the same as' : `${points(Math.abs(spread))} ${spread > 0 ? 'more' : 'less'} than`} a Treasury of the same length.${!defaults ? '' : expected < 5e-6 ? (recovery > 1 - 5e-6 ? ' Lenders get everything back when such a company fails, so there is no average loss.' : ' Such a company almost never fails, so the average loss is close to zero.') : even ? ` About ${pct(expected)} a year covers the average loss, and that is all of the spread.` : rest > 0 ? ` About ${pct(expected)} a year covers the average loss.` : ` The average loss is about ${pct(expected)} a year, and that is more than the spread.`}`,
   };
 }
 

@@ -70,6 +70,17 @@ const nameOf = (c: Claim): string => c.name ?? CLAIM_KINDS[c.kind].name;
 const the = (c: Claim): string => { const name = nameOf(c); return /^[A-Z][a-z]+( [a-z]+)*$/.test(name) ? `the ${name[0].toLowerCase()}${name.slice(1)}` : name; };
 /** "The land loan", and "the secured loan" for a claim that goes by its lenders. */
 const loanOf = (c: Claim): string => the(c).replace(/ lenders?(?= \d+$|$)/i, ' loan');
+/** "The junior bonds get", and "the land loan gets". */
+const severalOf = (cs: readonly Claim[]): boolean => cs.length > 1 || /[^s]s( \d+)?$|^[A-Z][a-z]*[^s]s of /.test(nameOf(cs[0]));
+/** The law wants these paid in cash, in full, on the day the plan takes effect, unless the people who are owed agree to something else. They are in no class and have no vote. */
+const inCashByLaw = (c: Claim): boolean => c.kind === 'dip' || c.kind === 'admin';
+/** Those who hold a claim. Costs cannot give anything away or own shares, so there it is the people who are owed them. */
+const holders = (c: Claim): string => (c.kind === 'admin' && !c.name ? 'the people who are owed the costs of the case' : the(c));
+/** Several of them after "to" or "from". The costs come last, so that nobody takes the next name for something they are owed as well. */
+function together(word: string, cs: readonly string[]): string {
+  const long = (s: string): boolean => s.startsWith('the people who'), names = [...cs].sort((x, y) => Number(long(x)) - Number(long(y)));
+  return names.length === 2 && long(names[1]) ? `${word} ${names[0]} and ${word} ${names[1]}` : `${word} ${list(names)}`;
+}
 /** Two claims of one kind that came without a name get a number each, so that nobody mixes them up. */
 const named = (claims: readonly Claim[]): Claim[] => claims.map((c, i) => (claims.some((x, k) => k !== i && nameOf(x) === nameOf(c)) ? { ...c, name: `${nameOf(c)} ${claims.slice(0, i + 1).filter((x) => nameOf(x) === nameOf(c)).length}` } : c));
 /** What its assets do not cover. */
@@ -124,36 +135,48 @@ export function shareOut(claims: readonly Claim[], value: number): Record<string
 const cents = (x: number): string => say(x, 'pct');
 const rest = (p: Part): string => (p.short || fromAssets(p) ? `the part of ${loanOf(p.claim)} that its assets ${p.short ? 'do not ' : ''}cover` : the(p.claim));
 /** "$320m is owed here, $240m of it for the trade creditors and $80m for the part of the land loan that its assets do not cover" */
-const owedHere = (s: Slot): string => s.part.length > 1 ? `${$(s.owed)} is owed here, ${list(s.part.map((p, i) => `${$(p.owed)} ${i ? '' : 'of it '}for ${rest(p)}`))}` : fromAssets(s.part[0]) ? `Its assets cover ${$(s.owed)} of the ${$(s.part[0].claim.owed)} owed` : `${$(s.owed)} is owed here`;
+const owedHere = (s: Slot, short = false): string => s.part.length > 1 ? `${$(s.owed)} is owed here, ${list(s.part.map((p, i) => `${$(p.owed)} ${i ? '' : 'of it '}for ${rest(p)}`))}` : fromAssets(s.part[0]) ? `Its assets ${short ? 'should bring' : 'cover'} ${$(s.owed)} of the ${$(s.part[0].claim.owed)} owed` : `${$(s.owed)} is owed here`;
 /** The part of a claim that its assets do cover, when they do not cover all of it. */
 const fromAssets = (p: Part): boolean => !p.short && uncovered(p.claim) > 0;
-/** What the place where the value runs out means for the end of the case. `share` is the part of the whole claim that gets paid when one stands there, and of each claim in the place when there are several. In a sale of the pieces there is no plan, and nobody ends up with shares. */
-function runsOut(stop: readonly Part[], share: number, ahead: boolean, sold: boolean): string {
+/** Costs of the case or a loan made in bankruptcy that get nothing, and why a plan cannot leave it at that. */
+const passedOver = (cs: readonly Claim[]): string => `That leaves nothing for ${list(cs.map(the))}. A plan has to pay ${severalOf(cs) ? 'them' : 'it'} in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.`;
+/**
+ * What the place where the value runs out means for the end of the case. `share` is the part of the whole claim that gets paid when one stands there, and of each claim in the place when there are several.
+ * `most` says whether what it gets is a third of the value or more. With less, those ahead of it hold most of the shares unless nearly everything they are owed is paid with cash and new debt.
+ * In a sale of the pieces there is no plan, and nobody ends up with shares.
+ */
+function runsOut(stop: readonly Part[], share: number, { ahead, most, sold, none }: { ahead: boolean; most: boolean; sold: boolean; none: readonly Claim[] }): string {
   const has = (kind: ClaimKind): boolean => stop.some((p) => p.claim.kind === kind), one = stop.length === 1, where = `The value runs out at ${one ? the(stop[0].claim) : `${list(stop.map(rest))}, which stand in the same place`}: ${cents(share)} of ${one ? 'that claim' : 'each'} gets paid.`;
   if (sold) return where;
   if (has('admin')) return `${where} A plan has to pay the costs of the case in full unless the people who are owed agree to less. If they do not, there is no plan, and the case ends in a sale or in Chapter 7.`;
   if (has('dip')) return `${where} A plan has to pay a loan made in bankruptcy in full unless its lenders agree to something else, such as shares.`;
-  return `${where} If the company comes through this, ${ahead ? 'the claims ahead are usually paid with cash and new debt, and ' : ''}whoever holds ${one ? 'this one' : 'these'} ends up with most of the shares.`;
+  if (none.length) return `${where} ${passedOver(none)}`;
+  return `${where} If the company comes through this, ${ahead ? 'the claims ahead are usually paid with cash and new debt, and ' : ''}whoever holds ${one ? 'this one' : 'these'} ${most ? 'ends up with most of the shares' : 'is usually paid in shares'}.`;
 }
 
 /** Pays each claim in turn until nothing is left. `sold` is for Chapter 7, where the business closes and its pieces are sold. */
 export function waterfall(all: readonly Claim[], value: number, sold = false): Waterfall {
   const claims = named(all), { line, common } = walk(claims, value), paid = shareOut(claims, value), steps: Working[] = [];
-  // By law the assets behind a loan pay that loan before the costs of the case. Whoever lists the costs first counts on the lender’s consent
-  const consent = (p: Part, at: number): string => (!p.short && p.owed > 0 && (p.claim.kind === 'secured' || p.claim.kind === 'secondLien') && partOf(line[at], p) < p.owed - 1e-9 && line.slice(0, at).some((s) => s.got > 1e-9 && s.part.some((q) => q.claim.kind === 'admin' && q.owed > 0)) ? ' That counts on the lender letting the costs of the case go ahead of it.' : '');
+  // By law the assets behind a loan pay that loan before the costs of the case, and before a newer loan. Whoever lists those first counts on the lender’s consent, or for the new loan on the court
+  const consent = (p: Part, at: number): string => {
+    if (p.short || p.owed <= 0 || (p.claim.kind !== 'secured' && p.claim.kind !== 'secondLien') || partOf(line[at], p) >= p.owed - 1e-9) return '';
+    const first = line.slice(0, at).filter((s) => s.got > 1e-9).flatMap((s) => s.part).filter((q) => q.owed > 0 && inCashByLaw(q.claim)).map((q) => q.claim), costs = first.some((c) => c.kind === 'admin');
+    return first.length ? ` That counts on the lender letting ${list(first.map((c) => (c.kind === 'admin' ? 'the costs of the case' : the(c))))} go ahead of it${costs ? '' : ', or on the court finding that it is protected'}.` : '';
+  };
   const before = new Map<string, number>(), after = new Map<string, number>();
   for (const [at, place] of line.entries()) {
     for (const p of place.part) { if (!before.has(p.claim.id)) before.set(p.claim.id, place.left); after.set(p.claim.id, place.left - place.got); }
     if (place.owed <= 0) continue;
-    const s = { ...place, part: place.part.filter((p) => p.owed > 0) }, { left, got } = s, whole = got >= s.owed - 1e-9, none = left <= 1e-9, many = s.part.length > 1, label = list(s.part.map((p) => `${nameOf(p.claim)}${p.short ? ' (not covered by assets)' : fromAssets(p) ? ' (covered by assets)' : ''}`)), owed = owedHere(s), agreed = many ? '' : consent(s.part[0], at);
+    const s = { ...place, part: place.part.filter((p) => p.owed > 0) }, { left, got } = s, whole = got >= s.owed - 1e-9, none = left <= 1e-9, many = s.part.length > 1, label = list(s.part.map((p) => `${nameOf(p.claim)}${p.short ? ' (not covered by assets)' : fromAssets(p) ? ' (covered by assets)' : ''}`)), owed = owedHere(s, !none && !whole), agreed = many ? '' : consent(s.part[0], at);
     // The line of math ends on what is left, or on the part of the claim that is paid, and the step carries that number.
     steps.push(none ? work(label, 0, 'usdm', `${owed}. Nothing is left at this point in the line.${agreed}`)
       : whole ? work(label, left - got, 'usdm', `${owed}${many ? '. All of it gets paid' : fromAssets(s.part[0]) ? ', and that part gets paid in full' : ', and all of it gets paid'}. That leaves ${left - got < 1e-9 ? 'nothing' : $(left - got)}.`, `${$(left)} - ${$(s.owed)} = ${$(left - got)}`)
-      : work(label, got / s.owed, 'pct', `${owed}${many ? `. Only ${$(left)} is left, so each gets the same part of its claim` : `, and only ${$(left)} is left. The money runs out here`}: ${cents(got / s.owed)}.${agreed}`, `${$(left)} / ${$(s.owed)} = ${cents(got / s.owed)}`));
+      : work(label, got / s.owed, 'pct', `${owed}${many ? `. Only ${$(left)} is left, so each gets the same part of its claim` : `, ${fromAssets(s.part[0]) ? 'but' : 'and'} only ${$(left)} is left. The money runs out here`}: ${cents(got / s.owed)}.${agreed}`, `${$(left)} / ${$(s.owed)} = ${cents(got / s.owed)}`));
   }
   const whole = (c: Claim) => paid[c.id] >= c.owed - 1e-9, some = (c: Claim) => paid[c.id] > 1e-9;
   // The place that gets less than it is owed. Without one, a lender may still be short: its assets took the last of the value, and nothing is left for the rest of its claim.
   const place = line.find((s) => s.left > 1e-9 && s.got < s.owed - 1e-9), last = place ? undefined : line.flatMap((s) => s.part).find((p) => some(p.claim) && !whole(p.claim));
+  const passed = sold ? [] : claims.filter((c) => inCashByLaw(c) && c.owed > 1e-9 && !some(c));
   const stop = (place?.part ?? (last ? [last] : [])).filter((p) => p.owed > 0), most = stop.length ? stop.reduce((x, y) => (y.owed > x.owed ? y : x)).claim : null;
   const rows = claims.map((c): Paid => {
     const got = paid[c.id], share = c.owed > 0 ? got / c.owed : 1, covers = c.owed - uncovered(c), agreed = line.map((s, at) => s.part.map((p) => (p.claim.id === c.id ? consent(p, at) : '')).join('')).join('');
@@ -170,9 +193,9 @@ export function waterfall(all: readonly Claim[], value: number, sold = false): W
   });
   return {
     value, rows, fulcrum: most?.id ?? null, common, steps,
-    say: most ? runsOut(stop, place && stop.length > 1 ? place.got / place.owed : paid[most.id] / most.owed, line.some((s) => s.got > 1e-9 && s !== place && !s.part.some((p) => stop.some((q) => q.claim.id === p.claim.id))), sold)
+    say: most ? runsOut(stop, place && stop.length > 1 ? place.got / place.owed : paid[most.id] / most.owed, { ahead: line.some((s) => s.got > 1e-9 && s !== place && !s.part.some((p) => stop.some((q) => q.claim.id === p.claim.id))), most: sum(stop.map((p) => paid[p.claim.id])) >= value / 3 - 1e-9, sold, none: passed })
       : value <= 1e-9 ? 'There is nothing to share out, so nobody gets anything.' : common > 1e-9 ? `Everybody ahead of the shareholders is paid in full, and ${$(common)} is left for them.`
-      : everybody ? 'Everybody ahead of the shareholders is paid to the dollar, and nothing is left over for them.' : 'The value is used up exactly where one claim ends, so nobody below that gets anything.',
+      : everybody ? 'Everybody ahead of the shareholders is paid to the dollar, and nothing is left over for them.' : `The value is used up exactly where one claim ends, so nobody below that gets anything.${passed.length ? ` ${passedOver(passed)}` : ''}`,
   };
 }
 
@@ -222,10 +245,6 @@ export interface PlanInput {
 }
 export interface PlanRow { id: string; name: string; owed: number; cash: number; debt: number; stock: number; /** Part of the new company. */ share: number; total: number; recovery: number | null; why: Rich }
 export interface Plan { /** The value less the new debt and the cash paid out. */ equity: number; rows: PlanRow[]; /** Who holds the most of it. */ owner: string | null; steps: Working[]; say: Rich }
-/** "The junior bonds get", and "the land loan gets". */
-const severalOf = (cs: readonly Claim[]): boolean => cs.length > 1 || /[^s]s( \d+)?$/.test(nameOf(cs[0]));
-/** The law wants these paid in cash, in full, on the day the plan takes effect, unless the people who are owed agree to something else. */
-const inCashByLaw = (c: Claim): boolean => c.kind === 'dip' || c.kind === 'admin';
 /**
  * Who holds what when the company comes out: cash first, then new debt, then shares, each handed out from the top of the line down. Cash goes to the
  * costs of the case and the loan made in bankruptcy before anybody else. Apart from them, everybody in the same place gets the same mix.
@@ -263,16 +282,25 @@ export function planOf({ value, claims: input, newDebt, cash = 0, management = 0
   const gave = claims.filter((c) => (given.get(c.id) ?? 0) > 1e-9), got = gave.length ? size : 0;
   // Whoever is ahead of the gift and ends up with nothing, because the value ran out before or because all of it was given away
   const empty = got > 0 ? claims.filter((c) => c.owed > 1e-9 && slots.slice(0, to).some((s) => s.part.some((p) => p.claim.id === c.id)) && sum(slots.flatMap((s) => s.part).filter((p) => p.claim.id === c.id).map((p) => p.cash + p.debt + p.stock)) <= 1e-9) : [];
-  const taker = claims.find((c) => c.id === gift?.to), whom = taker ? the(taker) : 'the old shareholders';
+  const taker = claims.find((c) => c.id === gift?.to), whom = taker ? holders(taker) : 'the old shareholders', mute = empty.filter(inCashByLaw), voters = empty.filter((c) => !inCashByLaw(c));
+  // Whoever stands in the same place as the gift gives nothing and gets a smaller part of its claim
+  const mates = got > 0 && taker ? line.filter((s) => s.part.some((p) => p.claim.id === taker.id)).flatMap((s) => s.part).filter((p) => p.claim.id !== taker.id && p.owed > 1e-9 && uncovered(p.claim) <= 1e-9 && !given.has(p.claim.id)) : [];
+  const many = (cs: readonly Claim[]): string => cap(list(cs.map(the))), verb = (cs: readonly Claim[], one: string, more: string): string => (severalOf(cs) ? more : one);
+  const objections = [
+    voters.length ? ` ${many(voters)} ${verb(voters, 'gets', 'get')} nothing, and the law counts that as voting no. Then nobody behind ${verb(voters, 'it', 'them')} may get anything for an old claim or old shares, so a court can refuse this plan.` : '',
+    mute.length ? ` ${many(mute)} ${verb(mute, 'gets nothing. It has', 'get nothing. They have')} no vote, but the law wants ${verb(mute, 'it', 'them')} paid in full in cash unless the people who are owed agree to less. So a court cannot approve this plan without their consent.` : '',
+    mates.length ? ((cs: readonly Claim[]) => ` ${many(cs)} ${verb(cs, 'stands', 'stand')} in the same place and ${verb(cs, 'gets', 'get')} ${mates.some((p) => sum(slots.flatMap((s) => s.part).filter((q) => q.claim.id === p.claim.id).map((q) => q.got)) > 1e-9) ? `a smaller part of what ${verb(cs, 'it is', 'they are')} owed` : 'nothing'}, so ${verb(cs, 'it', 'they')} can object that the plan treats ${verb(cs, 'it', 'them')} unfairly.`)(mates.map((p) => p.claim)) : '',
+  ].join('');
   const rows = [...claims, old].map((c): PlanRow => {
     const parts = slots.flatMap((s) => s.part).filter((p) => p.claim.id === c.id), isTo = got > 0 && c.id === gift?.to, own = sum(parts.map((p) => p.stock)), inCash = sum(parts.map((p) => p.cash)), debt = sum(parts.map((p) => p.debt)), stock = own + (isTo ? got : 0), total = inCash + debt + stock, away = given.get(c.id) ?? 0;
     const things = [...(inCash > 1e-9 ? [`${$(inCash)} in cash`] : []), ...(debt > 1e-9 ? [`${$(debt)} of new debt`] : []), ...(stock > 1e-9 ? [`shares worth ${$(stock)}, which are ${stock > equity - 1e-9 ? 'all' : pct(stock / equity)} of the new company`] : [])];
-    const about = isTo ? ` ${total - got > 1e-9 ? `${cap($(got))} of that` : 'All of it'} is a gift from ${list(gave.map(the))}, so that this class votes for the plan.${!empty.length ? '' : ` ${cap(list(empty.map(the)))} ${severalOf(empty) ? 'get' : 'gets'} nothing, and the law counts that as voting no. Then nobody behind ${severalOf(empty) ? 'them' : 'it'} may get anything for an old claim, so a court can refuse this plan.`}` : away > 1e-9 ? ` That is after giving shares worth ${$(away)} to ${whom}.` : '';
+    const about = isTo ? ` ${total - got > 1e-9 ? `${cap($(got))} of that` : 'All of it'} ${inCashByLaw(c) ? `comes ${together('from', gave.map(holders))}.` : `is a gift ${together('from', gave.map(holders))}, so that this class votes for the plan.`}${objections}` : away > 1e-9 ? ` That is after giving shares worth ${$(away)} to ${whom}.` : '';
     const law = !inCashByLaw(c) || c.owed <= 1e-9 ? '' : total < c.owed - 1e-9 ? ` ${total > 1e-9 ? 'That is less than it is owed, and a' : 'A'} court can approve the plan only if the people who are owed agree to that.` : inCash < c.owed - 1e-9 ? ' The law asks for cash in full here, unless the people who are owed agree to something else.' : '';
-    return { id: c.id, name: nameOf(c), owed: c.owed, cash: inCash, debt, stock, share: equity > 0 ? stock / equity : 0, total, recovery: c.owed > 0 ? total / c.owed : null, why: things.length ? `It gets ${list(things)}.${about}${law}` : away > 1e-9 ? `Its shares, worth ${$(away)}, all go to ${whom} as a gift.` : `Nothing is left when its turn comes.${law}` };
+    return { id: c.id, name: nameOf(c), owed: c.owed, cash: inCash, debt, stock, share: equity > 0 ? stock / equity : 0, total, recovery: c.owed > 0 ? total / c.owed : null, why: things.length ? `It gets ${list(things)}.${about}${law}` : away > 1e-9 ? `Its shares, worth ${$(away)}, all go to ${whom} as a gift.` : c.owed <= 0 && c !== old ? 'Nothing is owed here.' : `Nothing is left when its turn comes.${law}` };
   });
   if (management) rows.push({ id: 'management', name: 'Managers', owed: 0, cash: 0, debt: 0, stock: management * equity, share: equity > 0 ? management : 0, total: management * equity, recovery: null, why: equity > 1e-9 ? `Managers get ${pct(management)} of the new stock, so that they gain if the company recovers.` : 'There is no new stock, so managers get nothing.' });
-  const most = Math.max(...rows.map((r) => r.share)), top = rows.filter((r) => most > 1e-9 && r.share > most - 1e-9), who = (r: PlanRow) => { const c = claims.find((x) => x.id === r.id); return c ? (c.kind === 'admin' && !c.name ? 'the people who are owed the costs of the case' : the(c)) : r.id === 'common' ? 'the old shareholders' : 'the managers'; };
+  const most = Math.max(...rows.map((r) => r.share)), top = rows.filter((r) => most > 1e-9 && r.share > most - 1e-9), who = (r: PlanRow) => { const c = claims.find((x) => x.id === r.id); return c ? holders(c) : r.id === 'common' ? 'the old shareholders' : 'the managers'; };
+  const gone = newDebt && cash ? 'debt and cash use' : newDebt ? 'the new debt uses' : 'the cash paid out uses';
   return {
     equity, rows, owner: top[0]?.id ?? null,
     steps: [
@@ -280,7 +308,7 @@ export function planOf({ value, claims: input, newDebt, cash = 0, management = 0
       ...(management && equity > 0 ? [work('To share out down the line', pool, 'usdm', 'The shares for the managers come off first.', `${$(value)} - ${pct(management)} * ${$(equity)} = ${$(pool)}`)] : []),
       ...rows.filter((r) => r.share > 1e-9).map((r) => work(`${r.name}: share`, r.share, 'pct', r.why, `${$(r.stock)} / ${$(equity)} = ${pct(r.share)}`)),
     ],
-    say: !top.length ? 'No stock is left to hand out, because debt and cash use up all of the value.' : `The company comes out with ${newDebt ? `${$(newDebt)} of debt` : 'no debt'} and stock worth ${$(equity)}. ${top.length > 1 ? `The largest parts of the stock go to ${list(top.map(who))}, with ${pct(most)} each.` : most > 1 - 1e-9 ? `All of the stock ${top[0].id === 'common' ? 'stays with' : 'goes to'} ${who(top[0])}.` : `The largest part of the stock, ${pct(most)}, ${top[0].id === 'common' ? 'stays with' : 'goes to'} ${who(top[0])}.`}`,
+    say: value <= 1e-9 ? 'There is nothing to share out.' : !top.length ? `No stock is left to hand out, because ${gone} up all of the value.` : `The company comes out with ${newDebt ? `${$(newDebt)} of debt` : 'no debt'} and stock worth ${$(equity)}. ${top.length > 1 ? `The largest parts of the stock go ${together('to', top.map(who))}, with ${pct(most)} each.` : most > 1 - 1e-9 ? `All of the stock ${top[0].id === 'common' ? 'stays with' : 'goes to'} ${who(top[0])}.` : `The largest part of the stock, ${pct(most)}, ${top[0].id === 'common' ? 'stays with' : 'goes to'} ${who(top[0])}.`}`,
   };
 }
 
@@ -309,7 +337,7 @@ export function sevenOrEleven(o: { claims: readonly Claim[]; pieces: readonly Pi
   return {
     pieces: seven, gross, running: eleven, rows,
     steps: [
-      { ...work('What the pieces bring', gross, 'usdm', 'Each asset brings a part of what the books say.'), show: { type: 'table', head: ['', 'Books', 'Brings', 'Cash'], rows: o.pieces.map((p) => [p.name, $(p.book), pct(p.brings), $(p.book * p.brings)]) } },
+      { ...work('What the pieces bring', gross, 'usdm', 'What each asset brings in a quick sale, next to what the books say.'), show: { type: 'table', head: ['', 'Books', 'Brings', 'Cash'], rows: o.pieces.map((p) => [p.name, $(p.book), pct(p.brings), $(p.book * p.brings)]) } },
       work('After the costs of selling', net, 'usdm', costs ? `A trustee and the people who run the sale take ${pct(costs)}.` : 'Nothing comes off for selling here.', costs ? `${$(gross)} * (1 - ${pct(costs)}) = ${$(net)}` : undefined),
       work('Kept running', Math.max(0, running - caseCosts), 'usdm', caseCosts ? `What the business is worth alive, less what the longer case costs.${running < caseCosts ? ' The case would cost more than that, so nothing is left.' : ''}` : 'What the business is worth alive.', caseCosts && running >= caseCosts ? `${$(running)} - ${$(caseCosts)} = ${$(running - caseCosts)}` : undefined),
     ],
