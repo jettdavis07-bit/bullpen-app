@@ -68,9 +68,11 @@ function borderXml(l: Look): string {
 
 // ------------------------------------------------------------------------------------------------ formulas
 
+/** Functions that Excel gives one value for each argument, though here they take a range as it comes. */
+const SINGLE = new Set(['IF', 'IFERROR', 'IFNA', 'IFS', 'SWITCH', 'CONCATENATE']);
 /**
  * Whether a formula works on whole ranges where Excel expects one value, as in SUM(IF(B2:B9>0,B2:B9)). Newer versions of Excel do that by themselves when
- * a person types it, but read it from a file the old way unless it is marked as an array formula. SUMPRODUCT does it in every version, except for an IF inside it.
+ * a person types it, but read it from a file the old way unless it is marked as an array formula. SUMPRODUCT does it in every version, except for an IF or an IFERROR inside it.
  */
 function needsArray(n: Node, free = false, top = true): boolean {
   const wide = (x: Node): boolean => (x.t === 'ref' ? x.points.top !== x.points.bottom || x.points.left !== x.points.right : x.t === 'bracket' ? wide(x.a) : x.t === 'array' && x.rows * x.cols > 1);
@@ -81,10 +83,10 @@ function needsArray(n: Node, free = false, top = true): boolean {
     case 'minus': case 'percent': return one(n.a);
     case 'bracket': case 'plus': return needsArray(n.a, free, top);
     case 'call': {
-      const f = findFn(n.name), open = n.name === 'IF' || n.name === 'IFERROR' ? false : free || n.name === 'SUMPRODUCT' || n.name === 'MMULT';
+      const f = findFn(n.name), single = SINGLE.has(n.name), open = !single && (free || n.name === 'SUMPRODUCT' || n.name === 'MMULT');
       return n.args.some((a, i) => {
-        const kind = f?.kinds[i < f.kinds.length ? i : f.kinds.length - f.repeat + ((i - f.kinds.length) % Math.max(1, f.repeat))] ?? 'r', whole = kind === 'r' || kind === 'a' || (kind === 'z' && n.name !== 'IF' && n.name !== 'IFERROR');
-        return whole ? needsArray(a, open, false) : one(a, open && n.name !== 'IF');
+        const kind = f?.kinds[i < f.kinds.length ? i : f.kinds.length - f.repeat + ((i - f.kinds.length) % Math.max(1, f.repeat))] ?? 'r', whole = !single && (kind === 'r' || kind === 'a' || kind === 'z');
+        return whole ? needsArray(a, open, false) : one(a, open);
       });
     }
     default: return false;

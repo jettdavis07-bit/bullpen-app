@@ -22,7 +22,7 @@ const ODD: BookData = {
         A1: ['Words with "quotes", <tags> & a line\nbreak', 0], B1: ['  spaces  '], C1: ['_x0041_ stays'], D1: ["'=not a formula"], E1: ["''007"], A2: ['Tax'], B2: [0.25, 1], C2: [true], D2: ['=1/0'], E2: ['=NA()'], F2: ['="a"&"b"'], G2: ['=TRUE'],
         A3: [1, 2], B3: [2, 3], C3: [3, 4], D3: [4, 5], E3: [5, 6], A4: ['=SUM(IF(A3:E3>2,A3:E3,0))'], B4: ['=SUMPRODUCT((A3:E3>2)*A3:E3)'], C4: ['=XLOOKUP(3,A3:E3,A3:E3*2)'], D4: ['=STDEV.S(A3:E3)'], E4: ['=IFNA(MATCH(9,A3:E3,0),"none")'], F4: ['=MAXIFS(A3:E3,A3:E3,"<4")'], G4: ['=tax_rate*100'],
         A5: [46418, 7], B5: [-1234.5, 8], C5: [0, 8], D5: [1e-7], E5: [123456789012], F5: ['=TEXTJOIN(", ",TRUE,"x","y")'], G5: ['=SUM(ROUND(A3:E3/3,1))'], A6: ['=IFS(A3>1,"big",TRUE,"small")'], B6: ['=SWITCH(B3,2,"two","other")'], C6: ['=MEDIAN(IF(A3:E3>1,A3:E3))'], D6: ['=INDEX(A3:E3,1,3)'],
-        E6: ['=SUMIFS(A3:E3,A3:E3,">2")'], F6: ['=NORM.S.DIST(1,TRUE)'], G6: ['=PERCENTILE.INC(A3:E3,0.3)'], A7: ['=SUMPRODUCT(ROUND(A3:E3/3,0))'], B7: ['=MAX(ABS(A3:E3-3))'], C7: ['=SUM(LARGE(A3:E3,{1,2}))'],
+        E6: ['=SUMIFS(A3:E3,A3:E3,">2")'], A8: ['=SUM(IFERROR(6/(A3:E3-2),0))'], B8: ['=SUM(IFERROR(D2:E3,0))'], C8: ['=SUM(IF(A3:E3,1,0))'], F6: ['=NORM.S.DIST(1,TRUE)'], G6: ['=PERCENTILE.INC(A3:E3,0.3)'], A7: ['=SUMPRODUCT(ROUND(A3:E3/3,0))'], B7: ['=MAX(ABS(A3:E3-3))'], C7: ['=SUM(LARGE(A3:E3,{1,2}))'],
       },
       looks: [{ wrap: true }, { num: '0.0%', ink: 'blue' }, { bold: true, fill: 'yellow' }, { italic: true, top: 'thin' }, { underline: true, bottom: 'double' }, { box: true, align: 'center' }, { indent: 2, ink: 'red' }, { num: 'm/d/yyyy' }, { num: '#,##0.0_);[Red](#,##0.0);"-"_)', fill: 'navy', ink: 'white' }],
       widths: { A: 30, C: 4 }, freeze: 'B2', groups: { rows: [[7, 9, true], [2, 3]], cols: [[4, 5]] }, notes: { B2: 'The rate for the "whole" company.\nAsk about it.', A3: 'Another' },
@@ -92,6 +92,13 @@ describe('an .xlsx file', () => {
     expect(styles).toContain('formatCode="#,##0.0_);[Red](#,##0.0);&quot;-&quot;_)"');
     expect(files.get('xl/sharedStrings.xml')).toContain('<t xml:space="preserve">_x005F_x0041_ stays</t>');
     expect(files.get('xl/comments1.xml')).toContain('<comment ref="B2" authorId="0">');
+  });
+
+  it('marks the formulas that Excel has to work out for every cell of a range, and no others', async () => {
+    const each = ['SUM(IF(A1:E1>2,A1:E1,0))', 'SUM(IF(A1:E1,1,0))', 'SUM(IFERROR(A1:E1,0))', 'SUM(IFNA(A1:E1,0))', 'SUMPRODUCT(IFERROR(A1:E1,0))', 'SUMPRODUCT(ROUND(IF(A1:E1>1,A1:E1,0),0))', 'SUM(SWITCH(A1:E1,1,10,0))', 'SUM(IFS(A1:E1>2,1,TRUE,0))', 'MAX(A1:E1*2)', 'SUM(ROUND(A1:E1/3,1))'];
+    const once = ['IFERROR(VLOOKUP(2,A1:E1,1,FALSE),0)', 'IF(SUM(A1:E1)>0,1,0)', 'IFERROR(A1/B1,0)', 'IFNA(MATCH(3,A1:E1,0),0)', 'SUMPRODUCT(--(A1:E1>1))', 'SUMPRODUCT(ROUND(A1:E1/3,0))', 'SUM(CHOOSE(2,A1:C1,D1:E1))', 'NPV(0.1,A1:E1)', 'INDEX(A1:E1,MATCH(3,A1:E1,0))', 'CONCATENATE(A1,"x")', 'IF(A1>0,B1,C1)'];
+    const all = [...each, ...once], book = new Book({ v: 1, sheets: [{ name: 'One', cells: { A1: [1], B1: [2], C1: [3], D1: [4], E1: [5], ...Object.fromEntries(all.map((f, i) => [`A${i + 3}`, [`=${f}`]])) } }] }), sheet = unzip(await toXlsx(book)).get('xl/worksheets/sheet1.xml')!;
+    expect(all.filter((_, i) => cellXml(sheet, `A${i + 3}`).includes('t="array"'))).toEqual(each);
   });
 
   it('lets loops settle when the book does, and is the same file every time', async () => {

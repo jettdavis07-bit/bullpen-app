@@ -12,18 +12,19 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | Part | What it is | Brief | Status |
 |---|---|---|---|
 | **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s pass and one by Codex are in, with their fixes). New since then: lease books hold the amounts the question prints, see `src/finance/events/leases.ts` |
-| **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
+| **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (a pass by Claude and one by Gemini are in) |
+| **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude and Gemini) |
+| **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude and Gemini) |
+| **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude and Gemini) |
+| **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open**, only Claude has checked these |
+| **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open**, only Claude has checked these |
 | **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers all twelve topics, the eight deals and the 43 models, and what it found is in) |
-| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (all twelve topics) |
+| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open**, only Claude has read them (all twelve topics) |
 | **R10** | Write the enterprise value, dilution, multiples and deal structure engines again from the rules, and compare | `docs/briefs/r10-review-engines.md` | **Open** (a pass by Gemini is in. It found four things, and they are fixed: `docs/reviews/r10-gemini.md`) |
-| **R11** | The same for discounted cash flow, cost of capital, time value and returns | `docs/briefs/r10-review-engines.md` | **Open**, nobody but Claude has checked these |
-| **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | **Open**, the same |
-| **R13** | The same for oil and gas, credit and startups | `docs/briefs/r10-review-engines.md` | **Open**, the same |
+| **R11** | The same for discounted cash flow, cost of capital, time value and returns | `docs/briefs/r10-review-engines.md` | **Open** (checked from scratch by Gemini and by two blind reviews of Claude’s, and everything they found is in) |
+| **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and two of Claude’s |
+| **R13** | The same for oil and gas, credit and startups | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and four of Claude’s |
+| **R14** | Check the spreadsheet against Excel: the files it writes, its functions at the edges, and the keys the trainer teaches | `docs/briefs/r14-review-sheet.md` | **Open**, and first. Nobody has opened a file in Excel itself yet |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
@@ -61,4 +62,4 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is |
 |---|---|
-| Reviews | Reading what other models find in R1 to R13, checking it, and putting it in. No files are held back any more: change what your part needs, and say in your report what you would change anywhere else |
+| Reviews | Reading what other models find in R1 to R14, checking it, and putting it in. No files are held back any more: change what your part needs, and say in your report what you would change anywhere else |
