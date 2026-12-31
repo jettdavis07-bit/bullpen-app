@@ -9,7 +9,7 @@ Bullpen asks what banks ask. It works out the right answer with accounting and v
 ## What is in it
 
 - **486 drills** with fresh numbers every time, on accounting, enterprise value, valuation, discounted cash flow, mergers, buyouts, markets, oil and gas, startups, mental math, fit and life on the desk.
-- **589 interview questions**, each with a short answer to say out loud and a longer one to learn from.
+- **620 interview questions**, each with a short answer to say out loud and a longer one to learn from.
 - **83 lessons**, one for every skill, with pictures you can change to see what happens.
 - **43 models** to build in a spreadsheet that has the keys of Excel, and a trainer for working without the mouse. A finished model can be saved as an Excel file.
 - **Eight deals** to run from the first call to the closing.

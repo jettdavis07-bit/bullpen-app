@@ -44,7 +44,7 @@ describe('Progress, for', () => {
     if (now.known) {
       expect(top).toBe(verdict(p));
       expect(words(document.querySelector('.prog-now'))).toBe(`If the interview were today, you would get about ${Math.round(now.expect)} of 12 technical questions right, and most likely between ${now.low} and ${now.high}.`);
-    } else expect(top).toMatch(xs.length < 20 ? /^(Answer 20 questions to find out|[A-Z][a-z-]+ more answers? to reach the first 20)\.$/ : /^Try a wider mix of questions\.$/);
+    } else expect(top).toMatch(xs.length < 20 ? /^(Answer 20 questions to find out|(\d+|[A-Z][a-z]+) more answers? to reach the first 20)\.$/ : /^Try a wider mix of questions\.$/);
     // Everything else is there when there is something to say, and says what is missing when there is not.
     expect(!!part('What moved it')).toBe(now.known);
     const raise = part('What would raise it most'), adds = now.gains.filter((g) => g.gain >= 0.05);

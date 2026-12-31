@@ -1,6 +1,6 @@
 # What six testers found
 
-On December 31, 2026, six fresh reviewers (AI models that had not seen the app) used Bullpen the way people would, each with one kind of trouble in mind. They wrote down 151 things. Nobody has tried all of them again yet, so **try each one before you change anything**: a finding can be wrong, and a fix can be worse than the fault.
+On December 31, 2026, six fresh reviewers (AI models that had not seen the app) used Bullpen the way people would, each with one kind of trouble in mind. They wrote down 151 things. 148 of them are marked as done now, by the model that fixed them. Part D1 tries them all again (`docs/briefs/d1-try-every-fix.md`). **Try each one before you change anything**: a finding can be wrong, and a fix can be worse than the fault.
 
 The plan for them, in order, is in `docs/HANDOFF.md`. When you have dealt with one, write **Done** or **Not changed**, with the reason, behind its number here. The line numbers are those of commit `7be2a7d`.
 
@@ -78,7 +78,7 @@ Where: First visit on a new phone or a new computer, on a slow connection, by so
 - Why: src/ui/Shell.tsx:37 shows the welcome whenever 'since' is missing, without asking store.isJoined. src/today/Welcome.tsx:23 then writes name, target, start, also, since and plate as new values.
 - A way to fix it: Inside Claude, until the account has answered, show 'Looking for your work' with a 'Start new' link after ten seconds. When the account does answer with a 'since', drop what the welcome wrote.
 
-### rough-8: serious. **Done.** Story fields merge separately. Old stories and backup Undo are covered.
+### rough-8: serious. **Done** for stories: their fields merge separately, and old stories and backup Undo are covered. Still open for notes about a person: two devices on one day make two talks, and the box shows the empty one.
 
 Where: Stories (Interviews, Open your stories), and notes about a person, on a phone without a connection
 
@@ -546,7 +546,7 @@ Where: Coming back to a model, laptop, keyboard
 - Why: src/models/Lab.tsx 50, Fix.tsx 43 and Test.tsx 39 give the focus to the sheet only from the start button.
 - A way to fix it: On a laptop call control.focus() when a model opens that was already begun. Keep the open sheet and cell with the rest.
 
-### sheet-9: worth fixing. **Not changed.** Overlaps H1 `rough-21` in `src/models/Desk.tsx`; left for H1 to avoid merge conflict.
+### sheet-9: worth fixing. **Done.** It is the same as `rough-21`: the sheet saves after 250 ms, and once more when the page closes.
 
 Where: Any model, laptop, closing or reloading the page
 
@@ -976,7 +976,7 @@ Where: Drill 'NPV and IRR of a project', first session, phone (the same on any d
 - Why: src/core/check.ts:38-43, close(): allowed is the larger of 0.05 and 0.5% of the answer. For 27.68 that is 0.14, and rounding to a whole number is off by 0.32.
 - A way to fix it: Say it under the field when it matters ('To one decimal'), or take a whole number when it is the correct rounding of the answer and no named mistake lies on the same number.
 
-### phone-3: worth fixing. **Not changed.** (Owned by H2: `src/core/planner.ts`.)
+### phone-3: worth fixing. **Done.** Part H2: when nothing counts as easy, the first question keeps its own reason.
 
 Where: First question of the daily warm-up
 
@@ -1026,7 +1026,7 @@ Where: Number questions, app's own number pad
 - Why: src/ui/pad.ts, press(): the last else adds any key, also a second point. src/core/check.ts:85: what cannot be read is marked as wrong.
 - A way to fix it: In press(), do nothing when the key is '.' and the number at the cursor already has one. Better as well: do not submit while a filled field cannot be read, show the sentence under it instead.
 
-### phone-8: worth fixing. **Not changed.** (`src/ui/task/task.css` is owned by `work/H3`; folded into `work/H3` by `@h3-sheets`.)
+### phone-8: worth fixing. **Done.** In part H3, with the other changes to `task.css`.
 
 Where: Every question with a hint, below the answer
 
@@ -1136,7 +1136,7 @@ Where: Drill 'NPV and IRR of a project', one year
 - Why: src/drills/dcf/discount.ts:19: that trap is only there for t > 1.
 - A way to fix it: Add for one year: 'You took 8% off. Dividing by 1.08 is not the same: ask what grows to $552m at 8%.'
 
-### phone-19: small. **Not changed.** (Owned by H2: `src/today/Hallway.tsx`.)
+### phone-19: small. **Done.** Part H2: the question of the day is kept when it is first shown.
 
 Where: Today, the question in the hall
 
@@ -1176,7 +1176,7 @@ Where: Welcome page, 360 px wide phone
 - Why: src/today/today.css:140: the title is never smaller than 2.125rem.
 - A way to fix it: clamp(min(2.125rem, 9vw), …)
 
-### phone-23: small. **Not changed.** (`src/ui/controls.css` is owned by `work/H3`; folded into `work/H3` by `@h3-sheets`.)
+### phone-23: small. **Done.** In part H3, with the other changes to `controls.css`.
 
 Where: Welcome page, last step, 'I am interviewing with energy groups. Add oil and gas.'
 

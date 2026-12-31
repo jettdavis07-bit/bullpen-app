@@ -332,9 +332,7 @@ describe('the account', () => {
     await settle(40);
     expect(a.store.state).toBe('stuck');
     a.db.hangs = null;
-    await settle(60);
-    expect(Object.keys(inAccount(acc, 'firms'))).toEqual(['x']);
-    expect(a.store.state).toBe('saved');
+    await vi.waitFor(() => { expect(Object.keys(inAccount(acc, 'firms'))).toEqual(['x']); expect(a.store.state).toBe('saved'); });
   });
   it('says so when the account never answers, and keeps listening', async () => {
     const acc = new Account(), a = await device(acc, memoryDisk(), { online: false });

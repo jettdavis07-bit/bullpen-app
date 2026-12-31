@@ -2,13 +2,13 @@
 
 Written December 31, 2026. For an AI agent that carries on with this project. If you own the project, open the repository in your tool and say:
 
-> Read `AGENTS.md` and `docs/HANDOFF.md`, then take the first open part of the plan. Work until it is done, with tests, and tell me in plain words what changed.
+> Get the latest `main`. Read `AGENTS.md` and `docs/HANDOFF.md`, then do the part of the plan that has your name. Work until it is done, with tests, and tell me in plain words what changed.
 
 ## In short
 
-Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 589 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. There are about 10,900 tests.
+Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 620 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. There are about 10,970 tests.
 
-What is left is not new features. Six fresh testers used the finished app and wrote down 151 things that annoyed or misled them, about 25 of them serious. **The plan is to work through that list, worst first.** The list is `docs/reviews/testers.md`.
+What is left is not new features. Six fresh testers used the finished app and wrote down 151 things that annoyed or misled them, about 25 of them serious. Almost all of them are fixed. **The plan is to finish the last ones and to try every fix.** The list is `docs/reviews/testers.md`.
 
 ## Where things are
 
@@ -30,45 +30,20 @@ node scripts/index.mjs && node scripts/build.mjs    the app, in dist/
 node test/helpers/look.mjs today firms --phone      pictures of pages (build first)
 ```
 
-## The plan
+## The plan: who does what now
 
-Take the first part that has no branch `work/<part>` yet, push that branch to claim it, and do only that part. Parts 2 to 5 touch different files, so several agents can work at once. **Try each finding yourself before you change anything**, write a test that fails, then fix it. Mark it in `docs/reviews/testers.md`.
+All five parts of the list of bugs are in `main`. Of the 151 findings, 148 are marked as done, one stays as it is on purpose (months-16), and two are open (rough-19, sheet-5). A small rest of rough-8 is in the brief for D1. What is left is to try every fix, because so far only the model that made it has.
 
-### H1. Finish saving (most of it is done, do this first)
+| Part | Who | What | Read this |
+|---|---|---|---|
+| H1, H2 | Codex | Saving, and what the app asks next | Done, `docs/reports/H1.md` and `H2.md` |
+| H3, H4, H5 | Gemini | Sheets and keyboard, phones, questions and deals | Done, the reports are part of H7 |
+| **H7** | Gemini | The last two bugs, corrections in its new questions, the reports, then what the others find in its parts | `docs/briefs/h7-last-bugs.md` |
+| **D1** | DeepSeek, one agent per bug | Tries all 151 again and repairs what does not hold | `docs/briefs/d1-try-every-fix.md` |
+| **R16** | Grok | Reads the new questions and the changed deals for wrong finance and facts | `docs/briefs/r16-new-questions.md` |
+| **H6** | Codex | A file in real Excel while the others work, then everything together, tested and released | `docs/briefs/h6-release.md` |
 
-The saving code is in `src/core/store.ts`, with tests in `test/core/store.test.ts` and `test/settings/saving.test.tsx`. It never puts an old sheet over a newer one, joins the account again by itself, merges two open tabs, and can copy and restore everything. The screens use it: loading a copy asks first and has an Undo, a new device waits for the account before it takes anybody for a stranger, a year typed as 27 means 2027, and the first page notices a new day. Three things are open:
-
-1. **Newer work from another computer.** A model, a deal or an interview that is open here must notice that it went on elsewhere. Today one click on the old page writes over what was done on the other one. Remember the time of the copy that was opened. When a newer one arrives, open that one and say “You went on with this on another device.” For an interview that is already over, go to its report. (rough-2, serious)
-2. **What was typed a moment ago.** A typed answer, the numbers of a drill and the hall question are gone after a reload, and so are the last three seconds of formulas in a model. Write the draft that `draft.ts` holds to the device about half a second after a change, and leave the longer wait for the account. Keep today’s hall question fixed while there is a draft for it. (rough-4, rough-21)
-3. **Stories.** One cell for each part, as firms have it, so that two devices can write the same story. Stories saved by the version before must still open. (rough-8)
-
-Done when these four findings are marked. The branch `work/H1` may exist already, but nobody is working on it: bring it up to the latest `main` and carry on there.
-
-### H2. What the app asks next
-
-`src/core/planner.ts`, `src/core/mastery.ts`, `src/core/memory.ts`, `src/today/Today.tsx`. Findings `months-1` to `months-18`. The serious ones:
-
-- Somebody who practiced only accounting is told that they would probably pass the whole interview. Judge only once at least three topics were practiced, and say what is missing until then. (months-1, 11)
-- Five minutes a day brings almost only warm-up questions, even for strong students. When a drill comes back and its level is likely to go right, ask the next level. (months-2)
-- A review counts as “the same day” when it starts a minute earlier than yesterday. Count calendar days that end at 4 in the morning. (months-3, 18)
-
-Measure before and after: play 90 days for a weak, an average and a strong student, and compare the share of each level and how many topics they met. Every topic must still come up.
-
-### H3. Spreadsheets and the keyboard
-
-`src/models`, `src/sheet`, `src/ui/task`, `src/deals/DealPage.tsx`. Findings `sheet-1` to `sheet-22` and `keys-1` to `keys-26`. The serious ones: Tab in the timed tests jumps over what was typed (sheet-1), the marks name the wrong cells (sheet-2), the sheet moves under the mouse after a check (sheet-3), Enter in “Ask about this” jumps to the next question (keys-1), one Enter too many decides something in a deal (keys-2), ordering questions lose the focus (keys-3), and a keyboard user cannot reach “Next step” (keys-4).
-
-### H4. Phones
-
-`src/ui/rich.css`, `src/ui/Keypad.tsx`, `src/today`. Findings `phone-1` to `phone-25`. The serious one: held sideways, the number pad covers the field. One line of CSS fixed it for the tester.
-
-### H5. Questions and deals
-
-`src/content/questions`, `src/deals/engine`, `src/firms/likely.ts`. Findings `asked-1` to `asked-33`. First the two texts in deals that are wrong (asked-1, asked-2). Then the questions that are missing, most asked first: walk me through the three statements in one go, strategic or financial buyer, a conflict in a team, “are you sure?” after a right answer, several deadlines at once. Work out every answer in code and check facts against a source. Practice first rounds should hold more of the classics.
-
-### H6. Put it together
-
-Merge, run everything once, look at the main pages on a phone and a laptop, light and dark, and check that work saved by the version before still opens. Push `main` to both repositories.
+They can all work at the same time: each has files of its own, or writes only a report. Start from the latest `main`, push `work/<part>` to claim it, and stop when it is pushed. **Nobody starts H1 to H5 again.** If you are another model, take an open review from `docs/WORK.md`.
 
 ### After that
 
@@ -78,11 +53,11 @@ Merge, run everything once, look at the main pages on a phone and a laptop, ligh
 
 ## Who merges
 
-Claude has merged into `main` until now. If the owner gave you this file and asked you to carry on, you are the lead and may merge, after `npm test`, `npm run check` and a build have passed. Everybody else pushes a `work/` branch and stops there. Never rewrite `main`, and leave other agents’ branches alone.
+Codex leads this release and merges H7 and D1 into `main`, after `npm test`, `npm run check` and a build have passed. If the owner gives this file to somebody else and asks them to carry on, that one is the lead. Everybody else pushes a `work/` branch and stops there. Never rewrite `main`, and leave other agents’ branches alone.
 
 ## Before anything goes to the public repository
 
-Every branch there can be read by anyone, for good. Push only `main` or your own `work/` branch, never `--all`. Look through the new commits first: no chats, no notes about a person, no email addresses, no lists of firms somebody applies to, no keys or passwords.
+Every branch there can be read by anyone, for good. Push only `main` or your own `work/` branch, never `--all`. Look through the new commits first: no chats, no notes about a person, no email addresses, no lists of firms somebody applies to, no keys or passwords. **The address in the commits counts too:** `git log --format='%an <%ae> %cn <%ce>' public/main..HEAD` may show only noreply addresses. Many tools commit with the owner’s own address, so set another one with `git config user.email` before you begin.
 
 ## Only the owner can do this
 

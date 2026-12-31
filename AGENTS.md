@@ -21,7 +21,7 @@ If you were asked to carry on with the project, read `docs/HANDOFF.md` first: it
 - No new packages. TypeScript strict, no `any`.
 - The app is published as a private web page with no access to other sites, so nothing may call the network.
 - **This repository is public, and so is every branch.** Never push a chat, notes about a person, a list of firms somebody is applying to, or a key or password.
-- Never put a real person's name, email, school or firm in the code, the tests or a commit message.
+- Never put a real person's name, email, school or firm in the code, the tests or a commit message. That goes for the address your tool commits with too: `git config user.email` must be a noreply address, never the owner's own.
 - Never copy text from books, guides or websites.
 - Do not write filler to make a part bigger.
 

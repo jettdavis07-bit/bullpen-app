@@ -13,7 +13,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is | Brief | Status |
 |---|---|---|---|
-| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s pass and one by Codex are in, with their fixes). New since then: lease books hold the amounts the question prints, see `src/finance/events/leases.ts` |
+| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | Done: Claude and Codex, with their fixes. The owner counts it as complete |
 | **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (a pass by Claude and one by Gemini are in) |
 | **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude and Gemini) |
 | **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude and Gemini) |
@@ -24,10 +24,12 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open**, only Claude has read them (all twelve topics) |
 | **R10** | Write the enterprise value, dilution, multiples and deal structure engines again from the rules, and compare | `docs/briefs/r10-review-engines.md` | **Open** (a pass by Gemini is in. It found four things, and they are fixed: `docs/reviews/r10-gemini.md`) |
 | **R11** | The same for discounted cash flow, cost of capital, time value and returns | `docs/briefs/r10-review-engines.md` | **Open** (checked from scratch by Gemini and by two blind reviews of Claude’s, and everything they found is in) |
-| **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and two of Claude’s |
+| **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | Done: Gemini and two of Claude’s, with their fixes. The owner counts it as complete |
 | **R13** | The same for oil and gas, credit and startups | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and four of Claude’s |
 | **R14** | Check the spreadsheet against Excel: the files it writes, its functions at the edges, and the keys the trainer teaches | `docs/briefs/r14-review-sheet.md` | **Open**, and first. Nobody has opened a file in Excel itself yet |
 | **R15** | Read one example of every kind of sentence the engines can say, and check it against the numbers beside it. It takes no code | `docs/briefs/r15-review-sentences.md` | **Open**, only Claude has read them. Eight readers found 233 sentences to correct and no wrong sum. Five more read what had changed and found 168. All of them are in |
+| **R16** | Read the 31 new interview questions and the 14 changed ones for wrong finance and facts | `docs/briefs/r16-new-questions.md` | Grok, since December 31 |
+| **H6, H7, D1** | The last bugs, every fix tried again, the release | `docs/HANDOFF.md` has the table | Codex, Gemini, DeepSeek, since December 31 |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
@@ -42,7 +44,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | S1 | Spreadsheet engine: formulas, functions, formats, marking a model | `docs/reports/s1.md`, `s1b.md` |
 | L1 | Lesson screen and thirteen accounting lessons | `docs/reports/l1.md` |
 | D1 | Drills for accounting and mental math | `docs/reports/d1.md` |
-| Q1 to Q6 | 589 interview questions (two came after the first review) | `docs/reports/q1.md` to `q6.md` |
+| Q1 to Q6 | 620 interview questions (31 came with part H5) | `docs/reports/q1.md` to `q6.md` |
 | I1 | Practice interviews, recorded answers, a full superday, stories | `docs/reports/i1.md`, `i1b.md` |
 | P1 | Firms, dates, prep sheets, progress | `docs/reports/p1.md` |
 | S2 | The grid: the spreadsheet's screen, with Excel's keys | `docs/reports/s2.md` |
