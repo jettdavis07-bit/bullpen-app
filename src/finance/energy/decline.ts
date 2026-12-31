@@ -162,7 +162,7 @@ export const working = {
     const s = switchTime(c), late = s !== null && t > s, first = late ? s : t, q = rateAt(c, first), T = num(first, 2), D = num(c.decline, 3), b = num(c.b, 2), start = whole(c.initial);
     const line = c.b === 0 ? `${start} * e^(-${D} * ${T}) = ${num(q)}` : c.b === 1 ? `${start} / (1 + ${D} * ${T}) = ${num(q)}` : `${start} / (1 + ${b} * ${D} * ${T})^(1 / ${b}) = ${num(q)}`;
     return [
-      work(late ? 'When the decline settles' : 'Barrels a day', q, 'num', late ? `The decline eases until it reaches ${pct(effective(c.terminal!))} a year, after ${span(first)}.` : `${about(c)}. Work out how far down the curve the well is after ${span(t, 2)}.`, line),
+      work(late ? 'When the decline settles' : 'Barrels a day', q, 'num', late ? first >= 0.005 ? `The decline eases until it reaches ${pct(effective(c.terminal!))} a year, after ${span(first, 2)}.` : 'The curve starts at its final decline, so nothing eases.' : `${about(c)}. Work out how far down the curve the well is after ${span(t, 2)}.`, line),
       ...(late ? [work('Barrels a day', rateAt(c, t), 'num', 'From there it falls by the same share every year.', `${num(q)} * e^(-${num(c.terminal!, 4)} * ${num(t - s, 2)}) = ${num(rateAt(c, t))}`)] : []),
     ];
   },

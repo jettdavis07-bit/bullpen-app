@@ -29,8 +29,10 @@ const counted = (one: string) => (x: number, decimals = 1): string => { const n 
 /** "1 year", "2.5 years". */
 export const years = counted('year');
 export const months = counted('month');
-/** "1 well", "1,200 wells". */
-export const wells = (x: number): string => { const n = whole(x); return `${n} well${n === '1' ? '' : 's'}`; };
+/** "1,200", and "2.5" for a pace that is not a whole number. */
+export const howMany = (x: number): string => (Math.abs(x - Math.round(x)) < 0.005 ? whole(x) : num(x));
+/** "1 well", "1,200 wells", "2.5 wells". */
+export const wells = (x: number): string => { const n = howMany(x); return `${n} well${n === '1' ? '' : 's'}`; };
 
 /** "first", "second", and from eleven on "11th". */
 export const nth = (n: number): string => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? ordinal(n);

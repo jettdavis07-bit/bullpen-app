@@ -67,7 +67,7 @@ export function sparkSpread({ power, gas, heatRate, variable = 0 }: { power: num
   notBelow('Other costs are zero or more.', variable);
   const fuel = heatRate * gas, spread = power - fuel, room = spread - variable, runs = room > 1e-9, even = Math.abs(room) <= 1e-9, others = variable ? ` and the other ${ps(variable)} it takes to run` : '';
   const why = gas < 0 ? (runs ? `Together, the power and the gas bring in ${ps(spread)} for each MWh${variable ? ` and running takes another ${ps(variable)}` : ''}, so the plant runs.` : even ? `Together, the power and the gas bring in ${variable ? 'exactly what running takes' : 'nothing'}, so there is nothing to gain from running.` : spread < 0 ? 'It would pay more to get rid of the power than it is paid for the gas, so the plant stays off.' : `Together, the power and the gas bring in ${ps(spread)} for each MWh and running takes another ${ps(variable)}, so the plant stays off.`)
-    : runs ? `Power sells for more than the fuel costs${variable ? ` and more than the other ${ps(variable)} it takes to run` : ''}, so the plant runs.` : even ? `Power pays for the fuel${others} and leaves nothing, so there is nothing to gain from running.` : spread > 0 ? `Power covers the fuel, but not the other ${ps(variable)} it takes to run, so the plant stays off.` : 'Power does not cover the fuel, so the plant stays off.';
+    : runs ? `Power sells for more than the fuel costs${variable ? ` and more than the other ${ps(variable)} it takes to run` : ''}, so the plant runs.` : even ? `Power pays for the fuel${others} and leaves nothing, so there is nothing to gain from running.` : spread > -1e-9 ? `Power covers the fuel, but not the other ${ps(variable)} it takes to run, so the plant stays off.` : 'Power does not cover the fuel, so the plant stays off.';
   return { fuel, spread, runs, market: gas > 0 ? power / gas : null, steps: [
     work('Fuel for one MWh', fuel, 'ps', `The plant burns ${num(heatRate)} MMBtu for each MWh. That is its heat rate${gas < 0 ? '. Gas is below zero, so the plant is paid to take it.' : ', and lower is better.'}`, `${num(heatRate)} * ${gas < 0 ? `(${ps(gas)})` : ps(gas)} = ${ps(fuel)}`),
     work('Spark spread', spread, 'ps', why, `${plus([power, -fuel], ps)} = ${ps(spread)}`),
@@ -127,9 +127,9 @@ export function debtFor({ cash, coverage, rate, years }: { /** Millions a year. 
   positive('A loan needs cash and years above zero.', cash, years);
   need(Number.isFinite(coverage) && coverage >= 1, 'A lender wants at least as much cash as the payment, so the coverage is 1.0x or more.');
   notBelow('Interest is zero or more.', rate);
-  const payment = cash / coverage, debt = annuity(payment, rate, years);
+  const payment = cash / coverage, debt = annuity(payment, rate, years), room = 1 - 1 / coverage;
   return { payment, debt, steps: [
-    work('Payment the cash can carry', payment, 'usdm', coverage > 1 ? `The lender wants cash of ${times(coverage)} each payment, so a windless or cloudy year does not break the loan.` : 'All of the cash goes to the lender, so one windless or cloudy year breaks the loan.', `${$(cash)} / ${num(coverage)} = ${$(payment)}`),
+    work('Payment the cash can carry', payment, 'usdm', room > 0.0005 ? `The lender wants cash of ${times(coverage)} each payment. So the cash can fall ${about(room)} in a windless or cloudy year before it no longer covers the payment.` : 'All of the cash goes to the lender, so one windless or cloudy year breaks the loan.', `${$(cash)} / ${num(coverage)} = ${$(payment)}`),
     work('Size of the loan', debt, 'usdm', `A loan is worth its payments. Discount ${span(years)} of them at ${pct(rate)}.`, rate > 0 ? `${$(payment)} * (1 - 1 / (1 + ${pct(rate)})^${num(years)}) / ${pct(rate)} = ${$(debt)}` : undefined),
   ] };
 }
@@ -160,7 +160,8 @@ export function levelizedCost({ cost, running, output, rate, years, fuel = 0 }: 
 export function renewable(p: Renewable): RenewableResult {
   const { capacity, factor, price, rises = 0, fades = 0, running, cost, years, credit = { kind: 'none' }, loan } = p;
   positive('A project needs capacity, a price, a cost and years above zero.', capacity, price, cost, years);
-  need(factor > 0 && factor <= 1 && fades >= 0 && fades < 1 && Number.isFinite(rises) && Number.isInteger(years), 'The capacity factor and the fade are shares, and the contract runs for whole years.');
+  need(factor <= 0.7, 'No wind or solar project makes more than about 70% of what it could, so the capacity factor has to be lower.');
+  need(factor > 0 && fades >= 0 && fades < 1 && Number.isFinite(rises) && Number.isInteger(years), 'The capacity factor and the fade are shares, and the contract runs for whole years.');
   notBelow('Running costs are zero or more.', running);
   if (credit.kind === 'investment') need(credit.share >= 0 && credit.share < 1, 'An investment credit pays for a part of the cost, so it is a share below 100%.');
   if (credit.kind === 'production') notBelow('A production credit is zero or more.', credit.perMwh, credit.years);
@@ -177,7 +178,7 @@ export function renewable(p: Renewable): RenewableResult {
     const year = i + 1, mwh = made(i), sales = mwh * paid(i), cash = sales - running, extra = credit.kind === 'production' && year <= credit.years ? mwh * credit.perMwh : 0, payment = loan && year <= loan.years ? owed : 0;
     return { year, output: mwh, sales, running, cash, credit: extra, payment, owner: cash + extra - payment };
   });
-  const falls = fades > 0 && rises < 0 ? 'Output fades and the price falls' : rises < 0 ? 'The price falls' : rises > 0 ? 'Output fades faster than the price rises' : 'Output fades';
+  const falls = fades > 0 && rises < 0 ? 'Output fades and the price falls' : rises < 0 ? 'The price falls' : rises > 0 ? 'The price rises, but not enough to make up for the output that fades' : 'Output fades';
   // With a loan that stops at the cost, the payment the cash could carry is never made.
   const carries = !sized ? [] : capped && loan!.coverage === 1 ? [{ ...sized.steps[0], say: 'This is the most it could pay if all of the cash went to the lender.' }, ...sized.steps.slice(1)] : sized.steps;
   const plain = irr([upfront - cost, ...rows.map((r) => r.cash + r.credit)]), levered = loan ? (equity > 1e-9 ? irr([-equity, ...rows.map((r) => r.owner)]) : null) : plain, show = rows.filter((r) => r.year <= 3 || r.year === years);
@@ -191,7 +192,7 @@ export function renewable(p: Renewable): RenewableResult {
     ...(capped ? [work('What the lender really lends', debt, 'usdm', `The cash could carry more than there is to pay for. The loan stops at the cost${upfront ? ' less the credit' : ''}, and the payment comes down to ${$(owed)}. The cash covers that ${times(worst / owed)}. Most lenders stop sooner, because they want the owners to have money in it too.`)] : []),
     ...(sized ? [work('Left for the owners to pay', equity, 'usdm', capped ? 'The owners put in nothing, so there is no return on their money to work out.' : `Take the loan${upfront ? ' and the credit' : ''} off the cost.`, `${plus([cost, -debt, ...(upfront ? [-upfront] : [])])} = ${$(equity)}`)] : []),
     ...(plain !== null ? [work(loan ? 'Return with no loan' : 'Return', plain, 'pct', `This is the yearly return on the whole cost over ${span(years)}, ${credit.kind === 'none' ? '' : 'with the credit and '}before income tax.`)] : []),
-    ...(loan && levered !== null ? [work('Return to the owners', levered, 'pct', plain !== null && levered > plain ? `The loan costs ${pct(loan.rate)} and the project earns more than that, so borrowing lifts the return.` : `The loan costs more than the project earns, so borrowing lowers the return.`)] : []),
+    ...(loan && levered !== null ? [work('Return to the owners', levered, 'pct', plain === null ? 'The project alone has no yearly return to compare it with.' : Math.abs(plain - loan.rate) < 0.0005 ? 'The loan costs about what the project earns, so borrowing hardly changes the return.' : levered > plain ? `The loan costs ${pct(loan.rate)} and the project earns more than that, so borrowing lifts the return.` : `The loan costs more than the project earns, so borrowing lowers the return.`)] : []),
   ] };
 }
 

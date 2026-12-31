@@ -13,12 +13,7 @@ import * as W from '~/finance/energy/power';
 import * as L from '~/finance/energy/rbl';
 import * as V from '~/finance/energy/reserves';
 import * as E from '~/finance/energy/well';
-import type { Working } from '~/finance/tvm';
-import { hand, wellWritten } from './hand';
-
-/** What one step says, or all of them, and that its math adds up. */
-const step = (x: { steps: readonly Working[] }, label: string): Working => { wellWritten(x.steps); const s = x.steps.find((y) => y.label === label); expect(s, `${label} is not in ${x.steps.map((y) => y.label).join(', ')}`).toBeDefined(); return s!; };
-const says = (x: { steps: readonly Working[] }, label: string): string => text(step(x, label).say);
+import { hand, says, step } from './hand';
 
 describe('one well', () => {
   // A well that makes 1,200 barrels a day for a year: 36,500 a month. At $48 the company keeps $48 * 75% * 95% = $34.20 of each, less $8 to lift it and $100,000 a month.
@@ -111,7 +106,7 @@ describe('power', () => {
     hand('payment', r.rows[0].payment, 8.02426, 1e-4); hand('cash', r.rows[0].cash, 21.652, 1e-9); // 100 * 5% / (1 - 1.05^-20), and 262,800 * $90 - $2m
     expect(says(r, 'Payment the cash can carry')).toBe('This is the most it could pay if all of the cash went to the lender.');
     expect(says(r, 'What the lender really lends')).toContain('the payment comes down to $8m. The cash covers that 2.7x.'); // 21.652 / 8.024 = 2.698
-    expect(says(W.renewable({ ...p, loan: { ...p.loan, coverage: 1.3 } }), 'Payment the cash can carry')).toContain('does not break the loan');
+    expect(says(W.renewable({ ...p, loan: { ...p.loan, coverage: 1.3 } }), 'Payment the cash can carry')).toBe('The lender wants cash of 1.3x each payment. So the cash can fall 23.1% in a windless or cloudy year before it no longer covers the payment.'); // 1 - 1 / 1.3
   });
   it('says what it counts', () => {
     const r = W.renewable({ capacity: 100, factor: 0.5, price: 50, running: 2, cost: 40, years: 4 });
@@ -130,7 +125,7 @@ describe('power', () => {
   it('why the last year of a loan is the hardest', () => {
     const p = (o: { rises?: number; fades?: number }) => says(W.renewable({ capacity: 100, factor: 0.3, price: 50, running: 2, cost: 100, years: 20, loan: { rate: 0.06, years: 15, coverage: 1.3 }, ...o }), 'Cash in the lowest year of the loan');
     expect(p({ rises: -0.02 })).toBe('The price falls, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.');
-    expect(p({ fades: 0.01 })).toMatch(/^Output fades, so/); expect(p({ rises: -0.02, fades: 0.01 })).toMatch(/^Output fades and the price falls, so/); expect(p({ rises: 0.005, fades: 0.02 })).toMatch(/^Output fades faster than the price rises, so/);
+    expect(p({ fades: 0.01 })).toMatch(/^Output fades, so/); expect(p({ rises: -0.02, fades: 0.01 })).toMatch(/^Output fades and the price falls, so/); expect(p({ rises: 0.005, fades: 0.02 })).toMatch(/^The price rises, but not enough to make up for the output that fades, so/);
   });
 });
 
@@ -144,9 +139,9 @@ describe('net asset value', () => {
     expect(area({ locations: 30, perYear: 10 })).toMatch(/^30 wells, 10 a year, so the last is 3 years away\./);
   });
   it('more rigs than places', () => {
-    expect(area({ locations: 10, perYear: 50 })).toMatch(/^10 wells, drilled in the first year\. The first one/); expect(area({ locations: 1, perYear: 50, begins: 1 })).toMatch(/^1 well, drilled in the second year\. The first one/);
+    expect(area({ locations: 10, perYear: 50 })).toMatch(/^10 wells, drilled in the first year\. The first one/); expect(area({ locations: 1, perYear: 50, begins: 1 })).toMatch(/^1 well, drilled in the second year\. It is worth/);
     // A well that runs for a year and is drilled at the end of the first sells its oil at $5: 365,000 * $3.325 is $1.2m, and running it takes that much. At the end of the second it sells at $70: 365,000 * $46.55 - $1.2m = $15.8m, for a cost of $10m.
-    expect(area({ locations: 10, perYear: 50, well: { ...well, years: 1 } }, [70, 5, 70])).toMatch(/^10 wells, drilled in the second year\. Before that a new well would lose money, so the places wait\./);
+    expect(area({ locations: 10, perYear: 50, well: { ...well, years: 1 } }, [70, 5, 70])).toMatch(/^10 wells, drilled in the second year\. Before that a new well would not earn 10% a year, so the places wait\./);
   });
   it('flowing wells that never stop', () => {
     const p = company([], { yearly: 0, decline: [0.4] }), r = N.runNav(p, { oil: 90, gas: 5 });
@@ -165,9 +160,9 @@ describe('net asset value', () => {
     const at = (price: number): N.Implied => N.impliedByPrice(company([{ locations: 30, perYear: 10 }], {}, price), { oil: 70, gas: 3 }), n = N.runNav(company([{ locations: 30, perYear: 10 }]), { oil: 70, gas: 3 }), first = n.areas[0].rows[0].present / 10, rest = n.perShare - n.undrilled / 10;
     const less = at(rest + (0.07 * first) / 10), one = at(rest + (1.2 * first) / 10), some = at(rest + (13 * first) / 10);
     hand('part of a well', less.wells, 0.07, 1e-9); expect(says(less, 'Wells the market pays for')).toMatch(/of that, which does not cover the first well\.$/);
-    expect(says(one, 'Wells the market pays for')).toMatch(/which covers the first one, or 0\.1 years of drilling\.$/); hand('one of ten in a year', one.years, 0.12, 1e-9);
+    expect(says(one, 'Wells the market pays for')).toMatch(/which covers the first 1\.2, or 0\.1 years of drilling\.$/); hand('one of ten in a year', one.years, 0.12, 1e-9);
     // Ten wells in the first year, and the ones after that are worth 1 / 1.1 as much, so 3 more take 3.3 of the next ten.
-    hand('some', some.wells, 13.3, 1e-9); expect(says(some, 'Wells the market pays for')).toMatch(/which covers the first 13, or 1\.3 years of drilling\.$/);
+    hand('some', some.wells, 13.3, 1e-9); expect(says(some, 'Wells the market pays for')).toMatch(/which covers the first 13\.3, or 1\.3 years of drilling\.$/);
   });
   it('places that run out before the year does', () => {
     const all = N.inventory({ locations: 10, perYear: 50, each: 8 }), tail = N.inventory({ locations: 25, perYear: 10, each: 2 }), even = N.inventory({ locations: 20, perYear: 10, each: 2 });
@@ -215,9 +210,9 @@ describe('reserves and the loan on them', () => {
   // The company owns a quarter of the oil and pays nothing to get it out, so both the value and a loan on it move with the price.
   const royalty: V.Group[] = [{ category: 'pdp', first: 10, decline: 0.2, keeps: 0.25, perBoe: 0, yearly: 0 }];
   it('a value with no costs in it', () => {
-    const m = V.priceMove(royalty, 80, 70); hand('value', m.rows[0].value, -0.125, 1e-12); expect(text(m.say)).toMatch(/falls 12\.5%\. There are no costs here, so the value moves exactly with the price\.$/);
+    const m = V.priceMove(royalty, 80, 70); hand('value', m.rows[0].value, -0.125, 1e-12); expect(text(m.say)).toMatch(/falls 12\.5%\. The wells that count have no costs here, so the value moves exactly with the price\.$/);
     expect(text(V.priceMove([{ ...royalty[0], perBoe: 5 }], 80, 70).say)).toMatch(/Costs do not move with the price, so value moves more\.$/);
-    const r = L.redetermine({ groups: royalty, spring: 80, fall: 60, drawn: 10 }); hand('base', r.change, -0.25, 1e-12); expect(says(r, 'Change in the base')).toContain('There are no costs here, so the base moves exactly with the price.');
+    const r = L.redetermine({ groups: royalty, spring: 80, fall: 60, drawn: 10 }); hand('base', r.change, -0.25, 1e-12); expect(says(r, 'Change in the base')).toContain('The wells that count have no costs here, so the base moves exactly with the price.');
   });
   it('how long the money takes', () => expect(says(V.recycleRatio({ netback: 15, finding: 20 }), 'Recycle ratio')).toMatch(/so the company would do better to stop\. The ratio leaves out how long it takes to get the money back\.$/));
   it('barrels that are revised away, and ones that are added', () => {

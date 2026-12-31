@@ -86,8 +86,8 @@ describe('by hand', () => {
     hand('one year later', bad.full, 156.297 / 1.1, 0.005); // the same three years of drilling, each a year further away
     expect(over.rows.map((r) => [r.year, r.wells])).toEqual([[1, 10]]); expect([over.drilled, over.years]).toEqual([10, 1]);
     hand('the first year alone', over.full, 57.135, 0.002); // 62.849 / 1.1
-    expect(north([70, 25, 70]).say).toBe('30 wells, 10 a year, so the last is 4 years away. In one of those years a new well would lose money, so the places wait. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
-    expect(north([70, 70, 25]).say).toBe('10 of the 30 wells get drilled, 10 a year, so the last is 1 year away. After that a new well would lose money for good. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
+    expect(north([70, 25, 70]).say).toBe('30 wells, 10 a year, so the last is 4 years away. In one of those years a new well would not earn 10% a year, so the places wait. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
+    expect(north([70, 70, 25]).say).toBe('10 of the 30 wells get drilled, all in the first year. After that a new well would not earn 10% a year any more. The first one is worth $6.3m on the day it is drilled. Count 50% of the total, for wells that disappoint.');
     expect(north([25]).say).toBe('At this price a new well here does not earn back its cost, so none is drilled.');
     // At $45 the well brings in 438,000 * ($45 * 0.7125 - $8) = $10.539m less $1.2m, so $9.3m: not enough. At $48 it is $10.275m, which is the money back and not 10% on top.
     expect(north([45]).say).toBe('At this price a new well here does not earn back its cost, so none is drilled.');
@@ -154,8 +154,8 @@ describe('what always holds', () => {
     expect(none.steps[1].say).toContain('come for free');
     // A price that leaves nothing for undrilled wells pays for none of them, so there is no line that counts them.
     const counted = (i: N.Implied) => i.steps.filter((s) => s.label === 'Wells the market pays for').map((s) => s.say);
-    expect(counted(none)).toEqual([]); expect(counted(N.impliedByPrice(small, at70))).toEqual(['This NAV puts $78.1m on 30 wells. The market pays 48% of that, which covers the first 13, or 1.3 years of drilling.']);
-    expect(counted(full)).toEqual(['This NAV puts $78.1m on all 30 of them, and the market pays the same. It expects about what this NAV does.']); expect(counted(more)).toEqual(['This NAV puts $78.1m on all 30 of them. The market pays more than that, so it expects better wells, more of them, or a higher price.']);
+    expect(counted(none)).toEqual([]); expect(counted(N.impliedByPrice(small, at70))).toEqual(['This NAV puts $78.1m on 30 wells. The market pays 48% of that, which covers the first 13.4, or 1.3 years of drilling.']);
+    expect(counted(full)).toEqual(['This NAV puts $78.1m on all 30 wells, and the market pays the same. It expects about what this NAV does.']); expect(counted(more)).toEqual(['This NAV puts $78.1m on all 30 wells. The market pays more than that, so it expects better wells, more of them, or a higher price.']);
     for (const i of [full, more, none]) wellWritten(i.steps);
   });
   it('a list of prices that is all the same is a flat price, and wells drilled later see later prices', () => {

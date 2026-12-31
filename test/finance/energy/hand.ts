@@ -1,5 +1,6 @@
 /** For answers worked out on paper. The sum is in the comment next to each one, and `within` is how far off the rounding on paper may be. */
 import { expect } from 'vitest';
+import { text } from '~/core/rich';
 import type { Working } from '~/finance/tvm';
 import { badWorking } from '../valuation/helpers';
 
@@ -18,3 +19,7 @@ function eitherWay(s: Working, where: string): string[] {
 }
 /** Lines of working that read well, whose math parses and adds up, and that end on the number they claim. */
 export const wellWritten = (steps: readonly Working[], where = ''): void => expect(steps.flatMap((s) => eitherWay(s, where))).toEqual([]);
+/** One of the steps, once all of them are found to be well written. */
+export const step = (x: { steps: readonly Working[] }, label: string): Working => { wellWritten(x.steps); const s = x.steps.find((y) => y.label === label); expect(s, `${label} is not in ${x.steps.map((y) => y.label).join(', ')}`).toBeDefined(); return s!; };
+/** What it says. */
+export const says = (x: { steps: readonly Working[] }, label: string): string => text(step(x, label).say);

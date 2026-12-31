@@ -74,7 +74,7 @@ export interface Measure { id: MeasureId; label: string; value: number; unit: Un
 export function multiples({ equity, netDebt, ebitdax: x, production, proved, price, nav, freeCash }: Trading): { ev: number; measures: Measure[]; steps: Working[] } {
   need(allFinite(equity, netDebt) && equity >= 0, 'The shares are worth zero or more.');
   positive('Multiples need EBITDAX, production and proved reserves above zero.', x, production, proved);
-  const ev = equity + netDebt, steps: Working[] = [work('Enterprise value', ev, 'usdm', netDebt < 0 ? `Add what the shares are worth and take off the cash beyond debt.${equity + netDebt > 0 ? '' : ' It holds more cash than all of its shares cost, so no multiple of this means anything.'}` : 'Add what the shares are worth and net debt.', `${plus([equity, netDebt])} = ${$(ev)}`)], measures: Measure[] = [];
+  const ev = equity + netDebt, steps: Working[] = [work('Enterprise value', ev, 'usdm', netDebt < 0 ? `Add what the shares are worth and take off the cash beyond debt.${equity + netDebt > 0 ? '' : ' It holds at least as much cash as all of its shares cost, so no multiple of this means anything.'}` : 'Add what the shares are worth and net debt.', `${plus([equity, netDebt])} = ${$(ev)}`)], measures: Measure[] = [];
   const add = (id: MeasureId, label: string, value: number, unit: Unit, says: string, math: string): void => { measures.push({ id, label, value, unit, misses: MISSES[id] }); steps.push(work(label, value, unit, `${says} ${MISSES[id]}`, math)); };
   if (ev > 0) {
   add('evEbitdax', 'EV to EBITDAX', ev / x, 'x', 'This is the price of a year of cash earnings before drilling.', `${$(ev)} / ${$(x)} = ${times(ev / x)}`);
@@ -128,8 +128,10 @@ export function dailySales(made: Volumes, prices: { oil: number; gas: number; ng
   positive('This needs something to sell.', all);
   need(allFinite(prices.oil, prices.gas, prices.ngl ?? 0), 'Prices have to be numbers.');
   const parts = [{ name: 'Oil', much: oil, unit: 'barrels', each: prices.oil, as: oil }, { name: 'Gas', much: gas, unit: 'mcf', each: prices.gas, as: gas / MCF_PER_BOE }, { name: 'NGLs', much: ngl, unit: 'barrels', each: prices.ngl ?? prices.oil * NGL_OF_OIL, as: ngl }].filter((p) => p.much > 0), total = sum(parts.map((p) => p.much * p.each));
-  return { total, rows: parts.map((p) => ({ name: p.name, sales: p.much * p.each, ofVolume: p.as / all, ofSales: total > 0 ? (p.much * p.each) / total : null })), steps: [
-    ...parts.map((p) => work(p.name, p.much * p.each, 'usd', `${whole(p.much)} ${p.unit} a day at ${ps(p.each)} each. That is ${about(p.as / all)} of the boe${p.each < 0 ? ', and the company pays to be rid of it' : total > 0 ? ` and ${about((p.much * p.each) / total)} of the money` : ''}.`, `${whole(p.much)} * ${p.each < 0 ? `(${ps(p.each)})` : ps(p.each)} = ${usd(p.much * p.each)}`)),
+  // When one product costs money to be rid of, the others bring in more than the total, and a share of it means nothing.
+  const split = total > 0 && parts.every((p) => p.each >= 0);
+  return { total, rows: parts.map((p) => ({ name: p.name, sales: p.much * p.each, ofVolume: p.as / all, ofSales: split ? (p.much * p.each) / total : null })), steps: [
+    ...parts.map((p) => work(p.name, p.much * p.each, 'usd', `${whole(p.much)} ${p.unit} a day at ${ps(p.each)} each. That is ${about(p.as / all)} of the boe${p.each < 0 ? ', and the company pays to be rid of it' : split ? ` and ${about((p.much * p.each) / total)} of the money` : ''}.`, `${whole(p.much)} * ${p.each < 0 ? `(${ps(p.each)})` : ps(p.each)} = ${usd(p.much * p.each)}`)),
     ...(parts.length > 1 ? [work('Sales in a day', total, 'usd', 'Add them up.', `${plus(parts.map((p) => p.much * p.each), usd)} = ${usd(total)}`)] : []),
   ] };
 }
@@ -181,7 +183,7 @@ export function capitalEfficiency({ spent, start, end, decline }: { /** Millions
   positive('This needs spending and production above zero.', spent, start, end);
   share('Decline is a share between 0% and 100%.', decline);
   const replaced = start * decline, added = end - start + replaced;
-  need(added > 0, 'Production fell by more than the decline, so the new wells added nothing.');
+  need(added > 0, 'Production fell by at least the whole decline, so the new wells added nothing.');
   const perFlowing = (spent * 1e6) / added;
   return { replaced, added, perFlowing, steps: [
     work('Production from new wells', added, 'int', `Production went from ${whole(start)} to ${whole(end)} boe a day. The old wells lost ${whole(replaced)} on the way, and new ones ${end > start ? 'made up for that too' : end === start ? 'made up for exactly that' : `made up for only ${whole(added)} of that`}.`, `${whole(end)} - ${whole(start)} + ${whole(replaced)} = ${whole(added)}`),
@@ -215,7 +217,7 @@ export function valueAt(target: Omit<EnergyPeer, 'equity' | 'price' | 'freeCash'
     evFlowing: (r) => [`The group trades at ${usd(r.m)} for each boe a day, and the target makes ${whole(r.amount)}.`, `(${num(r.m)} * ${num(r.amount / 1e6, 6)}${less(num)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
     evProved: (r) => [`The group trades at ${ps(r.m)} for each proved boe, and the target has ${mm(r.amount)}.`, `(${ps(r.m)} * ${num(r.amount)}${less(num)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
   };
-  return { rows: rows.map(({ label, ev, perShare }) => ({ label, ev, perShare })), steps: rows.map((r) => { const [words, math] = says[r.id](r); return work(r.label, r.perShare, 'ps', `${words} ${then}`, math); }) };
+  return { rows: rows.map(({ label, ev, perShare }) => ({ label, ev, perShare })), steps: rows.map((r) => { const [words, math] = says[r.id](r); return work(r.label, r.perShare, 'ps', r.perShare < 0.005 && owes > 0 ? `${words} That makes the company worth ${$(r.ev)}, and it owes ${$(owes)}, so nothing is left for the shares.` : `${words} ${then}`, math); }) };
 }
 
 /** Made-up producers with plausible numbers, for practice. Cinder Mesa Energy is the one with a full NAV in nav.ts. */

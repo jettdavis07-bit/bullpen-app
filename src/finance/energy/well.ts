@@ -4,6 +4,7 @@
  * Royalty owners pay none of the costs here. In real leases they often bear part of moving and treating the gas.
  */
 import type { Block, ChartSpec } from '~/core/exercise';
+import { list } from '~/core/fmt';
 import { bisect, sum } from '~/core/num';
 import { $, pct } from '../events/words';
 import { effectiveRate, irrReport, need, nominalRate, npv, num, plus, ps, work, type Working } from '../tvm';
@@ -98,7 +99,8 @@ const realized = (w: Well, p: Prices, month: number): Streams => {
 /** The well sells for as long as that adds money, and is shut after the month where the running total peaks. */
 function months(w: Well, p: Prices, after: number, made: readonly Volume[]): WellMonth[] {
   const property = w.adValorem ?? 0, rows: WellMonth[] = [];
-  let total = 0, best = 0, stop = 0;
+  // Counted from the last stop, because a few dollars after decades of falling output are too small to show up in a running total.
+  let since = 0, stop = 0;
   for (let i = 0; i < made.length; i++) {
     const v = made[i], each = realized(w, p, after + (w.wait ?? 0) + i + 1), scale = w.working / 1e6;
     const oily = v.oil * each.oil * scale, gassy = (v.dryGas * each.gas + v.ngl * each.ngl) * scale, kept = 1 - w.royalty;
@@ -106,8 +108,8 @@ function months(w: Well, p: Prices, after: number, made: readonly Volume[]): Wel
     const running = (w.running.monthly + v.oil * (w.running.oil ?? 0) + v.gas * (w.running.gas ?? 0)) * scale, moving = (v.oil * (w.moving?.oil ?? 0) + v.gas * (w.moving?.gas ?? 0)) * scale;
     const cash = sales - royalty - taxes - running - moving;
     rows.push({ month: i + 1, ...v, sales, royalty, taxes, running, moving, cash });
-    total += cash;
-    if (total > best) { best = total; stop = i + 1; }
+    since += cash;
+    if (since > 0) { since = 0; stop = i + 1; }
   }
   return rows.slice(0, stop);
 }
@@ -167,7 +169,7 @@ const addUp = (rows: readonly WellMonth[]): Omit<WellYear, 'year'> => Object.fro
 
 /** Everything about one well, with the working. */
 export function runWell(w: Well, p: Prices, when: When = {}): WellRun {
-  const { rate = 0.1 } = when, v = valueWell(w, p, when), all = addUp(v.months), spent = w.cost * w.working;
+  const { rate = 0.1, after = 0 } = when, v = valueWell(w, p, when), all = addUp(v.months), spent = w.cost * w.working;
   const years = Array.from({ length: Math.ceil(v.months.length / 12) }, (_, y) => ({ year: y + 1, ...addUp(v.months.slice(y * 12, y * 12 + 12)) }));
   const plug = (w.plugging ?? 0) * w.working, worth = v.npv + spent, perBarrel = (x: number): number => (all.boe ? (x * 1e6) / (all.boe * w.working) : 0);
   let left = -spent, payback: number | null = spent > 0 ? null : 0;
@@ -176,18 +178,21 @@ export function runWell(w: Well, p: Prices, when: When = {}): WellRun {
   const each = spent > 0 ? irrReport(v.flows).all.at(-1) ?? null : null, yearly = each === null ? null : effectiveRate(each * 12, 12), life = v.months.length / 12, netEur = all.boe * w.working * (1 - w.royalty);
   const multiple = spent > 0 ? all.cash / spent : null, perDollar = spent > 0 ? v.npv / spent : null;
   const part = w.working < 1 ? pct(w.working) : '', brought = sum(v.flows), ends = v.months.length === Math.round((w.years ?? 50) * 12);
+  // The sales can pay for the well and still leave less than it costs to seal it.
+  const sealed = brought < 0 && payback !== null, taxed = w.severance.oil > 0 || w.severance.gas > 0, tax = taxed ? (w.adValorem ? 'production and property tax' : 'production tax') : w.adValorem ? 'property tax' : '';
+  const off = list([...(w.royalty ? ['royalty'] : []), ...(tax ? [tax] : []), `the cost of running the well${all.moving ? ' and moving the oil and gas' : ''}`]);
   const margin: Margin = { sales: perBarrel(all.sales), royalty: perBarrel(all.royalty), taxes: perBarrel(all.taxes), running: perBarrel(all.running), moving: perBarrel(all.moving), netback: perBarrel(all.cash) };
   return {
     ...v, well: w, years, life, eur: all.boe, netEur, oilShare: all.boe ? all.oil / all.boe : 0, cash: all.cash, worth, irr: yearly, payback, multiple, perDollar, margin,
     finding: { gross: all.boe ? (w.cost * 1e6) / all.boe : 0, net: netEur ? (spent * 1e6) / netEur : 0 },
     steps: [
       work('Barrels over its life', all.boe, 'int', v.months.length ? `The well runs for ${span(life)} and makes ${whole(all.boe)} barrels of oil equivalent${part ? ', the partners’ part included' : ''}. ${ends ? 'That is where the forecast ends.' : 'After that it no longer covers what it costs to run.'}` : 'At these prices the well does not cover what it costs to run, so it is shut from the first day.'),
-      { ...work('Cash after running costs', all.cash, 'usdm', 'Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. ' + (part ? `This is the company’s ${part} of what the well brings in over its life.` : 'This is what the well brings in over its life.'), `${plus([all.sales, -all.royalty, -all.taxes, -all.running, -all.moving])} = ${$(all.cash)}`), show: wellTable(years) },
-      work('Worth today', worth, 'usdm', `Discount each month at ${pct(rate)} a year.${plug ? w.working < 1 ? ` The company’s ${$(plug)} of the cost of sealing the well at the end is in here too.` : ` The ${$(plug)} it costs to seal the well at the end is in here too.` : ''}`),
+      { ...work('Cash after running costs', all.cash, 'usdm', `Take ${off} off sales. ` + (part ? `This is the company’s ${part} of what the well brings in over its life.` : 'This is what the well brings in over its life.'), all.cash === all.sales ? undefined : `${plus([all.sales, ...[all.royalty, all.taxes, all.running, all.moving].filter((x) => x).map((x) => -x)])} = ${$(all.cash)}`), show: wellTable(years) },
+      work(after ? 'Worth on the day it is paid for' : 'Worth today', worth, 'usdm', `Discount each month at ${pct(rate)} a year${after ? `, back to the day the well is paid for, which is ${spell(after)} from now` : ''}.${plug ? w.working < 1 ? ` The company’s ${$(plug)} of the cost of sealing the well at the end is in here too.` : ` The ${$(plug)} it costs to seal the well at the end is in here too.` : ''}`),
       ...(spent > 0 ? [
-        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} ${w.working < 1 ? `the company pays for its ${pct(w.working)} of the well` : 'the well costs'}. ${Math.abs(v.npv) < 5e-4 ? `It earns exactly ${pct(rate)} a year and adds nothing.` : v.npv > 0 ? 'What is left is what drilling it adds.' : brought < 0 ? 'It costs more than it brings back.' : `It gives the money back, but not ${pct(rate)} a year on top.`}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
+        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} ${w.working < 1 ? `the company pays for its ${pct(w.working)} of the well` : 'the well costs'}. ${Math.abs(v.npv) < 5e-4 ? `It earns exactly ${pct(rate)} a year and adds nothing.` : v.npv > 0 ? 'What is left is what drilling it adds.' : sealed ? 'With the cost of sealing it, it costs more than it brings back.' : brought < 0 ? 'It costs more than it brings back.' : `It gives the money back, but not ${pct(rate)} a year on top.`}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
         ...(yearly !== null ? [work('IRR', yearly, 'pct', `At this yearly rate, the cash is worth exactly what the well cost.${yearly > rate ? ' Shale wells give money back early, so the rate can look huge on a small gain.' : ''}`)] : []),
-        ...(payback !== null ? [work('Payback', payback, 'num', `The money is back after ${spell(payback)} of sales.`)] : []),
+        ...(payback !== null ? [work('Payback', payback, 'num', sealed ? `The sales pay for the well after ${spell(payback)}. Sealing it at the end costs more than what is left over after that.` : `The money is back after ${spell(payback)} of sales.`)] : []),
         work('For each dollar spent', perDollar!, 'num', Math.abs(v.npv) < 5e-4 ? 'A dollar put into this well is worth a dollar, and no more.' : v.npv > 0 ? `Each dollar put into this well adds ${ps(perDollar!)} of value on top of itself.` : `Each dollar put into this well loses ${ps(-perDollar!)} of value.`, `${$(v.npv)} / ${$(spent)} = ${num(perDollar!)}`),
       ] : []),
     ],
