@@ -6,7 +6,7 @@ import { broken, cellIn, firstToShow, lab, reading } from '../kit';
 
 const NAMES = [['cedar', 'Cedarline Pumps'], ['ashby', 'Ashbeck Flow'], ['norr', 'Norrland Seals'], ['quill', 'Quillfeather Controls'], ['basin', 'Basinet Valves'], ['harrow', 'Harrowgate Fluid'], ['tolley', 'Tolliver Motion']] as const;
 export interface Peer { key: string; name: string; price: number; shares: number; netDebt: number; last: number; next: number }
-export interface Page { peers: readonly Peer[]; /** The one a buyer is said to be after. */ hot: string; last: number; next: number; netDebt: number; shares: number }
+export interface Page { peers: readonly Peer[]; /** The one that is mostly a software company. */ hot: string; last: number; next: number; netDebt: number; shares: number }
 export function draw(rng: Rng): Page {
   const middle = rng.float(9, 11, 1), spread = rng.shuffle([-2.1, -1.2, -0.6, 0, 0.7, 1.5]), hot = rng.pick(NAMES)[0];
   let i = 0;
@@ -52,14 +52,14 @@ export function build(p: Page): Written {
 }
 
 const three = (key: string) => (['low', 'mid', 'high'] as const).map((c) => [key, c] as const);
-const say = 'I pick companies in the same business with a similar size, growth and margin, and work out enterprise value to EBITDA for each. I look at the median and the quartiles, because one company with a takeover rumor can pull an average up by a full turn. Then I apply the range to our EBITDA, take off net debt and divide by diluted shares. I use next year’s numbers when growth differs, and I match the multiple to the same year of EBITDA.';
+const say = 'I pick companies in the same business with a similar size, growth and margin, and work out enterprise value to EBITDA for each. I look at the median and the quartiles, because one company that does not quite fit can pull an average up by a full turn. Then I apply the range to our EBITDA, take off net debt and divide by diluted shares. I use next year’s numbers when growth differs, and I match the multiple to the same year of EBITDA.';
 
 export const models: ModelTask[] = [{
   id: 'val.comps', kind: 'lab', title: 'Comparable companies', blurb: 'Turn seven share prices into a range of multiples, and the range into a price for a company that has none.',
   skills: ['val.comps', 'ev.pairs'], level: 1, minutes: 15, from: 'theo',
-  note: 'Hallam makes pumps and seals and is still owned by the family, so nobody can look up its price. We can look up what the market pays for companies like it.\n\nPrices, share counts, net debt and EBITDA are in. Build the values and the multiples, then the numbers at the bottom, then Hallam. One of the seven is there to trip you up: there is talk that somebody is about to buy it, and its stock already knows. I left it in to show you what it does to an average.',
+  note: 'Hallam makes pumps and seals and is still owned by the family, so nobody can look up its price. We can look up what the market pays for companies like it.\n\nPrices, share counts, net debt and EBITDA are in. Build the values and the multiples, then the numbers at the bottom, then Hallam. One of the seven is there to trip you up: most of its profit comes from software, and investors pay far more for that. I left it in to show you what it does to an average.',
   make(rng) {
-    const p = draw(rng), w = build(p), { n, $, x } = reading(w), hot = p.peers.find((q) => q.key === p.hot)!, gap = n('mean', 'to_next') - n('median', 'to_next');
+    const p = draw(rng), w = build(p), { n, $, x } = reading(w), hot = p.peers.find((q) => q.key === p.hot)!, rest = p.peers.filter((q) => q.key !== p.hot).map((q) => n(q.key, 'to_next')).sort((a, b) => a - b), pulled = n('mean', 'to_next') - rest.reduce((a, b) => a + b, 0) / rest.length, nudged = n('median', 'to_next') - (rest[2] + rest[3]) / 2;
     return lab(w, [
       {
         say: 'Work out the enterprise value of the first company and copy it down. The market gives you the shares, and the filings give you the net debt.',
@@ -71,13 +71,13 @@ export const models: ModelTask[] = [{
         say: 'Two multiples for each: value to the last twelve months of EBITDA, and to the next twelve.',
         fill: p.peers.flatMap((q) => [[q.key, 'to_last'], [q.key, 'to_next']] as const),
         hints: ['Enterprise value over EBITDA, once for each of the two columns.', 'The second one is the first one a column to the right, if the enterprise value has a $ in front of its letter.'],
-        after: `${hot.name} stands at ${x(hot.key, 'to_next')} next year’s EBITDA. Nothing else on the page comes near it, and it is not a better business. It is the one with the rumor.`,
+        after: `${hot.name} stands at ${x(hot.key, 'to_next')} next year’s EBITDA. Nothing else on the page comes near it. It is the one that earns its money with software, so ask whether it belongs in this group at all.`,
       },
       {
-        say: 'Sum the group up. Take the average, the median, and the 25th and 75th percentile, for both columns.',
+        say: 'Sum the group up. Take the average, the median, and the 25th and 75th percentile, for both columns. Use QUARTILE for the percentiles, because Excel has a second way that gives other numbers.',
         fill: [['mean', 'to_last'], ['mean', 'to_next'], ['median', 'to_last'], ['median', 'to_next'], ['q3', 'to_last'], ['q3', 'to_next'], ['q1', 'to_last'], ['q1', 'to_next']],
         hints: ['AVERAGE and MEDIAN take a range. QUARTILE takes a range and a number: 1 for the 25th percentile and 3 for the 75th.', 'Stop the range at the last company. If it runs into the row with the average, the numbers count themselves.'],
-        after: `The average is ${x('mean', 'to_next')} and the median ${x('median', 'to_next')}. One rumor moved the average by ${gap.toFixed(1)} turns and hardly touched the median. That is why the median is the number people quote.`,
+        after: `The average is ${x('mean', 'to_next')} and the median ${x('median', 'to_next')}. One company moved the average by ${pulled.toFixed(1)} turns and the median by ${nudged.toFixed(1)}. That is why the median is the number people quote.`,
       },
       {
         say: 'Now value Hallam at three multiples: the 25th percentile, the median and the 75th. Use the multiples of next year’s EBITDA, because next year’s EBITDA is what you have.',
@@ -104,12 +104,13 @@ export const models: ModelTask[] = [{
     const cool = rng.shuffle(p.peers.filter((q) => q.key !== p.hot)), first = p.peers[0].key;
     return firstToShow(cool.map((a, i) => {
       const b = cool[(i + 1) % cool.length];
-      return broken(w, [
+      const run = broken(w, [
         { at: [a.key, 'ev'], typed: `=${plain(a.key, 'price')}*${plain(a.key, 'shares')}-${plain(a.key, 'net_debt')}`, say: `Net debt was taken off for ${a.name}. A buyer has to pay the lenders too, so it goes on top of the equity value. Its multiple was far too low.`, hint: 'Price times shares is what the owners have. For one company the enterprise value is smaller than that, although it has net debt.' },
         { at: [b.key, 'to_next'], typed: `=${plain(b.key, 'ev')}/${plain(b.key, 'last_year')}`, say: `${b.name} had this year’s multiple in next year’s column. EBITDA grows, so the multiple came out too high.`, hint: 'In one row both multiples are the same number. How likely is that when EBITDA grows?' },
         { at: ['median', 'to_next'], typed: `=MEDIAN(${plain(first, 'to_next')}:${plain('mean', 'to_next')})`, say: 'The median reached one row too far and counted the average as an eighth company.', hint: 'Click on each number under the table and look at the range it reads.' },
         { at: ['equity', 'mid'], typed: `=${plain('value', 'mid')}+${plain('own_debt')}`, say: `Hallam’s net debt was added in the middle column. Shareholders come after the lenders, so it comes off. This one was worth $${((2 * p.netDebt) / p.shares).toFixed(2)} a share.`, hint: 'Read the three prices per share from left to right. They should go up with the multiples.' },
-      ], `Put right, Hallam is worth ${$('equity', 'low')} to ${$('equity', 'high')} to its owners, and $${n('per_share', 'mid').toFixed(2)} a share at the median.`);
+      ], ''), was = reading({ ...w, data: run.start }).n('per_share', 'mid');
+      return { ...run, answer: `Put right, Hallam is worth $${n('per_share', 'mid').toFixed(2)} a share at the median, and the page you were given said $${was.toFixed(2)}. The equity is worth ${$('equity', 'low')} to ${$('equity', 'high')}, from the 25th to the 75th percentile.` };
     }));
   },
   say: 'When I check a comps page I start with the outliers. A multiple far from the others is either a story or a mistake, and it takes a minute to find out which. Then I click through one row and make sure enterprise value is equity plus net debt, that each multiple uses its own year, and that the ranges under the table stop at the last company. Last, I see whether the prices per share move evenly from low to high.',

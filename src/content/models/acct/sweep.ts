@@ -61,7 +61,7 @@ export const models: ModelTask[] = [{
         say: 'Build 2027 from top to bottom, and leave the other years for later. Start with interest, because it decides how much cash is left. The company pays the rate on what it owed when the year began. Write it as a minus.',
         fill: [['interest', 2027]],
         hints: ['Last year’s closing balance is this year’s opening balance. It sits further down the sheet, one column to the left.', 'You will copy this across later. The rate is one cell for the whole model, so give it dollar signs now.'],
-        after: `Interest is ${$('interest', 2027).replace('-', '')}. Taxes and the total below it have worked themselves out, because they were waiting for this number.`,
+        after: `Interest is ${$('interest', 2027).replace('-', '')}. Taxes and the total below it have worked themselves out, because they were waiting for this number.${-n('interest', 2027) > 0.3001 * n('ebitda', 2027) ? ' Interest is more than 30% of EBITDA here, and US law lets a large company deduct only about that much in a year. So the real tax bill would be higher.' : ''}`,
       },
       {
         say: 'Now the loan: what is owed as the year begins, and the payment the contract requires. The payment is the fixed amount, or everything that is left if that is less.',
@@ -73,7 +73,7 @@ export const models: ModelTask[] = [{
         say: `What is spare? Take the cash the year began with, add what the year brought in, take off the required payment, and leave the company its ${$('minimum')}. It can never be less than zero.`,
         fill: [['spare', 2027]],
         hints: ['Four numbers: last year’s closing cash, cash before repayments, the required payment and the minimum. The payment is a minus already.', 'If a bad year makes the sum negative, the sweep is zero. MAX with a zero does that.'],
-        after: `There is ${$('spare', 2027)} to share. Without the minimum it would be ${$('minimum')} more, and the company would open the next year with an empty account.`,
+        after: `There is ${$('spare', 2027)} to share. Without the minimum it would be ${$('minimum')} more, and ${all ? 'the company would open the next year with an empty account' : 'part of the cash the company needs to run would go to the lenders too'}.`,
       },
       {
         say: `The sweep is ${pct('share', undefined, 0)} of that spare cash, and it stops when nothing is owed. Then close the loan: opening balance, less the payment, less the sweep.`,
@@ -85,7 +85,7 @@ export const models: ModelTask[] = [{
         say: 'Now copy it across. Select the five loan cells you built in 2027 together with the three columns to their right, and press Ctrl+R. Do the same for interest. If your dollar signs are in the right places, three more years appear at once.',
         fill: [2028, 2029, 2030].flatMap((y) => ['interest', 'open', 'required', 'spare', 'swept', 'loan'].map((key) => [key, y] as const)),
         hints: ['Click the first cell, hold Shift and press the arrows until the block is selected. Ctrl+R fills it from its left column.', 'If a number looks odd, look at what its formula points at. The rate, the required payment, the share and the minimum must not have moved to the right.'],
-        after: `Interest falls to ${$('interest', 2030).replace('-', '')} by 2030, and nobody changed the rate. ${all ? 'Every spare dollar went to the lenders.' : `The part of the spare cash that is not swept stays in the company, which ends with ${$('cash', 2030)}.`}`,
+        after: `Interest falls to ${$('interest', 2030).replace('-', '')} by 2030, and nobody changed the rate. ${all ? 'Every spare dollar went to the lenders.' : `The part of the spare cash that is not swept stays in the company, which ends with ${$('cash', 2030)}. Each year this page takes the lenders’ share of all the spare cash in the account, so what was kept is counted again a year later. Most contracts take a share of one year’s cash flow only.`}`,
       },
       {
         say: 'Two ratios to finish, the ones every lender asks for first. How many years of EBITDA is the loan? And how many times over does EBITDA pay the interest?',
@@ -95,5 +95,5 @@ export const models: ModelTask[] = [{
       },
     ], `The loan falls from ${$('loan', 2026)} to ${$('loan', 2030)} in four years, which is ${x('leverage', 2030)} EBITDA.`);
   },
-  say: 'For each year I take the opening balance and pay the required amount. Then I work out the spare cash: opening cash plus the year’s cash flow, less that payment and less the cash the company needs to run. A share of it is swept to the lenders, but never more than they are owed. The closing balance carries into next year and sets its interest. I use the opening balance for interest, so the model has no circular reference, and I would say so.',
+  say: 'For each year I take the opening balance and pay the required amount. Then I work out the spare cash: opening cash plus the year’s cash flow, less that payment and less the cash the company needs to run. The lenders get all of it, or the contract’s share of the year’s cash flow, and never more than they are owed. The closing balance carries into next year and sets its interest. I use the opening balance for interest, so the model has no circular reference, and I would say so.',
 }];

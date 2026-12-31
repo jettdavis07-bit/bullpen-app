@@ -13,8 +13,8 @@ export function draw(rng: Rng): Bakery {
   const revenue = rng.step(320, 600, 20);
   return {
     revenue, growth: rng.step(0.06, 0.14, 0.01), grossMargin: rng.step(0.38, 0.44, 0.01), sgaPct: rng.step(0.19, 0.23, 0.01),
-    depreciation: Math.round(revenue * 0.04), capex: Math.round(revenue * rng.step(0.05, 0.07, 0.005)), dso: rng.step(36, 48, 2), dio: rng.step(44, 60, 2), dpo: rng.step(30, 42, 2),
-    rate: rng.step(0.06, 0.09, 0.005), loan: rng.step(100, 180, 10), repaid: rng.step(10, 25, 5), dividends: rng.int(5, 12), cash: rng.int(18, 36), ppe: Math.round(revenue * 0.45), common: rng.step(20, 40, 5),
+    depreciation: Math.round(revenue * 0.04), capex: Math.round(revenue * rng.step(0.05, 0.07, 0.005)), dso: rng.step(36, 48, 2), dio: rng.step(16, 32, 2), dpo: rng.step(30, 42, 2),
+    rate: rng.step(0.06, 0.09, 0.005), loan: rng.step(100, 180, 10), repaid: rng.step(10, 25, 5), dividends: rng.int(5, 12), cash: rng.int(28, 46), ppe: Math.round(revenue * 0.5), common: rng.step(20, 40, 5),
   };
 }
 

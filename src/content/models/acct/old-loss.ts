@@ -86,7 +86,7 @@ export const models: ModelTask[] = [{
         hints: ['The asset is the loss that is left times the tax rate. A loss of 100 saves 25 one day.', 'The liability moves by the gap between the two kinds of depreciation, times the rate. When tax depreciation is higher it grows, and when it is lower it shrinks.'],
         after: `The asset runs down from ${$('asset', 2026)} to ${n('asset', 2030) < 0.05 ? 'nothing' : $('asset', 2030)} as the loss is used. The liability rises to ${$('liability', 2028)} and then unwinds.`,
       },
-    ], `The old loss saves ${say(saved, 'usdm')} of tax in cash. The accounts never show it, except in the balance of the deferred tax asset.`);
+    ], `The old loss saves ${say(saved, 'usdm')} of tax in cash. Net income shows none of it. The cash flow statement does, as deferred tax, and the deferred tax asset shrinks as the loss is used.`);
   },
-  say: 'Companies keep one set of numbers for shareholders and one for the tax authorities. Book tax is the rate times book income. Cash tax uses tax depreciation and any old losses, which in the US can cover up to 80% of taxable income. The gap is deferred tax. Faster tax depreciation creates a liability, because that tax comes later. An unused loss is an asset, because it will save tax. When I model it, the two balances have to explain the whole gap.',
+  say: 'Companies keep one set of numbers for shareholders and one for the tax authorities. Book tax is the rate times book income. Cash tax uses tax depreciation and any old losses, which in the US can cover up to 80% of taxable income. The gap is deferred tax. Faster tax depreciation creates a liability, because that tax comes later. An unused loss is an asset, as long as the company is likely to earn enough to use it. When I model it, the two balances have to explain the whole gap.',
 }];

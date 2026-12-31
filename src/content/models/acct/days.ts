@@ -50,7 +50,7 @@ export const models: ModelTask[] = [{
     const w = build(draw(rng)), { n, $, pct } = reading(w), days = (key: string, y: number): string => String(Math.round(n(key, y))), used = -(n('effect', 2027) + n('effect', 2028) + n('effect', 2029)), slower = Math.round(n('dso', 2026)) - Math.round(n('dso', 2025));
     return lab(w, [
       {
-        say: 'Start with history. How many days of sales were customers sitting on at the end of each year? Do the same for inventory and payables, but against cost of goods sold, because goods are bought and stored at cost.',
+        say: 'Start with history. How many days of sales were customers sitting on at the end of each year, with 365 days to a year? Do the same for inventory and payables, but against cost of goods sold, because goods are bought and stored at cost.',
         fill: [['dso', 2025], ['dso', 2026], ['dio', 2025], ['dio', 2026], ['dpo', 2025], ['dpo', 2026]],
         hints: ['Divide the balance by a year of sales and you have it as a share of a year. A year has 365 days.', 'Receivables go over revenue. Inventory and payables go over cost of goods sold. Each one is then multiplied by 365.'],
         after: `Customers took ${days('dso', 2025)} days to pay in 2025 and ${days('dso', 2026)} in 2026. ${slower > 0 ? `${['No', 'One', 'Two', 'Three', 'Four', 'Five'][slower]} days slower sounds small. On ${$('revenue', 2026)} of sales it is ${say((slower * n('revenue', 2026)) / 365, 'usdm')} that has not arrived.` : ''}`,
@@ -65,7 +65,7 @@ export const models: ModelTask[] = [{
         say: 'Add it up. Net working capital is what the business has tied up: receivables and inventory, less what suppliers are carrying. Then take the change from year to year, with a minus when it uses cash.',
         fill: ['nwc', 'effect'],
         hints: ['Suppliers lend to the company, so payables come off.', 'When net working capital goes up, cash goes down. So the cash effect is last year’s number less this year’s. There is none for 2025, because we do not have 2024.'],
-        after: `Over the three years, growth takes ${say(used, 'usdm')} out of the bank account. That is the money the owner cannot find.`,
+        after: `Working capital took ${say(-n('effect', 2026), 'usdm')} out of the bank account in 2026, and that is money the owner cannot find. Growth takes ${say(used, 'usdm')} more over the next three years.`,
       },
       {
         say: 'Last, two numbers to talk about. How many days pass between paying for goods and being paid for them? And how much working capital does a dollar of sales need?',
@@ -75,5 +75,5 @@ export const models: ModelTask[] = [{
       },
     ], `Growing sales from ${$('revenue', 2026)} to ${$('revenue', 2029)} takes ${say(used, 'usdm')} of cash for working capital, which stays near ${pct('share', 2029, 0)} of revenue.`);
   },
-  say: 'I forecast working capital from days. Receivables are revenue times days outstanding over 365, and inventory and payables run on cost of goods sold. The balances grow with the business, so a growing company uses cash even when customers pay no slower than before. If the days go up too, I would ask why: customers may be in trouble, or the company may be buying growth with easier terms. A buyer cares because this is cash they have to put in.',
+  say: 'I forecast working capital from days. Receivables are revenue times days outstanding over 365, and inventory and payables run on cost of goods sold. The balances grow with the business, so most growing companies use cash even when customers pay no slower than before. If the days go up too, I would ask why: customers may be in trouble, or the company may be buying growth with easier terms. A buyer cares because this is cash they have to put in.',
 }];

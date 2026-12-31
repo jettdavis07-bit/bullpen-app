@@ -9,14 +9,14 @@ import { lab, reading } from '../kit';
 /** The items a seller may come with. `fair` ones happened, will not happen again, and are not part of running the business. */
 interface Item { key: string; label: string; fair: boolean; size: readonly [number, number]; why: Rich }
 const ITEMS: readonly Item[] = [
-  { key: 'lawsuit', label: 'One lawsuit from 2019, settled and paid', fair: true, size: [1.5, 4], why: 'The lawsuit is over and paid. It is a real one-off.' },
+  { key: 'lawsuit', label: 'A lawsuit from 2019, settled and paid in 2026', fair: true, size: [1.5, 4], why: 'The lawsuit is over and paid. It is a real one-off.' },
   { key: 'flood', label: 'Flood repairs the insurer did not cover', fair: true, size: [0.8, 2.4], why: 'A flood is bad luck, as long as the shop does not stand in a river.' },
   { key: 'sale', label: 'Lawyers and bankers for this sale', fair: true, size: [1, 2.5], why: 'The costs of selling the company end when it is sold.' },
   { key: 'pay', label: 'Founder’s pay above what a manager would cost', fair: true, size: [0.6, 1.8], why: 'A hired manager will cost less than the founder paid themselves, so the difference counts. Only the difference.' },
   { key: 'consultants', label: 'Consultants, for the fourth year running', fair: false, size: [1.2, 3], why: 'Four years of consultants is a cost of doing business, whatever the invoice says.' },
   { key: 'openings', label: 'Opening costs of new shops, as in every year', fair: false, size: [1.5, 3.5], why: 'A chain that grows opens shops every year. If the buyer pays for the growth, the cost of it stays in.' },
   { key: 'savings', label: 'Savings from joining two warehouses in 2028', fair: false, size: [1.5, 4], why: 'Those savings have not happened. A buyer may hope for them and should not pay for them as if they had.' },
-  { key: 'marketing', label: 'A “brand refresh” every other year', fair: false, size: [0.8, 2], why: 'It comes back every other year, so half of it belongs in every year. It is not a one-off.' },
+  { key: 'marketing', label: 'A “brand refresh” every other year', fair: false, size: [0.8, 2], why: 'A brand refresh that comes back every other year is a cost of running the business. The most anybody could argue for is half, because a normal year carries half.' },
 ];
 
 export interface Seller { income: number; taxes: number; interest: number; da: number; items: readonly { item: Item; amount: number }[]; rent: number; gain: number; multiple: number }
@@ -44,7 +44,7 @@ export function build(s: Seller): Written {
         s.items.map(({ item, amount }) => entry(item.key, item.label, [amount, item.fair ? 1 : 0])),
         [{ key: 'sum', label: 'Total', formula: '=SUM(column)', columns: ['amount', 'ours'], style: 'total' }]),
       section('What the seller did not mention'),
-      cell('rent', 'Rent the owner’s building should be charging', -s.rent),
+      cell('rent', 'Rent below the market on the owner’s building', -s.rent),
       cell('gain', 'Gain on selling a warehouse, counted as income', -s.gain),
       section('Two answers for the same year'),
       cell('theirs', 'Adjusted EBITDA, the seller’s', '=reported+at(sum,amount)'),

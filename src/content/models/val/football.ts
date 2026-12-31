@@ -54,7 +54,7 @@ export function build(c: Ways): Written {
   });
 }
 
-const NAMES = { f_peers: 'the peers', f_deals: 'the past deals', f_dcf: 'the DCF' } as const;
+const NAMES = { f_peers: 'the peers say', f_deals: 'the past deals say', f_dcf: 'the DCF says' } as const;
 export const models: ModelTask[] = [{
   id: 'val.football', kind: 'lab', title: 'A football field', blurb: 'Bring four methods to a price per share, find where they agree, and hold an offer against it.',
   skills: ['val.methods', 'val.precedents', 'val.multiples'], level: 1, minutes: 10, from: 'renata',
@@ -67,7 +67,7 @@ export const models: ModelTask[] = [{
         say: 'A multiple only works on the EBITDA it was made from. Pick the right one for each row, and then work out the low and the high value of the business.',
         fill: ['ebitda', 'ev_low', 'ev_high'],
         hints: ['Read the names of the two rows. One set of multiples was worked out on the next twelve months, and the other on the last twelve.', 'Link the EBITDA from the top. The values are multiple times EBITDA, once with the low multiple and once with the high one.'],
-        after: `Past deals start at ${$('deals', 'ev_low')}, and the peers end at ${$('peers', 'ev_high')}. A buyer of the whole company pays for control and for the savings it hopes to find, so deals sit higher.`,
+        after: `Past deals go up to ${$('deals', 'ev_high')}, and the peers only to ${$('peers', 'ev_high')}. A buyer of the whole company pays for control and for the savings it hopes to find, so deals sit higher.`,
       },
       {
         say: 'Now go from the business to one share, for both ends of all three methods.',
@@ -85,15 +85,15 @@ export const models: ModelTask[] = [{
         say: 'Where do the three methods agree? The range starts at the highest of the lows and ends at the lowest of the highs. Leave the 52 weeks out of it.',
         fill: ['from', 'to'],
         hints: ['MAX for the start and MIN for the end. It sounds backwards until you draw it.', 'The trading range is what people paid, and not a method. It is on the page so that the board can see where the stock has been.'],
-        after: `${d('from')} to ${d('to')}. Below that, ${NAMES[floor]} say it is too little, and above it, ${NAMES[roof]} say it is too much. If the end came out below the start, there would be no price that all three accept.`,
+        after: `${d('from')} to ${d('to')}. Below that, ${NAMES[floor]} it is too little, and above it, ${NAMES[roof]} it is too much. If the end came out below the start, there would be no price that all three accept.`,
       },
       {
         say: 'Hold the offer against it: how much more than today’s price, and which multiples does it stand for?',
         fill: ['premium', 'offer_ev', 'offer_ltm', 'offer_ntm'],
         hints: ['The premium is the offer over the share price, less one.', 'Go back up the bridge: the offer times the shares, plus net debt. Then divide by each EBITDA.'],
-        after: `${pct('premium', undefined, 0)} above the market, and ${x('offer_ltm')} the last twelve months. Past deals were done at ${c.deals[0]}x to ${c.deals[1]}x, so nobody can say that the client is stealing it.`,
+        after: `${pct('premium', undefined, 0)} above the market, and ${x('offer_ltm')} the last twelve months. Past deals were done at ${c.deals[0]}x to ${c.deals[1]}x, so the offer is inside that range and near the bottom of it. Larkmoor’s board will point that out.`,
       },
-    ], `The three methods agree from ${d('from')} to ${d('to')} a share. The offer of ${d('offer')} sits inside, ${pct('premium', undefined, 0)} above today’s price and at ${x('offer_ltm')} last year’s EBITDA.`);
+    ], `The three methods agree from ${d('from')} to ${d('to')} a share. The offer of ${d('offer')} sits inside, ${pct('premium', undefined, 0)} above today’s price and at ${x('offer_ltm')} the EBITDA of the last twelve months.`);
   },
   say: 'A football field puts every valuation method on one page as a range, usually in dollars per share. I show the 52-week trading range, comparable companies, precedent transactions and the DCF, and draw the current price or the offer across. Precedents tend to sit highest, because buyers pay a premium for control. I look for the range where the methods overlap, and when one of them is far from the rest I want to know why before I show it to anybody.',
 }];

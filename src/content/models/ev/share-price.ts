@@ -29,7 +29,7 @@ export function build(c: Listed): Written {
       cell('nci', 'Minority interest', c.nci),
       cell('cash', 'Cash', c.cash),
       cell('ebitda', 'EBITDA, last twelve months', c.ebitda),
-      cell('income', 'Net income, last twelve months', c.income),
+      cell('income', 'Net income to common shareholders, last twelve months', c.income),
       cell('premium', 'Premium in the offer', c.premium, 'percent'),
       section('Options'),
       table('grants', 'Granted in', [
@@ -77,7 +77,7 @@ export const models: ModelTask[] = [{
       {
         say: 'Count everybody and value the company twice. Equity value is what the shares are worth. Enterprise value is what the business is worth, whoever has a claim on it.',
         fill: ['diluted', 'equity', 'ev'],
-        hints: ['Diluted shares are basic shares, the restricted stock units, and the new shares from options. Restricted stock has no exercise price, so all of it counts.', 'From equity value, add everyone else with a claim: debt, preferred stock and the minority interest. Cash comes off, because a buyer gets it with the company.'],
+        hints: ['Diluted shares are basic shares, the restricted stock units, and the new shares from options. The units have no exercise price, so all of them count.', 'From equity value, add everyone else with a claim: debt, preferred stock and the minority interest. Cash comes off, because a buyer gets it with the company.'],
         after: `Shareholders own ${$('equity')} and the business is worth ${$('ev')}. The difference belongs to lenders and to the other owners.`,
       },
       {

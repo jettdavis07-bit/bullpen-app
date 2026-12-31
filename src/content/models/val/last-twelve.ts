@@ -33,8 +33,8 @@ export function build(r: Reports): Written {
       cell('margin_year', 'Adjusted EBITDA margin in 2025', '=at(adjusted,fiscal)/at(revenue,fiscal)', 'percent'),
       cell('margin', 'Adjusted EBITDA margin, last twelve months', '=at(adjusted,ltm)/at(revenue,ltm)', 'percent'),
       cell('ev', 'Enterprise value', r.ev),
-      cell('stale', 'Value to EBITDA of 2025', '=ev/at(adjusted,fiscal)', 'multiple'),
-      cell('fresh', 'Value to EBITDA, last twelve months', '=ev/at(adjusted,ltm)', 'multiple'),
+      cell('stale', 'Value to adjusted EBITDA of 2025', '=ev/at(adjusted,fiscal)', 'multiple'),
+      cell('fresh', 'Value to adjusted EBITDA, last twelve months', '=ev/at(adjusted,ltm)', 'multiple'),
       section('Three rivals, all brought to calendar 2026'),
       table('rivals', 'Rival', [
         { key: 'month', label: 'Year ends in month', style: 'switch' }, { key: 'value', label: 'Enterprise value' }, { key: 'fy26', label: 'EBITDA, fiscal 2026' }, { key: 'fy27', label: 'EBITDA, fiscal 2027E' },
@@ -82,7 +82,7 @@ export const models: ModelTask[] = [{
         say: 'Last, the multiple both ways. The first is what you get from copying numbers out of filings. The second compares the same twelve months.',
         fill: ['raw', 'fair'],
         hints: ['Enterprise value over fiscal 2026, and then over calendar 2026.'],
-        after: `${odd.name} falls from ${x(odd.key, 'raw')} to ${x(odd.key, 'fair')}. ${stretch > 1 ? 'More than a full turn' : 'A good part of a turn'} came from its calendar and not from its business.`,
+        after: `${odd.name} falls from ${x(odd.key, 'raw')} to ${x(odd.key, 'fair')}. ${stretch > 1 ? 'More than a full turn' : 'A good part of a turn'} came from its calendar and not from its business. Bramble’s own twelve months end in September, three months before these. Before its multiple goes next to them, everybody has to end in the same month.`,
       },
     ], `Bramble’s last twelve months show ${$('adjusted', 'ltm')} of adjusted EBITDA, so it is valued at ${x('fresh')} and not ${x('stale')}.`);
   },

@@ -19,13 +19,13 @@ function careless(rng: Rng): ModelRun {
   const loud: ((y: number) => Mistake)[] = [
     (y) => ({
       at: ['cf_receivables', y], typed: `=${at('receivables', y)}-${at('receivables', before(y))}`,
-      say: `The sign was the wrong way around in ${y}. Customers owed more, which uses cash, and this line added it. Cash was too high by twice the increase, and it stayed too high in every later year.`,
+      say: `The sign was the wrong way around in ${y}. Customers owed more, which uses cash, and this line added it. Cash flow was too high by twice the increase, so the revolver looked smaller or cash larger than it was, and the check stayed off by that amount.`,
       hint: 'Receivables grow in every year. Look at what the cash flow statement does with that, one year after another.',
     }),
     (y) => ({
       at: ['assets', y], typed: `=SUM(${at('cash', y)}:${at('ppe', y)})`,
       say: `The sum stopped one row early in ${y} and left out ${$('goodwill', y)} of goodwill. It happens when somebody adds a row at the end of a list.`,
-      hint: 'In one year the check jumps, and a year later the jump is gone again. What is missing from the total of that year?',
+      hint: `${y === 2031 ? 'In the last year the check jumps.' : 'In one year the check jumps, and a year later the jump is gone again.'} What is missing from the total of that year?`,
     }),
     (y) => ({
       at: ['retained', y], typed: `=${at('retained', before(y))}+${at('net_income', y)}`,
@@ -52,8 +52,8 @@ function careless(rng: Rng): ModelRun {
     }),
     (y) => ({
       at: ['payables', y], typed: `=${at('revenue', y)}*${at('dpo')}/365`,
-      say: `Payables in ${y} were worked out on revenue. Suppliers are owed for what they sold to the company, which is cost of goods sold. It made cash look better for one year and worse in the next.`,
-      hint: 'Payables jump in one year and come down in the next, and nothing in the business explains it.',
+      say: `Payables in ${y} were worked out on revenue. Suppliers are owed for what they sold to the company, which is cost of goods sold. It made the cash flow of ${y} look better than it was${y === 2031 ? '' : ', and that of the next year worse'}.`,
+      hint: `Payables jump in one year${y === 2031 ? '' : ' and come down in the next'}, and nothing in the business explains it.`,
     }),
   ];
   // A year each, so that no two mistakes hide each other.
@@ -71,7 +71,7 @@ export const models: ModelTask[] = [
   {
     id: 'acct.five-years', kind: 'test', title: 'Three statements in an hour', blurb: 'Five years of income statement, cash flow and balance sheet, with a loan and a revolver.',
     skills: ['acct.link', 'acct.cf', 'acct.debt'], level: 3, minutes: 60, from: 'dana',
-    note: 'Larkspur makes pet food and is building a second plant, so the first two years cost a lot of money. The Inputs sheet has everything you need, and the Model sheet has the rows. Fill in 2027 to 2031.\n\n- Interest runs on what was owed as the year began, for both loans.\n- The term loan goes down by the same amount every year.\n- Cash may not end a year below the minimum. The revolver covers whatever is missing, and it has no limit. When there is cash above the minimum, the revolver is repaid first.\n- Dividends are a share of net income. Goodwill and common stock do not change.\n- Lines that take cash are minuses on the cash flow statement.\n\nBuild 2027 from top to bottom, then fill right. Cash and the revolver need each other, so leave those for last. The check at the bottom is already there.',
+    note: 'Larkspur makes pet food and is building a second plant, so the first two years cost a lot of money. The Inputs sheet has everything you need, and the Model sheet has the rows. Fill in 2027 to 2031.\n\n- Interest runs on what was owed as the year began, for both loans.\n- The term loan goes down by the same amount every year.\n- Cash may not end a year below the minimum. The revolver covers whatever is missing, and it has no limit. When there is cash above the minimum, the revolver is repaid first.\n- Dividends are a share of net income. Goodwill and common stock do not change.\n- Lines that take cash are minuses on the cash flow statement.\n- A year has 365 days.\n\nBuild 2027 from top to bottom, then fill right. Cash and the revolver need each other, so leave those for last. The check at the bottom is already there.',
     make: test,
     say: 'I build one year first and copy it across. Income statement down to EBIT, then interest on opening balances, tax and net income. The cash flow statement starts from net income, adds depreciation back, takes the change in each working capital line, then capital spending and debt. The revolver comes last: it covers any shortfall against minimum cash, and it is repaid when there is a surplus. Closing cash goes to the balance sheet, and if the check is zero in every year, the three statements are linked.',
   },

@@ -63,12 +63,12 @@ export const models: ModelTask[] = [{
         after: 'Look at the shape. Each row starts one column later than the one above, and that is why people call this a waterfall.',
       },
       {
-        say: 'Add up every row, and carry the equipment forward: what was there, plus what was bought, less what wore out.',
+        say: 'Add up every row, and carry the equipment forward: what was there, plus what was bought, less what wore out. Write what wore out as a minus.',
         fill: ['dep', 'open', 'worn', ['net', 2027], ['net', 2028], ['net', 2029], ['net', 2030], ['net', 2031]],
         hints: ['Total depreciation is the sum of six rows, the old equipment included.', 'Each year opens with what the last one closed with. Bought is filled in. Write depreciation as a minus here, so that the end of the year is a plain sum.'],
-        after: `In ${last + 1} the old equipment drops out and takes ${$('old', last)} with it, so depreciation is ${$('dep', last + 1)} after ${$('dep', last)} the year before. A percentage of sales would have missed that.`,
+        after: `In ${last + 1} the old equipment drops out and takes ${$('old', last)} with it${2027 + e.life === last + 1 ? `, the equipment of 2027 takes ${$('lot_2027', last)}` : ''}, and the purchases of that year add ${$(`lot_${last + 1}`, last + 1)}. So depreciation is ${$('dep', last + 1)} after ${$('dep', last)} the year before. A percentage of sales would have missed all of that.`,
       },
     ], `Depreciation is ${$('dep', 2031)} in 2031, against ${$('capex', 2031)} of capital spending, so the company spends ${x('ratio', 2031)} what wears out.`);
   },
-  say: 'I build depreciation from a schedule when equipment matters. The assets the company already owns run off over the years they have left. Every new year of spending gets its own row and is spread over its life. The rows add up to the depreciation on the income statement, and spending less depreciation moves the balance sheet. If a company spends more than it depreciates for years, it is growing. If it spends less, I ask what it is putting off.',
+  say: 'I build depreciation from a schedule when equipment matters. The assets the company already owns run off over the years they have left. Every new year of spending gets its own row and is spread over its life. The rows add up to the depreciation on the income statement, and spending less depreciation moves the balance sheet. If a company spends more than it depreciates for years, it is growing, or replacing old equipment at higher prices. If it spends less, I ask what it is putting off.',
 }];
