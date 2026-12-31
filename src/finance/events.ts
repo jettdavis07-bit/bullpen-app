@@ -20,7 +20,7 @@ import { addWalks, settle, type Walk } from './walk';
 export type { Line } from './accounts';
 export type { EventKind, Input, Slip, Values } from './events/kit';
 export { applyTo, audit, totalBs, totalCf, totalIs } from './statements';
-export { addWalks, flowLines, lineOf, settle, walkOf, type Entry, type FlowOptions, type Posting, type Settled, type TaxRule, type Walk } from './walk';
+export { addWalks, flowLines, lineOf, rounded, settle, walkOf, type Entry, type FlowOptions, type Posting, type Settled, type TaxRule, type Walk } from './walk';
 
 export const EVENTS: readonly EventKind[] = [
   ...OPERATIONS, ...INVENTORY, ...REVENUE, ...TIMING, ...CAPITAL, ...WRITEDOWNS, ...SALES, ...DEBT, ...LEASES, ...EQUITY, ...TAXES, ...ACQUISITIONS, ...STAKES,

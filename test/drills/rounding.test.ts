@@ -7,8 +7,8 @@ import { check, perfect } from '~/core/check';
 import { build } from '~/core/exercise';
 import { Rng } from '~/core/rng';
 import { drill } from '~/drills/kit';
-import { movingStages, walkTask } from '~/drills/walks';
-import { EVENTS, type EventKind, type Values } from '~/finance/events';
+import { movingStages, quickTask, walkTask } from '~/drills/walks';
+import { EVENTS, rounded, startValues, type EventKind, type Values } from '~/finance/events';
 
 const TIMES = 60;
 type Lines = Record<string, number>;
@@ -51,5 +51,39 @@ describe('a page filled in with one decimal', () => {
     expect(pages).toBeGreaterThan(8000);
     expect(differs.size, 'events where a sum on paper differs from the engine').toBeGreaterThan(20);
     expect(refused).toEqual([]);
+  });
+
+  it('is what the engine adds up as well, line by line', () => {
+    const apart: string[] = []; let lines = 0;
+    for (const e of EVENTS) for (const stage of movingStages(e)) for (let i = 0; i < 20; i++) {
+      const exact = e.walk(draw(e, new Rng(`${e.id}|${stage}|${i}`)), stage).moves, mine = onPaper(exact), theirs = rounded(exact);
+      mine['bs.assets'] = mine.assets; mine['bs.claims'] = mine.claims; delete mine.assets; delete mine.claims;
+      for (const id of new Set([...Object.keys(mine), ...Object.keys(theirs)])) if (!/^bs\.(liabilities|equity)$/.test(id)) { lines++; if (Math.abs((mine[id] ?? 0) - (theirs[id] ?? 0)) > 1e-6) apart.push(`${e.id} ${stage} ${id}: ${mine[id]} here, ${theirs[id]} there`); }
+      const both = (theirs['bs.liabilities'] ?? 0) + (theirs['bs.equity'] ?? 0); if (Math.abs(both - (theirs['bs.claims'] ?? 0)) > 1e-6) apart.push(`${e.id} ${stage}: liabilities and equity come to ${both}`);
+    }
+    expect(apart).toEqual([]); expect(lines).toBeGreaterThan(30000);
+  });
+  it('counts in the short version too, where only net income and cash are asked', () => {
+    const refused: string[] = [];
+    let pages = 0, differs = 0, far = 0;
+    for (const e of EVENTS) for (const stage of movingStages(e)) for (let i = 0; i < TIMES; i++) {
+      const v = draw(e, new Rng(`${e.id}|${stage}|${i}`)), exact = e.walk(v, stage).moves, mine = onPaper(exact), ni = mine['is.netIncome'] ?? 0, cash = mine['bs.cash'] ?? 0;
+      const q = build(drill(`${e.skill}/any`, e.name, [e.level], () => quickTask(e, v, stage)), i + 1);
+      if (q.kind !== 'number') throw Error('Expected two numbers');
+      pages++; if (Math.abs(tenth(exact['is.netIncome'] ?? 0) - ni) > 0.05 || Math.abs(tenth(exact['bs.cash'] ?? 0) - cash) > 0.05) differs++;
+      far = Math.max(far, Math.abs((exact['is.netIncome'] ?? 0) - ni), Math.abs((exact['bs.cash'] ?? 0) - cash));
+      for (const m of check(q, { kind: 'number', values: { ni: ni.toFixed(1), cash: cash.toFixed(1) } }).marks) if (!m.ok) refused.push(`${m.at}: ${(m.at === 'ni' ? ni : cash).toFixed(1)}, wants ${m.want} | ${e.id} ${stage} ${q.prompt}`);
+    }
+    expect(pages).toBeGreaterThan(8000); expect(differs, 'pages where rounding first gives another tenth').toBeGreaterThan(200); expect(far).toBeLessThan(0.3);
+    expect(refused).toEqual([]);
+  });
+  it('counts for a lease whose tax and income were rounded apart from each other', () => {
+    // $50m for 8 years at 7%, taxed at 25%: 50 / 8 = 6.25 is used up and 50 * 7% = 3.5 is interest, so income is down 9.75 and tax is down 2.4375. Written down first that is 9.8 and 2.4, which leaves 7.4.
+    const e = EVENTS.find((x) => x.id === 'finance-lease')!, v = { ...startValues(e), value: 50, life: 8, rate: 0.07, tax: 0.25 }, stage = movingStages(e).find((i) => (e.walk(v, i).moves['is.netIncome'] ?? 0) !== 0)!, task = quickTask(e, v, stage);
+    if (task.kind !== 'number') throw Error('Expected two numbers');
+    expect(task.fields[0].answer).toBeCloseTo(-7.3, 1);
+    const q = build(drill('acct.leases/any', '', [3], () => task), 1), marked = (ni: string) => check(q, { kind: 'number', values: { ni, cash: '0' } }).marks[0].ok;
+    expect(['-7.3', '-7.31', '-7.35', '-7.4'].map(marked)).toEqual([true, true, true, true]);
+    expect(['-7.2', '-7.5', '-9.8', '-2.4', '7.4'].map(marked)).toEqual([false, false, false, false, false]);
   });
 });

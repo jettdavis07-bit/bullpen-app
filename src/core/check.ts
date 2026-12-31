@@ -109,16 +109,20 @@ function choice(t: ChoiceTask, picked: number[]): Verdict {
 
 function flow(t: FlowTask, values: Record<string, string>): Verdict {
   const unit = t.unit ?? 'usdm', good = new Map<string, number>(); // what is on the page, line by line, as far as it is right
+  /** How many numbers a line is added up from, all the way down. Each can be half a tenth off after rounding, and so can the sum itself. */
+  const pieces = (id: string): number => t.lines.find((l) => l.id === id)?.from?.reduce((a, [part]) => a + pieces(part), 0) || 1;
   const marks = t.lines.flatMap((l): Mark[] => {
     if (!l.ask) { good.set(l.id, roundTo(l.answer, 1)); return []; }
     const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point
     const f = { answer: l.answer, unit, decimals: 1, also: l.also }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) }, got = readNumber(typed, unit);
-    // Lines rounded one by one can add up to a tenth more or less. The sum is right all the same.
-    const adds = got != null && !!l.from?.every(([id]) => good.has(id)) && close(got, l.from.reduce((a, [id, sign]) => a + sign * good.get(id)!, 0), unit, { abs: 0.05 });
+    // Lines rounded one by one can add up to a tenth more or less. The sum is right all the same, as long as rounding can explain how far off it is.
+    const sums = got != null && !!l.from?.every(([id]) => good.has(id)) && close(got, l.from.reduce((a, [id, sign]) => a + sign * good.get(id)!, 0), unit, { abs: 0.05 });
+    const adds = sums && [l.answer, ...(l.also ?? [])].some((x) => close(got, x, unit, { abs: 0.05 * (pieces(l.id) + 1) }));
     if (got != null && (m.ok || adds)) good.set(l.id, got);
     if (m.ok) return [m];
     if (adds) return [{ at: l.id, ok: true }];
     if (!values[l.id]?.trim()) return [{ ...m, note: l.note ?? 'This line moves.' }];
+    if (sums) return [{ ...m, note: 'This is the sum of your lines, and each of them is a little off. Write every line to one decimal.' }];
     return [{ ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) }];
   });
   // Most lines do not move, so leaving everything blank must not earn a good score: lines that do move carry the weight.

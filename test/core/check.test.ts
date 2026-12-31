@@ -91,6 +91,20 @@ describe('the three-statement walk', () => {
       expect(marks({ used: '7.1', pre: '-9.1', tax: '-3.6', ni: '-5.4', kept: '-5.5' })).toMatchObject({ tax: false, ni: false, kept: true });
       expect(marks({ used: '7.1', pre: '-9.1', tax: '-3.7', ni: '-5.3', kept: '-5.3' })).toMatchObject({ tax: true, ni: false, kept: false });
     });
+    // $200m over 4 years uses up 50 a year, and 6% of it is 12 of interest. At 20% tax net income is down 49.6, and cash from operations is up 0.4. Lines this large count within half a percent, which is 0.25 here.
+    const large: Draft = { kind: 'flow', prompt: '', solution, lines: [
+      { id: 'pre', part: 'is', label: 'Pre-tax income', answer: -62, ask: false }, { id: 'tax', part: 'is', label: 'Taxes', answer: -12.4, ask: false }, { id: 'ni', part: 'is', label: 'Net income', answer: -49.6, ask: true, total: true, from: [['pre', 1], ['tax', -1]] },
+      { id: 'start', part: 'cf', label: 'Net income', answer: -49.6, ask: true, from: [['ni', 1]] }, { id: 'back', part: 'cf', label: 'Amortization', answer: 50, ask: true }, { id: 'cfo', part: 'cf', label: 'Cash from operations', answer: 0.4, ask: true, total: true, note: 'Income is down 49.6, and 50 of that used no cash.', from: [['start', 1], ['back', 1]] },
+    ] };
+    const page = (ni: string, back: string, cfo: string) => check(large, { kind: 'flow', values: { ni, start: ni, back, cfo } }).marks;
+    it('does not count when it is further off than rounding can take it, even if every line in it counts', () => {
+      expect(page('-49.84', '49.75', '-0.09').map((m) => m.ok)).toEqual([true, true, true, false]); expect(page('-49.84', '49.79', '').map((m) => m.ok)).toEqual([true, true, true, false]);
+      expect(page('-49.84', '49.75', '-0.09')[3].note).toBe('This is the sum of your lines, and each of them is a little off. Write every line to one decimal.');
+      expect(page('-49.84', '49.79', '')[3].note).toBe('Income is down 49.6, and 50 of that used no cash.');
+      expect(page('-49.6', '50', '0.4').every((m) => m.ok)).toBe(true);
+      // Three pieces, a twentieth each, and one more for the total: up to 0.2 off counts as rounding.
+      expect(page('-49.7', '49.9', '0.2').map((m) => m.ok)).toEqual([true, true, true, true]); expect(page('-49.7', '49.8', '0.1').map((m) => m.ok)).toEqual([true, true, true, false]);
+    });
   });
   it('explains the line that was missed', () => { const v = check(t, { kind: 'flow', values: { dep: '10' } }); expect(v.right).toBe(false); expect(v.marks.find((m) => m.at === 'ni')!.note).toMatch(/40% tax/); });
 });

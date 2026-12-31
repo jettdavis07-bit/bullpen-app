@@ -126,6 +126,21 @@ export function settle(e: Entry, decimals?: number): Settled {
   return { moves, ledger, taxable: tidy(taxable), rate: rule.rate };
 }
 
+/**
+ * The other way to do it on paper: every line is rounded by itself, from the books with all their decimals, and only the sums are added up from what is
+ * written. `settle` with decimals takes tax from the written pre-tax income, so the two can land a tenth apart.
+ */
+export function rounded(m: Moves, decimals = 1): Moves {
+  const of = (id: Line) => m[id] ?? 0, x = (id: Line) => roundTo(of(id), decimals), kept = of('is.netIncome') - of('is.toNci');
+  const is = addUp('is', (l) => x(l.id)), net = is.get('netIncome')!, owners = net - x('is.toNci');
+  is.set('toCommon', owners + roundTo(of('is.toCommon') - kept, decimals));
+  const cf = addUp('cf', (l) => (l.id === 'cf.netIncome' ? net : x(l.id)));
+  const bs = addUp('bs', (l) => (l.id === 'bs.cash' ? cf.get('change')! : l.id === 'bs.retained' ? owners + roundTo(of('bs.retained') - kept, decimals) : x(l.id)));
+  const out: Moves = {};
+  for (const [part, lines] of [['is', is], ['cf', cf], ['bs', bs]] as const) for (const [field, v] of lines) if (tidy(v)) out[`${part}.${field}`] = tidy(v);
+  return out;
+}
+
 // ------------------------------------------------------------------------------------------------ walks
 
 export interface Words {
