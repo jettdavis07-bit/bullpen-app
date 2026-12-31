@@ -12,6 +12,8 @@ export const WAITS = 45;
 /** What the runner-up offers when the first one has fallen through, against its own final bid. */
 export const SECOND_WARM = 0.97;
 export const SECOND_COLD = 0.9;
+/** Above this price for the shares, in millions, buyer and seller show a sale to the antitrust agencies and wait thirty days. This is the line since February 17, 2026, and it moves every February. */
+const FILING = 133.9;
 /** The part of an unfounded demand that has to be paid when there is nobody else to sell to. */
 const CORNERED = 0.5;
 
@@ -66,7 +68,7 @@ export const close: Step[] = [
     id: 'close.terms', stage: 'close', title: 'Alone with one buyer',
     arrive: (s) => { s.day += 4; },
     lines: (s) => wordsFor(s, 'close.terms', () => [
-      line('dana', `${s.chosen!.name} wants ${s.chosen!.asks} days in which we talk to nobody else. The day we sign that, we stop being the only store in town with this company in the window.`),
+      line('dana', `${s.chosen!.name} wants ${s.chosen!.asks} days in which we talk to nobody else. That is called exclusivity, and it goes into the letter of intent. The price in that letter binds nobody yet, but the days do. Once we sign, every other customer has to leave the store.`),
       line('renata', 'How long do they need, and how long do they want? Those are two numbers.'),
     ]),
     ask: (s) => ({
@@ -79,23 +81,23 @@ export const close: Step[] = [
     then: (s, m) => {
       const x = s.chosen!, days = +m.picks![0];
       s.alone = days;
-      if (days < x.needs) { s.alone = days + 21; effect(s, 'days', 7, () => `${x.name} could not finish in ${days} days and asked for three more weeks. Nobody else was ready to step in, so it got them.`); after(s, 'close.terms:short', () => [them(x, `We said ${x.asks} days for a reason. We need another three weeks.`, 'email', 'Timing')]); }
+      if (days < x.needs) { s.alone = days + 21; effect(s, 'days', 7, () => `${x.name} could not finish in ${days} days and asked for three more weeks. Starting again with somebody else would have taken longer than that, so it got them.`); after(s, 'close.terms:short', () => [them(x, `We said ${x.asks} days for a reason. We need another three weeks.`, 'email', 'Timing')]); }
       else after(s, 'close.terms:after', () => [line('theo', `${days} days. I have put the end of it in everybody’s calendar, theirs included.`)]);
     },
     did: (_, m) => `You ${TERMS[m.picks![0]][0]}.`,
     instead: (_, m) => TERMS[m.picks![0]][1],
     because: ({ at, move, mine, money }) => {
       const x = at.chosen!, days = +move.picks![0];
-      if (money <= 0.05) return days < x.needs ? `It needed ${x.needs} days and took more time than you gave it. It made no difference to the money.` : `It needed about ${x.needs} days. Less time would have come back as an extension, and more would have come back as a longer list of demands.`;
+      if (money <= 0.05) return days < x.needs ? `It needed ${x.needs} days and got ${days}, so it asked for three weeks more. ${money < -0.05 ? `Giving it a longer time at once would have cost ${$(-money)}, because every week alone makes a buyer bolder.` : 'It made no difference to the money.'}` : `It needed about ${x.needs} days. Less time would have come back as an extension, and more would have come back as a longer list of demands.`;
       return days < x.needs ? `It needed about ${x.needs} days and got ${days}. It ran out, asked for three weeks more, and had the company to itself for longer than if you had said yes to begin with. That cost about ${$(money)}.`
-        : `It needed about ${x.needs} days and got ${days}.${mine.second && days > WAITS ? ` By the end ${mine.second.name} had stopped waiting, and the buyer knew it.` : ''} Every week alone made it bolder. That cost about ${$(money)}.`;
+        : `It needed about ${x.needs} days and got ${days}.${mine.second && !mine.notes.cold && days > WAITS ? ` By the end ${mine.second.name} had stopped waiting, and the buyer knew it.` : ''} Every week alone made it bolder. That cost about ${$(money)}.`;
     },
   },
   {
     id: 'close.peg', stage: 'close', title: 'What is normal',
     arrive: (s) => { s.day += Math.round(s.alone * 0.5); if (s.chosen!.certain < s.luck.close) fallThrough(s, `It could not finish. ${s.chosen!.risk}`, 35); },
     lines: (s) => wordsFor(s, 'close.peg', () => [
-      line('dana', 'The price assumes a normal amount of working capital in the business on the day we hand it over. So now both sides have to agree on what normal is.'),
+      line('dana', `The price assumes a normal amount of working capital in the business on the day we hand it over. ${pegs(s.base).year < 0 ? 'In this company normal is below zero, because money comes in before the bills have to be paid. ' : ''}So now both sides have to agree on what normal is.`),
       line('theo', `They sent the average of the last three months. I made a chart. ${lately(s)}`),
     ]),
     papers: (s) => [{ id: 'capital', kind: 'page', title: 'Working capital at the end of each month', blocks: [{ type: 'chart', chart: pegChart(s.base.months, s.base.months.map((_, i) => `${i - 12}`)) }, { type: 'table', head: ['Month before closing', '$m'], decimals: 1, rows: s.base.months.map((v, i) => [String(12 - i), v]) }] }],
@@ -123,7 +125,7 @@ export const close: Step[] = [
   {
     id: 'close.pegs', stage: 'close', title: 'Whose normal it is',
     arrive: (s) => { s.day += 3; },
-    lines: (s) => wordsFor(s, 'close.pegs', () => [them(s.chosen!, 'Three months is standard. Our lawyers put it in every contract.', 'phone'), line('renata', 'There is no standard. There is a chart, and there is who gets tired first.')]),
+    lines: (s) => wordsFor(s, 'close.pegs', () => [them(s.chosen!, 'Three months is standard. Our lawyers put it in every contract.', 'phone'), line('renata', 'Most contracts start from the average of twelve months. A business with a season should look at the same month in other years, and one that grows fast needs more than the average. After that it is about who gets tired first.')]),
     ask: (s) => {
       const { year, quarter, lowest } = pegs(s.base);
       return {
@@ -147,19 +149,20 @@ export const close: Step[] = [
       if (how !== 'lowest' && Math.abs(pegs(at.base).year - pegs(at.base).quarter) < 0.05) return 'The two numbers came to the same, so for once it did not matter whose normal it was.';
       if (how === 'year') return money > 0.05 ? `The last three months were the low ones, so the buyer’s number was the better one for the owner, by ${gap}. It helps to look before arguing.` : `A dollar on the peg is a dollar of price. The twelve-month average was ${gap} below the buyer’s number, and the owner kept it.`;
       if (how === 'quarter') return money > 0.05 ? `It was agreed quickly, and it cost the owner ${$(money)}. The last three months were higher than the rest of the year, and the peg turned them into normal.` : `The buyer’s own number was the better one for the owner, by ${gap}. Nobody had to say so.`;
-      return money > 0.05 ? `Nobody can defend one month, so the argument ended at the buyer’s number. The average of the year would have saved ${$(money)}.` : 'It cost a week and ended at the buyer’s number, which was no worse than the average.';
+      return money > 0.05 ? `Nobody can defend one month, so the argument ended at the buyer’s number. ${year < quarter ? `The average of the year would have saved ${$(money)}.` : `That number was no worse for the owner than the average of the year, and the eight days of arguing cost ${$(money)}.`}` : 'It cost a week and ended at the buyer’s number, which was no worse than the average.';
     },
   },
   {
     id: 'close.guard', stage: 'close', title: 'What is held back',
     arrive: (s) => { s.day += 3; },
     lines: (s) => wordsFor(s, 'close.guard', () => [
-      line('dana', 'The contract has fifteen pages of promises. The accounts are right, the taxes are paid, nobody is suing. If one of them is false, the buyer wants to be paid back.'),
-      line('theo', `Either ${pct(HELD, 0)} of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it.`),
+      line('dana', 'The contract has fifteen pages of promises, which lawyers call representations and warranties. The accounts are right, the taxes are paid, nobody is suing. If one of them is false, the buyer wants to be paid back.'),
+      line('theo', `Either ${pct(HELD, 0)} of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it. In most sales the buyer pays for that. This buyer wants the ${pct(HELD, 0)}, so the owner would have to.`),
+      ...(s.second ? [line('renata', 'I asked for this in the letter of intent, while they still had somebody to beat. They said that the lawyers would settle it. That is how you know that it is worth money.')] : []),
     ]),
     ask: (s) => ({
       kind: 'choose', prompt: 'Who stands behind the promises?', min: 1, max: 1,
-      options: [{ id: 'escrow', label: 'The owner, with money in escrow', facts: [{ label: 'Held for eighteen months', value: $(roundTo(s.bid!.headline * HELD, 1)) }, { label: 'Costs', value: 'Nothing, if nothing turns up' }] }, { id: 'insurance', label: 'An insurer, and the owner pays for the policy', facts: [{ label: 'Held for a year', value: $(roundTo(s.bid!.headline * HELD_INSURED, 1)) }, { label: 'Costs', value: $(roundTo(s.bid!.headline * INSURANCE + UNDERWRITING, 1)) }], note: 'It covers what nobody knew. It does not cover what we knew and did not say.' }],
+      options: [{ id: 'escrow', label: 'The owner, with money in escrow', facts: [{ label: 'Held for eighteen months', value: $(roundTo(s.bid!.headline * HELD, 1)) }, { label: 'Costs', value: 'Nothing, if nothing turns up' }] }, { id: 'insurance', label: 'An insurer, and the owner pays for the policy', facts: [{ label: 'Held for a year', value: $(roundTo(s.bid!.headline * HELD_INSURED, 1)) }, { label: 'Costs', value: $(roundTo(s.bid!.headline * INSURANCE + UNDERWRITING, 1)) }], note: 'It covers what the buyer did not know. If we hid something on purpose, the insurer pays the buyer and then comes to us for the money.' }],
     }),
     choice: () => ({ ids: ['escrow', 'insurance'], min: 1, max: 1 }),
     tries: () => ['escrow', 'insurance'].map((id) => ({ scene: 'close.guard', picks: [id] })),
@@ -170,7 +173,7 @@ export const close: Step[] = [
     because: ({ at, move, mine, money }) => {
       const held = $(roundTo((mine.bid ?? at.bid!).headline * HELD, 1));
       if (at.luck.claim) return `The buyer came back after closing and claimed ${$(at.luck.claim)}. ${at.spec.claim ?? ''} Nobody at the table had known. ${move.picks![0] === 'insurance' ? `The insurer paid it.${money < -0.05 ? ` That was worth ${$(-money)} after the price of the policy.` : ''}` : `It came out of the escrow. A policy would have left ${at.spec.client.short} with ${$(Math.max(0, money))} more.`} It could as well have been a year in which nothing turned up.`;
-      return move.picks![0] === 'insurance' ? `The policy cost ${$(money)}, and nothing ever turned up. For that ${at.spec.client.short} had ${held} on the day of the closing and not eighteen months later.` : `Nothing turned up, so all of it came back. The price was a wait of eighteen months for ${held}.`;
+      return move.picks![0] === 'insurance' ? `The policy cost ${$(money)}, and nothing ever turned up. That was luck, and it does not make the policy a mistake. ${at.spec.client.short} had ${$(roundTo((mine.bid ?? at.bid!).headline * (HELD - HELD_INSURED), 1))} more on the day of the closing, and did not have to wait eighteen months for it.` : `Nothing turned up, so all of it came back after eighteen months. That was luck. In about one of these deals in four something does turn up, and then it is paid out of those ${held}.`;
     },
   },
   {
@@ -185,7 +188,7 @@ export const close: Step[] = [
         line('renata', moved && !found ? `Some of that is true. ${$(moved)} of it, by my count. The rest is somebody trying.` : found ? 'It was no oversight, and they know it.' : 'The months were fine. They have been alone in the store for a while, and they would like to see whether anybody comes when they take something.'),
       ]);
     },
-    papers: (s) => [{ id: 'demand', kind: 'letter', title: 'A change to our offer', from: s.chosen!.name, blocks: [{ type: 'text', text: demand(s).moved && !demand(s).found ? `The market has moved against us since our final offer. We have to ask for a reduction of **${$(demand(s).ask)}**.` : demand(s).found ? `In reading the last files we came across ${s.spec.snag.name}. It is not mentioned in your book. We have to ask for a reduction of **${$(demand(s).ask)}**.` : `After a review of recent trading we have to ask for a reduction of **${$(demand(s).ask)}**. Everything else in our offer stays as it is.` }, facts([fact('Price agreed', s.bid!.headline, 'usdm'), fact('Asked for now', demand(s).ask, 'usdm'), fact('Days it has been alone with the company', s.alone, 'days')])] }],
+    papers: (s) => [{ id: 'demand', kind: 'letter', title: 'A change to our offer', from: s.chosen!.name, blocks: [{ type: 'text', text: demand(s).moved && !demand(s).found ? `The market has moved against us since our final offer. We have to ask for a reduction of **${$(demand(s).ask)}**.` : demand(s).found ? `In reading the last files we came across ${s.spec.snag.name}. It is not mentioned in your book. We have to ask for a reduction of **${$(demand(s).ask)}**.` : `After a last look at everything we have seen, we have to ask for a reduction of **${$(demand(s).ask)}**. Everything else in our offer stays as it is.` }, facts([fact('Price agreed', s.bid!.headline, 'usdm'), fact('Asked for now', demand(s).ask, 'usdm'), fact('Days it has been alone with the company', s.alone, 'days')])] }],
     ask: (s) => {
       const { ask, found } = demand(s);
       return {
@@ -217,7 +220,7 @@ export const close: Step[] = [
       const { at, move, other, money, days } = c, how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!, instead = saved(c);
       if (instead && !(x.proud && how === 'hold')) return instead;
       if (x.proud) return how === 'hold' ? `${x.name} says a number once. It asked for what was true and nothing on top, and a no ended it.${money > 0.05 ? ` That cost about ${$(money)}.` : ''}` : how === 'split' ? `${x.name} had asked for what was true, and half of what is true is not a compromise. It said so, and you paid all of it three days later.` : `${x.name} asked for ${$(just)}, and all of it was true. There was nothing to argue about, and you did not argue. A no would have ended it.`;
-      if (money <= 0.05) return how === 'hold' ? true_ ? `${$(just)} of it was true${moved ? ', because prices had come down' : ''}. The rest was a try, and saying no to that part was worth ${$(-money)}.` : ready ? `There was nothing behind it. ${at.second!.name} was still there, both sides knew it, and the price stayed where it was.` : `There was nothing behind it, and there was also nobody else to sell to. Saying no still got half of it back.`
+      if (money <= 0.05) return how === 'hold' ? true_ ? `${$(just)} of it was true${moved ? ', because prices had come down' : ''}. The rest was a try, and saying no to that part ${money < -0.05 ? `was worth ${$(-money)}` : 'got half of it back, the same as meeting them in the middle would have'}.` : ready ? `There was nothing behind it. ${at.second!.name} was still there, both sides knew it, and the price stayed where it was.` : `There was nothing behind it, and there was also nobody else to sell to. Saying no still got half of it back.`
         : `With nobody else to call, this was as good as any other answer.${days ? ' It was also faster.' : ''}`;
       return other.picks![0] === 'hold' ? `${true_ ? `${$(just)} of the ${$(ask)} was true. The other ${$(rest)} was a try` : `There was nothing behind the ${$(ask)}`}. ${ready ? `${at.second!.name} was still waiting, and a no would have cost ${settle(at, 'hold').off < 0.05 ? 'nothing' : $(roundTo(settle(at, 'hold').off, 1))}` : 'A no would have cost a week and a half'}. This cost the owner ${$(money)}.` : `They had nobody to be afraid of, and they waited. Meeting them halfway would have cost ${$(money)} less.`;
     },
@@ -226,6 +229,7 @@ export const close: Step[] = [
     id: 'close.wire', stage: 'close', title: 'The wire',
     arrive: (s) => { s.day += 9 + (s.notes.called ? 0 : lawyers(s)); },
     lines: (s) => wordsFor(s, 'close.wire', () => [
+      ...(closingOf(s).paid > FILING ? [line('theo', 'We showed the sale to the antitrust agencies when the letter of intent was signed, because a sale of this size usually has to go to them first. Their thirty days are over and they did not object, so we can close.')] : []),
       line('dana', 'Closing morning. Everybody gets paid out of one number, in order, and the owner gets what is left. If my page and the bank’s page differ by a dollar, nobody gets anything.'),
       line('renata', 'So check it. Then check it again.'),
     ]),
@@ -234,7 +238,7 @@ export const close: Step[] = [
       return {
         kind: 'task', skills: ['ev.bridge', 'ma.process'], level: 2,
         task: {
-          kind: 'number', prompt: `What does ${s.chosen!.name} owe for the shares, and what lands in ${s.spec.client.who === 'the family' ? 'the family’s account' : `${s.spec.client.short}’s account`} today?`,
+          kind: 'number', prompt: `What does ${s.chosen!.name} owe for the shares, and how much cash do the sellers get today?`,
           show: [facts([fact('Price in the contract', b.headline, 'usdm'), fact('Debt', s.base.debt, 'usdm'), fact('Cash in the company', s.base.cash, 'usdm'), fact('Working capital on the day', s.base.onTheDay, 'usdm'), fact('Peg', s.peg, 'usdm'), b.shares ? fact('Paid in shares', b.shares, 'usdm') : null, b.later ? fact('Paid later, if the goal is met', b.later, 'usdm') : null, fact(`Our fee, ${pct(rate)}`, fee, 'usdm'), fact('Lawyers and accountants', costs, 'usdm'), policy ? fact('Insurance', policy, 'usdm') : null, fact('Held in escrow', held, 'usdm')])],
           fields: [
             field('paid', 'Owed for the shares', paid, 'usdm', { traps: [trap(roundTo(paid - 2 * c.adjustment, 1), 'The working capital went the wrong way. More than the peg raises the price.'), trap(roundTo(b.headline + s.base.debt - s.base.cash, 1), 'That is the walk up to the whole business. Here the debt comes off and the cash is added.')] }),

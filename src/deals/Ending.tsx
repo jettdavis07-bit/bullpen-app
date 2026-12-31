@@ -52,7 +52,7 @@ function Hero({ deal, x, before, head }: { deal: Deal; x: Outcome; before?: Came
       <div class="deal-end-inner">
         <div class="deal-end-words">
           {x.sold ? <h1 ref={head} tabIndex={-1}><span class="deal-end-sum">{say(x.toOwner, 'usdm')}</span> <span>to {deal.client.name}</span></h1> : <h1 ref={head} tabIndex={-1}><span>{deal.company.name} was not sold</span></h1>}
-          {x.sold ? <p>{x.buyer ?? 'The buyer'} bought {deal.company.name} for {say(x.price, 'usdm')}, {many(x.days, 'day')} after the first call.</p> : <p>{deal.client.name} still owns it, {many(x.days, 'day')} after the first call.{x.kept !== undefined && ` After a sale that failed, it is worth about ${say(x.kept, 'usdm')} to ${who}.`}</p>}
+          {x.sold ? <p>{x.buyer ?? 'The buyer'} bought {deal.company.name} for {say(x.price, 'usdm')}, {many(x.days, 'day')} after the first call. The sum above is for all the owners together, before tax.</p> : <p>{deal.client.name} still owns it, {many(x.days, 'day')} after the first call.{x.kept !== undefined && ` After a sale that failed, it is worth about ${say(x.kept, 'usdm')} to ${who}.`}</p>}
           <p class="deal-end-best">{nothing(more) || more < 0 ? 'No other way of running this sale would have brought more.' : `The best this sale could have brought ${who} is ${say(x.best.toOwner, 'usdm')}.`}{last ? ` ${last}` : ''}</p>
         </div>
         {x.sold && <figure class="deal-end-glass"><Glass toy={toy} field="#1f33ff" width={phone ? 240 : 320} height={(phone ? 250 : 340) * (toy.shape === 'plate' ? 0.62 : 1)} /><figcaption>For your shelf</figcaption></figure>}
@@ -128,7 +128,7 @@ function Judged({ x, who, onBack }: { x: Outcome; who: string; onBack(scene: str
     <section class="section deal-judged">
       <div class="stack">
         <h2>What each judgment was worth</h2>
-        <p class="deal-judged-how">Each choice is compared with the best other one, with the rest of the deal played as you played it. {gains[0] >= 0.05 && 'Blue is what yours brought. '}{costs.length > 0 && 'Grey is what the other one would have added.'}</p>
+        <p class="deal-judged-how">Each choice is compared with the best other one, with the rest of the deal played as you played it for as long as that still makes sense. {gains[0] >= 0.05 && 'Blue is what yours brought. '}{costs.length > 0 && 'Grey is what the other one would have added.'}</p>
       </div>
       <div class="deal-worth-head" aria-hidden="true"><div class="deal-worth"><span class={late ? 'is-end' : undefined} style={late ? end(at(0)) : { insetInlineStart: `${at(0)}%` }}>As it ended{(x.sold || x.kept !== undefined) && <b>{say(x.sold ? x.toOwner : x.kept!, 'usdm')}</b>}</span>{more > 0 && at(0) < 74 && <span class={'insetInlineEnd' in named ? 'is-end' : undefined} style={named}>The best sale<b>{say(x.best.toOwner, 'usdm')}</b></span>}</div></div>
       <ol>

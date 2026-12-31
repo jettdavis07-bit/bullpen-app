@@ -46,7 +46,7 @@ export const call: Step[] = [
     id: 'call.books', stage: 'call', title: 'The statements arrive',
     arrive: (s) => { s.day += 6; },
     lines: (s) => wordsFor(s, 'call.books', () => [
-      line('theo', 'The statements stop at net income, because that is what the tax office asks for. Buyers want to see EBITDA. You have to walk back up.'),
+      line('theo', 'The statements stop at net income, and EBITDA is nowhere on them, because the accounting rules do not have a line for it. Buyers want to see it. You have to walk back up.'),
       line('dana', 'And there is a list with them. Owners always have a list.'),
     ]),
     papers: (s) => [{ id: 'statements', kind: 'page', title: 'Income statements, three years', blocks: [page(s)] }, { id: 'list', kind: 'note', title: `${s.spec.client.short}’s list`, blocks: [listPage(s.base.extras, s.base.books)] }],
@@ -59,7 +59,7 @@ export const call: Step[] = [
           kind: 'number', prompt: `Start from net income in ${y.label} and work back up to EBITDA. Then add everything on ${s.spec.client.short}’s list, to see the number that ${s.spec.client.short} has in mind.`,
           show: [facts(parts.map(([label, v]) => fact(label, v, 'usdm')), `${s.base.company.name}, ${y.label}`), facts(s.base.extras.map((x) => fact(x.what, x.amount, 'usdm')), 'On the list')],
           fields: [
-            field('ebitda', 'EBITDA in the books', y.ebitda, 'usdm', { traps: [trap(roundTo(y.ebitda - y.da, 1), 'That is EBIT. Depreciation and amortization still have to go back.'), trap(roundTo(y.net + y.interest + y.da, 1), 'The taxes are missing. EBITDA is measured before them.'), trap(roundTo(y.net + y.tax + y.da, 1), 'The interest is missing. EBITDA is measured before what lenders get.')] }),
+            field('ebitda', 'EBITDA in the books', y.ebitda, 'usdm', { traps: [trap(roundTo(y.ebitda - y.da, 1), 'That is EBIT. Depreciation and amortization still have to go back.'), trap(roundTo(y.ebitda - y.tax, 1), 'The taxes are missing. EBITDA is measured before them.'), trap(roundTo(y.ebitda - y.interest, 1), 'The interest is missing. EBITDA is measured before what lenders get.'), ...(y.other ? [trap(roundTo(y.ebitda - y.other, 1), 'The line called Other is missing. It sits below EBITDA, like taxes and interest, so it has to be undone as well.')] : [])] }),
             field('all', 'With the whole list', all, 'usdm', { traps: [trap(roundTo(y.ebitda - added, 1), 'Those costs are already inside EBITDA. Adding them back makes it larger.'), trap(added, 'That is the list alone. It goes on top of the EBITDA in the books.')] }),
           ],
           hints: ['Net income is what is left after taxes, interest, depreciation and amortization. Put each of them back.', 'The list is money that was spent. Taking those costs out again raises EBITDA.'],
@@ -95,10 +95,10 @@ export const call: Step[] = [
     instead: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'Leave out the whole list.' : !out.length ? 'Put in the whole list.' : `Put in ${named(inn)}, and leave out ${named(out)}.`; },
     because: ({ at, mine, theirs, money }) => {
       const over = at.base.extras.filter((x) => mine.kept.includes(x.id) && x.amount > x.accepted + 0.05), under = at.base.extras.filter((x) => !mine.kept.includes(x.id) && x.accepted > 0.05), m = times(at.base.multiple);
-      if (money <= 0.05) return overOf(mine) < 0.05 && underOf(mine) < 0.05 ? `Everything you put in stood. The buyers’ accountants went down the list and took nothing off, so nobody started to wonder.` : money < -0.05 && over.length ? `The buyers’ accountants took ${$(overOf(mine))} out of ${named(over)}. ${over.every((e) => e.accepted > 0) ? 'They left the rest of it in, and that was worth more than the questions it raised.' : 'It raised questions, and leaving something fair out would have cost more.'}` : 'It made no difference to the owner in the end.';
+      if (money <= 0.05) return overOf(mine) < 0.05 ? `Everything you put in stood. The buyers’ accountants went down the list and took nothing off, so nobody started to wonder.${underOf(mine) < 0.05 ? '' : ` ${$(underOf(mine))} of what you left out was fair too, and asking for the whole line would have cost at least as much as it brought.`}` : money < -0.05 && over.length ? `The buyers’ accountants took ${$(overOf(mine))} out of ${named(over)}. ${over.every((e) => e.accepted > 0) ? 'They left the rest of it in, and that was worth more than the questions it raised. On a real desk you would put in only the part you can prove.' : 'It raised questions, and leaving something fair out would have cost more.'}` : 'It made no difference to the owner in the end.';
       const said = [
-        ...(under.length ? [`You left out ${named(under)}. That was real, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
-        ...(over.length ? [`The buyers’ accountants took out ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
+        ...(under.length ? [`You left out ${named(under)}. ${under.every((x) => x.accepted > x.amount - 0.05) ? 'That was real' : 'Part of that was real'}, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
+        ...(over.length ? [`The buyers’ accountants took ${$(overOf(mine))} out, for ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
       ];
       return `This cost the owner about ${$(money)}. ${said.join(' ') || `With the other list the deal went to ${theirs.chosen?.name ?? 'nobody'}.`}`;
     },

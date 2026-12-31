@@ -25,7 +25,7 @@ export function favorite(s: State): Suit | undefined {
 /** What the company brings if a sale fails this late. */
 const fallback = (s: State): number => { const v = (s.base.worth.ev + (inFinals(s) - s.base.ebitda) * s.base.multiple) * (1 - FAILED); return roundStep(v, v > 200 ? 5 : 1); };
 const board = (s: State): Block => ({ type: 'table', head: ['', 'Final offer', 'How it is paid', 'What we count it as', 'Time alone'], rows: ranked(s).map((x) => [x.name, $(x.last!.headline), terms(x, x.last!), $(roundTo(x.last!.worth, 1)), `${x.asks} days`]) });
-const PUSHED: Record<string, [did: string, instead: string]> = { take: ['took the bids as they were', 'Take the bids as they are.'], push: ['asked the best two for one more round', 'Ask the best two for one more round.'], today: ['told the best one what it would take to sign this week', 'Tell the best one what it would take to sign this week.'] };
+const PUSHED: Record<string, [did: string, instead: string]> = { take: ['took the bids as they were', 'Take the bids as they are.'], push: ['asked the best two for one more round', 'Ask the best two for one more round.'], today: ['told the best one what it would take to sign the letter this week', 'Tell the best one what it would take to sign the letter this week.'] };
 
 export const finals: Step[] = [
   {
@@ -56,7 +56,7 @@ export const finals: Step[] = [
           show: [facts([...two.flatMap((x) => [fact(`${x.name}, counted in cash`, roundTo(x.last!.worth, 1), 'usdm'), fact(`Odds that ${x.name} closes`, x.certain, 'pct', 0)]), fact('If it falls through', if_, 'usdm', 0)])],
           fields: two.map((x) => field(x.id, `${x.name}, with its odds`, count(x), 'usdm', { traps: [trap(roundTo(x.certain * roundTo(x.last!.worth, 1), 1), 'You counted nothing for the case in which it fails. The owner still has a company then, and somebody will offer something for it.'), trap(roundTo(x.last!.worth, 1), 'That takes it as certain.')] })),
           hints: ['There are two endings for each offer. Weigh each one by how likely it is.', 'Odds times the price, plus the rest of the odds times what comes after a failed sale.'],
-          solution: solution(`${two.map((x) => `${x.name} counts as ${$(count(x))}`).join(', and ')}.`, two.map((x) => work(`${x.name} closes with odds of ${pct(x.certain, 0)}. In the other ${pct(roundTo(1 - x.certain, 4), 0)} the owner starts again near ${$(if_)}.`, `${pct(x.certain, 0)} * ${$(roundTo(x.last!.worth, 1))} + ${pct(roundTo(1 - x.certain, 4), 0)} * ${$(if_)} = ${$(count(x))}`)), 'An offer is worth its price times the odds that it closes, plus what is left if it does not.', 'I would not compare headlines. I multiply each price by the chance that it closes and add what the client would get after a failed sale, and then the safer offer often comes out ahead.'),
+          solution: solution(`${two.map((x) => `${x.name} counts as ${$(count(x))}`).join(', and ')}.`, two.map((x) => work(`${x.name} closes with odds of ${pct(x.certain, 0)}. In the other ${pct(roundTo(1 - x.certain, 4), 0)} the owner starts again near ${$(if_)}.`, `${pct(x.certain, 0)} * ${$(roundTo(x.last!.worth, 1))} + ${pct(roundTo(1 - x.certain, 4), 0)} * ${$(if_)} = ${$(count(x))}`)), 'An offer is worth its price times the odds that it closes, plus what is left if it does not.', 'I would not compare headlines. I multiply each price by the chance that it closes and add what the client would get after a failed sale, and sometimes the safer offer comes out ahead.'),
         },
       };
     },
@@ -67,7 +67,7 @@ export const finals: Step[] = [
     arrive: (s) => { s.day += 1; },
     lines: (s) => wordsFor(s, 'final.push', () => {
       const [a, b] = ranked(s);
-      return [line('renata', b ? `${a.name} is first, ${b.name} is second, and ${$(roundTo(a.last!.worth - b.last!.worth, 1))} is between them. They were told these are final bids.` : `One bid, from ${a.name}. It was told this is the final round.`), line('hollis', 'You can always ask once more. You cannot ask once more twice.')];
+      return [line('renata', b ? `${a.name} is first, ${b.name} is second, and ${a.last!.worth - b.last!.worth < 0.05 ? 'next to nothing' : $(roundTo(a.last!.worth - b.last!.worth, 1))} is between them. They were told these are final bids.` : `One bid, from ${a.name}. It was told this is the final round.`), line('hollis', 'You can always ask once more. You cannot ask once more twice.')];
     }),
     papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }],
     ask: (s) => {
@@ -77,7 +77,7 @@ export const finals: Step[] = [
         options: [
           { id: 'take', label: alone ? 'Take it as it is' : 'Take them as they are', note: 'We said final, and we meant it.' },
           { id: 'push', label: 'Ask the best two for one more round', note: 'Ten days. Both learn that the other is still there, and how the first round felt to them.', ...(alone ? { shut: 'There is only one.' } : {}) },
-          { id: 'today', label: `Tell ${alone ? ranked(s)[0].name : 'the best one'} what it would take to sign this week`, note: `It gets the company if it moves. ${alone ? 'It may also work out why we are in a hurry.' : 'The others hear that we are done.'}` },
+          { id: 'today', label: `Tell ${alone ? ranked(s)[0].name : 'the best one'} what it would take to sign the letter this week`, note: `It gets the company if it moves. ${alone ? 'It may also work out why we are in a hurry.' : 'The others hear that we are done.'}` },
         ],
       };
     },
@@ -111,12 +111,12 @@ export const finals: Step[] = [
     instead: (_, m) => PUSHED[m.picks![0]][1],
     tells: true,
     because: (x) => {
-      const { at, move, other, mine, money } = x, how = move.picks![0], [a, b] = ranked(at), near = isClose(at), instead = saved(x), gap = b ? $(roundTo(a.last!.worth - b.last!.worth, 1)) : '';
+      const { at, move, other, mine, money } = x, how = move.picks![0], [a, b] = ranked(at), near = isClose(at), instead = saved(x), gap = !b ? '' : a.last!.worth - b.last!.worth < 0.05 ? 'less than $0.1m' : $(roundTo(a.last!.worth - b.last!.worth, 1));
       const proud = [a, b].find((y) => y?.proud);
       if (instead && !(proud && how === 'push')) return instead;
       if (proud && how === 'push') return `${proud.name} says a number once. Asked again, it left. ${money > 0.05 ? `That cost about ${$(money)}.` : 'In the end it was not missed.'}`;
-      if (money <= 0.05) return how === 'push' ? near ? `The two best were ${gap} apart, and both had room. Asking once more was worth ${$(-money)}.` : 'Nobody was close behind, and asking did no harm.' : how === 'today' ? `Nobody was close enough to scare ${a.name}, so the promise of an end was worth more to it than another round.` : proud ? `${proud.name} had said final and meant it. Asking again would have lost it.` : 'Asking again would have brought nothing.';
-      return other.picks![0] === 'push' ? `The two best were ${gap} apart, and both had room to go higher. One more round would have brought about ${$(money)}.` : other.picks![0] === 'today' ? `${b ? `${b.name} was ${gap} behind, too far to be felt` : `There was nobody behind ${a.name}`}. Offering ${a.name} the company that week for a better number would have brought about ${$(money)}.` : mine.over === 'unsold' ? 'It ended the sale.' : `It cost more than it brought, about ${$(money)}.`;
+      if (money <= 0.05) return how === 'push' ? near ? `The two best were ${gap} apart, and both had room. ${money < -0.05 ? `Asking once more was worth ${$(-money)}` : 'This time asking once more changed nothing in the end'}.` : 'Nobody was close behind, and asking did no harm.' : how === 'today' ? `Nobody was close enough to scare ${a.name}, so the promise of an end was worth more to it than another round.` : proud ? `${proud.name} had said final and meant it. Asking again would have lost it.` : 'Asking again would have brought nothing.';
+      return other.picks![0] === 'push' ? `The two best were ${gap} apart, and both had room to go higher. One more round would have brought about ${$(money)}.` : other.picks![0] === 'today' ? `${b ? `${b.name} was ${gap} behind, too far to be felt` : `There was nobody behind ${a.name}`}. Offering ${b ? a.name : 'it'} an end that week, for a better number, would have brought about ${$(money)}.` : mine.over === 'unsold' ? 'It ended the sale.' : `It cost more than it brought, about ${$(money)}.`;
     },
   },
   {
@@ -153,9 +153,9 @@ export const finals: Step[] = [
       if (!mine.notes.followed && mine.over !== 'unsold') return `${who} did not follow it and chose ${mine.chosen?.name ?? 'nobody'}, so what you said here changed nothing.`;
       if (mine.over === 'unsold') return mine.end;
       const more = ranked(at).find((z) => z.last!.worth > x.last!.worth && z.certain < at.luck.close);
-      if (money <= 0.05) return mine.notes.fell ? `${x.name} fell through, and nothing else would have done better.` : `No other offer would have left ${who} with more money.${theirs.notes.fell && theirs.chosen ? ` ${y.name} could not have finished, and it would have ended with ${theirs.chosen.name} after all, for less.` : ''}${more && more.id !== y.id ? ` ${more.name} had offered more, and it would not have been able to finish.` : ''}${mine.chosen && !mine.chosen.keeps ? ` Set that next to what ${at.spec.client.he} asked for on the first day. ${mine.chosen.promise}` : ''}`;
+      if (money <= 0.05) return mine.notes.fell ? `${x.name} fell through, and nothing else would have done better.` : `No other offer would have left ${who} with more money.${theirs.notes.fell && theirs.chosen ? ` ${y.name} could not have finished, and it would have ended with ${theirs.chosen.name} after all, for less.` : ''}${more && more.id !== y.id ? ` ${more.name} had offered more, and it would not have been able to finish.` : ''}${mine.chosen && !mine.chosen.keeps ? ` Set that next to what ${at.spec.client.he} asked for on the first day, and to what ${mine.chosen.name} would do with the company. ${mine.chosen.promise}` : ''}`;
       if (mine.notes.fell) return `${x.name} could not finish. You had given it odds of ${pct(x.certain, 0)}, and this time the other ${pct(roundTo(1 - x.certain, 4), 0)} came up. ${y.name} would have left ${who} with ${$(money)} more.`;
-      if (x.keeps && !y.keeps) return `${y.name} would have paid about ${$(money)} more. ${x.promise} That is what the ${$(money)} bought.`;
+      if (x.keeps && !y.keeps) return `${y.name} would have paid about ${$(money)} more. ${x.name} had something else to offer. ${x.promise} That is what the ${$(money)} bought.`;
       if (x.form.kind !== 'cash') return `Part of ${x.name}’s offer was a promise${x.form.kind === 'later' && x.form.odds < at.luck.goal ? ', and the goal was missed. The odds had said it could be' : x.form.kind === 'shares' ? ' in shares, and the shares moved' : ''}. ${y.name} would have left ${who} with ${$(money)} more.`;
       return `${y.name} would have left ${who} with ${$(money)} more${theirs.notes.fell ? ', even though it could not have finished' : ''}.`;
     },

@@ -37,7 +37,7 @@ export const buyers: Step[] = [
       return {
         kind: 'task', skills: ['lbo.returns', 'lbo.paper', 'lbo.su'], level: 3,
         task: {
-          kind: 'number', prompt: 'A fund buys the company, holds it for five years and wants to make 20% a year. What is the most it can pay today?',
+          kind: 'number', prompt: `A fund buys the company, holds it for five years and wants to make 20% a year. What is the most it can pay today?${Math.abs(s.shown - s.base.ebitda) > 0.05 ? ` Theo did the sum on EBITDA of ${$(s.base.ebitda)}, and our book says ${$(s.shown)}, so it will not match the bar for a fund on our chart.` : ''}`,
           show: [facts([fact('It sells in year five for', f.sells, 'usdm'), fact('Debt left then, less cash', f.owes, 'usdm'), fact('Costs of selling', f.costs, 'usdm'), fact('It borrows today', f.borrows, 'usdm'), fact('Fees and starting cash today', f.fees, 'usdm'), fact('20% a year for five years', k, 'x', 2)])],
           fields: [
             field('gets', 'What the fund gets in year five', f.gets, 'usdm', { traps: [trap(f.sells, 'That is the whole price. The lenders and the costs come out of it first.'), trap(roundTo(f.sells - f.owes, 1), 'The costs of selling still have to come off.')] }),
@@ -63,7 +63,7 @@ export const buyers: Step[] = [
       line('renata', 'Every name on this list is one more bidder and one more person who knows. Tell me who gets a call.'),
     ]),
     ask: (s) => ({
-      kind: 'choose', prompt: 'Who gets a call? Everybody who signs will get the book.', min: 2, max: s.suits.length,
+      kind: 'choose', prompt: 'These are the names that are left of a much longer list. Who gets a call? Everybody who signs will get the book.', min: 2, max: s.suits.length,
       options: s.suits.map((x) => ({ id: x.id, label: `**${x.name}**`, note: x.what, facts: x.notes })),
     }),
     choice: (s) => ({ ids: s.suits.map((x) => x.id), min: 2, max: s.suits.length }),
@@ -75,7 +75,7 @@ export const buyers: Step[] = [
       const n = m.picks!.length, { snag } = s.spec, rival = s.suits.find((x) => x.rival && x.state === 'reading');
       if (snag.guarded && s.spoke === 'early' && rival) { s.doubt += snag.guarded; s.notes.spilled = 1; effect(s, 'money', -roundTo(snag.guarded * s.base.worth.ev, 1), () => `${rival.name} has read about ${snag.name}, and has started to use it.`); }
       effect(s, 'secret', talk, () => `${inWords(n, true)} buyers now know that the company is for sale.`);
-      after(s, 'buyers.list:after', () => [line('theo', `${inWords(n, true)} calls, ${inWords(n)} signatures, ${inWords(n)} books out the door. I put a different comma on page three of each one, so we know whose copy it is if one turns up somewhere.`)]);
+      after(s, 'buyers.list:after', () => [line('theo', `${inWords(n, true)} calls, ${inWords(n)} signatures, ${inWords(n)} books out the door. I put a different comma on page three of each one, so we know whose copy it is if one turns up somewhere. Each came with a letter that says when offers are due and what they have to cover.`)]);
     },
     did: (s, m) => `You called ${names(s.suits.filter((x) => m.picks!.includes(x.id)))}.`,
     instead: (s, m) => `Call ${names(s.suits.filter((x) => m.picks!.includes(x.id)))}.`,
@@ -83,10 +83,12 @@ export const buyers: Step[] = [
       const missed = at.suits.filter((x) => other.picks!.includes(x.id) && !move.picks!.includes(x.id)), extra = at.suits.filter((x) => move.picks!.includes(x.id) && !other.picks!.includes(x.id)), won = missed.find((x) => x.id === theirs.chosen?.id);
       const fell = mine.notes.fell ? extra.find((x) => /^It could not finish/.test(String(suit(mine, x.id).why ?? ''))) : undefined;
       if (fell && money > 0.05) return `${fell.name} could not finish, and by then the others had cooled down. Without it the owner would have had about ${$(money)} more.`;
-      if (money <= 0.05) return `No other list would have brought more. ${mine.leaked ? 'Word got out all the same.' : `The offers came from ${names(mine.suits.filter((x) => x.last))}, and that was enough to keep each of them honest.`}`;
+      if (money <= 0.05) return `No other list would have brought more. ${mine.leaked ? 'Word got out all the same.' : mine.suits.some((x) => x.last) ? `The offers came from ${names(mine.suits.filter((x) => x.last))}, and that was enough to keep each of them honest.` : 'No final offer came in, and another list would not have changed that.'}`;
       if (mine.leaked && !theirs.leaked) return `Word got out, and it cost the owner about ${$(money)}. ${extra.length ? `Without ${names(extra)} on the list it would have stayed inside.` : 'A shorter list would have kept it inside.'}`;
       if (won) return `You did not call ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `With ${names(missed)} in the race too, the others would have had one more reason to go higher. That was worth about ${$(money)}.`;
+      const own = extra.find((x) => x.id === mine.chosen?.id);
+      if (own) return `${own.name} was on the list, and in the end it got the company. Without it the owner would have had about ${$(money)} more. The list only made that possible, and it was decided later.`;
       return `${cap(names(extra))} brought no offer worth having and one more way for things to go wrong. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
     },
   },

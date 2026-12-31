@@ -7,7 +7,7 @@ import { lerp, roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, inWords, line, owner, them, type Spec, type State, type Step } from '../model';
-import { ranked } from '../market';
+import { PASSED_ON, ranked } from '../market';
 import { demand } from '../stages/close';
 import { findings } from '../stages/meetings';
 
@@ -54,7 +54,7 @@ const pace: Step = {
   instead: (_, m) => PACES[m.picks![0]][1],
   because: ({ move, other, mine, theirs, money }) => {
     const how = move.picks![0], at = (s: State): string => `$${Math.round(oil(s.notes.bidOn ?? s.day))}`;
-    if (money <= 0.05) return how === 'wait' ? 'Oil came down while you waited, and this time it made no difference.' : `The final offers were written with oil at ${at(mine)}. By the signing it was at ${price(mine.day)}. Every week you did not use was a week it could not fall in.`;
+    if (money <= 0.05) return how === 'wait' ? 'Oil came down while you waited, and this time it made no difference.' : `The final offers were written with oil at ${at(mine)}. By the closing it was at ${price(mine.day)}. Every week you did not use was a week it could not fall in.`;
     return how === 'wait' ? `Nobody knew where oil would go, and that is the point. Waiting is a bet, and it was ${mine.spec.client.short}’s money on the table. The final offers came at ${at(mine)} a barrel. Without the wait it would have been ${at(theirs)}. That was worth about ${$(money)}.`
       : other.picks![0] === 'short' ? `Your final offers were written with oil at ${at(mine)}. Three weeks earlier it was at ${at(theirs)}, and the signing would have come sooner too. That was worth about ${$(money)}.` : `The hurry cost more than the oil price did, about ${$(money)}.`;
   },
@@ -63,7 +63,7 @@ const pace: Step = {
 export const wells: Spec = {
   id: 'wells', title: 'The number on the wall', level: 3, minutes: 40, seed: 570,
   hook: 'She builds the roads that drilling rigs drive in on. It was her best year ever, she wants to sell, and all of Houston is watching the oil price.',
-  teaches: ['ma.process', 'energy.reserves', 'val.precedents', 'lbo.returns', 'ma.structure'],
+  teaches: ['ma.process', 'energy.basics', 'val.precedents', 'lbo.returns', 'ma.structure'],
   company: () => makeCompany(570, { listed: false, size: 'mid' }),
   client: { name: 'Gail Weiss', short: 'Gail', role: 'Founder, Villarreal Field Services', wants: 'She wants the 1,350 people in the field kept on, and she wants to know that whoever buys it can live through a bad year.', who: 'the owners', he: 'she', him: 'her', his: 'her' },
   trust: 55, leakCost: 0.03, market: (day) => 1 + FELT * (oil(day) / OIL[0][1] - 1),
@@ -71,7 +71,7 @@ export const wells: Spec = {
   snag: {
     name: 'the ground in Odessa', yearly: 0, once: 1.6, shows: 'meetings',
     told: 'Under the yard in Odessa a tank leaked diesel for some years before anybody noticed. It was dug out in 2019, and some of it is still down there. A firm that does this for a living says $1.6m to clean up the rest.',
-    found: 'Every buyer of a company like this sends somebody to drill a few holes in the yard. The holes smelled of diesel.',
+    found: 'Every buyer of a company like this has somebody walk the yards and read the old papers. An old tank was in them, so they drilled a few holes. The holes smelled of diesel.',
   },
   challenge: {
     name: 'an early finish', cut: 1.1, fair: 1.1,
@@ -84,10 +84,10 @@ export const wells: Spec = {
   suits: (found) => found.map((x) => ({ ...x, ...({
     b1: { certain: 0.72, needs: 45, asks: 60, risk: 'It has to borrow about half of the price, and its lenders read the oil price every morning.', promise: 'It would keep Gail and the field crews, and put them next to a company that checks steel pipe.', notes: [{ label: 'Why it would buy', value: 'It owns a company that inspects pipe for the same customers.' }, { label: 'What could stop it', value: 'Its lenders. They have lent to this business before, and they remember.' }] },
     b2: { certain: 0.95, needs: 45, asks: 45, proud: true, risk: 'It borrows little, and it has the rest.', promise: 'It would keep the crews, and it has owned companies like this one through two bad years.', notes: [{ label: 'Why it would buy', value: 'It has a few rich families behind it and no date by which it must sell.' }, { label: 'What could stop it', value: 'It says a number once. People who ask twice do not hear from it again.' }] },
-    b3: { certain: 0.94, needs: 30, asks: 40, risk: 'It has the money, and its board has already met about it.', promise: 'It would run both from its own office and keep the crews it needs, which it puts at two thirds.', notes: [{ label: 'Why it would buy', value: 'It does the same work in the same counties. One office would do for both.' }, { label: 'What could stop it', value: 'It is the competitor, and half of the foremen have worked for both.' }] },
+    b3: { certain: 0.94, needs: 30, asks: 40, risk: 'It has the money, and its board has already met about it. It does the same work in the same places, so a regulator may want to read about it.', promise: 'It would run both from its own office and keep the crews it needs, which it puts at two thirds.', notes: [{ label: 'Why it would buy', value: 'It does the same work in the same counties. One office would do for both.' }, { label: 'What could stop it', value: 'It is the competitor, and half of the foremen have worked for both.' }] },
     b4: { certain: 0.7, risk: 'It has to borrow about half of the price, and it has never bought anything in oil.', notes: [{ label: 'Why it would buy', value: 'It has raised money to invest in energy and has not spent any of it.' }, { label: 'What could stop it', value: 'Its first look at a bad week for oil.' }] },
     b5: { letter: 'range', certain: 0.93, form: { kind: 'shares', part: 0.3 }, notes: [{ label: 'Why it would buy', value: 'It repairs wells, and somebody has to build the site first.' }, { label: 'What could stop it', value: 'Its own share price follows oil too.' }] },
-    b6: { certain: 0.93, notes: [{ label: 'Why it would buy', value: 'It works in Louisiana and would like Texas.' }, { label: 'What could stop it', value: 'It has never run crews that move dirt.' }] },
+    b6: { certain: 0.93, notes: [{ label: 'Why it would buy', value: 'It works for the same customers in Texas, and their wells need roads.' }, { label: 'What could stop it', value: 'It has never run crews that move dirt.' }] },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   more: [{ before: 'buyers.list', step: pace }],
   words: {
@@ -103,7 +103,7 @@ export const wells: Spec = {
     ],
     'call.books': (s) => [
       owner(s, 'Here you go. The last column is the good one. Please do not get used to it, I never have.', 'email', 'The books'),
-      line('dana', 'EBITDA went up by almost half in a year. Somebody is going to ask how much of that was her and how much was oil.'),
+      line('dana', 'EBITDA went up by almost half in a year. Somebody is going to ask how much of that was her and how much was oil. They will also ask what a normal year looks like, and the average of these three is about $20m.'),
       line('theo', 'First we need the number they will be asking about. From the bottom up.'),
     ],
     'call.addbacks': (s) => [
@@ -146,7 +146,7 @@ export const wells: Spec = {
       const { yearly, once } = findings(s), ground = once.length > 1, n = once.length + (yearly ? 1 : 0), all = [...(yearly ? ['the bonus that will not come again'] : []), ...(ground ? ['the ground in Odessa'] : []), 'four bulldozers that need new engines'];
       return [
         line('theo', `${n === 1 ? 'One finding' : `${inWords(n, true)} findings`}. ${list(all).replace(/^./, (c) => c.toUpperCase())}. One of the buyers multiplied ${n === 1 ? 'the engines' : n === 2 ? 'both' : 'all three'} by ${s.base.multiple}x.`),
-        line('dana', `${yearly ? 'They were paying for the bonus every year, so that one is fair. ' : ''}Nobody buys new engines every year${ground && !yearly ? ', and nobody digs up the same tank every year' : ''}. Send them the sum the right way around.`),
+        line('dana', `${yearly ? 'They were paying for the bonus every year, so that one is fair. ' : ''}Nobody buys new engines every year${ground && !yearly ? ', and nobody digs up the same tank every year' : ''}. Send them the sum the right way around.${ground && s.spoke === 'early' ? ' The ground was in our book, so their letters have it already. Do not let them take it off twice.' : ''}`),
       ];
     },
     'final.push': (s) => {
@@ -175,7 +175,7 @@ export const wells: Spec = {
       return [
         them(x, moved ? `Oil was at $${Math.round(oil(s.notes.bidOn))} when we wrote that number, and it is at ${price(s.day)}. We need ${$(ask)} off. We can still sign on Thursday.` : `Our committee is nervous. We can still sign on Thursday, at ${$(ask)} less.`, 'phone'),
         owner(s, 'I had two people in this office in tears the last time somebody said “we can still sign on Thursday”.', 'phone'),
-        line('renata', moved ? `About ${$(moved)} of that is the oil price, and they would get it from anybody. The rest is a try.` : 'Nothing has happened. They are trying.', 'phone'),
+        line('renata', moved ? `By our own page the fall in oil is worth about ${$(roundTo(moved / PASSED_ON, 0))}. Everybody knew that it could move while the lawyers wrote, so half of that is theirs to carry. The other half, ${$(moved)}, is fair to ask for. The rest is a try.` : 'Nothing has happened. They are trying.', 'phone'),
       ];
     },
     'close.wire:after': (s) => [

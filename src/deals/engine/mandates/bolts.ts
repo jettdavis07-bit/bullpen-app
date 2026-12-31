@@ -17,7 +17,7 @@ export const bolts: Spec = {
   extras: (found) => found.map((x) => x.id === 'savings' ? { ...x, proof: 'Aaron wants to put the back office in one place next year. He has a drawing. Nothing has been spent on it or saved by it yet.' } : x.id === 'pay' ? { ...x, what: 'Pay of the family above the going rate', proof: 'Payslips for Amparo and two cousins, and a survey of what hired managers earn in companies of this size. The difference is $0.6m.' } : x),
   snag: {
     name: 'the rent on the warehouse', yearly: 0.2, once: 0, shows: 'close',
-    told: 'The warehouse in Albuquerque belongs to Amparo’s brother. The company pays him $0.3m a year, a rent that was set in 2009. Three buildings like it on the same road rent for about $0.5m. The lease ends next June.',
+    told: 'The warehouse in Albuquerque belongs to Amparo’s brother. The company pays him $0.3m a year, a rent that was set in 2009. Three buildings like it on the same road rent for about $0.5m. The lease ends in June of next year.',
     found: 'The buyer’s lawyer read the lease in the last week. It ends next June, and the rent in it is from 2009.',
   },
   challenge: {
@@ -34,8 +34,8 @@ export const bolts: Spec = {
       b2: { letter: 'range', promise: 'It has a branch four miles from the warehouse and sells no bolts. It would keep the people and the building.', risk: 'It has the money.', notes: [{ label: 'Why it would buy', value: 'It sells bearings to the same factories and has no bolts to offer them.' }, { label: 'What could stop it', value: 'It has never kept bins full for anybody, so it needs the people who do.' }] },
       b3: { form: { kind: 'shares', part: 0.35 }, promise: 'It would leave the company alone and add a name to the letterhead.', risk: 'It has the cash part. The rest is its own shares.', notes: [{ label: 'Why it would buy', value: 'It sells connectors and sensors, and bolts go into the same machines.' }, { label: 'What could stop it', value: 'Its own shareholders, who were promised a quiet year.' }] },
       b4: { form: { kind: 'later', part: 0.25, odds: 0.45, years: 2, goal: 'EBITDA reaches $10m in the second year' }, asks: 60, notes: [{ label: 'Why it would buy', value: 'It already owns a company that sells bearings in Florida and Georgia, and would join the two.' }, { label: 'What could stop it', value: 'Its lenders want to see that the two fit.' }] },
-      b5: { needs: 30, asks: 30, certain: 0.97, promise: 'It would keep the managers, the name and the building.', risk: 'It uses little borrowed money and has the rest.', notes: [{ label: 'Why it would buy', value: 'It likes companies that people will still need in twenty years.' }, { label: 'What could stop it', value: 'Price. It has never won an auction, and is proud of it.' }] },
-      b6: { letter: 'shares only', notes: [{ label: 'Why it would buy', value: 'It wants to buy one distributor and then six small ones.' }, { label: 'What could stop it', value: 'It has nothing to save, so anybody in the trade can outbid it.' }] },
+      b5: { name: 'Orchard Wharf Partners', what: 'Orchard Wharf Partners invests the money of a few families. It borrows less than other funds and has no date by which it must sell.', needs: 30, asks: 30, certain: 0.97, promise: 'It would keep the managers, the name and the building.', risk: 'It uses little borrowed money and has the rest.', notes: [{ label: 'Why it would buy', value: 'It likes companies that people will still need in twenty years.' }, { label: 'What could stop it', value: 'Price. It has never won an auction, and is proud of it.' }] },
+      b6: { name: 'Cobbler Hill Capital', what: 'Cobbler Hill Capital is a private equity fund that has not owned a company in this industry yet.', letter: 'shares only', notes: [{ label: 'Why it would buy', value: 'It wants to buy one distributor and then six small ones.' }, { label: 'What could stop it', value: 'It has nothing to save, so anybody in the trade can outbid it.' }] },
     } as Record<string, Partial<typeof x>>)[x.id] })),
     { id: 'd1', name: 'An importer in Long Beach', kind: 'strategic', buyer: null, what: 'It ships bolts from Taiwan and would like a warehouse of its own.', notes: [{ label: 'Why it would buy', value: 'It asks a lot of questions about who buys what from us.' }, { label: 'What could stop it', value: 'It has $9m of sales, and no bank would lend it the rest.' }], person: { name: 'The owner', role: 'Owner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.05, certain: 0, risk: '', needs: 60, asks: 60, keeps: false, promise: '', state: 'on the list' },
     { id: 'd2', name: 'A search fund in Dallas', kind: 'financial', buyer: null, what: 'Two business school graduates who are looking for one company to buy and run.', notes: [{ label: 'Why it would buy', value: 'They have read about bins.' }, { label: 'What could stop it', value: 'Their investors have promised them up to $12m.' }], person: { name: 'The older of the two', role: 'Partner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.02, certain: 0, risk: '', needs: 60, asks: 60, keeps: true, promise: '', state: 'on the list' },
@@ -53,7 +53,7 @@ export const bolts: Spec = {
     ],
     'call.books': (s) => [
       owner(s, 'Three years, attached. My accountant stops at net income. He says that everything above it is opinion. The list is mine.', 'email', 'Statements'),
-      line('theo', 'Buyers pay a multiple of EBITDA, and her page ends four lines below it. So you walk back up.'),
+      line('theo', 'Buyers pay a multiple of EBITDA, and her page ends five lines below it. So you walk back up.'),
       line('dana', 'And there is a list. There is always a list.'),
     ],
     'call.addbacks': (s) => [
@@ -74,7 +74,7 @@ export const bolts: Spec = {
       owner(s, 'It is a family matter. Does it really belong in a book?', 'phone'),
       line('renata', 'Do we say it, or do we wait to be asked?'),
     ],
-    'papers.snag:early': (s) => [owner(s, 'I told him. He said he would have raised it years ago if I had been nicer about Christmas. Put it in.', 'phone'), line('dana', 'Page eleven, with the number next to it. They are going to do that sum. I want them to do it with our figures.')],
+    'papers.snag:early': (s) => [owner(s, 'I told him. He said he would have raised it years ago if I had been nicer about Christmas. He will sign a new lease at the going rate on the day we sell. Put it in.', 'phone'), line('dana', 'Page eleven, with the number next to it. They are going to do that sum. I want them to do it with our figures.')],
     'buyers.list': (s) => [
       owner(s, 'Timber Ferry. I have been competing with them since I was twenty-four. They send me a calendar every year. If you call them, call them last.', 'phone'),
       line('hollis', 'The best price usually comes from somebody you did not expect. So does the call from a customer who has heard.'),

@@ -54,11 +54,11 @@ export function wireOf(s: State): { lines: WireLine[]; toOwner: number; onTheDay
     ...(policy ? [{ label: 'Insurance for the seller’s promises', amount: -policy, say: 'The insurer pays if a promise turns out to be false, so almost nothing is held back.' }] : []),
     { label: 'Held in escrow', amount: -held, say: insured ? 'A small part of the price waits with a third party for a year.' : `${pct(HELD)} of the price waits with a third party for eighteen months, in case a promise was false.` },
     { label: 'Escrow paid back', amount: roundTo(held - (paidBy === 'escrow' ? claim : 0), 1), say: !luck.claim ? 'Nobody claimed anything.' : paidBy === 'escrow' ? `The buyer claimed ${$(claim)}. ${s.spec.claim ?? 'Something had turned up that nobody had known.'}` : `The buyer claimed ${$(luck.claim)}, and the insurer paid it. ${s.spec.claim ?? 'Something had turned up that nobody had known.'}` },
-    ...(b.later ? [{ label: met ? 'The goal was met' : 'The goal was missed', amount: met ? b.later : 0, say: f.kind === 'later' ? `The odds were about ${pct(f.odds, 0)}. ${met ? 'It came in.' : 'Nothing came.'}` : undefined }] : []),
+    ...(b.later ? [{ label: met ? 'The goal was met' : 'The goal was missed', amount: met ? b.later : 0, say: f.kind === 'later' ? `The odds were about ${pct(f.odds, 0)}. ${met ? `It came in after ${many(f.years, 'year')}, and this page counts all of it.` : 'Nothing came.'}` : undefined }] : []),
     ...(moved ? [{ label: moved > 0 ? 'What the shares gained' : 'What the shares lost', amount: moved, say: 'By the day they could be sold.' }] : []),
   ];
   const late = wait(s, held - (paidBy === 'escrow' ? claim : 0), insured ? 1 : 1.5), slow = wait(s, sum(lines.map((l) => l.amount)), s.day / 365);
-  if (late) lines.push({ label: 'What the escrow cost by coming late', amount: -late, say: `No money moves here. The fund’s own investors count ${pct(s.spec.hurdle!, 0)} a year.` });
+  if (late) lines.push({ label: 'What the escrow cost by coming late', amount: -late, say: `No money moves here. The fund is meant to make ${pct(s.spec.hurdle!, 0)} a year, so money that comes later is worth less to it.` });
   if (slow) lines.push({ label: `What ${Math.round(s.day)} days cost`, amount: -slow, say: `${late ? 'No money moves here either.' : 'No money moves here.'} It is ${pct(s.spec.hurdle!, 0)} a year on what the fund gets, from the first call to the closing.` });
   const toOwner = roundTo(sum(lines.map((l) => l.amount)), 1);
   return { lines, toOwner, onTheDay: roundTo(b.headline - b.later - b.shares + off + base.cash + adjustment - fee - costs - policy - held, 1) };

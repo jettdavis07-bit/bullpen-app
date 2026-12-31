@@ -66,7 +66,7 @@ const shape: Step = {
     if (!sold && money <= 0.05) return 'In the end it was sold to somebody else, so the shape of this offer did not matter. It is still worth asking, because it costs a week and no money.';
     if (how === 'goal') return money > 0.05 ? `The goal was a fair one, and another way would still have left about ${$(money)} more.` : 'The same goal tied to EBITDA would have been missed, because Dunmere put its own costs into the company in the first year. Gifts could be counted. The odds were near 62%, so this could have gone the other way too.';
     if (how === 'swap') return money > 0.05 ? `You sold a promise for less than it turned out to be worth, about ${$(money)} less. With odds of 62% on a goal that anybody can count, that was the price of being sure.` : 'You took less and got all of it. A later part tied to EBITDA would have paid nothing.';
-    return money > 0.05 ? `The later part was tied to a number that the buyer could move, and it paid nothing. ${other.picks![0] === 'goal' ? 'Tied to the gifts, it would have been paid' : 'All of it at closing would have been smaller and safer'}, and the owners would have ${$(money)} more.` : 'The later part was a gamble, and leaving it alone cost nothing this time.';
+    return money > 0.05 ? `The later part was tied to a number that the buyer could move, and it paid nothing. ${other.picks![0] === 'goal' ? 'Tied to the gifts it had odds near 62%, and this time it would have been paid' : 'All of it at closing would have been smaller and safer'}, and the owners would have ${$(money)} more. Over many real deals, sellers have been paid about a fifth of the most that their later parts could have brought.` : 'The later part was a gamble, and leaving it alone cost nothing this time.';
   },
 };
 
@@ -138,7 +138,7 @@ export const gifts: Spec = {
       owner(s, 'Those are gifts. Somebody typed the wrong church or no church at all. I have kept them apart since 2014. I would never touch them. I just never found out whose they are.', 'phone'),
       line('dana', 'Then it is cash that a buyer would pay for and could not keep. Do we say so?'),
     ],
-    'papers.snag:early': (s) => [owner(s, 'I am glad. It is the only account that I do not like to look at.', 'phone'), line('dana', 'It goes under the cash, with the date it started. $2.1m in the bank, $1.2m of it ours.')],
+    'papers.snag:early': (s) => [owner(s, 'I am glad. It is the only account that I do not like to look at.', 'phone'), line('dana', 'It goes under the cash, with the date it started. A lawyer looks at it first, because in Texas money like that goes to the state after three years without an owner. $2.1m in the bank, $1.2m of it ours.')],
     'buyers.list': (s) => [
       owner(s, 'Dunmere calls me every spring. They are very friendly. They have never once named a sum.', 'phone'),
       line('hollis', 'A man who will not name a sum has one, and he is not proud of it.'),
@@ -185,6 +185,10 @@ export const gifts: Spec = {
         line('renata', found ? 'What it costs is theirs. The rest is them being annoyed, and we can talk about how much that is.' : 'Send me the Decembers. Then we decide.', 'phone'),
       ];
     },
+    'close.wire': (s) => [
+      line('dana', `Closing morning. The gifts without a name are inside the ${$(s.base.cash)} of cash. The buyers have already taken them off their price, so on my page the cash counts in full. Take them off again and Wendell pays twice.`),
+      line('renata', 'So check it. Then check it again.'),
+    ],
     'close.wire:after': (s) => {
       const f = s.chosen?.form, later = f?.kind === 'later', met = f?.kind === 'later' && f.odds >= s.luck.goal;
       return later ? [
@@ -197,6 +201,6 @@ export const gifts: Spec = {
         owner(s, 'I put it in. Then I went home and had lunch.', 'phone'),
       ];
     },
-    leak: (s) => [owner(s, 'A pastor in Tulsa asked me if his gifts are safe with the new people. I said, what new people. Then I had to sit down.', 'phone'), line('renata', 'You write to all six thousand today. Short. What changes for them, which is nothing, and who to call.')],
+    leak: (s) => [owner(s, 'A pastor in Tulsa asked me if his gifts are safe with the new people. I said, what new people. Then I had to sit down.', 'phone'), line('renata', 'You write to all six thousand today. Short. What changes for them today, which is nothing, and who to call.')],
   },
 };

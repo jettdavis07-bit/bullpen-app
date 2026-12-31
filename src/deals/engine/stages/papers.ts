@@ -18,7 +18,7 @@ export const papers: Step[] = [
     id: 'papers.teaser', stage: 'papers', title: 'Who gets to read what',
     arrive: (s) => { s.day += 14; },
     lines: (s) => wordsFor(s, 'papers.teaser', () => [
-      line('theo', 'One page goes to everybody on the list, and it names nobody. The book goes to those who sign. The rest waits.'),
+      line('renata', 'The letter with the owner is signed. For a year no other bank may sell the company. We are paid when it sells, and also if somebody we called buys it in the year or two after that.'), line('theo', 'One page goes to everybody on the list, and it names nobody. The book goes to those who sign. The rest waits.'),
       line('dana', 'Read each line as a competitor would. If it tells them who we are, or what our customers pay, it is on the wrong page.'),
     ]),
     ask: (s) => {
@@ -37,7 +37,7 @@ export const papers: Step[] = [
             card('Salaries, by name', 'late', 'Most buyers will never own it. They do not need to know whom to call and what to offer.'),
           ],
           hints: ['Ask who could do harm with it, and whether a buyer can make its next decision without it.', 'The first page has to make somebody curious without telling them who it is.'],
-          solution: solution('Size and trade go on the first page, the name and the earnings in the book, and prices and people come last.', [
+          solution: solution('Size and trade go on the first page, the name and the full accounts in the book, and prices and people come last.', [
             work('Before a signature, nothing may point to the company. Size and a sentence on what it does are enough to raise a hand.'), work('After a signature, a buyer gets what it needs for a price: the name, the history, the earnings, how the sales are spread.'), work('What could hurt the company if the sale fails waits until only a few buyers are left.'),
           ], 'Each step shows a buyer more and asks more of it.', 'The teaser has no name. After a confidentiality agreement the buyer gets the book. The most sensitive files, such as prices by customer, open near the end and to few people.'),
         },
@@ -62,14 +62,14 @@ export const papers: Step[] = [
       ],
     }),
     choice: (s) => ({ ids: [...(s.trust < WILL_SAY ? [] : ['early']), 'asked', 'never'], min: 1, max: 1 }),
-    tries: () => ['early', 'asked', 'never'].map((id) => ({ scene: 'papers.snag', picks: [id] })),
+    tries: () => ['early', 'asked'].map((id) => ({ scene: 'papers.snag', picks: [id] })),
     usual: (s) => ({ scene: 'papers.snag', picks: [s.trust < WILL_SAY ? 'asked' : 'early'] }),
     then: (s, m) => {
       s.spoke = m.picks![0] as Spoke;
       if (s.spoke === 'never' && s.spec.snag.shows === 'close') s.notes.hidden = 1;
       const who = s.spec.client.short;
       if (s.spoke === 'early') { effect(s, 'trust', 2, () => `It was awkward for a minute. Then ${who} told you two more things that were not on the list.`); after(s, 'papers.snag:early', () => [line('dana', 'Page eleven, with the number next to it. If they are going to do the sum, I want them to do it with ours.')]); }
-      if (s.spoke === 'asked') after(s, 'papers.snag:asked', () => [line('dana', 'Folder nine, then. They will find it. Everybody finds folder nine.')]);
+      if (s.spoke === 'asked') after(s, 'papers.snag:asked', () => [line('dana', s.spec.snag.guarded ? 'Then the book says that there is something to ask about, and folder nine says what it is. It opens for the last few.' : 'Folder nine, then. They will find it. Everybody finds folder nine.')]);
       if (s.spoke === 'never') { effect(s, 'trust', 2, () => `${who} would sooner not talk about it.`); after(s, 'papers.snag:never', () => [line('hollis', 'I have done this both ways, a long time ago. You should know that I remember the second way better.')]); }
     },
     did: (_, m) => `You ${SAID[m.picks![0] as Spoke][0]}.`,
@@ -80,10 +80,10 @@ export const papers: Step[] = [
       if (at.spec.snag.guarded && how === 'asked' && money <= 0.05) return `Buyers knew from the book that there was something to ask about, and the last few read what it was. No competitor had it from us before that. It cost what it costs, about ${$(cost)}, and no more.`;
       const who = at.spec.client.short, ignored = theirs.notes.followed !== mine.notes.followed || theirs.over !== mine.over;
       if (how === 'early') return money > 0.05 ? ignored ? `Saying it early was right, and it cost what it costs. The other way would have brought ${$(money)} more for an odd reason. ${who} would have trusted you less and gone against your advice at the end, and that advice was the expensive part.` : `Saying it early came off every offer, about ${$(cost)}. This time the other way would have brought ${$(money)} more, and that was luck.`
-        : `Every buyer had ${name} in its first letter, so it cost what it costs, about ${$(cost)}. Told late, it would have cost ${$(-money)} more, and two weeks of arguing.`;
-      if (money <= 0.05) return theirs.over === 'unsold' ? 'Without it there would have been no sale.' : `The buyers found ${name} in the data room. They took off what it costs, and it made little difference that you had not said it first.`;
-      return how === 'asked' ? `The buyers’ accountants found ${name} in week ${week}. It would have cost about ${$(cost)} either way. The other ${$(money)} is what it costs to be asked “what else is in here?”.`
-        : `${at.spec.snag.found} It would have cost about ${$(cost)} in the book. Found late, it cost ${$(money)} on top, because by then one buyer was left and it could name its price for the surprise.`;
+        : `Every buyer had ${name} in its first letter, so it cost what it costs, about ${$(cost)}.${money < -0.05 ? ` Found late, it would have cost ${$(-money)} more.` : ' This time it would have come to the same if they had found it late.'}`;
+      if (money <= 0.05) return theirs.over === 'unsold' ? 'Without it there would have been no sale.' : how === 'never' ? `You told nobody, and the buyers found ${name} anyway. This time it cost no more than saying it. That was luck. Had they found it only after the closing, ${who} would have signed a promise that was false, and for a deliberate lie the money in escrow is no limit.` : `The buyers found ${name} in the data room. They took off what it costs, and it made little difference that you had not said it first.`;
+      return how === 'asked' ? `The buyers found ${name} in week ${week}. It would have cost about ${$(cost)} either way. The other ${$(money)} is what it costs to be asked “what else is in here?”.`
+        : `${at.spec.snag.found} It would have cost about ${$(cost)} in the book. Found late, it cost ${$(money)} on top, because ${at.spec.snag.shows === 'close' ? 'by then one buyer was left and it could name its price for the surprise' : 'every buyer who was still there began to wonder what else had been left out'}. If nobody had found it, ${who} would have signed a promise that was false.`;
     },
   },
 ];

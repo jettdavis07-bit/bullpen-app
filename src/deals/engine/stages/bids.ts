@@ -26,7 +26,7 @@ export function letterOf(s: State, x: Suit, b: Bid, final: boolean): Paper {
   const how = b.later ? ` Of this, ${$(b.cash)} would be paid in cash at closing${b.shares ? `, and ${$(b.shares)} in new shares of our own, which could be sold after six months` : ''}. The other ${$(b.later)} would follow after ${x.form.kind === 'later' ? `${many(x.form.years, 'year')}, provided that ${x.form.goal}` : 'some time'}.` : b.shares ? ` We would pay ${$(b.cash)} in cash and ${$(b.shares)} in new shares of our own, which could be sold after six months.` : ' We would pay in cash.';
   return {
     id: `letter-${x.id}${final ? '-final' : ''}`, kind: 'letter', title: final ? 'Final offer' : 'First letter', from: x.name,
-    blocks: [{ type: 'text', text: `${final ? 'Having met the managers and read the files' : 'Having read your book'}, ${price}.${how}` }, facts([fact('Time alone it asks for', x.asks, 'days'), fact('Signed by', `${x.person.name}, ${x.person.role.toLowerCase()}`)]), { type: 'text', text: `**Dana’s pencil, in the margin.** ${x.promise} ${x.risk}` }],
+    blocks: [{ type: 'text', text: `${final ? 'Having met the managers and read the files' : 'Having read your book'}, ${price}.${how} ${final ? 'The price assumes a normal amount of working capital on the day of the closing.' : 'This is an indication of interest. It assumes a normal amount of working capital, and it binds neither of us.'}` }, facts([final ? fact('Time alone it asks for', x.asks, 'days') : null, fact('Signed by', `${x.person.name}, ${x.person.role.toLowerCase()}`)]), { type: 'text', text: `**Dana’s pencil, in the margin.** ${x.promise} ${x.risk}` }],
   };
 }
 
@@ -70,7 +70,7 @@ function lettersTask(s: State): { fields: NumberField[]; steps: Working[]; show:
   const says = all.every(plain) ? `${one ? 'The letter names' : 'Every letter names'} one price, in cash, for the whole business.` : one ? 'The letter does not simply name one price in cash for the whole business.' : all.every((x) => plain(x) || (x.form.kind === 'cash' && x.letter === 'range')) ? 'Not every letter names one price.' : 'The letters are written in different kinds of money.';
   return {
     fields, steps, show, asks: `${says} ${only ? `What multiple of EBITDA is ${show[0].label.replace(/: price$/, '')} ready to pay?` : fields.length === 1 ? 'What does it come to?' : 'What does each of these come to?'}`,
-    hints: only ? ['A price for the whole business goes over EBITDA.', 'Take the EBITDA in the book, because that is the one the buyer was shown.'] : ['A price for the business, a price for the shares, a promise and a share certificate are four different things. Turn each into cash today.', 'A promise is worth its amount times its odds, less the wait. A price for the shares needs the debt added and the cash taken off.'],
+    hints: only ? ['A price for the whole business goes over EBITDA.', 'Take the EBITDA in the book, because that is the one the buyer was shown.'] : all.every((x) => plain(x) || (x.form.kind === 'cash' && x.letter === 'range')) ? ['The buyer has not named one number yet. Read its range at the middle.', fields.some((f) => f.id === 'multiple') ? 'For a multiple, divide the price by the EBITDA in the book.' : 'Nobody who writes a range starts at the top of it.'] : ['A price for the business, a price for the shares, a promise and a share certificate are four different things. Turn each into cash today.', 'A promise is worth its amount times its odds, less the wait. A price for the shares needs the debt added and the cash taken off.'],
   };
 }
 const board = (s: State): Block => ({ type: 'table', head: ['', 'The letter says', 'How it is paid', 'What we count it as'], rows: [...inState(s, 'bidding')].sort((a, b) => b.first!.worth - a.first!.worth).map((x) => [x.name, x.first!.low ? `${$(x.first!.low)} to ${$(x.first!.headline)}` : $(x.first!.headline), terms(x, x.first!), $(roundTo(x.first!.worth, 1))]) });
@@ -142,10 +142,12 @@ export const bids: Step[] = [
       const fell = mine.notes.fell ? extra.find((x) => /^It could not finish/.test(String(suit(mine, x.id).why ?? ''))) : undefined;
       if (fell && money > 0.05) return `${fell.name} could not finish, and by then the others had cooled down. Without it the owner would have had about ${$(money)} more.`;
       const everybody = inState(at, 'bidding').every((x) => move.picks!.includes(x.id));
-      if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way, and there were enough others.` : ''}`;
+      if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way${mine.over === 'unsold' ? '' : ', and there were enough others'}.` : ''}`;
       if (mine.leaked && !theirs.leaked) return `So many visitors were hard to explain, and word got out. A shorter list of guests would have kept about ${$(money)} in the price.`;
       if (won) return `You left out ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race the others would have gone higher. That was worth about ${$(money)}.`;
+      const own = extra.find((x) => x.id === mine.chosen?.id);
+      if (own) return `${own.name} met the managers, and in the end it got the company. Without it the owner would have had about ${$(money)} more. The invitation only made that possible, and it was decided later.`;
       return `${cap(names(extra))} took up the managers’ time and added nothing. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
     },
   },

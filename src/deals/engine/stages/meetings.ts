@@ -40,7 +40,7 @@ export const meetings: Step[] = [
       s.notes.over = over; s.notes.foundOn = s.day;
       if (over > 0.05) {
         wonders((over * multiple * WONDER) / worth.ev);
-        effect(s, 'money', -roundTo(over * multiple, 1), () => `The buyers’ accountants took out ${named(cut(s))}. At ${times(multiple)}, ${$(over)} of EBITDA is ${$(roundTo(over * multiple, 1))} less than the letters had in mind.`);
+        effect(s, 'money', -roundTo(over * multiple, 1), () => `The buyers’ accountants took ${$(over)} out, for ${named(cut(s))}. At ${times(multiple)} that is ${$(roundTo(over * multiple, 1))} less than the letters had in mind.`);
       }
       if (foundNow(s)) {
         wonders((snagCost(s) * WONDER * (s.spoke === 'never' ? 1 : s.spec.snag.guarded ? 0 : 0.5)) / worth.ev);
@@ -52,7 +52,7 @@ export const meetings: Step[] = [
     lines: (s) => wordsFor(s, 'meet.found', () => {
       const over = cut(s), { challenge } = s.spec;
       return [
-        line('dana', over.length ? `They sent their first pass. ${named(over).replace(/^./, (c) => c.toUpperCase())}: gone. I would have done the same.` : 'They sent their first pass. Everything we put in the book is still in it.'),
+        line('dana', over.length ? `They sent their first pass. They took ${$(overOf(s))} out, for ${named(over)}. I would have done the same.` : 'They sent their first pass. Everything we put in the book is still in it.'),
         ...(foundNow(s) ? [line('theo', `They also found ${s.spec.snag.name}. The email had one line and a question mark.`)] : []),
         line('renata', `Now they want ${$(challenge.cut)} more off, for ${challenge.name}. What do we say?`),
       ];
@@ -85,7 +85,7 @@ export const meetings: Step[] = [
     because: ({ at, move, other, money }) => {
       const { cut: c, fair, name } = at.spec.challenge, price = (e: number): string => $(roundTo(e * at.base.multiple, 1)), how = move.picks![0];
       if (fair < 0.01) return how === 'hold' ? `They had no case on ${name}, and the file said so. Giving in would have taken ${price(c)} off every offer for nothing.` : money > 0.05 ? `They had no case on ${name}. The file in the drawer proved it, and it stayed in the drawer. That cost the owner about ${$(money)}.` : `They had no case on ${name}, and it was given away all the same. This time it cost nothing, because another buyer set the price.`;
-      return how === 'hold' ? money > 0.05 ? `They were ${fair < c ? 'half ' : ''}right about ${name}. Arguing for a week over ${$(fair)} did not save it, and it made them look harder at the rest. That cost about ${$(money)}.` : `They were ${fair < c ? 'half ' : ''}right about ${name}, and holding on did little harm this time.` : money > 0.05 ? `${how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it.` : other.picks![0] === 'hold' ? 'The file was better than you gave it credit for.' : 'They were right, and doing it by halves left them wondering.'} It cost about ${$(money)}.` : how === 'split' && fair < c ? `They were half right about ${name}, and they got the half that was true. Agreeing at once kept them from looking for the next thing.` : `They were right about ${name}. Saying so at once kept them from looking for the next thing.`;
+      return how === 'hold' ? money > 0.05 ? `They were ${fair < c ? 'half ' : ''}right about ${name}. Arguing for a week over ${$(fair)} did not save it, and it made them look harder at the rest. That cost about ${$(money)}.` : `They were ${fair < c ? 'half ' : ''}right about ${name}, and holding on did little harm this time.` : money > 0.05 ? `${how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it.` : other.picks![0] === 'hold' ? (fair < c ? 'The file was better than you gave it credit for.' : 'They were right, and this time arguing about it would have ended better, because of what came after it.') : 'They were right, and doing it by halves left them wondering.'} It cost about ${$(money)}.` : how === 'split' && fair < c ? `They were half right about ${name}, and they got the half that was true. Agreeing at once kept them from looking for the next thing.` : how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it. This time that cost nothing.` : `They were right about ${name}. Saying so at once kept them from looking for the next thing.`;
     },
   },
   {
@@ -97,7 +97,7 @@ export const meetings: Step[] = [
       return [
         line('theo', `${inWords(rows, true)} ${rows === 1 ? 'finding' : 'findings'} on one page. ${s.spec.repair.what}${rest.map((x, i) => ` ${i === rest.length - 1 ? `And ${x}` : x.replace(/^./, (c) => c.toUpperCase())}.`).join('')}`),
         line('theo', `One of the buyers multiplied ${rows === 1 ? 'it' : rows === 2 ? 'both' : 'all three'} by ${times(s.base.multiple)} and sent me the total with a smile.`),
-        line('dana', rows === 1 ? 'Send it back without the smile. And tell them how much of it was the smile.' : 'Send it back without the smile. Ask of each line whether the next owner has it again next year.'),
+        line('dana', rows === 1 ? 'Send it back without the smile. And tell them how much of it was the smile.' : `Send it back without the smile. Ask of each line whether the next owner has it again next year.${hidden && s.spoke === 'early' ? ` And our book had ${hidden} in it, so the letters have counted that already. Nobody gets to take it off twice.` : ''}`),
       ];
     }),
     ask: (s) => {
@@ -134,7 +134,7 @@ export const meetings: Step[] = [
     id: 'meet.asked', stage: 'meetings', title: 'A question in the parking lot',
     when: (s) => inState(s, 'visiting').length > 0,
     arrive: (s) => { s.day += 4; },
-    lines: (s) => { const x = asker(s); return wordsFor(s, 'meet.asked', () => [them(x, 'Nice people. Good floor. Between the two of us, how many are still in this?', 'room'), line('theo', 'They all ask. Usually in the parking lot, usually with the car door open.')]); },
+    lines: (s) => { const x = asker(s); return wordsFor(s, 'meet.asked', () => [them(x, 'Nice people. Well run. Between the two of us, how many are still in this?', 'room'), line('theo', 'They all ask. Usually in the parking lot, usually with the car door open.')]); },
     ask: (s) => ({
       kind: 'choose', prompt: `${asker(s).person.name} of ${asker(s).name} wants to know how many buyers are left. There ${inState(s, 'visiting').length === 1 ? 'is one' : `are ${inWords(inState(s, 'visiting').length)}`}. What do you say?`, min: 1, max: 1,
       options: [{ id: 'truth', label: 'Say how many are left', note: 'It will be with every buyer by tonight.' }, { id: 'quiet', label: 'Say that we do not discuss the others', note: 'Every banker says this, whatever the answer is.' }, { id: 'more', label: `Say there are ${inWords(inState(s, 'visiting').length + 2)}`, note: 'There is no way to check it. People do compare notes.' }],
@@ -154,11 +154,11 @@ export const meetings: Step[] = [
     },
     did: (_, m) => `You ${TOLD[m.picks![0]][0]}.`,
     instead: (_, m) => TOLD[m.picks![0]][1],
-    because: ({ at, move, money }) => {
-      const n = inState(at, 'visiting').length, how = move.picks![0], usual = reckons(n);
+    because: ({ at, move, other, money }) => {
+      const n = inState(at, 'visiting').length, how = move.picks![0], usual = reckons(n), lie = other.picks![0] === 'more', odd = `This time another answer would have ended better by about ${$(money)}, because of what came after it.`;
       if (how === 'more') return `There were never ${inWords(n + 2)}, and people in this business can count. ${money > 0.05 ? `Wondering what else had been rounded up took about ${$(money)} off the price.` : 'It did no harm to the money this time. It did to the trust.'}`;
-      if (how === 'truth') return n - 1 > usual ? `${inWords(n, true)} buyers were left, more than each of them had guessed. Hearing it made all of them reach further. Silence would have brought ${$(-money)} less.` : n - 1 < usual ? `They had been guessing that there were more. Hearing the real number let them relax, and that cost about ${$(money)}.` : 'The real number was what they had guessed, so saying it changed nothing.';
-      return money > 0.05 ? `There were ${inWords(n)}, more than each of them had guessed. The truth was the better sales pitch here, by about ${$(money)}.` : money < -0.05 ? `They guessed that ${usual === 1 ? 'one other was' : 'two others were'} in it and bid that way. The real number would have cost the owner ${$(-money)}.` : 'They guessed about right, so it did not matter.';
+      if (how === 'truth') return n - 1 > usual ? `${inWords(n, true)} buyers were left, more than each of them had guessed. Hearing it made all of them reach further. It was Renata’s call to make, though. Most banks never give the number, because once it has been said, silence in the next sale sounds like a small one. ${money > 0.05 ? odd : money < -0.05 ? `This time silence would have brought ${$(-money)} less.` : 'This time silence would have brought as much.'}` : n - 1 < usual ? `They had been guessing that there were more. Hearing the real number let them relax, and ${money > 0.05 ? `that cost about ${$(money)}` : 'this time that cost nothing'}.` : 'The real number was what they had guessed, so saying it changed nothing.';
+      return money > 0.05 && (lie || n - 1 <= usual) ? `Saying nothing was right. ${odd}` : money > 0.05 ? `There were ${inWords(n)}, more than each of them had guessed. The truth was the better sales pitch here, by about ${$(money)}. Most banks would still have said what you said, because an answer that is always the same gives nothing away.` : money < -0.05 ? `They guessed that ${usual === 1 ? 'one other was' : 'two others were'} in it and bid that way. ${lie ? `A larger number would have cost the owner ${$(-money)} once they had compared notes, and the real one would have cost more than that.` : `The real number would have cost the owner ${$(-money)}.`}` : 'They guessed about right, so it did not matter.';
     },
   },
 ];

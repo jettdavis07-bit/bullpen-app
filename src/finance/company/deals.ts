@@ -9,7 +9,7 @@ import { multipleOf } from './capital';
 import { doesOf, makeCompany, workingsOf } from './make';
 import { fundFor } from './names';
 import { band } from './plan';
-import { bestPart, listedLike, tradingOf, usualEbitda } from './peers';
+import { bestPart, listedLike, peersOf, tradingOf, usualEbitda } from './peers';
 import { ratiosOf } from './reading';
 import type { Health, Plan, Size } from './shape';
 
@@ -64,7 +64,7 @@ const HEALTH: readonly Health[] = ['steady', 'strong', 'steady', 'stretched', 's
 
 /** `n` acquisitions in the company's industry over about five years before `today`, the latest first. */
 export function pastDealsOf(c: Company, n = 6, today?: Day): PastDeal[] {
-  const { plan: p } = workingsOf(c.id), rng = new Rng(p.seed).fork('past deals'), from = today ?? usualDay(p), { trade } = p, taken = new Set([c.name.split(' ')[0], c.ticker ?? '']), said = new Set<string>(), mine = last(c.history).is.revenue, out: PastDeal[] = [];
+  const { plan: p } = workingsOf(c.id), rng = new Rng(p.seed).fork('past deals'), from = today ?? usualDay(p), { trade } = p, taken = new Set([c.name.split(' ')[0], c.ticker ?? '']), trading = new Set(peersOf(c).map((x) => x.company.name)), said = new Set<string>(), mine = last(c.history).is.revenue, out: PastDeal[] = [];
   const kin = trade.businesses.filter((b) => b.kind === p.business.kind), offset = rng.int(0, 6);
   for (let i = 0, k = 0; i < n && k < n * 5; k++) {
     const date = working(addDays(from, -Math.round(50 + ((i + rng.float(0.1, 0.9)) * 1700) / n)), rng), lastYear = +date.slice(0, 4) - 1, size = SIZES[p.size][k % SIZES[p.size].length], health = HEALTH[(offset + k) % 7], listed = rng.chance({ small: 0.15, mid: 0.5, large: 0.85 }[size]);
@@ -72,7 +72,7 @@ export function pastDealsOf(c: Company, n = 6, today?: Day): PastDeal[] {
     if (!pool.length) continue;
     const q = makeCompany(rng.int(1, 2 ** 31), { industry: trade.id, size, health, listed, business: rng.pick(pool).id, lastYear }), first = q.name.split(' ')[0];
     // A deal at a price that nobody had ever seen before teaches the wrong lesson, so the dearest ones are left out.
-    if (taken.has(first) || (tradingOf(q)?.evEbitda ?? earnedMultiple(q)) > Math.min(23, trade.multiple * 1.9)) continue;
+    if (taken.has(first) || trading.has(q.name) || (tradingOf(q)?.evEbitda ?? earnedMultiple(q)) > Math.min(23, trade.multiple * 1.9)) continue;
     taken.add(first);
     // Buyers in the trade come from the same line of work: nobody who makes pet food buys a maker of school uniforms.
     const w = workingsOf(q.id), b = w.plan.business, strategic = rng.chance(health === 'troubled' ? 0.4 : 0.6), buyer = strategic ? listedLike(p, rng, taken, { size: size === 'small' ? 'mid' : 'large', health: 'steady', businesses: trade.businesses.filter((x) => x.kind === b.kind) }) : null, name = buyer?.name ?? fundFor(rng, trade.id);

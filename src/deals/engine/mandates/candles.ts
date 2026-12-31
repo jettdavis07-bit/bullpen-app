@@ -18,7 +18,7 @@ const report: Step = {
   id: 'papers.report', stage: 'papers', title: 'Who checks the books first',
   arrive: (s) => { s.day += 1; },
   lines: (s) => [
-    owner(s, 'I would like to talk about the calendar. My investors count 20% a year. A month costs me about $2m, and I can show you the spreadsheet.', 'phone'),
+    owner(s, 'I would like to talk about the calendar. The fund is meant to make 20% a year. At that rate a month costs me about $2m, and I can show you the spreadsheet.', 'phone'),
     line('dana', 'Buyers send accountants, and each set of accountants takes three weeks to find the same things. We could pay for one set now. They write it all down, and every buyer starts from that.'),
     line('theo', 'The fund had a report like that made when it bought the company. I have it here. It has a coffee mug on the cover.'),
     line('renata', 'So who checks the books first?'),
@@ -26,9 +26,9 @@ const report: Step = {
   ask: () => ({
     kind: 'choose', prompt: 'Who checks the books before the buyers do?', min: 1, max: 1,
     options: [
-      { id: 'own', label: 'Accountants that we pay, now', note: `It costs ${$(OWN)} and twelve days. Every buyer starts from what they write.` },
+      { id: 'own', label: 'Accountants that we pay, now', note: `It costs ${$(OWN)} and holds the book up by twelve days. Every buyer starts from what they write.` },
       { id: 'old', label: 'Send out the fund’s report from 2022', note: 'It is free, and it is there already.' },
-      { id: 'none', label: 'Nobody. Each buyer brings its own', note: 'That is how it is usually done with a company of this size.' },
+      { id: 'none', label: 'Nobody. Each buyer brings its own', note: 'Many sellers do it like this, and it costs nothing today.' },
     ],
   }),
   choice: () => ({ ids: ['own', 'old', 'none'], min: 1, max: 1 }),
@@ -54,7 +54,7 @@ export const candles: Spec = {
   hook: 'The seller is a fund. It has sold nineteen companies, it knows every trick that you know, it pays you less, and it counts what every month costs.',
   teaches: ['ma.process', 'lbo.returns', 'acct.qoe', 'val.precedents', 'acct.wc'],
   company: () => makeCompany(23, { listed: false, size: 'small' }),
-  client: { name: 'Corinne Haldane', short: 'Corinne', role: 'Partner, Larch Street Capital', wants: 'She wants speed, and a buyer that can finish. Her investors count 20% a year, so a month has a price. She would like to give the money back to them on the day it arrives, all of it.', who: 'the fund', he: 'she', him: 'her', his: 'her' },
+  client: { name: 'Corinne Haldane', short: 'Corinne', role: 'Partner, Larch Street Capital', wants: 'She wants speed, and a buyer that can finish. Her fund is meant to make 20% a year, so a month has a price. She would like to give the money back to them on the day it arrives, all of it.', who: 'the fund', he: 'she', him: 'her', his: 'her' },
   trust: 52, leakCost: 0.04, fee: 0.78, hurdle: 0.2,
   extras: (found) => [
     ...found.map((x) => ({ ...x, ...({
@@ -79,7 +79,7 @@ export const candles: Spec = {
   luck: { leak: 0.58, close: 0.84, goal: 0.5, shares: -0.05, drops: 'b3', claim: 1.9 },
   claim: 'A chain of stores had sent back a dozen trucks of candles in December, and the sale was still in the books.',
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { needs: 60, asks: 75, certain: 0.78, keeps: false, promise: 'It would need about four months from the letter to the closing.', risk: 'Together the two would sell a large part of all scented candles in the country. A regulator will want to read about that, and regulators read slowly.', notes: [{ label: 'Why it would buy', value: 'It makes the same candles, and one plant would do for both.' }, { label: 'What could stop it', value: 'A regulator. The two of them stand next to each other on every shelf.' }] },
+    b1: { needs: 60, asks: 75, certain: 0.78, keeps: false, promise: 'It would need about four months from the letter to the closing, and closer to a year if the regulator asks for more papers.', risk: 'Together the two would sell a large part of all scented candles in the country. A regulator will want to read about that, and regulators read slowly.', notes: [{ label: 'Why it would buy', value: 'It makes the same candles, and one plant would do for both.' }, { label: 'What could stop it', value: 'A regulator. The two of them stand next to each other on every shelf.' }] },
     b2: { needs: 38, asks: 45, certain: 0.94, keeps: true, promise: 'It can sign in six weeks, and it asked for the calendar before it asked for the price.', notes: [{ label: 'Why it would buy', value: 'People buy patio chairs in spring and candles in autumn.' }, { label: 'What could stop it', value: 'Very little. It has bought three companies in two years.' }] },
     b3: { letter: 'range', certain: 0.93, keeps: true, promise: 'It can sign in six weeks.' },
     b4: { letter: 'shares only', needs: 35, asks: 45, certain: 0.88, keeps: true, promise: 'It does this for a living, and it is quick.', risk: 'It has to borrow about half of the price. Its lender has written a letter, and that is more than most have.' },
@@ -150,6 +150,11 @@ export const candles: Spec = {
         owner(s, 'I will tell you after you have told me.', 'phone'),
       ];
     },
+    'close.wire': (s) => [
+      line('theo', s.chosen?.id === 'b1' ? 'We showed the sale to the antitrust agencies on the day the letter of intent was signed. They read slowly, as everybody had said, and now they have let it go. Nobody closes a sale like this one before that.' : 'A sale of this size usually has to be shown to the antitrust agencies before it can close. We filed when the letter of intent was signed, and their thirty days are over.'),
+      line('dana', 'Closing morning. Everybody gets paid out of one number, in order, and the owner gets what is left. If my page and the bank’s page differ by a dollar, nobody gets anything.'),
+      line('renata', 'So check it. Then check it again.'),
+    ],
     'close.wire:after': (s) => [
       owner(s, 'Received. I have sent it on already. It was here for nine minutes.', 'phone'),
       craig(s, 'I am still here, by the way. The new people like “library”.', 'phone'),

@@ -89,7 +89,7 @@ function fair(p: Plan, q: Plan, t: Listing, own: { growth: number; margin: numbe
   const same = twin ? 'It is in the same business, so this is the closest match.' : both ? `It earns its money the same way. ${both}` : 'It is in the same industry and a different line of work, so give it less weight.';
   const faster = t.growth - own.growth, better = t.margin - own.margin, line = `expected growth of ${pct(t.growth)} and EBITDA margin of ${pct(t.margin)}`, close = Math.abs(faster) < 0.005 && Math.abs(better) < 0.01;
   return { fit, why: `${same} ${close ? `With ${line.replace('and EBITDA', 'and an EBITDA')}, it is much like this company, so ${times(t.evEbitda)} is a good place to start.`
-    : faster >= 0 && better >= 0 ? `Its ${line} are better than here, so ${times(t.evEbitda)} is more than this company should get.`
+    : faster >= 0 && better >= 0 ? `Its ${line} are better than here, so shares of a company like this one would usually trade below ${times(t.evEbitda)}.`
     : faster <= 0 && better <= 0 ? `Its ${line} are below what this company has, so ${times(t.evEbitda)} is on the low side.`
     : faster > 0 ? `It grows faster and keeps less of each dollar: ${line.replace('and EBITDA', 'and an EBITDA')}. It trades at ${times(t.evEbitda)}.`
     : `It grows more slowly and keeps more of each dollar: ${line.replace('and EBITDA', 'and an EBITDA')}. It trades at ${times(t.evEbitda)}.`}` };

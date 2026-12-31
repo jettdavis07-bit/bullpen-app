@@ -38,7 +38,7 @@ const renew: Step = {
   usual: () => ({ scene: 'buyers.renew', picks: ['now'] }),
   then: (s, m) => {
     const how = m.picks![0];
-    if (how === 'now') { effect(s, 'days', 42, () => 'Six weeks until the studio had signed.'); effect(s, 'secret', 0.05, () => 'The studio knows, and studios talk.'); after(s, 'buyers.renew:now', () => [line({ name: 'Cleo Vance', role: 'Head of production, the film studio', side: 'buyer' }, 'Five years, and 5% off. You were easier than usual, Yolanda. I hope you are not selling.', 'phone'), owner(s, 'I said I was getting old. It is true, too.', 'phone')]); }
+    if (how === 'now') { effect(s, 'days', 42, () => 'Six weeks until the studio had signed.'); effect(s, 'secret', 0.05, () => 'The studio knows, and studios talk.'); after(s, 'buyers.renew:now', () => [line({ name: 'Cleo Vance', role: 'Head of production, the film studio', side: 'buyer' }, 'Five years, and 5% off. You were easier than usual, Yolanda. I hope you are not selling.', 'phone'), owner(s, 'I said I was getting old. It is true, too. I will tell them the rest myself, before any buyer calls them.', 'phone'), line('theo', 'I read the new contract twice. It goes on if the company gets a new owner. I looked for that line first.')]); }
     if (how === 'year') { s.doubt += YEAR; s.notes.open = YEAR; effect(s, 'days', 14, () => 'Two weeks for one more year.'); after(s, 'buyers.renew:year', () => [line('theo', 'One year. So the question mark is still there. It has moved to next June.')]); }
     if (how === 'later') { s.doubt += OPEN; s.notes.open = OPEN; after(s, 'buyers.renew:later', () => [line('dana', 'Then I write “the contract ends on June 30” and leave a blank line after it. They will fill it in.')]); }
   },
@@ -60,7 +60,7 @@ export const studio: Spec = {
   trust: 58, leakCost: 0.05,
   extras: (found) => found.map((x) => ({ ...x, ...({
     once: { what: 'The roof of stage four', proof: 'One set of bills from May to July. Hail went through the roof, and the insurer paid for the ceiling and not for the steel.' },
-    pay: { what: 'What the founders pay themselves', proof: 'Payslips for three people, and a survey of what hired managers earn. The difference is $0.3m.' },
+    pay: { what: 'What Yolanda pays herself', proof: 'Payslips for Yolanda, and a survey of what hired managers earn. The difference is $0.3m.' },
     lawyers: { proof: 'Two bills of about $0.2m. One is for getting ready to sell. The other is for permits, and there is one like it every year.' },
     savings: { what: 'Moving the office into stage two', proof: 'A drawing. The office still pays rent across the street, and stage two is booked until September.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
@@ -78,7 +78,7 @@ export const studio: Spec = {
   season: [0.8, 0.9, 1.05, 1.15, 1.2, 1.2, 1.15, 1.1, 1.05, 0.9, 0.78, 0.72], onTheDay: 0.8,
   luck: { leak: 0.5, close: 0.85, goal: 0.4, shares: -0.12, drops: 'b3' },
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { talks: 0.08, needs: 30, asks: 45, certain: 0.93, risk: 'It has the money. It also rents to the same film studio, in New Mexico.', promise: 'It would keep the stages and run them from New Mexico. The office in Shreveport would close.', notes: [{ label: 'Why it would buy', value: 'It rents stages to the same kind of people, two states further west.' }, { label: 'What could stop it', value: 'The film studio might not like to have one landlord in both places.' }] },
+    b1: { what: 'Sycamore Ridge Studio Company rents out sound stages, lights and cameras to film crews in New Mexico. It has $236.9m of revenue, and its shares trade at 15.7x EBITDA.', talks: 0.08, needs: 30, asks: 45, certain: 0.93, risk: 'It has the money. It also rents to the same film studio, in New Mexico.', promise: 'It would keep the stages and run them from New Mexico. The office in Shreveport would close.', notes: [{ label: 'Why it would buy', value: 'It rents stages to the same kind of people, two states further west.' }, { label: 'What could stop it', value: 'The film studio might not like to have one landlord in both places.' }] },
     b2: { form: { kind: 'shares', part: 0.3 }, certain: 0.93, risk: 'It has the cash part. The rest is its own shares.', promise: 'It would leave the company alone. It owns movie theaters and says that it wants to own “the other end”.', notes: [{ label: 'Why it would buy', value: 'It shows films and has started to worry about where they come from.' }, { label: 'What could stop it', value: 'Somebody on its board who has seen how empty the theaters are.' }] },
     b3: { letter: 'range', certain: 0.92, promise: 'It would keep everybody. It prints school books and has never been on a film set.', notes: [{ label: 'Why it would buy', value: 'School books are shrinking, and it has cash.' }, { label: 'What could stop it', value: 'One visit to a film set.' }] },
     b4: { form: { kind: 'later', part: 0.2, odds: 0.55, years: 2, goal: 'the film studio still rents three stages' }, certain: 0.84, promise: 'It would keep Yolanda for three years and the crews for longer.', notes: [{ label: 'Why it would buy', value: 'It owns a company that makes cooking shows, which needs stages too.' }, { label: 'What could stop it', value: 'Its lenders will ask about June 30 on the first page.' }] },
@@ -119,7 +119,7 @@ export const studio: Spec = {
       owner(s, 'It is not signed. Until it is signed it is only a letter.', 'phone'),
       line('dana', 'It has to be told. The question is where. Sycamore Ridge rents to the same studio in New Mexico, and the book goes to everybody who signs.'),
     ],
-    'papers.snag:early': (s) => [owner(s, 'Tell them. If they run away from 5%, they should not own a studio.', 'phone'), line('dana', 'Page nine. The studio, the date, the 5%, and what it comes to.')],
+    'papers.snag:early': (s) => [owner(s, 'Tell them. If they run away from 5%, they should not own a studio.', 'phone'), line('dana', 'Page nine. The studio, the date, the 5%, and what it comes to.')], 'papers.snag:asked': () => [line('dana', 'Then the book says that the studio wants a lower price for the next five years, and that the number comes in the second round. The letter goes into folder nine, for the last few.')],
     'buyers.list': (s) => [
       owner(s, 'Sycamore Ridge rents to the same people I do. If they call the studio before I do, I will hear it from the caterer.', 'phone'),
       line('hollis', 'A school book publisher is on the list. I sold a cement plant to a dentist once. You never know who is bored.'),

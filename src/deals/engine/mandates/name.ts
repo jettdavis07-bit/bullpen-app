@@ -42,8 +42,8 @@ const table: Step = {
   instead: (_, m) => ROOMS[m.picks![0]][1],
   because: ({ move, mine, money }) => {
     const how = move.picks![0], fought = mine.notes.fought === 1;
-    if (how === 'room') return money > 0.05 ? `Ten days and a bad afternoon bought a page with six signatures. In this deal the buyer who was chosen kept the name anyway, so the page was never needed, and leaving them alone would have brought ${$(money)} more.` : 'With one page signed by all six, nobody could reopen the question when the buyer was at the table. That is the only week of the sale in which that conversation was cheap.';
-    return money > 0.05 ? `${fought ? 'They had the argument in the end, with a buyer waiting in the next room, and the buyer charged for the wait.' : how === 'ruth' ? 'Doug made calls of his own, and every call was one more person who knew.' : 'Nobody had told you what they could agree on, and it showed when it mattered.'} Settling it in the first month would have been worth about ${$(money)}.` : fought ? 'They had the argument in the end, and this time it cost no more than having it early.' : 'The question never came up again, because the buyer kept the name. That was luck.';
+    if (how === 'room') return money > 0.05 ? `Ten days and a bad afternoon bought a page with six signatures. In this deal the buyer who was chosen kept the name anyway, so the page was never needed, and leaving them alone would have brought ${$(money)} more.` : 'With one page signed by all six, nobody could reopen the question when the buyer was at the table. Every buyer knew about the name before it bid against the others. A buyer that is asked for the same promise later, on its own, wants money for it.';
+    return money > 0.05 ? `${fought ? 'They had the argument in the end, with a buyer waiting in the next room, and the buyer charged for the wait.' : how === 'ruth' ? 'Doug made calls of his own, and every call was one more person who knew.' : 'Nobody had told you what they could agree on, and it showed when it mattered.'} Settling it in the first month would have been worth about ${$(money)}.` : fought ? 'They had the argument in the end, and this time it cost no more than having it early.' : mine.over !== 'sold' ? 'There was no sale in the end, so nobody had to decide about the name.' : mine.chosen?.keeps ? 'The question never came up again, because the buyer kept the name. That was luck.' : 'Nobody raised it again, and in the end the company went to a buyer that does not keep the name. A page from the first month would have held that buyer to it.';
   },
 };
 
@@ -69,7 +69,7 @@ const kitchen: Step = {
       kind: 'choose', prompt: 'Ruth will not sign. What now?', min: 1, max: 1,
       options: [
         { id: 'name', label: `Ask ${s.chosen!.name} to keep the name for ten years`, note: `It will want something for that, near ${$(roundTo(s.bid!.headline * NAME, 1))}. It takes about a week.` },
-        { id: 'vote', label: 'Let them vote', note: 'Doug and the cousins have 55%. It takes a month to get the cousins to one table.' },
+        { id: 'vote', label: 'Let them vote', note: 'Doug and the cousins have 55%, and a merger with the buyer needs only a majority. It takes a month to get the cousins to one table.' },
         { id: 'switch', label: y ? `Go back to ${y.name}, which keeps the name` : 'Go back to a buyer that keeps the name', note: y ? `Its last offer was ${$(y.last!.headline)}.` : undefined, ...(y ? {} : { shut: 'There is none among the final bids.' }) },
       ],
     };
@@ -94,7 +94,7 @@ const kitchen: Step = {
   because: ({ move, other, money }) => {
     const how = move.picks![0];
     if (money <= 0.05) return how === 'name' ? 'It cost a little and took a week. It was what both of them had wanted all along, and nobody had asked them in one room.' : how === 'vote' ? 'It was slow and hard on the family, and nothing else would have brought more money.' : 'The money was as good as anywhere else, and Ruth could sign.';
-    return how === 'vote' ? `A month of cousins, with the buyer watching. ${other.picks![0] === 'name' ? 'Asking for the name would have cost a third of that' : 'Another way'} and left about ${$(money)} more.` : how === 'switch' ? `It kept the name and gave up the best price. ${other.picks![0] === 'name' ? 'The first buyer would have kept the name too, if somebody had asked it to. That' : 'The other way'} would have left about ${$(money)} more.` : `Another way would have left about ${$(money)} more.`;
+    return how === 'vote' ? `A month of cousins, with the buyer watching, and with Ruth free to ask a court what her 45% was worth. ${other.picks![0] === 'name' ? 'Asking for the name would have cost a third of that' : 'Another way'} and left about ${$(money)} more.` : how === 'switch' ? `It kept the name and gave up the best price. ${other.picks![0] === 'name' ? 'The first buyer would have kept the name too, if somebody had asked it to. That' : 'The other way'} would have left about ${$(money)} more.` : `Another way would have left about ${$(money)} more.`;
   },
 };
 
@@ -112,7 +112,7 @@ export const name: Spec = {
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
     name: 'the old plant', yearly: 0.2, once: 0, shows: 'close',
-    told: 'The plant that closed in 2023 still belongs to the company, and nobody wants to buy it. Taxes, insurance and a guard cost $0.2m a year. Ruth has paid that out of her own pocket, so the books do not show it.',
+    told: 'The plant that closed in 2023 still belongs to the company. Nobody wants to buy it, and nobody in the family wants to keep it, so it goes with the sale. Taxes, insurance and a guard cost $0.2m a year. Ruth has paid that out of her own pocket, so the books do not show it.',
     found: 'The buyer’s lawyers read the list of property in the last week and asked what the second address was.',
   },
   challenge: {
@@ -125,7 +125,7 @@ export const name: Spec = {
   luck: { leak: 0.36, close: 0.88, goal: 0.5, shares: 0.1, drops: 'b4', claim: 2.6 },
   claim: 'A batch of steel toes from 2025 had failed a test, and 31,000 pairs had to be replaced.',
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { needs: 35, asks: 45, certain: 0.94, promise: 'It would make our boots in its own plant in time, and sell them under its own name.', risk: 'It has the money.', notes: [{ label: 'Why it would buy', value: 'It makes the same boots for the same feet, and one plant would do.' }, { label: 'What could stop it', value: 'Us. It has wanted to put its own label on these boots for twenty years, and the family knows.' }] },
+    b1: { needs: 35, asks: 45, certain: 0.94, promise: 'It would make our boots in its own plant in time, and sell them under its own name.', risk: 'It has the money. It makes the same boots, so a regulator may want to read about it.', notes: [{ label: 'Why it would buy', value: 'It makes the same boots for the same feet, and one plant would do.' }, { label: 'What could stop it', value: 'Us. It has wanted to put its own label on these boots for twenty years, and the family knows.' }] },
     b2: { certain: 0.92, form: { kind: 'shares', part: 0.25 }, keeps: false, promise: 'It would keep the plant for now, and it has not said what goes on the box.', risk: 'It has the cash part. The rest is its own shares.', notes: [{ label: 'Why it would buy', value: 'It sells scrubs to nurses, who are on their feet all day.' }, { label: 'What could stop it', value: 'It has never made anything with a sole.' }] },
     b3: { letter: 'range', needs: 40, asks: 50, certain: 0.95, keeps: true, promise: 'It would keep the name and the plant. It makes school uniforms, and nobody has ever asked for its name.', risk: 'It has the money.', notes: [{ label: 'Why it would buy', value: 'School uniforms sell in August, and boots sell in winter.' }, { label: 'What could stop it', value: 'It is polite, and polite buyers bid once.' }] },
     b4: { certain: 0.85, promise: 'It would keep the name next to the other boot brand it owns.' },
@@ -151,7 +151,7 @@ export const name: Spec = {
     ],
     'call.books': (s) => [
       doug(s, 'Attached. 2026 was good. We made too many boots, but they do not go bad.', 'email', 'Numbers'),
-      line('dana', 'They made boots that nobody bought. That sits in the balance sheet and not here. Start from the bottom, and we will come back to the boots.'),
+      line('dana', 'They made boots that nobody bought. Most of that sits in the balance sheet and not here. Start from the bottom, and we will come back to the boots.'),
     ],
     'pitch.number': (s) => [
       doug(s, 'A friend of mine says a hundred and seventy.', 'phone'),

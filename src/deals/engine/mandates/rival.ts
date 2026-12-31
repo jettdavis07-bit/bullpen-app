@@ -14,7 +14,7 @@ const CALLED = 0.02;
 const BLIND = 0.4;
 const looking = (s: State) => inState(s, 'visiting').find((x) => x.id === 'b1');
 
-const SEES: Record<string, [did: string, instead: string]> = { all: ['opened all the files to it, like to everybody else', 'Open all the files to it, like to everybody else.'], clean: ['let a few outsiders read the prices for it', 'Let a few outsiders read the prices for it.'], less: ['kept prices and customers from it until it had signed', 'Keep prices and customers from it until it has signed.'] };
+const SEES: Record<string, [did: string, instead: string]> = { all: ['opened all the files to it, like to everybody else', 'Open all the files to it, like to everybody else.'], clean: ['let a few outsiders read the prices for it', 'Let a few outsiders read the prices for it.'], less: ['kept prices and customers from it', 'Keep prices and customers from it.'] };
 const files: Step = {
   id: 'meet.window', stage: 'meetings', title: 'What the rival gets to see',
   when: (s) => !!looking(s),
@@ -31,7 +31,7 @@ const files: Step = {
     options: [
       { id: 'all', label: 'Everything, like the others', note: 'It is quick, and nobody can say that they were treated differently.' },
       { id: 'clean', label: 'The totals. A few outsiders read the prices, and they report without names', note: 'Lawyers and accountants who do not set prices at Tallyhouse. It takes about ten days to agree on who they are.' },
-      { id: 'less', label: 'No prices and no customers until it has signed', note: 'It has to guess what they are worth, and it will guess carefully.' },
+      { id: 'less', label: 'No prices and no customers', note: 'It has to guess what they are worth, and it will guess carefully.' },
     ],
   }),
   choice: () => ({ ids: ['all', 'clean', 'less'], min: 1, max: 1 }),
@@ -42,7 +42,7 @@ const files: Step = {
     if (how === 'all') {
       x.state = 'out'; x.why = 'It read the price list, and a week later the timing was wrong.'; s.notes.looked = 1; s.doubt += CALLED;
       effect(s, 'buyer', 0, () => 'Tallyhouse has left. It had seen what it came to see.');
-      effect(s, 'money', -roundTo(CALLED * s.base.worth.ev, 1), () => 'Its salespeople are calling the customers who pay the most, and the other buyers have heard about it.');
+      effect(s, 'money', -roundTo(CALLED * s.base.worth.ev, 1), () => 'Its salespeople are calling the customers who pay the most. It signed a confidentiality agreement, and proving that it broke it would take longer than the sale. The other buyers have heard about it.');
       effect(s, 'trust', -10, () => 'Rosalind had told you about the man with the lunch.');
       if (!inState(s, 'visiting').length) { s.over = 'unsold'; s.end = 'Tallyhouse was the only buyer in the second round. It read the price list and went home.'; }
       after(s, 'meet.window:all', () => [line('theo', 'It downloaded the price list four times. It never opened the accounts.'), owner(s, 'Four times. I hope the man with the lunch is happy.', 'phone')]);
@@ -54,9 +54,9 @@ const files: Step = {
   instead: (_, m) => SEES[m.picks![0]][1],
   because: ({ move, money }) => {
     const how = move.picks![0];
-    if (how === 'clean') return money > 0.05 ? `The ten days cost more than they brought this time, about ${$(money)}.` : `It needed the prices to defend a high number at home, and it never needed the names. Outsiders gave it the one without the other${money < -0.05 ? `, and that was worth ${$(-money)}` : ''}.`;
+    if (how === 'clean') return money > 0.05 ? `The ten days cost more than they brought this time, about ${$(money)}.` : `It needed the prices to defend a high number at home, and it never needed the names. Outsiders gave it the one without the other${money < -0.05 ? `, and that was worth ${$(-money)}` : ''}. People call them a clean team. Until the day of the closing the two are competitors, and antitrust law does not let competitors show each other their prices.`;
     if (money <= 0.05) return 'In the end the company went to somebody else for as much, so it made no difference.';
-    return how === 'all' ? `With the files in its hands it no longer needed the company. It asked for the price list before the accounts, and it brought seven people from sales. That was on the page. It cost about ${$(money)}.` : `It was real, and it could not pay for what it was not allowed to see. Five outsiders could have told it what the prices come to without telling it whose they are. That would have been worth about ${$(money)}.`;
+    return how === 'all' ? `With the files in its hands it no longer needed the company. It asked for the price list before the accounts, and it brought seven people from sales. That was on the page. Giving a competitor your prices before the closing can also break antitrust law. It cost about ${$(money)}.` : `It was real, and it could not pay for what it was not allowed to see. Five outsiders could have told it what the prices come to without telling it whose they are. That would have been worth about ${$(money)}.`;
   },
 };
 
@@ -91,7 +91,7 @@ export const rival: Spec = {
     b2: { letter: 'shares only', certain: 0.86, promise: 'It would join it with the rent software it owns, and keep one of the two names.' },
     b3: { letter: 'range', certain: 0.94, promise: 'It would keep the name and the people. It sells tills to restaurants and has never met a landlord.', notes: [{ label: 'Why it would buy', value: 'Tenants pay every month. Diners do not.' }, { label: 'What could stop it', value: 'It would be new to all of this, and it knows that.' }] },
     b4: { certain: 0.93, promise: 'It would keep the name for a few years.' },
-    b5: { needs: 40, certain: 0.97, promise: 'It would keep Rosalind’s people, the name and the second office.' },
+    b5: { name: 'Orchard Wharf Partners', what: 'Orchard Wharf Partners invests the money of a few families. It borrows less than other funds and has no date by which it must sell.', needs: 40, certain: 0.97, promise: 'It would keep Rosalind’s people, the name and the second office.' },
     b6: { form: { kind: 'later', part: 0.2, odds: 0.5, years: 2, goal: 'subscriptions grow by 10% in both years' }, certain: 0.84, promise: 'It would keep the name and buy a maker of smart door locks.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   more: [{ before: 'meet.found', step: files }],
@@ -154,23 +154,28 @@ export const rival: Spec = {
       owner(s, suit(s, 'b1').state === 'final' ? 'Ten years of that man and his lunch, and now they want to hand me a check.' : inState(s, 'final').length === 1 ? 'So it is this one. Can they explain the product to a landlord who hates computers?' : 'So it is one of these. Which one would you want to explain the product to?', 'room'),
       line('renata', 'Look at the price, and at how likely it is to arrive.'),
     ],
-    'final.pick:b1': (s) => [owner(s, 'Tallyhouse. I am going to frame the letter. Then I am going to call my customers, before Tallyhouse does.', 'phone')],
+    'final.pick:b1': (s) => [owner(s, 'Tallyhouse. I am going to frame the letter. On the day it closes I am going to call my customers, before Tallyhouse does.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'The fund with the other rent software. At least they know what a security deposit is.', 'phone')],
     'final.pick:b3': (s) => [owner(s, 'The restaurant people. I explained a lease to them, and they took notes. I liked that.', 'phone')],
-    'final.pick:b5': (s) => [owner(s, 'Larch Street. They asked how the shoe boxes worked. I still have one, so I showed them.', 'phone')],
+    'final.pick:b5': (s) => [owner(s, 'Orchard Wharf. They asked how the shoe boxes worked. I still have one, so I showed them.', 'phone')],
     'close.retrade': (s) => {
       const { ask, found } = demand(s), x = s.chosen!;
       return [
-        them(x, found ? `Your servers cost $0.5m more from November. We read it in a contract that your side had not mentioned. We need ${$(ask)} off.` : x.id === 'b1' ? `We have looked at how many of your customers are also ours. It is more than we thought. We can sign on Thursday, at ${$(ask)} less.` : `We went through the last quarter once more, and it is a little slower than we remembered. We can sign on Thursday, at ${$(ask)} less.`, 'phone'),
+        them(x, found ? `Your servers cost $0.5m more from November. We read it in a contract that your side had not mentioned. We need ${$(ask)} off.` : x.id === 'b1' ? `We have thought again about how many of your customers are already ours. We think that it is a lot. We can sign on Thursday, at ${$(ask)} less.` : `We went through the last quarter once more, and it is a little slower than we remembered. We can sign on Thursday, at ${$(ask)} less.`, 'phone'),
         owner(s, found ? 'I had hoped that they would not read that far.' : x.id === 'b1' ? 'They have known who my customers are for ten years. They have been calling them.' : 'They have had that quarter for weeks. It is the same quarter.', 'phone'),
         line('renata', found ? 'The $0.5m is theirs to ask for. The rest is because they had to find it.' : 'This is a try. They have had us to themselves for a while, and it shows.', 'phone'),
       ];
     },
+    'close.wire': (s) => [
+      line('theo', s.chosen?.id === 'b1' ? 'We showed the sale to the antitrust agencies when the letter of intent was signed. They took their thirty days, and Tallyhouse filed again to give them thirty more. They did not object. Nobody may close a sale like this one before that is over.' : 'We showed the sale to the antitrust agencies when the letter of intent was signed, because a sale of this size usually has to go to them first. Their thirty days are over and they did not object, so we can close.'),
+      line('dana', 'Closing morning. Everybody gets paid out of one number, in order, and the owner gets what is left. If my page and the bank’s page differ by a dollar, nobody gets anything.'),
+      line('renata', 'So check it. Then check it again.'),
+    ],
     'close.wire:after': (s) => [
       owner(s, 'It arrived. I walked over to the four apartments. The new owner uses our software. He told me that the search is slow.', 'phone'),
       line('hollis', 'What did you say?', 'phone'),
       owner(s, s.chosen?.id === 'b1' ? 'I gave him the phone number of the man with the lunch.' : 'I wrote it down. Then I remembered that I do not have to.', 'phone'),
     ],
-    leak: (s) => [owner(s, 'A landlord in Macon called to ask if his price goes up under the new people. I asked him, which new people? He read me the name.', 'phone'), line('renata', 'Then we write to all of them today. Prices stay, the name stays, and here is who to call.')],
+    leak: (s) => [owner(s, 'A landlord in Macon called to ask if his price goes up under the new people. I asked him, which new people? He read me the name.', 'phone'), line('renata', 'Then we write to all of them today. Nothing has been sold, their contracts stay as they are, and here is who to call.')],
   },
 };

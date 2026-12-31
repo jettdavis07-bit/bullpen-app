@@ -24,7 +24,7 @@ const talker: Step = {
   id: 'meet.talker', stage: 'meetings', title: 'Who answers the questions',
   arrive: (s) => { s.day += 1; },
   lines: (s) => [
-    line('dana', 'The accountants have forty questions, and they would like a person to go with them. Not a file.'),
+    line('dana', 'The accountants have forty questions, and they would like a person to go with them. Not a file. Question one is whether the company has been taking the boat and the hunting lease off its taxes. It hardly ever may.'),
     owner(s, 'I will do it. I know where everything is. I put it there.', 'phone'),
     karen(s, 'Dad told the last people who asked about the boat which boat they meant.', 'phone'),
     line('renata', 'One of them talks. Which one?'),
@@ -67,7 +67,7 @@ export const boat: Spec = {
   snag: {
     name: 'the nephew’s restaurant', yearly: 0, once: 1.4, shows: 'close',
     told: 'In 2021 Stan signed a paper at the bank. If his nephew’s barbecue restaurant in Owensboro cannot pay back its loan of $1.4m, Zielinski Air Supply will. The restaurant has been closed since August.',
-    found: 'A bank has to answer when a buyer’s lawyer asks what the company has promised. This one answered two days before signing, on one page.',
+    found: 'Before a sale the buyer’s lawyer has the company ask every bank what it owes and what it has promised to pay for others. This one answered two days before signing, on one page.',
   },
   challenge: {
     name: 'the hot summer', cut: 0.4, fair: 0.2,
@@ -78,19 +78,19 @@ export const boat: Spec = {
   season: [0.86, 0.84, 0.86, 0.9, 0.93, 0.97, 1.03, 1.08, 1.12, 1.14, 1.15, 1.12], onTheDay: 1.08,
   luck: { leak: 0.4, close: 0.84, goal: 0.5, shares: 0.05, drops: null },
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { asks: 45, needs: 35, certain: 0.95, risk: 'It has the money.', promise: 'It has a president already. Karen would be thanked and paid for a year.', notes: [{ label: 'Why it would buy', value: 'It has 95 branches to the north of here and none in Indiana.' }, { label: 'What could stop it', value: 'One of the brands on our shelves does not sell to it.' }] },
+    b1: { asks: 45, needs: 35, certain: 0.95, risk: 'It has the money. One of our brands does not sell to it, and could leave us after the sale.', promise: 'It has a president already. Karen would be thanked and paid for a year.', notes: [{ label: 'Why it would buy', value: 'It has 95 branches to the west of here and none in Indiana.' }, { label: 'What could stop it', value: 'One of the brands on our shelves does not sell to it.' }] },
     b2: { asks: 60, needs: 45, certain: 0.93, risk: 'It has the money. It also has a committee for everything.', promise: 'It would keep Karen and the branches, and change the sign.', notes: [{ label: 'Why it would buy', value: 'It sells wire to the same contractors and has no air conditioners.' }, { label: 'What could stop it', value: 'It is more than twenty times our size, and nobody there is in a hurry.' }] },
     b3: { asks: 60, needs: 45, certain: 0.8, risk: 'It needs its lenders, and they will read the list of add-backs too.', promise: 'It would keep Karen and give her a second company to run.', form: { kind: 'later', part: 0.2, odds: 0.5, years: 1, goal: 'EBITDA reaches $12m next year' }, notes: [{ label: 'Why it would buy', value: 'It owns a company that sells shingles, and the same builders buy both.' }, { label: 'What could stop it', value: 'Its lenders go by the lowest EBITDA anybody shows them.' }] },
     b4: { letter: 'range', certain: 0.93, promise: 'It would keep the branches and run them from North Carolina.', keeps: false, notes: [{ label: 'Why it would buy', value: 'It wants to be in the Midwest, and this is the Midwest.' }, { label: 'What could stop it', value: 'It bought two companies last year and is still unpacking.' }] },
     b5: { needs: 40, certain: 0.97, promise: 'It would keep Karen, the name and the doughnuts.', notes: [{ label: 'Why it would buy', value: 'People will need cold air in twenty years.' }, { label: 'What could stop it', value: 'Price. It leaves early when others get excited.' }] },
-    b6: { letter: 'shares only', certain: 0.86, notes: [{ label: 'Why it would buy', value: 'It would buy this one and then a parts dealer in the next city.' }, { label: 'What could stop it', value: 'Its return comes out of EBITDA, so every add-back is an argument.' }] },
+    b6: { name: 'Old Cannery Capital', what: 'Old Cannery Capital is a private equity fund that has not owned a company in this industry yet.', letter: 'shares only', certain: 0.86, notes: [{ label: 'Why it would buy', value: 'It would buy this one and then a parts dealer in the next city.' }, { label: 'What could stop it', value: 'Its return comes out of EBITDA, so every add-back is an argument.' }] },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   more: [{ before: 'meet.asked', step: talker }],
   words: {
     'call.owner': (s) => [
       line('hollis', 'Stan Zielinski. We met on a boat. It is a nice boat. I did not know then who was paying for it.', 'room'),
       owner(s, 'My father started with one van and a ladder. I have fourteen branches. When it is a hundred degrees and somebody’s mother cannot breathe, a man drives to one of my counters at six in the morning, and we have the part.', 'phone'),
-      owner(s, 'Karen runs it now. She runs it better than I did, and she tells me so. I want to sell while people still laugh at my jokes.', 'phone'),
+      owner(s, 'Karen runs it now. She runs it better than I did, and she tells me so. Whoever buys it has to keep her. I want to sell while people still laugh at my jokes.', 'phone'),
       line('renata', 'Is there anything in the books that a stranger would not understand?', 'phone'),
       owner(s, 'Everything is in the books. That is the beauty of it. I made a list for you, with the boat and so on.', 'phone'),
       line('renata', 'And anything that is not in the books?', 'phone'),
@@ -107,7 +107,7 @@ export const boat: Spec = {
       line('dana', `It is all true. That is one question. The other one is whether the next owner has to pay it again. At ${s.base.multiple}x, the whole list is worth more than ${$(25, 0)}.`),
       line('renata', 'One bad line makes them read the good ones twice. Which ones go in?'),
     ],
-    'call.addbacks:after': (s) => [line('dana', `Then the book says ${$(s.shown)}. I will need a paper for every line. For the boat I will need the logbook.`)],
+    'call.addbacks:after': (s) => [line('dana', `Then the book says ${$(s.shown)}. I will need a paper for every line.${s.kept.includes('boat') ? ' For the boat I will need the logbook.' : ''}`)],
     'pitch.number': (s) => [
       owner(s, 'My brother-in-law sold his car wash for twelve times. So I took twelve times my number. It comes to a hundred and forty-six.', 'phone'),
       line('hollis', 'That is a car wash, and it was his number. Give Stan ours, and show him where it comes from.'),
@@ -121,7 +121,7 @@ export const boat: Spec = {
       owner(s, 'He will pay it back. He is a good kid. He is forty-four.', 'phone'),
       line('renata', 'Do we say it?'),
     ],
-    'papers.snag:early': (s) => [owner(s, 'All right. I called him. He cried, and then I cried, and then he sent me the papers.', 'phone'), line('dana', 'It goes in with the debts, at $1.4m. That is where a buyer would put it.')],
+    'papers.snag:early': (s) => [owner(s, 'All right. I called him. He cried, and then I cried, and then he sent me the papers.', 'phone'), line('dana', 'It counts like a debt, at $1.4m. Every buyer will take it off its price, so they may as well do it with our page.')],
     'papers.snag:never': (s) => [owner(s, 'Good. My sister does not know either.', 'phone'), line('hollis', 'The bank knows, Stan.', 'phone')],
     'buyers.list': (s) => [
       owner(s, 'Call everybody. The more the merrier. I will take them all out on the lake.', 'phone'),

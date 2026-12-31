@@ -23,7 +23,7 @@ export function pastRange(b: Base): Range {
 export const fairOf = (s: State): number => s.base.worth.ev + (s.shown - s.base.ebitda) * s.base.multiple;
 const tidy = (x: number): number => roundStep(x, x > 200 ? 5 : 1);
 
-const peerPage = (b: Base): Block => ({ type: 'table', head: ['', 'Revenue', 'Growth', 'Margin', 'EV/EBITDA', 'Debt/EBITDA'], rows: peersOf(b.company).map((p) => [p.company.name, $(p.revenue, 0), pct(p.growth, 0), pct(p.margin, 0), times(p.evEbitda), times(p.debtToEbitda)]) });
+const peerPage = (b: Base): Block => ({ type: 'table', head: ['', 'Revenue', 'Growth', 'Margin', 'EV/EBITDA', 'Debt/EBITDA'], rows: peersOf(b.company).map((p) => [p.company.name, $(p.revenue, 0), pct(p.growth, 0), pct(p.margin, 0), times(p.evEbitda), times(p.debtToEbitda)]), note: peersOf(b.company).filter((p) => /^It has agreed to be bought/.test(p.why)).map((p) => `**${p.company.name}.** ${p.why.split('. ')[0]}.`).join(' ') || undefined });
 /** With what there is to say against some of them, because a price without its story misleads. */
 const dealPage = (b: Base): Block => { const all = pastDealsOf(b.company), odd = all.filter((d) => d.careful); return { type: 'table', head: ['Company sold', 'When', 'Buyer', 'Price', 'EV/EBITDA'], rows: all.map((d) => [d.target, dateOf(d.date), d.buyer, $(d.ev, 0), times(d.evEbitda)]), ...(odd.length ? { note: odd.map((d) => `**${d.target}.** ${d.careful}`).join(' ') } : {}) }; };
 /** What the EBITDA in the book comes to at the multiple of the business, and why that multiple is not the one of its peers. */
@@ -91,7 +91,7 @@ export const pitch: Step[] = [
       line('hollis', 'I once told a man forty million over lunch. He had spent it by dinner. When the letters said thirty-four, he looked at me as if I had taken six out of his coat.'),
       line('renata', 'Other banks are talking to them too, and one of them will say something bigger. Give me a range. Top and bottom. You will be hearing it again.'),
     ]),
-    papers: (s) => [{ id: 'field', kind: 'page', title: 'Four ways to look at it', blocks: [{ type: 'chart', chart: field4(s) }, { type: 'text', text: placeOf(s) }] }],
+    papers: (s) => [{ id: 'field', kind: 'page', title: 'What it could be worth', blocks: [{ type: 'chart', chart: field4(s) }, { type: 'text', text: placeOf(s) }] }],
     ask: (s) => {
       const fair = fairOf(s), size = fair > 200 ? 5 : 1, { debt, cash } = s.base, past = pastRange(s.base), to = (k: number): number => roundStep(fair * k, size), top = past.high * s.shown, bottom = past.low * s.shown;
       return {
@@ -107,14 +107,14 @@ export const pitch: Step[] = [
         },
       };
     },
-    tries: (s) => { const fair = fairOf(s), size = fair > 200 ? 5 : 1, at = (a: number, b: number): { scene: string; values: Record<string, number> } => ({ scene: 'pitch.number', values: { low: roundStep(fair * a, size), high: roundStep(fair * b, size) } }); return [at(0.95, 1.1), at(1.2, 1.4), at(0.72, 0.85)]; },
+    tries: (s) => { const fair = fairOf(s), size = fair > 200 ? 5 : 1, at = (a: number, b: number): { scene: string; values: Record<string, number> } => ({ scene: 'pitch.number', values: { low: roundStep(fair * a, size), high: roundStep(fair * b, size) } }); return [at(0.95, 1.1), at(0.72, 0.85)]; },
     usual: (s) => { const fair = fairOf(s), size = fair > 200 ? 5 : 1; return { scene: 'pitch.number', values: { low: roundStep(fair * 0.95, size), high: roundStep(fair * 1.1, size) } }; },
     then: (s, m) => {
       const { low, high } = m.values!, ratio = (low + high) / 2 / fairOf(s), who = s.spec.client.short;
       s.told = { low, high }; s.notes.ratio = ratio;
       if (ratio > 1.14) { effect(s, 'trust', 6, () => `${who} liked that number.`); after(s, 'pitch.number:high', () => [line('renata', 'We have the mandate. You also have a number to live up to.')]); }
-      else if (ratio < 0.92) { effect(s, 'trust', -9, () => `Another bank had said more, and ${who} asked why.`); after(s, 'pitch.number:low', () => [line('renata', 'They signed with us because Hollis asked them to. Low is safe for us. It is not advice.')]); }
-      else { effect(s, 'trust', 3, () => `${who} asked where the number came from, and you could say.`); after(s, 'pitch.number:fair', () => [line('hollis', 'You showed them where it came from. That is the part they will remember when somebody waves a bigger one at them.')]); }
+      else if (ratio < 0.92) { effect(s, 'trust', -9, () => `${who} had expected more, and asked why.`); after(s, 'pitch.number:low', () => [line('renata', 'They signed with us because Hollis asked them to. Low is safe for us. It is not advice.')]); }
+      else { effect(s, 'trust', 3, () => `${who} asked where the number came from, and you could say.`); after(s, 'pitch.number:fair', () => [line('hollis', 'You showed them where it came from. That is the part they will remember when somebody waves a bigger one at them.')]); } after(s, 'pitch.number:tax', () => [line('dana', 'That was before tax. The company pays its own taxes, so a sale of everything it owns would be taxed twice, once in the company and again when the money reaches the owners. So we ask every buyer for a price for the shares.')]);
     },
     did: (_, m) => `You said ${$(m.values!.low)} to ${$(m.values!.high)}.`,
     instead: (_, m) => `Say ${$(m.values!.low)} to ${$(m.values!.high)}.`,
