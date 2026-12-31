@@ -210,7 +210,7 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
         {t?.bar && !touch && under && <div class="sh-under">{under}</div>}
       </div>
       {marks.length > 0 && <div class="sh-line">{pen}</div>}
-      <GridView s={s} label={label} marks={marks} touch={touch} sizes={sizes} keyboard={keyboard} input={input} focus={focus} under={t?.bar ? null : under} floor={touch && t ? innerHeight - lift - strip : Infinity} word={word} />
+      <GridView s={s} label={label} marks={marks} touch={touch} mac={mac} sizes={sizes} keyboard={keyboard} input={input} focus={focus} give={give} under={t?.bar ? null : under} floor={touch && t ? innerHeight - lift - strip : Infinity} word={word} />
       {s.ribbon && <Ribbon path={s.ribbon} press={(k) => { press(s, k, {}); focus(); }} />}
       {s.ask?.kind === 'letters' && <Letters s={s} focus={focus} />}
       {touch && t && <Strip s={s} hold={hold} lift={lift} keyboard={keyboard} setKeyboard={setKeyboard} input={() => (t.bar ? bar.current : input.current)} focus={focus}>{under}</Strip>}
