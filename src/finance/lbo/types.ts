@@ -98,7 +98,7 @@ export type CovenantKind = 'leverage' | 'senior' | 'coverage' | 'fixedCharge';
 /** A promise to lenders, checked every year. A most for the two leverage tests, a least for the two coverage tests. */
 export interface Covenant { kind: CovenantKind; limit: ByYear }
 
-/** The company borrows again and pays the money out to its owners at the end of a year. An exit in that same year goes ahead without it. */
+/** The company borrows again at the end of a year, brings its cash back to the minimum if it has to, and pays the rest out to its owners. An exit in that same year goes ahead without it. */
 export interface Recap {
   year: number;
   /** Total debt afterwards, in turns of that year’s EBITDA. */
@@ -190,6 +190,8 @@ export interface LoanYear {
   unused: number;
   /** The extra for repaying early. */
   premium: number;
+  /** Interest and repayments from this year and the years before that the company had no cash for. They count as paid above, and the lender is still owed them. Zero in a healthy deal. */
+  late: number;
 }
 
 export interface Stats {
@@ -211,7 +213,7 @@ export interface CovenantTest {
   limit: number;
   actual: number | null;
   ok: boolean;
-  /** How far EBITDA can fall before the promise is broken: 0.2 is 20%. Negative once it is broken, null when EBITDA is not above zero. */
+  /** How far EBITDA can fall before the promise is broken, with debt, interest and tax as they are: 0.2 is 20%. Negative once it is broken, null when EBITDA is not above zero. `roomIn` runs the year again instead. */
   headroom: number | null;
 }
 
@@ -254,7 +256,8 @@ export interface YearRow {
   /** Repaid early out of spare cash, the revolver included. */
   swept: number;
   drawn: number;
-  recap: { borrowed: number; fees: number; dividend: number } | null;
+  /** What the new loan brings in, and where it goes: to the banks, into the company to bring cash back to its minimum, and the rest to the owners. */
+  recap: { borrowed: number; fees: number; filled: number; dividend: number } | null;
   /** At the end of the year. */
   cash: number;
   /** How far cash is below the minimum with the revolver fully drawn. Zero in a healthy year. */
@@ -290,15 +293,19 @@ export interface Exit {
   ev: number;
   fees: number;
   debt: number;
+  /** Interest and repayments from years when the company ran out of cash. Lenders are owed these on top of the loans. */
+  overdue: number;
   /** Paid to repay loans early. Less than the full amount, or nothing, when there is not enough to go round. */
   premium: number;
+  /** The rest of that amount, which lenders do not get. */
+  missed: number;
   /** Below zero when the company spent more than it had in the years before. */
   cash: number;
   /** What the holders share. Never below zero. */
   equity: number;
-  /** The part of the debt that lenders do not get back. A premium they miss is not in it. */
+  /** The part of the loans and of what is overdue that lenders do not get back. A premium they miss is not in it. */
   lost: number;
-  /** Bills from years when the company ran out of cash, as far as the sale does not cover them either. They come behind the lenders and before the owners. */
+  /** Other bills from years when the company ran out of cash, as far as the sale does not cover them either. They come behind the lenders and before the owners. */
   unpaid: number;
   /** Everybody with a claim on the equity. Their proceeds add up to it. */
   holders: Holder[];

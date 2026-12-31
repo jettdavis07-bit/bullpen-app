@@ -52,7 +52,7 @@ const LINES = [
   'revenue', 'ebitda', 'managementFee', 'depreciation', 'amortization', 'ebit', 'interest', 'pik', 'feeCost', 'premium', 'interestIncome', 'preTax', 'tax', 'deferredTax', 'netIncome', 'capex', 'workingCapital', 'freeCash',
   'acquisitions', 'borrowed', 'required', 'swept', 'drawn', 'cash', 'short', 'debt', 'losses', 'putOff', 'deducted',
 ] as const;
-interface Row extends Record<(typeof LINES)[number], number> { year: number; /** Without the add-ons. */ own: { revenue: number; ebitda: number }; recap: { borrowed: number; fees: number; dividend: number } | null; loans: LoanRow[]; /** Assets less everything with a claim on them. */ gap: number }
+interface Row extends Record<(typeof LINES)[number], number> { year: number; /** Without the add-ons. */ own: { revenue: number; ebitda: number }; recap: { borrowed: number; fees: number; filled: number; dividend: number } | null; loans: LoanRow[]; /** Assets less everything with a claim on them. */ gap: number }
 
 /** The day of the deal. */
 function begin(d: LboInput) {
@@ -146,8 +146,11 @@ function live(d: LboInput, n: number, recapLast = true): { rows: Row[]; loans: L
     if (d.recap && d.recap.year === year && (recapLast || year < n)) {
       const t: Tranche = d.recap.loan, more = Math.max(0, d.recap.leverage * ebitda - total(loans.map((l) => l.owed))), fee = (t.fee ?? 0) * more, oid = (t.discount ?? 0) * more;
       loans.push({ t, face: more, owed: more, since: year, fee, oid });
-      row.recap = { borrowed: more, fees: fee + oid, dividend: more - fee - oid };
-      books.costs += fee + oid; books.equity -= more - fee - oid;
+      // The new money first brings cash back to its minimum, and only the rest goes to the owners
+      const kept = Math.min(more - fee - oid, Math.max(0, day.min - books.cash)), out = more - fee - oid - kept;
+      row.recap = { borrowed: more, fees: fee + oid, filled: kept, dividend: out };
+      books.cash += kept; row.cash = books.cash; row.short = Math.max(0, day.min - books.cash);
+      books.costs += fee + oid; books.equity -= out;
     }
     row.debt = total(loans.map((l) => l.owed));
     row.gap = books.cash + books.workingCapital + books.assets + books.intangibles + books.goodwill + books.costs + books.deferredHeld - row.debt - books.deferredOwed - books.equity;
@@ -160,13 +163,22 @@ function live(d: LboInput, n: number, recapLast = true): { rows: Row[]; loans: L
 /** A sale at the end of year `k`. */
 function leave(d: LboInput, k: number, multiple: number) {
   const day = begin(d), { rows, loans } = live(d, k, false), last = rows[k - 1], ev = Math.max(0, multiple * last.ebitda), fees = (d.exit?.fees ?? 0) * ev;
-  const due = loans.map((l) => l.owed), call = loans.map((l) => l.owed * (l.t.kind === 'revolver' ? 0 : l.t.call?.[k - l.since - 1] ?? 0)), owed = total(due);
+  // A lender is paid out of what is left after tax and spending. In a year when that is too little, whoever is paid last goes without first. When cash comes back, the first in line catches up first
+  const isSenior = (l: Loan): boolean => l.t.senior ?? SENIOR.includes(l.t.kind), queue = [...loans.keys()].filter((i) => isSenior(loans[i])).concat([...loans.keys()].filter((i) => !isSenior(loans[i]))), wait = loans.map(() => 0), waits: number[][] = [];
+  let dry = 0;
+  for (const y of rows) {
+    let change = Math.max(0, -y.cash) - dry; dry += change;
+    if (change > 0) for (const i of [...queue].reverse()) { const l = y.loans[i], x = l ? Math.min(change, l.interest + l.unused + l.required) : 0; wait[i] += x; change -= x; }
+    else for (const i of queue) { const x = Math.min(-change, wait[i]); wait[i] -= x; change += x; }
+    waits.push([...wait]);
+  }
+  const due = loans.map((l, i) => l.owed + wait[i]), call = loans.map((l) => l.owed * (l.t.kind === 'revolver' ? 0 : l.t.call?.[k - l.since - 1] ?? 0)), owed = total(loans.map((l) => l.owed));
   // The loans are paid first, senior ones before the rest and each in the order of the list. The premiums come next in the same order, then the bills of years when cash ran out
   let purse = ev - fees + Math.max(0, last.cash);
-  const got = loans.map(() => 0), early = loans.map(() => 0), bills = Math.max(0, -last.cash);
+  const got = loans.map(() => 0), early = loans.map(() => 0), bills = Math.max(0, -last.cash) - total(wait), gives = loans.map((l) => (l.face > 0 ? l.t.warrants ?? 0 : 0));
   for (const [claims, paid] of [[due, got], [call, early]]) for (const senior of [true, false]) loans.forEach((l, i) => { if ((l.t.senior ?? SENIOR.includes(l.t.kind)) === senior) { paid[i] = Math.min(claims[i], purse); purse -= paid[i]; } });
   const premium = total(early), settled = Math.min(bills, purse), equity = purse - settled;
-  const warrantShare = total(loans.map((l) => l.t.warrants ?? 0)), warrants = warrantShare * equity, rest = equity - warrants, into = day.sponsor + day.rollover;
+  const warrantShare = total(gives), warrants = warrantShare * equity, rest = equity - warrants, into = day.sponsor + day.rollover;
   const dividends = rows.map((y) => y.recap?.dividend ?? 0), paid = total(dividends), part = into === 0 ? 0 : day.sponsor / into;
   // Options by counting shares: a thousand for the owners, the options on top, and what their holders would pay buys shares back at the price of the sale
   const o = d.management?.options;
@@ -185,16 +197,16 @@ function leave(d: LboInput, k: number, multiple: number) {
   flows[k] += before - ratchet;
   const banks = loans.map((l, i) => {
     const f = new Array<number>(k + 1).fill(0);
-    let lent = l.since === 0 ? begin(d).loans[i].face - l.oid : l.face - l.oid, back = got[i] + early[i] + (l.t.warrants ?? 0) * equity;
+    let lent = l.since === 0 ? begin(d).loans[i].face - l.oid : l.face - l.oid, back = got[i] + early[i] + gives[i] * equity;
     f[l.since] -= lent; f[k] += back;
     for (const y of rows) {
       if (y.year <= l.since) continue;
-      const r = y.loans[i], home = r.interest + r.unused + r.required + r.swept + r.premium;
+      const r = y.loans[i], home = r.interest + r.unused + r.required + r.swept + r.premium - waits[y.year - 1][i] + (waits[y.year - 2]?.[i] ?? 0);
       f[y.year - 1] -= r.topUp; f[y.year] += home - r.drawn; lent += r.topUp + r.drawn; back += home;
     }
     return { id: l.t.id, lent, back, lost: due[i] - got[i], flows: f };
   });
-  return { ev, fees, owed, premium, cash: last.cash, equity, lost: owed - total(got), unpaid: bills - settled, warrants, options, ratchet, rollover: owners * (1 - part), sponsor: before - ratchet, flows, back: total(flows) + day.sponsor, banks, rows, day };
+  return { ev, fees, owed, premium, cash: last.cash, equity, lost: total(due) - total(got), unpaid: bills - settled, warrants, options, ratchet, rollover: owners * (1 - part), sponsor: before - ratchet, flows, back: total(flows) + day.sponsor, banks, rows, day };
 }
 /** What flows are worth today at a rate. */
 const worthAt = (flows: readonly number[], rate: number): number => total(flows.map((x, i) => x / (1 + rate) ** i));
@@ -601,14 +613,15 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
   // Right: about 77x. Null means that no price is low enough, and here nearly every price is.
   it('2. solveEntry finds no price when the most to pay is above its range', () => { expect(solveEntry(recovering, 0.15)).not.toBeNull(); });
 
-  // 3. Lenders cannot lose more than they are owed. The cash the company was short in the years before is not theirs.
+  // 3. Lenders cannot lose more than they are owed: the loan, and the interest and repayments of the years when the company had no cash for them. What it could not pay to others is not theirs.
   const ruined = runLbo({ ...g, minCash: 5, debt: [lend('termB', { turns: 4 })], plan: { years: 5, growth: 0, margin: [-0.05, -0.05, 0.2], capex: 0.03, depreciation: 0.03 }, exit: { year: 2 } });
   it('3. sets the scene: a loan of 392, a business that is worth nothing, and cash below zero', () => {
     expect(ruined.exit).toMatchObject({ debt: 392, ev: 0, premium: 0 });
     expect(ruined.exit.cash).toBeLessThan(-100);
-    expect(lenders(ruined)[0].lost).toBeCloseTo(392, 8);
+    // Interest of 32 and 31.68 on 400 and 396, and 4 repaid each year
+    expect(ruined.exit.overdue).toBeCloseTo(71.68, 8); expect(lenders(ruined)[0].lost).toBeCloseTo(392 + 71.68, 8);
   });
-  it('3. the exit says lenders lose 539 on a loan of 392', () => { expect(ruined.exit.lost).toBeLessThanOrEqual(ruined.exit.debt + 1e-9); });
+  it('3. the exit says lenders lose 539 on a loan of 392', () => { expect(ruined.exit.lost).toBeLessThanOrEqual(ruined.exit.debt + ruined.exit.overdue + 1e-9); expect(ruined.exit.unpaid).toBeCloseTo(-ruined.exit.cash - ruined.exit.overdue, 8); });
 
   // 4. The pencil blames interest that moves with the debt, when the debt never moves.
   const floating = paperLbo({ ...g, debt: [lend('termB', { turns: 4, fee: 0, repay: 0, sweep: false })], plan: plan({ baseRate: [0.01, 0.03, 0.05, 0.07, 0.08] }) });

@@ -90,19 +90,24 @@ export interface Estimate {
   off: number;
   steps: Working[];
 }
-/** The IRR the way someone does it at a table: take the two pairs you know on either side and go part of the way between them. For 0.5x to 10x. */
+/**
+ * The IRR the way someone does it at a table: take the two pairs you know on either side and go part of the way between them. For 0.5x to 10x.
+ * Over more than a year the real curve runs above that straight line, so where the line ends up low, the estimate is the next whole percent.
+ */
 export function estimateIrr(multiple: number, years: number): Estimate {
   need(multiple >= PEGS[0] && multiple <= PEGS[PEGS.length - 1], `The shortcuts run from ${times(PEGS[0])} to ${times(PEGS[PEGS.length - 1])}.`);
   const exact = irrFrom(multiple, years), known = (m: number) => roundTo(irrFrom(m, years), 2);
   const hi = PEGS.find((m) => m >= multiple)!, lo = PEGS[Math.max(0, PEGS.indexOf(hi) - 1)], end = work('Exactly', exact, 'pct', `A calculator says ${rate(exact)}.`);
-  if (hi === multiple) return { irr: known(hi), exact, off: known(hi) - exact, steps: [work('Know it', known(hi), 'pct', `${times(hi)} ${inYears(years)} is one to know: about ${whole(known(hi))}.`), end] };
-  const part = (multiple - lo) / (hi - lo), guess = roundTo(lerp(known(lo), known(hi), part), 2);
+  // Money back is no return in any number of years, and over one year the gain is the return
+  const about = (m: number): string => (m === 1 || years === 1 ? 'is' : 'is about'), over = (m: number): string => (m === 1 ? `${times(m)} is 0%, however long it takes` : `${times(m)} ${inYears(years)} ${about(m)} ${whole(known(m))}`);
+  if (hi === multiple) return { irr: known(hi), exact, off: known(hi) - exact, steps: [work('Know it', known(hi), 'pct', hi === 1 ? `${over(hi)}.` : `${times(hi)} ${inYears(years)} is one to know: ${years === 1 ? '' : 'about '}${whole(known(hi))}.`), end] };
+  const part = (multiple - lo) / (hi - lo), line = lerp(known(lo), known(hi), part), near = roundTo(line, 2), up = near < line - 1e-9 && years > 1 && near + 0.01 - exact < exact - near, guess = up ? roundTo(near + 0.01, 2) : near;
   return {
     irr: guess, exact, off: guess - exact,
     steps: [
-      work('Below', known(lo), 'pct', `${times(lo)} ${inYears(years)} is about ${whole(known(lo))}.`),
-      work('Above', known(hi), 'pct', `${times(hi)} is about ${whole(known(hi))}.`),
-      work('Between', guess, 'pct', `${times(multiple)} is ${whole(part)} of the way from one to the other, so about ${whole(guess)}.`),
+      work('Below', known(lo), 'pct', `${over(lo)}.`),
+      work('Above', known(hi), 'pct', lo === 1 ? `${over(hi)}.` : `${times(hi)} ${about(hi)} ${whole(known(hi))}.`),
+      work('Between', guess, 'pct', `${times(multiple)} is ${whole(part)} of the way from one to the other, ${up ? `which makes ${say(line, 'pct', 1)}. The real curve runs a little above that straight line, so say ${whole(guess)}` : `so ${years === 1 ? '' : 'about '}${whole(guess)}`}.`),
       end,
     ],
   };

@@ -19,7 +19,7 @@ export const POINTS = 'An IRR within one point counts.';
 export function toIrr(moic: number, years: number): Step[] {
   const between = estimateIrr(roundTo(moic, 6), years).steps, round = roundTo(Math.round(moic * 2) / 2, 1), known = Math.abs(moic - round) < 0.02 ? estimateIrr(round, years).steps : [];
   // A multiple that is almost one of the pairs is that pair, and there is nothing to share out between two of them
-  return (known.length === 2 ? [known[0], between[between.length - 1]] : between).map((s) => step(s.say.replace(' is about 0%', ' is 0%')));
+  return (known.length === 2 ? [known[0], between[between.length - 1]] : between).map((s) => step(s.say));
 }
 
 /** A deal told by its two ends: what it was bought and sold for, and what it owed on both days. */

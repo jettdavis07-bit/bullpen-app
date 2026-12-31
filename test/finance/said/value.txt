@@ -1785,8 +1785,10 @@
     (1 more like those above)
 
   9.9, 1
-    Below, 400.0%: 5x in 1 year is about 400%.
-    (3 more like those above)
+    Below, 400.0%: 5x in 1 year is 400%.
+    Above, 900.0%: 10x is 900%.
+    Between, 890.0%: 9.9x is 98% of the way from one to the other, so 890%.
+    (1 more like those above)
 
 == returns.explainIrr
 

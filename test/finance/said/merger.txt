@@ -868,40 +868,39 @@
 
 == structure.assetOrStock
 
-  {"price":80,"assetBasis":20,"stockBasis":0,"discountRate":0.1}
-    say: Selling the assets works for both. The sellers need $78.7m, and the buyer can pay up to $88.7m. At $83.7m, both are better off than with the shares at $80m.
+  {"seller":"cCorp","price":80,"assetBasis":20,"stockBasis":0,"discountRate":0.1}
+    say: A stock deal is better. The sellers would need $100m for the assets to keep as much, and the buyer can pay no more than $88.7m.
     Tax on the shares: The owners paid nothing for the shares, so the gain is $80m. Tax at 20% is $16m.
     Tax on the company: The tax return still carries the assets at $20m, so the company has a gain of $60m. Tax at 25% is $15m.
+    Tax on its owners: $65m is left for the owners, who paid nothing for their shares. Tax at 20% on their gain of $65m is $13m.
     Kept from selling the shares for $80m, $64.0m: The owners paid nothing for the shares, so the gain is $80m. Tax at 20% is $16m. The sellers keep $64m.  [$80m - $16m = $64m]
-    Kept from selling the assets for $80m, $65.0m: The tax return still carries the assets at $20m, so the company has a gain of $60m. Tax at 25% is $15m. The sellers keep $65m.  [$80m - $15m = $65m]
-    Seller’s least for the assets, $78.7m: To keep the same $64m, the sellers need $78.7m for the assets.
+    Kept from selling the assets for $80m, $52.0m: The tax return still carries the assets at $20m, so the company has a gain of $60m. Tax at 25% is $15m. $65m is left for the owners, who paid nothing for their shares. Tax at 20% on their gain of $65m is $13m. The sellers keep $52m.  [$80m - $15m - $13m = $52m]
+    Seller’s least for the assets, $100.0m: To keep the same $64m, the sellers need $100m for the assets.  [($80m - 25% * $20m) // (1 - 25%) = $100m]
     Step-up, $60.0m: If the buyer buys the assets for $80m, its tax return starts from there in place of $20m, so it can deduct $60m more.  [$80m - $20m = $60m]
     Tax saved each year, $1.0m: The deductions are spread over 15 years. At a tax rate of 25% they save $1m a year.  [25% * $60m // 15 = $1m]
     Worth to the buyer, $7.6m: Discounted at 10%, those savings are worth $7.6m today. That is 12.7% of the step-up.
     Buyer’s most for the assets, $88.7m: The buyer is as well off paying $88.7m for the assets as $80m for the shares.  [($80m - 12.7% * $20m) // (1 - 12.7%) = $88.7m]
 
-  {"price":50,"assetBasis":80,"stockBasis":60,"discountRate":0.1}
-    say: A stock deal is better. The sellers would need $50m for the assets to keep as much, and the buyer can pay no more than $45.6m.
+  {"seller":"cCorp","price":50,"assetBasis":80,"stockBasis":60,"discountRate":0.1}
     Kept from selling the shares for $50m, $50.0m: There is no gain, so there is no tax. The sellers keep $50m.
     Kept from selling the assets for $50m, $50.0m: There is no gain, so there is no tax. The sellers keep $50m.
     Seller’s least for the assets, $50.0m: Selling the assets costs no extra tax, so the sellers need no more than $50m for them.
     Step-up, ($30.0m): The tax return carries the assets at $30m more than the price, so a buyer of the assets would lose deductions.
-    (1 more like those above)
+    (2 more like those above)
 
-  {"price":40,"assetBasis":40,"stockBasis":40,"discountRate":0.1}
+  {"seller":"cCorp","price":40,"assetBasis":40,"stockBasis":40,"discountRate":0.1}
     say: It makes no difference. The sellers need $40m for the assets, and that is also the most the buyer can pay.
     Step-up, $0.0m: The tax return already carries the assets at the price, so buying them gives the buyer nothing more to deduct.
     (4 more like those above)
 
   {"seller":"cCorp","price":60,"assetBasis":0,"stockBasis":0,"discountRate":0.1}
     Tax on the company: The tax return still carries the assets at nothing, so the company has a gain of $60m. Tax at 25% is $15m.
-    Tax on its owners: $45m is left for the owners, who paid nothing for their shares. Tax at 20% on their gain of $45m is $9m.
-    Seller’s least for the assets, $80.0m: To keep the same $48m, the sellers need $80m for the assets.  [($60m - 25% * $0m) // (1 - 25%) = $80m]
     Step-up, $60.0m: If the buyer buys the assets for $60m, its tax return starts from there in place of nothing, so it can deduct $60m more.
-    (7 more like those above)
+    (9 more like those above)
 
-  {"price":100,"assetBasis":40,"stockBasis":40,"discountRate":0.1,"buyerRate":0}
+  {"seller":"cCorp","price":100,"assetBasis":40,"stockBasis":40,"discountRate":0.1,"buyerRate":0}
     Tax on the shares: The owners paid $40m for the shares, so the gain is $60m. Tax at 20% is $12m.
+    Tax on its owners: $85m is left for the owners, who paid $40m for their shares. Tax at 20% on their gain of $45m is $9m.
     Worth to the buyer, $0.0m: The buyer pays no tax, so the deductions save it nothing.
     (7 more like those above)
 
@@ -912,8 +911,7 @@
     (5 more like those above)
 
   {"seller":"cCorp","price":80,"assetBasis":20,"stockBasis":10,"discountRate":0.1}
-    Tax on its owners: $65m is left for the owners, who paid $10m for their shares. Tax at 20% on their gain of $55m is $11m.
-    (10 more like those above)
+    (11 more like those above)
 
   {"seller":"subsidiary","price":50,"assetBasis":200,"stockBasis":0,"discountRate":0}
     say: A stock deal is better. The parent would need $37.5m for the assets to keep as much, and the buyer would pay nothing for them.
@@ -935,9 +933,10 @@
     (7 more like those above)
 
   {"seller":"sCorp","price":40,"assetBasis":0,"stockBasis":6,"recapture":10,"discountRate":0.09}
+    say: Selling the assets works for both. The sellers need $42.1m, and the buyer can pay up to $46.2m. At $44.2m, both are better off than with the shares at $40m.
     Tax on past depreciation: $10m of the gain is depreciation taken on equipment in the past. It is taxed like other income, and 37% of it is $3.7m.
     Tax on the rest: The rest of the owners’ gain is $24m. Tax at 20% is $4.8m.
-    (9 more like those above)
+    (8 more like those above)
 
   {"seller":"cCorp","price":100,"assetBasis":40,"stockBasis":40,"discountRate":0.1,"gainsRate":0}
     Tax on the shares: The owners paid $40m for the shares, so the gain is $60m. Tax at 0% is nothing.

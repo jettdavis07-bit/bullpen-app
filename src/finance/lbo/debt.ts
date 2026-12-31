@@ -60,5 +60,13 @@ export const wordFor = (t: Pick<Tranche, 'kind' | 'name'>): string => (t.name ==
 /** What it lends on day one. */
 export const amountOf = (t: Tranche, ebitda: number): number => t.amount ?? (t.turns ?? 0) * ebitda;
 export const isSenior = (t: Pick<Tranche, 'kind' | 'senior'>): boolean => t.senior ?? DEBT_KINDS[t.kind].senior;
+/** The part of the equity that comes with a loan. Nobody gives warrants for a loan of nothing. */
+export const warrantsOf = (t: Tranche, ebitda: number): number => (amountOf(t, ebitda) > 0 ? t.warrants ?? 0 : 0);
+/** Shares out a loss among lenders. Whoever is last in line bears it first: the junior ones, and of those the last in the list. */
+export function bear(loss: number, claims: readonly number[], loans: readonly Pick<Tranche, 'kind' | 'senior'>[]): number[] {
+  const out = claims.map(() => 0);
+  for (const i of loans.map((_, k) => k).sort((a, b) => Number(isSenior(loans[a])) - Number(isSenior(loans[b])) || b - a)) { out[i] = Math.min(Math.max(0, loss), claims[i]); loss -= out[i]; }
+  return out;
+}
 /** What a floating or fixed loan costs in cash when the base rate is this. */
 export const rateOf = (rate: Tranche['rate'], base: number): number => (typeof rate === 'number' ? rate : Math.max(base, rate.floor ?? 0) + rate.spread);

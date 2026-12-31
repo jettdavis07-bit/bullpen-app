@@ -89,7 +89,7 @@ describe('explaining and estimating', () => {
     const e = estimateIrr(2.2, 5);
     expect([e.irr, e.steps.map((s) => s.value)]).toEqual([0.17, [0.15, 0.2, 0.17, irrFrom(2.2, 5)]]);
     expect(e.steps[2].say).toBe('2.2x is 40% of the way from one to the other, so about 17%.');
-    expect(estimateIrr(5.33, 5).steps[2].say).toBe('5.33x is 7% of the way from one to the other, so about 39%.'); expect(estimateIrr(3, 5)).toMatchObject({ irr: 0.25 });
+    expect(estimateIrr(5.33, 5).steps[2].say).toBe('5.33x is 7% of the way from one to the other, which makes 39.3%. The real curve runs a little above that straight line, so say 40%.'); expect(estimateIrr(3, 5)).toMatchObject({ irr: 0.25 });
     expect(estimateIrr(3, 5).steps[0].say).toBe('3x in 5 years is one to know: about 25%.');
     expect(() => estimateIrr(12, 5)).toThrow('The shortcuts run from 0.5x to 10x.');
   });

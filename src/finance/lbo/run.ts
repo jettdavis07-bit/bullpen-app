@@ -4,7 +4,7 @@
  */
 import type { Rich } from '~/core/exercise';
 import { sum } from '~/core/num';
-import { amountOf, isSenior, rateOf } from './debt';
+import { amountOf, bear, isSenior, rateOf } from './debt';
 import { costsOf, horizon, marginIn } from './entry';
 import { inYear, type Covenant, type CovenantTest, type InterestLimit, type LboInput, type LoanInfo, type LoanYear, type Stats, type Tranche, type YearRow } from './types';
 
@@ -45,7 +45,8 @@ function covenant({ kind, limit: by }: Covenant, year: number, ebitda: number, s
   return { kind, limit, actual: stats[kind], ok: needed <= 1e-9 || ebitda >= needed - 1e-9, headroom: ebitda > 0 ? 1 - needed / ebitda : null };
 }
 
-export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] } {
+/** `drop` lets EBITDA come in lower in one year, by a part of it, with everything that follows from that. */
+export function project(input: LboInput, drop?: { year: number; part: number }): { loans: LoanInfo[]; years: YearRow[] } {
   const { plan = {}, debt = [], minCash = 0, addOns = [], recap, covenants = [] } = input;
   const running = debt.map((t) => start(t, amountOf(t, input.ebitda))), extra = recap ? start(recap.loan, 0, recap.year) : null;
   if (extra) running.push(extra);
@@ -54,7 +55,9 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
   const average = plan.interestOn === 'average', taxRate = plan.taxRate ?? 0.25, limit = plan.interestLimit ?? 'none', sweepShare = plan.sweep ?? 1, intangibles = plan.intangibles;
   /** What interest is charged on: the balance as the year opens, or halfway between that and how it ends. */
   const chargedOn = (opening: number, end: number): number => (average ? (opening + end) / 2 : opening);
-  let own = input.revenue, lastRevenue = input.revenue, boughtRevenue = 0, boughtEbitda = 0, cash = minCash, putOff = 0, losses = 0;
+  let own = input.revenue, lastRevenue = input.revenue, boughtRevenue = 0, boughtEbitda = 0, cash = minCash, putOff = 0, losses = 0, hole = 0;
+  /** What each lender was due and has not been paid. */
+  const late: number[] = new Array(n).fill(0);
 
   for (let year = 1; year <= horizon(input); year++) {
     // The business
@@ -68,7 +71,7 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
       acquisitions += a.multiple * a.ebitda * (1 + (a.fees ?? 0));
       if (a.borrow) { const i = running.findIndex((r) => r.t.id === a.borrow!.loan), more = a.borrow.turns * a.ebitda; topUp[i] += more; running[i].face += more; }
     }
-    const revenue = own + boughtRevenue, ebitda = own * margin + boughtEbitda, managementFee = inYear(plan.managementFee, year);
+    const revenue = own + boughtRevenue, ebitda = (own * margin + boughtEbitda) * (drop?.year === year ? 1 - drop.part : 1), managementFee = inYear(plan.managementFee, year);
     const depreciation = inYear(plan.depreciation, year) * revenue, capex = inYear(plan.capex, year) * revenue, workingCapital = inYear(plan.workingCapital, year) * (revenue - lastRevenue - acquired);
     const amortization = intangibles ? (intangibles.amount / intangibles.years) * Math.min(1, Math.max(0, intangibles.years - year + 1)) : 0, taxAmortization = intangibles?.deductible ? amortization : 0;
 
@@ -118,19 +121,26 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
     putOff += subject - deducted; losses += Math.max(0, -taxable) - usedLosses;
     const ebit = ebitda - managementFee - depreciation - amortization, feeCost = feePart + discountPart, preTax = ebit - interest - pikTotal - feeCost - premium + income, bookTax = taxRate * preTax;
     const rows: LoanYear[] = running.map((r, i) => {
-      const closing = end[i] + pik[i], row: LoanYear = { opening: r.balance, added: topUp[i] + (i === line ? drawn : 0), pik: pik[i], required: required[i], swept: swept[i], closing: closing < 1e-9 ? 0 : closing, interest: onLoans[i], unused: i === line ? unused : 0, premium: swept[i] * calls[i] };
+      const closing = end[i] + pik[i], row: LoanYear = { opening: r.balance, added: topUp[i] + (i === line ? drawn : 0), pik: pik[i], required: required[i], swept: swept[i], closing: closing < 1e-9 ? 0 : closing, interest: onLoans[i], unused: i === line ? unused : 0, premium: swept[i] * calls[i], late: 0 };
       r.balance = row.closing;
       return row;
     });
     cash = endCash;
     let total = sum(running.map((r) => r.balance)), paidOut: YearRow['recap'] = null;
     if (extra && year === extra.since) {
-      const more = Math.max(0, recap!.leverage * ebitda - total), { fee, discount } = costsOf(extra.t, more);
+      const more = Math.max(0, recap!.leverage * ebitda - total), { fee, discount } = costsOf(extra.t, more), filled = Math.min(short, Math.max(0, more - fee - discount));
       Object.assign(extra, { face: more, balance: more, fee, discount });
       rows[n - 1] = { ...rows[n - 1], added: more, closing: more };
-      paidOut = { borrowed: more, fees: fee + discount, dividend: more - fee - discount };
-      total += more;
+      // No lender pays for a dividend while the bills of the year are still open
+      paidOut = { borrowed: more, fees: fee + discount, filled, dividend: more - fee - discount - filled };
+      total += more; cash += filled; short -= filled;
     }
+
+    // When the cash is gone, the people the business cannot run without are paid first, and lenders wait, whoever is last in line longest. When cash comes back, lenders are the first to be paid what is late
+    const deeper = Math.max(0, -cash) - hole; hole += deeper;
+    if (deeper > 0) bear(deeper, rows.map((r) => r.interest + r.unused + r.required), running.map((r) => r.t)).forEach((x, i) => { late[i] += x; });
+    else if (deeper < 0) { const still = bear(sum(late) + deeper, late, running.map((r) => r.t)); still.forEach((x, i) => { late[i] = x; }); }
+    rows.forEach((r, i) => { r.late = late[i]; });
 
     // What lenders look at
     const senior = sum(running.map((r) => (r.senior ? r.balance : 0))), over = (top: number, bottom: number): number | null => (bottom > 1e-9 ? top / bottom : null);

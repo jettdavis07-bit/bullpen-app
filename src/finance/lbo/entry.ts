@@ -45,7 +45,7 @@ export function check(input: LboInput): void {
     need((a.revenue ?? 0) >= 0 && (a.fees ?? 0) >= 0 && (a.borrow?.turns ?? 0) >= 0, 'An add-on cannot have revenue, fees or debt below zero.');
     need(!a.borrow || debt.some((t) => t.id === a.borrow!.loan && t.kind !== 'revolver'), 'An add-on can borrow by adding to one of the loans in the deal. The revolver is drawn without asking.');
   }
-  need(!recap || (Number.isInteger(recap.year) && recap.year >= 1 && recap.leverage >= 0 && recap.loan.kind !== 'revolver'), 'A recap needs a year, and a loan that is not a revolver.');
+  need(!recap || (Number.isInteger(recap.year) && recap.year >= 1 && recap.leverage > 0 && recap.loan.kind !== 'revolver'), 'A recap needs a year, a loan that is not a revolver, and debt above zero times EBITDA.');
   need(!plan.intangibles || (plan.intangibles.amount >= 0 && plan.intangibles.years > 0), 'Intangibles need a life above zero years.');
   need((input.covenants ?? []).every((c) => { const by = [c.limit].flat(); return by.length > 0 && by.every((x) => x > 0); }), 'A covenant needs a limit above zero.');
   taxRates(plan.taxRate ?? 0);

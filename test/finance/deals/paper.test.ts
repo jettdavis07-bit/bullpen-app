@@ -56,7 +56,7 @@ describe('what the page says in each case', () => {
     'EBITDA in year 5': 'Revenue stays at $500m. At a margin of 20%, EBITDA in year 5 is $100m. 20% * $500m = $100m', Interest: 'Interest is 10% of $600m, or $60m. Keep it the same every year. 10% * $600m = $60m',
     'Cash in year 1': 'EBITDA of $100m less $60m of interest is $40m before tax. Tax takes $10m. So $30m is left. $40m - $10m = $30m', 'Cash over 5 years': 'The other years come out the same, so over 5 years that is $150m. 5 * $30m = $150m',
     Sale: 'At 10x, EBITDA of $100m sells for $1,000m. 10x * $100m = $1,000m', 'Equity at the end': 'All that cash goes to the debt, which ends at $450m. That leaves $550m for the owners. $1,000m - $450m = $550m', 'Multiple of money': '$550m back on $400m is about 1.4x. $550m // $400m = 1.4x',
-    IRR: '1x in 5 years is about 0%. 1.5x is about 8%. 1.4x is 80% of the way from one to the other, so about 6%.',
+    IRR: '1x is 0%, however long it takes. 1.5x in 5 years is about 8%. 1.4x is 80% of the way from one to the other, which makes 6.4%. The real curve runs a little above that straight line, so say 7%.',
   }));
   it('the cash that comes in', () => {
     const first = (d: LboInput) => page(d)['Cash in year 1'], all = (d: LboInput, years = 5) => page(d)[`Cash over ${years} years`];
@@ -109,11 +109,11 @@ describe('what the page says in each case', () => {
 
 describe('against the full model', () => {
   it('says how far off it is', () => {
-    expect(paperLbo(deal()).say).toBe('On paper the deal makes about 6% a year. The full model says 6.6%, so the pencil is 0.6 points too low. The biggest reason is rounding.'); expect(paperLbo(deal({ plan: { capex: 0.06 } })).say).toBe('On paper the owners only get their money back. The full model says 0%, so the pencil is good enough.');
+    expect(paperLbo(deal()).say).toBe('On paper the deal makes about 7% a year. The full model says 6.6%, so the pencil is good enough.'); expect(paperLbo(deal({ plan: { capex: 0.06 } })).say).toBe('On paper the owners only get their money back. The full model says 0%, so the pencil is good enough.');
     // 700 owed leaves 300 of 400: 0.75^0.2 is 0.944. On paper 0.8x is 60% of the way from -13% to nothing
-    expect(paperLbo(deal({ plan: { capex: 0.1 } })).say).toBe('On paper the deal loses about 5% a year. The full model says -5.6%, so the pencil is 0.6 points too high. The biggest reason is rounding.');
+    expect(paperLbo(deal({ plan: { capex: 0.1 } })).say).toBe('On paper the deal loses about 5% a year. The full model says -5.6%, so the pencil is 0.6 points too high. The biggest reason is rounding, and reading the IRR off two known pairs.');
     expect(paperLbo(deal({ debt: [plain({ rate: 0.02, pik: 0.1 })] })).say).toMatch(/2\.9 points too high\. The biggest reason is interest, which the pencil keeps the same while in the model it moves with the debt\.$/);
-    const none = paperLbo(deal({ rollover: 400 })); expect(none).toMatchObject({ off: null, gap: null, say: 'On paper the deal makes about 6% a year. In the full model the sponsor puts nothing in, so there is no return to compare.' });
+    const none = paperLbo(deal({ rollover: 400 })); expect(none).toMatchObject({ off: null, gap: null, say: 'On paper the deal makes about 7% a year. In the full model the old owners put in all of the equity, so there is no return for the sponsor to compare.' });
   });
   // The model repays 30, 32.25, 34.67, 37.27 and 40.06, so it owes 425.75 of the 450 the business sells for. 24.25 on 400 is a loss of 42.9% a year
   it('says so when only the pencil loses everything', () => expect(paperLbo(deal({ exit: { multiple: 4.5 } }, { sweep: true })).say).toBe('On paper the owners lose everything. The full model says -42.9%, so the pencil is 57.1 points too low. The biggest reason is interest, which the pencil keeps the same while the model lets it fall as debt is repaid.'));

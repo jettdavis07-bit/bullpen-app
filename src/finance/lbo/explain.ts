@@ -7,7 +7,8 @@ import { times } from '../tvm';
 import { apart, some } from './apart';
 import { wordFor } from './debt';
 import { sell } from './exit';
-import type { CovenantKind, Exit, Holder, LboResult, Opening, YearRow } from './types';
+import { project } from './run';
+import type { CovenantKind, Exit, Holder, LboInput, LboResult, Opening, YearRow } from './types';
 
 // ------------------------------------------------------------------------------------------------ where the gain came from
 
@@ -29,19 +30,23 @@ type Sum = [amount: number, what: string];
 const there = (sums: readonly Sum[]): Sum[] => sums.filter(([x]) => x >= 0.0005);
 
 /** How much cash the business made, what became of it, and where more came from when that was not enough. */
-function cashWords(opening: Opening, exit: Exit, seen: readonly YearRow[]): Rich {
+function cashWords({ opening, input }: LboResult, exit: Exit, seen: readonly YearRow[]): Rich {
   const add = (of: (y: YearRow) => number): number => sum(seen.map(of)), before = (y: YearRow): YearRow['recap'] => (y.year < exit.year ? y.recap : null);
   const made = add((y) => y.freeCash), added = add((y) => y.pik), lent = exit.debt - opening.debt - added, left = Math.max(0, exit.cash), value = made - added;
-  const went = there([[-lent, 'repaid lenders'], [add((y) => y.acquisitions), 'paid for the add-ons'], [add((y) => before(y)?.dividend ?? 0), 'went to the owners'], [add((y) => y.premium + (before(y)?.fees ?? 0)), 'covered fees'], [left - opening.cash, 'is still in the bank']]);
-  const more = there([[lent, 'more came from lenders'], [opening.cash - left, 'came out of the bank'], [-exit.cash, 'of bills went unpaid']]), told = (sums: readonly Sum[]): string => list(sums.map(([x, what]) => `${$(x)} ${what}`));
-  const first = `After interest, tax and investment the business ${none(made) ? 'made no cash' : made > 0 ? `made ${$(made)} of cash` : `used up ${$(-made)} of cash`}`;
-  if (none(made) && !went.length && !more.length && none(added)) return `${first}, so this adds nothing.`;
-  const own = made > 0 && !none(made) && !more.length;
+  const went = there([[-lent, 'repaid lenders'], [add((y) => y.acquisitions), `paid for the ${addOnWord(input, exit.year)}`], [add((y) => before(y)?.dividend ?? 0), 'went to the owners'], [add((y) => y.premium + (before(y)?.fees ?? 0)), 'covered fees'], [left - opening.cash, 'is still in the bank']]);
+  const more = there([[lent, 'more came from lenders'], [opening.cash - left, 'came out of the bank']]), open = there([[exit.overdue, 'of interest and repayments'], [Math.max(0, -exit.cash) - exit.overdue, `of ${exit.overdue > 0 ? 'other ' : ''}bills`]]), told = (sums: readonly Sum[]): string => list(sums.map(([x, what]) => `${$(x)} ${what}`));
+  const first = `After interest, tax${add((y) => y.managementFee) > 0 ? ', investment and the sponsor’s yearly fee' : ' and investment'} the business ${none(made) ? 'made no cash' : made > 0 ? `made ${$(made)} of cash` : `used up ${$(-made)} of cash`}`;
+  if (none(made) && !went.length && !more.length && !open.length && none(added)) return `${first}, so this adds nothing.`;
+  const own = made > 0 && !none(made) && !more.length && !open.length;
   return [
-    `${first}.`, ...(went.length ? [own && went.length === 1 ? `All of it ${went[0][1]}.` : `${own ? 'Of that, ' : ''}${told(went)}.`] : []), ...(more.length ? [`${told(more)}.`] : []),
+    `${first}.`, ...(went.length ? [own && went.length === 1 ? `All of it ${went[0][1]}.` : `${own ? 'Of that, ' : ''}${told(went)}.`] : []), ...(more.length ? [`${told(more)}.`] : []), ...(open.length ? [`On the day of the sale, ${told(open)} had not been paid.`] : []),
     ...(none(added) ? [] : [`Interest of ${$(added)} was added to its loans, which ${none(value) ? 'leaves nothing' : value > 0 ? `leaves ${$(value)}` : `makes it ${$(-value)} worse off`}.`]),
   ].join(' ');
 }
+/** One add-on or several, among those bought by the sale. */
+const addOnWord = (input: LboInput, year: number): string => (input.addOns?.filter((a) => a.year <= year).length === 1 ? 'add-on' : 'add-ons');
+/** What a recap had paid the owners before the sale. */
+const paidEarly = (seen: readonly YearRow[], year: number): number => sum(seen.map((y) => (y.year < year ? y.recap?.dividend ?? 0 : 0)));
 /** What the other owners took out of the gain. `gain` is the sponsor’s. */
 function othersWords(others: readonly Holder[], gain: number): Rich {
   const each = others.map((h) => ({ word: uncap(h.name), many: h.id === 'warrants', net: h.dividends + h.proceeds - h.invested })).filter((h) => !none(h.net)), taken = sum(each.map((h) => h.net)), whole = gain + taken;
@@ -57,7 +62,8 @@ function othersWords(others: readonly Holder[], gain: number): Rich {
  * is counted twice. Cash the business made counts whether it repaid lenders, bought something, was paid out, or is still there, so that part
  * is more than the debt that was paid down.
  */
-export function valueBridge({ input, opening, years, exits, exit: asked }: LboResult, year = asked.year): ValueBridge {
+export function valueBridge(result: LboResult, year = result.exit.year): ValueBridge {
+  const { input, opening, years, exits } = result;
   const seen = years.slice(0, year), now = seen[year - 1], exit = exits[year - 1], sponsor = exit.holders[0], others = exit.holders.slice(1), { multiple } = opening;
   const oldMargin = input.ebitda / input.revenue, own = { revenue: now.revenue - now.bought.revenue, ebitda: now.ebitda - now.bought.ebitda }, margin = own.ebitda / own.revenue;
   const spent = sum(seen.map((y) => y.acquisitions)), cash = sum(seen.map((y) => y.freeCash - y.pik)), recapFees = sum(seen.map((y) => (y.year < year && y.recap ? y.recap.fees : 0)));
@@ -65,21 +71,22 @@ export function valueBridge({ input, opening, years, exits, exit: asked }: LboRe
   const revenue = (own.revenue - input.revenue) * oldMargin * multiple, better = (margin - oldMargin) * own.revenue * multiple, bought = now.bought.ebitda * multiple - spent, rerated = exit.ev - multiple * now.ebitda;
   // A reader may want to multiply, so the difference between the two numbers in print is at most 2% out
   const money = apart(input.revenue, own.revenue, $, 'usdm', 0.02), part = apart(oldMargin, margin, pct, 'pct', 0.02), at = apart(multiple, exit.multiple, times, 'x', 0.02);
-  const old = (s: string): string => (now.bought.revenue > 0 || now.bought.ebitda > 0 ? `Without the add-ons, ${uncap(s)}` : s), put = sponsor.invested, back = sponsor.dividends + sponsor.proceeds, gain = back - put;
+  const added = addOnWord(input, year), early = paidEarly(seen, year);
+  const old = (s: string): string => (now.bought.revenue > 0 || now.bought.ebitda > 0 ? `Without the ${added}, ${uncap(s)}` : s), put = sponsor.invested, back = sponsor.dividends + sponsor.proceeds, gain = back - put;
   const all: [BridgeId, string, number, Rich][] = [
     ['revenue', 'Revenue growth', revenue, none(revenue) ? old(`Revenue is ${$(own.revenue)} at the end, as it was at the start, so it adds nothing.`) : `${old('Revenue')} goes from ${money(input.revenue)} to ${money(own.revenue)}. At the old margin of ${pct(oldMargin)} and the entry multiple of ${times(multiple)}, that ${worth(revenue)}.`],
     ['margin', 'Margin', better, none(better) ? old(`The EBITDA margin is still ${pct(margin)}, so it adds nothing.`) : `${old('The EBITDA margin')} goes from ${part(oldMargin)} to ${part(margin)}. On revenue of ${$(own.revenue)}, at the entry multiple, that ${worth(better)}.`],
-    ['addOns', 'Add-ons', bought, `The add-ons cost ${$(spent)} and bring in ${$(now.bought.ebitda)} of EBITDA. At the entry multiple of ${times(multiple)} it is worth ${$(now.bought.ebitda * multiple)}.`],
+    ['addOns', cap(added), bought, `The ${added} ${added === 'add-on' ? 'costs' : 'cost'} ${$(spent)} and ${added === 'add-on' ? 'brings' : 'bring'} in ${$(now.bought.ebitda)} of EBITDA. At the entry multiple of ${times(multiple)} that is worth ${$(now.bought.ebitda * multiple)}.`],
     ['multiple', 'Multiple', rerated, now.ebitda <= 0 ? `The business has no EBITDA to sell at the end${none(rerated) ? ', so the multiple makes no difference.' : `. A price cannot go below nothing, and that puts ${$(rerated)} back.`}` : none(rerated) ? `The business is bought and sold at ${times(multiple)}, so the multiple adds nothing.` : `The business is bought at ${at(multiple)} and sold at ${at(exit.multiple)}. On EBITDA of ${$(now.ebitda)}, the difference ${worth(rerated)}.`],
-    ['cash', cash < 0 && !none(cash) ? 'Cash used' : 'Cash made', cash, cashWords(opening, exit, seen)],
-    ['fees', 'Fees', -fees, `Fees, discounts and early repayment premiums took ${$(fees)} between the day of the deal and the sale.`],
-    ['lenders', 'Lost by lenders', exit.lost, `The business owes ${$(exit.lost)} more than it brings in. Owners cannot lose more than they put in, so lenders bear that.`],
-    ['bills', 'Bills nobody paid', exit.unpaid, `The company ran out of cash, and the sale does not cover ${$(exit.unpaid)} of the bills it left behind. Owners cannot lose more than they put in, so somebody else bears that.`],
+    ['cash', cash >= 0 || none(cash) ? 'Cash made' : sum(seen.map((y) => y.freeCash)) < 0 ? 'Cash used' : 'Cash less added interest', cash, cashWords(result, exit, seen)],
+    ['fees', 'Fees', -fees, `From the day of the deal to the sale, fees, discounts and early repayment premiums took ${$(fees)}.`],
+    ['lenders', 'Lost by lenders', exit.lost, `The sale brings in ${$(exit.lost)} less than lenders are owed. ${early > 0 ? `The recap had already paid the owners ${$(early)}, so lenders bear that.` : 'Owners cannot lose more than they put in, so lenders bear that.'}`],
+    ['bills', 'Bills nobody paid', exit.unpaid, `The company ran out of cash, and the sale does not cover ${$(exit.unpaid)} of the bills it left behind. ${early > 0 ? `The recap had already paid the owners ${$(early)}, so somebody else bears that.` : 'Owners cannot lose more than they put in, so somebody else bears that.'}`],
     ['others', 'Other owners', -taken, othersWords(others, gain)],
   ];
   // The first five are always worth showing. The rest only when they happened
   const parts = all.filter(([id, , value]) => id === 'revenue' || id === 'margin' || id === 'multiple' || id === 'cash' || Math.abs(value) > 1e-9 || (id === 'addOns' && spent > 0)).map(([id, label, value, words]) => ({ id, label, value, share: Math.abs(gain) > 1e-9 ? value / gain : null, say: words }));
-  return { year, put, back, gain, parts, chart: { kind: 'waterfall', title: 'Where the gain came from', unit: 'usdm', steps: [{ label: 'Put in', value: put, total: true }, ...parts.map(({ label, value }) => ({ label, value })), { label: 'Got back', value: back, total: true }] } };
+  return { year, put, back, gain, parts, chart: { kind: 'waterfall', title: gain < 0 && !none(gain) ? 'Where the loss came from' : 'Where the gain came from', unit: 'usdm', steps: [{ label: 'Put in', value: put, total: true }, ...parts.map(({ label, value }) => ({ label, value })), { label: 'Got back', value: back, total: true }] } };
 }
 
 // ------------------------------------------------------------------------------------------------ what should worry somebody
@@ -90,35 +97,55 @@ export interface Warning { id: WarningId; /** The year it first happens, or null
 const COVENANTS: Readonly<Record<CovenantKind, string>> = { leverage: 'total leverage', senior: 'senior leverage', coverage: 'interest coverage', fixedCharge: 'fixed charge coverage' };
 /** Where each line is drawn. Judgment, and open to argument: a steady business can carry more than a cyclical one. */
 const LINES = { coverage: 2, fixedCharge: 1, headroom: 0.1, equity: 0.25, leverage: 7, irr: 0.15 };
+/**
+ * How much lower EBITDA can come in, in one year, before a covenant breaks in that year. It runs the year again each time, because a lower
+ * EBITDA also repays less debt, pays less tax and borrows less in a recap. 0.2 is 20%, and 1 means that it does not break at all.
+ */
+export function roomIn(input: LboInput, year: number, covenant: number): number {
+  const short: LboInput = { ...input, plan: { ...input.plan, years: year }, exit: { ...input.exit, year } }, breaks = (part: number): boolean => !project(short, { year, part }).years[year - 1].tests[covenant].ok;
+  let lo = 0, hi = 1 - 1e-9;
+  if (breaks(0)) return 0;
+  if (!breaks(hi)) return 1;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (breaks(mid)) hi = mid; else lo = mid; }
+  return lo;
+}
 /** Clearly below a line. Something that meets it exactly is fine, also when binary rounding leaves it a hair under. */
 const under = (x: number, line: number): boolean => x < line - 1e-9;
 
 /** Everything about the deal that a careful person would bring up, gravest first. */
 export function warnings(result: LboResult): Warning[] {
-  const { input, opening, years, exit, irr, moic } = result, held = years.slice(0, exit.year), out: Warning[] = [], line = input.debt?.find((t) => t.kind === 'revolver');
+  const { input, opening, years, exit, irr, moic } = result, held = years.slice(0, exit.year), out: Warning[] = [], line = input.debt?.find((t) => t.kind === 'revolver' && (t.limit ?? 0) > 0), early = paidEarly(held, exit.year);
   const add = (id: WarningId, year: number | null, grave: boolean, words: Rich): void => { out.push({ id, year, grave, say: words }); };
 
   if (opening.sponsor <= 0) {
+    const over = -opening.sponsor;
     const payers = ([[opening.debt, 'debt'], [opening.rollover, 'the rollover'], [opening.sources.find((s) => s.id === 'oldCash')?.amount ?? 0, 'the target’s own cash']] as Sum[]).filter(([x]) => x > 0).map(([, who]) => who);
-    add('no-equity', null, true, `${cap(list(payers))} ${payers.length === 1 ? 'pays' : 'pay'} for the whole deal, so the sponsor puts in nothing and there is no return to measure.`);
+    add('no-equity', null, true, none(over) ? `${cap(list(payers))} ${payers.length === 1 ? 'pays' : 'pay'} for the whole deal, so the sponsor puts in nothing and there is no return to measure.`
+      : `${cap(list(payers))} ${payers.length === 1 ? 'brings' : 'bring'} in ${$(over)} more than the deal costs. That leaves no room for the sponsor’s money, and no return to measure.`);
   }
   const short = held.find((y) => y.short > 1e-6);
   if (short) add('cash-short', short.year, true, `${short.cash < 0 ? `The company runs out of cash in year ${short.year}` : `Cash falls ${$(short.short)} below the minimum in year ${short.year}`}${line ? ', even with the revolver fully drawn' : ', and there is no revolver to draw on'}.`);
   (input.covenants ?? []).forEach((c, i) => {
-    const broken = held.find((y) => !y.tests[i].ok), tight = held.reduce((a, b) => ((b.tests[i].headroom ?? 1) < (a.tests[i].headroom ?? 1) ? b : a)), test = broken?.tests[i], most = c.kind === 'leverage' || c.kind === 'senior';
+    // Years that look tight with everything else held still are run again. The real room can be a little smaller than it looks, or far larger
+    const broken = held.find((y) => !y.tests[i].ok), test = broken?.tests[i], most = c.kind === 'leverage' || c.kind === 'senior';
     if (broken && test) add('covenant', broken.year, true, test.actual === null ? `The covenant on ${COVENANTS[c.kind]} is broken in year ${broken.year}, because there is no EBITDA to test.` : `The covenant on ${COVENANTS[c.kind]} is broken in year ${broken.year}: ${apart(test.actual, test.limit, times, 'x')(test.actual)}, when the ${most ? 'most' : 'least'} allowed is ${apart(test.actual, test.limit, times, 'x')(test.limit)}.`);
-    else if (under(tight.tests[i].headroom ?? 1, LINES.headroom)) add('covenant-tight', tight.year, false, tight.tests[i].headroom! < 0.0005 ? `The covenant on ${COVENANTS[c.kind]} is only just met in year ${tight.year}. Almost any drop in EBITDA would break it.` : `EBITDA only has to come in ${pct(Math.round(tight.tests[i].headroom! * 1000) / 1000)} lower in year ${tight.year} to break the covenant on ${COVENANTS[c.kind]}.`);
+    if (broken) return;
+    const tight = held.filter((y) => under(y.tests[i].headroom ?? 1, 3 * LINES.headroom)).map((y) => ({ year: y.year, room: roomIn(input, y.year, i) })).reduce((a, b) => (b.room < a.room - 1e-9 ? b : a), { year: 0, room: 1 });
+    if (under(tight.room, LINES.headroom)) add('covenant-tight', tight.year, false, tight.room < 0.0005 ? `The covenant on ${COVENANTS[c.kind]} is only just met in year ${tight.year}. Almost any drop in EBITDA would break it.` : `EBITDA only has to come in ${pct(Math.ceil(tight.room * 1000 - 1e-6) / 1000)} lower in year ${tight.year} to break the covenant on ${COVENANTS[c.kind]}.`);
   });
   if (exit.equity <= 0) {
     const sale = `A sale in year ${exit.year}`, open = `${$(exit.unpaid)} of the bills the company could not pay`;
-    add('wiped-out', exit.year, true, exit.lost > 0 ? `${sale} does not bring in enough to repay the lenders. They end up ${$(exit.lost)} short, and the owners get nothing.`
-      : exit.unpaid > 0 ? `${sale} ${exit.debt > 0 ? 'repays the lenders and still leaves' : 'leaves'} ${open}, so the owners get nothing.`
-      : `${sale} brings in ${exit.debt > 0 ? 'just enough to repay the lenders' : 'nothing'}, so the owners get nothing.`);
+    const owners = early > 0 ? `The owners get nothing from the sale, but the recap had already paid them ${$(early)}.` : '', nothing = (before: string): string => (owners ? `${before}. ${owners}` : `${before}, so the owners get nothing.`);
+    const counting = exit.overdue <= 0 ? '' : ', counting the interest and repayments that were never paid', brought = exit.ev - exit.fees + Math.max(0, exit.cash);
+    add('wiped-out', exit.year, true, exit.lost > 0 ? `${sale} ${none(brought) ? 'brings in nothing. The lenders' : 'does not bring in enough to repay the lenders. They'} end up ${$(exit.lost)} short${counting}${owners ? `. ${owners}` : ', and the owners get nothing.'}`
+      : exit.unpaid > 0 ? nothing(`${sale} ${exit.debt > 0 ? 'repays the lenders and still leaves' : 'leaves'} ${open}`)
+      : exit.missed > 0 ? nothing(`${sale} repays the loans, but ${exit.premium > 0 ? 'only part' : 'none'} of what it costs to repay them early`)
+      : nothing(`${sale} brings in ${exit.debt > 0 ? 'just enough to repay the lenders' : 'nothing'}`));
   }
   else if (moic !== null && under(moic, 1)) add('loss', exit.year, true, `The sponsor loses money. It gets back ${times(moic) === times(1) ? 'a little less than' : `${times(moic)} what`} it put in.`);
 
   const thin = held.find((y) => under(y.stats.coverage ?? Infinity, LINES.coverage)), cover = thin?.stats.coverage ?? Infinity;
-  if (thin) add('coverage', thin.year, under(cover, 1), cover < 0.005 ? `The business makes no EBITDA in year ${thin.year}, so nothing pays the interest.` : cover < 0.995 ? `EBITDA pays for only ${pct(Math.round(cover * 100) / 100)} of the interest in year ${thin.year}.` : under(cover, 1) ? `EBITDA falls just short of the interest in year ${thin.year}.` : cover < 1.05 ? `EBITDA only just covers the interest in year ${thin.year}.` : `Interest is covered ${cover < 1.95 ? `only ${say(cover, 'num', 1)}` : 'a little less than 2'} times in year ${thin.year}.`);
+  if (thin) add('coverage', thin.year, under(cover, 1), cover < 0.005 ? `EBITDA pays for none of the interest in year ${thin.year}.` : cover < 0.995 ? `EBITDA pays for only ${pct(Math.round(cover * 100) / 100)} of the interest in year ${thin.year}.` : under(cover, 1) ? `EBITDA falls just short of the interest in year ${thin.year}.` : cover < 1.05 ? `EBITDA only just covers the interest in year ${thin.year}.` : `Interest is covered ${cover < 1.95 ? `only ${say(cover, 'num', 1)}` : 'a little less than 2'} times in year ${thin.year}.`);
   const fixed = held.find((y) => under(y.stats.fixedCharge ?? Infinity, LINES.fixedCharge));
   if (fixed && !under(cover, 1)) add('fixed-charge', fixed.year, false, `In year ${fixed.year}, EBITDA after capital spending and tax falls short of interest and required repayments.`);
   if (opening.sponsor > 0 && under(opening.equity / opening.total, LINES.equity)) add('thin-equity', null, false, `Equity pays for only ${say(opening.equity / opening.total, 'pct', 0)} of the deal. Lenders usually want 20% to 30% at the very least.`);
@@ -140,7 +167,8 @@ export function warnings(result: LboResult): Warning[] {
   if (input.recap) {
     const { year, leverage } = input.recap, done = years[year - 1]?.recap;
     if (year >= exit.year) add('recap', year, false, `The recap is planned for year ${year}, and the business is ${year === exit.year ? 'sold then' : `sold in year ${exit.year}`}, so it does not happen.`);
-    else if (done && done.borrowed < 1e-6) add('recap', year, false, `The recap in year ${year} borrows nothing, because debt is already at ${times(leverage)} EBITDA or more.`);
+    else if (done && done.borrowed < 1e-6) add('recap', year, false, `The recap in year ${year} borrows nothing, because ${years[year - 1].ebitda > 0 ? `debt is already at ${times(leverage)} EBITDA or more` : 'the business makes no EBITDA to lend against'}.`);
+    else if (done && done.filled > 1e-6) add('recap', year, false, `The recap in year ${year} borrows ${$(done.borrowed)}. The company is short of cash, so ${$(done.filled)} of that stays in it, and ${done.dividend > 1e-6 ? `only ${$(done.dividend)} goes to the owners` : 'nothing goes to the owners'}.`);
   }
   for (const a of input.addOns ?? []) if (a.year > exit.year) add('late-add-on', a.year, false, `The add-on in year ${a.year} comes after the sale in year ${exit.year}, so it changes nothing.`);
   return [...out.filter((w) => w.grave), ...out.filter((w) => !w.grave)];

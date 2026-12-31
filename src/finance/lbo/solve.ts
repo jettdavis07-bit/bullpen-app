@@ -68,6 +68,8 @@ export const KNOBS = {
 export type KnobId = keyof typeof KNOBS;
 
 const STEPS = 40;
+/** "makes 20% a year", "loses 10% a year": a return over all the years would be another number. */
+const makes = (x: number): string => (Math.abs(x) < 1e-9 ? 'only gets its money back' : x < -1 + 1e-9 ? 'loses everything' : `${x > 0 ? 'makes' : 'loses'} ${pct(Math.abs(x))} a year`);
 /**
  * The first value of a knob that gives the sponsor its target IRR, and null when none within its span does. Returns do not always move one way
  * (more debt helps until interest eats the gain), so this looks at evenly spaced values before closing in between two of them.
@@ -83,7 +85,7 @@ export function solveFor(input: LboInput, id: Exclude<KnobId, 'year'>, target: n
   const stops = range(STEPS + 1).map((i) => lerp(from, to, i / STEPS));
   for (let i = 0, last = off(from); i < STEPS; i++) {
     const next = off(stops[i + 1]), value = last === 0 ? stops[i] : last * next <= 0 ? bisect(off, stops[i], stops[i + 1]) : null;
-    if (value !== null) return { value, result: at(value), say: `The sponsor makes ${pct(target)} when ${knob.word} is ${knob.unit === 'pct' ? pct(roundTo(value, 4)) : times(roundTo(value, 2))}${id === 'leverage' && drawn(fixed) > 1e-9 ? `, on top of ${times(roundTo(drawn(fixed), 2))} drawn on the revolver` : ''}.` };
+    if (value !== null) return { value, result: at(value), say: `The sponsor ${makes(target)} when ${id === 'entry' ? `it buys at ${times(roundTo(value, 2))} and still sells at ${times(roundTo(fixed.exit!.multiple!, 2))}` : `${knob.word} is ${knob.unit === 'pct' ? pct(roundTo(value, 4)) : times(roundTo(value, 2))}`}${id === 'leverage' && drawn(fixed) > 1e-9 ? `, on top of ${times(roundTo(drawn(fixed), 2))} drawn on the revolver` : ''}.` };
     last = next;
   }
   return null;
@@ -96,19 +98,23 @@ export function solveEntry(input: LboInput, target: number): EntryAnswer | null 
   if (!found) return null;
   const { opening: { ev, perShare }, exit, input: at } = found.result, multiple = found.value, premium = typeof at.price === 'number' ? null : at.price.premium;
   const price = perShare === null ? `${times(roundTo(multiple, 2))} EBITDA, or ${$(ev)},` : `${ps(perShare)} a share, ${toMarket(premium!)},`;
-  return { multiple, ev, perShare, premium, result: found.result, say: `At ${price} the sponsor makes ${pct(target)} by selling at ${times(roundTo(exit.multiple, 2))} in year ${exit.year}. Any more and the return falls below that.` };
+  return { multiple, ev, perShare, premium, result: found.result, say: `At ${price} the sponsor ${makes(target)}, selling at ${times(roundTo(exit.multiple, 2))} in year ${exit.year}. Any more and the return falls below that.` };
 }
 
 export interface LeverageAnswer { /** Total debt over LTM EBITDA, without the revolver. */ turns: number; /** False when no amount of debt is enough. Then this is the best there is. */ reached: boolean; result: LboResult; say: Rich }
 /** The least debt that gets the sponsor to its target. Look at `warnings` for the result: the answer can be more than anybody would lend. */
 export function solveLeverage(input: LboInput, target: number): LeverageAnswer {
   check(input);
-  const fixed = pinned(input), found = solveFor(fixed, 'leverage', target), none = runLbo(KNOBS.leverage.set(fixed, 0)), goal = pct(target), line = drawn(fixed), lent = (x: number): string => times(roundTo(x, 2));
+  const fixed = pinned(input), found = solveFor(fixed, 'leverage', target), none = runLbo(KNOBS.leverage.set(fixed, 0)), way = Math.abs(target) < 1e-9 ? 0 : Math.sign(target), line = drawn(fixed), lent = (x: number): string => times(roundTo(x, 2));
+  const aim = way > 0 ? `reach ${pct(target)} a year` : way < 0 ? `keep the loss to ${pct(-target)} a year` : 'get its money back';
   const debt = (turns: number): string => (line > 1e-9 ? `debt of ${lent(turns + line)} EBITDA, ${lent(line)} of it on the revolver` : `debt of ${lent(turns)} EBITDA`), nothing = line > 1e-9 ? `nothing but the ${lent(line)} EBITDA drawn on the revolver` : 'no debt at all';
-  if ((none.irr ?? -1) >= target - 1e-9) return { turns: 0, reached: true, result: none, say: `The deal makes ${pct(roundTo(none.irr!, 3))} with ${nothing}, so it needs ${line > 1e-9 ? 'no other debt' : 'none'} to reach ${goal}.` };
-  if (found) return { turns: found.value, reached: true, result: found.result, say: `It takes ${debt(found.value)}${line > 1e-9 ? ',' : ''} to reach ${goal}. The sponsor then puts in ${$(found.result.opening.sponsor)}.` };
+  if ((none.irr ?? -1) >= target - 1e-9) return { turns: 0, reached: true, result: none, say: `The sponsor ${makes(roundTo(none.irr!, 3))} with ${nothing}, so it needs ${line > 1e-9 ? 'no other debt' : 'none'} to ${aim}.` };
+  if (found) return { turns: found.value, reached: true, result: found.result, say: `It takes ${debt(found.value)}${line > 1e-9 ? ',' : ''} ${way ? '' : 'for the sponsor '}to ${aim}. The sponsor then puts in ${$(found.result.opening.sponsor)}.` };
   const [from, to] = KNOBS.leverage.span(fixed), best = range(STEPS + 1).map((i) => lerp(from, to, i / STEPS)).map((turns) => ({ turns, irr: outcome(KNOBS.leverage.set(fixed, turns)).irr ?? -1 })).reduce((a, b) => (b.irr > a.irr ? b : a));
-  return { turns: best.turns, reached: false, result: runLbo(KNOBS.leverage.set(fixed, best.turns)), say: `No amount of debt gets this deal to ${goal}. The best is about ${pct(roundTo(best.irr, 3))}, with ${best.turns > 0 ? debt(best.turns) : nothing}.` };
+  const result = runLbo(KNOBS.leverage.set(fixed, best.turns));
+  // Still rising where the search ends: with less and less of its own money in, there is no limit to a return, and no point in looking for it either
+  if (best.turns > to - 1e-9) return { turns: best.turns, reached: false, result, say: `Even with ${debt(best.turns)}, where the sponsor puts in only ${$(result.opening.sponsor)}, it ${makes(roundTo(best.irr, 3))}. ${way > 0 ? `That is short of ${pct(target)} a year.` : 'That is still not enough.'}` };
+  return { turns: best.turns, reached: false, result, say: `No amount of debt ${way > 0 ? `gets the sponsor to ${pct(target)} a year` : way < 0 ? `keeps the loss to ${pct(-target)} a year` : 'gets the sponsor its money back'}. At best it ${makes(roundTo(best.irr, 3))}, with ${best.turns > 0 ? debt(best.turns) : nothing}.` };
 }
 
 export interface Axis { knob: KnobId; /** Five around where the deal is now unless you say. */ values?: readonly number[] }
