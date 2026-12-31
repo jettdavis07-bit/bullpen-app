@@ -110,8 +110,8 @@ describe('what the page says in each case', () => {
 describe('against the full model', () => {
   it('says how far off it is', () => {
     expect(paperLbo(deal()).say).toBe('On paper the deal makes about 7% a year. The full model says 6.6%, so the pencil is good enough.'); expect(paperLbo(deal({ plan: { capex: 0.06 } })).say).toBe('On paper the owners only get their money back. The full model says 0%, so the pencil is good enough.');
-    // 700 owed leaves 300 of 400: 0.75^0.2 is 0.944. On paper 0.8x is 60% of the way from -13% to nothing
-    expect(paperLbo(deal({ plan: { capex: 0.1 } })).say).toBe('On paper the deal loses about 5% a year. The full model says -5.6%, so the pencil is 0.6 points too high. The biggest reason is rounding, and reading the IRR off two known pairs.');
+    // 700 owed leaves 300 of 400: 0.75^0.2 is 0.944. On paper 0.8x is 60% of the way from -13% to nothing, and 0.8^0.2 is 0.956, so reading it off that way makes the gap smaller
+    expect(paperLbo(deal({ plan: { capex: 0.1 } })).say).toBe('On paper the deal loses about 5% a year. The full model says -5.6%, so the pencil is 0.6 points too high. The biggest reason is rounding.');
     expect(paperLbo(deal({ debt: [plain({ rate: 0.02, pik: 0.1 })] })).say).toMatch(/2\.9 points too high\. The biggest reason is interest, which the pencil keeps the same while in the model it moves with the debt\.$/);
     const none = paperLbo(deal({ rollover: 400 })); expect(none).toMatchObject({ off: null, gap: null, say: 'On paper the deal makes about 7% a year. In the full model the old owners put in all of the equity, so there is no return for the sponsor to compare.' });
   });
@@ -123,9 +123,10 @@ describe('against the full model', () => {
   });
   it('lists what it leaves out, and only that', () => {
     expect(paperLbo(deal({ minCash: 5, dealFees: 0.01, plan: { cashRate: [0, 0.02], managementFee: 1, interestLimit: 'ebitda', intangibles: { amount: 100, years: 10, deductible: true } }, management: { options: { share: 0.05 } }, recap: { year: 3, leverage: 6, loan: plain({ id: 'new' }) }, addOns: [{ year: 2, ebitda: 5, multiple: 5 }] })).leftOut)
-      .toEqual(['fees', 'the cash left in the business', 'the sponsor’s yearly fee', 'interest earned on cash', 'the tax limit on interest', 'the tax saved on intangibles', 'what managers and warrant holders get', 'the recap', 'the add-ons']);
+      .toEqual(['fees', 'the cash left in the business', 'the sponsor’s yearly fee', 'interest earned on cash', 'the tax limit on interest', 'the tax saved on intangibles', 'what managers get', 'the recap', 'the add-on']);
     expect(paperLbo(deal({ dealFees: 0, exit: { fees: 0 }, minCash: 0, plan: { cashRate: [0, 0], managementFee: 0, interestLimit: 'none', intangibles: { amount: 100, years: 10 } }, addOns: [] }, { fee: 0, discount: 0, unusedFee: 0, call: [0, 0], warrants: 0 })).leftOut).toEqual([]);
-    for (const t of [{ fee: 0.01 }, { discount: 0.01 }, { call: [0, 0, 0, 0, 0.01] }]) expect(paperLbo(deal({}, t)).leftOut).toEqual(['fees']); expect(paperLbo(deal({ exit: { fees: 0.01 } })).leftOut).toEqual(['fees']); expect(paperLbo(deal({ debt: [plain(), plain({ id: 'line', kind: 'revolver', turns: 0, limit: 50, unusedFee: 0.005 })] })).leftOut).toEqual(['fees']); expect(paperLbo(deal({}, { warrants: 0.05 })).leftOut).toEqual(['what managers and warrant holders get']);
+    for (const [t, what] of [[{ fee: 0.01 }, 'fees'], [{ discount: 0.01 }, 'the discount that lenders keep'], [{ call: [0, 0, 0, 0, 0.01] }, 'the premium for repaying early']] as const) expect(paperLbo(deal({}, t)).leftOut).toEqual([what]);
+    expect(paperLbo(deal({ addOns: [{ year: 1, ebitda: 5, multiple: 5 }, { year: 2, ebitda: 5, multiple: 5 }] })).leftOut).toEqual(['the add-ons']); expect(paperLbo(deal({ management: { options: { share: 0.05 } } }, { warrants: 0.05 })).leftOut).toEqual(['what managers and warrant holders get']); expect(paperLbo(deal({ exit: { fees: 0.01 } })).leftOut).toEqual(['fees']); expect(paperLbo(deal({ debt: [plain(), plain({ id: 'line', kind: 'revolver', turns: 0, limit: 50, unusedFee: 0.005 })] })).leftOut).toEqual(['fees']); expect(paperLbo(deal({}, { warrants: 0.05 })).leftOut).toEqual(['what warrant holders get']);
   });
   // A premium that has run out by the sale, a recap and an add-on after it, interest on cash that is never there, options below their strike, a limit far away, and intangibles of a company that pays no tax
   it('names nothing that changes nothing', () => {

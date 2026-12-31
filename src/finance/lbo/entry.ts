@@ -85,6 +85,8 @@ export function open(input: LboInput): Opening {
   };
 }
 
+/** One add-on or several, among those bought by the end of a year. */
+export const addOnWord = (input: LboInput, year: number): string => (input.addOns?.filter((a) => a.year <= year).length === 1 ? 'add-on' : 'add-ons');
 /** The last year a run has to reach. */
 export const horizon = (input: LboInput): number => Math.max(input.plan?.years ?? 7, input.exit?.year ?? 5);
 export const marginIn = (input: LboInput, year: number): number => inYear(input.plan?.margin, year, input.ebitda / input.revenue);

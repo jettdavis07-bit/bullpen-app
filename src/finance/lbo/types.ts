@@ -295,6 +295,8 @@ export interface Exit {
   debt: number;
   /** Interest and repayments from years when the company ran out of cash. Lenders are owed these on top of the loans. */
   overdue: number;
+  /** The part of that which is repayments. They are off the loans above, although nobody ever made them. The rest is interest. */
+  skipped: number;
   /** Paid to repay loans early. Less than the full amount, or nothing, when there is not enough to go round. */
   premium: number;
   /** The rest of that amount, which lenders do not get. */

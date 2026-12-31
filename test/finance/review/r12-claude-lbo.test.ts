@@ -421,7 +421,7 @@ describe('the engine against a model of my own', () => {
       for (const [id, value] of Object.entries(want) as [BridgeId, number][]) b.same(`deal ${n} ${id}`, v.parts.find((p) => p.id === id)?.value ?? 0, value, 1e-5);
       b.same(`deal ${n} gain`, v.gain, gain, 1e-5); b.same(`deal ${n} adds up`, total(v.parts.map((p) => p.value)), v.gain, 1e-5);
       let at = 0;
-      for (const [i, s] of v.chart.steps.entries()) { if (!s.total) at += s.value; else { if (i > 0) b.same(`deal ${n} the picture ends at`, at, s.value, 1e-5); at = s.value; } }
+      for (const [i, s] of v.chart!.steps.entries()) { if (!s.total) at += s.value; else { if (i > 0) b.same(`deal ${n} the picture ends at`, at, s.value, 1e-5); at = s.value; } }
     }
     expect(b.few()).toEqual([]);
     expect(Math.min(gains, falls)).toBeGreaterThan(20);
@@ -552,7 +552,7 @@ describe('the pencil version', () => {
         b.that(`${at} ${s.label}: ${s.math} is ${left}`, Math.abs(left - right.value) <= right.half); b.that(`${at} ${s.label}: ${s.math} against ${s.value}`, Math.abs(right.value - s.value) <= right.half);
       }
       for (const y of p.years) { close(`cash in year ${y.year}`, y.cash, y.ebitda - y.interest - y.tax - y.capex - y.workingCapital); for (const x of [y.revenue, y.ebitda, y.tax, y.cash]) close('a number with more decimals than it shows', x, Math.round(x / to) * to); }
-      close('equity', p.equity, p.price - p.debt); close('owed', p.owed, p.debt - total(p.years.map((y) => y.cash))); close('back', p.back, Math.max(0, p.sale - p.owed)); close('multiple', p.moic, p.back / p.equity >= 0 ? Math.round((p.back / p.equity) * 10) / 10 : 0);
+      close('equity', p.equity, p.price - p.debt); close('owed', p.owed, p.debt - total(p.years.map((y) => y.cash))); close('back', p.back, Math.max(0, p.sale - p.owed)); const over = p.back / p.equity, to2 = over >= 0.095 ? 10 : 100; if (over >= 0.0095 || p.back === 0) close('multiple', p.moic, Math.round(over * to2) / to2); else b.that(`${at} a multiple of next to nothing`, p.moic > 0);
       if (p.off !== null && p.gap) { b.same(`${at} the four reasons`, p.gap.rounding + p.gap.losses + p.gap.interest + p.gap.leftOut, p.off); b.same(`${at} rounding`, p.gap.rounding, p.irr - (exactPencil(d) ** (1 / (d.exit?.year ?? 5)) - 1)); }
     }
     expect(b.few()).toEqual([]);
@@ -570,7 +570,7 @@ describe('warnings', () => {
       const d = invent(r, { limit: n % 2 === 0, losses: n % 6 === 0, short: n % 3 === 0 }), e = runLbo(d), until = e.exit.year, { rows } = live(d, until), all = warnings(e), at = `deal ${n}`;
       const said = (id: WarningId): number | null => { const w = all.find((x) => x.id === id); if (w) seen.set(id, (seen.get(id) ?? 0) + 1); return w ? w.year : null; }, first = (f: (y: Row) => boolean): number | null => rows.find(f)?.year ?? null;
       b.same(`${at} cash-short`, said('cash-short'), first((y) => y.short > 1e-6));
-      b.same(`${at} coverage`, said('coverage'), first((y) => y.interest > 1e-9 && y.ebitda < (2 - 1e-9) * y.interest));
+      const lean = (times: number): number | null => first((y) => y.interest > 1e-9 && y.ebitda < (times - 1e-9) * y.interest); b.same(`${at} coverage`, said('coverage'), lean(1) ?? lean(2));
       b.same(`${at} interest-limit`, said('interest-limit'), d.plan?.taxRate === 0 ? null : first((y) => y.putOff > 1e-6));
       b.that(`${at} wiped-out`, (said('wiped-out') !== null) === (leave(d, until, e.exit.multiple).equity <= 0));
       b.that(`${at} higher-exit`, (said('higher-exit') !== null) === (e.exit.multiple > e.opening.multiple + 1e-9 && e.irr !== null && e.exit.equity > 0));

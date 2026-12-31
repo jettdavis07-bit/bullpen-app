@@ -14,6 +14,8 @@ function earned(invested: number, dividends: readonly number[], proceeds: number
 
 /** The last of these years as it is when the business is sold then: a recap planned for that same year does not happen, so it does not fill a hole in the cash either. */
 const asSold = (input: LboInput, years: readonly YearRow[]): YearRow => { const now = years[years.length - 1]; return now.recap?.filled ? project({ ...input, recap: undefined }).years[now.year - 1] : now; };
+/** Repayments that were due on each loan and never made. Whoever pays too little pays the interest first, so what is overdue is repayments as far as there were any. */
+const skippedOn = (years: readonly YearRow[], now: YearRow): number => sum(now.loans.map((l, i) => Math.min(l.late, sum(years.map((y) => y.loans[i].required)))));
 /** A sale at the end of the last of these years. */
 export function sell(input: LboInput, opening: Opening, years: readonly YearRow[], multiple: number): Exit {
   const now = asSold(input, years), year = now.year, { debt = [], management, recap } = input;
@@ -37,7 +39,7 @@ export function sell(input: LboInput, opening: Opening, years: readonly YearRow[
   const sponsor = holder('sponsor', 'Sponsor', opening.sponsor, part, part * rest - ratchet), holders = [sponsor];
   if (opening.rollover > 0 || management) holders.push(holder('management', 'Management', opening.rollover, 1 - part, rollover + options + ratchet));
   if (debt.some((t) => warrantsOf(t, input.ebitda) > 0)) holders.push(holder('warrants', 'Warrant holders', 0, 0, warrants));
-  return { year, multiple, ebitda: now.ebitda, ev, fees, debt: loans, overdue, premium, missed: clear(early - premium), cash: now.cash, equity, lost, unpaid, holders, management: { rollover, options, ratchet }, moic: sponsor.moic, irr: sponsor.irr };
+  return { year, multiple, ebitda: now.ebitda, ev, fees, debt: loans, overdue, skipped: skippedOn(years, now), premium, missed: clear(early - premium), cash: now.cash, equity, lost, unpaid, holders, management: { rollover, options, ratchet }, moic: sponsor.moic, irr: sponsor.irr };
 }
 
 export interface LenderReturn {
