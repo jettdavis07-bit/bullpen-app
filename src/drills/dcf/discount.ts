@@ -3,7 +3,7 @@ import { roundTo, sum } from '~/core/num';
 import type { Rng } from '~/core/rng';
 import { valueDcf } from '~/finance/dcf';
 import { annuity, discountTable, futureValue, growthFactor, irr, npv, perpetuity, presentValue } from '~/finance/tvm';
-import { companyName, drill, fact, facts, solution, step, trap, type Drill, type Step, type Trap } from '~/drills/kit';
+import { companyName, drill, fact, facts, spare, solution, step, trap, type Drill, type Step, type Trap } from '~/drills/kit';
 import { $, addsUp, ask, blank, draw, even, num, pct, plus, whole } from './_kit';
 
 const WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -20,7 +20,7 @@ const presentTraps = (flow: number, rate: number, t: number): (Trap | false)[] =
 ];
 const factorTraps = (rate: number, t: number): (Trap | false)[] => [
   trap(growthFactor(rate, t), 'That is what a dollar grows to. A dollar later is worth less than a dollar today, so take one over it.'), trap(1 - rate * t, `You took ${pct(rate)} off once for each year. Divide by 1 plus the rate once a year.`),
-  trap(1 / growthFactor(rate, t + 1), 'That is one year too many.'),
+  spare(1 / growthFactor(rate, t + 1), 'That is one year too many.'),
 ];
 
 // ------------------------------------------------------------------------------------------------ quick rounds

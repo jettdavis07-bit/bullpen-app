@@ -96,7 +96,7 @@ export const drills: Drill[] = [
       const floor = rng.step(50, 65, 5), cap = floor + rng.pick([15, 18, 20, 25]), premium = rng.pick([2, 2.5, 3, 4]), low = floor - rng.pick([5, 10, 15]), mid = floor + rng.pick([5, 8, 10]), high = cap + rng.pick([5, 10, 15]), collar: Hedge = { kind: 'collar', floor, cap }, put: Hedge = { kind: 'put', floor, premium };
       const line = (market: number) => ({ label: `Oil at ${each(market)}`, cells: [
         ask(got(collar, market), 'ps', { traps: [trap(market, market < floor ? 'The bank pays the difference up to the floor.' : 'Above the cap the producer pays the bank the difference.'), trap(got(collar, market) - premium, 'The collar costs nothing up front. Only the floor on its own has a price.')] }),
-        ask(got(put, market), 'ps', { traps: [trap(got(put, market) + premium, `Take off the ${each(premium)} that the floor costs. It is paid in every case.`), trap(market - premium, 'The bank pays the difference up to the floor.'), trap(got(collar, market), 'There is no cap here, so the producer keeps everything above the floor.')] }),
+        ask(got(put, market), 'ps', { traps: [trap(got(put, market) + premium, `Take off the ${each(premium)} that the floor costs. It is paid in every case.`), trap(market - premium, 'The bank pays the difference up to the floor.'), market > cap && trap(got(collar, market), 'There is no cap here, so the producer keeps everything above the floor.')] }),
       ] });
       return {
         kind: 'grid', prompt: `${who} wants a floor of ${each(floor)} under its price. It can pay for that by selling a cap at ${each(cap)}, which makes a costless collar. Or it buys the floor alone, for ${each(premium)} a barrel. What does it end up with for each barrel, after the cost of the floor? And above what oil price does the floor alone do better?`,
@@ -240,7 +240,7 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `A producer in ${place} sells its gas at Waha. It has swapped all of that gas at ${each(v.at)}, and that swap is settled against the price at Henry Hub. Then Henry Hub averages ${each(v.hub)} and Waha ${each(v.local)}. What does the producer end up with for each mcf? And what would it be if it had also fixed the gap, with a basis swap at ${each(v.fixed)} below Henry Hub?`,
       fields: [
-        blank('open', 'With the first swap alone', open, 'ps', { traps: [trap(v.at, 'It would be that if its gas sold at Henry Hub. It sells at Waha.'), trap(v.local, 'The swap still settles, against the price at Henry Hub.'), trap(v.local - first, 'You have the payment going the wrong way.'), trap(v.local + v.at - v.local, 'The swap is settled against Henry Hub, and knows nothing about Waha.')] }),
+        blank('open', 'With the first swap alone', open, 'ps', { traps: [trap(v.at, 'It would be that if its gas sold at Henry Hub. It sells at Waha.'), trap(v.local, 'The swap still settles, against the price at Henry Hub.'), trap(v.local - first, 'You have the payment going the wrong way.')] }),
         blank('both', 'With both swaps', both, 'ps', { traps: [trap(v.at, `The gap is fixed at ${each(v.fixed)}. It is not gone.`), trap(v.at + v.fixed, 'The local price is below Henry Hub, so take the gap off.'), trap(v.local + v.fixed, 'Fix the price first, and then take off the fixed gap.')] }),
       ],
       hints: [`The gas is sold at Waha, for ${each(v.local)}. What does the first swap pay on top, or cost?`, 'With both swaps, the benchmark price is fixed and so is the gap. The market prices no longer matter.'],

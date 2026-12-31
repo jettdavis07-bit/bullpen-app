@@ -1,7 +1,7 @@
 /** What happens to equity value and enterprise value when a company borrows, buys, sells or pays out. The events, their reasons and the usual mistakes come from `~/finance/bridge`. */
 import { bridgeBack, bridge, EV_MOVES, moveById, sampleMove, type Move, type MoveKind } from '~/finance/bridge';
 import type { Values } from '~/finance/events/kit';
-import { companyName, drill, fact, facts, ps, solution, step, trap, type Drill, type Option, type Rng, type Trap } from '~/drills/kit';
+import { companyName, drill, fact, facts, ps, spare, solution, step, trap, type Drill, type Option, type Rng, type Trap } from '~/drills/kit';
 import { ask, blank, cardSteps, draw, low, whole } from '../acct/_kit';
 import { $, between, deed, event, goes, moveSteps, pct, plus, sh, shareDeal, slipTraps, walkUp } from './_kit';
 
@@ -72,8 +72,8 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `${m.ask(v)} ${SIGNS}`,
       fields: [
-        blank('equity', 'Change in equity value', r.equity, 'usdm', { traps: [...slipTraps(m, v, 'equity'), trap(r.ev, 'That is what enterprise value does. Equity value is only the shareholders’ part.')] }),
-        blank('ev', 'Change in enterprise value', r.ev, 'usdm', { traps: [...slipTraps(m, v, 'ev'), trap(r.equity, 'That is what equity value does. Now walk up the bridge: add the change in debt and take off the change in cash.')] }),
+        blank('equity', 'Change in equity value', r.equity, 'usdm', { traps: [...slipTraps(m, v, 'equity'), spare(r.ev, 'That is what enterprise value does. Equity value is only the shareholders’ part.')] }),
+        blank('ev', 'Change in enterprise value', r.ev, 'usdm', { traps: [...slipTraps(m, v, 'ev'), spare(r.equity, 'That is what equity value does. Now walk up the bridge: add the change in debt and take off the change in cash.')] }),
       ],
       hints: [TWO_QUESTIONS, moving ? `Between the two values, ${moving}.` : 'Nothing moves between the two values, so they change by the same amount.'],
       solution: solution(r.summary, moveSteps(r), rule(m), r.say),
@@ -150,11 +150,11 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `${name} has ${held.shares} million shares that trade at ${ps(held.price)}. It ${said} What should one share be worth after that?`,
       fields: [
-        blank('equity', 'Equity value after', now.equity, 'usdm', { decimals: 0, traps: [...(m.id === 'split' ? [trap(before * values.ratio, 'You multiplied the shares and left the price alone.')] : slipTraps(m, values, 'equity', before)), trap(before + move.ev, 'That uses the change in enterprise value. The shares only get what is left for shareholders.')] }),
+        blank('equity', 'Equity value after', now.equity, 'usdm', { decimals: 0, traps: [...(m.id === 'split' ? [trap(before * values.ratio, 'You multiplied the shares and left the price alone.')] : slipTraps(m, values, 'equity', before)), spare(before + move.ev, 'That uses the change in enterprise value. The shares only get what is left for shareholders.')] }),
         ...(level === 2 ? [blank('shares', 'Shares after', now.shares, 'shares', { traps: [trap(held.shares, 'The number of shares changes here.'), trap(held.shares - count, move.issued > 0 ? 'New shares are added.' : 'Shares that were bought back come off.')] })] : []),
         blank('price', 'What one share is worth', now.price, 'ps', { traps: [
-          trap(now.equity / held.shares, move.issued ? 'You divided by the old number of shares.' : m.id === 'split' ? 'You divided by the old number of shares.' : ''), trap(held.price, m.id === 'split' ? 'Each old share is now several new ones, so each is worth less.' : gain ? `All the shares together are worth ${$(Math.abs(gain))} ${gain > 0 ? 'more' : 'less'}, and there are as many of them as before, so the price moves.` : `${move.price.why}`),
-          trap(before / now.shares, 'You changed the number of shares and left equity value where it was.'),
+          spare(now.equity / held.shares, move.issued ? 'You divided by the old number of shares.' : m.id === 'split' ? 'You divided by the old number of shares.' : ''), trap(held.price, m.id === 'split' ? 'Each old share is now several new ones, so each is worth less.' : gain ? `All the shares together are worth ${$(Math.abs(gain))} ${gain > 0 ? 'more' : 'less'}, and there are as many of them as before, so the price moves.` : `${move.price.why}`),
+          spare(before / now.shares, 'You changed the number of shares and left equity value where it was.'),
         ].filter((t) => t.note) }),
       ],
       hints: ['Find what all the shares are worth after the event. Then find how many there are.', `${goes('Equity value', move.equity)}. ${count ? `The number of shares goes ${count > 0 ? 'up' : 'down'} by ${Math.abs(count)} million.` : 'The number of shares stays the same.'}`],

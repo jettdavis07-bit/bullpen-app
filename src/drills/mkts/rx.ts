@@ -1,7 +1,7 @@
 /** When a company cannot pay everybody: who gets what, who ends up owning it, the ways out before court, the two kinds of bankruptcy, an offer to swap bonds, lending to a bankrupt company, the vote, and how many weeks the cash lasts. */
 import { planOf, sevenOrEleven, waterfall, type Claim } from '~/finance/credit/waterfall';
 import { many } from '~/core/fmt';
-import { a as an, companyName, drill, list, options, pct, plain, roundTo, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
+import { a as an, companyName, drill, list, options, pct, plain, roundTo, spare, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, draw, maker, mx, usd, whole, type Card } from './_kit';
 
 const LINE = 'Costs first, because the lenders agree to it, then loans with a claim on the assets, then bonds, then junior bonds, then the owners. Each one is paid in full before the next gets anything.';
@@ -88,7 +88,7 @@ export const drills: Drill[] = [
       const at = rng.pick([1, 1, 1, 2]), v = draw(rng, (r) => ({ value: r.step(150, 600, 10), costs: r.step(10, 40, 5), loan: r.step(80, 300, 10), bonds: r.step(50, 300, 10), junior: r.step(40, 150, 10) }), (v) => { const left = v.value - v.costs - v.loan, part = at === 1 ? left / v.bonds : (left - v.bonds) / v.junior; return part >= 0.1 && part <= 0.92 && whole(part * 100) && v.costs <= 0.08 * v.value && v.costs >= 0.03 * v.value; });
       const w = paid([{ id: 'costs', kind: 'admin', owed: v.costs }, { id: 'loan', kind: 'secured', owed: v.loan }, { id: 'bonds', kind: 'senior', owed: v.bonds }, { id: 'junior', kind: 'subordinated', owed: v.junior }], v.value), left = v.value - v.costs - v.loan, bonds = w.of('bonds'), junior = w.of('junior'), owed = v.loan + v.bonds + v.junior;
       const row = (label: string, is: number, gets: number, before: number) => ({ label: `${label}, owed ${usd(is)}`, cells: [
-        ask(gets, 'usdm', { decimals: 0, traps: [trap(Math.max(0, Math.min(is, before + v.costs)), `The costs of ${usd(v.costs)} come off first.`), trap(((v.value - v.costs) * is) / owed, 'You shared it out in proportion. They are paid one after the other.'), trap(is, 'There is not enough left for that.')] }),
+        ask(gets, 'usdm', { decimals: 0, traps: [trap(Math.max(0, Math.min(is, before + v.costs)), `The costs of ${usd(v.costs)} come off first.`), trap(((v.value - v.costs) * is) / owed, 'You shared it out in proportion. They are paid one after the other.'), spare(is, 'There is not enough left for that.')] }),
         ask((gets / is) * 100, 'num', { decimals: 0, traps: [trap(Math.max(0, Math.min(1, (before + v.costs) / is)) * 100, `The costs of ${usd(v.costs)} come off first.`), trap(100 - (gets / is) * 100, 'Those are the cents they lose.'), trap(((v.value - v.costs) / owed) * 100, 'You shared it out in proportion. They are paid one after the other.')] }),
       ] });
       return {
@@ -153,7 +153,7 @@ export const drills: Drill[] = [
         head: ['$ in millions', 'Lenders', 'Bondholders'],
         rows: [
           { label: 'New debt', cells: [ask(loan.debt, 'usdm', { decimals: 0 }), ask(bonds.debt, 'usdm', { decimals: 0 })] },
-          { label: 'Shares worth', cells: [ask(loan.stock, 'usdm', { decimals: 0, traps: [trap(0, `The new debt does not cover what they are owed. They come first, so the other ${usd(v.loan - v.debt)} is theirs too.`), trap(v.loan, `They already have ${usd(v.debt)} of new debt.`)] }), ask(bonds.stock, 'usdm', { decimals: 0, traps: [trap(p.equity, `Those are all of the shares. The lenders are still owed ${usd(v.loan - v.debt)}.`), trap(v.bonds, 'There is not enough left for that.')] })] },
+          { label: 'Shares worth', cells: [ask(loan.stock, 'usdm', { decimals: 0, traps: [trap(0, `The new debt does not cover what they are owed. They come first, so the other ${usd(v.loan - v.debt)} is theirs too.`), trap(v.loan, `They already have ${usd(v.debt)} of new debt.`)] }), ask(bonds.stock, 'usdm', { decimals: 0, traps: [trap(p.equity, `Those are all of the shares. The lenders are still owed ${usd(v.loan - v.debt)}.`), spare(v.bonds, 'There is not enough left for that.')] })] },
           { label: 'Part of the company', cells: [ask(loan.share, 'pct', { decimals: 0, traps: [trap(v.loan / (v.loan + v.bonds), 'That is their part of what is owed. What counts is their part of the shares.'), trap(bonds.share, 'That is what the bondholders own.')] }), ask(bonds.share, 'pct', { decimals: 0, traps: [trap(v.bonds / (v.loan + v.bonds), 'That is their part of what is owed. What counts is their part of the shares.'), trap(bonds.stock / v.value, 'Divide by what the shares are worth. The debt comes off the value first.')] })] },
         ],
         hints: ['Settle first what each group is due out of the whole value. Then see how it is paid.', `The shares are worth ${usd(v.value)} less ${usd(v.debt)}. The lenders are due ${usd(v.loan)} in all, and ${usd(v.debt)} of that is new debt.`],
@@ -215,7 +215,7 @@ export const drills: Drill[] = [
       rows: [
         { label: 'Left for creditors', cells: [ask(net, 'usdm', { decimals: 0, traps: [trap(t.gross, 'Take off the 10% that selling costs.'), trap((v.stock + v.machines + v.bills) * 0.9, 'A sale brings only a part of what the books say.')] }), ask(run, 'usdm', { decimals: 0, traps: [trap(v.running, `The case costs ${usd(v.extra)}.`)] })] },
         { label: 'The loan gets', cells: [ask(loan.pieces, 'usdm', { decimals: 0, traps: [trap(v.loan, 'The pieces do not bring that much.'), trap((net * v.loan) / (v.loan + v.bonds), 'You shared it out in proportion. The loan is paid first.')] }), ask(loan.running, 'usdm', { decimals: 0, traps: [trap(run, 'It gets no more than it is owed.'), trap((run * v.loan) / (v.loan + v.bonds), 'You shared it out in proportion. The loan is paid first.')] })] },
-        { label: 'The bonds get', cells: [ask(bonds.pieces, 'usdm', { decimals: 0, traps: [trap((net * v.bonds) / (v.loan + v.bonds), 'You shared it out in proportion. The loan is paid first.')] }), ask(bonds.running, 'usdm', { decimals: 0, traps: [trap(v.bonds, 'There is not enough left for that.'), trap(run, 'The loan is paid first.'), trap(v.running - v.loan, `The case costs ${usd(v.extra)}.`)] })] },
+        { label: 'The bonds get', cells: [ask(bonds.pieces, 'usdm', { decimals: 0, traps: [trap((net * v.bonds) / (v.loan + v.bonds), 'You shared it out in proportion. The loan is paid first.')] }), ask(bonds.running, 'usdm', { decimals: 0, traps: [spare(v.bonds, 'There is not enough left for that.'), trap(run, 'The loan is paid first.'), trap(v.running - v.loan, `The case costs ${usd(v.extra)}.`)] })] },
       ],
       hints: ['Work out what there is to share in each case. Then go down the line twice.', `The pieces bring ${usd(t.gross)} before the 10%.`],
       solution: solution(`Kept running, it is worth ${usd(run - net)} more to its creditors.`, [
@@ -276,8 +276,8 @@ export const drills: Drill[] = [
         head: ['$ in millions', 'With the new loan', 'Without it'],
         rows: [
           { label: 'New lender', cells: [ask(on.of('fresh'), 'usdm', { decimals: 0 }), ask(0, 'usdm', { decimals: 0, traps: [trap(v.fresh, 'Without the loan there is no new lender.')] })] },
-          { label: 'Old lender', cells: [ask(on.of('loan'), 'usdm', { decimals: 0, traps: [trap(Math.min(v.loan, v.running), `The new loan of ${usd(v.fresh)} is paid first.`), trap(left, 'It gets no more than it is owed.'), trap(v.loan, 'There is not enough left for that.')] }), ask(off.of('loan'), 'usdm', { decimals: 0, traps: [trap(v.pieces - v.fresh, 'Without the new loan there is nobody ahead of it.'), trap(v.loan, 'The assets do not bring that much.')] })] },
-          { label: 'Everyone else', cells: [ask(on.of('rest'), 'usdm', { decimals: 0, traps: [trap(v.running - v.loan, `The new loan of ${usd(v.fresh)} is paid first.`), trap(v.rest, 'There is not enough left for that.')] }), ask(off.of('rest'), 'usdm', { decimals: 0 })] },
+          { label: 'Old lender', cells: [ask(on.of('loan'), 'usdm', { decimals: 0, traps: [trap(Math.min(v.loan, v.running), `The new loan of ${usd(v.fresh)} is paid first.`), trap(left, 'It gets no more than it is owed.'), spare(v.loan, 'There is not enough left for that.')] }), ask(off.of('loan'), 'usdm', { decimals: 0, traps: [trap(v.pieces - v.fresh, 'Without the new loan there is nobody ahead of it.'), trap(v.loan, 'The assets do not bring that much.')] })] },
+          { label: 'Everyone else', cells: [ask(on.of('rest'), 'usdm', { decimals: 0, traps: [trap(v.running - v.loan, `The new loan of ${usd(v.fresh)} is paid first.`), spare(v.rest, 'There is not enough left for that.')] }), ask(off.of('rest'), 'usdm', { decimals: 0 })] },
         ],
         hints: ['Go down the line twice. In the first column the new loan stands at the front.', `With the loan, ${usd(v.running)} less ${usd(v.fresh)} is left for the old lender and the others.`],
         solution: solution(`The old lender gets ${usd(on.of('loan'))} with the new loan and ${usd(off.of('loan'))} without it, so it should agree.`, [
@@ -292,7 +292,7 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `${name} is bankrupt. Your client is owed ${usd(v.loan)} and has a claim on everything. If the company closes today, its assets bring ${usd(v.pieces)}. A fund offers a loan of ${usd(v.fresh)} to keep it running, and wants to be paid before your client. If that works, the company is worth ${usd(v.works)}. If it fails, the assets bring only ${usd(v.fails)} by then. What does your client get in each case, and how likely does success have to be before the client should agree?`,
       fields: [
-        blank('good', 'If it works', good, 'usdm', { decimals: 0, traps: [trap(Math.min(v.loan, v.works), `The new loan of ${usd(v.fresh)} is paid first.`), trap(v.works - v.fresh, 'It gets no more than it is owed.'), trap(v.loan, 'There is not enough left for that.')] }), blank('bad', 'If it fails', bad, 'usdm', { decimals: 0, traps: [trap(v.fails, `The new loan of ${usd(v.fresh)} is paid first here too.`)] }),
+        blank('good', 'If it works', good, 'usdm', { decimals: 0, traps: [trap(Math.min(v.loan, v.works), `The new loan of ${usd(v.fresh)} is paid first.`), trap(v.works - v.fresh, 'It gets no more than it is owed.'), spare(v.loan, 'There is not enough left for that.')] }), blank('bad', 'If it fails', bad, 'usdm', { decimals: 0, traps: [trap(v.fails, `The new loan of ${usd(v.fresh)} is paid first here too.`)] }),
         blank('now', 'If it closes today', now, 'usdm', { decimals: 0, traps: [trap(v.pieces - v.fresh, 'Then there is no new loan.')] }),
         blank('chance', 'Chance of success at which both are the same', chance, 'pct', { decimals: 0, within: { abs: 0.006 }, traps: [trap(1 - chance, 'That is the chance of failure.'), trap(now / good, `If it fails the client still gets ${usd(bad)}.`)] }),
       ],

@@ -2,7 +2,7 @@
  * Excel, the way an analyst uses it: which key does it, what a total shows after somebody has moved a row, what a copied formula says, and what the size of a gap tells you.
  * Whatever a sheet shows is worked out by the sheet engine that the trainer uses. The keys are Excel's on Windows, from Microsoft's own list.
  */
-import { companyName, companyNames, drill, fact, facts, options, pct, solution, step, trap, type Block, type Drill, type Rng } from '~/drills/kit';
+import { companyName, companyNames, drill, fact, facts, options, pct, spare, solution, step, trap, type Block, type Drill, type Rng } from '~/drills/kit';
 import type { Rich } from '~/core/exercise';
 import { fmt, many } from '~/core/fmt';
 import { Book, range, ref, sumFor, turnDollars } from '~/sheet/engine';
@@ -110,8 +110,8 @@ export const drills: Drill[] = [
       kind: 'number', prompt: `${move.tell(c)} What does the total show then, and what is the real total of all the states?`,
       show: [corner([['Sales, in $m', ''], ...c.names.map((n, i) => [n, c.sales[i]]), ['Total', code('=SUM(B2:B6)')]], 1, 'Before')],
       fields: [
-        blank('shown', 'The total shows', shown, 'num', { decimals: 0, traps: [trap(real, 'That is what it should say. Look at which cells the range still covers.'), trap(first, `${plain(first)} is the total before anything happened.`), move.trap && trap(move.trap(c), 'Look at which cells the range covers after that.')] }),
-        blank('real', 'The real total', real, 'num', { decimals: 0, traps: [trap(shown, 'That is what the cell shows. Add up the states yourself.'), trap(first, `${plain(first)} is the total before anything happened.`)] }),
+        blank('shown', 'The total shows', shown, 'num', { decimals: 0, traps: [trap(real, 'That is what it should say. Look at which cells the range still covers.'), spare(first, `${plain(first)} is the total before anything happened.`), move.trap && spare(move.trap(c), 'Look at which cells the range covers after that.')] }),
+        blank('real', 'The real total', real, 'num', { decimals: 0, traps: [trap(shown, 'That is what the cell shows. Add up the states yourself.'), spare(first, `${plain(first)} is the total before anything happened.`)] }),
       ],
       hints: ['Before anything happens, the total reads B2 to B6. Which cells does it read afterwards?', `At the start the total is ${plain(first)}.`],
       solution: solution(fine ? `Both are ${plain(real)}. Nothing is wrong here.` : `It shows ${plain(shown)}, and the real total is ${plain(real)}.`, [
@@ -189,7 +189,7 @@ export const drills: Drill[] = [
         kind: 'number', prompt: `Two formulas below this list look something up in it. The first is ${code(one)}. The second is ${code(two)}. What does each of them bring back?`, show: [table],
         fields: [
           blank('one', 'The VLOOKUP', first, 'num', { decimals: 0, traps: [trap(values[v.col - 3][v.k], `Count the company’s own column as 1. Column ${v.col} is ${said}.`), trap(v.col < 4 ? values[v.col - 1][v.k] : NaN, `Count the company’s own column as 1. Column ${v.col} is ${said}.`)] }),
-          blank('two', 'The INDEX and MATCH', second, 'num', { decimals: 0, traps: [trap(twin[v.k], 'That is the right column and the wrong company.'), ...twin.map((x) => trap(x, 'That is the right column. MATCH says which row.'))] }),
+          blank('two', 'The INDEX and MATCH', second, 'num', { decimals: 0, traps: [trap(twin[v.k], 'That is the right column and the wrong company.'), ...twin.map((x) => spare(x, 'That is the right column. MATCH says which row.'))] }),
         ],
         hints: ['VLOOKUP looks for the name in the first column, and then counts columns from there. The first one is 1.', 'MATCH says on which line the name is. INDEX takes that line from the column it is given.'],
         solution: solution(`${plain(first)} and ${plain(second)}.`, [

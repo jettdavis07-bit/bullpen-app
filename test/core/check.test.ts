@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { check, close, perfect } from '~/core/check';
-import { ask, build, readItem, type Draft, type Drill, type Question } from '~/core/exercise';
+import { apart, check, close, perfect } from '~/core/check';
+import { ask, build, readItem, type Draft, type Drill, type Question, type Trap } from '~/core/exercise';
+import { spare, trap, withoutSpares } from '~/drills/kit';
 
 const solution = { answer: 'x', steps: [] };
 const number = (answer: number, extra = {}): Draft => ({ kind: 'number', prompt: '', solution, fields: [{ id: 'a', label: 'A', unit: 'usdm', answer, ...extra }] });
@@ -24,6 +25,28 @@ describe('numbers', () => {
     expect(type(number(60, { traps: [{ value: 40, note: 'A.' }, { value: 40, note: 'A.' }] }), '40').marks[0].note).toBe('A.');
     expect(type(number(60), '').marks[0].note).toBe('Left blank.');
     expect(type(number(60), 'lots').marks[0].note).toMatch(/could not read/);
+  });
+  it('does not let a known mistake through because it is close', () => {
+    // Paying back a third of the loan each year comes to $338.17m here, and the answer is $337.50m.
+    const near = (extra = {}) => number(337.5, { decimals: 2, traps: [{ value: 338.17, note: 'A.' }], ...extra });
+    expect(type(near(), '338.17').marks[0]).toMatchObject({ ok: false, note: 'A.' });
+    expect(type(near(), '$338.2m').right).toBe(false);
+    // A rounding of the answer is right, and so is a number that is near both and neither.
+    for (const typed of ['337.5', '337.50', '338', '337', '337.9', '=1012.5/3']) expect(type(near(), typed).right, typed).toBe(true);
+    // Where a rough answer counts, the mistake needs digits enough to be told apart, and past two percent everything near is right.
+    expect(type(near({ within: { rel: 0.01 } }), '338.17').right).toBe(false);
+    expect(type(near({ within: { rel: 0.01 } }), '338').right).toBe(true);
+    // $338m for $337.4m can be honest rounding on the way, or the mistake that comes to $338.2m. Where a rough answer counts, it is taken as rounding.
+    const rough = (extra = {}) => number(337.4, { traps: [{ value: 338.2, note: 'A.' }], ...extra });
+    expect([type(rough(), '338').right, type(rough({ within: { rel: 0.01 } }), '338').right, type(rough({ within: { rel: 0.01 } }), '338.2').right]).toEqual([false, true, false]);
+    expect([apart(338.17, 337.5, 'usdm', undefined, 2), apart(337.51, 337.5, 'usdm', undefined, 2), apart(338.17, 337.5, 'usdm', { rel: 0.05 }, 2), apart(0.176, 0.17, 'pct', { abs: 0.01 }), apart(0.19, 0.17, 'pct', { abs: 0.01 })]).toEqual([true, false, false, false, true]);
+  });
+  it('shows a general remark only when nothing more exact fits', () => {
+    const notes = (...t: Trap[]) => withoutSpares(t).map((x) => x.note);
+    expect(notes(trap(40, 'exact'), spare(40, 'general'))).toEqual(['exact']);
+    expect(notes(spare(40, 'general'), trap(40, 'exact'))).toEqual(['exact']);
+    expect(notes(spare(40, 'general'), spare(40, 'another'), trap(41, 'other'))).toEqual(['general', 'other']);
+    expect(notes(trap(40, 'one'), trap(40, 'two'))).toEqual(['one', 'two']);
   });
   it('takes a percentage the way people type it', () => {
     const share = (answer: number, extra = {}) => number(answer, { unit: 'pct', ...extra });

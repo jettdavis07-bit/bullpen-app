@@ -2,7 +2,7 @@
 import { sum } from '~/core/num';
 import { fundResult, returnTheFund, winnersNeeded } from '~/finance/startup/fund';
 import { ventureMethod } from '~/finance/startup/valuation';
-import { drill, many, pct, plain, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
+import { drill, many, pct, plain, roundTo, spare, solution, step, trap, type Drill } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, draw, mx, startup, usd, whole, type Card } from './_kit';
 
 const FITS: Card[] = [
@@ -75,7 +75,7 @@ export const drills: Drill[] = [
       fields: [
         blank('end', 'Has to own on the day of the sale', r.atEnd, 'pct', { traps: [trap(v.amount / v.exit, `That only gets the ${usd(v.amount)} back. It has to be ${plain(v.multiple, 0)} times that.`)] }),
         ...(later ? [blank('now', 'Has to own today', r.now, 'pct', { traps: [trap(r.atEnd, 'Later rounds make this part smaller, so it has to be larger today.'), trap(r.atEnd + v.dilution, 'The rounds take a part of what they have. Divide.'), trap(r.atEnd * (1 + v.dilution), `${pct(v.dilution)} off that is less than ${pct(r.atEnd)}. Divide by ${pct(1 - v.dilution)}.`)] })] : []),
-        blank('pre', 'Value today, before the money', r.pre, 'usdm', { traps: [trap(r.post, 'That is after the money. Take the investor’s cash off.'), later && trap(v.amount / r.atEnd - v.amount, 'That leaves out the later rounds.'), trap(v.exit / v.multiple, `The ${usd(v.exit)} over ${plain(v.multiple, 0)} is after the money${later ? ', and it leaves out the later rounds' : ''}.`)] }),
+        blank('pre', 'Value today, before the money', r.pre, 'usdm', { traps: [trap(r.post, 'That is after the money. Take the investor’s cash off.'), later && trap(v.amount / r.atEnd - v.amount, 'That leaves out the later rounds.'), spare(v.exit / v.multiple, `The ${usd(v.exit)} over ${plain(v.multiple, 0)} is after the money${later ? ', and it leaves out the later rounds' : ''}.`)] }),
       ],
       hints: [`Work backwards from the sale. The investor needs ${plain(v.multiple, 0)} times ${usd(v.amount)} on that day.`, later ? `After the later rounds only ${pct(1 - v.dilution)} of today’s part is left.` : `If ${usd(v.amount)} buys that part of the company, what is all of it worth?`],
       solution: solution(`${usd(r.pre)} before the money.`, [

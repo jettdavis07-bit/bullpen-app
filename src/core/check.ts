@@ -1,7 +1,7 @@
 /** Checks an answer and says where it went wrong. The marks are what the red pen draws. */
 import { DECIMALS, fmt, type Unit } from './fmt';
 import type { ChoiceTask, Draft, EstimateTask, FlowTask, GridTask, MatchTask, NumberField, NumberTask, OrderTask, RapidTask, RecallTask, Rich, SortTask, Within, WordTask } from './exercise';
-import { readNumber } from './parse';
+import { readNumber, typedTo } from './parse';
 
 export type Response =
   | { kind: 'number'; values: Record<string, string> }
@@ -41,6 +41,20 @@ export function close(got: number, want: number, unit: Unit, within?: Within, de
   return gap <= Math.max(half, 0.005 * Math.abs(want)) * (1 + 1e-6) + 1e-12;
 }
 
+/** Whether a mistake can be told apart from the right answer: it fails the marking, or it passes and is still another number on the page. A wide `within` is there for rough answers, and what passes that is right. */
+export function apart(value: number, answer: number, unit: Unit, within?: Within, decimals = DECIMALS[unit]): boolean {
+  if (!close(value, answer, unit, within, decimals)) return true;
+  const size = Math.abs(answer), room = within ? Math.max(within.abs ?? 0, (within.rel ?? 0) * size) : 0, last = 10 ** -decimals * (unit === 'pct' ? 0.01 : 1);
+  return room <= 0.02 * size && Math.abs(value - answer) >= Math.max(last * (within ? 1 + 1e-5 : 1), 0.001 * size) * (1 - 1e-9);
+}
+
+/** A number that passes because it is close, and is exactly what a known mistake comes to. A rounding of the answer is never one. */
+function slip(typed: string, got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): Rich | undefined {
+  const half = typedTo(typed, f.unit) * (1 + 1e-6) + 1e-9;
+  if (Math.abs(got - f.answer) <= half) return undefined;
+  return f.traps?.some((t) => Math.abs(got - t.value) <= half && (!f.within || Math.abs(t.value - f.answer) > 2 * half)) ? diagnose(got, f) : undefined;
+}
+
 /** Why a number is wrong: the trap it matches, or one of the slips anyone can make. */
 export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): Rich | undefined {
   const near = (v: number, w?: Within) => close(got, v, f.unit, w ?? f.within, f.decimals);
@@ -68,8 +82,8 @@ function verdict(marks: Mark[], score: number, right = score >= 0.999, note?: Ri
 function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'> & { also?: number[] }, at: string, blank: Rich = 'Left blank.'): Mark {
   const got = readNumber(typed ?? '', f.unit);
   if (got == null) return { at, ok: false, want: show(f), note: typed?.trim() ? 'I could not read that as a number.' : blank };
-  if (close(got, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true };
   if (f.also?.some((a) => close(got, a, f.unit, f.within, f.decimals))) return { at, ok: true };
+  if (close(got, f.answer, f.unit, f.within, f.decimals)) { const note = slip(typed!, got, f); return note ? { at, ok: false, want: show(f), note } : { at, ok: true }; }
   // "0.25" for 25% is the right answer in the way a spreadsheet writes it.
   if (f.unit === 'pct' && f.answer !== 0 && !/%|percent|pct|bps?/i.test(typed!) && close(got * 100, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true, want: show(f) };
   return { at, ok: false, want: show(f), note: diagnose(got, f) };

@@ -1,5 +1,5 @@
 /** Odds, bets, clocks, rates and logic. The code counts every case or plays the thing out. The solution shows the short way, and `test/drills/math.test.ts` checks that both agree. */
-import { $, drill, list, many, n, roundTo, solution, step, trap, type Drill, type Rng, type Step } from '~/drills/kit';
+import { $, drill, list, many, n, roundTo, spare, solution, step, trap, type Drill, type Rng, type Step } from '~/drills/kit';
 import { blank, draw, whole } from '../acct/_kit';
 import { ps } from './_kit';
 
@@ -138,7 +138,7 @@ export const drills: Drill[] = [
     const o = rng.pick(ODDS[level])(rng), p = o.hits / o.of;
     return {
       kind: 'number', prompt: `${o.ask} You can type a fraction, a decimal or a percent.`,
-      fields: [blank('p', 'Chance', p, 'num', { decimals: 3, within: { abs: 0.002, rel: 0.01 }, traps: [...o.wrong, trap(1 - p, 'That is the chance that it does not happen.')] })],
+      fields: [blank('p', 'Chance', p, 'num', { decimals: 3, within: { abs: 0.002, rel: 0.01 }, traps: [...o.wrong, spare(1 - p, 'That is the chance that it does not happen.')] })],
       hints: o.hints, solution: solution(`${o.of > 1 && whole(o.hits, o.of) ? `${low(o.hits, o.of)}, or ` : ''}${n(p * 100, 1)}%.`, o.steps, o.rule), seconds: [45, 70, 100][level - 1],
     };
   }),
@@ -198,7 +198,7 @@ export const drills: Drill[] = [
       };
       return {
         kind: 'number', prompt: `It is ${say(square, 0)}. In how many minutes will the two hands first make a right angle${square === 3 || square === 9 ? ' again' : ''}?`,
-        fields: [blank('m', 'Minutes', square === 3 ? 360 / 11 : square === 9 ? 360 / 11 : first, 'num', { decimals: 1, within: { abs: 0.06 }, traps: [trap((60 * square) / 11, 'That is when they meet. A right angle comes 90 degrees before that, or after it.'), trap(square * 5 - 15, 'The hour hand moves too.'), trap((square === 3 || square === 9 ? 180 : 30 * square - 90) / 6, 'The hour hand moves too, so the gap closes at 5.5 degrees a minute, not 6.')] })],
+        fields: [blank('m', 'Minutes', square === 3 ? 360 / 11 : square === 9 ? 360 / 11 : first, 'num', { decimals: 1, within: { abs: 0.06 }, traps: [trap((60 * square) / 11, 'That is when they meet. A right angle comes 90 degrees before that, or after it.'), spare(square * 5 - 15, 'The hour hand moves too.'), trap((square === 3 || square === 9 ? 180 : 30 * square - 90) / 6, 'The hour hand moves too, so the gap closes at 5.5 degrees a minute, not 6.')] })],
         hints: [`At ${say(square, 0)} the hour hand is ${30 * square} degrees ahead of the minute hand.`, square === 3 || square === 9 ? 'It starts at a right angle. How many degrees must the minute hand gain to make the next one?' : `How many degrees must the minute hand gain until ${square > 9 ? 270 : 90} are left?`],
         solution: solution(`${n(square === 3 || square === 9 ? 360 / 11 : first, 1)} minutes.`, square === 3 || square === 9
           ? [step(square === 3 ? 'The hour hand is 90 degrees ahead. The next right angle comes when the minute hand is 90 degrees ahead, so it has to gain 180.' : 'The hour hand is 270 degrees ahead, which is a right angle. The next one comes when it is 90 ahead, so the minute hand has to gain 180.', square === 3 ? '90 + 90 = 180' : '270 - 90 = 180'), step('What the minute hand gains each minute.', '6 - 0.5 = 5.5'), step('One over the other.', `180 / 5.5 = ${n(360 / 11, 1)}`)]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bisect, percentile, roundTo, ticks } from '~/core/num';
 import { delta, fmt, list, many, millions, ordinal, say, uncap } from '~/core/fmt';
-import { arithmetic, readNumber } from '~/core/parse';
+import { arithmetic, readNumber, typedTo } from '~/core/parse';
 import { Rng } from '~/core/rng';
 import { addDays, daysBetween, inDays, weekOf } from '~/core/time';
 
@@ -55,6 +55,12 @@ describe('reading numbers', () => {
     ['120mm', 'shares', 120], ['1.5 million', 'usd', 1500000], ['$71.50/bbl', 'bbl', 71.5], ['3 years', 'years', 3], ['', 'num', null], ['abc', 'num', null], ['12 apples', 'num', null], ['−7', 'num', -7], ['100+20', 'num', 120],
   ];
   for (const [text, unit, want] of cases) it(`${text || '(empty)'} as ${unit}`, () => { const got = readNumber(text, unit); if (want == null) expect(got).toBeNull(); else expect(got).toBeCloseTo(want, 9); });
+  it('knows how many digits were typed', () => {
+    const half = (text: string, unit: Parameters<typeof readNumber>[1]) => typedTo(text, unit);
+    expect([half('540', 'usdm'), half('$338.17m', 'usdm'), half('$1.2bn', 'usdm'), half('(4.5)', 'usdm'), half('1,250', 'usdm')]).toEqual([0.5, 0.005, 50, 0.05, 0.5]);
+    expect(half('12.5%', 'pct')).toBeCloseTo(0.0005, 12); expect(half('12', 'pct')).toBeCloseTo(0.005, 12); expect(half('-40 bps', 'pct')).toBeCloseTo(0.00005, 12);
+    expect([half('2/3', 'num'), half('=12*4.5', 'num'), half('', 'num'), half('lots', 'num')]).toEqual([0, 0, 0, 0]);
+  });
   it('does sums', () => { expect(arithmetic('(1+2)*3^2')).toBe(27); expect(arithmetic('1+')).toBeNull(); expect(arithmetic('-2^2')).toBe(-4); });
 });
 

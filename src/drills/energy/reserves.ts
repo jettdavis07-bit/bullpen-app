@@ -1,6 +1,6 @@
 /** What is in the ground: the classes of reserves and how sure each one is, PV-10 and the SEC’s price, why reserves shrink, how long they last, what replaced the barrels that were sold, the five-year rule, and what a buyer counts of each class. */
 import { fading, fiveYearRule, haircut, pvTen, recycleRatio, reserveLife, rollForward, secPrice, standardizedMeasure } from '~/finance/energy/reserves';
-import { drill, fact, facts, options, pct, plain, roundTo, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
+import { drill, fact, facts, options, pct, plain, roundTo, spare, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { presentValue } from '~/finance/tvm';
 import { ask, blank, cardSteps, deal, draw, each, fields, inMillions, mx, overYear, producer, usd, whole, type Card } from './_kit';
 
@@ -181,7 +181,7 @@ export const drills: Drill[] = [
         { label: 'Oil price', cells: [ask(sec, 'ps', { traps: [trap(v.low, 'That is today’s price. The report has to use the average of the past twelve months.'), trap((v.high + v.low) / 2, 'Weigh the two prices by how many months each one had.'), trap(v.high, 'That is how the year began. Take the average of all twelve months.')] }), { given: v.low, unit: 'ps' }] },
         { label: 'Left on a barrel', cells: left.map((x, i) => ask(x, 'ps', { traps: [trap([sec, v.low][i] - v.cost, `The company keeps only ${pct(v.keep)} of the price.`), trap([sec, v.low][i] * v.keep, 'Take off what it costs to bring the barrel up.'), trap(([sec, v.low][i] - v.cost) * v.keep, 'The owner of the minerals pays none of the costs. Take the cost off last.')] })) },
         { label: 'Cash next year, $ in millions', cells: cash.map((x) => ask(x, 'usdm')) },
-        { label: 'Worth at 10%, $ in millions', cells: worth.map((x, i) => ask(x, 'usdm', { traps: [trap(cash[i] / 0.1, 'That is cash that never falls. Add the decline to the 10%.'), trap(cash[i] / v.fall, 'Add the 10% to the decline.')] })) },
+        { label: 'Worth at 10%, $ in millions', cells: worth.map((x, i) => ask(x, 'usdm', { traps: [trap(cash[i] / 0.1, 'That is cash that never falls. Add the decline to the 10%.'), spare(cash[i] / v.fall, 'Add the 10% to the decline.')] })) },
         { label: 'Lower than in the report', cells: ['', ask(lost, 'pct', { decimals: 0, within: { abs: 0.01 }, traps: [trap(oil, 'That is how much lower the oil price is. The cost of a barrel stays, so the value falls by more.'), trap(worth[1] / worth[0], 'That is how much is left.')] })] },
       ],
       hints: ['The report uses the average of twelve first days. Work that out first.', `Cash that fades is worth next year’s cash over 10% plus the decline, so divide by ${pct(0.1 + v.fall)}.`],

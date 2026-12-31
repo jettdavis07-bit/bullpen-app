@@ -103,7 +103,7 @@ A drill makes a fresh question from a seed. `src/drills/ev/bridge.ts` is the mod
 - One file per skill: `src/drills/<topic>/<skill>.ts`, exporting `drills: Drill[]`. Ids are `<skill id>/<short-name>` and never change once out.
 - **Levels.** 1 is a warm-up a student can do in their head. 2 is what a good interviewer asks. 3 adds the wrinkle that sorts people. A level changes the thinking needed, not just the size of the numbers. Offer only the levels that make sense.
 - **Numbers** should be ones a person can work with on paper: round inputs, clean results. Vary the situation as well as the numbers, so that ten in a row do not feel like the same question.
-- **Every wrong answer worth making gets a `trap`** with a note that says what they did and why it is wrong. That note is the teaching.
+- **Every wrong answer worth making gets a `trap`** with a note that says what they did and why it is wrong. That note is the teaching. When two of them come to the same number, both are shown, so a general remark next to a more exact one is a `spare`: it steps back when the number has a better explanation. A mistake that comes out close to the answer is still caught, as long as it is another number on the page.
 - **Hints** go from a nudge to nearly there. Two is usually right.
 - **Solutions** have one short sentence and one line of math per step, using this question's own numbers. `rule` is the sentence to remember. `say` is what to tell an interviewer.
 - **Kinds.** Pick the one that makes them do the real thing: `flow` for the three-statement walk, `grid` for small tables, `sort` and `match` for classifying, `order` for processes, `choice` for judgment (every option gets a `why`), `estimate` when the right order of magnitude is the point, `rapid` for speed.

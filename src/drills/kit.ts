@@ -27,12 +27,15 @@ export const fact = (label: string, value: number | string, unit?: Unit, decimal
 export const facts = (items: (Fact | false | null | undefined)[], title?: string): Block => ({ type: 'facts', title, items: items.filter((i): i is Fact => !!i) });
 
 export const trap = (value: number, note: Rich, within?: Within): Trap => ({ value, note, within });
+/** A general remark next to more exact ones. It only shows when no other note is about the same number. */
+export const spare = (value: number, note: Rich): Trap => ({ value, note, spare: true });
+export const withoutSpares = (traps: Trap[]): Trap[] => traps.filter((t, i) => !t.spare || !traps.some((x, j) => (j < i || (j > i && !x.spare)) && Math.abs(x.value - t.value) <= 1e-9 * Math.max(1, Math.abs(t.value))));
 export const step = (say: Rich, math?: string, show?: Block): Step => ({ say, math, show });
 
 /** One number to find. Traps that land on the right answer are dropped, so a lucky set of inputs cannot mark a right answer wrong. */
 export function field(id: string, label: string, answer: number, unit: Unit, o: { decimals?: number; within?: Within; traps?: Trap[] } = {}): NumberField {
   const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(o.within?.abs ?? 0, (o.within?.rel ?? 0.01) * Math.abs(b), 1e-9);
-  return { id, label, unit, answer, ...o, traps: o.traps?.filter((t) => Number.isFinite(t.value) && !near(t.value, answer)) };
+  return { id, label, unit, answer, ...o, traps: o.traps && withoutSpares(o.traps.filter((t) => Number.isFinite(t.value) && !near(t.value, answer))) };
 }
 
 /** Right answer first, then the tempting wrong ones; the runner shuffles them. Wrong ones equal to the right one or to each other are dropped. */

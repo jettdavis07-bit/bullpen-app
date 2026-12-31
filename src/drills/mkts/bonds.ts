@@ -1,7 +1,7 @@
 /** Bonds: which way a price goes and by how much, a price from a yield and a yield from a price, what the extra yield pays for, and what an owner really earned in a year. */
 import { creditSpread, moveOf, payments, priceAt, yieldsOf } from '~/finance/credit/bond';
 import { annuity } from '~/finance/tvm';
-import { a as an, companyName, drill, facts, fact, list, pct, ps, roundTo, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
+import { a as an, companyName, drill, facts, fact, list, pct, ps, roundTo, spare, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { addsUp, ask, blank, cardSteps, deal, draw, fine, move, points, signed, usd, whole, type Card } from './_kit';
 
 /** Things that happen, and what they do to the price of one company’s bond. */
@@ -111,7 +111,7 @@ export const drills: Drill[] = [
       kind: 'number', prompt: `A fund owns ${usd(v.own)} of bonds with a duration of ${v.long}. Its manager fears that yields will rise, and wants the whole fund to have a duration of ${v.goal}. She can sell some of the bonds and buy short ones with a duration of ${v.short} instead. How much would a rise of one point cost before and after, and how much does she have to sell?`,
       fields: [
         blank('now', 'One point costs, before', now, 'usdm', { decimals: 1 }), blank('then', 'One point costs, after', then, 'usdm', { decimals: 1 }),
-        blank('sell', 'Amount to sell', v.sell, 'usdm', { decimals: 0, traps: [trap(cash, 'That would do if the money stayed in cash. The short bonds lose a little as well, so she has to sell more.'), trap(stay, 'That is what she keeps.'), trap(v.own / 2, 'Check it: what do the two halves lose together when yields rise by one point?')] }),
+        blank('sell', 'Amount to sell', v.sell, 'usdm', { decimals: 0, traps: [trap(cash, 'That would do if the money stayed in cash. The short bonds lose a little as well, so she has to sell more.'), trap(stay, 'That is what she keeps.'), spare(v.own / 2, 'Check it: what do the two halves lose together when yields rise by one point?')] }),
       ],
       hints: ['The duration of a fund is the average of its bonds, weighted by how much it has of each.', `Each $100m that moves takes ${fine((v.long - v.short) / 100)} of $100m off the loss, or ${usd(v.long - v.short)}. The loss has to come down by ${usd(now - then)}.`],
       solution: solution(`She sells ${usd(v.sell)}. One point would then cost ${usd(then)}, and it costs ${usd(now)} today.`, [

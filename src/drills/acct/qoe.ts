@@ -1,5 +1,5 @@
 /** Adjusted EBITDA: which add-backs stand up, what they are worth in a price, and what a full year would have looked like. */
-import { $, companyName, drill, fact, facts, many, n, pct, solution, step, trap, x as times, type Drill, type Rng } from '~/drills/kit';
+import { $, companyName, drill, fact, facts, many, n, pct, spare, solution, step, trap, x as times, type Drill, type Rng } from '~/drills/kit';
 import { a, ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -181,7 +181,7 @@ export const drills: Drill[] = [
       head: ['$ in millions', 'In the books', 'At market', 'Change in EBITDA'],
       rows: [
         ...items.map(([label, book, market, why, back], i) => ({ label, cells: [book, level === 1 || i === 2 ? market : ask(market, 'usdm', { decimals: 2, traps: [i === 0 && trap(v.base, 'Add the bonus.')] }), ask(book - market, 'usdm', { decimals: 2, traps: [trap(market - book, `The other way round. ${why}`), trap(book, `That is the whole cost. ${back}`)] })] })),
-        { label: 'EBITDA for a new owner', total: true, cells: ['', '', ask(total, 'usdm', { decimals: 2, traps: [trap(v.reported + v.pay - pay + v.kin, 'You left out the rent. It is too low today, so EBITDA is too high.'), trap(v.reported + v.pay - pay + v.kin + rent - v.rent, 'The rent goes up, so EBITDA goes down.'), trap(v.reported + v.pay + v.kin - rent, 'Compare each cost with what it will be. Some of it stays.')] })] },
+        { label: 'EBITDA for a new owner', total: true, cells: ['', '', ask(total, 'usdm', { decimals: 2, traps: [trap(v.reported + v.pay - pay + v.kin, 'You left out the rent. It is too low today, so EBITDA is too high.'), trap(v.reported + v.pay - pay + v.kin + rent - v.rent, 'The rent goes up, so EBITDA goes down.'), spare(v.reported + v.pay + v.kin - rent, 'Compare each cost with what it will be. Some of it stays.')] })] },
       ],
       hints: ['A cost that will be lower raises EBITDA. A cost that will be higher lowers it.', level === 1 ? 'Take the market price off what is in the books, line by line.' : `Rent at market is ${v.feet},000 times $${v.perFoot}.`],
       solution: solution(`${d(total)}, against ${d(v.reported)} reported.`, [

@@ -1,6 +1,6 @@
 /** Why buyouts work: what makes a target a good one, what debt does to a return in good years and bad, and how far profit can fall before the fund's money is gone. */
 import { irrFrom } from '~/finance/returns';
-import { a, companyName, companyNames, drill, fact, facts, list, options, pct, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
+import { a, companyName, companyNames, drill, fact, facts, list, options, pct, spare, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { ask, blank, buyout, cardSteps, deal, draw, mx, POINT, POINTS, usd, whole, type Card } from './_kit';
 
 /** Whole companies, for the first level. */
@@ -105,7 +105,7 @@ export const drills: Drill[] = [
       };
     }
     const v = draw(rng, year, (v) => whole(v.loan / 10, interest(v), v.price * v.good, v.price * v.bad) && v.good >= v.rate + 0.02 && clean(back(v, v.good)) && (level === 1 || (clean(back(v, v.bad)) && left(v, v.bad) > -0.8 * own(v)))), made = v.price * v.good, i = interest(v), good = left(v, v.good), r = back(v, v.good);
-    const wrong = (makes: number) => [trap(left(v, makes) / v.price, `You divided by the whole price. Your own money is ${usd(own(v))}.`), trap((v.price * makes) / own(v), 'You forgot the interest. The lender is paid first.'), trap(makes - v.rate, 'You took one rate off the other. They are on different amounts, so work in dollars first.'), trap(makes, 'That is what the company makes on the whole price. Take off the interest and divide by your own money.')];
+    const wrong = (makes: number) => [trap(left(v, makes) / v.price, `You divided by the whole price. Your own money is ${usd(own(v))}.`), spare((v.price * makes) / own(v), 'You forgot the interest. The lender is paid first.'), trap(makes - v.rate, 'You took one rate off the other. They are on different amounts, so work in dollars first.'), trap(makes, 'That is what the company makes on the whole price. Take off the interest and divide by your own money.')];
     if (level === 1) return {
       kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${rng.pick([`You buy ${name} for ${usd(v.price)}, and in a year it makes ${pct(v.good)} on that.`, `${name} costs ${usd(v.price)} and makes ${pct(v.good)} on that in a year.`])} You can pay for all of it yourself, or borrow ${usd(v.loan)} at ${pct(v.rate)}. What does the loan do to your return? Leave out tax.`,
       head: ['$ in millions', 'No loan', 'With the loan'],
@@ -126,7 +126,7 @@ export const drills: Drill[] = [
       rows: [
         { label: 'The company makes', cells: [made, badMade] },
         { label: 'Interest', cells: [ask(i, 'usdm', { decimals: 0, traps: [trap(v.price * v.rate, 'Only the loan costs interest.')] }), ask(i, 'usdm', { decimals: 0, traps: [trap(0, 'The lender is paid in bad years too.')] })] },
-        { label: 'Left for you', total: true, cells: [ask(good, 'usdm', { decimals: 0, traps: [trap(made, 'The lender is paid first. Take off the interest.')] }), ask(low, 'usdm', { decimals: 0, traps: [trap(badMade, 'The interest is due in a bad year too.'), trap(badMade + i, 'The interest comes off. In a bad year it makes things worse.'), trap(0, 'You can lose money here. The interest is due whatever the company makes.')] })] },
+        { label: 'Left for you', total: true, cells: [ask(good, 'usdm', { decimals: 0, traps: [trap(made, 'The lender is paid first. Take off the interest.')] }), ask(low, 'usdm', { decimals: 0, traps: [spare(badMade, 'The interest is due in a bad year too.'), trap(badMade + i, 'The interest comes off. In a bad year it makes things worse.'), trap(0, 'You can lose money here. The interest is due whatever the company makes.')] })] },
         { label: 'Return on your own money', cells: [ask(r, 'pct', { traps: wrong(v.good) }), ask(b, 'pct', { traps: wrong(v.bad) })] },
         { label: 'Return if you had not borrowed', cells: [{ given: v.good, unit: 'pct' }, { given: v.bad, unit: 'pct' }] },
       ],
@@ -147,7 +147,7 @@ export const drills: Drill[] = [
       kind: 'number', prompt: rng.pick([`A fund paid ${mx(v.m)} EBITDA for ${name}, with a lot of debt. If buyers keep paying ${mx(v.m)}, how low can EBITDA go before the fund’s own money is gone?`, `“At what EBITDA have we lost everything?” asks a partner at the fund that owns ${name}. Buyers still pay the ${mx(v.m)} the fund paid.`]),
       show: [facts([fact('EBITDA at the deal', v.e, 'usdm', 0), fact('Price', price, 'usdm', 0), fact('Debt', v.debt, 'usdm', 0)])],
       fields: [
-        blank('low', 'EBITDA at that point', v.low, 'usdm', { traps: [trap(v.e - v.low, 'That is how far it falls. The question is where it ends.'), trap(check / v.m, 'That is the fall that uses up the fund’s money. Take it off EBITDA to see where it ends.')] }),
+        blank('low', 'EBITDA at that point', v.low, 'usdm', { traps: [trap(v.e - v.low, 'That is how far it falls. The question is where it ends.')] }),
         blank('fall', 'A fall of', 1 - v.low / v.e, 'pct', { traps: [trap(v.low / v.e, 'That is the part that is left. The fall is the rest of it.')] }),
       ],
       hints: ['The fund has nothing left when the company is worth exactly what it owes.', `What EBITDA at ${mx(v.m)} makes ${usd(v.debt)}?`],

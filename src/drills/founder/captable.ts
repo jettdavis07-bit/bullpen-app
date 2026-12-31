@@ -1,7 +1,7 @@
 /** Who owns what: a first round, a value before the money or after it, an offer of options, what makes your part shrink or grow, who pays for the option pool, and shares that are earned by staying. */
 import { applyAll, held, total, vestedShare, type CapEvent } from '~/finance/startup/captable';
 import { sum } from '~/core/num';
-import { drill, options, pct, plain, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
+import { drill, options, pct, plain, roundTo, spare, solution, step, trap, type Drill } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, dollars, draw, places, startup, usd, whole, type Card } from './_kit';
 
 /** "4.8 million" */
@@ -43,7 +43,7 @@ export const drills: Drill[] = [
         fields: [
           blank('post', 'The company is worth, after the money', post, 'usdm', { traps: [trap(pre, 'That is before the money. The investor’s cash is now in the company.')] }),
           blank('investor', 'The investor owns', v.amount / post, 'pct', { traps: [trap(v.amount / pre, `That divides by the ${usd(pre)}. The new ${usd(v.amount)} is a part of what the company is worth afterwards.`)] }),
-          blank('you', 'You own', mine, 'pct', { traps: [trap(v.mine - v.sold, `The ${pct(v.sold)} comes out of everybody in proportion. You give up ${pct(v.sold)} of your ${pct(v.mine)}.`), trap(v.mine * (1 - v.amount / pre), `The investor gets ${pct(v.sold)}, so you keep ${pct(1 - v.sold)} of what you had.`), trap(v.mine, 'New shares were made, so the same number of shares is a smaller part.')] }),
+          blank('you', 'You own', mine, 'pct', { traps: [trap(v.mine - v.sold, `The ${pct(v.sold)} comes out of everybody in proportion. You give up ${pct(v.sold)} of your ${pct(v.mine)}.`), spare(v.mine * (1 - v.amount / pre), `The investor gets ${pct(v.sold)}, so you keep ${pct(1 - v.sold)} of what you had.`), trap(v.mine, 'New shares were made, so the same number of shares is a smaller part.')] }),
         ],
         hints: ['Start with what the company is worth once the money is in it.', `The investor owns ${usd(v.amount)} of ${usd(post)}. Everybody else keeps the same part of what they had.`],
         solution: solution(`The investor owns ${pct(v.sold)}, and your ${pct(v.mine)} becomes ${pct(mine)}.`, [

@@ -1,6 +1,6 @@
 /** Accrual accounting: what counts this year, and what waits on the balance sheet until it does. */
 import { list } from '~/core/fmt';
-import { $, chain, companyName, drill, many, n, pct, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
+import { $, chain, companyName, drill, many, n, pct, spare, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, draw, named, whole, type Card } from './_kit';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -54,7 +54,7 @@ export const drills: Drill[] = [
       return {
         kind: 'number', prompt: `${name} signs a customer for one year of ${what}, at ${$(price)}. It starts on ${MONTHS[at]} 1, and the customer pays ${first ? 'all of it that day' : 'all of it when the twelve months are over'}. ${year} How much revenue counts this year, and what does the balance sheet show at year end?`,
         fields: [
-          blank('revenue', 'Revenue this year', revenue, 'usdm', { traps: [trap(price, 'That is the whole contract. Only the months that have passed count.'), !first && trap(0, 'No cash has come in yet, but the work is done, so it counts.'), trap(per * (months - 1), `Count the months again. ${MONTHS[at]} counts too.`), trap(per * (months + 1), `Count the months again, starting with ${MONTHS[at]}.`), trap(rest, 'Those are the months that fall in next year.')] }),
+          blank('revenue', 'Revenue this year', revenue, 'usdm', { traps: [trap(price, 'That is the whole contract. Only the months that have passed count.'), !first && trap(0, 'No cash has come in yet, but the work is done, so it counts.'), spare(per * (months - 1), `Count the months again. ${MONTHS[at]} counts too.`), spare(per * (months + 1), `Count the months again, starting with ${MONTHS[at]}.`), trap(rest, 'Those are the months that fall in next year.')] }),
           first ? blank('left', 'Deferred revenue at year end', rest, 'usdm', { traps: [trap(price, 'Take off the part that is earned already.'), trap(revenue, 'That part is earned. Deferred revenue is the part the company still owes.'), trap(0, 'The customer has paid for months that have not happened. The company owes that service.')] }) : blank('left', 'What the customer owes at year end', revenue, 'usdm', { traps: [trap(price, 'The customer only owes for the months that have passed.'), trap(rest, 'Those months have not happened, so nobody owes anything for them yet.'), trap(0, 'The work is done and not paid for, so the customer owes it.')] }),
         ],
         hints: ['How much is one month worth? How many months fall in this year?', `One month is ${$(per)}. ${MONTHS[at]} 1 to December 31 is ${many(months, 'month')}.`],
@@ -160,7 +160,7 @@ export const drills: Drill[] = [
       return {
         kind: 'number', prompt: `On ${MONTHS[at]} 1, ${name} pays ${$(total)} for the next ${span} months of ${what}. ${year} How much of that is a cost this year, and how much is still on the balance sheet?`,
         fields: [
-          blank('cost', 'Cost this year', cost, 'usdm', { traps: [trap(total, 'That is the cash. Only the months that have passed are a cost.'), trap(left, 'Those are the months still to come.'), trap(each * 12, `That is a full year. It only started in ${MONTHS[at]}.`), trap(each * (months - 1), `Count the months again. ${MONTHS[at]} counts too.`)] }),
+          blank('cost', 'Cost this year', cost, 'usdm', { traps: [trap(total, 'That is the cash. Only the months that have passed are a cost.'), trap(left, 'Those are the months still to come.'), spare(each * 12, `That is a full year. It only started in ${MONTHS[at]}.`), spare(each * (months - 1), `Count the months again. ${MONTHS[at]} counts too.`)] }),
           blank('left', 'Prepaid expense at year end', left, 'usdm', { traps: [trap(cost, 'That part has been used up. The balance sheet holds what is still to come.'), trap(total, 'Take off the months that have passed.'), trap(0, 'It has paid for months that have not happened yet. That is an asset.')] }),
         ],
         hints: ['How much is one month? How many months have passed by December 31?', `One month is ${$(each)}, and ${many(months, 'month')} have passed.`],

@@ -27,6 +27,12 @@ export function arithmetic(src: string): number | null {
 /** A sum typed where a percentage goes. "1/6" and "30/120" are parts of one, so they are 16.7% and 25%. "12+3" is 15%. A percent sign settles it. */
 function percentSum(v: number, typed: string): number { return typed.includes('%') || (typed.includes('/') && Math.abs(v) <= 1) ? v : v / 100; }
 
+/** Half of the last digit that was typed, in the scale of the unit: 0.05 for "12.5", and 50 for "$1.2bn" in millions. Nothing for a sum like "2/3". */
+export function typedTo(text: string, unit: Unit = 'num'): number {
+  const m = /^[^\d.]*(?:\d+\.?(\d*)|\.(\d+))[^\d]*$/.exec(text.replace(/[,\s]/g, '')), got = m && readNumber(text, unit), raw = parseFloat(text.replace(/[^\d.]/g, ''));
+  return m && got && raw ? 0.5 * 10 ** -(m[1] ?? m[2] ?? '').length * Math.abs(got / raw) : 0;
+}
+
 /**
  * Reads what was typed as a number in the given unit, or null when it is not a number.
  * The result is in the unit's own scale: with 'pct' both "12.5" and "12.5%" give 0.125, with 'usdm' both "$450m" and "0.45bn" give 450.

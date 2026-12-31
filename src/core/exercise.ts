@@ -18,7 +18,7 @@ export type CastId = 'theo' | 'dana' | 'renata' | 'hollis';
 export interface Within { abs?: number; rel?: number }
 
 /** A wrong answer worth recognising, and what the person probably did to get it. */
-export interface Trap { value: number; note: Rich; within?: Within }
+export interface Trap { value: number; note: Rich; within?: Within; /** Left out when another note is about the same number. */ spare?: boolean }
 
 export interface NumberField {
   id: string;

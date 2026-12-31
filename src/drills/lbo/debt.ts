@@ -1,7 +1,7 @@
 /** The loans in a buyout: which is which, who is paid first, what a sale for too little does to each of them, covenants, and where a year's cash goes. */
 import { waterfall, type Claim } from '~/finance/credit/waterfall';
 import { DEBT_KINDS, loan, runLbo, type DebtKind } from '~/finance/lbo';
-import { companyName, drill, pct, roundTo, solution, step, trap, type Drill } from '~/drills/kit';
+import { companyName, drill, pct, roundTo, spare, solution, step, trap, type Drill } from '~/drills/kit';
 import { ask, blank, draw, mx, usd, whole } from './_kit';
 
 const LINE = 'Loans with a claim on the assets are paid first, then notes, then junior debt. The owners come last.';
@@ -91,7 +91,7 @@ export const drills: Drill[] = [
       return {
         kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${name} has EBITDA of ${usd(v.e)}, and a buyer pays ${mx(v.m)} for it. A first loan and a second loan have claims on its assets, in that order. The notes have none. Who gets what, and what part of their money do they get back?`,
         head: ['$ in millions', 'Owed', 'Gets', 'Part paid'],
-        rows: [...owed.map((o, i) => ({ label: ['First loan', 'Second loan', 'Notes'][i], cells: [o, ask(get[i], 'usdm', { decimals: 0, traps: [trap((sale * o) / total, 'You shared it out in proportion. They are paid one after the other.'), trap(o, 'There is not enough left for that.'), i === 2 && trap(sale - v.a, 'The second loan is ahead of the notes.')] }), cents(i)] })), { label: 'The fund', cells: ['', ask(w.rest, 'usdm', { decimals: 0, traps: [trap(sale - v.a, 'Every lender is paid before the fund.')] }), ''] }],
+        rows: [...owed.map((o, i) => ({ label: ['First loan', 'Second loan', 'Notes'][i], cells: [o, ask(get[i], 'usdm', { decimals: 0, traps: [trap((sale * o) / total, 'You shared it out in proportion. They are paid one after the other.'), spare(o, 'There is not enough left for that.'), i === 2 && trap(sale - v.a, 'The second loan is ahead of the notes.')] }), cents(i)] })), { label: 'The fund', cells: ['', ask(w.rest, 'usdm', { decimals: 0, traps: [trap(sale - v.a, 'Every lender is paid before the fund.')] }), ''] }],
         hints: [`What is the company sold for? Then go down the line.`, `It brings ${usd(sale)}. The first loan takes ${usd(v.a)}, so ${usd(sale - v.a)} is left for the next one.`],
         solution: solution(`${who[last]} ${last === 2 ? 'are' : 'is'} where the money runs out, with ${pct(get[last] / owed[last])} paid back.`, [
           step('What the sale brings.', `${v.m} * ${usd(v.e)} = ${usd(sale)}`), step('The first loan is paid in full.', `${usd(sale)} - ${usd(v.a)} = ${usd(sale - v.a)}`),
@@ -109,7 +109,7 @@ export const drills: Drill[] = [
         { label: 'Left after costs', cells: ['', ask(value, 'usdm', { decimals: 0, traps: [trap(sale, 'Take off the bankers and lawyers. They are paid first here.')] })] },
         { label: 'Revolver', cells: [v.line, ask(l, 'usdm', { decimals: 0, traps: [short && trap(v.line, 'The revolver does not go ahead of the term loan. They rank the same, so they share.'), trap(0, 'It ranks the same as the term loan, so it gets its part.'), short && trap(value / 2, 'They share by how much each is owed, and not half and half.')] })] },
         { label: 'Term loan', cells: [v.a, ask(a, 'usdm', { decimals: 0, traps: [short && trap(value - v.line, 'You paid the revolver in full first. They rank the same, so they share.'), short && trap(value, 'The revolver ranks the same, so the two of them share.'), short && trap(value / 2, 'They share by how much each is owed, and not half and half.')] })] },
-        { label: 'Notes', cells: [v.c, ask(c, 'usdm', { decimals: 0, traps: [trap(v.c, 'There is not enough left for that.'), trap((value * v.c) / (top + v.c), 'You shared it with everybody. The notes wait until the other two are paid in full.')] })] },
+        { label: 'Notes', cells: [v.c, ask(c, 'usdm', { decimals: 0, traps: [spare(v.c, 'There is not enough left for that.'), trap((value * v.c) / (top + v.c), 'You shared it with everybody. The notes wait until the other two are paid in full.')] })] },
         { label: 'The fund', cells: ['', ask(w.rest, 'usdm', { decimals: 0 })] },
       ],
       hints: ['Take the costs off first. Then see if there is enough for the two loans together.', `${usd(value)} is left, and the two loans are owed ${usd(top)}. ${short ? 'What part of that can be paid?' : 'So both are paid in full.'}`],

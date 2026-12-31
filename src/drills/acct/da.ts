@@ -1,6 +1,6 @@
 /** Depreciation and capital spending: schedules, expensing against capitalizing, selling an asset, and what PP&E tells you. */
 import { list } from '~/core/fmt';
-import { $, companyName, drill, fact, facts, n, options, pct, solution, step, sum, trap, type Drill, type Rng } from '~/drills/kit';
+import { $, companyName, drill, fact, facts, n, options, pct, spare, solution, step, sum, trap, type Drill, type Rng } from '~/drills/kit';
 import { a, ask, blank, draw, maker, whole } from './_kit';
 
 const T = 0.25;
@@ -66,7 +66,7 @@ export const drills: Drill[] = [
       head: ['$ in millions', ...heads(3)],
       rows: [
         { label: 'Book value at the start', cells: years(3).map((i) => (i === 0 ? v.cost : cell(v.book[i], trap(v.cost, 'That is where year 1 started. Take off what has been charged since.')))) },
-        { label: 'Depreciation', cells: years(3).map((i) => cell(v.dep[i], trap(v.even, 'That is the even method. This one takes twice that rate.'), i > 0 && trap(v.dep[0], 'You used the full cost again. The rate goes on what is left.'), trap(v.book[i] / v.life, `You used ${pct(1 / v.life)}. Double that is ${pct(v.rate)}.`))) },
+        { label: 'Depreciation', cells: years(3).map((i) => cell(v.dep[i], trap(v.even, 'That is the even method. This one takes twice that rate.'), i > 0 && trap(v.dep[0], 'You used the full cost again. The rate goes on what is left.'), spare(v.book[i] / v.life, `You used ${pct(1 / v.life)}. Double that is ${pct(v.rate)}.`))) },
         { label: 'Book value at the end', cells: years(3).map((i) => cell(v.book[i + 1])), total: true },
         { label: 'EBIT against the even method', cells: years(3).map((i) => cell(v.even - v.dep[i], trap(v.dep[i] - v.even, 'The size is right. More depreciation means less EBIT.'))) },
       ],

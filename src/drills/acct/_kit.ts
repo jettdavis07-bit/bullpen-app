@@ -1,10 +1,10 @@
 /** What the accounting and math drills share on top of `~/drills/kit`: blanks in tables, traps that cannot be mistaken for the right answer, and drawing cards for a sort. */
-import { close } from '~/core/check';
+import { apart } from '~/core/check';
 import type { Cell, NumberField, Rich, SortTask, Step, Trap, Within } from '~/core/exercise';
 import type { Unit } from '~/core/fmt';
 import { roundTo } from '~/core/num';
 import type { Rng } from '~/core/rng';
-import { companyName, step } from '../kit';
+import { companyName, step, withoutSpares } from '../kit';
 
 export { a } from '~/core/fmt';
 export { by } from '~/finance/events/words';
@@ -19,20 +19,13 @@ export const low = (label: string): string => (/^(PP&E|D&A|SG&A|R&D|EBIT|FIFO|LI
 
 interface Marking { decimals?: number; within?: Within; traps?: (Trap | false | null | undefined)[] }
 
-/** Leaves out traps that the marking would take for the right answer, and a second trap on the same number. */
-function apart(answer: number, unit: Unit, o: Marking): Trap[] | undefined {
-  const seen: number[] = [], same = (x: number, y: number) => close(x, y, unit, o.within, o.decimals);
-  return o.traps?.filter((t): t is Trap => {
-    if (!t || !Number.isFinite(t.value) || same(t.value, answer) || seen.some((v) => Math.abs(v - t.value) < 1e-9)) return false;
-    seen.push(t.value);
-    return true;
-  });
-}
+/** Leaves out traps that cannot be told apart from the right answer. Two mistakes that lead to the same number both stay, and the marking names both: see `diagnose`. Where the second one says nothing new, it is a `spare`. */
+const kept = (answer: number, unit: Unit, o: Marking): Trap[] | undefined => o.traps && withoutSpares(o.traps.filter((t): t is Trap => !!t && Number.isFinite(t.value) && apart(t.value, answer, unit, o.within, o.decimals)));
 
 /** One number to find. */
-export const blank = (id: string, label: string, answer: number, unit: Unit, o: Marking = {}): NumberField => ({ id, label, unit, answer, decimals: o.decimals, within: o.within, traps: apart(answer, unit, o) });
+export const blank = (id: string, label: string, answer: number, unit: Unit, o: Marking = {}): NumberField => ({ id, label, unit, answer, decimals: o.decimals, within: o.within, traps: kept(answer, unit, o) });
 /** A cell of a grid to fill in. */
-export const ask = (answer: number, unit: Unit, o: Marking = {}): Cell => ({ ask: true, unit, answer, decimals: o.decimals, within: o.within, traps: apart(answer, unit, o) });
+export const ask = (answer: number, unit: Unit, o: Marking = {}): Cell => ({ ask: true, unit, answer, decimals: o.decimals, within: o.within, traps: kept(answer, unit, o) });
 
 /** Money that is whole gets no decimals; the rest get as many as it takes, up to two. */
 export const places = (...xs: number[]): number => [0, 1].find((d) => xs.every((x) => Math.abs(roundTo(x, d) - x) < 1e-9)) ?? 2;
