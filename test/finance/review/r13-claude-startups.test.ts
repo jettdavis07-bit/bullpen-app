@@ -5,8 +5,8 @@
  * a round is solved by going round until no price moves, a sale by trying every combination of who converts and keeping the one that nobody wants to leave,
  * a year by building every balance from the one before.
  *
- * `it.fails` marks a mistake that is in the engine today, with a comment that says what is right. Once it is mended the test starts to complain: take `.fails` off.
- * The findings are written out in `docs/reviews/r13-claude-startups.md`, with the same numbers.
+ * Every case that failed when this was written passes now. The comment beside it says what was wrong. The findings are written out in `docs/reviews/r13-claude-startups.md`,
+ * with the same numbers and with what was done about each.
  */
 import { describe, expect, it } from 'vitest';
 import { buyersOf, earningsOf, forecastOf, makeCompany, pastDealsOf, peersOf, segmentsOf, storyOf, tradingOf, usualEbitda, worthOf } from '~/finance/company';
@@ -125,7 +125,7 @@ describe('cap tables', () => {
     }
     expect(rounds).toBeGreaterThan(400); expect(both).toBeLessThan(20);
   });
-  it.fails('says what a holder who takes part keeps', () => {
+  it('says what a holder who takes part keeps', () => {
     // Right: taking part keeps the holder's part of the new money. The larger pool still dilutes it, so "to keep its part of the company" is not true at 18%.
     const o = applyAll([{ type: 'found', holders: [{ name: 'Founders', shares: 8 }] }, { type: 'round', name: 'Seed', lead: 'Fund', amount: 2, pre: 8 }, { type: 'round', name: 'Series A', lead: 'New', amount: 5, pre: 15, pool: { size: 0.1 }, proRata: ['Fund'] }]).outcomes.at(-1)!;
     const fund = o.changes.find((c) => c.holder === 'Fund')!;
@@ -233,8 +233,8 @@ describe('funds, customers and runway', () => {
     }
     const r = retention([{ name: 'Stayed', customers: 80, before: 100, after: 100 }, { name: 'Grew', customers: 10, before: 100, after: 180 }, { name: 'Shrank', customers: 4, before: 100, after: 50 }, { name: 'Left', customers: 6, before: 100, after: 0 }]); near(r.gross, 0.92, 'gross'); near(r.net, 1, 'net');
   });
-  it.fails('does not promise the money back from a customer who never pays it', () => { const v = customerValue({ pays: 20, serve: 10, leaves: 0.1, cost: 200 }); expect(v.slowPayback).toBeNull(); expect(String(v.say)).not.toMatch(/money is back/); }); // Right: a customer is worth $100 in all and costs $200, so the money never comes back.
-  it.fails('explains the months after the last one by what the group did', () => { // Right: 45% of the group left in three months, which is not "more slowly than 4% a month", and the value should not jump 23 times when half a point leaves.
+  it('does not promise the money back from a customer who never pays it', () => { const v = customerValue({ pays: 20, serve: 10, leaves: 0.1, cost: 200 }); expect(v.slowPayback).toBeNull(); expect(String(v.say)).not.toMatch(/money is back/); }); // Right: a customer is worth $100 in all and costs $200, so the money never comes back.
+  it('explains the months after the last one by what the group did', () => { // Right: 45% of the group left in three months, which is not "more slowly than 4% a month", and the value should not jump 23 times when half a point leaves.
     const flat = customerValue({ pays: 20, serve: 10, leaves: 0.04, cost: 100, group: [1, 0.6, 0.55, 0.55] }), falls = customerValue({ pays: 20, serve: 10, leaves: 0.04, cost: 100, group: [1, 0.6, 0.55, 0.545] });
     expect(flat.fromGroup!.value).toBeGreaterThan(falls.fromGroup!.value / 2);
   });
@@ -251,7 +251,7 @@ describe('funds, customers and runway', () => {
     }
     near(runwayOf({ cash: 6, spends: 0.7, earns: 0.3 }).months!, 15, 'runway'); near(cutNowOrLater({ cash: 3, burn: 0.3, less: 0.1, wait: [0, 4] }).rows[1].months!, (3 - 4 * 0.3) / 0.2, 'left after a cut in month 4');
   });
-  it.fails('does not call a company alive that runs out of money', () => { // Right: ten people join in month 6, it loses money from then on, and the cash is gone in month 19.
+  it('does not call a company alive that runs out of money', () => { // Right: ten people join in month 6, it loses money from then on, and the cash is gone in month 19.
     const p: Plan = { cash: 2, sales: 0.3, growth: 0, costs: 0.2, serving: 0.2, hires: [{ month: 6, people: 10, each: 0.02 }] }, f = months(p);
     expect(run(p).cash.some((c) => c < 0)).toBe(true); expect(f.outIn).toBe(19); expect(f.alive).toBe(false);
   });
@@ -382,12 +382,12 @@ describe('what is said about made-up companies', () => {
     expect(String(joins.why)).toMatch(/pay more than it could for this company alone/); expect(funds.some((b) => b.most.ev > joins.most.ev)).toBe(true); expect(funds.map((b) => String(b.why)).join(' ')).not.toMatch(/than other funds/);
   });
   it('keeps no peer whose debt is shown as 5x', () => { for (const p of peersOf(small(795738)).filter((x) => x.belongs)) expect(Math.round(p.debtToEbitda * 10) / 10, p.company.name).toBeLessThan(5); }); // Right: the page tells the student to leave out debt of five times EBITDA or more. Plover Harbor Concrete has 4.99x.
-  it.fails('says that sales stay flat only when they do', () => { // Right: "and falls again in the second".
+  it('says that sales stay flat only when they do', () => { // Right: "and falls again in the second".
     for (const industry of INDUSTRIES) for (let i = 1; i <= 4; i++) { const f = forecastOf(makeCompany(i * 57 + 3, { industry, health: 'troubled' }), 5, 'downside'); for (const d of f.differs) if (/stays flat in the second/.test(String(d.say))) expect(f.years[1].is.revenue / f.years[0].is.revenue).toBeGreaterThan(0.996); }
   });
-  it.fails('names a reason with "mostly" only when it is most of it', () => { // Right: sales explain 40% of this fall, overhead 37% and the gross margin 23%.
+  it('names a reason with "mostly" only when it is most of it', () => { // Right: sales explain 40% of this fall, overhead 37% and the gross margin 23%.
     const c = makeCompany(Number.parseInt('i', 36), { industry: 'industrial', size: 'mid', listed: true, health: 'troubled' }), h = c.history, b = bridgeEbitda(h.at(-2)!, h.at(-1)!), biggest = Math.max(...b.steps.map((s) => s.amount / (b.to - b.from)));
     const said = storyOf(c).filter((s) => s.year === last(c).label).map((s) => String(s.text)).join(' '); expect(biggest).toBeLessThan(0.5); expect(said).not.toMatch(/mostly/);
   });
-  it.fails('does not call a year of no profit and no loss a loss', () => { for (const w of warningsOf(makeCompany(Number.parseInt('215', 36), { industry: 'industrial', size: 'large', listed: false, health: 'troubled' }).history)) expect(String(w.say)).not.toMatch(/loses money in 2024/); }); // Net income in 2024 is minus 0.00000000000002.
+  it('does not call a year of no profit and no loss a loss', () => { for (const w of warningsOf(makeCompany(Number.parseInt('215', 36), { industry: 'industrial', size: 'large', listed: false, health: 'troubled' }).history)) expect(String(w.say)).not.toMatch(/loses money in 2024/); }); // Net income in 2024 is minus 0.00000000000002.
 });

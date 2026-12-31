@@ -116,7 +116,7 @@ export function warningsOf(years: readonly Year[]): Warning[] {
   const thin = worst((i) => (r[i].ebitCover != null && r[i].ebitCover! < 1.5 ? -r[i].ebitCover! : null));
   if (thin != null) add('coverage', thin, years[thin].is.ebit <= 0 ? `EBIT is ${$(years[thin].is.ebit)} in ${at(thin)}, so none of the ${$(years[thin].is.interestExpense)} of interest is covered by profit.` : `EBIT covers interest only ${say(r[thin].ebitCover!, 'num')} times in ${at(thin)}.`);
 
-  const lost = range(n).filter((i) => years[i].is.netIncome < 0);
+  const lost = range(n).filter((i) => years[i].is.netIncome < -1e-6);
   if (lost.length) add('losses', lost[lost.length - 1], `It loses money in ${list(lost.map(at))}.`);
 
   if (years[end].bs.equity < 0) add('equity', end, `At the end of ${at(end)} it owes ${$(-years[end].bs.equity)} more than its assets are carried at, so book equity is negative.`);

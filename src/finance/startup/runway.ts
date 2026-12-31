@@ -28,7 +28,7 @@ export interface Plan {
   growthChange?: number;
   /** Everything that does not depend on sales. */
   costs: number;
-  /** Part of sales that goes to serving them. */
+  /** Part of sales that goes to serving them. A higher price later on does not raise that cost. */
   serving?: number;
   hires?: readonly Hire[];
   /** From this month on, costs are lower by `less` and prices higher by `price`. `lose` is the part of sales that leaves because of it. */
@@ -39,11 +39,11 @@ export interface Plan {
 export interface Month { month: number; sales: number; serving: number; costs: number; /** What comes in less what goes out. */ net: number; cash: number }
 export interface Forecast {
   rows: Month[];
-  /** First month in which the company makes money, and first in which the cash is gone. Null if not in the months shown. */
-  profitIn: number | null; outIn: number | null;
-  /** All the losses until the first good month: the cash it needs in all. */
+  /** First month in which the company makes money, first one after it in which it loses money again, and first in which the cash is gone. Null if not in the months shown. */
+  profitIn: number | null; againIn: number | null; outIn: number | null;
+  /** The most it is ever down since the start, money raised left out: the cash it needs in all. With one good month and no bad one after it, that is all the losses before it. */
   needs: number; lowest: { month: number; cash: number };
-  /** Gets to profit on the money it has. */
+  /** Gets to profit on the money it has, and still makes money in the last month shown. */
   alive: boolean; chart: ChartSpec; steps: Working[]; say: Rich;
 }
 /** Month by month. Month 1 has the sales you give, and growth starts in month 2. */
@@ -51,21 +51,28 @@ export function forecast(p: Plan): Forecast {
   const { cash, sales, growth, growthChange = 0, costs, serving = 0, hires = [], change, raise, months = 36 } = p;
   need(ok(cash, sales, costs, serving) && serving < 1 && growth > -1 && Number.isInteger(months) && months > 0 && months <= 240, 'Cash, sales and costs cannot be below zero, and a plan runs for 1 to 240 months.');
   const rows: Month[] = [];
-  let now = sales, g = growth, left = cash;
+  let now = sales, g = growth, left = cash, dearer = 1;
   for (let month = 1; month <= months; month++) {
     if (month > 1) { now *= 1 + g; g = Math.max(growthChange < 0 ? Math.min(0, growth) : -0.99, g + growthChange); }
-    if (change && month === change.month) now *= (1 + (change.price ?? 0)) * (1 - (change.lose ?? 0));
-    const team = sum(hires.filter((h) => h.month <= month).map((h) => h.people * h.each)), out = Math.max(0, costs + team - (change && month >= change.month ? change.less ?? 0 : 0)), net = now * (1 - serving) - out;
-    left += net + (raise && raise.month === month ? raise.amount : 0); rows.push({ month, sales: now, serving: now * serving, costs: out, net, cash: left });
+    if (change && month === change.month) { dearer = 1 + (change.price ?? 0); now *= dearer * (1 - (change.lose ?? 0)); }
+    const team = sum(hires.filter((h) => h.month <= month).map((h) => h.people * h.each)), out = Math.max(0, costs + team - (change && month >= change.month ? change.less ?? 0 : 0)), serve = (now / dearer) * serving, net = now - serve - out;
+    left += net + (raise && raise.month === month ? raise.amount : 0); rows.push({ month, sales: now, serving: serve, costs: out, net, cash: left });
   }
-  const profitIn = rows.find((r) => r.net >= -1e-12)?.month ?? null, outIn = rows.find((r) => r.cash < -1e-12)?.month ?? null, bad = rows.filter((r) => profitIn === null || r.month < profitIn), needs = sum(bad.map((r) => Math.max(0, -r.net))), lowest = rows.reduce((a, b) => (b.cash < a.cash - 1e-12 ? b : a)), alive = profitIn !== null && (outIn === null || outIn > profitIn), first = rows[0]!;
+  const good = (r: Month) => r.net >= -1e-12, first = rows[0]!, last = rows[rows.length - 1]!, profitIn = rows.find(good)?.month ?? null, againIn = profitIn === null ? null : rows.find((r) => r.month > profitIn && !good(r))?.month ?? null, outIn = rows.find((r) => r.cash < -1e-12)?.month ?? null;
+  const bad = rows.filter((r) => profitIn === null || r.month < profitIn), lowest = rows.reduce((a, b) => (b.cash < a.cash - 1e-12 ? b : a)), alive = outIn === null && good(last), raised = raise && raise.month <= months ? raise.amount : 0, spare = cash + raised;
+  let down = 0, needs = 0, deepest = 0;
+  for (const r of rows) { down -= r.net; if (down > needs + 1e-12) { needs = down; deepest = r.month; } }
   const steps = [
     work('Month 1', first.net, 'usdm', first.net < 0 ? 'Sales less all costs. This is the net burn.' : 'Sales less all costs. It makes money from the start.', `${plus([first.sales, ...(first.serving > 0 ? [-first.serving] : []), -first.costs], inMath)} = ${inMath(first.net)}`),
-    ...(bad.length > 1 ? [work('Losses until it makes money', needs, 'usdm', profitIn === null ? `It loses money in every month shown, ${fmt(months, 'int')} in all. Add them up.` : `Add up the losses of the first ${fmt(bad.length, 'int')} months. This is what it needs in all.`)] : []),
-    ...(bad.length ? [work('To spare', cash + (raise?.amount ?? 0) - needs, 'usdm', cash + (raise?.amount ?? 0) >= needs ? 'The cash it has, less what it needs.' : 'The cash it has, less what it needs. It is short by this much.', `${plus([cash, ...(raise ? [raise.amount] : []), -needs], inMath)} = ${inMath(cash + (raise?.amount ?? 0) - needs)}`)] : []),
+    ...(againIn !== null && needs > 0 ? [work('Cash it needs in all', needs, 'usdm', `Add up what every month brings in or loses. The total is lowest after month ${deepest}${good(last) ? '' : ', and it still loses money then'}.`)] : againIn === null && bad.length > 1 ? [work('Losses until it makes money', needs, 'usdm', profitIn === null ? `It loses money in every month shown, ${fmt(months, 'int')} in all. Add them up.` : `Add up the losses of the first ${fmt(bad.length, 'int')} months. This is what it needs in all.`)] : []),
+    ...(needs > 0 ? [work('To spare', spare - needs, 'usdm', `The cash it has, less what it needs.${spare < needs - 1e-12 ? ' It is short by this much.' : outIn !== null && raise ? ` But the cash is gone in month ${outIn}, before the new money comes in month ${raise.month}.` : ''}`, `${plus([cash, ...(raised ? [raised] : []), -needs], inMath)} = ${inMath(spare - needs)}`)] : []),
   ];
-  const say: Rich = profitIn === 1 ? 'It makes money from the first month.' : alive ? `It makes money from month ${profitIn} on. Until then it loses ${$(needs)} in all, and the least it ever has is ${$(lowest.cash)}.` : outIn !== null ? `The money runs out in month ${outIn}.${profitIn !== null ? ` It would have made money from month ${profitIn} on, and needs ${$(needs)} to get there.` : ''}` : `After ${fmtMonths(months)} it still loses money, and ${$(rows[rows.length - 1]!.cash)} is left.`;
-  return { rows, profitIn, outIn, needs, lowest: { month: lowest.month, cash: lowest.cash }, alive, steps, say, chart: { kind: 'line', title: 'Cash left', x: rows.map((r) => r.month), unit: 'usdm', xLabel: 'Month', series: [{ name: 'Cash', values: rows.map((r) => r.cash) }] } };
+  // Hiring, or sales that shrink, can turn a company that makes money back into one that does not.
+  const lastBad = rows.reduce((m, r) => (good(r) ? m : r.month), 0);
+  const say: Rich = againIn !== null && outIn !== null && outIn < profitIn! ? `The money runs out in month ${outIn}. It would have made money from month ${profitIn}, and lost money again from month ${againIn}.`
+    : againIn !== null ? `It makes money ${profitIn === 1 ? 'at first' : `in month ${profitIn}`}, but loses money again from month ${againIn}. ${outIn !== null ? `The money runs out in month ${outIn}.` : alive ? `From month ${lastBad + 1} on it makes money, and the least it ever has is ${$(lowest.cash)}.` : `After ${fmtMonths(months)} it still does, and ${$(last.cash)} is left.`}`
+    : profitIn === 1 ? 'It makes money from the first month.' : alive ? `It makes money from month ${profitIn} on. Until then it loses ${$(needs)} in all, and the least it ever has is ${$(lowest.cash)}.` : outIn !== null ? `The money runs out in month ${outIn}.${profitIn !== null ? ` It would have made money from month ${profitIn} on, and needs ${$(needs)} to get there.` : ''}` : `After ${fmtMonths(months)} it still loses money, and ${$(last.cash)} is left.`;
+  return { rows, profitIn, againIn, outIn, needs, lowest: { month: lowest.month, cash: lowest.cash }, alive, steps, say, chart: { kind: 'line', title: 'Cash left', x: rows.map((r) => r.month), unit: 'usdm', xLabel: 'Month', series: [{ name: 'Cash', values: rows.map((r) => r.cash) }] } };
 }
 /** The slowest growth at which it still gets to profit on the money it has. Null if no growth up to 100% a month does it. */
 export function growthNeeded(p: Plan): number | null {

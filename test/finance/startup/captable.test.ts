@@ -244,6 +244,26 @@ describe('small events', () => {
     const r = last(applyAll([founders(9), { type: 'safe', from: 'Angel', amount: 0.5, cap: 5, proRata: true }, { type: 'round', name: 'Series A', amount: 4, pre: 16, lead: 'Fund' }]).outcomes).round!;
     near(r.buyers.find((b) => b.name === 'Angel')!.amount, 0.4); near(r.buyers.find((b) => b.name === 'Fund')!.amount, 3.6);
   });
+  it('says what taking part in a round keeps, and what still shrinks', () => {
+    const why = (more: object) => { const c = last(applyAll([founders(8), { type: 'round', name: 'Seed', amount: 2, pre: 8, lead: 'Fund' }, { type: 'round', name: 'Series A', amount: 5, pre: 15, lead: 'New', proRata: ['Fund'], ...more }]).outcomes).changes.find((x) => x.holder === 'Fund')!; return [c.after.share, c.why] as const; };
+    // 20% of the $5m round is $1m, and that keeps 20%. With a new pool of 10%: 20% of everything but the pool, 0.2 * 90% = 18%.
+    const plain = why({}), pool = why({ pool: { size: 0.1 } }); near(plain[0], 0.2); expect(plain[1]).toBe('Puts in $1m more to keep its part of the company. In all, it stays at 20%.');
+    near(pool[0], 0.18); expect(pool[1]).toBe('Puts in $1m more and buys 20% of the new shares, the part it had before them. The larger pool still dilutes it. In all, 20% becomes 18%.');
+  });
+  it('compares the cap with the price of the round, and not with the value of the company', () => {
+    const angel = (safe: object, round: object, pool = 0) => last(applyAll([founders(10 - pool, pool), { type: 'safe', from: 'Angel', amount: 0.5, ...safe }, { type: 'round', name: 'Series A', amount: 2, pre: 8, lead: 'New', ...round }]).outcomes).round!.conversions[0]!;
+    // $8m before the money is above the $7.5m cap, and a 15% pool made first still pulls the price below the cap: a $10m company of which the founders have 60%, so $6m / 10m = $0.60. The cap gives $7.5m / (10m / (1 - 0.5 / 7.5)) = $0.70.
+    const low = angel({ cap: 7.5 }, { pool: { size: 0.15 } }); near(low.price, 0.6); expect(low.by).toBe('round'); expect(low.why).toMatch(/at the price of the round, \$0\.60\. The cap would give a higher price, \$0\.70, so it does nothing\.$/);
+    // $0.5m at a $5m cap is 10% of the 11.1111m shares there are before the pool grows and the money comes in.
+    const both = angel({ cap: 5 }, { pre: 12, amount: 4, pool: { size: 0.15 } }, 1); near(both.shares, 10 / 9); expect(both.why).toMatch(/so that is 10% of the company before the new money and the larger pool\.$/); expect(angel({ cap: 5 }, { pre: 12, amount: 4 }).why).toMatch(/so that is 10% of the company before the new money\.$/);
+    // A cap that is just what the round is worth: $8m / (10m / (1 - 0.5 / 8)) = $0.75, the price of the round.
+    for (const capOn of ['post', 'pre'] as const) { const same = angel({ cap: capOn === 'post' ? 8 : 7.5, capOn }, {}); near(same.price, 0.75); expect(same.why).toMatch(/at the price of the round, \$0\.75\. The cap gives the same price\./); }
+  });
+  it('writes about an empty pool and about options without a wait', () => {
+    const grant = (vesting?: object) => last(applyAll([founders(8, 2), { type: 'grant', to: 'Engineer', shares: 2, strike: 0.5, vesting }]).outcomes).changes.map((c) => c.why).join(' ');
+    expect(grant()).toMatch(/has none left\. Gets options on 2m shares at \$0\.50, or 20% of the company\. Nothing is earned for 12 months, and all of it after 48\.$/); expect(grant({ cliff: 0 })).toMatch(/A bit is earned every month, and all of it after 48 months\.$/); expect(grant({ cliff: 12, months: 12 })).toMatch(/All of it is earned after 12 months, and nothing before\.$/);
+    const gone = last(applyAll([founders(8, 2), { type: 'grant', to: 'Engineer', shares: 0.2, strike: 0.5 }, { type: 'leave', who: 'Engineer', month: 6 }]).outcomes); expect(gone.changes.find((c) => c.holder === 'Engineer')!.why).toBe('Keeps nothing. None of the 200,000 shares had been earned yet.');
+  });
   it('shows a table a lesson can use', () => {
     expect(capTableBlock(applyAll([founders(9), { type: 'round', name: 'Seed', amount: 1, pre: 9, lead: 'Fund' }]).table)).toMatchObject({ rows: [['Founders', '9m', '90%'], ['Fund', '1m', '10%'], ['Total', '10m', '100%']] });
   });

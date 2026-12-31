@@ -8,7 +8,7 @@ export const cash = (x: number): string => (Math.abs(x) >= 1 - 5e-7 || x === 0 ?
 /** The same amount in a line of math, on one scale and with the digits it takes for the sum to come out: "$0.0145m", "$2.875m". */
 export const inMath = (x: number): string => (Math.abs(x) >= 100 || x === 0 ? $(x) : `${x < 0 ? '-' : ''}$${say(Math.abs(x), 'num', Math.abs(x) < 1 ? 4 : Math.abs(x) < 10 ? 3 : 2)}m`);
 /** A number of shares given in millions: "588,235", "4.8m". */
-export const count = (x: number): string => (Math.abs(x) >= 1 - 5e-7 || x === 0 ? say(x, 'shares', even(x, 1) ? 1 : 2) : plain(x * 1e6, 0));
+export const count = (x: number): string => (x === 0 ? '0' : Math.abs(x) >= 1 - 5e-7 ? say(x, 'shares', even(x, 1) ? 1 : 2) : plain(x * 1e6, 0));
 /** A price for one share in a sentence, "$0.325", and in a line of math, where one more digit is needed for the sum to come out. */
 export const price = (x: number): string => say(x, 'usd', even(x, 2) ? 2 : x < 1 ? 3 : 2).replace(/^(-?\$\d[\d,]*)$/, '$1.00').replace(/(\.\d)$/, '$10');
 export const exact = (x: number): string => (even(x, 2) ? price(x) : say(x, 'usd', 4));

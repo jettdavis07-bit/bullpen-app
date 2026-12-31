@@ -3,7 +3,7 @@
  * The one exception is `marketplace`, which is about a whole company and is in millions of dollars like the rest of the app.
  */
 import type { Block, Rich } from '~/core/exercise';
-import { say as fmt } from '~/core/fmt';
+import { list, say as fmt } from '~/core/fmt';
 import { sum } from '~/core/num';
 import { $, pct } from '../events/words';
 import { growthFactor, need, times, work, type Working } from '../tvm';
@@ -21,8 +21,9 @@ export function costToWin(channels: readonly Channel[]): { rows: (Channel & { ea
   const spend = sum(channels.map((c) => c.spend)), won = sum(channels.map((c) => c.customers));
   need(channels.every((c) => ok(c.spend, c.customers)) && won > 0, 'Spending and customers cannot be below zero, and there has to be at least one customer.');
   const rows = channels.map((c) => ({ ...c, each: c.customers > 0 ? c.spend / c.customers : null })), bought = channels.filter((c) => c.spend > 0), wonPaid = sum(bought.map((c) => c.customers)), blended = spend / won, paid = wonPaid > 0 ? spend / wonPaid : null, dear = rows.filter((r) => r.each !== null).sort((a, b) => b.each! - a.each!)[0]!;
-  const steps = [...rows.map((r) => work(r.name, r.each ?? 0, 'usd', r.each === null ? 'Money went out and nobody came.' : 'Divide what it cost by the customers it brought.', r.each === null ? undefined : `${d(r.spend)} / ${fmt(r.customers, 'int')} = ${d(r.each)}`)), work('All of them together', blended, 'usd', 'Divide everything spent by every customer won.', `${d(spend)} / ${fmt(won, 'int')} = ${d(blended)}`)];
-  return { rows, blended, paid, steps, say: `On average a customer costs ${d(blended)} to win.${paid !== null && paid > blended * 1.001 ? ` Some of them came for free. Counting only the ones that were paid for, it is ${d(paid)}.` : ''}${rows.length > 1 && dear.each! > blended * 1.001 ? ` The most expensive way is ${dear.name}, at ${d(dear.each!)} each, and the average hides that.` : ''}` };
+  // A way that won nobody has no cost for each customer, so it gets a sentence and no line of math.
+  const lost = channels.filter((c) => c.spend > 0 && c.customers === 0).map((c) => c.name), steps = [...rows.flatMap((r) => (r.each === null ? [] : [work(r.name, r.each, 'usd', 'Divide what it cost by the customers it brought.', `${d(r.spend)} / ${fmt(r.customers, 'int')} = ${d(r.each)}`)])), work('All of them together', blended, 'usd', 'Divide everything spent by every customer won.', `${d(spend)} / ${fmt(won, 'int')} = ${d(blended)}`)];
+  return { rows, blended, paid, steps, say: `On average a customer costs ${d(blended)} to win.${paid !== null && paid > blended * 1.001 ? ` Some of them came for free. Counting only the ones that were paid for, it is ${d(paid)}.` : ''}${rows.length > 1 && dear.each! > blended * 1.001 ? ` The most expensive way is ${dear.name}, at ${d(dear.each!)} each, and the average hides that.` : ''}${lost.length ? ` Nobody came through ${list(lost)}, and the money spent there is in the average.` : ''}` };
 }
 
 /** The part of a group that is still there after some months, when the same part leaves every month. */
@@ -40,13 +41,13 @@ export interface CustomerInput {
   cost: number;
   /** Yearly rate at which later money is worth less. */
   rate?: number;
-  /** What a real group did: the part of it that paid in month 1, month 2 and so on. It starts at 1. */
+  /** What a real group did: the part of it that paid in month 1, month 2 and so on. It starts at 1. The months after that are counted up to five years. */
   group?: readonly number[];
 }
 export interface CustomerValue {
   /** Kept each month. */ keep: number;
   /** Average stay in months. */ stay: number;
-  /** Three answers to the same question. */ simple: number; discounted: number | null; fromGroup: { seen: number; tail: number; value: number } | null;
+  /** Three answers to the same question. */ simple: number; discounted: number | null; fromGroup: { seen: number; tail: number; value: number; /** What the same months bring if `leaves` is right. */ against: number } | null;
   ratio: number; payback: number; /** Counting the ones who leave before they have paid it back. Null if it never comes back. */ slowPayback: number | null;
   goneInYear: number; steps: Working[]; say: Rich;
 }
@@ -54,22 +55,31 @@ export interface CustomerValue {
 export function customerValue({ pays, serve = 0, leaves, cost, rate, group }: CustomerInput): CustomerValue {
   need(ok(pays, serve, cost) && pays > serve, 'A customer has to pay more than it costs to serve them.'); need(leaves > 0 && leaves < 1, 'Some customers leave every month, and not all of them at once.'); need(cost > 0, 'Winning a customer costs something.');
   need(!group || (group.length > 1 && Math.abs(group[0]! - 1) < 1e-9 && group.every((x, i) => x >= 0 && x <= (group[i - 1] ?? 1) + 1e-9)), 'A group starts at 100% and can only get smaller.');
-  const keep = pays - serve, stay = 1 / leaves, simple = keep / leaves, ratio = simple / cost, payback = cost / keep, back = 1 - (cost * leaves) / keep, slowPayback = back > 0 ? Math.log(back) / Math.log(1 - leaves) : null, goneInYear = 1 - stillThere(leaves, 12);
+  const keep = pays - serve, stay = 1 / leaves, simple = keep / leaves, ratio = simple / cost, payback = cost / keep, back = 1 - (cost * leaves) / keep, slowPayback = back > 1e-9 ? Math.log(back) / Math.log(1 - leaves) : null, goneInYear = 1 - stillThere(leaves, 12);
   // The first payment comes after one month, so each later dollar shrinks for two reasons: some have left, and it is later.
   const monthly = rate === undefined ? 0 : growthFactor(rate, 1 / 12) - 1, discounted = rate === undefined ? null : keep / (leaves + monthly);
   let fromGroup: CustomerValue['fromGroup'] = null;
-  if (group) { const seen = keep * sum(group), end = group[group.length - 1]!, before = group[group.length - 2]!, lately = before > 0 ? 1 - end / before : 1, tail = end > 0 && lately > 0 ? (keep * end * (1 - lately)) / lately : 0; fromGroup = { seen, tail, value: seen + tail }; }
-  const steps = [
+  // One quiet month says little, so the months nobody has seen follow the pace of the later half of the ones we have. They stop after five years, because a group in which nobody leaves would pay for ever.
+  const seenFor = group?.length ?? 0, half = Math.ceil((seenFor - 1) / 2), until = Math.max(60, seenFor);
+  let lately = 0;
+  if (group) {
+    const end = group[seenFor - 1]!, more = until - seenFor; lately = end > 0 ? 1 - (end / group[seenFor - 1 - half]!) ** (1 / half) : 1;
+    const seen = keep * sum(group), tail = end === 0 ? 0 : keep * end * (lately > 1e-12 ? ((1 - lately) * (1 - (1 - lately) ** more)) / lately : more);
+    fromGroup = { seen, tail, value: seen + tail, against: (keep * (1 - stillThere(leaves, until))) / leaves };
+  }
+  const lasts = payback <= stay * (1 + 1e-9), steps = [
     work('Kept each month', keep, 'usd', 'Take what it costs to serve a customer off what they pay. Sales are not the same as profit.', `${d(pays)} - ${d(serve)} = ${d(keep)}`),
     work('Average stay', stay, 'num', 'In months. Divide one by the part that leaves every month.', `1 / ${pct(leaves)} = ${n1(stay)}`),
     work('Worth of a customer', simple, 'usd', 'Multiply what you keep each month by the months they stay.', `${d(keep)} / ${pct(leaves)} = ${d(simple)}`),
     ...(discounted === null ? [] : [work('Worth today', discounted, 'usd', `Money that comes later is worth less, at ${pct(rate!)} a year. Add the monthly rate to the part that leaves.`)]),
-    ...(fromGroup ? [work('Worth, from a real group', fromGroup.value, 'usd', fromGroup.tail > 0 ? `The group paid ${d(fromGroup.seen)} for each customer in the months we have seen. If the rest keep leaving as fast as last month, there is another ${d(fromGroup.tail)}.` : 'Add up what the group paid for each customer it started with.')] : []),
+    ...(fromGroup ? [work('Worth, from a real group', fromGroup.value, 'usd', `The group paid ${d(fromGroup.seen)} for each customer it started with, in the ${fmtMonths(seenFor)} we have seen.${fromGroup.tail > 0 ? ` ${lately > 1e-12 ? `If the rest keep leaving at the pace of the last ${half === 1 ? 'month' : fmtMonths(half)}` : `Nobody left in the last ${half === 1 ? 'month' : fmtMonths(half)}. If that stays so`}, they pay another ${d(fromGroup.tail)} by the end of year five.` : ''}`)] : []),
     work('Worth over cost', ratio, 'x', 'Many investors want to see at least three.', `${d(simple)} / ${d(cost)} = ${times(ratio)}`),
-    work('Months to earn it back', payback, 'num', 'Divide the cost of winning a customer by what they leave each month.', `${d(cost)} / ${d(keep)} = ${n1(payback)}`),
+    work('Months to earn it back', payback, 'num', `Divide the cost of winning a customer by what you keep each month.${lasts ? '' : ' The average customer does not stay that long.'}`, `${d(cost)} / ${d(keep)} = ${n1(payback)}`),
   ];
-  const gap = fromGroup ? (fromGroup.value < simple * 0.98 ? ` A real group gives only ${d(fromGroup.value)}, because its customers leave faster than ${pct(leaves)} a month.` : fromGroup.value > simple * 1.02 ? ` A real group gives ${d(fromGroup.value)}, because its customers leave more slowly than ${pct(leaves)} a month.` : ' A real group gives about the same.') : '';
-  return { keep, stay, simple, discounted, fromGroup, ratio, payback, slowPayback, goneInYear, steps, say: `You keep ${d(keep)} a month from a customer who stays ${fmtMonths(stay)}, so one is worth ${d(simple)}. That is ${times(ratio)} the ${d(cost)} it costs to win one, and the money is back after ${fmtMonths(payback)}.${discounted === null ? '' : ` Counting that later money is worth less, it is ${d(discounted)}.`}${gap}` };
+  const span = until === 60 ? 'five years' : fmtMonths(until), gap = !fromGroup ? '' : Math.abs(fromGroup.value / fromGroup.against - 1) < 0.02 ? ` Over ${span}, a real group pays about what ${pct(leaves)} leaving a month would give.`
+    : ` Over ${span}, a real group pays ${fromGroup.value < fromGroup.against ? 'only ' : ''}${d(fromGroup.value)}, where ${pct(leaves)} leaving a month would give ${d(fromGroup.against)}. ${fromGroup.value < fromGroup.against ? 'Fewer' : 'More'} of its customers stay.`;
+  const worth = Math.abs(ratio - 1) < 1e-9 ? ' That is exactly what it costs to win one, so nothing is left over.' : ` That is ${times(ratio)} the ${d(cost)} it costs to win one${lasts ? `, and the money is back after ${fmtMonths(payback)}.` : `. It would take ${fmtMonths(payback)} to earn that back, and the average customer does not stay that long, so winning them loses money.`}`;
+  return { keep, stay, simple, discounted, fromGroup, ratio, payback, slowPayback, goneInYear, steps, say: `You keep ${d(keep)} a month from a customer who stays ${fmtMonths(stay)}, so one is worth ${d(simple)}.${worth}${discounted === null ? '' : ` Counting that later money is worth less, a customer is worth ${d(discounted)}.`}${gap}` };
 }
 
 export interface CustomerGroup { name: string; customers: number; /** What each of them paid before, and what each pays now. */ before: number; after: number }
@@ -119,7 +129,7 @@ export function orderProfit(o: OrderInput): OrderResult {
   const perAdDollar = ads > 0 ? pays / ads : null, breakEvenPerAdDollar = beforeAds > 1e-9 ? pays / beforeAds : null, orders = fixed !== undefined && left > 1e-9 ? fixed / left : null, minus = (xs: number[]) => xs.filter((x) => x > 0).map((x) => ` - ${d(x)}`).join('');
   const steps = [
     ...(discount > 0 ? [work('Price they pay', pays, 'usd', 'Take the discount off the price.', `${d(price)} * (1 - ${pct(discount)}) = ${d(pays)}`)] : []),
-    work('Left before ads', beforeAds, 'usd', 'Take off everything that comes with one more order. This is also the most you can pay for ads.', `${d(pays)}${minus([making, shipping, card, back])} = ${d(beforeAds)}`),
+    work('Left before ads', beforeAds, 'usd', `Take off everything that comes with one more order. ${beforeAds > 0.005 ? 'This is also the most you can pay for ads.' : 'Nothing is left to pay for ads.'}`, `${d(pays)}${minus([making, shipping, card, back])} = ${d(beforeAds)}`),
     ...(ads > 0 ? [work('Left', left, 'usd', 'Take off the ads it took to get the order.', `${d(beforeAds)} - ${d(ads)} = ${d(left)}`)] : []),
     ...(breakEvenPerAdDollar !== null ? [work('Sales each dollar of ads has to bring', breakEvenPerAdDollar, 'usd', 'Divide the price by what is left before ads.', `${d(pays)} / ${d(beforeAds)} = ${d(breakEvenPerAdDollar)}`)] : []),
     ...(orders !== null && fixed! > 0 ? [work('Orders a month to break even', orders, 'num', 'Divide the fixed costs by what each order leaves.', `${d(fixed!)} / ${d(left)} = ${n1(orders)}`)] : []),

@@ -47,7 +47,7 @@ export function earningsOf(c: Company): Earnings {
   const doubtful = rng.shuffle([
     () => add('Savings that are planned', tenth(reported * rng.float(0.03, 0.08)), 0, `The plan is to ${rng.pick([SHIFTS.has(p.trade.id) ? 'run two shifts with fewer people' : 'do the same work with fewer people', 'move the back office into one place', 'switch to one computer system'])} next year. Nothing has been saved yet, so a buyer should not pay for it as if it had.`),
     () => add('Recruiting and severance', tenth(reported * rng.float(0.01, 0.03)), 0, `The seller calls it one-time. There were costs like these in each of the last ${p.years} years, so they are part of running the business.`),
-    () => { const cost = tenth(reported * rng.float(0.01, 0.025)); add('Lawyers and advisers', cost, Math.floor(cost * 5) / 10, 'Part of it was for this sale and will not come back. The rest looks like the usual yearly bill.'); },
+    () => { const cost = tenth(reported * rng.float(0.01, 0.025)), once = Math.floor(cost * 5) / 10; add('Lawyers and advisers', cost, once, once > 0 ? 'Part of it was for this sale and will not come back. The rest looks like the usual yearly bill.' : 'Every company pays lawyers and accountants something each year, and a bill this small looks like that.'); },
   ]);
   for (const f of doubtful.slice(0, p.health === 'strong' ? 1 : 2)) f();
 

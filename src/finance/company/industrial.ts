@@ -31,7 +31,7 @@ export const industrial: Trade = {
     },
     {
       id: 'new-machines', mood: 'good', does: { builds: [[0.22, 0.4]], gross: [[0, 0.01], [0.03, 0.07]] },
-      say: ['It replaced its oldest machines in {year}, and capital spending came to {capex}, or {capexPct} of revenue. The new ones need fewer people on each shift.', 'Capital spending went up to {capex} in {year}, because it put in robots for the jobs it could not hire for.'],
+      say: ['It replaced its oldest machines in {year}, and capital spending came to {capex}, or {capexPct} of revenue. The new ones need fewer people on each shift.', 'Capital spending came to {capex} in {year}, or {capexPct} of revenue, because it put in robots for the jobs it could not hire for.'],
     },
     {
       id: 'plant-fire', mood: 'bad', weight: 0.6, does: { growth: [[-0.1, -0.055], [0.05, 0.09]], oneOff: [0.08, 0.18] },

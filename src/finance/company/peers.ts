@@ -113,11 +113,11 @@ function fair(p: Plan, q: Plan, t: Listing, own: Own): { fit: NonNullable<PeerCo
   return { fit, why: `${same} ${[`${seen}.`, ...why, `It trades at ${at}.`].join(' ')}` };
 }
 
-type Odd = (p: Plan, rng: Rng, taken: Set<string>, c: Company) => PeerCompany | null;
+type Odd = (p: Plan, rng: Rng, taken: Set<string>, c: Company, kept: readonly PeerCompany[]) => PeerCompany | null;
 const listing = (q: Company, why: (t: Listing, w: Plan) => Rich, price = q.capital.sharePrice): PeerCompany => { const t = tradingOf(q, price)!, w = workingsOf(q.id); return { ...t, does: doesOf(w), belongs: false, why: why(t, w.plan) }; };
 
 /** Collecting gas and separating what is in it are one business in practice, and large companies report them as one. */
-const GAS = ['gathering', 'processing'];
+const GAS = ['gathering', 'processing'], akin = (a: string, b: string): boolean => a === b || (GAS.includes(a) && GAS.includes(b));
 
 /** From this much debt on, in years of EBITDA, a share price says more about the lenders than about the business. */
 const TOO_MUCH = 5;
@@ -127,16 +127,19 @@ const apart = (a: Company, b: Company): number => { const r = last(a.history).is
 
 /** Companies that show up on a screen for the same industry code and do not belong. */
 const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
-  other: (p, rng, taken, c) => {
-    // The kind whose numbers are furthest from this company's.
+  other: (p, rng, taken, c, kept) => {
+    // The kind whose numbers are furthest from this company's, and that nobody on the list is in. A second maker of the same things cannot be out while the first is in.
     const far = (k: string): number => { const e = p.trade.kinds[k]; return Math.abs(mean(e.gross) - mean(p.money.gross)) * 2 + Math.abs(e.ppe - p.money.ppe) + Math.abs(mean(e.ebitda) - mean(p.money.ebitda)) * 3; };
-    const kind = Object.keys(p.trade.kinds).filter((k) => k !== p.business.kind && !(GAS.includes(k) && GAS.includes(p.business.kind))).reduce((a, k) => (far(k) > far(a) ? k : a)), q = far(kind) < 0.15 ? null : listedLike(p, rng, taken, { size: p.size, health: 'steady', businesses: p.trade.businesses.filter((b) => b.kind === kind) });
+    const here = [p.business.kind, ...kept.map((x) => workingsOf(x.company.id).plan.business.kind)], kinds = Object.keys(p.trade.kinds).filter((k) => !here.some((h) => akin(h, k)));
+    if (!kinds.length) return null;
+    const kind = kinds.reduce((a, k) => (far(k) > far(a) ? k : a)), q = far(kind) < 0.15 ? null : listedLike(p, rng, taken, { size: p.size, health: 'steady', businesses: p.trade.businesses.filter((b) => b.kind === kind) });
     if (!q) return null;
-    const a = ratiosOf(last(c.history)), b = ratiosOf(last(q.history)), plant = (x: Company): number => last(x.history).bs.ppe / last(x.history).is.revenue;
-    // The first difference that is large enough to change what a buyer of shares would pay. A student should see at once that the two do not compare.
-    const differs = Math.abs(a.grossMargin - b.grossMargin) > 0.06 ? `Its gross margin is ${pct(b.grossMargin, 0)}, against ${pct(a.grossMargin, 0)} here`
-      : Math.abs(plant(q) - plant(c)) > 0.15 ? `It has ${say(plant(q), 'usd')} of equipment and buildings for each dollar of sales, against ${say(plant(c), 'usd')} here`
-      : Math.abs(a.ebitdaMargin - b.ebitdaMargin) > 0.04 ? `Its EBITDA margin is ${pct(b.ebitdaMargin, 0)}, against ${pct(a.ebitdaMargin, 0)} here` : null;
+    const gross = (x: Company): number => ratiosOf(last(x.history)).grossMargin, keeps = (x: Company): number => ratiosOf(last(x.history)).ebitdaMargin, plant = (x: Company): number => last(x.history).bs.ppe / last(x.history).is.revenue;
+    // The first difference that is large enough to change what a buyer of shares would pay, and larger than for anybody who stays on the list. A student should see at once that the two do not compare.
+    const apartBy = (of: (x: Company) => number, least: number): boolean => { const gap = Math.abs(of(q) - of(c)); return gap > least && kept.every((x) => Math.abs(of(x.company) - of(c)) < gap); };
+    const differs = apartBy(gross, 0.06) ? `Its gross margin is ${pct(gross(q), 0)}, against ${pct(gross(c), 0)} here`
+      : apartBy(plant, 0.15) ? `It has ${say(plant(q), 'usd')} of equipment and buildings for each dollar of sales, against ${say(plant(c), 'usd')} here`
+      : apartBy(keeps, 0.04) ? `Its EBITDA margin is ${pct(keeps(q), 0)}, against ${pct(keeps(c), 0)} here` : null;
     if (!differs) return null;
     return listing(q, () => `It is filed under the same industry and runs a different business: it ${doesOf(workingsOf(q.id))}. ${differs}, so buyers of its shares are paying for something else.`);
   },
@@ -179,7 +182,7 @@ export function peersOf(c: Company, n = 6): PeerCompany[] {
     i++;
   }
   const odd = rng.shuffle(['other', 'size', 'bid', 'debt'] as const), many = n >= 5 ? 2 : 1, strange: PeerCompany[] = [];
-  for (const id of odd) { if (strange.length === many) break; const q = ODD[id](p, rng, taken, c); if (q) strange.push(q); }
+  for (const id of odd) { if (strange.length === many) break; const q = ODD[id](p, rng, taken, c, out); if (q) strange.push(q); }
   return rng.shuffle([...out, ...strange]);
 }
 

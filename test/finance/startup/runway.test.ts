@@ -48,6 +48,30 @@ describe('month by month, as our questions ask it', () => {
     // $1m in month 3: 500 - 100 - 90 - 79 + 1,000 = 1,231.
     near(forecast({ ...plan, raise: { month: 3, amount: 1 } }).rows[2]!.cash, 1.231);
   });
+  it('sees a company that makes money lose it again', () => {
+    // 300 - 60 of serving - 200 = 40 thousand a month for five months, so 2,200 is there when ten people join. From then on 300 - 60 - 400 = -160: 13 months take 2,080, and the 14th, which is month 19, takes the rest.
+    const p = { cash: 2, sales: 0.3, growth: 0, costs: 0.2, serving: 0.2, hires: [{ month: 6, people: 10, each: 0.02 }] }, f = forecast(p); near(f.rows[4]!.cash, 2.2); near(f.rows[17]!.cash, 0.12); expect([f.profitIn, f.againIn, f.outIn, f.alive]).toEqual([1, 6, 19, false]);
+    // Down 31 * 160 - 200 = 4,760 at the end of month 36.
+    near(f.needs, 4.76); expect(f.say).toBe('It makes money at first, but loses money again from month 6. The money runs out in month 19.');
+    // Enough cash does not make it a company that pays for itself.
+    const rich = forecast({ ...p, cash: 9 }); expect([rich.outIn, rich.alive]).toEqual([null, false]); expect(rich.say).toBe('It makes money at first, but loses money again from month 6. After 36 months it still does, and $4.24m is left.');
+    // At 4% growth sales pass 400 / 0.8 = 500 in month 15, because 1.04^14 = 1.73 and 1.04^13 = 1.665.
+    const grows = forecast({ ...p, growth: 0.04 }); expect([grows.againIn, grows.outIn, grows.alive]).toEqual([6, null, true]); expect(grows.say).toBe('It makes money at first, but loses money again from month 6. From month 15 on it makes money, and the least it ever has is $1.8m.');
+    expect(forecast({ ...plan, cash: 0.2, hires: [{ month: 12, people: 10, each: 0.02 }] }).say).toBe('The money runs out in month 3. It would have made money from month 9, and lost money again from month 12.');
+    // Sales that shrink 2% a month fall under 200 in month 22: 300 * 0.98^21 = 196.3, and 0.98^20 leaves 200.3.
+    expect(forecast({ cash: 1, sales: 0.3, growth: -0.02, costs: 0.2 })).toMatchObject({ profitIn: 1, againIn: 22, outIn: null, needs: 0, alive: false });
+  });
+  it('does not charge more for serving when the price goes up', () => {
+    // 25 of 100 goes to serving. At a price 20% higher that is still 25, of 120: 120 - 25 - 200 = -105. If a tenth of the customers leaves, it is 108 - 22.5 - 200.
+    const f = (lose: number) => forecast({ cash: 5, sales: 0.1, growth: 0, costs: 0.2, serving: 0.25, change: { month: 2, price: 0.2, lose } }).rows; near(f(0)[1]!.serving, 0.025); near(f(0)[1]!.net, -0.105); near(f(0.1)[2]!.net, -0.1145);
+  });
+  it('says when new money comes too late', () => {
+    // 200 is gone in month 3, after 100 + 90 + 79. The million comes in month 5.
+    const spare = (month: number, cash: number) => forecast({ ...plan, cash, raise: { month, amount: 1 } }).steps.find((s) => s.label === 'To spare')!;
+    near(spare(5, 0.2).value, 0.743589, 5e-6); expect(spare(5, 0.2).say).toBe('The cash it has, less what it needs. But the cash is gone in month 3, before the new money comes in month 5.'); expect(spare(3, 0.3).say).toBe('The cash it has, less what it needs.');
+    // Money that comes after the months shown does not count.
+    near(spare(50, 0.2).value, -0.256411, 5e-6);
+  });
   it('finds the slowest growth that works', () => {
     // Between the 8% that fails and the 10% that works.
     const g = growthNeeded(plan)!; expect(g > 0.08 && g < 0.1).toBe(true); expect(forecast({ ...plan, growth: g + 1e-6, months: 240 }).alive).toBe(true); expect(forecast({ ...plan, growth: g - 1e-6, months: 240 }).alive).toBe(false); expect(growthNeeded({ ...plan, sales: 0 })).toBeNull(); expect(growthNeeded({ ...plan, costs: 0.05 })).toBe(0);
@@ -59,7 +83,9 @@ describe('things that always hold', () => {
     expect(many('plans', 200, (rng) => {
       const p = { cash: rng.step(0.2, 6, 0.1), sales: rng.step(0, 0.5, 0.01), growth: rng.step(-0.02, 0.2, 0.01), growthChange: rng.pick([0, -0.01]), costs: rng.step(0.05, 0.8, 0.01), serving: rng.pick([0, 0.2]), hires: rng.chance(0.4) ? [{ month: rng.int(1, 9), people: rng.int(1, 5), each: 0.012 }] : [], change: rng.chance(0.4) ? { month: rng.int(1, 12), less: 0.03, price: 0.1, lose: 0.05 } : undefined, raise: rng.chance(0.3) ? { month: rng.int(1, 12), amount: 2 } : undefined, months: rng.pick([1, 12, 36]) }, f = forecast(p), out: string[] = [];
       const end = p.cash + f.rows.reduce((s, r) => s + r.net, 0) + (p.raise && p.raise.month <= p.months ? p.raise.amount : 0); if (Math.abs(end - f.rows[f.rows.length - 1]!.cash) > 1e-9) out.push('cash does not add up');
-      if (f.alive !== (f.profitIn !== null && !f.rows.some((r) => r.cash < -1e-12 && r.month <= f.profitIn!))) out.push('alive is wrong');
+      if (f.alive !== (f.rows[f.rows.length - 1]!.net >= -1e-12 && !f.rows.some((r) => r.cash < -1e-12))) out.push('alive is wrong');
+      let total = 0, most = 0; for (const r of f.rows) { total += r.net; most = Math.max(most, -total); } if (Math.abs(most - f.needs) > 1e-9) out.push('needs is wrong');
+      if (f.againIn !== null && !(f.rows[f.againIn - 1]!.net < 0 && f.rows[f.againIn - 2]!.net >= -1e-12 && f.againIn > f.profitIn!)) out.push('again is wrong');
       const spends = rng.step(0.05, 1, 0.05); return [...out, ...wrong([f, runwayOf({ cash: p.cash, spends, earns: rng.step(0, 0.6, 0.05) }), whenToRaise({ months: rng.step(1, 30, 0.5) }), cutNowOrLater({ cash: p.cash, burn: spends, less: spends * rng.pick([0.25, 0.5, 1]), wait: [rng.int(0, 1), rng.int(2, 9)] }), burnMultiple({ burned: rng.step(0, 9, 0.5), added: rng.step(-1, 6, 0.5) })])];
     })).toEqual([]);
   });

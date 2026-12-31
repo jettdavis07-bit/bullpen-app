@@ -137,6 +137,30 @@ describe('who they are', () => {
     expect(fell.length).toBeGreaterThan(40); expect(fell.filter((x) => !/EBITDA (went|fell)|margin went down/.test(x))).toEqual([]);
   });
 
+  it('say "mostly" only for a reason that explains half of the fall or more, and name two where none does', () => {
+    // Worked out here from the statements: what each line would have cost at this year's revenue, and what the lost revenue cost at last year's margin.
+    const told = ALL.flatMap((c) => storyOf(c).flatMap((e) => {
+      const m = /EBITDA fell from \S+ to \S+, (mostly|partly) because (.+)\.$/.exec(e.text), i = c.history.findIndex((y) => y.label === e.year); if (!m) return [];
+      const a = c.history[i - 1].is, b = c.history[i].is, fall = a.ebitda - b.ebitda, part = (x: 'cogs' | 'sga' | 'rd'): number => (b[x] / b.revenue - a[x] / a.revenue) * b.revenue;
+      const cost: [RegExp, number][] = [[/gross margin/, part('cogs')], [/SG&A/, part('sga')], [/R&D/, part('rd')], [/of the sales it lost|revenue fell/, ((a.revenue - b.revenue) * a.ebitda) / a.revenue]], named = cost.filter(([re]) => re.test(m[2])).map(([, x]) => x / fall), most = Math.max(...cost.map(([, x]) => x)) / fall;
+      return [{ id: `${c.id} ${e.year}`, how: m[1], named, most }];
+    }));
+    expect(told.filter((x) => x.how === 'mostly').length).toBeGreaterThan(20); expect(told.filter((x) => x.how === 'partly').length).toBeGreaterThan(3);
+    expect(told.filter((x) => (x.how === 'mostly' ? x.named.length !== 1 || x.named[0] < 0.5 - 1e-9 : x.named.length !== 2 || x.most >= 0.5 || sum(x.named) < 0.5) || Math.abs(Math.max(...x.named) - x.most) > 1e-9)).toEqual([]);
+  });
+
+  it('do not contradict themselves where a cost jumps, debt grows or shares are bought back', () => {
+    const story = (seed: string, options: CompanyOptions): string => storyOf(makeCompany(Number.parseInt(seed, 36), options)).map((e) => e.text).join(' ');
+    // Gross margin was 16.0% before and after, so something else came down when engines got dearer.
+    expect(story('1fs', { industry: 'consumer', size: 'mid', listed: true, health: 'troubled' })).toMatch(/jumped in 2025\. It saved nearly as much in other places, so gross margin stayed at 16%/);
+    // From 1.08x to 1.15x, which are both written 1.1x.
+    expect(story('c2', { industry: 'upstream', size: 'small', listed: false, health: 'strong' })).toMatch(/at 1\.1x EBITDA it weighs about as much as before/);
+    // $14.8m after $15.4m is not a lot more. And $63.2m of capital spending after $72.4m has not gone up.
+    expect(story('n3', { industry: 'software', size: 'small', listed: true, health: 'strong' })).toMatch(/bought back \$14\.8m of its own shares in 2025, after \$15\.4m the year before\./); expect(story('1a0', { industry: 'industrial', size: 'mid', listed: true, health: 'steady' })).toMatch(/Capital spending came to \$63\.2m in 2025/);
+    // Amounts are written as the statements have them, to a tenth of a million.
+    expect(story('kp', { industry: 'healthcare', size: 'small', listed: false, health: 'steady' })).toMatch(/which tied up \$1m\./); expect(wrong((c) => storyOf(c).map((e) => /\$\d{1,3},\d*[1-9]\d{0,1}(?!\d)/.test(e.text) && e.text))).toEqual([]);
+  });
+
   it('tell about a single customer only where one matters, and give a reason that fits who it was', () => {
     const many = Array.from({ length: 1200 }, (_, i) => makeCompany(i * 389 + 3, { industry: INDUSTRIES[i % INDUSTRIES.length] })), about = many.flatMap((c) => { const { plan } = workingsOf(c.id); return plan.turns.filter((t) => t.kind.id === 'lost-customer' || t.kind.id === 'big-win').map((t) => ({ id: c.id, one: customersOf(c).top[0].share, buyer: t.words.buyer, left: t.kind.id === 'lost-customer' ? t.words.left : '' })); });
     expect(about.length).toBeGreaterThan(80); expect(about.filter((x) => x.one < 0.015)).toEqual([]);
@@ -153,6 +177,14 @@ describe('who they are', () => {
     expect(counting.length).toBeGreaterThan(20);
     expect(wrong((c) => countsOf(c).flatMap(({ label, counts }) => [counts.length !== c.history.length && 'length', counts.some((n) => !(n >= 1) || !Number.isInteger(n)) && `${label} ${counts}`]))).toEqual([]);
     for (const c of counting) { const opened = storyOf(c).find((e) => /opened \w+/.test(e.text) && e.kind.startsWith('new-') && e.kind !== 'new-site'); if (opened) { const i = c.history.findIndex((y) => y.label === opened.year), { past } = workingsOf(c.id); expect(past.counts[0][i + 1], c.id).toBeGreaterThan(past.counts[0][i]); } }
+  });
+});
+
+describe('who pays a hospital', () => {
+  it('says who sets which price', () => {
+    const say = Array.from({ length: 160 }, (_, i) => makeCompany(i * 29 + 1, { industry: 'healthcare' })).map((c) => String(customersOf(c).say)), with2 = say.filter((s) => /, and Medic(are|aid) \d/.test(s) && !/^Medic/.test(s));
+    expect(with2.length).toBeGreaterThan(5); expect(with2.filter((s) => !/Rates with insurers are negotiated every few years, and the government sets what Medic(are|aid) pays\.$/.test(s))).toEqual([]);
+    expect(say.filter((s) => /^Medic/.test(s) && !/The government sets what Medic(are|aid) pays, so the company cannot raise it\.$/.test(s))).toEqual([]);
   });
 });
 

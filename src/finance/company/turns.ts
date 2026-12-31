@@ -93,7 +93,7 @@ export const COMMON: readonly TurnKind[] = [
   },
   {
     id: 'buyback', mood: 'good', needs: (p) => p.owner.kind === 'public' && p.health === 'strong', does: { retires: [0.45, 0.9] },
-    say: ['It bought back {retired} of its own shares in {year}, far more than in the years before.', 'With little debt and nothing it wanted to buy, it spent {retired} on its own shares in {year}.'],
+    say: ['It bought back {retired} of its own shares in {year}, after {retiredWas} the year before.', 'With little debt and nothing it wanted to buy, it spent {retired} on its own shares in {year}.'],
   },
   {
     id: 'cost-cuts', mood: 'good', needs: (p) => p.health !== 'strong', does: { sga: [[-0.05, -0.02], [-0.11, -0.07]] },
@@ -180,10 +180,12 @@ function slots(t: Turn, p: Plan, before: Year, year: Year, h: Happened, rateWas:
   const sales = (): string => (t.kind.mood === 'bad' ? salesMove(before, year).replace('Revenue grew ', 'Revenue still grew ').replace('still grew only', 'grew only') : salesMove(before, year));
   // A margin that does not follow the price has a reason, and arithmetic says which: the cost of what it sells moved the same way.
   const beside = t.does.price < 0 && b.grossMargin > a.grossMargin - 0.0005 ? 'Its costs came down as well, so gross margin' : t.does.price > 0 && b.grossMargin < a.grossMargin + 0.0005 ? 'Its costs went up as well, so gross margin' : 'Gross margin';
-  const gross = (): string => `${beside} ${went(a.grossMargin, b.grossMargin, pct)}`, debt = (): string => {
+  // The same goes for a year in which a cost jumped and the margin looks the same: something else came down.
+  const held = (t.does.gross[0] ?? 0) < 0 && !t.does.growth.length && t.does.price === 0 && pct(a.grossMargin) === pct(b.grossMargin);
+  const gross = (): string => `${held ? 'It saved nearly as much in other places, so gross margin' : beside} ${went(a.grossMargin, b.grossMargin, pct)}`, debt = (): string => {
     const more = b.debt - a.debt, was = times(a.debtToEbitda), is = times(b.debtToEbitda), heavier = (b.debtToEbitda ?? 0) - (a.debtToEbitda ?? 0);
     return a.debt < 0.05 ? `Debt went from nothing to ${is} EBITDA`
-      : more > 0.05 && (heavier <= 0 || was === is) ? `Debt went up by ${$(more)}, and at ${is} EBITDA it weighs no more than before, because EBITDA grew too`
+      : more > 0.05 && (heavier <= 0 || was === is) ? `Debt went up by ${$(more)}, and at ${is} EBITDA it weighs ${heavier <= 0 ? 'no more than' : 'about as much as'} before, because EBITDA grew too`
       : more < -0.05 && heavier >= 0 ? `Debt came down by ${$(-more)}, and because EBITDA fell faster it still ${was === is ? `stayed at ${is}` : `went from ${was} to ${is}`} EBITDA`
       : `Debt ${went(a.debtToEbitda ?? 0, b.debtToEbitda ?? 0, times)} EBITDA`;
   };
@@ -192,12 +194,12 @@ function slots(t: Turn, p: Plan, before: Year, year: Year, h: Happened, rateWas:
     ...words, year: () => year.label, Buyer: () => cap(t.words.buyer), Sales: sales, sales: () => low(sales()), Gross: gross, gross: () => low(gross()),
     ebitda: () => `EBITDA ${went(before.is.ebitda, year.is.ebitda, (x) => $(x))}`, margin: () => pct(b.ebitdaMargin), without: () => pct((year.is.ebitda + h.oneOff) / year.is.revenue),
     price: () => pct(Math.abs(t.does.price)), input: () => p.business.input, site: () => p.business.site ?? '', fault: () => p.business.fault, goods: () => p.business.goods, premises: () => p.trade.premises, part: () => (h.part ? segment(h.part) : ''),
-    paid: () => $(h.paid), brought: () => $(h.brought), built: () => $(h.built), proceeds: () => $(h.proceeds), gone: () => $(h.gone), written: () => $(h.written), oneOff: () => $(h.oneOff), borrowed: () => $(h.borrowed), raised: () => $(h.raised), retired: () => $(h.retired),
+    paid: () => $(h.paid), brought: () => $(h.brought), built: () => $(h.built), proceeds: () => $(h.proceeds), gone: () => $(h.gone), written: () => $(h.written), oneOff: () => $(h.oneOff), borrowed: () => $(h.borrowed), raised: () => $(h.raised), retired: () => $(h.retired), retiredWas: () => (before.cf.buybacks < -0.05 ? $(-before.cf.buybacks) : 'none'),
     capex: () => $(-year.cf.capex), capexPct: () => pct(b.capexPct), Capex: () => (b.capexPct > a.capexPct ? `Capital spending ${went(a.capexPct, b.capexPct, pct)} of revenue` : `Capital spending came to ${pct(b.capexPct)} of revenue, after ${pct(a.capexPct)} the year before`),
     Debt: debt, debt: () => low(debt()), rate: () => say(h.rate, 'pct', 2), rateWas: () => say(rateWas, 'pct', 2),
     Interest: () => (year.is.interestExpense > before.is.interestExpense + 0.05 || h.rate <= rateWas ? `Interest ${went(before.is.interestExpense, year.is.interestExpense, (x) => $(x))}` : $(year.is.interestExpense) === $(before.is.interestExpense) ? `Interest stayed at ${$(year.is.interestExpense)}, only because it owed less` : `Interest came to ${$(year.is.interestExpense)}, against ${$(before.is.interestExpense)} the year before, only because it owed less`),
-    Days: () => `Customers took ${days(b.dso)} to pay, ${b.dso > a.dso ? 'up' : 'down'} from ${say(a.dso, 'num', 0)}`, tied: () => $(year.bs.receivables - (a.dso / 365) * year.is.revenue, 1),
-    Stock: () => `Goods sat for ${days(b.dio ?? 0)} before they sold, ${(b.dio ?? 0) > (a.dio ?? 0) ? 'up' : 'down'} from ${say(a.dio ?? 0, 'num', 0)}`, tiedStock: () => $(year.bs.inventory - ((a.dio ?? 0) / 365) * year.is.cogs, 1),
+    Days: () => `Customers took ${days(b.dso)} to pay, ${b.dso > a.dso ? 'up' : 'down'} from ${say(a.dso, 'num', 0)}`, tied: () => $(roundTo(year.bs.receivables - (a.dso / 365) * year.is.revenue, 1)),
+    Stock: () => `Goods sat for ${days(b.dio ?? 0)} before they sold, ${(b.dio ?? 0) > (a.dio ?? 0) ? 'up' : 'down'} from ${say(a.dio ?? 0, 'num', 0)}`, tiedStock: () => $(roundTo(year.bs.inventory - ((a.dio ?? 0) / 365) * year.is.cogs, 1)),
     opened: () => some(h.opened, p.business.counts?.[0][0] ?? p.trade.premises), count: () => plain(h.count, 0),
     Sga: () => `SG&A ${went(a.sgaPct, b.sgaPct, pct)} of revenue`, Deferred: () => `Money customers paid in advance ${went(before.bs.deferredRevenue, year.bs.deferredRevenue, (x) => $(x))}`,
   };
@@ -213,14 +215,15 @@ export function tell(t: Turn, p: Plan, before: Year, year: Year, h: Happened, ra
   return `${told}${/EBITDA (went|stayed)|margin went down/.test(told) ? '' : fellFar(before, year, /Revenue fell/.test(told))}`;
 }
 
-/** A year in which EBITDA fell by a fifth or more needs a reason. When the story is about something else, this names the line that did most of it. */
+/** A year in which EBITDA fell by a fifth or more needs a reason. When the story is about something else, this names the line that did most of it, or the two largest where none did. */
 function fellFar(before: Year, year: Year, saidSales: boolean): string {
   const a = ratiosOf(before), b = ratiosOf(year), sales = year.is.revenue, was = before.is.ebitda, is = year.is.ebitda;
   if (is > was * 0.8) return '';
   const lines = [
     { cost: (a.grossMargin - b.grossMargin) * sales, words: `gross margin ${went(a.grossMargin, b.grossMargin, pct)}` },
     { cost: (b.sgaPct - a.sgaPct) * sales, words: `SG&A ${went(a.sgaPct, b.sgaPct, pct)} of revenue` },
+    { cost: (b.rdPct - a.rdPct) * sales, words: `R&D ${went(a.rdPct, b.rdPct, pct)} of revenue` },
     { cost: (before.is.revenue - sales) * a.ebitdaMargin, words: saidSales ? 'of the sales it lost' : `revenue fell ${pct(1 - sales / before.is.revenue)}` },
   ].sort((x, y) => y.cost - x.cost);
-  return ` EBITDA fell from ${millions(was)} to ${millions(is)}, mostly because ${lines[0].words}.`;
+  return ` EBITDA fell from ${millions(was)} to ${millions(is)}, ${lines[0].cost >= (was - is) / 2 ? `mostly because ${lines[0].words}` : `partly because ${lines[0].words} and partly because ${lines[1].words}`}.`;
 }

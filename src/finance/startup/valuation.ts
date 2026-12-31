@@ -23,7 +23,7 @@ export function ventureMethod({ amount, exit, years, multiple, dilution = 0 }: V
     work('Value before the money', pre, 'usdm', 'Take their money off again.', `${$(post)} - ${$(amount)} = ${$(pre)}`),
     work('What they earn a year', yearly, 'pct', `${times(multiple)} in ${fmt(years, 'num', 1)} ${years === 1 ? 'year' : 'years'}. It has to be this high because most of what they buy returns little or nothing.`, `${fmt(multiple, 'num', 2)}^(1 / ${fmt(years, 'num', 1)}) - 1 = ${pct(yearly)}`),
   ];
-  return { back, atEnd, now, post, pre, yearly, steps, say: `They can pay ${$(pre)} before the money. That comes from the ${$(exit)} sale, the ${times(multiple)} they want and later dilution, and from nothing the company earns today.` };
+  return { back, atEnd, now, post, pre, yearly, steps, say: `They can pay ${$(pre)} before the money. That comes from the ${$(exit)} sale${dilution > 0 ? `, the ${times(multiple)} they want and later dilution, and` : ` and the ${times(multiple)} they want, and`} from nothing the company earns today.` };
 }
 
 export interface Factor { name: string; weight: number; /** 1 is as good as the average company that got money, 1.25 is a quarter better. */ score: number }

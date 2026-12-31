@@ -90,7 +90,8 @@ function trouble(c: Company, p: Plan, n: number): Change[] {
   const squeeze = swing ? 0 : Math.min(clamp(now.grossMargin * 0.07, 0.008, 0.032), 0.45 * Math.max(0.01, now.ebitdaMargin));
   const growth: Change = {
     id: 'growth', apply: (d) => ({ ...d, growth: range(n).map((i) => { const g = at(d.growth, i); return roundTo(i === 0 ? -falls : i === 1 ? Math.min(g, 0) : g - Math.max(0, falls * at(shape, i)), 4); }) }),
-    say: () => `${swing ? `Prices drop, and revenue falls ${pct(falls)} in the first year.` : `Revenue falls ${pct(falls)} in the first year and stays flat in the second.`} ${p.business.watch}`,
+    // Where the base case still shrinks in the second year, the bad case does too.
+    say: (d) => { const then = -at(d.growth, 1); return `${swing ? 'Prices drop, and revenue' : 'Revenue'} falls ${pct(falls)} in the first year${n < 2 || swing ? '' : then > 0.0005 ? ` and another ${pct(then)} in the second` : ' and stays flat in the second'}. ${p.business.watch}`; },
   };
   const gross: Change = {
     id: 'gross', apply: (d) => ({ ...d, grossMargin: add(d.grossMargin, n, (i) => (swing ? -(1 - at(d.grossMargin, i)) * (1 / (1 - drop * at(gone, i)) - 1) : -squeeze * at(gone, i)), 0.02) }),

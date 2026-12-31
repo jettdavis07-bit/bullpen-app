@@ -23,7 +23,7 @@ export function driversIn(d: Drivers, year: number): YearDrivers {
 
 /** What comes or goes with a business that is bought or sold, at the value it is carried at. Cash and debt stay with the seller. */
 export interface Parcel {
-  /** Cash paid or received. When buying, whatever the price does not find in the other assets is goodwill. */
+  /** Cash paid or received. When buying, whatever the price does not find in the other assets is goodwill, so pay at least what the parts below come to. */
   price: number;
   /** What it adds to this year's sales, or takes away from them. */
   revenue?: number;

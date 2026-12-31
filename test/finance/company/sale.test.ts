@@ -61,6 +61,15 @@ describe('peers', () => {
     for (const [industry, health] of [['media', 'strong'], ['industrial', 'steady']] as const) for (let seed = 1; seed <= 12; seed++) { const c = makeCompany(seed * 7919, { industry, health, size: 'large' }); expect(peersOf(c).filter((p) => p.belongs).length, c.id).toBe(6); }
   });
 
+  it('never leave out a company for its line of work while another in that line stays, or one further away', () => {
+    const gross = (c: Company): number => ratiosOf(last(c.history)).grossMargin, kind = (c: Company): string => workingsOf(c.id).plan.business.kind;
+    const lists = Array.from({ length: 198 }, (_, i) => makeCompany(i * 31 + 7, { industry: INDUSTRIES[i % INDUSTRIES.length], listed: false, size: SIZES[i % 2] })).map((c) => ({ c, peers: peersOf(c) })), out = lists.flatMap(({ c, peers }) => peers.filter((p) => /runs a different business/.test(String(p.why))).map((p) => ({ c, p, kept: peers.filter((x) => x.belongs) })));
+    expect(out.length).toBeGreaterThan(50); expect(out.filter(({ p, kept }) => kept.some((x) => kind(x.company) === kind(p.company))).map(({ c }) => c.id)).toEqual([]);
+    expect(out.filter(({ c, p, kept }) => /Its gross margin is/.test(String(p.why)) && kept.some((x) => Math.abs(gross(x.company) - gross(c)) >= Math.abs(gross(p.company) - gross(c)))).map(({ c }) => c.id)).toEqual([]);
+    // There is still something to leave out on every list.
+    expect(lists.filter(({ peers }) => peers.every((p) => p.belongs)).map(({ c }) => c.id)).toEqual([]);
+  });
+
   it('come with a reason that the numbers bear out', () => {
     expect(wrong((c) => sets.find((s) => s.c === c)!.peers.flatMap((p) => reads(p.why, `${p.company.name} ${p.does}.`)))).toEqual([]);
     // Better and worse are said of the ones that belong only when both growth and margin are, as the page shows them. What reads the same is the same.
@@ -134,6 +143,14 @@ describe('the years ahead', () => {
     })).toEqual([]);
   });
 
+  it('say in the downside what the second year does', () => {
+    // A company that shrinks anyway goes on shrinking after the bad year.
+    const many = Array.from({ length: 132 }, (_, i) => makeCompany(i * 57 + 3, { industry: INDUSTRIES[i % INDUSTRIES.length], health: HEALTHS[i % 4] })), said = many.flatMap((c) => { const f = forecastOf(c, 5, 'downside'), text = String(f.differs.find((d) => d.id === 'growth')!.say), m = /another ([\d.]+)% in the second|(stays flat) in the second/.exec(text); return m ? [{ id: c.id, says: m[2] ? 0 : +m[1], is: 100 * (1 - f.years[1].is.revenue / f.years[0].is.revenue) }] : []; });
+    expect(said.filter((x) => x.says === 0).length).toBeGreaterThan(20); expect(said.filter((x) => x.says > 0).length).toBeGreaterThan(5); expect(said.filter((x) => Math.abs(x.says - x.is) > 0.051)).toEqual([]);
+    // One year ahead has no second.
+    expect(many.filter((c) => /second/.test(String(forecastOf(c, 1, 'downside').differs[0].say).split('. ')[0]))).toEqual([]);
+  });
+
   it('hurt more in the downside when there is more debt', () => {
     const worst = (h: Health): number => median(SOME.filter((c) => workingsOf(c.id).plan.health === h).map((c) => Math.max(...forecastOf(c, 5, 'downside').years.map((y) => ratiosOf(y).debtToEbitda ?? 40))));
     expect(worst('strong')).toBeLessThan(worst('steady')); expect(worst('steady')).toBeLessThan(worst('stretched')); expect(worst('stretched')).toBeLessThan(worst('troubled'));
@@ -141,6 +158,12 @@ describe('the years ahead', () => {
 });
 
 describe('the EBITDA that holds up', () => {
+  it('takes a small lawyers’ bill for the usual one, and splits a larger one', () => {
+    // Half of it, rounded down to a tenth: nothing of $0.1m, and $0.2m of $0.5m.
+    const bills = Array.from({ length: 240 }, (_, i) => earningsOf(makeCompany(i * 17 + 3, { industry: INDUSTRIES[i % INDUSTRIES.length], size: SIZES[i % 2] })).addBacks.find((x) => x.what === 'Lawyers and advisers')).filter((x) => x != null);
+    expect(bills.filter((x) => x.accepted === 0).length).toBeGreaterThan(2); expect(bills.filter((x) => (x.accepted === 0) !== (x.amount < 0.2) || Math.abs(x.accepted - Math.floor(x.amount * 5 + 1e-9) / 10) > 1e-9 || (x.accepted === 0) === /Part of it was for this sale/.test(String(x.why)))).toEqual([]);
+  });
+
   it('goes from the books to the seller’s number and back to what a buyer accepts', () => {
     expect(wrong((c) => { const e = earningsOf(c); return [e.reported !== last(c.history).is.ebitda && 'reported', Math.abs(e.reported + sum(e.addBacks.map((x) => x.amount)) - e.sellers) > 1e-9 && 'seller', Math.abs(e.reported + sum(e.addBacks.map((x) => x.accepted)) - e.buyers) > 1e-9 && 'buyer', !(e.sellers > e.buyers && e.buyers >= e.reported) && 'order', e.addBacks.some((x) => x.accepted > x.amount || x.amount <= 0) && 'accepted', e.sellers - (e.addBacks.find((x) => /^Stock/.test(x.what))?.amount ?? 0) > usualEbitda(c).ebitda * 1.75 && `too much: ${e.reported} to ${e.sellers}`, new Set(e.addBacks.map((x) => x.what)).size !== e.addBacks.length && 'twice', ...reads(e.say, ...e.addBacks.map((x) => x.why))]; })).toEqual([]);
     // A careful buyer counts stock pay as pay, and pays nothing for plans.
@@ -155,6 +178,12 @@ describe('owners', () => {
   it('do not wait for a chief executive to retire who has only just come', () => {
     const fresh = Array.from({ length: 1500 }, (_, i) => makeCompany(i * 53 + 1, { industry: INDUSTRIES[i % INDUSTRIES.length], listed: true })).filter((c) => storyOf(c).some((e) => e.kind === 'cost-cuts'));
     expect(fresh.length).toBeGreaterThan(30); expect(fresh.filter((c) => /plans to retire/.test(ownerOf(c).why)).map((c) => c.id)).toEqual([]);
+  });
+
+  it('talk about lenders and debt only where there is some', () => {
+    const weak = Array.from({ length: 900 }, (_, i) => makeCompany(i * 41 + 13, { industry: INDUSTRIES[i % INDUSTRIES.length], health: i % 2 ? 'troubled' : 'stretched', size: SIZES[i % 3], listed: i % 5 === 0 })), low = weak.filter((c) => (ratiosOf(last(c.history)).debtToEbitda ?? 0) < 2.5);
+    expect(low.length).toBeGreaterThan(5); expect(low.map((c) => String(ownerOf(c).why)).filter((w) => /[Dd]ebt|bank|lenders|more money/.test(w))).toEqual([]); expect(low.flatMap((c) => reads(ownerOf(c).why))).toEqual([]);
+    expect(weak.filter((c) => /lenders have asked/.test(String(ownerOf(c).why))).length).toBeGreaterThan(100);
   });
 
   it('own all of it between them, and have a reason that fits', () => {

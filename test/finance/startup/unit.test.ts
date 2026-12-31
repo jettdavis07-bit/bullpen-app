@@ -18,10 +18,28 @@ describe('one customer', () => {
     let slow = 0; for (let k = 1; k <= 3000; k++) slow += (40 * 0.96 ** (k - 1)) / 1.12 ** (k / 12); near(v.discounted!, slow, 5e-7);
   });
   it('can be read from a real group', () => {
-    // 1 + 0.8 + 0.7 + 0.65 = 3.15 months of $40 = $126. Last month 65 / 70 stayed, so 7.14% left. What is still to come: 40 * 0.65 * 13 = $338. In all $464.
-    const g = customerValue({ pays: 50, serve: 10, leaves: 0.04, cost: 300, group: [1, 0.8, 0.7, 0.65] }).fromGroup!; near(g.seen, 126); near(g.tail, 338); near(g.value, 464);
-    // A group that loses 4% every month gives the simple answer.
-    near(customerValue({ pays: 50, serve: 10, leaves: 0.04, cost: 300, group: Array.from({ length: 9 }, (_, i) => 0.96 ** i) }).fromGroup!.value, 1000);
+    const real = (group: number[]) => customerValue({ pays: 50, serve: 10, leaves: 0.04, cost: 300, group });
+    // 1 + 0.8 + 0.7 + 0.65 = 3.15 months of $40 = $126. In the last two months 65 of 80 stayed, which is 90.139% a month. The 56 months up to the fifth year: 40 * 0.65 * 0.90139 * (1 - 0.90139^56) / 0.09861 = $236.95.
+    const g = real([1, 0.8, 0.7, 0.65]).fromGroup!; near(g.seen, 126); near(g.tail, 236.95, 5e-3); near(g.value, 362.95, 5e-3);
+    // At 4% a month the same five years bring 40 * (1 - 0.96^60) / 0.04 = $913.65, and a group that does lose 4% every month gives just that.
+    near(g.against, 913.65, 5e-3); near(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).fromGroup!.value, g.against, 1e-9); expect(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).say).toMatch(/Over five years, a real group pays about what 4% leaving a month would give\.$/);
+    expect(real([1, 0.8, 0.7, 0.65]).say).toMatch(/Over five years, a real group pays only \$362\.95, where 4% leaving a month would give \$913\.65\. Fewer of its customers stay\.$/);
+  });
+  it('does not stop paying because nobody left last month', () => {
+    const real = (group: number[]) => customerValue({ pays: 50, serve: 10, leaves: 0.04, cost: 300, group }), tail = (group: number[]) => real(group).fromGroup!.tail;
+    // Half a point fewer customers in month 4 makes a small difference.
+    expect(tail([1, 0.6, 0.55, 0.55])).toBeGreaterThan(tail([1, 0.6, 0.55, 0.545])); expect(tail([1, 0.6, 0.55, 0.55])).toBeLessThan(tail([1, 0.6, 0.55, 0.545]) * 1.15);
+    // Nobody left in the last two of five months: 55 more months of 40 * 0.9 = $1,980. If everybody has left there is nothing more to come.
+    near(tail([1, 0.9, 0.9, 0.9, 0.9]), 1980); expect(real([1, 0.9, 0.9, 0.9, 0.9]).steps.map((s) => s.say).join(' ')).toMatch(/Nobody left in the last 2 months\. If that stays so, they pay another \$1,980 by the end of year five\./); near(real([1, 0.5, 0]).fromGroup!.value, 60);
+    // A group we have seen for longer than five years needs no guess.
+    const old = real(Array.from({ length: 70 }, (_, i) => 0.97 ** i)); expect(old.fromGroup!.tail).toBe(0); near(old.fromGroup!.against, 1000 * (1 - 0.96 ** 70)); expect(old.say).toMatch(/Over 70 months, a real group pays \$1,175\.22, where 4% leaving a month would give \$942\.59\. More of its customers stay\.$/);
+  });
+  it('says when a customer never pays back what it cost to win one', () => {
+    // $10 a month for 10 months is $100. At a cost of $200 that is half of it, and 200 / 10 = 20 months is longer than they stay.
+    const at = (cost: number) => customerValue({ pays: 20, serve: 10, leaves: 0.1, cost }), last = (cost: number) => at(cost).steps.at(-1)!.say;
+    expect(at(200).say).toMatch(/That is 0\.5x the \$200 it costs to win one\. It would take 20 months to earn that back, and the average customer does not stay that long, so winning them loses money\.$/); expect(last(200)).toMatch(/does not stay that long/);
+    expect(at(100).say).toMatch(/one is worth \$100\. That is exactly what it costs to win one, so nothing is left over\.$/); expect(at(100).slowPayback).toBeNull();
+    expect(at(99).say).toMatch(/That is 1\.01x the \$99 it costs to win one, and the money is back after 9\.9 months\.$/); expect(last(99)).not.toMatch(/stay/); expect(at(99).slowPayback).toBeGreaterThan(9.9);
   });
   it('takes longer to earn back when some leave first', () => {
     // 40 * (1 - 0.96^n) / 0.04 = 300, so 0.96^n = 0.7 and n = ln 0.7 / ln 0.96 = 8.74. At a cost of $1,000 it never comes back.
@@ -35,7 +53,11 @@ describe('ways of finding customers', () => {
     // Ads: 20,000 / 40 = $500. 60 came through friends for free. 20,000 / 100 = $200 on average.
     const r = costToWin([{ name: 'Ads', spend: 20000, customers: 40 }, { name: 'Friends', spend: 0, customers: 60 }]); near(r.blended, 200); near(r.paid!, 500); near(r.rows[0]!.each!, 500); expect(r.rows[1]!.each).toBe(0);
   });
-  it('does not divide by nobody', () => { expect(costToWin([{ name: 'Ads', spend: 100, customers: 0 }, { name: 'Shows', spend: 100, customers: 2 }]).rows[0]!.each).toBeNull(); });
+  it('does not divide by nobody', () => {
+    // 200 / 2 = $100 on average, and the shows alone cost $50 each. The ads get a sentence and no "$0".
+    const r = costToWin([{ name: 'Ads', spend: 100, customers: 0 }, { name: 'Shows', spend: 100, customers: 2 }]); expect(r.rows[0]!.each).toBeNull(); expect(r.steps.map((s) => [s.label, s.value])).toEqual([['Shows', 50], ['All of them together', 100]]);
+    expect(r.say).toBe('On average a customer costs $100 to win. Nobody came through Ads, and the money spent there is in the average.');
+  });
 });
 
 describe('customers who stay', () => {
@@ -61,6 +83,10 @@ describe('one order', () => {
     const r = orderProfit(shirt); near(r.beforeAds, 30); near(r.left, 10); near(r.breakEvenPerAdDollar!, 2); near(r.perAdDollar!, 3); near(r.orders!, 1000);
     // 20% off: 48 - 30 = 18, less 20 is -2. No number of shirts covers the rent.
     const s = orderProfit({ ...shirt, discount: 0.2 }); near(s.pays, 48); near(s.beforeAds, 18); near(s.left, -2); expect(s.orders).toBeNull();
+  });
+  it('says when there is nothing left to pay for ads', () => {
+    // 60 - 15 - 8 - 2 - 5 = 30 can go to ads. 25 - 30 = -5 cannot.
+    expect(orderProfit(shirt).steps[0]!.say).toMatch(/most you can pay for ads/); expect(orderProfit({ ...shirt, price: 25 }).steps[0]!.say).toMatch(/Nothing is left to pay for ads\.$/);
   });
   it('works out the card fee and the returns', () => {
     // 2.9% of 60 + 0.30 = $2.04. One in ten comes back and costs $30, so $3 an order. 60 - 15 - 2.04 - 3 = $39.96.

@@ -10,7 +10,7 @@ import { list, say } from '~/core/fmt';
 import { bisect, sum } from '~/core/num';
 import { $, pct } from '../events/words';
 import { need, plus, work, type Working } from '../tvm';
-import { cash, count, exact, inMath, many4, price as each } from './words';
+import { cash, count, exact, fmtMonths, inMath, many4, price as each } from './words';
 
 export interface Vest { /** How long until all of it is earned, and how long before anything is. 48 and 12 unless you say. */ months?: number; cliff?: number }
 export type Protection = 'none' | 'average' | 'ratchet';
@@ -104,8 +104,10 @@ interface Offer { by: Conversion['by']; shares: number; part: number; borrowed?:
 /**
  * Every SAFE and note at once, because a post-money cap counts the others. `base` is every share there is, `more` what the pool gains in the round: an old
  * pre-money SAFE counts that and leaves out all SAFEs and notes, a post-money one does the reverse. Each holder takes whatever gives the most shares.
+ * `extra` is what protection adds for earlier investors. No cap counts it, and only the words need it.
  */
-function convertAll(promised: readonly Promised[], month: number, base: number, more: number, price: number): { list: Conversion[]; total: number } {
+function convertAll(promised: readonly Promised[], month: number, base: number, more: number, price: number, extra = 0): { list: Conversion[]; total: number } {
+  const same = (a: number, b: number): boolean => Math.abs(a / b - 1) < 1e-9, later = list(['the new money', ...(more > 0 ? ['the larger pool'] : []), ...(extra > 0 ? ['the shares that protection adds'] : [])]);
   const all = promised.map((p, i) => {
     const interest = p.kind === 'note' ? (p.amount * p.rate * Math.max(0, month - p.month)) / 12 : 0, owed = p.amount + interest;
     const terms = [{ ...p, borrowed: undefined as string | undefined }, ...(p.mfn ? promised.slice(i + 1).filter((q) => !q.mfn).map((q) => ({ ...q, borrowed: q.from })) : [])];
@@ -126,15 +128,17 @@ function convertAll(promised: readonly Promised[], month: number, base: number, 
     if (!next.length) break;
     next.forEach((x) => { x.usesPart = true; });
   }
-  const list = all.map(({ p, interest, owed, flat, part, usesPart }): Conversion => {
+  const turned = all.map(({ p, interest, owed, flat, part, usesPart }): Conversion => {
     const used = usesPart ? part! : flat, shares = usesPart ? part!.part * sharesNow : flat?.shares ?? 0, paid = shares > 0 ? owed / shares : Infinity, what = p.kind === 'note' && interest > 0 ? `The ${cash(p.amount)} and ${cash(interest)} of interest turn` : `The ${cash(p.amount)} turns`, whose = used?.borrowed ? ` It took the terms ${used.borrowed} got later.` : '';
+    // The price it would have paid at its own cap, for the sentence when something else gave a lower one. A post-money cap leaves cap less money for the shares of everybody else.
+    const capped = p.cap === undefined ? NaN : p.capOn === 'post' ? (p.cap - owed) / (sharesNow - shares) : p.cap / (base + more), equal = ' The cap gives the same price.';
     const reason = !used || shares === 0 ? 'It has no cap, so nobody can say yet how many shares it will be.'
-      : used.by === 'cap' ? `${what} into ${count(shares)} shares at ${each(paid)}, because the ${cash(used.cap!)} cap gives a lower price than the round.${used.capOn === 'post' ? ` The cap is post-money, so that is ${pct(owed / used.cap!)} of the company before the new money.` : ''}${whose}`
-      : used.by === 'discount' ? `${what} into ${count(shares)} shares at ${each(paid)}, which is ${pct(used.discount!)} below the price of the round.${p.cap !== undefined && !used.borrowed ? ' That is lower than what the cap gives.' : ''}${whose}`
-      : `${what} into ${count(shares)} shares at the price of the round, ${each(paid)}.${p.cap !== undefined ? ' The round is priced below the cap, so the cap does nothing.' : ''}`;
+      : used.by === 'cap' ? `${what} into ${count(shares)} shares at ${same(paid, price) ? `the price of the round, ${each(paid)}.${equal}` : `${each(paid)}, because the ${cash(used.cap!)} cap gives a lower price than the round.`}${used.capOn === 'post' ? ` The cap is post-money, so that is ${pct(owed / used.cap!)} of the company before ${later}.` : ''}${whose}`
+      : used.by === 'discount' ? `${what} into ${count(shares)} shares at ${each(paid)}, which is ${pct(used.discount!)} below the price of the round.${p.cap !== undefined && !used.borrowed ? same(capped, paid) ? equal : ' That is lower than what the cap gives.' : ''}${whose}`
+      : `${what} into ${count(shares)} shares at the price of the round, ${each(paid)}.${p.cap === undefined ? '' : same(capped, paid) ? equal : ` The cap would give a higher price, ${each(capped)}, so it does nothing.`}`;
     return { from: p.from, kind: p.kind, owed, interest, shares, price: paid, by: used?.by ?? 'round', borrowed: used?.borrowed, why: reason };
   });
-  return { list, total: sharesNow };
+  return { list: turned, total: sharesNow };
 }
 /** The table as if every SAFE and note with a cap turned into shares today, at its cap. This is what a founder really owns. Those without a cap are in `open`. */
 export function asConverted(t: CapTable): { table: CapTable; conversions: Conversion[]; open: string[] } {
@@ -192,7 +196,7 @@ function settle(t: CapTable, e: RoundEvent, month: number, price: number): Settl
   const base = total(t), pool = poolOf(t), sold = e.amount / price, adjustments = protect(t, price, e.amount), extra = sum(adjustments.map((a) => a.added)), size = e.pool?.size ?? 0, first = e.pool && e.pool.when !== 'after';
   let poolAdded = 0;
   for (let i = 0; ; i++) {
-    const { list, total: capital } = convertAll(t.promised, month, base, poolAdded, price);
+    const { list, total: capital } = convertAll(t.promised, month, base, poolAdded, price, extra);
     // The pool is a part of everything there is after the round, itself included.
     const next = first ? Math.max(0, (size * (capital + extra + sold) - pool) / (1 - size)) : 0;
     if (Math.abs(next - poolAdded) <= 1e-14 * capital || i > 500) return { conversions: list, capital, adjustments, before: capital + extra + poolAdded, sold, poolAdded };
@@ -244,14 +248,14 @@ export function applyEvent(t: CapTable, e: CapEvent): Outcome {
     case 'grant': {
       const pool = poolOf(t), shares = e.shares ?? (e.share ?? NaN) * base; amountOk(shares, 'The size of the grant'); need(Number.isFinite(e.strike) && e.strike >= 0, 'A strike price cannot be below zero.'); need(shares <= pool + 1e-12, `The pool has only ${count(pool)} shares left. Make it bigger first.`);
       const vesting = vestingOf(e.vesting ?? {}, month), after: CapTable = { ...before, stakes: [...before.stakes.map((s) => (s.kind === 'pool' ? { ...s, shares: s.shares - shares } : s)), { holder: e.to, kind: 'options', name: 'Options', shares, price: e.strike, vesting }] };
-      return done(after, compare(before, after, (h, b, a) => (h === POOL ? `Gives ${count(shares)} shares to ${e.to} and has ${count(a)} left.` : h === e.to ? `Gets options on ${count(shares)} shares at ${each(e.strike)}, or ${pct(shares / base)} of the company. Nothing is earned for ${say(vesting.cliff, 'int')} months, and all of it after ${say(vesting.months, 'int')}.` : `Nothing changes. The shares come out of the pool, which was counted already.`)), [work('Part of the company', shares / base, 'pct', 'Count every share, the pool included.', `${many4(shares)} / ${many4(base)} = ${pct(shares / base)}`)], `${e.to} gets options on ${count(shares)} shares, or ${pct(shares / base)} of the company. They come out of the pool, so nobody is diluted today.`);
+      return done(after, compare(before, after, (h, b, a) => (h === POOL ? `Gives ${count(shares)} shares to ${e.to} and has ${a > 1e-12 ? count(a) : 'none'} left.` : h === e.to ? `Gets options on ${count(shares)} shares at ${each(e.strike)}, or ${pct(shares / base)} of the company. ${vesting.cliff === vesting.months ? `All of it is earned after ${fmtMonths(vesting.months)}, and nothing before.` : vesting.cliff > 0 ? `Nothing is earned for ${fmtMonths(vesting.cliff)}, and all of it after ${say(vesting.months, 'int')}.` : `A bit is earned every month, and all of it after ${fmtMonths(vesting.months)}.`}` : `Nothing changes. The shares come out of the pool, which was counted already.`)), [work('Part of the company', shares / base, 'pct', 'Count every share, the pool included.', `${many4(shares)} / ${many4(base)} = ${pct(shares / base)}`)], `${e.to} gets options on ${count(shares)} shares, or ${pct(shares / base)} of the company. They come out of the pool, so nobody is diluted today.`);
     }
     case 'safe': case 'note': {
       amountOk(e.amount, 'The amount'); if (e.cap !== undefined) amountOk(e.cap, 'The cap'); need((e.discount ?? 0) >= 0 && (e.discount ?? 0) < 1, 'A discount lies between 0% and 100%.');
       const note = e.type === 'note', p: Promised = { from: e.from, kind: e.type, amount: e.amount, cap: e.cap, discount: e.discount, capOn: e.capOn ?? (note ? 'pre' : 'post'), rate: note ? e.rate : 0, month, ...(e.type === 'safe' ? { mfn: e.mfn, proRata: e.proRata } : {}) }; need(Number.isFinite(p.rate) && p.rate >= 0, 'An interest rate cannot be below zero.');
       const after: CapTable = { ...before, promised: [...before.promised, p] }, now = asConverted(after), part = held(now.table, e.from) / total(now.table), fixed = !note && e.cap !== undefined && p.capOn === 'post';
       const steps = e.cap === undefined ? [work('Shares today', 0, 'shares', 'There is no cap, so the number of shares depends on the next round alone.')] : p.capOn === 'post' ? [work('Promised', e.amount / e.cap, 'pct', 'Divide the amount by the post-money cap. The next round then dilutes it like everybody else.', `${inMath(e.amount)} / ${$(e.cap)} = ${pct(e.amount / e.cap)}`)] : [work('Promised at the cap', e.amount / (e.cap + e.amount), 'pct', 'The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.', `${inMath(e.amount)} / (${$(e.cap)} + ${inMath(e.amount)}) = ${pct(e.amount / (e.cap + e.amount))}`)];
-      return done(after, compare(before, after, (h, b) => { const a = held(now.table, h) / total(now.table); return now.open.length && e.cap === undefined ? 'No shares are made yet, and there is no cap, so nobody can say how many it will be.' : `Still holds ${count(b)} shares. Counting every SAFE and note at its cap, ${pct(b / base)} is really ${pct(a)}.`; }), steps, `${e.from} puts in ${cash(e.amount)} and gets no shares yet.${e.cap !== undefined ? ` ${fixed ? `At the ${cash(e.cap)} cap it is owed ${pct(part)} of the company before the next round.` : `At the ${cash(e.cap)} cap it would be ${pct(part)} of the company today.`}` : p.mfn ? ' It can take over the terms of any SAFE or note that comes later.' : ''}`);
+      return done(after, compare(before, after, (h, b) => { const a = held(now.table, h) / total(now.table); return now.open.length && e.cap === undefined ? 'No shares are made yet, and there is no cap, so nobody can say how many it will be.' : b > 0 ? `Still holds ${count(b)} shares. Counting every SAFE and note at its cap, ${pct(b / base)} is really ${pct(a)}.` : 'Nothing is left in it.'; }), steps, `${e.from} puts in ${cash(e.amount)} and gets no shares yet.${e.cap !== undefined ? ` ${fixed ? `At the ${cash(e.cap)} cap it is owed ${pct(part)} of the company before the next round.` : `At the ${cash(e.cap)} cap it would be ${pct(part)} of the company today.`}` : p.mfn ? ' It can take over the terms of any SAFE or note that comes later.' : ''}`);
     }
     case 'sell': {
       amountOk(e.shares, 'The number of shares'); amountOk(e.price, 'The price'); need(e.from !== e.to, 'A sale needs two different people.');
@@ -264,7 +268,7 @@ export function applyEvent(t: CapTable, e: CapEvent): Outcome {
       need(before.stakes.some((s) => s.holder === e.who), 'Nobody by that name holds shares.');
       let gone = 0, back = 0; const stakes = before.stakes.map((s) => { if (s.holder !== e.who || !s.vesting) return s; const keep = vestedShares(s, month); if (s.kind === 'options') back += s.shares - keep; else gone += s.shares - keep; return { ...s, shares: keep, vesting: undefined }; });
       const after: CapTable = { ...before, stakes: addPool({ ...before, stakes }, back).filter((s) => s.kind === 'pool' || s.shares > 1e-12) }, all = total(after), had = held(before, e.who), keep = held(after, e.who);
-      return done(after, compare(before, after, (h, b, a) => (h === e.who ? `Keeps the ${count(keep)} shares earned so far, out of ${count(had)}.` : h === POOL && back > 0 ? `Gets back ${count(back)} shares that were never earned.` : gone > 0 ? keeps(a, b / base, a / all, [base, all]) : 'Nothing changes.')), [work('Earned', keep, 'shares', keep > 0 ? `That is ${pct(keep / had)} of what they were given.` : 'They leave before the cliff, so nothing is earned.', keep > 0 ? `${many4(had)} * ${pct(keep / had)} = ${many4(keep)}` : undefined)], `${e.who} leaves with ${keep > 0 ? `${count(keep)} of ${count(had)} shares` : 'nothing'}.${gone > 0 ? ` The company buys back the other ${count(gone)}, so everybody else owns a bit more.` : back > 0 ? ` The other ${count(back)} go back to the pool.` : ''}`);
+      return done(after, compare(before, after, (h, b, a) => (h === e.who ? keep > 0 ? `Keeps the ${count(keep)} shares earned so far, out of ${count(had)}.` : `Keeps nothing. None of the ${count(had)} shares had been earned yet.` : h === POOL && back > 0 ? `Gets back ${count(back)} shares that were never earned.` : gone > 0 ? keeps(a, b / base, a / all, [base, all]) : 'Nothing changes.')), [work('Earned', keep, 'shares', keep > 0 ? `That is ${pct(keep / had)} of what they were given.` : 'They leave before the cliff, so nothing is earned.', keep > 0 ? `${many4(had)} * ${pct(keep / had)} = ${many4(keep)}` : undefined)], `${e.who} leaves with ${keep > 0 ? `${count(keep)} of ${count(had)} shares` : 'nothing'}.${gone > 0 ? ` The company buys back the other ${count(gone)}, so everybody else owns a bit more.` : back > 0 ? ` The other ${count(back)} go back to the pool.` : ''}`);
     }
     case 'round': return roundOutcome(before, e, month, done);
   }
@@ -287,9 +291,9 @@ function roundOutcome(t: CapTable, e: RoundEvent, month: number, done: (after: C
     const parts: string[] = [], c = conversions.filter((x) => x.from === h), buy = buyers.filter((x) => x.name === h), adj = adjustments.filter((x) => x.holder === h);
     if (h === POOL) return poolAdded > 0 ? `Grows by ${count(poolAdded)} shares, so that ${pct(a / all)} of the company is still to be given out after the round. ${late > 0 ? 'It is made after the money, so the new investor pays for a part of it too.' : 'It counts in the price, so it comes out of those who were there before.'}` : b > 0 ? keeps(a, b / base, a / all, [base, all]) : 'Nobody has asked for one.';
     adj.forEach((x) => parts.push(`${x.protection === 'ratchet' ? 'A full ratchet' : 'Weighted-average protection'} lowers the price at which its ${x.name} shares convert from ${each(x.from)} to ${each(x.to)}, which adds ${count(x.added)} shares.`));
-    c.forEach((x) => parts.push(x.why)); buy.forEach((x) => parts.push(x.proRata ? `Puts in ${cash(x.amount)} more to keep its part of the company.` : `Puts in ${cash(x.amount)} for ${count(x.shares)} new shares at ${each(price)}, which is ${pct(x.shares / all)} of the company.`));
+    c.forEach((x) => parts.push(x.why)); buy.forEach((x) => parts.push(x.proRata ? `Puts in ${cash(x.amount)} more ${a / all > safePart(h) - 1e-9 ? 'to keep its part of the company.' : `and buys ${pct(safePart(h))} of the new shares, the part it had before them. The ${poolAdded > 0 ? 'larger pool' : 'shares that protection adds'} still dilute${poolAdded > 0 ? 's' : ''} it.`}` : `Puts in ${cash(x.amount)} for ${count(x.shares)} new shares at ${each(price)}, which is ${pct(x.shares / all)} of the company.`));
     if (!parts.length) return keeps(a, b / base, a / all, [base, all]);
-    return `${parts.join(' ')}${b > 0 ? ` In all, ${pct(b / base)} becomes ${pct(a / all)}.` : c.length ? ` After the round it owns ${pct(a / all)}.` : ''}`;
+    return `${parts.join(' ')}${b > 0 ? ` In all, ${pct(b / base) === pct(a / all) ? `it stays at ${pct(a / all)}` : `${pct(b / base)} becomes ${pct(a / all)}`}.` : c.length ? ` After the round it owns ${pct(a / all)}.` : ''}`;
   });
   const parts = [base, ...conversions.map((c) => c.shares), ...(early > 0 ? [early] : []), ...(adjustments.length ? [sum(adjustments.map((a) => a.added))] : [])];
   const steps = [

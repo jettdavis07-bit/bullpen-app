@@ -51,6 +51,7 @@ describe('what a young company is worth', () => {
     // 5 * 10 = 50, which is 10% of 500. 10% / 60% = 16.67%. 5 / 16.67% = 30, less 5 is 25. 10^(1/7) = 1.3895.
     const v = ventureMethod({ amount: 5, exit: 500, years: 7, multiple: 10, dilution: 0.4 }); near(v.back, 50); near(v.atEnd, 0.1); near(v.now, 1 / 6); near(v.post, 30); near(v.pre, 25); near(v.yearly, 0.3895, 5e-5);
     // 50 / 800 = 6.25%, / 60% = 10.42%: 48 - 5 = 43. With 20% dilution 12.5%: 40 - 5 = 35. At 15 times 75 / 500 = 15%, / 60% = 25%: 20 - 5 = 15.
+    expect(v.say).toMatch(/That comes from the \$500m sale, the 10x they want and later dilution, and from nothing the company earns today\.$/); expect(ventureMethod({ amount: 5, exit: 500, years: 7, multiple: 10 }).say).toMatch(/That comes from the \$500m sale and the 10x they want, and from nothing the company earns today\.$/);
     const pre = (more: object) => ventureMethod({ amount: 5, exit: 500, years: 7, multiple: 10, dilution: 0.4, ...more }).pre; near(pre({ exit: 800 }), 43); near(pre({ dilution: 0.2 }), 35); near(pre({ multiple: 15 }), 15);
   });
   it('scores a company against the average one', () => {

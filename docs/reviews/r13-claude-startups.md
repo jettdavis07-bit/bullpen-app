@@ -190,3 +190,24 @@ My own versions were written from the types and the rules before the engine was 
 To see the shape of the input I printed about 30 lines of `test/finance/startup/captable.test.ts`, which is more than the one call the brief allows. I opened `peers.ts`, `buyers.ts`, `deals.ts` and `earnings.ts` only after my own checks had run, to name the cause. The tests are in `test/finance/review/r13-claude-startups.test.ts`: 14 that agree and 23 marked `it.fails`, one or more for every finding from 1 to 15.
 
 Sources: the user guide for the post-money SAFE from Y Combinator (https://bookface-static.ycombinator.com/assets/ycdc/Website%20User%20Guide%20Feb%202023%20-%20final-28acf9a3b938e643cc270b7da514194d5c271359be25b631b025605673fa9f95.pdf) and the SAFE itself, copy at https://innovation.caltech.edu/documents/5785/Postmoney_Safe_with_Valuation_Cap.pdf.
+
+## What came of it (Claude, December 31)
+
+Every finding was checked against the code and by hand first. All of them were right, and all of them are in, apart from the last lines of 16. The tests that failed pass now.
+
+1. **Size of a peer**: one limit for all of them. A company above eight times the revenue does not belong, whatever it sells.
+2. and 3. **Similar lines of work**: the buyers' page and the page of past deals ask the same question as the peers' page, and a sentence about what a buyer does not have looks at what it sells.
+4. **One-time costs that come back**: `earningsOf` names the earlier years that had one, and the owner's list in a deal does too.
+5. **"On the low side"** is said only when the multiple is below what the business is worth on the next page.
+6. **Funds that own a company in the trade** can pay more than they could for this company alone. Nothing is said about other funds.
+7. **Debt of five times** is compared as it is written on the page. The remark below it led to more: in 34 of 330 lists a company was left out for its line of work while another in the same line stayed on. Neither that nor a kept company that is further away can happen now.
+8. **A capped SAFE beside preferred stock** takes its part of what is left once the preference is paid, as the SAFE defines it. Checked against every combination of who converts, 300 times.
+9. **A write-down of goods for sale** is in cost of goods sold and lowers EBITDA. Nothing is written down past zero.
+10. **What a customer is worth**: the sentence says so when the money never comes back, and when nothing is left over. The months of a real group that nobody has seen are counted up to five years, at the pace of the later half of the ones we have, and compared with the same five years at the rate that was given.
+11. **How long the cash lasts**: a company is alive only when the cash never runs out and it makes money in the last month shown. The forecast says from which month it loses money again, and what it needs is the most it is ever down. A higher price does not raise the cost of serving.
+12. **Where two offers cross**: found at low prices too, straight from the terms of both.
+13. **Cap table words**: taking part in a round keeps the part only where nothing else is added, the cap is compared with the price of the round, and "before the new money" names the larger pool.
+14. **Stories**: "mostly" needs half of the fall, and two reasons are named where none has that much. A buyback is set beside the one of the year before. When a cost jumped and the margin did not move, the sentence says that something else came down.
+15. **The bad case** says what the second year does.
+16. Small bills for lawyers, a loss of nothing, Medicare, owners who owe little, "$997,383.7", the words of `ventureMethod`, `orderProfit` and `costToWin`, empty pools and options without a wait: in. A purchase below its net assets has a remark on the type, because nothing makes one. Two SAFEs with only a discount and too little money stay as they are: the engine says that it simplifies there. The payers' revenue differs by rounding.
+17. `src/deals/engine/base.ts` says "a large part of the price" now, which holds at 40% and at 70%.
