@@ -67,7 +67,9 @@ export const bolts: Spec = {
       line('hollis', 'I once told a man forty million over lunch. By dinner he had spent it. When the letters said thirty-four, he looked at me as if I had taken six out of his coat.'),
       line('renata', 'She will ask you, not me. Give me the bottom and the top. You will be hearing both of them again.'),
     ],
+    'call.addbacks:after': (s) => [line('dana', `Then the book says ${$(s.shown)}. Our own accountants have been through the books, and their quality of earnings report goes out with the CIM.`)],
     'pitch.number:high': (s) => [owner(s, 'That sounds more like the other man. Good. I will tell my sons.', 'phone'), line('renata', 'We have the mandate. You also have a number to live up to.')],
+    'pitch.number:tax': () => [line('dana', 'That was before tax. Cantu is an S corporation, so the profit is taxed once, on the owners’ own returns, rather than inside the company and again when it reaches them. Buyers may still ask for a tax election so they can step up the basis.')],
     'pitch.number:low': (s) => [owner(s, 'He said a hundred and ten, and you say this. One of you has not looked at my company.', 'phone'), line('renata', 'She signed with us because Hollis asked her to. A low number is safe for us. That does not make it advice.')],
     'pitch.number:fair': (s) => [owner(s, 'You showed me where it comes from. He showed me a picture of a boat. Where do I sign?', 'phone')],
     'papers.snag': (s) => [

@@ -19,6 +19,15 @@ function audit(s: State): Block {
 }
 
 interface Findings { yearly: { name: string; amount: number; ours: boolean } | null; once: { name: string; amount: number }[]; rows: number }
+/** What a buyer still asks to take off in stage six, leaving out a snag that was already disclosed in the book. */
+function due(s: State): { yearly: Findings['yearly']; once: Findings['once']; already: { name: string; amount: number; yearly: boolean } | null } {
+  const f = findings(s), early = s.spoke === 'early', { snag } = s.spec;
+  return {
+    yearly: f.yearly && !(early && f.yearly.ours) ? f.yearly : null,
+    once: early && snag.once ? f.once.slice(0, 1) : f.once,
+    already: early && (snag.yearly || snag.once) ? { name: snag.name, amount: snag.yearly || snag.once, yearly: snag.yearly > 0 } : null,
+  };
+}
 /** What a buyer has on its list by the second week: the repair, the thing the owner mentioned in passing if buyers know about it by now, and what came out of the last argument when nothing else lowers EBITDA for good. */
 export function findings(s: State): Findings {
   const { snag, challenge, repair } = s.spec, known = snagKnown(s);
@@ -54,7 +63,7 @@ export const meetings: Step[] = [
     lines: (s) => wordsFor(s, 'meet.found', () => {
       const over = cut(s), { challenge } = s.spec;
       return [
-        line('dana', over.length ? `They sent their first pass. They took ${$(overOf(s))} out, for ${named(over)}. I would have done the same.` : 'They sent their first pass. Everything we put in the book is still in it.'),
+        line('dana', over.length ? `They sent their diligence first pass, against our own quality of earnings report. They took ${$(overOf(s))} out, for ${named(over)}. I would have done the same.` : 'They sent their diligence first pass, against our own quality of earnings report. Everything we put in the book is still in it.'),
         ...(foundNow(s) ? [line('theo', `They also found ${s.spec.snag.name}. The email had one line and a question mark.`)] : []),
         line('renata', `Now they want ${$(challenge.cut)} more off, for ${challenge.name}. What do we say?`),
       ];
@@ -109,13 +118,14 @@ export const meetings: Step[] = [
       ];
     }),
     ask: (s) => {
-      const { yearly, once, rows } = findings(s), m = s.base.multiple, one = roundTo(sum(once.map((x) => x.amount)), 1), theirs = roundTo(one * m, 1), sums = once.length > 1 ? `${once.map((x) => $(x.amount)).join(' + ')} = ${$(one)}` : $(one), both = once.length > 1 ? 'Both of them are' : 'It is';
-      const show = [facts([...(yearly ? [fact(`Off EBITDA every year: ${yearly.name}`, yearly.amount, 'usdm')] : []), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), fact('Multiple in the offers', m, 'x')])];
+      const { yearly, once, already } = due(s), rows = once.length + (yearly ? 1 : 0), m = s.base.multiple, one = roundTo(sum(once.map((x) => x.amount)), 1), theirs = roundTo(one * m, 1), sums = once.length > 1 ? `${once.map((x) => $(x.amount)).join(' + ')} = ${$(one)}` : $(one), both = once.length > 1 ? 'Both of them are' : 'It is';
+      const lead = already ? `Already in the book: ${already.name}, so ${alone(s) ? 'the letter' : 'the letters'} counted it already. ` : '';
+      const show = [facts([...(yearly ? [fact(`Off EBITDA every year: ${yearly.name}`, yearly.amount, 'usdm')] : []), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), ...(already ? [fact(`Already in the ${alone(s) ? 'letter' : 'letters'}${already.yearly ? ' (yearly)' : ''}: ${already.name}`, already.amount, 'usdm')] : []), fact('Multiple in the offers', m, 'x')])];
       const rule = 'Multiply what lowers earnings every year. Take off once what is paid once.', say = 'When a buyer finds something, I ask whether it changes yearly earnings or is paid once. The first is worth its multiple, and the second is worth its face.', paid = trap(theirs, `${once.length > 1 ? 'They are' : 'It is'} paid once. Multiplying would charge the owner for a new one every year.`);
       if (!yearly) {
         const over = roundTo(theirs - one, 1);
         return { kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2, task: {
-          kind: 'number', prompt: `How much should ${rows === 1 ? 'this' : 'these two'} take off a price that is **${times(m)}** EBITDA? And how much too much did the buyer take off?`, show,
+          kind: 'number', prompt: `${lead}How much should ${rows === 1 ? (already ? 'this new finding' : 'this') : (already ? 'these two new findings' : 'these two')} take off a price that is **${times(m)}** EBITDA? And how much too much did the buyer take off?`, show,
           fields: [field('once', 'Off the price', one, 'usdm', { traps: [paid] }), field('over', 'Too much in the buyer’s total', over, 'usdm', { traps: [trap(theirs, 'That is the buyer’s whole total. A part of it is fair.')] })],
           hints: ['Will the next owner pay it again next year?', 'The buyer multiplied it. Take the fair amount off what the buyer got.'],
           solution: solution(`${$(one)} is fair, and the buyer’s total has ${$(over)} too much in it.`, [work(`${both} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('The buyer multiplied.', `${$(one)} * ${times(m)} = ${$(theirs)}`), work('The difference is the smile.', `${$(theirs)} - ${$(one)} = ${$(over)}`)], rule, say),
@@ -125,7 +135,7 @@ export const meetings: Step[] = [
       return {
         kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2,
         task: {
-          kind: 'number', prompt: `How much should these ${inWords(rows)} take off a price that is **${times(m)}** EBITDA?`, show,
+          kind: 'number', prompt: `${lead}How much should these ${inWords(rows)}${already ? ' new findings' : ''} take off a price that is **${times(m)}** EBITDA?`, show,
           fields: [
             field('yearly', 'For what lowers EBITDA every year', a, 'usdm', { traps: [trap(yearly.amount, 'That is one year of it. The buyer pays for many years of earnings at once, so it is multiplied.')] }),
             field('once', once.length > 1 ? 'For the two that are paid once' : 'For what is paid once', one, 'usdm', { traps: [paid] }),

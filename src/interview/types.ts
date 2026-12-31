@@ -23,6 +23,8 @@ export interface Plan {
   recent?: string[];
   /** In a superday each person keeps to their own subjects. */
   ground?: TopicId[];
+  /** In a superday, one later interviewer asks for the resume walkthrough a second time. */
+  repeatOpen?: boolean;
   /** Skills a colleague was not sure about. Worth one more question. */
   worry?: SkillId[];
   /** Kinds of story the person has one ready for, so they get to use it. */

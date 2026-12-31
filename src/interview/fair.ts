@@ -14,8 +14,9 @@ import type { Bank, Pool } from './script';
 /** Left out of interviews. The first row states a fact about the person that may not be true. The second only makes sense after another question. The third belongs to a first email and a first call. */
 export const LEFT_OUT: ReadonlySet<string> = new Set([
   'fit.story-07', 'fit.story-08', 'fit.story-09', 'fit.curve-02', 'fit.curve-03', 'fit.curve-05', 'fit.curve-07',
-  'fit.deals-02', 'fit.deals-03', 'fit.deals-06', 'fit.markets-02', 'fit.markets-03',
+  'fit.deals-02', 'fit.deals-03', 'fit.deals-05', 'fit.deals-06', 'fit.markets-02', 'fit.markets-03',
   'desk.email-01', 'desk.email-02', 'desk.email-03', 'desk.email-04', 'desk.email-05',
+  'desk.excel-01', 'desk.excel-04', 'desk.format-01', 'acct.da-08',
 ]);
 /** Follow-ups that anyone can be asked, whatever they just said. The others belong to the sample answer. */
 export const FOR_ANYONE: ReadonlySet<string> = new Set([

@@ -56,7 +56,9 @@ const pace: Step = {
     const how = move.picks![0], at = (s: State): string => `$${Math.round(oil(s.notes.bidOn ?? s.day))}`;
     if (money <= 0.05) return how === 'wait' ? 'Oil came down while you waited, and this time it made no difference.' : `The final offers were written with oil at ${at(mine)}. By the closing it was at ${price(mine.day)}. Every week you did not use was a week it could not fall in.`;
     return how === 'wait' ? `Nobody knew where oil would go, and that is the point. Waiting is a bet, and it was ${mine.spec.client.short}’s money on the table. The final offers came at ${at(mine)} a barrel. Without the wait it would have been ${at(theirs)}. That was worth about ${$(money)}.`
-      : other.picks![0] === 'short' ? `Your final offers were written with oil at ${at(mine)}. Three weeks earlier it was at ${at(theirs)}, and the signing would have come sooner too. That was worth about ${$(money)}.` : `The hurry cost more than the oil price did, about ${$(money)}.`;
+      : other.picks![0] === 'short' ? `Your final offers were written with oil at ${at(mine)}. Three weeks earlier it was at ${at(theirs)}, and the signing would have come sooner too. That was worth about ${$(money)}.`
+      : how === 'full' ? `Waiting would have changed how the sale ended, with final offers at ${at(theirs)} instead of ${at(mine)}, and that was worth about ${$(money)}.`
+      : `The hurry cost more than the oil price did, about ${$(money)}.`;
   },
   lost: ({ move, mine }, other) => (move.picks![0] === 'wait' ? `Waiting is a bet on the price of oil, and it was ${mine.spec.client.short}’s money on the table. ${other}` : other),
 };
@@ -105,6 +107,7 @@ export const wells: Spec = {
       owner(s, 'Nothing. There was a thing with a tank in Odessa, but we dug that up.', 'phone'),
       line('renata', 'Statements, three years, and your list. We will be there on Monday.', 'phone'),
     ],
+    'call.addbacks:after': (s) => [line('dana', `Then the book says ${$(s.shown)}. Our own accountants have been through the books, and their quality of earnings report goes out with the CIM.`)],
     'call.books': (s) => [
       owner(s, 'Here you go. The last column is the good one. Please do not get used to it, I never have.', 'email', 'The books'),
       line('dana', 'EBITDA went up by almost half in a year. Somebody is going to ask how much of that was her and how much was oil. They will also ask what a normal year looks like, and the average of these three is about $20m.'),

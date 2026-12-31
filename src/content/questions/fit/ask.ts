@@ -68,4 +68,12 @@ export const questions: Question[] = [
     trap: 'Going for shock. The test of a question like this is whether you would do anything with the answer.',
     follow: [{ ask: 'The last one left because they were exhausted.', answer: 'Thank you for telling me. Did anything change after that? And if it starts to happen to me, who would you want me to tell?' }],
   },
+  {
+    id: 'fit.ask-08', skills: ['fit.ask'], level: 1, asks: 3,
+    ask: 'Can you work here legally, and are you free for all ten weeks?',
+    short: 'Answer directly and accurately. “Yes, I am authorized to work in the United States without sponsorship, and I am available for the full ten-week program from start to finish.” If you need sponsorship later, or have an exam or family conflict on one day, say it plainly right now. HR checks every detail before a start date, and an early clear answer avoids losing an offer later.',
+    full: 'One student’s version. This is a practical logistics check, not a trap:\n\n- **Work authorization:** answer truthfully whether you need sponsorship now or in the future.\n- **Dates:** confirm you can attend training and every week of the program.\n- **Conflicts:** mention a fixed exam or graduation conflict immediately rather than after signing.',
+    points: [{ id: 'auth', text: 'Answers work authorization clearly and honestly.', must: true }, { id: 'dates', text: 'Confirms availability for the full program dates.', must: true }],
+    trap: 'Being vague or hiding a sponsorship requirement or major scheduling conflict until after an offer arrives.',
+  },
 ];

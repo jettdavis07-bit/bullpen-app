@@ -8,6 +8,7 @@ import { clamp, sum } from '~/core/num';
 import { text } from '~/core/rich';
 import { Rng } from '~/core/rng';
 import { skill, topicOf, type SkillId, type TopicId } from '~/core/skills';
+import { CLASSIC_WEIGHTS } from '~/firms/likely';
 import { fill, FIRST, MANNER, TOPIC_WORDS } from './lines';
 import { BEHAVE, firmName, FIXED, JUDGE, THEMES, themeOf, WHY_FIRM, whyFirm, type Theme } from './own';
 import type { Figure, Item, Kind, Plan, Slot, Turn } from './types';
@@ -53,13 +54,18 @@ const lower = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase()
 export function aloud(ex: Exercise): { ask: string; figures: Figure[] } | null {
   if (ex.kind !== 'number' || ex.fields.length > 2 || !ex.fields.length) return null;
   if (/\{\{|^\s*[-|>]|\|.*\||^\s*\d+\.\s/m.test(ex.prompt)) return null;
-  const given: string[] = [];
+  const given: string[] = [], prompt = plainText(ex.prompt);
   for (const b of ex.show ?? []) {
     if (b.type !== 'facts') return null;
-    for (const i of b.items) given.push(`${lower(text(i.label))} ${typeof i.value === 'number' ? fmt(i.value, i.unit ?? 'num', { decimals: i.decimals, trim: true, parens: false }) : lower(text(i.value))}`);
+    for (const i of b.items) {
+      const value = typeof i.value === 'number' ? fmt(i.value, i.unit ?? 'num', { decimals: i.decimals, trim: true, parens: false }) : lower(text(i.value));
+      // Do not read out a fact whose exact value already appears in the prompt (e.g. share price $54).
+      if (value && prompt.includes(value)) continue;
+      given.push(`${lower(text(i.label))} ${value}`);
+    }
   }
   if (given.length > 5) return null;
-  const facts = given.length ? `Here is what you know: ${list(given)}.` : '', prompt = plainText(ex.prompt), ask = [facts, prompt].filter(Boolean).join(' ');
+  const facts = given.length ? `Here is what you know: ${list(given)}.` : '', ask = [facts, prompt].filter(Boolean).join(' ');
   if (ask.split(/\s+/).length > 75 || /undefined|NaN/.test(ask)) return null;
   return { ask, figures: ex.fields.map((f) => ({ label: f.label, unit: f.unit, answer: f.answer, shown: fmt(f.answer, f.unit, { decimals: f.decimals, trim: true, parens: false }) })) };
 }
@@ -100,6 +106,7 @@ export function gather(p: Plan, bank: Bank): Pool {
   }
   for (const d of bank.drills) if (want[topicOf(d.skills[0])]) for (const lv of d.levels) add('tech', fromDrill(d, lv, rng.int(1, 2 ** 31 - 1)));
   // What the bank does not have, we ask in our own words. Hollis's stories are only ever his.
+  if (p.repeatOpen) pool.open.unshift(fromQuestion({ ...FIXED.open, id: 'i:fit.story/open-again', ask: 'I know you have done this once today. Walk me through your resume.' }, 'open'));
   if (!pool.open.length) add('open', fromQuestion(FIXED.open, 'open'));
   if (!pool.why.some((i) => /why.*bank/i.test(i.ask))) add('why', fromQuestion(FIXED.why[0], 'why'));
   if (!pool.why.some((i) => /why.*(us\b|here|this (firm|bank)|our|small|boutique|size)/i.test(i.ask))) add('why', fromQuestion(FIXED.why[1], 'why'));
@@ -120,8 +127,8 @@ interface Part { slot: Exclude<Slot, 'bye'>; least: number; most: number; /** Ta
 export function shape(p: Pick<Plan, 'who' | 'kind' | 'minutes' | 'setting'>): Part[] {
   const long = p.minutes >= 28, mid = p.minutes >= 18, firm = p.setting?.firm ? 1 : 0, judge = p.who === 'hollis' ? (long ? 3 : mid ? 2 : 1) : 0, one = (slot: Part['slot'], most = 1, least = 1): Part => ({ slot, least, most });
   const parts: Part[] = p.kind === 'fit'
-    ? [one('open'), one('why', (mid ? 2 : 1) + firm), { slot: 'tech', least: 0, most: long ? 2 : mid ? 1 : 0 }, one('judge', judge), { slot: 'story', least: 1, most: 12, fills: true }, one('ask')]
-    : [one('open'), ...(p.kind === 'tech' && !long && !firm ? [] : [one('why', (long && p.kind !== 'tech' ? 2 : 1) + (p.kind === 'tech' ? 0 : firm))]), { slot: 'tech', least: 1, most: 40, fills: true }, one('judge', judge), one('story', p.kind === 'tech' ? (long ? 1 : 0) : long ? 2 : 1, p.kind === 'tech' ? 0 : 1), one('ask')];
+    ? [one('open'), one('why', (mid ? 2 : 1) + firm), { slot: 'tech', least: 0, most: long ? 2 : mid ? 1 : 0 }, one('judge', judge), { slot: 'story', least: 1, most: 5, fills: true }, one('ask')]
+    : [one('open'), ...(p.kind === 'tech' && !long && !firm ? [] : [one('why', (long && p.kind !== 'tech' ? 2 : 1) + (p.kind === 'tech' ? 0 : firm))]), { slot: 'tech', least: 1, most: 40, fills: true }, one('judge', judge), one('story', p.kind === 'tech' ? (long ? 1 : 0) : mid ? 2 : 1, p.kind === 'tech' ? 0 : 1), one('ask')];
   return parts.filter((x) => x.most > 0);
 }
 
@@ -181,8 +188,10 @@ function choose(p: Plan, pool: Pool, slot: Exclude<Slot, 'bye'>, turns: readonly
   }
   if (slot === 'story') {
     // A different theme each time, and at most one that is not a story: a hard question, or a deal they followed.
+    const nStory = turns.filter((t) => t.item.slot === 'story').length;
     const done = new Set(turns.map((t) => t.item.theme).filter(Boolean)), odd = turns.some((t) => t.item.slot === 'story' && !t.item.theme), h = p.who === 'hollis' || p.who === 'renata' ? 1.3 : 0.7;
-    const xs = free.filter((i) => (i.theme ? !done.has(i.theme) : !odd));
+    const themedFirst = p.kind !== 'fit' && p.minutes >= 18 && nStory === 0 ? free.filter((i) => i.theme && !done.has(i.theme)) : [];
+    const xs = themedFirst.length ? themedFirst : free.filter((i) => (i.theme ? !done.has(i.theme) : !odd));
     return rng.weighted(xs.length ? xs : free, (i) => fresh(i) * (p.told?.includes(i.theme ?? '') ? 1.5 : 1) * (i.theme ? THEME_WEIGHT[i.theme as Theme] : h * (i.skills[0] === 'fit.behav' ? 1 : 0.8)));
   }
   return rng.weighted(free, fresh);
@@ -207,6 +216,11 @@ function technical(p: Plan, all: Item[], turns: readonly Turn[], rng: Rng, fresh
   if (room < 100) only((i) => i.level < 3); // no time for a long one
   const near = new Set<string>(bad && !twice ? [last.item.skills[0], ...before(last.item.skills[0])] : []), sums = mine.filter((t) => t.item.seed != null).length, used = new Set(mine.map((t) => t.item.skills[0]));
   const fit = (i: Item): number => Math.exp(-1.1 * (i.level - aim(p, i, h)) ** 2);
+  // First rounds open with two or three classic questions weighted like src/firms/likely.ts.
+  if (p.kind === 'first' && mine.length < (p.minutes >= 18 ? 3 : 2)) {
+    const classics = xs.filter((i) => i.seed == null && i.asks === 5 && i.level <= 2 && CLASSIC_WEIGHTS[i.skills[0]] && !used.has(i.skills[0]));
+    if (classics.length) return rng.weighted(classics, (i) => CLASSIC_WEIGHTS[i.skills[0]]! * fresh(i) * fit(i));
+  }
   const each = (i: Item): number => {
     const s = i.skills[0];
     let w = i.asks ** 1.4 * skill(s).asks ** 0.8 * fit(i) * fresh(i);
@@ -231,7 +245,15 @@ function lead(p: Plan, item: Item, turns: readonly Turn[]): string {
   const pick = (xs: readonly string[], often = 1): string => { const free = xs.filter((x) => !used(x)); return free.length && rng.chance(often) ? fill(rng.pick(free), { topic }) : ''; };
   if (!last) return item.slot === 'open' ? rng.pick(FIRST[p.who]) : ''; // "you first" only fits a question about them
   if (item.slot === 'judge') return pick(m.judge);
-  if (item.slot !== last.item.slot && (item.slot === 'story' || item.slot === 'ask')) return pick(m[item.slot]);
+  if (item.slot !== last.item.slot && item.slot === 'story') {
+    if (item.skills[0] === 'fit.markets') return pick(['Let us talk about the markets for a minute.', 'Let’s switch to the markets.']);
+    if (item.skills[0] === 'fit.deals') return pick(['Let us talk about deals for a minute.', 'Let’s look at a deal.']);
+    return pick(m.story);
+  }
+  if (item.slot === 'story' && last.item.slot === 'story' && turns.filter((t) => t.item.slot === 'story').length % 2 === 1) {
+    return pick(['Here is another one.', 'Let us try a different kind of story.', 'Moving on to another example.']);
+  }
+  if (item.slot !== last.item.slot && item.slot === 'ask') return pick(m.ask);
   if (item.slot !== 'tech') return '';
   if (p.worry?.includes(item.skills[0]) && turns.every((x) => x.item.slot !== 'tech' || !p.worry!.includes(x.item.skills[0]))) return fill('I want to come back to {topic} once more.', { topic });
   if (last.item.slot !== 'tech') return pick(m.turnTo);

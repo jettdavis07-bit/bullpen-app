@@ -445,6 +445,10 @@ describe('buying a public company', () => {
       full: [ps(fee / 40), ps(54 + fee / 40), millions(40 * 54), millions(40 * 54 + fee)],
     });
   });
+  it('10: strategic buyer vs financial buyer', () => {
+    const base = 10 * 8, syn = 2 * 8;
+    figures('ma.process-10', '$10m 8 $2m 3 7 20%', { short: [$(base), $(syn)] });
+  });
 });
 
 it('leaves no figure in these answers unchecked', () => {

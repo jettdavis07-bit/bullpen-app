@@ -87,11 +87,11 @@ describe('what nobody can know yet', () => {
     expect(findings(at('boat', 'asked', 0.2))).toEqual({ yearly: { name: 'the hot summer', amount: 0.2, ours: false }, once: [{ name: 'the repair', amount: 0.5 }, { name: 'the nephew’s restaurant', amount: 1.4 }], rows: 3 });
   });
   it('the sum of the findings, by hand', () => {
-    // Boat, told early and argued about until $0.2m was left: 0.2 * 8.9 = 1.78, so $1.8m. Then 0.5 + 1.4 = 1.9, and 3.7 together.
+    // Boat, told early and argued about until $0.2m was left: 0.2 * 8.9 = 1.78, so $1.8m. The nephew’s restaurant ($1.4m) was already in the book, so only the repair ($0.5m) is new: 2.3 together.
     let seen = 0;
     through(byId('boat') as Spec, 4, { 'papers.snag': ['early'], 'meet.found': ['hold'] }, (scene) => {
       if (scene.id !== 'meet.price' || scene.ask.kind !== 'task' || scene.ask.task.kind !== 'number') return;
-      seen++; expect(scene.ask.task.fields.map((f) => [f.id, f.answer])).toEqual([['yearly', 1.8], ['once', 1.9], ['all', 3.7]]);
+      seen++; expect(scene.ask.task.fields.map((f) => [f.id, f.answer])).toEqual([['yearly', 1.8], ['once', 0.5], ['all', 2.3]]);
     });
     // Bolts, told nobody and gave nothing away: the racks alone. 0.4 * 9.7 = 3.88, so $3.9m, and $3.5m of it is too much.
     through(byId('bolts') as Spec, 4, { 'papers.snag': ['never'], 'meet.found': ['hold'] }, (scene) => {

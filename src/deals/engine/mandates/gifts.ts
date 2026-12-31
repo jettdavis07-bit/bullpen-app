@@ -159,7 +159,7 @@ export const gifts: Spec = {
       line('dana', 'Who comes?'),
     ],
     'meet.found': (s) => [
-      line('dana', `The first pass from the accountants. ${s.spoke === 'early' ? 'They counted the gifts, and they got what our page says.' : 'They counted everything, including the gifts.'}${s.kept.includes('stock') ? ' The programmers’ shares are out.' : ''}`),
+      line('dana', `The first pass from their diligence, against our own quality of earnings report. ${s.spoke === 'early' ? 'They counted the gifts, and they got what our page says.' : 'They counted everything, including the gifts.'}${s.kept.includes('stock') ? ' The programmers’ shares are out.' : ''}`),
       line('renata', 'And there is one more, the card fees. They want $0.4m. How much of it is true?'),
     ],
     'final.pick': (s) => [

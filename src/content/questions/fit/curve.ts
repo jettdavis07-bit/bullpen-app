@@ -69,4 +69,21 @@ export const questions: Question[] = [
     trap: 'Filling the gap with words. “I took time to focus on personal development” invites the question of what, exactly.',
     follow: [{ ask: 'Why was there no other plan?', answer: 'I had a list of firms and no dates on it, so nothing was ever late. Now each thing has a day, and there’s somebody who asks me about it.' }, { ask: 'Why isn’t the moving job on here?', answer: 'I didn’t think it counted. It was about twelve shifts. I did learn that a quote goes wrong when nobody asks about the stairs.' }],
   },
+  {
+    id: 'fit.curve-08', skills: ['fit.curve', 'fit.story'], level: 2, asks: 4,
+    ask: 'You are only a sophomore. Why are you here now, and not next year?',
+    short: 'Because recruiting for next summer’s analyst class starts more than a year ahead, and I wanted to learn the work early instead of waiting. This year I finished financial accounting, built a working three-statement model from a public filing, and talked with analysts about what the first weeks really look like. By day one I will be able to update comps, tie out a model and read a 10-K carefully. What I still lack is live deal judgment, and that is what I want to learn from your team.',
+    full: 'One student’s version. This question is built for sophomores recruiting into accelerated timelines. Answer four beats plainly:\n\n1. **Why now:** recruiting timelines moved earlier, and waiting a year means missing the seats.\n2. **What you already did:** classes, models, or jobs that prove you are not guessing.\n3. **Day-one ready:** concrete tasks you can already do.\n4. **What you still lack:** say it honestly, without apologizing for your age.',
+    points: [{ id: 'timing', text: 'Explains why recruiting happens early now.', must: true }, { id: 'done', text: 'Names concrete prep already finished (accounting, models, calls).', must: true }, { id: 'ready', text: 'Says what they can do on day one.', must: true }, { id: 'gap', text: 'Admits honestly what they still need to learn.' }],
+    trap: 'Apologizing for being young or saying you just wanted to “test the waters” before next year.',
+    follow: [{ ask: 'What would you do if you did not get a summer seat this early?', answer: 'I would take a summer job working with real numbers at a small company or fund, keep building models from filings, and apply again with a stronger track record.' }],
+  },
+  {
+    id: 'fit.curve-09', skills: ['fit.curve'], level: 1, asks: 4,
+    ask: 'What is your greatest strength, or three words your friends would use?',
+    short: 'Give two strengths at most, each backed by proof, and pick ones that matter to an analyst at midnight. Mine would be reliable and careful. When I tell a team Thursday, it arrives Thursday. On a four-person survey project last spring, I took the data sheet and caught two duplicated rows before we turned it in. My friends would probably say calm, direct, and early. I would stop there and avoid a long list of adjectives with no story behind them.',
+    full: 'One student’s version. Skip generic praise (“hard-working,” “team player”). Two words with proof beat five without:\n\n- **Pick strengths that help a deal team:** hitting deadlines, spotting errors, staying calm when plans change.\n- **Back each with one short fact.**\n- **Stop talking** once the proof lands.',
+    points: [{ id: 'few', text: 'Picks one or two clear strengths rather than a laundry list.', must: true }, { id: 'proof', text: 'Gives concrete proof for each.', must: true }, { id: 'fit', text: 'Chooses traits useful for analyst work.' }],
+    trap: 'Listing five buzzwords like “passionate, driven, detail-oriented” without a single example.',
+  },
 ];

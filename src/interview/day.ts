@@ -113,7 +113,7 @@ export function worries(soFar: readonly Tape[]): SkillId[] {
 /** What the next person needs to know. The rest of the plan is filled in by `planFor`. */
 export function seatPlan(d: DayPlan, who: CastId, soFar: readonly Tape[], o: { fit: readonly Question[]; energy: boolean }): Pick<Plan, 'who' | 'kind' | 'minutes'> & Partial<Plan> {
   const worry = worries(soFar);
-  return { who, kind: kindFor(who, o.energy), minutes: LENGTHS[d.length].minutes, seed: hash(`${d.seed}/${who}/${soFar.length}`), ground: GROUND[who], skip: skipFor(soFar, o.fit), ...(worry.length ? { worry } : {}) };
+  return { who, kind: kindFor(who, o.energy), minutes: LENGTHS[d.length].minutes, seed: hash(`${d.seed}/${who}/${soFar.length}`), ground: GROUND[who], skip: skipFor(soFar, o.fit), ...(soFar.length === 1 ? { repeatOpen: true } : {}), ...(worry.length ? { worry } : {}) };
 }
 
 // ------------------------------------------------------------------------------------------------ what each of them saw

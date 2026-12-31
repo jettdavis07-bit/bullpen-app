@@ -303,7 +303,7 @@ export function without({ mine, own, theirs, money, sells }: Fell): string {
 
 /** Something changed, and why. */
 export function effect(s: State, kind: EffectKind, by: number, say: () => Rich): void {
-  if (kind === 'trust') { const was = s.trust; s.trust = clamp(roundTo(s.trust + by, 1), 0, 100); by = roundTo(s.trust - was, 1); }
+  if (kind === 'trust') { const was = s.trust; s.trust = clamp(roundTo(s.trust + by, 1), 0, 100); by = roundTo(s.trust, 0) - roundTo(was, 0); }
   if (kind === 'days') s.day += by;
   if (kind === 'secret') { const was = s.secret; s.secret = clamp(s.secret + by, 0, 0.95); by = roundTo(s.secret - was, 4); }
   if (!s.quiet && (by !== 0 || kind === 'buyer')) s.effects.push({ kind, by, say: say() });
