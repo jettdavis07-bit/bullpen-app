@@ -13,6 +13,7 @@ import { Button } from '~/ui/controls';
 import { Face } from '~/ui/Face';
 import { useLoad, useSource } from '~/ui/hooks';
 import { Rich } from '~/ui/Rich';
+import { draftId } from '~/ui/task/draft';
 import { TaskView } from '~/ui/task/TaskView';
 
 const asked = kit.record<{ day: string; item: string }>('hallway', { day: '', item: '' });
@@ -24,8 +25,9 @@ function choose(items: readonly CatalogItem[], day: string, p: (c: CatalogItem) 
 }
 
 export function Hallway() {
-  const day = today(), done = useSource(asked), mind = useSource(mindSource), also = me.get().also, [open, set] = useState(false), [answered, mark] = useState(false);
-  const [item] = useState(() => (done.day === day ? catalog().find((c) => c.item === done.item) ?? null : choose(catalog().filter((c) => !['energy', 'founder'].includes(topicOf(c.skills[0])) || also.includes(topicOf(c.skills[0]))), day, (c) => chance(mind.skills.get(c.skills[0])!, c.level))));
+  const day = today(), done = useSource(asked), mind = useSource(mindSource), also = me.get().also, id = `hall${day}/`, [held] = useState(() => draftId(id)?.slice(id.length)), [open, set] = useState(!!held), [answered, mark] = useState(false);
+  // Whoever has begun to answer gets that question back, however much was learned since.
+  const [item] = useState(() => (done.day === day ? catalog().find((c) => c.item === done.item) ?? null : catalog().find((c) => c.item === held) ?? choose(catalog().filter((c) => !['energy', 'founder'].includes(topicOf(c.skills[0])) || also.includes(topicOf(c.skills[0]))), day, (c) => chance(mind.skills.get(c.skills[0])!, c.level))));
   const { value: ex } = useLoad(() => (item ? fetchTask({ item: item.item, seed: 1 }) : Promise.resolve(null)), [item?.item]);
   if (!item || !ex || !mind.attempts.length) return null;
   const who = CAST[EVERYONE[new Rng(`who${day}`).int(0, 3)]], finished = done.day === day && !answered;
@@ -35,7 +37,7 @@ export function Hallway() {
       <div class="stack">
         <p class="soft">{who.first} stops you in the hall.</p>
         <p class="hall-ask"><Rich text={ex.prompt} line /></p>
-        {finished ? <p class="soft">You answered this one today. There will be another tomorrow.</p> : open ? <TaskView task={ex} id={`hall${day}`} quietPrompt onResult={(r) => { mark(true); remember({ ex, verdict: r.verdict, ms: r.ms, hints: r.hints, where: 'skill' }); asked.set({ day, item: item.item }); }} /> : <div class="row"><Button onClick={() => set(true)}>Answer</Button></div>}
+        {finished ? <p class="soft">You answered this one today. There will be another tomorrow.</p> : open ? <TaskView task={ex} id={id + item.item} quietPrompt onResult={(r) => { mark(true); remember({ ex, verdict: r.verdict, ms: r.ms, hints: r.hints, where: 'skill' }); asked.set({ day, item: item.item }); }} /> : <div class="row"><Button onClick={() => set(true)}>Answer</Button></div>}
       </div>
     </section>
   );
