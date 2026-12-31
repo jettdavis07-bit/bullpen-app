@@ -25,9 +25,20 @@ export function Popover({ id, label, onClose, children, align = 'start', width =
     watch.observe(b);
     return () => watch.disconnect();
   }, [phone, children]);
+  // The box is hidden until it has its place, and a browser gives no focus to what is hidden. With reduced motion it stays hidden for a frame longer. Without the focus, letters would go to whatever lies under an open menu.
   useEffect(() => {
-    const opener = spot.current?.parentElement?.querySelector<HTMLElement>('button, [tabindex]') ?? null, first = box.current?.querySelector<HTMLElement>('[data-first], button, a, input') ?? box.current;
-    first?.focus({ preventScroll: true });
+    let frame = 0, tries = 0;
+    const take = () => {
+      const b = box.current, el = b?.querySelector<HTMLElement>('button, a, input') ?? b;
+      if (!b || !el || b.contains(document.activeElement)) return;
+      el.focus({ preventScroll: true });
+      if (document.activeElement !== el && ++tries < 20) frame = requestAnimationFrame(take);
+    };
+    take();
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    const opener = spot.current?.parentElement?.querySelector<HTMLElement>('button, [tabindex]') ?? null;
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); opener?.focus({ preventScroll: true }); }
       if (role === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

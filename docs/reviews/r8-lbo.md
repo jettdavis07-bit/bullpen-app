@@ -1,0 +1,83 @@
+# r8-lbo: the buyout lessons and drills
+
+What I checked: the lessons and drills of `lbo.basics`, `lbo.debt`, `lbo.exit`, `lbo.paper`, `lbo.returns`, `lbo.su` and `lbo.value`. The count is at the end. The exact old and new texts are in `.tmp/review/r8-lbo/fixes.json`.
+
+## Certain
+
+1. **`lbo.debt/which-loan`, level 1: a card and the rule are wrong about bonds.** The card for senior notes says “Nothing is due on them until the end”, and the rule says “Notes are bonds, and nothing is due until the end”. Interest on notes is due all along, usually twice a year. Only the principal waits until the end. The debt lesson has it right (“all repaid at the end”). A student who says this sentence in an interview has just told the interviewer that bonds pay no interest. [Investor.gov on corporate bonds](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/what-are) says that the company pays interest, mostly every six months, and repays the principal at maturity. Certain.
+
+2. **`lbo.su/sides`, level 1: the hints lead to wrong answers.** Both hints, the headline of the solution, the rule and the sentence to say all give the same test: does money move on closing day? Two of the cards are sources although no money moves for them. One is “The part of the company that the founder keeps instead of cash”, and the other is “A part of the price that the seller lends to the buyer”. The note under the second one even says that “nobody has to bring it today”. A student who follows the second hint (“If no money moves on closing day, it is neither”) puts both into “Neither” and is marked wrong. The right test is whether something has to be paid that day (a use) or helps to pay for it (a source), in cash or not. Certain.
+
+3. **`lbo.debt/covenant`, level 2, the sentence to say, and the last line of the covenant question in the debt lesson: this is not how owners fix a broken covenant in the US.** Both say that the owners put in the whole amount by which the debt is too high. In the drill with seed 7 that is $6m. US loan contracts add the owners’ money to EBITDA for the test and mostly no longer ask that it repays debt, so $1.1m is enough there. [Proskauer on covenant cures](https://www.proskauer.com/alert/private-credit-deep-dives-covenant-cures) says that this is universal in the US. The app says so itself in question `lbo.debt-04` and in the drill about cures in `src/drills/mkts/credit.ts`. What the two questions ask (how much debt would have to be paid off) stays right. Certain.
+
+4. **`lbo.paper/whole`, level 3, the sentence to say: it points the wrong way.** It ends with “so the true number is a little higher”, because interest falls as debt is paid off. The lesson, and question `lbo.paper-04`, say the opposite: the fees that were left out weigh more, so a paper LBO flatters the deal a little. My own sums for seed 7 give 17.9% on paper, 18.8% with falling interest, and 17.4% with fees of 3% as well. For the lesson’s deal they give 19.9%, 20.4% and 19.0%. Over 1,000 draws, falling interest adds 0.4 to 1.2 points, fees of 3% take away 1.2 to 1.9, and the result ends below the paper number every time. Certain.
+
+5. **The limit on deducting interest is missing from every buyout lesson and drill.** The handbook wants it said wherever interest is above 30% of EBITDA. In the lesson `lbo.paper` it is 36% in the first year, in the debt lesson (“What gives first”) it is 48%, in `lbo.paper/cash` it is above 30% in 59%, 54% and 70% of the draws at levels 1, 2 and 3, and in `lbo.paper/whole` in 77% and 70% at levels 2 and 3. Only the interview questions mention it. The rule itself, as it stands for 2026: a company with yearly sales above $32m can deduct interest up to 30% of its taxable income before interest, depreciation and amortization, and the rest moves to later years ([IRS](https://www.irs.gov/newsroom/questions-and-answers-about-the-limitation-on-the-deduction-for-business-interest-expense), and its [fact sheet of August 2026](https://www.irs.gov/pub/irs-drop/fs-2026-14.pdf) for the $32m). For the lesson’s deal it hardly matters over five years (20.35% a year against 20.36%), and the new sentence says so. In the drills the new text stands at the step where the tax is worked out, so the sentences to say out loud stay short. Certain.
+
+6. **`lbo.exit/which-way`, level 2, the case that points to an IPO: funds can pay that much.** The company is worth $8bn to $20bn, and the page says that “no competitor and no fund can pay that much”. In 2025 alone, funds agreed to buy 22 companies for $5bn or more, the largest for $55bn ([S&P Global](https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/1/private-equity-megadeals-rang-up-record-transaction-value-in-2025-97027106)). Between $8bn and $20bn there were Skechers, TXNM Energy, Dayforce and Hologic ([White & Case](https://mergers.whitecase.com/explorer/charticle/print/3694367)). Question `lbo.exit-06` is more careful: few funds have that much. “Nobody has offered that much” keeps the right answer and the words that the test looks for. The prompt changes. Certain.
+
+7. **`lbo.exit/recap`, level 3, the rule is too strong.** “A dividend recap lifts the IRR” is true only when the deal earns more than the new loan costs after tax. The lesson and question `lbo.exit-02` both say so. “Usually lifts” is enough. The glossary card for dividend recap, which opens from the exit lesson, says “raises IRR” in the same way, and there is a fix for it too. Certain.
+
+8. **`lbo.returns/two-deals`, level 3: “rose more in price” is true only in percent.** With seed 1 the sentence to say is “Bluebonnet Outdoor rose more in price, from $600m to $1,020m”. That is $420m, and the other company went from $800m to $1,280m, which is $480m. In 21% of 1,500 draws the company that “rose more” rose by fewer dollars. A student who subtracts the two numbers in the sentence finds the opposite of what it says. The new text gives the two percentages. The right answer does not change. Certain.
+
+9. **`lbo.exit/wait`, level 1: when the wait is one year, two notes read “what the next 1 year add”.** Certain, and small.
+
+10. **`lbo.basics/fall`, level 3, “Lost by the lenders”: the note tells a student with a real loss that nothing is lost.** A student who writes the loss with a minus sign gets “Lenders lose something only when the sale brings in less than they are owed.” In 62% of the draws the sale does bring in less. With seed 1 the lenders lose $60m, and -60 gets that note. The note is meant for the draws in which nobody but the fund loses. Leave it out in the others, and the app says “Right size, wrong direction. Check the sign.” Certain.
+
+11. **`lbo.su/rollover`, levels 2 and 3, the founder’s share of the new company: a natural wrong way gets the note for another one.** A student who multiplies the two percentages (25% of the company, 40% of the money put back, so 10%) is told “You divided by the price”. When the company had no debt before, both ways give the same number, and that is so in about 80% of the draws. The drill has a good note for the multiplication, and it never shows there. The new note is true for both ways. Certain.
+
+## Likely
+
+12. **`lbo.su/gap`, all levels: lenders cannot go back on a promise a week before closing.** The story says “Lenders promised 6x. A week before closing they come back with 4.5x”, or that the market turns and they give less. In a US buyout the lenders sign a commitment on the day the purchase is signed, and after that they have almost no way out ([LexisNexis on commitment papers](https://www.lexisnexis.com/community/amp-insights/119/conditionality-in-acquisition-financing-commitment-papers)). They may raise the rate or change the terms, but as a rule not the total ([Jones Day on market flex](https://www.jonesday.com/-/media/files/publications/2019/02/market-flex/market-flex.pdf)). Before signing it happens all the time. Question `lbo.su-05` says “planned on”, which is fine. The new text only moves the story to before signing, and every phrase that the tests read stays. The prompts change. The lesson `lbo.su` has the same picture in the question after the two columns: “nobody is short on the day”, and then “the lenders then call and say they will only give 4x”. There the new text asks how big the check would be if they gave only that.
+
+13. **`lbo.debt/which-loan`, level 1: two cards fit two names.** This matters when the other name is the spare one in the list, about one draw in twenty each.
+    - “Part of its interest is usually added to the loan, and it ranks just above the owners” is meant for mezzanine debt. A seller note fits too. The app’s own description says that it “waits behind the other lenders”.
+    - “Only 1% a year has to be repaid, but spare cash usually goes to it as well” is meant for a term loan B. A unitranche fits too. The app’s own engine gives it 1% a year and a sweep.
+
+14. **The lesson `lbo.su`, the scene about the fund’s own money: 41% passes as a good answer.** Question `lbo.su-01` says that in 2026 many lenders want the owners to put in at least half, and that 43% looks thin. PitchBook puts debt at about a third of the price for US buyouts in 2025, down from about half ten years earlier ([Q2 2026 US PE Breakdown](https://pitchbook.brightspotcdn.com/40/42/bbeb88094080abaea3d7c87530b8/q2-2026-us-pe-breakdown.pdf), page 9). One more sentence from Dana is enough.
+
+15. **`lbo.su/sides`, the card “Paying off the loans the target already has”: the lesson and the drill disagree.** The lesson asks “What did you leave out?” and marks “The old loans of the company” as wrong, because the price is for a company without debt. The drill calls the same thing a use. Both are right for their own kind of price, and nothing tells the student so.
+
+16. **`lbo.exit/which-way`, level 2, the competitor case: “Another fund has no head office to share”.** A fund that already owns a company in the same business has one, and question `lbo.basics-06` says that such a fund can pay for savings.
+
+17. **The lesson `lbo.exit`, “What are the other ways for a fund to get its money out?”: continuation funds are missing.** They came to about 14% of what funds got out in 2025 ([Jefferies](https://www.jefferies.com/insights/the-big-picture/2025-global-secondary-market-review-another-record-breaking-year/)). Question `lbo.exit-01` has them in a follow-up.
+
+18. **`lbo.basics/good-target`, level 1, “Billing software that hospitals rent by the year”: right, but it needs one more sentence today.** In 2026 lenders pulled back from software because of what AI may do to it, and they are only slowly coming back ([Morningstar](https://www.morningstar.com/alternative-investments/2027-us-private-credit-outlook-more-defaults-cautious-return-software)). It is the first thing an interviewer would ask about this card.
+
+19. **`lbo.su/rollover`, levels 2 and 3: two more slips have no note, and sometimes get the wrong one.** A student who writes down the founder’s old share, or the part of the money that goes back in, hears nothing. In 5% of the draws at level 2 and 7% at level 3 (seed 7 at level 3 is one) the old share is also the result of another mistake, and the student is told “You divided by the fund’s money alone”.
+
+20. **The lesson `lbo.returns`, after the dials: “the one that wants less wins”.** That holds only when both funds expect the same from the company. A fund with a better plan can pay more and still earn more.
+
+21. **The lesson `lbo.debt`, the question “The company has spare cash. Which debt does it pay off first?”: the revolver is missing.** The answer starts with the term loan. The drill `lbo.debt/sweep` at level 3 pays off the revolver first, and so does the standard answer in an interview ([Breaking Into Wall Street on the cash sweep](https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/cash-flow-sweep)).
+
+22. **`lbo.value/add-ons`: the name is missing.** The drill explains very well why a fund buys small companies at 5x and sells them as part of a group at 12x. The usual name for that, multiple arbitrage, is nowhere in the app, and an interviewer will use it ([Bain](https://www.bain.com/insights/building-a-stronger-buy-and-build-global-private-equity-report-2024/) does too).
+
+## Taste
+
+I have no fixes for these.
+
+- The lesson `lbo.basics` has a card “Keeps the books of 3,000 small shops, and few ever leave”. The doubt about AI from number 18 fits it as well.
+- `lbo.su/rollover`, level 3, says that the second sale can be worth a lot. Question `lbo.su-06` adds that the founder’s new stake can also be lost, and the drill could say so too.
+
+## Outside my part
+
+- `src/drills/acct/_kit.ts`, the function `apart`, which all twelve topics use: when two different mistakes give the same number, it throws the second note away. A student who made the second mistake is then told of the first one. In the buyout drills this can happen in 7% to 23% of the draws, at thirteen levels of eight drills. In the whole app there is such a pair in at least 5% of the draws at more than a hundred of the 1,221 levels (400 draws each). With `lbo.paper/cash`, level 1, seed 18, a student who forgets the tax is told “You left out what the company spends on equipment”, because both are $8m. The core of the app is ready for this: `diagnose()` in `src/core/check.ts` says “Two different slips lead to that number. One: … The other: …”, and there is a test for it. It never gets the chance. Taking one condition out is enough. I tried that on a copy of the sources, with all 649 drills and 40 draws of each level, and the house rules complained about nothing.
+
+  One thing has to be looked at first. At eleven levels two notes stand on one number in every draw, and about half of these pairs say one mistake in two ways, so “two different slips” would be wrong there. One of the two notes should go. The levels are `acct.da/schedule` 3, `acct.gw/test` 2, `dcf.discount/table` 2, `dcf.levered/shield` 3, `dcf.tv/implied` 2, `desk.excel/lookup` 1, `desk.excel/total` 2, `energy.price/basis` 3, `energy.price/hedge` 2, `founder.vc/price` 2 and `val.comps/middle` 2. In the others the two mistakes really differ, and the second note has never been seen by anybody: with `dcf.tv/implied` 2, leaving out a year of growth and dividing by next year’s EBITDA always give the same number. I left the new text empty in the fixes and described the change there. All drill tests should run once with it.
+
+- `src/drills/mkts/debt.ts`, the high-yield bond in the list of needs: “The rate is fixed, and nothing falls due until the end.” This is the slip of finding 1 once more, because interest is due all along. The check of the markets part does not have it, so the new text is in my fixes.
+
+- `src/content/glossary/buyouts.ts`, the card for sponsor equity, which opens from the lesson `lbo.basics`: it says that the fund’s money is total uses less debt. When the managers put money in, that is all of the equity, and `lbo.su/table` marks the same answer as a mistake. My fix adds half a sentence at the end and leaves the formula alone, because a test works it out. The other cards of that file agree with the lessons, and their sums are right.
+
+## What I checked
+
+- All seven lessons, every step, first without the answers and then with them.
+- All 33 drills on all 78 levels, first without the answers. I worked out each printed draw in code and compared. No number in the app was wrong.
+- Every card of the sorting, matching and choosing drills, before I looked at its answer.
+- The sources of the lessons and drills to the end: the stories, the notes on mistakes, the rules and the sentences to say.
+- 300 draws of each drill and level by script, for odd words and odd numbers, and 1,000 or more where I doubted a sentence or a note.
+- The notes on mistakes, by script as well: answers with the wrong sign, numbers copied from the page, and two mistakes that give the same number. That is where 10, 11 and 19 and the note on the shared kit come from.
+- All interview questions of the seven skills, and the glossary cards that open from the lessons, for contradictions with the lessons and drills.
+- The fixes, on a copy of the sources in the scratch folder. I drew each drill and level 80 to 120 times and ran the house rules for texts, questions and lessons (`test/helpers/text.ts`, `test/helpers/task.ts`, `test/learn/lesson-check.ts`) over all of it. Nothing complained.
+
+I ran no tests, because this check does not allow it. The prompts of `lbo.su/gap` and `lbo.exit/which-way` change, and the tests read them. I kept every phrase that the tests look for.

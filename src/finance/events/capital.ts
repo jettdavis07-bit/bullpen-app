@@ -209,7 +209,7 @@ export const CAPITAL: EventKind[] = [
     stages: [
       {
         name: 'The year it is built',
-        ask: (v) => `A company pays its engineers ${$(v.amount)} of eligible development cost, after the point when US rules require capitalization and with no training included, to build software that it will use itself for ${v.life} years. It puts that cost on the balance sheet, and the tax return follows the books. Walk me through the year it is built.`,
+        ask: (v) => `A company pays its engineers ${$(v.amount)} to build software that it will use itself for ${v.life} years. The planning is finished and none of the money is for training, so under US rules the cost goes on the balance sheet. The tax return follows the books. Walk me through the year it is built.`,
         entry: (v) => ({ postings: [dr('intangibles', v.amount, 'capex'), cr('cash', v.amount)] }),
         why: (v) => ({ 'cf.capex': `The ${$(v.amount)} built something the company will use for ${v.life} years, so it counts as capital spending.`, 'bs.intangibles': `The software is an asset that cannot be touched, carried at the ${$(v.amount)} it cost to build.` }),
         say: (v) => `The software will be used for ${v.life} years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, ${$(v.amount)} goes out under investing. On the balance sheet, cash is down ${$(v.amount)} and intangible assets are up ${$(v.amount)}, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.`,
@@ -239,7 +239,7 @@ export const CAPITAL: EventKind[] = [
     id: 'capitalize-instead', group, name: 'Stops expensing a cost and capitalizes it', level: 3, skill: 'acct.qoe',
     inputs: [money('amount', 'Yearly software work', 30, 15, 90, 15), years('life', 'Years it is spread over', 3, 3, 5, 1), TAX],
     stages: [{
-      ask: (v) => `A company used to expense ${$(v.amount)} of software work a year as R&D. This year the work is eligible development cost that meets the criteria for capitalization, so it goes on the balance sheet and is spread over ${v.life} years, starting now. It spends the same cash. The tax rate is ${pct(v.tax)} and the tax return follows the books. How do this year’s statements look different?`,
+      ask: (v) => `A company used to expense ${$(v.amount)} of software work a year as R&D. This year the work meets the rules for going on the balance sheet, so it does, and it is spread over ${v.life} years, starting now. It spends the same cash. The tax rate is ${pct(v.tax)} and the tax return follows the books. How do this year’s statements look different?`,
       entry: (v) => ({ postings: [dr('intangibles', v.amount, 'capex'), cr('rd', v.amount), dr('amortization', v.amount / v.life), cr('intangibles', v.amount / v.life, 'da')], tax: v.tax }),
       why: (v) => ({
         'is.rd': `The ${$(v.amount)} of software work is no longer charged to R&D.`,

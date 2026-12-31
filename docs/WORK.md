@@ -11,7 +11,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is | Brief | Status |
 |---|---|---|---|
-| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s first pass is in) |
+| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s pass and one by Codex are in, with their fixes) |
 | **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
@@ -20,7 +20,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude: next) |
 | **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude: next) |
-| **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | **Claude**, in a second thread, on `work/S3` |
+| **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
 
