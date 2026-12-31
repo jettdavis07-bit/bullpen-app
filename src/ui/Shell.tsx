@@ -107,7 +107,7 @@ function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
   );
 }
 
-const WORDS: Record<SyncState, string> = { starting: 'Opening', local: 'Saved on this device', joining: 'Ready', saving: 'Saving', saved: 'Saved', stuck: 'Not saved to your account yet' };
+const WORDS: Record<SyncState, string> = { starting: 'Opening', local: 'Saved on this device', nowhere: 'This browser keeps nothing', joining: 'Ready', saving: 'Saving', saved: 'Saved', stuck: 'Not saved to your account yet' };
 function Status() {
   const s = useSource(syncState);
   return <span class={`dock-status${s === 'stuck' ? ' stuck' : ''}`} role="status">{WORDS[s]}</span>;
