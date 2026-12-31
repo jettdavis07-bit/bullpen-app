@@ -195,9 +195,9 @@ describe('sales', () => {
   const angel = (value: number): number => (0.95 * 0.2 * value > 5 ? 0.05 * value : Math.max(0.5, 0.05 * (value - 5)));
   const paid = (value: number, holder: string): number => sellCompany({ value, holdings: three }).payouts.find((p) => p.holder === holder)!.amount;
   it('pays a SAFE its part once everybody converts', () => { for (const v of [30, 45, 80]) { near(paid(v, 'Angel'), angel(v), `SAFE at ${v}`, 1e-9); near(paid(v, 'Fund'), 0.95 * 0.2 * v, `fund at ${v}`, 1e-9); } });
-  it.fails('pays a SAFE its part when preferred stock takes its money back', () => { for (const v of [15, 20, 24, 26]) near(paid(v, 'Angel'), angel(v), `SAFE at ${v}`, 1e-6); }); // Right: $0.50m, $0.75m, $0.95m and $1.05m. The engine pays $0.617m, $0.926m, $1.173m and $1.296m.
-  it.fails('finds the price from which that SAFE converts', () => near(breakPoints(three).find((b) => b.holder === 'Angel' && b.what === 'converts')!.at, 15, 'break point', 1e-6)); // Right: 5% of ($15m - $5m) is its $0.5m. The engine says $13.1m.
-  it.fails('does the same from a cap table', () => {
+  it('pays a SAFE its part when preferred stock takes its money back', () => { for (const v of [15, 20, 24, 26]) near(paid(v, 'Angel'), angel(v), `SAFE at ${v}`, 1e-6); }); // Right: $0.50m, $0.75m, $0.95m and $1.05m. The engine pays $0.617m, $0.926m, $1.173m and $1.296m.
+  it('finds the price from which that SAFE converts', () => near(breakPoints(three).find((b) => b.holder === 'Angel' && b.what === 'converts')!.at, 15, 'break point', 1e-6)); // Right: 5% of ($15m - $5m) is its $0.5m. The engine says $13.1m.
+  it('does the same from a cap table', () => {
     const t: CapTable = applyAll([{ type: 'found', holders: [{ name: 'Founders', shares: 8 }] }, { type: 'round', name: 'Series A', lead: 'Fund', amount: 5, pre: 20 }, { type: 'safe', from: 'Angel', amount: 0.5, cap: 10 }]).table;
     near(sellCompany({ value: 20, holdings: holdingsOf(t) }).payouts.find((p) => p.holder === 'Angel')!.amount, 0.75, 'SAFE', 1e-6); // Right: $0.75m.
   });
@@ -208,7 +208,7 @@ describe('sales', () => {
     return v - Math.max(kept, part * v);
   };
   it('compares two offers with the right numbers', () => { const at = [4, 8, 9, 12, 20, 40, 90]; compareOffers(a, b, at).rows.forEach((row, i) => { near(row.a, leaves(a, at[i]), `A at ${at[i]}`, 1e-9); near(row.b, leaves(b, at[i]), `B at ${at[i]}`, 1e-9); }); });
-  it.fails('finds where one offer overtakes the other below the preferences', () => { // Right: A leaves more at $8m ($0.32m against nothing), and they cross at $9.495m. The engine says that B leaves at least as much at every price.
+  it('finds where one offer overtakes the other below the preferences', () => { // Right: A leaves more at $8m ($0.32m against nothing), and they cross at $9.495m. The engine says that B leaves at least as much at every price.
     expect(leaves(a, 8)).toBeGreaterThan(leaves(b, 8)); expect(leaves(a, 12)).toBeLessThan(leaves(b, 12));
     expect(compareOffers(a, b, [5, 10, 20]).cross.some((x) => x > 8 && x < 12)).toBe(true);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyAll, type CapEvent } from '~/finance/startup/captable';
-import { breakPoints, compareOffers, exitCurve, holdingsOf, partInSale, sellCompany, type Holding } from '~/finance/startup/exit';
+import { applyAll, type CapEvent, type Preference } from '~/finance/startup/captable';
+import { breakPoints, compareOffers, exitCurve, holdingsOf, partInSale, sellCompany, type Holding, type Offer } from '~/finance/startup/exit';
 import { complaint, many, near, wrong } from '../credit/helpers';
 
 /** The investor of our questions: $10m for 25%. */
@@ -38,6 +38,28 @@ describe('one investor, as our questions ask it', () => {
     expect(r.cross).toHaveLength(1); near(r.cross[0]!, 320, 5e-7); expect(r.rows.map((x) => x.better)).toEqual(['The second', 'The second', 'The second', 'The first']);
     // Without the sharing the first is better above V - 20 = 0.75V, so 80.
     const c = compareOffers({ ...a, preference: { multiple: 2 } }, b, []); near(c.cross[0]!, 80, 5e-7); expect(wrong([r, c])).toEqual([]);
+  });
+});
+
+describe('two offers, at every price', () => {
+  const offer = (name: string, amount: number, pre: number, preference: Preference) => ({ name, amount, pre, preference }), at = (a: Offer, b: Offer) => { const r = compareOffers(a, b, [5, 20, 60]); expect(wrong(r)).toEqual([]); return [r.cross.map((x) => Math.round(x * 1e6) / 1e6), r.say]; };
+  // $5m at $15m and sharing: others get 75% * (V - 5). $6m at $18m without: V - 6 up to $24m and 75% above. 0.75V - 3.75 = V - 6 at $9m, far below what either is worth.
+  it('finds a crossing at a low price', () => expect(at(offer('Cedar', 5, 15, { multiple: 1, participating: true }), offer('Dogwood', 6, 18, { multiple: 1 }))).toEqual([[9], 'Cedar leaves more for the others up to a sale at $9m. Dogwood leaves more above that.']));
+  // Both sell 20%. $4m that shares up to 2x: 0.8 * (V - 4) up to $24m, V - 8 up to $40m, then 80%. $5m at 1.5x: V - 7.5 up to $37.5m, then 80%. 0.8V - 3.2 = V - 7.5 at $21.5m, and from $40m on both leave 80%.
+  it('says when both leave the same', () => {
+    expect(at(offer('Alder', 4, 16, { multiple: 1, participating: true, cap: 2 }), offer('Birch', 5, 20, { multiple: 1.5 }))).toEqual([[21.5], 'Alder leaves more for the others up to a sale at $21.5m. Birch leaves more above that, up to $40m. Both leave the same above that.']);
+    // 1x and 2x on the same $10m at $30m: the second one converts at $80m, and then both are 25%.
+    expect(at(offer('Alder', 10, 30, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 2 }))).toEqual([[], 'Alder leaves more for the others up to a sale at $80m. Both leave the same above that.']);
+    expect(at(offer('Alder', 10, 30, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 1 }))).toEqual([[], 'Both leave the others the same at every price.']); expect(at(offer('Alder', 10, 40, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 1, participating: true }))).toEqual([[], 'Alder leaves the others at least as much at every price.']);
+  });
+  it('crosses where the better one changes, on 200 random pairs', () => {
+    expect(many('offers', 200, (rng) => {
+      const make = (name: string): Offer => { const participating = rng.chance(0.5); return offer(name, rng.step(2, 12, 0.5), rng.step(8, 40, 0.5), { multiple: rng.pick([1, 1, 1.5, 2]), participating, cap: participating && rng.chance(0.5) ? 3 : undefined }); }, a = make('Alder'), b = make('Birch'), r = compareOffers(a, b, [3, 25, 90]);
+      // What the others get, straight from the terms: the sale less the better of the preference, with or without a share of the rest, and the part as common stock.
+      const others = ({ amount, pre, preference: { multiple, participating, cap } }: Offer, v: number): number => { const part = amount / (pre + amount), first = Math.min(v, amount * multiple), both = first + (participating ? part * (v - first) : 0); return v - Math.max(part * v, cap === undefined ? both : Math.min(both, Math.max(first, cap * amount))); };
+      const side = (v: number): number => { const g = others(a, v) - others(b, v); return Math.abs(g) < 1e-7 ? 0 : Math.sign(g); }, flips: number[] = []; let last = 0; for (let v = 0.05; v < 400; v += 0.05) { const w = side(v); if (w && last && w !== last) flips.push(v); if (w) last = w; }
+      const found = r.cross.filter((c) => c < 399); return found.length !== flips.length || flips.some((x, i) => found[i]! > x || Math.abs(others(a, found[i]!) - others(b, found[i]!)) > 1e-6) || r.rows.some((x) => Math.abs(x.a - others(a, x.value)) > 1e-7) ? [`${JSON.stringify([a, b])}: ${r.cross.join(', ')} against ${flips.join(', ')}`] : wrong(r);
+    })).toEqual([]);
   });
 });
 
@@ -132,6 +154,54 @@ describe('a SAFE with a discount', () => {
   it('lets an open one take over later terms', () => {
     // 0.3 / 6 = 5% and 0.6 / 6 = 10% of $12m.
     const hs = sold([{ type: 'safe', from: 'Open', amount: 0.3, mfn: true }, { type: 'safe', from: 'Late', amount: 0.6, cap: 6 }]); near(gets(hs, 12, 'Open'), 0.6); near(gets(hs, 12, 'Late'), 1.2);
+  });
+});
+
+describe('a post-money SAFE next to preferred stock', () => {
+  // Founders 8m shares, a fund 2m for $5m, a SAFE of $0.5m at $10m. While the fund takes its $5m, its shares are not counted: the SAFE is 5% of what is left.
+  const three: Holding[] = [{ holder: 'Founders', name: 'Common', kind: 'common', shares: 8 }, { holder: 'Fund', name: 'Series A', kind: 'preferred', shares: 2, money: 5, multiple: 1, rank: 0 }, { holder: 'Angel', name: 'SAFE', kind: 'safe', shares: 0, money: 0.5, multiple: 1, rank: 0, valuationCap: 10, capOn: 'post' }];
+  it('does not count shares that take their preference', () => {
+    // $20m: 5% * 15 = 0.75, and founders 14.25. $30m: the fund converts, the SAFE has 5% of all of it, and the other 28.5 go to 10m shares at $2.85.
+    expect(row2(three, [15, 20, 24, 30], 'Angel')).toEqual([0.5, 0.75, 0.95, 1.5]); expect(row2(three, [20, 30], 'Founders')).toEqual([14.25, 22.8]); expect(row2(three, [20, 30], 'Fund')).toEqual([5, 5.7]);
+    const angel = sellCompany({ value: 20, holdings: three }).payouts[2]!; expect(angel.why).toBe('Turning into 421,053 common shares at its cap pays $750,000. Taking its money back would pay $500,000. The cap leaves out preferred shares whose holders take their preference.'); expect(sellCompany({ value: 30, holdings: three }).payouts[2]!.why).not.toContain('leaves out');
+  });
+  it('lets the fund see what its converting would do', () => {
+    // At $26.2m a share gets 95% * 21.2 / 8 = $2.5175, more than the $2.50 the fund needs. But once it converts, the SAFE counts its shares too: 95% * 26.2 / 10 = $2.489, so $4.978m and not $5m. It pays from 5 / (95% * 20%) = $26.316m on.
+    const r = sellCompany({ value: 26.2, holdings: three }); near(r.perShare, 2.5175); expect(r.payouts[1]!.choice).toBe('preference'); near(r.payouts[1]!.otherwise!, 4.978); near(r.payouts[2]!.amount, 1.06); near(gets(three, 26.4, 'Fund'), 0.19 * 26.4);
+    expect(breakPoints(three).map((b) => [b.holder, b.what, Math.round(b.at * 1e6) / 1e6])).toEqual([['', 'paid', 5.5], ['Angel', 'converts', 15], ['Fund', 'converts', 26.315789]]);
+  });
+  // The older kind counts them either way: 0.5 / 10 of 10m shares is 0.5m, so 0.5 of 8.5m shares while the fund takes its money.
+  it('counts them for a pre-money cap', () => near(gets([three[0]!, three[1]!, { ...three[2]!, capOn: 'pre' }], 20, 'Angel'), (15 * 0.5) / 8.5));
+
+  /**
+   * Another road to the same answer: try every set of funds that convert, and for each of them every set of SAFEs at their cap and of options in use, solve for the
+   * price of a share, and keep what nobody wants to change. A SAFE pays the greater of two amounts by itself, so a fund that thinks about converting counts on that.
+   */
+  const settled = (hs: readonly Holding[], value: number): number[][] => {
+    const at = (k: Holding['kind']): number[] => hs.flatMap((h, i) => (h.kind === k ? [i] : [])), funds = at('preferred'), safes = at('safe'), options = at('options'), sets = (xs: readonly number[]): number[][] => xs.reduce<number[][]>((all, x) => all.flatMap((s) => [s, [...s, x]]), [[]]);
+    const own = (i: number): number => hs[i]!.money! * (hs[i]!.multiple ?? 1), part = (i: number): number => hs[i]!.money! / hs[i]!.valuationCap!;
+    const paid = (turned: readonly number[], capped: readonly number[], used: readonly number[]): { pay: number[]; p: number } => {
+      const off = [...funds.filter((i) => !turned.includes(i)), ...safes.filter((i) => !capped.includes(i))].reduce((s, i) => s + own(i), 0), strikes = used.reduce((s, i) => s + hs[i]!.shares * hs[i]!.strike!, 0), left = value - off, counted = hs.reduce((s, h, i) => s + (h.kind === 'common' || options.includes(i) || turned.includes(i) ? h.shares : 0), 0), idle = options.filter((i) => !used.includes(i)).reduce((s, i) => s + hs[i]!.shares, 0);
+      const all = counted / (1 - capped.reduce((s, i) => s + part(i), 0)), p = (left + strikes) / (all - idle);
+      return { p, pay: hs.map((h, i) => (h.kind === 'common' || turned.includes(i) ? p * h.shares : used.includes(i) ? (p - h.strike!) * h.shares : options.includes(i) ? 0 : capped.includes(i) ? p * part(i) * all : own(i))) };
+    };
+    const answer = (turned: readonly number[]): number[] | null => {
+      const ok = sets(safes).sort((a, b) => b.length - a.length).flatMap((capped) => sets(options).flatMap((used) => { const { pay, p } = paid(turned, capped, used); return p > 0 && options.every((i) => used.includes(i) === p > hs[i]!.strike!) && capped.every((i) => pay[i]! >= own(i) - 1e-9) ? [pay] : []; }));
+      return ok[0] ?? null;
+    };
+    return sets(funds).flatMap((turned) => { const now = answer(turned); return now && turned.every((i) => now[i]! >= own(i) - 1e-9) && funds.every((i) => turned.includes(i) || (answer([...turned, i])?.[i] ?? 0) <= own(i) + 1e-9) ? [now] : []; });
+  };
+  it('agrees with trying every combination, 300 times', () => {
+    let far = 0;
+    expect(many('SAFEs next to funds', 300, (rng) => {
+      const hs: Holding[] = [{ holder: 'Founders', name: 'Common', kind: 'common', shares: rng.step(4, 10, 0.5) }]; if (rng.chance(0.5)) hs.push({ holder: 'Staff', name: 'Options', kind: 'options', shares: rng.step(0.2, 1.5, 0.1), strike: rng.step(0.25, 3, 0.25) });
+      for (let i = 0; i < rng.int(1, 3); i++) hs.push({ holder: `Fund ${i + 1}`, name: `Series ${'ABC'[i]!}`, kind: 'preferred', shares: rng.step(0.5, 4, 0.25), money: rng.step(1, 12, 0.5), multiple: rng.pick([1, 1, 1.5]), rank: 0 });
+      for (let i = 0; i < rng.int(1, 2); i++) hs.push({ holder: `Angel ${i + 1}`, name: 'SAFE', kind: 'safe', shares: 0, money: rng.step(0.25, 2, 0.25), multiple: 1, rank: 0, valuationCap: rng.step(6, 20, 1), capOn: 'post' });
+      const owed = hs.reduce((s, h) => s + (h.money ?? 0) * (h.multiple ?? 1), 0), value = owed * rng.pick([1.1, 1.5, 2, 3, 4, 6]) + rng.step(0, 5, 0.1), got = sellCompany({ value, holdings: hs }).payouts.map((x) => x.amount), all = settled(hs, value), gap = Math.min(...all.map((m) => Math.max(...m.map((x, i) => Math.abs(x - got[i]!)))));
+      if (got.some((x, i) => hs[i]!.kind === 'preferred' && Math.abs(x - hs[i]!.money! * (hs[i]!.multiple ?? 1)) < 1e-9)) far++;
+      return gap < 1e-6 ? [] : [`${JSON.stringify(hs)} at ${value}: ${got.join(', ')} against ${all.map((m) => m.join(', ')).join(' or ')}`];
+    })).toEqual([]);
+    expect(far).toBeGreaterThan(100);
   });
 });
 

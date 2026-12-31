@@ -4,6 +4,7 @@
  * debt and costs come first, then preferences by rank, then what the discount of a SAFE adds to its money. What is left goes to common shares, to options worth
  * using, and to investors who share or convert.
  * Each investor picks whatever pays more, knowing that the others do the same. The unused part of the option pool belongs to nobody and gets nothing.
+ * A post-money cap counts what the standard paper counts: not the unused pool, not a SAFE that takes its money back, and not preferred shares whose holders take their preference.
  */
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { list } from '~/core/fmt';
@@ -72,22 +73,39 @@ function takes(h: Holding, shares: number, p: number): { amount: number; choice:
   return plain > most ? { amount: plain, choice: 'converts' } : both > most ? { amount: most, choice: 'capped' } : { amount: both, choice: 'both' };
 }
 /**
- * SAFEs and notes into shares, when a common share gets `p`. The ones in `plain` leave their cap unused: they take their money back and are not counted, or
- * buy shares with their discount, and then a post-money cap counts those. The unused pool never counts.
+ * Preferred stock that takes either its preference or its part, next to a post-money cap. Whether it converts changes what the cap counts and so what a share gets,
+ * so each of them has to look at what the sale would bring once it has converted. The one that needs the lowest price for a share comes first.
  */
-function sharesIn(hs: readonly Holding[], plain: ReadonlySet<number>, p: number): number[] {
+const choosers = (hs: readonly Holding[]): number[] => (hs.some((h) => isPaper(h) && h.valuationCap !== undefined && h.capOn !== 'pre') ? hs.flatMap((h, i) => (h.kind === 'preferred' && !h.participating && h.shares > 0 && claim(h) > 0 ? [i] : [])).sort((a, b) => claim(hs[a]!) / hs[a]!.shares - claim(hs[b]!) / hs[b]!.shares) : []);
+/**
+ * SAFEs and notes into shares, when a common share gets `p`. The ones in `plain` leave their cap unused: they take their money back and are not counted, or
+ * buy shares with their discount, and then a post-money cap counts those. It does not count the preferred shares in `out`, which take their preference, and
+ * nobody counts the unused pool.
+ */
+function sharesIn(hs: readonly Holding[], plain: ReadonlySet<number>, p: number, out: ReadonlySet<number>): number[] {
   const base = sum(hs.filter((h) => !isPaper(h)).map((h) => h.shares)), bought = hs.map((h, i) => (plain.has(i) && h.discount ? uncapped(h) / p : 0));
   const pre = hs.map((h, i) => (isPaper(h) && !plain.has(i) && h.capOn === 'pre' ? (claim(h) * base) / h.valuationCap! : 0)), parts = hs.map((h, i) => (isPaper(h) && !plain.has(i) && h.capOn !== 'pre' ? claim(h) / h.valuationCap! : 0));
   need(sum(parts) < 1 - 1e-9, 'These SAFEs promise the whole company or more.');
-  const all = (base + sum(pre) + sum(bought)) / (1 - sum(parts));
+  const all = (base - sum([...out].map((i) => hs[i]!.shares)) + sum(pre) + sum(bought)) / (1 - sum(parts));
   return hs.map((h, i) => (isPaper(h) ? bought[i]! + pre[i]! + parts[i]! * all : h.shares));
 }
-interface Split { p: number; shares: number[]; paid: { amount: number; choice: Choice }[] }
+interface Split { p: number; shares: number[]; paid: { amount: number; choice: Choice }[]; /** Preferred stock that takes its preference and that no post-money cap counts. */ out: ReadonlySet<number> }
 /** Shares out a sale. `stuck` is a SAFE or note that has to use its cap even when something else pays more, to see what that would bring. */
 function split(hs: readonly Holding[], value: number, stuck = -1): Split {
+  const picks = choosers(hs);
+  let now = settle(hs, value, stuck, picks, new Set(picks));
+  // At first they all take their preference. Then whoever gets more as common stock converts, one after another. A price that suits one more makes nobody go back.
+  for (let i = 0; i < picks.length; i++) {
+    if (!now.out.has(picks[i]!)) continue;
+    const then = settle(hs, value, stuck, picks, new Set([...now.out].filter((j) => j !== picks[i])));
+    if (then.paid[picks[i]!]!.amount > claim(hs[picks[i]!]!) * (1 + 1e-9)) { now = then; i = -1; }
+  }
+  return now;
+}
+function settle(hs: readonly Holding[], value: number, stuck: number, picks: readonly number[], out: ReadonlySet<number>): Split {
   const plain = new Set(hs.flatMap((h, i) => (isPaper(h) && h.valuationCap === undefined ? [i] : [])));
   for (;;) {
-    const onCap = (i: number): boolean => isPaper(hs[i]!) && !plain.has(i), first = hs.map((h, i) => (investor(h) && !onCap(i) ? claim(h) : 0)), more = hs.map((h, i) => (plain.has(i) ? uncapped(h) - claim(h) : 0)), left = value - sum(first);
+    const onCap = (i: number): boolean => isPaper(hs[i]!) && !plain.has(i), turned = (i: number): boolean => picks.includes(i) && !out.has(i), first = hs.map((h, i) => (investor(h) && !onCap(i) && !turned(i) ? claim(h) : 0)), more = hs.map((h, i) => (plain.has(i) ? uncapped(h) - claim(h) : 0)), left = value - sum(first);
     let p = 0, shares = hs.map((h) => (isPaper(h) ? 0 : h.shares)), paid: Split['paid'];
     if (left < 0) {
       let rest = value;
@@ -101,13 +119,13 @@ function split(hs: readonly Holding[], value: number, stuck = -1): Split {
       // Everybody has their money back. A discount buys common stock, and here that is all of it, so founders get nothing yet.
       paid = hs.map((_, i) => ({ amount: first[i]! + (more[i]! * left) / sum(more), choice: more[i]! > 0 ? 'discount' : first[i]! > 0 ? 'preference' : 'nothing' }));
     } else {
-      const base = sum(shares), at = (x: number): Split => { const n = x > 0 ? sharesIn(hs, plain, x) : shares; return { p: x, shares: n, paid: hs.map((h, i) => (onCap(i) ? { amount: x * n[i]!, choice: 'converts' } : isPaper(h) ? { amount: uncapped(h), choice: more[i]! > 0 ? 'discount' : 'preference' } : takes(h, h.shares, x))) }; };
+      const base = sum(shares.filter((_, i) => !out.has(i))), at = (x: number): Omit<Split, 'out'> => { const n = x > 0 ? sharesIn(hs, plain, x, out) : shares; return { p: x, shares: n, paid: hs.map((h, i) => (out.has(i) ? { amount: claim(h), choice: 'preference' } : turned(i) ? { amount: x * h.shares, choice: 'converts' } : onCap(i) ? { amount: x * n[i]!, choice: 'converts' } : isPaper(h) ? { amount: uncapped(h), choice: more[i]! > 0 ? 'discount' : 'preference' } : takes(h, h.shares, x))) }; };
       if (base > 0) p = bisect((x) => sum(at(x).paid.map((y) => y.amount)) - value, 0, (value + sum(hs.map((h) => (h.strike ?? 0) * h.shares))) / base + 1e-9) ?? 0;
       ({ shares, paid } = at(p));
     }
     // A SAFE that would do better without its cap leaves it unused, and the shares of the others are counted again.
     const worst = hs.map((h, i) => ({ i, short: onCap(i) && i !== stuck && claim(h) > 0 ? 1 - paid[i]!.amount / uncapped(h) : 0 })).sort((a, b) => b.short - a.short)[0];
-    if (!worst || worst.short <= 1e-9) return { p, shares, paid };
+    if (!worst || worst.short <= 1e-9) return { p, shares, paid, out };
     plain.add(worst.i);
   }
 }
@@ -129,7 +147,7 @@ export function sellCompany(o: { value: number; debt?: number; /** Bankers, lawy
     const why: Rich = h.kind === 'common' ? (p > 0 ? `${count(h.shares)} shares at ${each(p)} each.` : 'Common stock is last in line, and nothing is left.')
       : h.kind === 'options' ? (choice === 'exercises' ? `${count(h.shares)} options, each worth ${each(p)} less the ${each(h.strike ?? 0)} it costs to use one.` : `A share gets ${each(p)} and using an option costs ${each(h.strike ?? 0)}, so nobody uses them.`)
       : short ? (amount > 0 ? `There is less than all the investors are owed. This one is owed ${cash(claim(h))} and gets ${cash(amount)}.` : amount === 0 && claim(h) === 0 ? 'Nothing is owed to it.' : 'Others are paid first, and nothing is left for this one.')
-      : choice === 'converts' ? `Turning into ${count(now.shares[i]!)} common shares${isPaper(h) ? ' at its cap' : ''} pays ${cash(amount)}. ${isPaper(h) ? (h.discount ? 'Its discount' : 'Taking its money back') : 'Keeping the preference'} would pay ${cash(alt ?? 0)}.`
+      : choice === 'converts' ? `Turning into ${count(now.shares[i]!)} common shares${isPaper(h) ? ' at its cap' : ''} pays ${cash(amount)}. ${isPaper(h) ? (h.discount ? 'Its discount' : 'Taking its money back') : 'Keeping the preference'} would pay ${cash(alt ?? 0)}.${isPaper(h) && h.capOn !== 'pre' && now.out.size ? ' The cap leaves out preferred shares whose holders take their preference.' : ''}`
       : choice === 'discount' ? `Its ${pct(h.discount!)} discount buys shares worth ${cash(uncapped(h))}${amount < uncapped(h) - 1e-9 ? `, and only ${cash(amount)} is there for it` : ''}. Its money back would be ${cash(claim(h))}.${h.valuationCap !== undefined ? ` At its cap it would get ${cash(alt ?? 0)}.` : ''}`
       : choice === 'both' ? `Takes its ${cash(claim(h))} first${p > 0 && now.shares[i]! > 0 ? `, and then ${cash(p * now.shares[i]!)} more as if it held common stock` : ''}.`
       : choice === 'capped' ? `Takes its ${cash(claim(h))} first and shares in the rest, but stops at ${times(amount / money)} its money, which is ${cash(amount)}.`
@@ -154,34 +172,49 @@ export function sellCompany(o: { value: number; debt?: number; /** Bankers, lawy
 export interface BreakPoint { /** What the owners share at that point. */ at: number; holder: string; what: 'paid' | 'discount' | 'converts' | 'capped' | 'exercises'; say: Rich }
 /** Every price at which somebody changes what they do, lowest first. Between two of these, everybody gets a fixed part of each extra dollar. */
 export function breakPoints(hs: readonly Holding[]): BreakPoint[] {
-  const papers = hs.flatMap((h, i) => (isPaper(h) ? [i] : [])), base = sum(hs.filter((h) => !isPaper(h)).map((h) => h.shares)), owed = sum(hs.filter(investor).map(claim)), extra = sum(papers.map((i) => uncapped(hs[i]!) - claim(hs[i]!))), points: BreakPoint[] = [];
-  // Which SAFEs and notes leave their cap unused when a common share gets p.
+  const papers = hs.flatMap((h, i) => (isPaper(h) ? [i] : [])), base = sum(hs.filter((h) => !isPaper(h)).map((h) => h.shares)), owed = sum(hs.filter(investor).map(claim)), extra = sum(papers.map((i) => uncapped(hs[i]!) - claim(hs[i]!))), points: BreakPoint[] = [], picks = choosers(hs), turnedOnce = new Set<number>();
+  let out = new Set(picks), from = 0, to = Infinity;
+  // Which SAFEs and notes leave their cap unused when a common share gets p, while the preferred shares in `out` take their preference.
   const plainAt = (p: number): Set<number> => {
-    const out = new Set(papers);
+    const plain = new Set(papers);
     for (;;) {
-      const next = papers.filter((i) => out.has(i) && hs[i]!.valuationCap !== undefined && p * sharesIn(hs, new Set([...out].filter((j) => j !== i)), p)[i]! >= uncapped(hs[i]!) * (1 - 1e-12)).sort((a, b) => hs[a]!.valuationCap! - hs[b]!.valuationCap!)[0];
-      if (next === undefined) return out;
-      out.delete(next);
+      const next = papers.filter((i) => plain.has(i) && hs[i]!.valuationCap !== undefined && p * sharesIn(hs, new Set([...plain].filter((j) => j !== i)), p, out)[i]! >= uncapped(hs[i]!) * (1 - 1e-12)).sort((a, b) => hs[a]!.valuationCap! - hs[b]!.valuationCap!)[0];
+      if (next === undefined) return plain;
+      plain.delete(next);
     }
   };
-  const valueAt = (p: number): number => { const plain = plainAt(p), n = sharesIn(hs, plain, p); return sum(hs.map((h, i) => (!isPaper(h) ? takes(h, h.shares, p).amount : plain.has(i) ? uncapped(h) : p * n[i]!))); };
+  const valueAt = (p: number): number => { const plain = plainAt(p), n = sharesIn(hs, plain, p, out); return sum(hs.map((h, i) => (out.has(i) ? claim(h) : picks.includes(i) ? p * h.shares : !isPaper(h) ? takes(h, h.shares, p).amount : plain.has(i) ? uncapped(h) : p * n[i]!))); };
+  // Only what happens between the last time a chooser converted and the next.
+  const add = (x: BreakPoint): void => { if (x.at >= from * (1 - 1e-12) && x.at < to * (1 - 1e-12)) points.push(x); };
   if (owed > 0) points.push({ at: owed, holder: '', what: 'paid', say: extra > 0 ? `Up to ${inMath(owed)} the investors are getting their money back.` : `Up to ${inMath(owed)} everything goes to the investors. Above that, common stock starts to get something.` });
   if (extra > 0) points.push({ at: owed + extra, holder: '', what: 'discount', say: `Up to ${inMath(owed + extra)} the rest goes to SAFEs with a discount. Above that, common stock starts to get something.` });
-  hs.forEach((h, i) => {
+  const stretch = (): void => hs.forEach((h, i) => {
     if (isPaper(h)) {
-      if (h.valuationCap === undefined || claim(h) <= 0 || base <= 0) return;
+      const counted = base - sum([...out].map((j) => hs[j]!.shares));
+      if (h.valuationCap === undefined || claim(h) <= 0 || counted <= 0) return;
       // At this price for a share the cap is better for sure, whatever the others do. The switch lies below it.
-      const sure = h.valuationCap / (1 - (h.discount ?? 0)) / base, flip = bisect((p) => (plainAt(p).has(i) ? -1 : 1), 1e-9, sure * 1.001);
-      if (flip !== null) { const at = valueAt(flip * (1 + 1e-9)); points.push({ at, holder: h.holder, what: 'converts', say: `Above ${$(at)}, ${h.holder} does better as common stock, at its cap.` }); }
+      const sure = h.valuationCap / (1 - (h.discount ?? 0)) / counted, flip = bisect((p) => (plainAt(p).has(i) ? -1 : 1), 1e-9, sure * 1.001);
+      if (flip === null) return;
+      // When somebody converts, a cap can become the better choice at one stroke. Then the switch is where that happens.
+      const exact = valueAt(flip * (1 + 1e-9)), at = turnedOnce.has(i) ? exact : Math.max(from, exact);
+      if (at < to * (1 - 1e-12)) turnedOnce.add(i);
+      add({ at, holder: h.holder, what: 'converts', say: `Above ${$(at)}, ${h.holder} does better as common stock, at its cap.` });
       return;
     }
     const own = h.shares;
-    if (h.kind === 'options' && (h.strike ?? 0) > 0) { const at = valueAt(h.strike!); points.push({ at, holder: h.holder, what: 'exercises', say: `Above ${$(at)} a share gets more than ${each(h.strike!)}, so ${h.holder} will use the options.` }); }
-    if (!investor(h) || own <= 0 || claim(h) <= 0) return;
+    if (h.kind === 'options' && (h.strike ?? 0) > 0) { const at = valueAt(h.strike!); add({ at, holder: h.holder, what: 'exercises', say: `Above ${$(at)} a share gets more than ${each(h.strike!)}, so ${h.holder} will use the options.` }); }
+    if (!investor(h) || own <= 0 || claim(h) <= 0 || picks.includes(i)) return;
     if (h.participating && h.cap === undefined) return;
-    if (h.participating) { const most = Math.max(h.cap! * h.money!, claim(h)), a = valueAt((most - claim(h)) / own), b = valueAt(most / own); points.push({ at: a, holder: h.holder, what: 'capped', say: `From ${$(a)} on, ${h.holder} has all its cap allows, ${cash(most)}.` }, { at: b, holder: h.holder, what: 'converts', say: `Above ${$(b)}, ${h.holder} does better as common stock.` }); return; }
-    const at = valueAt(claim(h) / own); points.push({ at, holder: h.holder, what: 'converts', say: `Above ${$(at)}, ${h.holder} does better as common stock.` });
+    if (h.participating) { const most = Math.max(h.cap! * h.money!, claim(h)), a = valueAt((most - claim(h)) / own), b = valueAt(most / own); add({ at: a, holder: h.holder, what: 'capped', say: `From ${$(a)} on, ${h.holder} has all its cap allows, ${cash(most)}.` }); add({ at: b, holder: h.holder, what: 'converts', say: `Above ${$(b)}, ${h.holder} does better as common stock.` }); return; }
+    const at = valueAt(claim(h) / own); add({ at, holder: h.holder, what: 'converts', say: `Above ${$(at)}, ${h.holder} does better as common stock.` });
   });
+  for (;;) {
+    // Where the next chooser gets as much as common stock as its preference pays, with everything that follows from its converting.
+    const stay = out, next = [...stay].map((i) => { out = new Set([...stay].filter((j) => j !== i)); return { i, at: valueAt(claim(hs[i]!) / hs[i]!.shares), out }; }).sort((a, b) => a.at - b.at)[0];
+    out = stay; to = next?.at ?? Infinity; stretch();
+    if (!next) break;
+    points.push({ at: next.at, holder: hs[next.i]!.holder, what: 'converts', say: `Above ${$(next.at)}, ${hs[next.i]!.holder} does better as common stock.` }); out = next.out; from = next.at;
+  }
   return points.sort((a, b) => a.at - b.at);
 }
 
@@ -196,12 +229,21 @@ export interface Offer { name: string; amount: number; pre: number; preference: 
 /** Two offers side by side: what is left for everybody except the new investor, and the prices at which one overtakes the other. */
 export function compareOffers(a: Offer, b: Offer, at: readonly number[]): { rows: { value: number; a: number; b: number; better: string | null }[]; cross: number[]; steps: Working[]; say: Rich } {
   [a, b].forEach((o) => need(o.amount > 0 && o.pre > 0, 'An offer needs an amount and a value before the money.'));
-  const left = (o: Offer) => { const hs: Holding[] = [{ holder: 'Others', name: 'Common', kind: 'common', shares: o.pre }, { holder: 'Investor', name: 'Preferred', kind: 'preferred', shares: o.amount, money: o.amount, multiple: o.preference.multiple, participating: o.preference.participating, cap: o.preference.cap }]; return (value: number): number => sellCompany({ value, holdings: hs }).payouts[0]!.amount; };
-  const fa = left(a), fb = left(b), gap = (v: number) => fa(v) - fb(v), top = 40 * Math.max(a.pre + a.amount, b.pre + b.amount), cross: number[] = [], n = 400;
-  for (let i = 1; i < n; i++) { const lo = (top * i) / n, hi = (top * (i + 1)) / n, g = [gap(lo), gap(hi)] as const; if (Math.abs(g[0]) < 1e-9 && Math.abs(gap(lo - top / n)) > 1e-9 && g[1] !== 0) { if (gap(lo - top / n) * g[1] < 0) cross.push(lo); } else if (g[0] * g[1] < 0 && Math.abs(g[1]) > 1e-9) { const x = bisect(gap, lo, hi); if (x !== null) cross.push(x); } }
-  const better = (v: number): string | null => (Math.abs(gap(v)) < 1e-9 ? null : gap(v) > 0 ? a.name : b.name), part = (o: Offer) => o.amount / (o.pre + o.amount);
+  const left = (o: Offer) => { const hs: Holding[] = [{ holder: 'Others', name: 'Common', kind: 'common', shares: o.pre }, { holder: 'Investor', name: 'Preferred', kind: 'preferred', shares: o.amount, money: o.amount, multiple: o.preference.multiple, participating: o.preference.participating, cap: o.preference.cap }]; return { gets: (value: number): number => split(hs, value).paid[0]!.amount, bends: breakPoints(hs).map((x) => x.at) }; };
+  const A = left(a), B = left(b), fa = A.gets, fb = B.gets, gap = (v: number) => fa(v) - fb(v), side = (g: number): -1 | 0 | 1 => (Math.abs(g) < 1e-9 ? 0 : g > 0 ? 1 : -1), nameOf = (s: number): string => (s > 0 ? a.name : b.name);
+  // Between two prices at which somebody changes their mind both lines are straight, so where they cross follows from their ends. Above the last one they stay straight for good.
+  const ends = [0, ...new Set([...A.bends, ...B.bends])].sort((x, y) => x - y), runs: { from: number; who: -1 | 0 | 1 }[] = [], run = (from: number, who: -1 | 0 | 1): void => { if (runs[runs.length - 1]?.who !== who) runs.push({ from, who }); };
+  ends.forEach((lo, i) => {
+    const last = i === ends.length - 1, hi = last ? lo + 1 : ends[i + 1]!, g = [gap(lo), gap(hi)] as const, slope = (g[1] - g[0]) / (hi - lo), at = Math.abs(slope) < 1e-9 ? NaN : lo - g[0] / slope, inside = at > lo + 1e-9 && (last || at < hi - 1e-9);
+    if (inside) { run(lo, side(g[0])); run(at, side(slope)); } else run(lo, side(gap((lo + hi) / 2)));
+  });
+  // Low down the investor takes everything in both, so nothing is left to compare
+  while (runs[0]?.who === 0 && runs.length > 1) runs.shift();
+  const cross = runs.flatMap((r, i) => { const next = runs.slice(i + 1).find((x) => x.who !== 0); return r.who !== 0 && next && next.who !== r.who ? [runs[i + 1]!.from] : []; }), sides = new Set(runs.map((r) => r.who).filter((x) => x !== 0));
+  const better = (v: number): string | null => (side(gap(v)) === 0 ? null : nameOf(gap(v))), part = (o: Offer) => o.amount / (o.pre + o.amount), last = runs[runs.length - 1]!;
   const steps = [a, b].map((o) => work(`${o.name}: part sold`, part(o), 'pct', 'Divide the money by the value after it.', `${$(o.amount)} / (${plus([o.pre, o.amount])}) = ${pct(part(o))}`));
-  return { rows: at.map((value) => ({ value, a: fa(value), b: fb(value), better: better(value) })), cross, steps, say: cross.length ? `${better(cross[0]! * 0.99) ?? a.name} leaves more for the others up to a sale at ${$(cross[0]!)}. ${better(cross[0]! * 1.01) ?? b.name} leaves more above that.` : `${better(top / 2) ?? a.name} leaves the others at least as much at every price.` };
+  return { rows: at.map((value) => ({ value, a: fa(value), b: fb(value), better: better(value) })), cross, steps, say: !sides.size ? 'Both leave the others the same at every price.' : runs.length === 1 || (sides.size === 1 && last.who !== 0) ? `${nameOf([...sides][0]!)} leaves the others at least as much at every price.`
+    : `${nameOf(runs[0]!.who)} leaves more for the others up to a sale at ${$(runs[1]!.from)}.${runs.slice(1).map((r, i) => ` ${r.who === 0 ? 'Both leave the same' : `${nameOf(r.who)} leaves more`} above that${runs[i + 2] ? `, up to ${$(runs[i + 2]!.from)}` : ''}.`).join('')}` };
 }
 /** The pool that nobody got disappears in a sale, so everybody owns a bit more than the table says. */
 export const partInSale = (t: CapTable, holder: string): number => { const live = t.stakes.filter((s) => s.kind !== 'pool'), all = sum(live.map((s) => s.shares)); need(total(t) > 0 && all > 0, 'Nobody holds any shares.'); return sum(live.filter((s) => s.holder === holder).map((s) => s.shares)) / all; };
