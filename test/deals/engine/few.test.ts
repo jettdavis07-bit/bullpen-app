@@ -5,9 +5,9 @@ import { Rng } from '~/core/rng';
 import { text as plain } from '~/core/rich';
 import { engine } from '~/deals/engine';
 import { begin } from '~/deals/engine/base';
-import { bestOf, playOut } from '~/deals/engine/judge';
+import { playOut } from '~/deals/engine/judge';
 import { bidFrom, onTable, spanOf } from '~/deals/engine/market';
-import { called, inState, names, saved, type Compared, type Spec, type State, type Suit } from '~/deals/engine/model';
+import { called, inState, names, type Spec, type State, type Suit } from '~/deals/engine/model';
 import { run, sceneOf, type Chooser } from '~/deals/engine/run';
 import { findings } from '~/deals/engine/stages/meetings';
 import type { Move, Scene } from '~/deals/types';
@@ -129,12 +129,6 @@ describe('a deal that falls apart', () => {
   });
   it('blames the numbers when wrong numbers used up most of the trust', () => {
     const { outcome: o } = lost(byId('bolts') as Spec);
-    expect(o!.sold).toBe(false); expect(plain(o!.say)).toMatch(/of the \w+ numbers were wrong the first time/);
-  });
-  it('tells what another choice would have done, in one sentence with a buyer and a price', () => {
-    const spec = byId('bolts') as Spec, good = bestOf(spec).s, bad = { ...good, over: 'unsold' as const, chosen: null, bid: null } as State, x = { mine: bad, theirs: good, money: 12.3 } as Compared;
-    expect(saved(x)).toContain(good.chosen!.name); expect(saved(x)).toContain(`$${roundTo(good.bid!.headline, 1)}m`); expect(saved(x)).toContain('$12.3m');
-    expect(saved({ ...x, mine: good } as Compared)).toBeNull();
-    expect(playOut(spec, new Map()).s.over).toBe('sold');
+    expect(o!.sold).toBe(false); expect(plain(o!.say)).toMatch(/^There is no deal\. .* numbers were wrong the first time/);
   });
 });

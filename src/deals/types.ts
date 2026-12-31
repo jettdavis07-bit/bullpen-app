@@ -147,7 +147,7 @@ export interface Outcome {
   /** The best this deal could have brought the owner, found by playing it every sensible way. */
   best: { toOwner: number; price: number; days: number };
   /** Every judgment, and how much more or less the owner would have had with the best other choice there, everything else played the same. */
-  judgments: { scene: string; stage: StageId; title: string; did: Rich; instead: Rich | null; money: number; days: number; say: Rich }[];
+  judgments: { scene: string; stage: StageId; title: string; did: Rich; instead: Rich | null; money: number; days: number; say: Rich; /** Without a sale: with the other choice there would have been one, and with this one not, whoever played on. */ saves?: true; /** Without a sale: from here a sensible person would still have sold it, so it was lost later. */ later?: true }[];
   numbers: { right: number; of: number };
   /** Renata's two or three sentences. */
   say: Rich;

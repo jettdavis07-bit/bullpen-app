@@ -4,7 +4,7 @@ import { pegChart } from '~/finance/structure';
 import { $, fact, facts, field, pct, solution, step as work, trap } from '~/drills/kit';
 import { bidFrom, LATE, PASSED_ON, snagCost, takeOff, TRIES, WONDER_LATE } from '../market';
 import { closing as closingOf, costsOf, HELD, heldOf, INSURANCE, pegs, rateOf, UNDERWRITING, wireOf } from '../money';
-import { after, effect, inWords, less, line, owner, saved, them, wordsFor, type State, type Step, type Suit } from '../model';
+import { after, effect, inWords, less, line, owner, them, wordsFor, type State, type Step, type Suit } from '../model';
 import { maybeLeak } from './bids';
 
 /** A runner-up waits this many days for the phone to ring. */
@@ -108,12 +108,16 @@ export const close: Step[] = [
     did: (_, m) => `You ${TERMS[m.picks![0]][0]}.`,
     instead: (_, m) => TERMS[m.picks![0]][1],
     because: ({ at, move, other, mine, money, days: later }) => {
-      const x = at.chosen!, gave = +move.picks![0], said = +other.picks![0], got = inAll(x, gave), instead = inAll(x, said), extra = extension(x, gave), rest = extension(x, said), plan = `Its own plan ended on day ${x.needs}`;
+      const x = at.chosen!, gave = +move.picks![0], said = +other.picks![0], got = inAll(x, gave), instead = inAll(x, said), extra = extension(x, gave), rest = extension(x, said), plan = `${x.name} had planned to be done by day ${x.needs}`;
       if (money > 0.05) return got < instead ? `${plan}, and it was done after ${got} days. With more time it would have signed later, and this time later would have been better by about ${$(money)}. That was luck.`
         : extra ? `${plan}, and it got ${gave} days. It ran out, asked for ${more(extra)}, and had the company to itself for ${got} days in the end. That cost about ${$(money)}.`
         : `${plan}, and it got ${gave} days.${mine.second && !mine.notes.cold && gave > WAITS ? ` By the end ${mine.second.name} had stopped waiting, and the buyer knew it.` : ''} Every week alone made it bolder. That cost about ${$(money)}.`;
       if (extra) return `${plan}, and it got ${gave} days, so it asked for ${more(extra)}. ${got > instead ? 'It made no difference to the money.' : money < -0.05 ? `Giving it ${said} days at once would have cost ${$(-money)}, because every week alone makes a buyer bolder.` : `That was still no longer than ${said} days at once would have been.`}`;
       return `${plan}. ${later < 0 ? `With ${said} days it would have ${rest ? `asked for ${more(rest)} and still been done sooner` : 'been done sooner'}, for the same money.` : 'Less time would have come back as a request for more weeks, and more would have come back as a longer list of demands.'}`;
+    },
+    lost: ({ at, move }, other) => {
+      const x = at.chosen!, gave = +move.picks![0], extra = extension(x, gave);
+      return `${x.name} had planned to be done by day ${x.needs}, and it got ${gave} days${extra ? `, so it asked for ${more(extra)}` : ''}. ${other}`;
     },
   },
   {
@@ -199,6 +203,7 @@ export const close: Step[] = [
       if (at.luck.claim) return `The buyer came back after closing and claimed ${$(at.luck.claim)}. ${at.spec.claim ?? ''} Nobody at the table had known. ${move.picks![0] === 'insurance' ? `${first < 0.05 ? 'The insurer paid it.' : `The insurer paid all of it but the ${$(first)} that had been held back.`}${money < -0.05 ? ` That was worth ${$(-money)} after the price of the policy.` : ''}` : `It came out of the escrow. A policy would have left ${at.spec.client.short} with ${$(Math.max(0, money))} more.`} It could as well have been a year in which nothing turned up.`;
       return move.picks![0] === 'insurance' ? `The policy cost ${$(money)}, and nothing ever turned up. That was luck, and it does not make the policy a mistake. ${at.spec.client.short} had ${$(roundTo(heldOf(b, false) - heldOf(b, true), 1))} more on the day of the closing, and did not have to wait eighteen months for it.` : `Nothing turned up, so all of it came back after eighteen months. That was luck. In about one of these deals in four something does turn up, and then it is paid out of those ${held}.`;
     },
+    lost: (_, other) => `There was no closing, so nothing was ever held back. ${other}`,
   },
   {
     id: 'close.retrade', stage: 'close', title: 'Two days before signing',
@@ -240,10 +245,9 @@ export const close: Step[] = [
     },
     did: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `You offered ${part}, and nothing on top.` : `You ${answered(s, m.picks![0])[0]}.`; },
     instead: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `Offer ${part}, and nothing on top.` : answered(s, m.picks![0])[1]; },
-    tells: true,
-    because: (c) => {
-      const { at, move, other, money, days } = c, how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!, instead = saved(c);
-      if (instead && !(x.proud && how === 'hold')) return instead;
+    lost: ({ at, move }, other) => (at.chosen!.proud && move.picks![0] === 'hold' ? `${at.chosen!.name} says a number once. It asked for what was true and nothing on top, and a no ended it. ${other}` : other),
+    because: ({ at, move, other, money, days }) => {
+      const how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!;
       if (x.proud) return how === 'hold' ? `${x.name} says a number once. It asked for what was true and nothing on top, and a no ended it.${money > 0.05 ? ` That cost about ${$(money)}.` : ''}` : how === 'split' ? `${x.name} had asked for what was true and nothing on top, so there was no middle to meet in. It said so, and you paid all of it three days later.` : `${x.name} asked for ${$(just)}, and all of it was true. There was nothing to argue about, and you did not argue. A no would have ended it.`;
       if (money <= 0.05) return how === 'hold' ? true_ ? `${$(just)} of it was true${moved ? ', because prices had come down' : ''}. The rest was a try, and saying no to that part ${money < -0.05 ? `was worth ${$(-money)}` : 'got half of it back, the same as meeting them in the middle would have'}.` : ready ? `There was nothing behind it. ${at.second!.name} was still there, both sides knew it, and the price stayed where it was.${RARE}` : `There was nothing behind it, and there was also nobody else to sell to. Saying no still got half of it back.`
         : `With nobody else to call, this was as good as any other answer.${days ? ' It was also faster.' : ''}`;

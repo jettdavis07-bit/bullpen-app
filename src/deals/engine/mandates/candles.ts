@@ -48,6 +48,7 @@ const report: Step = {
     if (how === 'own') return money > 0.05 ? `It cost ${$(OWN)} and saved less than that this time.` : 'One set of accountants wrote it all down once. The buyers’ people checked their work and did not start again, and the last buyer needed twelve days less alone with the company.';
     return money > 0.05 ? `${how === 'old' ? 'Nobody trusts a report that is four years old, and it made them wonder why there was no new one.' : 'Every buyer started from an empty page.'} Accountants of our own would have cost ${$(OWN)} and brought the closing ${days < 0 ? `${many(-days, 'day')} closer` : 'no later'}. All in all that was worth about ${$(money)}.` : 'It cost nothing, and this time it did no harm.';
   },
+  lost: ({ move }, other) => `${{ own: `One set of accountants wrote it all down once, for ${$(OWN)}.`, old: 'Nobody trusts a report that is four years old, and it made them wonder why there was no new one.', none: 'Every buyer started from an empty page.' }[move.picks![0]] ?? ''} ${other}`.trim(),
 };
 
 export const candles: Spec = {

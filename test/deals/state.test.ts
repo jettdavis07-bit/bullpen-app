@@ -154,13 +154,15 @@ describe('the words around it', () => {
   });
   it('gives something to say that is true of this deal, in whole sentences', () => {
     for (const moves of [SOLD, KEPT]) {
-      const d = engine.play(concrete, moves), o = outcome([j(2), j(-3, { title: 'Which one?' })], moves === KEPT ? { sold: false } : {}), told = story(d, o), y = d.company.history.at(-1)!.is;
+      const d = engine.play(concrete, moves), o = outcome([j(2), j(-3, { title: 'Which one?', ...(moves === KEPT ? { later: true as const } : {}) })], moves === KEPT ? { sold: false } : {}), told = story(d, o), y = d.company.history.at(-1)!.is;
       expect(told.map((x) => x.head)).toEqual(['What it was', 'A decision that worked', 'A decision you would change']);
       for (const t of [process(d), ...told.map((x) => x.text)]) { expect(problems(t, 'story')).toEqual([]); expect(t).toMatch(/[.?!”]$/); expect(t).not.toMatch(/\.\.|undefined|NaN/); }
       expect(told[0].text).toContain(`$${Number(y.revenue.toFixed(1))}m of revenue`); expect(told[0].text.includes('It did not sell')).toBe(moves === KEPT);
       expect(told[1].text).toMatch(/^\*\*Which one\?\*\* You asked two of them\./); expect(told[2].text).toContain('The better way: ask all four. Fewer buyers');
     }
     expect(story(engine.play(concrete, SOLD), outcome([])).length).toBe(1);
+    // Without a sale a choice only worked if the sale was lost after it.
+    expect(story(engine.play(concrete, KEPT), outcome([j(2), j(-3)], { sold: false })).map((x) => x.head)).toEqual(['What it was', 'A decision you would change']);
     // A deal that never got to final bids has no week for them.
     expect(process(engine.play(concrete, SOLD.slice(0, 8)))).not.toContain('final bids, in week'); expect(process(engine.play(concrete, SOLD))).toContain('final bids, in week');
     expect([ended('Yes'), ended('Yes.'), ended('Yes?'), ended('He said “yes”')]).toEqual(['Yes.', 'Yes.', 'Yes?', 'He said “yes”']);

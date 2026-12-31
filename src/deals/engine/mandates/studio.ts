@@ -47,9 +47,10 @@ const renew: Step = {
   instead: (_, m) => CALLS[m.picks![0]][1],
   because: ({ move, mine, money }) => {
     const how = move.picks![0];
-    if (how === 'now') return money > 0.05 ? `A signed contract settled the question, and six weeks and a few more ears cost more than the question did, about ${$(money)}.${mine.leaked ? ' Word got out.' : ''}` : `Every buyer read a signed contract instead of a date. The 5% was coming off anyway. What you saved was the fear, and that was worth ${$(Math.max(0.1, -money))}.`;
+    if (how === 'now') return money > 0.05 ? `A signed contract settled the question, and six weeks and a few more ears cost more than the question did, about ${$(money)}.${mine.leaked ? ' Word got out.' : ''}` : `Every buyer read a signed contract instead of a date. The 5% was coming off anyway. What you saved was the fear${money < -0.05 ? `, and that was worth ${$(-money)}` : ''}.`;
     return money > 0.05 ? `Buyers knew that a third of the sales could walk out ${how === 'year' ? 'a year later' : 'in June'}, and each of them took something off for it. The studio wanted 5% whatever you did. A signed contract in the book would have been worth about ${$(money)} more.` : 'Buyers took something off for the open question, and settling it first would have cost as much.';
   },
+  lost: ({ move }, other) => (move.picks![0] === 'now' ? `Every buyer read a signed contract instead of a date. ${other}` : `Buyers knew that a third of the sales could walk out ${move.picks![0] === 'year' ? 'a year later' : 'in June'}, and each of them took something off for it. ${other}`),
 };
 
 export const studio: Spec = {

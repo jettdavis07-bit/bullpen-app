@@ -4,7 +4,7 @@ import type { Block } from '~/core/exercise';
 import { $, fact, facts, field, pct, solution, step as work, trap } from '~/drills/kit';
 import { heldAgainst, inFinals, isClose, onTable, raise, ranked, writeFinals } from '../market';
 import { FAILED } from '../money';
-import { after, effect, inState, inWords, line, owner, saved, suit, wordsFor, type State, type Step, type Suit } from '../model';
+import { after, effect, inState, inWords, line, owner, suit, wordsFor, type State, type Step, type Suit } from '../model';
 import { letterOf, maybeLeak, terms } from './bids';
 
 /** Below this the owner makes up his or her own mind about the bids. */
@@ -110,14 +110,16 @@ export const finals: Step[] = [
     },
     did: (s, m) => `You ${PUSHED[m.picks![0] === 'take' && ranked(s).length === 1 ? 'one' : m.picks![0]][0]}.`,
     instead: (s, m) => PUSHED[m.picks![0] === 'take' && ranked(s).length === 1 ? 'one' : m.picks![0]][1],
-    tells: true,
-    because: (x) => {
-      const { at, move, other, mine, money } = x, how = move.picks![0], [a, b] = ranked(at), near = isClose(at), instead = saved(x), gap = !b ? '' : a.last!.worth - b.last!.worth < 0.05 ? 'less than $0.1m' : $(roundTo(a.last!.worth - b.last!.worth, 1));
+    because: ({ at, move, other, money }) => {
+      const how = move.picks![0], [a, b] = ranked(at), near = isClose(at), gap = !b ? '' : a.last!.worth - b.last!.worth < 0.05 ? 'less than $0.1m' : $(roundTo(a.last!.worth - b.last!.worth, 1));
       const proud = [a, b].find((y) => y?.proud);
-      if (instead && !(proud && how === 'push')) return instead;
       if (proud && how === 'push') return `${proud.name} says a number once. Asked again, it left. ${money > 0.05 ? `That cost about ${$(money)}.` : 'In the end it was not missed.'}`;
       if (money <= 0.05) return how === 'push' ? near ? `The two best were ${gap} apart, and both had room. ${money < -0.05 ? `Asking once more was worth ${$(-money)}` : 'This time asking once more changed nothing in the end'}.` : 'Nobody was close behind, and asking did no harm.' : how === 'today' ? `Nobody was close enough to scare ${a.name}, so the promise of an end was worth more to it than another round.` : proud ? `${proud.name} had said final and meant it. Asking again would have lost it.` : 'Asking again would have brought nothing.';
-      return other.picks![0] === 'push' ? `The two best were ${gap} apart, and both had room to go higher. One more round would have brought about ${$(money)}.` : other.picks![0] === 'today' ? `${b ? `${b.name} was ${gap} behind, too far to be felt` : `There was nobody behind ${a.name}`}. Offering ${b ? a.name : 'it'} an end that week, for a better number, would have brought about ${$(money)}.` : mine.over === 'unsold' ? 'It ended the sale.' : `It cost more than it brought, about ${$(money)}.`;
+      return other.picks![0] === 'push' ? `The two best were ${gap} apart, and both had room to go higher. One more round would have brought about ${$(money)}.` : other.picks![0] === 'today' ? `${b ? `${b.name} was ${gap} behind, too far to be felt` : `There was nobody behind ${a.name}`}. Offering ${b ? a.name : 'it'} an end that week, for a better number, would have brought about ${$(money)}.` : `It cost more than it brought, about ${$(money)}.`;
+    },
+    lost: ({ at, move }, other) => {
+      const proud = ranked(at).slice(0, 2).find((y) => y.proud);
+      return proud && move.picks![0] === 'push' ? `${proud.name} says a number once. Asked again, it left. ${other}` : other;
     },
   },
   {
@@ -138,7 +140,7 @@ export const finals: Step[] = [
     then: (s, m) => {
       const said = suit(s, m.picks![0]), own = favorite(s)!, follows = s.trust >= FOLLOWS || own.id === said.id, x = follows ? said : own, who = s.spec.client.short;
       s.notes.followed = follows ? 1 : 0;
-      if (s.told && heldAgainst(s, x.last!.worth, false) < s.told.low * 0.95 && s.trust < SIGNS) { s.over = 'unsold'; s.end = `${who} had been told ${$(s.told.low)} at the least, and would not sign for ${$(x.last!.headline)}.`; return; }
+      if (s.told && heldAgainst(s, x.last!.worth, false) < s.told.low * 0.95 && s.trust < SIGNS) { const { headline, worth } = x.last!; s.over = 'unsold'; s.notes.refused = 1; s.end = `${who} had been told ${$(s.told.low)} at the least, and would not sign for ${$(headline)}${headline >= s.told.low - 0.05 ? `, which is worth about ${$(worth)} once the risk in it is counted` : ''}.`; return; }
       if (!follows) { effect(s, 'trust', -2, () => `${who} listened, thanked you, and chose ${x.name}.`); after(s, 'final.pick:own', () => [owner(s, `I heard you. I am going with ${x.name}.`), line('renata', 'That is what it looks like when they stop believing us. It started long before today.')]); }
       else after(s, `final.pick:${x.id}`, () => [owner(s, `${x.name}, then. Call them before I think about it too long.`)]);
       s.chosen = x; x.state = 'chosen'; s.bid = { ...x.last! };
@@ -148,11 +150,14 @@ export const finals: Step[] = [
     },
     did: (s, m) => `You told ${s.spec.client.short} to take ${suit(s, m.picks![0]).name}.`,
     instead: (s, m) => `Tell ${s.spec.client.short} to take ${suit(s, m.picks![0]).name}.`,
-    tells: true,
+    lost: ({ at, move, mine }, other) => {
+      const who = at.spec.client.short;
+      if (mine.notes.refused) return `${mine.end} ${other}`;
+      return mine.notes.followed || !mine.chosen ? other : `${who} did not follow you${mine.chosen.id === move.picks![0] ? '' : `, and chose ${mine.chosen.name}`}. ${other}`;
+    },
     because: ({ at, move, other, mine, theirs, money }) => {
       const x = suit(at, move.picks![0]), y = suit(at, other.picks![0]), who = at.spec.client.short;
-      if (!mine.notes.followed && mine.over !== 'unsold') return `${who} did not follow it and chose ${mine.chosen?.name ?? 'nobody'}, so what you said here changed nothing.`;
-      if (mine.over === 'unsold') return mine.end;
+      if (!mine.notes.followed) return `${who} did not follow it and chose ${mine.chosen?.name ?? 'nobody'}, so what you said here changed nothing.`;
       const more = ranked(at).find((z) => z.last!.worth > x.last!.worth && z.certain < at.luck.close);
       if (money <= 0.05) return mine.notes.fell ? `${x.name} fell through, and nothing else would have done better.` : `No other offer would have left ${who} with more money.${theirs.notes.fell && theirs.chosen ? ` ${y.name} could not have finished, and it would have ended with ${theirs.chosen.name} after all, for less.` : ''}${more && more.id !== y.id ? ` ${more.name} had offered more, and it would not have been able to finish.` : ''}${mine.chosen && !mine.chosen.keeps ? ` Set that next to what ${at.spec.client.he} asked for on the first day, and to what ${mine.chosen.name} would do with the company. ${mine.chosen.promise}` : ''}`;
       if (mine.notes.fell) return `${x.name} could not finish. You had given it odds of ${pct(x.certain, 0)}, and this time the other ${pct(roundTo(1 - x.certain, 4), 0)} came up. ${y.name} would have left ${who} with ${$(money)} more.`;

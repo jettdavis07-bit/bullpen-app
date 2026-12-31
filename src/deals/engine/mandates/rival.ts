@@ -59,6 +59,7 @@ const files: Step = {
     if (money <= 0.05) return 'In the end the company went to somebody else for as much, so it made no difference.';
     return how === 'all' ? `With the files in its hands it no longer needed the company. It asked for the price list before the accounts, and it brought seven people from sales. That was on the page. Giving a competitor your prices before the closing can also break antitrust law. It cost about ${$(money)}.` : `It was real, and it could not pay for what it was not allowed to see. Five outsiders could have told it what the prices come to without telling it whose they are. That would have been worth about ${$(money)}.`;
   },
+  lost: ({ move }, other) => `${{ all: 'It asked for the price list before the accounts, and it brought seven people from sales. That was on the page. Giving a competitor your prices before the closing can also break antitrust law.', clean: 'Outsiders gave it the prices without the names. People call them a clean team. Until the day of the closing the two are competitors, and antitrust law does not let competitors show each other their prices.' }[move.picks![0]] ?? 'It could not pay for what it was not allowed to see.'} ${other}`,
 };
 
 export const rival: Spec = {

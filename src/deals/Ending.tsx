@@ -110,10 +110,17 @@ const money = (v: number, sign = false): string => `${v <= -0.05 ? '-' : sign &&
 
 // ------------------------------------------------------------------------------------------------ what each judgment was worth
 
+/** What to make of the costs in a deal that fell apart: how many of them would have saved it alone. */
+function alone(costs: Judgment[]): string {
+  const n = costs.filter((j) => j.saves).length;
+  if (!n) return 'Do not add these up. None of them would have saved the deal alone.';
+  return n === costs.length ? 'Do not add these up, because any one of them could have saved the deal.' : `Do not add these up. ${cap(count(n))} of them could have saved the deal alone.`;
+}
+
 /**
  * A waterfall lying on its side. The line is how it ended. What a better choice would have added runs to the right of it, one after the other, up to the best sale
  * there could have been. What a choice brought over the best other one is to the left. Each row opens to say what was done and why it came out that way.
- * Without a sale any one of them might have saved it, so there every bar starts at the line.
+ * Without a sale they do not add up, so there every bar starts at the line, and the ones that would have saved it are marked.
  */
 function Judged({ x, owners, onBack }: { x: Outcome; owners: string; onBack(scene: string): void }) {
   const { costs, sum: cost, most, more, rest } = gap(x), gains = x.judgments.map((j) => Math.max(0, -j.money)).sort((a, b) => b - a), right = Math.max(more, x.sold ? cost : (most?.money ?? 0), 0.1);
@@ -137,7 +144,7 @@ function Judged({ x, owners, onBack }: { x: Outcome; owners: string; onBack(scen
             <details class={`deal-judgment${j === most ? ' is-most' : ''}`} open={j === most || (!most && j === x.judgments[0])}>
               <summary>
                 <Icon name="right" size={16} />
-                <span class="deal-judgment-name"><h3>{j.title}</h3><small>{STAGES[stageAt(j.stage)].name}</small>{j === most && costs.length > 1 && <mark>Cost the most</mark>}</span>
+                <span class="deal-judgment-name"><h3>{j.title}</h3><small>{STAGES[stageAt(j.stage)].name}</small>{j.saves ? <mark>Could have saved it</mark> : j === most && costs.length > 1 && <mark>Cost the most</mark>}</span>
                 <span class="deal-worth" aria-hidden="true">{lines}{bar(j)}</span>
                 <span class="deal-judgment-sum">{worth(j)}</span>
               </summary>
@@ -150,7 +157,7 @@ function Judged({ x, owners, onBack }: { x: Outcome; owners: string; onBack(scen
           </li>
         ))}
       </ol>
-      <p class="deal-judged-how">{!costs.length ? (more > 0 ? `No single change would have brought more. Several together would have, up to ${say(more, 'usdm')}.` : 'No single change would have brought more.') : !x.sold ? `${more > 0 ? `Played the best way all through, ${owners} would have had ${say(more, 'usdm')} more than the company is worth now. ` : ''}${costs.length > 1 ? 'Do not add these up, because any one of them could have saved the deal. ' : ''}Going back to one of them keeps everything before it as it was.` : more > 0 && rest ? `Played the best way all through, the sale comes to ${say(more, 'usdm')} more. That is ${say(Math.abs(rest), 'usdm')} ${rest > 0 ? 'more' : 'less'} than ${costs.length > 1 ? 'these added up' : 'that one alone'}, because one choice changes what the others are worth.` : 'Going back to one of them keeps everything before it as it was.'}</p>
+      <p class="deal-judged-how">{!costs.length ? (more > 0 ? `No single change would have brought more. Several together would have, up to ${say(more, 'usdm')}.` : 'No single change would have brought more.') : !x.sold ? `${more > 0 ? `Played the best way all through, ${owners} would have had ${say(more, 'usdm')} more than the company is worth now. ` : ''}${costs.length > 1 ? `${alone(costs)} ` : ''}Going back to one of them keeps everything before it as it was.` : more > 0 && rest ? `Played the best way all through, the sale comes to ${say(more, 'usdm')} more. That is ${say(Math.abs(rest), 'usdm')} ${rest > 0 ? 'more' : 'less'} than ${costs.length > 1 ? 'these added up' : 'that one alone'}, because one choice changes what the others are worth.` : 'Going back to one of them keeps everything before it as it was.'}</p>
     </section>
   );
 }

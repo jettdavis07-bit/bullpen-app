@@ -5,8 +5,9 @@ import type { Block, ChartSpec } from '~/core/exercise';
 import { dateOf } from '../dates';
 import { fundPays, pastDealsOf, peersOf, usualEbitda, type PastDeal } from '~/finance/company';
 import { $, fact, facts, field, pct, solution, step as work, trap, x as times } from '~/drills/kit';
+import { heldAgainst } from '../market';
 import { costsOf, rateOf } from '../money';
-import { after, effect, inWords, line, saved, wordsFor, type Base, type State, type Step } from '../model';
+import { after, effect, inWords, line, wordsFor, type Base, type State, type Step } from '../model';
 
 interface Range { low: number; high: number; from: 'deals' | 'peers'; /** The sales that count. */ counts: readonly PastDeal[]; /** Sales that lenders pushed for, which do not. */ forced: number }
 const ranges = new WeakMap<Base, Range>();
@@ -129,14 +130,18 @@ export const pitch: Step[] = [
     },
     did: (_, m) => `You said ${$(m.values!.low)} to ${$(m.values!.high)}.`,
     instead: (_, m) => `Say ${$(m.values!.low)} to ${$(m.values!.high)}.`,
-    tells: true,
-    because: (x) => {
-      const { at, move, mine, theirs, money } = x, { low } = move.values!, best = Math.max(0, ...mine.suits.map((y) => y.last?.worth ?? y.first?.worth ?? 0)), who = at.spec.client.short, other = saved(x);
-      if (other && best >= low) return other;
+    because: ({ at, move, mine, theirs, money }) => {
+      const { low } = move.values!, best = Math.max(0, ...mine.suits.map((y) => y.last?.worth ?? y.first?.worth ?? 0)), who = at.spec.client.short;
       if (Math.abs(money) < 0.05) return best >= low ? 'The offers came in at or above the low end, so nobody had to explain anything. Another number would have brought the same money.' : `The offers came in below ${$(low)}. ${who} was disappointed and still listened, because the rest of the work was good.`;
       if (money > 0 && best >= low) return `The number did no harm by itself. With another one ${who} would have stopped following advice by the end, and this time that would have been better by about ${$(money)}. That says more about the advice than about the number.`;
-      if (money > 0) return mine.over === 'unsold' ? `${who} had been told ${$(low)} at the least, and would not sign for less. The number that won the mandate lost the sale.` : `The offers came in below the ${$(low)} you had named. ${who} stopped following advice after that, and it cost about ${$(money)}.`;
+      if (money > 0) return `The offers came in below the ${$(low)} you had named. ${who} stopped following advice after that, and it cost about ${$(money)}.`;
       return `With another number, ${who} would have stopped listening by the end, and had about ${$(-money)} less. ${theirs.over === 'unsold' ? 'There would have been no sale.' : ''}`.trim();
+    },
+    lost: ({ at, move, mine, own, theirs }, other) => {
+      const { low } = move.values!, who = at.spec.client.short, sold = theirs?.over === 'sold', offers = mine.suits.flatMap((y) => (y.last ? [heldAgainst(mine, y.last.worth, false)] : y.first ? [heldAgainst(mine, y.first.worth, true)] : []));
+      if (mine.notes.refused) return `${who} had been told ${$(low)} at the least, and would not sign for less. ${sold && own.over === 'unsold' ? 'The number that won the mandate lost the sale. ' : ''}${other}`;
+      if (!offers.length) return other;
+      return Math.max(...offers) < low ? `The offers came in below ${$(low)}, and ${who} believed you less after that. ${other}` : sold ? other : `The offers came in at or above the low end, so the number did no harm by itself. ${other}`;
     },
   },
 ];

@@ -7,7 +7,7 @@ import type { Year } from '~/finance/types';
 import { $, fact, facts, field, solution, step as work, trap, x as times } from '~/drills/kit';
 import { overOf, underOf } from '../market';
 import type { Move } from '../../types';
-import { effect, after, line, owner, wordsFor, type Extra, type State, type Step } from '../model';
+import { effect, after, inWords, line, owner, wordsFor, type Extra, type State, type Step } from '../model';
 
 /** One year as a small company prints it, rounded so that the page adds up. */
 export function statement(y: Year): { label: string; revenue: number; goods: number; overhead: number; ebitda: number; da: number; interest: number; other: number; tax: number; net: number } {
@@ -27,6 +27,11 @@ const listPage = (xs: readonly Extra[], books: number): Block => ({ type: 'table
 export const named = (xs: readonly Extra[]): string => list(xs.map((x) => x.short ?? x.what.replace(/^./, (c) => c.toLowerCase())));
 /** Whether a careful buyer lets a line stand. */
 const fair = (x: Extra): boolean => x.accepted > 0;
+/** The lines the person put in that do not stand, and the ones left out that would have. */
+const slips = (s: State): { over: Extra[]; under: Extra[] } => ({ over: s.base.extras.filter((x) => s.kept.includes(x.id) && !fair(x)), under: s.base.extras.filter((x) => !s.kept.includes(x.id) && fair(x)) });
+/** Both of them in words. The lines are named while there are one or two, because the page lists all of them right above. */
+const unseen = (xs: readonly Extra[]): string => (xs.length > 2 ? `You left out ${inWords(xs.length)} lines that were real` : `You left out ${named(xs)}. ${xs.length > 1 ? 'Those were' : 'That was'} real`) + ', and nobody pays for a line they have never seen';
+const taken = (s: State, xs: readonly Extra[]): string => `The accountants took ${$(overOf(s))} out, for ${xs.length > 2 ? `${inWords(xs.length)} of the lines you put in` : named(xs)}`;
 const split = (s: State, picks: readonly string[] = []): { inn: Extra[]; out: Extra[] } => ({ inn: s.base.extras.filter((x) => picks.includes(x.id)), out: s.base.extras.filter((x) => !picks.includes(x.id)) });
 
 export const call: Step[] = [
@@ -102,14 +107,23 @@ export const call: Step[] = [
     },
     did: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'You left out the whole list.' : !out.length ? 'You put in the whole list.' : `You put in ${named(inn)}, and left out ${named(out)}.`; },
     instead: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'Leave out the whole list.' : !out.length ? 'Put in the whole list.' : `Put in ${named(inn)}, and leave out ${named(out)}.`; },
-    because: ({ at, mine, theirs, money }) => {
-      const over = at.base.extras.filter((x) => mine.kept.includes(x.id) && !fair(x)), under = at.base.extras.filter((x) => !mine.kept.includes(x.id) && fair(x)), m = times(at.base.multiple);
+    because: ({ mine, theirs, money, at }) => {
+      const { over, under } = slips(mine), m = times(at.base.multiple);
       if (money <= 0.05) return !over.length && !under.length ? 'Everything you put in stood. The accountants went down the list and took nothing off, so nobody started to wonder.' : 'It made no difference to the owner in the end.';
       const said = [
-        ...(under.length ? [`You left out ${named(under)}. That was real, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
-        ...(over.length ? [`The accountants took ${$(overOf(mine))} out, for ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
+        ...(under.length ? [`${unseen(under)}: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
+        ...(over.length ? [`${taken(mine, over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
       ];
       return `This cost the owner about ${$(money)}. ${said.join(' ') || `With the other list the deal went to ${theirs.chosen?.name ?? 'nobody'}.`}`;
+    },
+    lost: ({ mine }, other) => {
+      const { over, under } = slips(mine), read = mine.notes.foundOn !== undefined;
+      return [
+        ...(under.length ? [`${unseen(under)}.`] : []),
+        ...(read && over.length ? [`${taken(mine, over)}.`] : []),
+        ...(read && !over.length && !under.length ? ['Everything you put in stood. The accountants went down the list and took nothing off.'] : []),
+        other,
+      ].join(' ');
     },
   },
 ];

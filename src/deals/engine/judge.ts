@@ -5,7 +5,7 @@
  */
 import { roundTo } from '~/core/num';
 import type { Move, Outcome } from '../types';
-import { saved, type Compared, type Spec, type State, type Step } from './model';
+import { without, type Fell, type Spec, type State, type Step } from './model';
 import { has } from './money';
 import { copy, fits, run, stepsOf, type Chooser, type Fork } from './run';
 
@@ -55,20 +55,21 @@ function forks(spec: Spec, moves: Moves): { all: Fork[]; seen: Seen } {
   return { all, seen };
 }
 
-/** For a verdict, and not for the search: whose moves are played on, what is left out on the other side, and what the sale brought. */
-interface Verdict { seen: Seen; less(p: Play): number; sold: number }
+/** For a verdict, and not for the search: whose moves are played on, how it ended, and the person’s own side for a comparison with another play. */
+interface Verdict { seen: Seen; mine: Play; own(p: Play): Play }
 interface Other { move: Move; play: Play; s: State; money: number }
-/** The best other choice in one scene, with everything else played the same. In a verdict, a way that sells nothing is never better than a sale: the company the owner keeps is worth something, but there would have been no deal. */
-function bestOther(spec: Spec, moves: Moves, fork: Fork, verdict?: Verdict): Other | null {
+/** The best other choice in one scene, with everything else played the same, and whether any of them sells the company. In a verdict, a way that sells nothing is never better than one that sells: the company the owner keeps is worth something, but there would have been no deal. */
+function bestOther(spec: Spec, moves: Moves, fork: Fork, verdict?: Verdict): { best: Other | null; sells: boolean } {
   const mine = moves.get(fork.step.id), was = mine && key(mine);
-  let best: Other | null = null;
+  let best: Other | null = null, sells = false;
   for (const move of fork.step.tries!(fork.s)) {
     if (key(move) === was || !fits(fork.step, fork.s, move)) continue;
-    const play = branch(spec, moves, fork, move, verdict?.seen), other: Other = { move, play, s: play.s, money: play.money - (verdict?.less(play) ?? 0) };
-    if (verdict && play.s.over === 'unsold' && other.money > verdict.sold) continue;
+    const play = branch(spec, moves, fork, move, verdict?.seen), own = verdict?.own(play), other: Other = { move, play, s: play.s, money: own ? play.money - own.money + verdict!.mine.money : play.money };
+    sells ||= play.s.over === 'sold';
+    if (own && play.s.over === 'unsold' && (own.s.over === 'sold' || verdict!.mine.s.over === 'sold') && other.money > verdict!.mine.money) continue;
     if (!best || better(other, best)) best = other;
   }
-  return best;
+  return { best, sells };
 }
 
 /** Climbs from where it starts, one judgment at a time, until no single change helps. */
@@ -77,7 +78,7 @@ function climb(spec: Spec, from: readonly Move[]): Play {
   for (let round = 0; round < 6; round++) {
     const before = now;
     for (const { id } of stepsOf(spec)) {
-      const fork = all.find((x) => x.step.id === id), other = fork && bestOther(spec, moves, fork);
+      const fork = all.find((x) => x.step.id === id), other = fork && bestOther(spec, moves, fork).best;
       if (!fork || !other || !better(other, now)) continue;
       const early = now.moves.slice(0, now.moves.findIndex((m) => m.scene === id));
       now = { ...other.play, moves: [...early, ...other.play.moves] }; moves = mapped(now.moves); all = forks(spec, moves).all;
@@ -98,22 +99,24 @@ export function bestOf(spec: Spec): Play {
 }
 
 export function judgments(spec: Spec, moves: readonly Move[], mine: Play): Outcome['judgments'] {
-  const all = mapped(moves), rows: Outcome['judgments'] = [], { all: places, seen } = forks(spec, all), order = stepsOf(spec).map((x) => x.id), after = new Map<string, number>();
-  /** What the person’s own play would have gained with a sensible person playing on from the same scene. */
-  const less = ({ turned }: Play): number => {
-    if (!turned) return 0;
-    if (!after.has(turned)) { const from = order.indexOf(turned); after.set(turned, playOut(spec, new Map([...all].filter(([id]) => order.indexOf(id) < from))).money - mine.money); }
-    return after.get(turned)!;
+  const all = mapped(moves), rows: Outcome['judgments'] = [], { all: places, seen } = forks(spec, all), order = stepsOf(spec).map((x) => x.id), after = new Map<string, Play>();
+  /** The person’s own play as it is held against another one: with a sensible person playing on from the same scene. */
+  const own = ({ turned }: Play): Play => {
+    if (!turned) return mine;
+    const from = order.indexOf(turned), found = after.get(turned) ?? playOut(spec, new Map([...all].filter(([id]) => order.indexOf(id) < from)));
+    after.set(turned, found);
+    return found;
   };
-  const verdict: Verdict = { seen, less, sold: mine.s.over === 'unsold' ? Infinity : mine.money };
+  const verdict: Verdict = { seen, mine, own }, lost = mine.s.over === 'unsold';
   for (const fork of places) {
     const { step, s } = fork, move = all.get(step.id);
     if (!move) continue;
-    const other = bestOther(spec, all, fork, verdict), money = other ? roundTo(other.money - mine.money, 1) : 0, days = other ? Math.round(other.s.day - mine.s.day) : 0;
-    const pair: Compared | null = other && { at: s, move, other: other.move, mine: mine.s, theirs: other.s, money, days };
+    const { best: other, sells } = bestOther(spec, all, fork, verdict), money = other ? roundTo(other.money - mine.money, 1) : 0, days = other ? Math.round(other.s.day - mine.s.day) : 0;
+    const fell: Fell = { at: s, move, mine: mine.s, own: other ? own(other.play).s : mine.s, ...(other ? { theirs: other.s } : {}), money, sells };
     rows.push({
-      scene: step.id, stage: step.stage, title: step.title, did: step.did?.(s, move) ?? '', instead: other && (money || days) ? step.instead?.(s, other.move) ?? null : null, money, days,
-      say: pair ? (step.tells ? null : saved(pair)) ?? step.because?.(pair) ?? '' : 'Nothing else would have brought more.',
+      scene: step.id, stage: step.stage, title: step.title, did: step.did?.(s, move) ?? '', instead: other && (money || (days && !(lost && other.s.over === 'unsold'))) ? step.instead?.(s, other.move) ?? null : null, money, days,
+      say: lost ? step.lost?.(fell, without(fell)) ?? without(fell) : other ? step.because?.({ at: s, move, other: other.move, mine: mine.s, theirs: other.s, money, days }) ?? '' : 'Nothing else would have brought more.',
+      ...(lost && fell.own.over === 'sold' ? { later: true as const } : lost && money > 0 && other!.s.over === 'sold' ? { saves: true as const } : {}),
     });
   }
   return rows;

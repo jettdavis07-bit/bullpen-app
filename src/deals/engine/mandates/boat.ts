@@ -52,9 +52,10 @@ const talker: Step = {
   because: ({ move, other, money }) => {
     const how = move.picks![0];
     if (how === 'stan') return money > 0.05 ? `Everybody liked him, and he told them things nobody had asked about. An accountant who hears about a second boat looks for a third. That cost about ${$(money)}.` : 'He told them things nobody had asked about, and this time it did no harm.';
-    if (how === 'karen') return money > 0.05 ? `Her answers were better. What it did to Stan was worse, and he stopped listening to you later on. That cost about ${$(money)}.` : `Short answers to the questions that were asked. The accountants found nothing new to wonder about, and that was worth ${$(Math.max(0.1, -money))}.`;
+    if (how === 'karen') return money > 0.05 ? `Her answers were better. What it did to Stan was worse, and he stopped listening to you later on. That cost about ${$(money)}.` : `She gave short answers to the questions that were asked, and the accountants found nothing new to wonder about.${money < -0.05 ? ` That was worth ${$(-money)}.` : ''}`;
     return money > 0.05 ? `It was fair to both of them, and it was slower and longer than it had to be. ${other.picks![0] === 'karen' ? 'Karen alone' : 'Stan alone'} would have been worth about ${$(money)} more.` : 'He told the stories, she gave the numbers, and nobody left with a new question.';
   },
+  lost: ({ move }, other) => `${{ stan: 'He told them things nobody had asked about, and an accountant who hears about a second boat looks for a third.', karen: 'She gave short answers to the questions that were asked, and the accountants found nothing new to wonder about.', both: 'He told the stories, she gave the numbers, and nobody left with a new question.' }[move.picks![0]] ?? ''} ${other}`.trim(),
 };
 
 export const boat: Spec = {

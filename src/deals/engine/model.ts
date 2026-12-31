@@ -3,7 +3,7 @@
  * A deal is a list of steps. Each one shows a scene and says what a move does to the state. Nothing here has an opinion about what a good move is.
  */
 import type { Rich } from '~/core/exercise';
-import { list } from '~/core/fmt';
+import { list, many } from '~/core/fmt';
 import { clamp, roundTo } from '~/core/num';
 import { $ } from '~/drills/kit';
 import type { Buyer, Worth } from '~/finance/company';
@@ -259,10 +259,10 @@ export interface Step {
   /** What a move was, said after "You". And the same thing said as advice. */
   did?(s: State, m: Move): Rich;
   instead?(s: State, m: Move): Rich;
-  /** Why it was worth what it was worth. `money` is what the other choice would have added for the owner. */
+  /** Why it was worth what it was worth, when there was a sale. `money` is what the other choice would have added for the owner. */
   because?(x: Compared): Rich;
-  /** Those words also fit a deal that fell apart. Otherwise `saved` says what the other choice would have done for it. */
-  tells?: boolean;
+  /** The same for a deal that fell apart. `other` is what `without` says about the best other choice, and it stands alone where this is left out. */
+  lost?(x: Fell, other: string): Rich;
 }
 
 /** Two plays of the same deal that differ in one move. */
@@ -277,13 +277,28 @@ export interface Compared {
   money: number;
   days: number;
 }
+/** One choice in a deal that fell apart, next to the best other one. There may be no other one. */
+export interface Fell {
+  at: State;
+  move: Move;
+  mine: State;
+  /** The person’s own side as it was compared: `mine`, or how it ends when a sensible person plays on from the scene where one had to on the other side. */
+  own: State;
+  theirs?: State;
+  money: number;
+  /** Some other choice here would have ended in a sale, at whatever price. */
+  sells: boolean;
+}
 
 export const clone = (s: Suit): Suit => ({ ...s });
-/** What another choice would have done for a deal that fell apart. A better price has nothing to do with it: there would have been one. Null when that is not what happened. */
-export function saved({ mine, theirs, money }: Compared): string | null {
-  if (mine.over !== 'unsold' || theirs.over !== 'sold') return null;
-  const { short: who } = mine.spec.client, better = `about ${$(Math.max(0, money))} more than a company that nobody bought is worth`;
-  return `It would have ended in a sale, to ${theirs.chosen!.name} for ${$(theirs.bid!.headline)}.${money > 0.05 ? ` ${who} would have had ${better}.` : ''}`;
+/** What the best other choice would have done for a deal that fell apart. */
+export function without({ mine, own, theirs, money, sells }: Fell): string {
+  const { short: who } = mine.spec.client, same = Math.abs(money) <= 0.05, by = `about ${$(Math.abs(money))} ${money > 0 ? 'more' : 'less'}`;
+  // A sensible person would still have sold it from there. So the sale was lost later, and the choice is worth what it changes between two sales.
+  if (own.over === 'sold') return `The sale was lost later. Had the rest gone well, ${theirs?.over !== 'sold' ? 'this choice would still have led to one, and the other one would not' : same ? 'this would have made no difference' : `the ${money > 0 ? 'better' : 'other'} choice here would have brought ${who} ${by}`}.`;
+  if (theirs?.over === 'sold') return `The ${money > 0 && !same ? 'better' : 'other'} choice would have ended in a sale, to ${called(theirs.chosen!)} for ${$(theirs.bid!.headline)}${same ? `, and left ${who} with as much as a company that nobody bought is worth` : `. ${who} would have had ${by} than a company that nobody bought is worth`}.`;
+  const n = theirs ? Math.round(theirs.day - own.day) : 0, clock = !!mine.spec.hurdle && n !== 0 && n < 0 === money > 0;
+  return `${sells ? 'Another choice here would have ended in a sale, for less than the company is worth unsold.' : 'No other choice here would have saved the sale.'}${same ? '' : clock ? ` The best other one would have ${n < 0 ? 'been over' : 'taken'} ${many(Math.abs(n), 'day')} ${n < 0 ? 'sooner' : 'longer'}. A fund counts every day, so ${who} would have had ${by}.` : ` The best other one would have left ${who} with ${by}.`}`;
 }
 
 /** Something changed, and why. */

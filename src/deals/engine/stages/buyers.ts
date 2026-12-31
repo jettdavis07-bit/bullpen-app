@@ -83,7 +83,8 @@ export const buyers: Step[] = [
       const missed = at.suits.filter((x) => other.picks!.includes(x.id) && !move.picks!.includes(x.id)), extra = at.suits.filter((x) => move.picks!.includes(x.id) && !other.picks!.includes(x.id)), won = missed.find((x) => x.id === theirs.chosen?.id);
       const fell = mine.notes.fell ? extra.find((x) => /^It could not finish/.test(String(suit(mine, x.id).why ?? ''))) : undefined;
       if (fell && money > 0.05) return `${fell.name} could not finish, and by then the others had cooled down. Without it the owner would have had about ${$(money)} more.`;
-      if (money <= 0.05) return `No other list would have brought more. ${mine.leaked ? 'Word got out all the same.' : mine.suits.some((x) => x.last) ? `The offers came from ${names(mine.suits.filter((x) => x.last))}, and that was enough to keep each of them honest.` : 'No final offer came in, and another list would not have changed that.'}`;
+      const bids = mine.suits.filter((x) => x.last);
+      if (money <= 0.05) return `No other list would have brought more. ${mine.leaked ? 'Word got out all the same.' : bids.length > 1 ? `The offers came from ${names(bids)}, and that was enough to keep each of them honest.` : `The one offer came from ${names(bids)}.`}`;
       if (mine.leaked && !theirs.leaked) return `Word got out, and it cost the owner about ${$(money)}. ${extra.length ? `Without ${names(extra)} on the list it would have stayed inside.` : 'A shorter list would have kept it inside.'}`;
       if (won) return `You did not call ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `With ${names(missed)} in the race too, the others would have had one more reason to go higher. That was worth about ${$(money)}.`;
@@ -91,5 +92,6 @@ export const buyers: Step[] = [
       if (own) return `${own.name} was on the list, and in the end it got the company. Without it the owner would have had about ${$(money)} more. The list only made that possible, and it was decided later.`;
       return `${cap(names(extra))} brought no offer worth having and one more way for things to go wrong. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
     },
+    lost: ({ mine }, other) => (mine.leaked ? `Word got out on the way, and every name on a list is one more person who can talk. ${other}` : other),
   },
 ];

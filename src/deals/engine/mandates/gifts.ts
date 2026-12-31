@@ -69,6 +69,7 @@ const shape: Step = {
     if (how === 'swap') return money > 0.05 ? `You sold a promise for less than it turned out to be worth, about ${$(money)} less. With odds of 62% on a goal that anybody can count, that was the price of being sure.` : 'You took less and got all of it. A later part tied to EBITDA would have paid nothing.';
     return money > 0.05 ? `The later part was tied to a number that the buyer could move, and it paid nothing. ${other.picks![0] === 'goal' ? 'Tied to the gifts it had odds near 62%, and this time it would have been paid' : 'All of it at closing would have been smaller and safer'}, and the owners would have ${$(money)} more. Over many real deals, sellers have been paid about a fifth of the most that their later parts could have brought.` : 'The later part was a gamble, and leaving it alone cost nothing this time.';
   },
+  lost: ({ move }, other) => `${{ goal: 'It was worth asking. Gifts can be counted, and a buyer can move costs around.', swap: 'A smaller sum that is certain is easier to hold against another offer.' }[move.picks![0]] ?? 'The later part stayed tied to a number that the buyer can move.'} ${other}`,
 };
 
 export const gifts: Spec = {

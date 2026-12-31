@@ -86,8 +86,14 @@ export const meetings: Step[] = [
     instead: (_, m) => HELD_TO[m.picks![0]][1],
     because: ({ at, move, other, mine, money }) => {
       const { cut: c, fair, name } = at.spec.challenge, price = (e: number): string => $(roundTo(e * at.base.multiple, 1)), how = move.picks![0];
-      if (fair < 0.01) return how === 'hold' ? `They had no case on ${name}, and the file said so. Giving in would have taken ${price(c)} off every offer for nothing.` : money > 0.05 ? `They had no case on ${name}. The file in the drawer proved it, and it stayed in the drawer. That cost the owner about ${$(money)}.` : `They had no case on ${name}, and it was given away all the same. ${mine.over === 'unsold' ? 'There was no sale in the end, so it changed nothing.' : 'This time it cost nothing, because another buyer set the price.'}`;
+      if (fair < 0.01) return how === 'hold' ? `They had no case on ${name}, and the file said so. Giving in would have taken ${price(c)} off every offer for nothing.` : money > 0.05 ? `They had no case on ${name}. The file in the drawer proved it, and it stayed in the drawer. That cost the owner about ${$(money)}.` : `They had no case on ${name}, and it was given away all the same. This time it cost nothing, because another buyer set the price.`;
       return how === 'hold' ? money > 0.05 ? `They were ${fair < c ? 'half ' : ''}right about ${name}. Arguing for a week over ${$(fair)} did not save it, and it made them look harder at the rest. That cost about ${$(money)}.` : `They were ${fair < c ? 'half ' : ''}right about ${name}, and holding on did little harm this time.` : money > 0.05 ? `${how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it.` : other.picks![0] === 'hold' ? (fair < c ? 'The file was better than you gave it credit for.' : 'They were right, and this time arguing about it would have ended better, because of what came after it.') : 'They were right, and doing it by halves left them wondering.'} It cost about ${$(money)}.` : how === 'split' && fair < c ? `They were half right about ${name}, and they got the half that was true. Agreeing at once kept them from looking for the next thing.` : how === 'give' && fair < c ? `They were half right about ${name}, and you gave them all of it. This time that cost nothing.` : `They were right about ${name}. Saying so at once kept them from looking for the next thing.`;
+    },
+    lost: ({ at, move }, other) => {
+      const { cut: c, fair, name } = at.spec.challenge, how = move.picks![0];
+      if (fair < 0.01) return `They had no case on ${name}${how === 'hold' ? ', and the file said so' : '. The file in the drawer proved it, and it stayed in the drawer'}. ${other}`;
+      if (fair < c) return `They were half right about ${name}${how === 'hold' ? ', so the file could win only half of the argument' : how === 'split' ? ', and they got the half that was true' : ', and you gave them all of it'}. ${other}`;
+      return `They were right about ${name}${how === 'hold' ? ', and a week of arguing could not change that' : how === 'split' ? ', and half an answer left them wondering' : '. Saying so at once kept them from looking for the next thing'}. ${other}`;
     },
   },
   {
@@ -161,6 +167,12 @@ export const meetings: Step[] = [
       if (how === 'more') return `There were never ${inWords(n + 2)}, and people in this business can count. ${money > 0.05 ? `Wondering what else had been rounded up took about ${$(money)} off the price.` : 'It did no harm to the money this time. It did to the trust.'}`;
       if (how === 'truth') return n - 1 > usual ? `${inWords(n, true)} buyers were left, more than each of them had guessed. Hearing it made all of them reach further. It was Renata’s call to make, though. Most banks never give the number, because once it has been said, silence in the next sale sounds like a small one. ${money > 0.05 ? odd : money < -0.05 ? `This time silence would have brought ${$(-money)} less.` : 'This time silence would have brought as much.'}` : n - 1 < usual ? `They had been guessing that there were more. Hearing the real number let them relax, and ${money > 0.05 ? `that cost about ${$(money)}` : 'this time that cost nothing'}.` : 'The real number was what they had guessed, so saying it changed nothing.';
       return money > 0.05 && (lie || n - 1 <= usual) ? `Saying nothing was right. ${odd}` : money > 0.05 ? `There were ${inWords(n)}, more than each of them had guessed. The truth was the better sales pitch here, by about ${$(money)}. Most banks would still have said what you said, because an answer that is always the same gives nothing away.` : money < -0.05 ? `They guessed that ${usual === 1 ? 'one other was' : 'two others were'} in it and bid that way. ${lie ? `A larger number would have cost the owner ${$(-money)} once they had compared notes, and the real one would have cost more than that.` : `The real number would have cost the owner ${$(-money)}.`}` : 'They guessed about right, so it did not matter.';
+    },
+    lost: ({ at, move }, other) => {
+      const n = inState(at, 'visiting').length, how = move.picks![0], usual = reckons(n);
+      if (how === 'more') return `There were never ${inWords(n + 2)}, and people in this business can count. ${other}`;
+      if (how === 'quiet') return `An answer that is always the same gives nothing away. ${other}`;
+      return `${n - 1 > usual ? `${inWords(n, true)} buyers were left, more than each of them had guessed, so the real number made them reach further.` : n - 1 < usual ? 'They had been guessing that there were more, and the real number let them relax.' : 'The real number was what they had guessed.'} ${other}`;
     },
   },
 ];

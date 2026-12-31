@@ -58,6 +58,7 @@ const pace: Step = {
     return how === 'wait' ? `Nobody knew where oil would go, and that is the point. Waiting is a bet, and it was ${mine.spec.client.short}’s money on the table. The final offers came at ${at(mine)} a barrel. Without the wait it would have been ${at(theirs)}. That was worth about ${$(money)}.`
       : other.picks![0] === 'short' ? `Your final offers were written with oil at ${at(mine)}. Three weeks earlier it was at ${at(theirs)}, and the signing would have come sooner too. That was worth about ${$(money)}.` : `The hurry cost more than the oil price did, about ${$(money)}.`;
   },
+  lost: ({ move, mine }, other) => (move.picks![0] === 'wait' ? `Waiting is a bet on the price of oil, and it was ${mine.spec.client.short}’s money on the table. ${other}` : other),
 };
 
 export const wells: Spec = {

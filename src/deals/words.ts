@@ -56,11 +56,11 @@ export const nothing = (x: number): boolean => Math.abs(x) < 0.05;
 export const worth = (j: Judgment): string => (nothing(j.money) ? 'No difference' : `${j.money > 0 ? 'Cost' : 'Brought'} ${say(Math.abs(j.money), 'usdm')}`);
 /**
  * The judgments that cost something, in the order they came, and how that compares with the best sale there could have been.
- * A company that was not sold is still worth something to its owner, and the judgments are measured against that. There any one of them might have saved the deal, so they are not added up.
+ * A company that was not sold is still worth something to its owner, and the judgments are measured against that. There they are not added up, and one that would have saved the deal comes before one that cost more.
  */
 export function gap(o: Outcome): { costs: Judgment[]; sum: number; /** What the best sale would have added. */ more: number; /** That, less the sum. */ rest: number; most: Judgment | null } {
   const costs = o.judgments.filter((j) => j.money > 0 && !nothing(j.money)), added = roundTo(sum(costs.map((j) => j.money)), 1), has = o.sold ? o.toOwner : o.kept, more = has === undefined ? 0 : Math.max(0, roundTo(o.best.toOwner - has, 1)), rest = o.sold ? roundTo(more - added, 1) : 0;
-  return { costs, sum: added, more, rest, most: costs.filter((j) => !(j.scene === 'close.guard' && /^Leave a tenth/.test(j.instead ?? ''))).reduce<Judgment | null>((a, j) => (!a || j.money > a.money ? j : a), null) };
+  return { costs, sum: added, more, rest, most: costs.filter((j) => !(j.scene === 'close.guard' && /^Leave a tenth/.test(j.instead ?? ''))).reduce<Judgment | null>((a, j) => (!a || (!!j.saves !== !!a.saves ? j.saves : j.money > a.money) ? j : a), null) };
 }
 const week = (day: number): number => Math.max(1, Math.ceil(day / 7));
 
@@ -74,8 +74,9 @@ export function process(d: Deal): string {
   ].join(' ');
 }
 /** Three things to say about a deal, filled in with this one. Everything in it is a number or a sentence that the engine gave. */
+/** What to say about it in an interview. In a deal that fell apart, a choice only worked if the sale was lost after it. */
 export function story(d: Deal, o: Outcome): { head: string; text: string }[] {
-  const y = last(d.company.history).is, { most } = gap(o), it = d.company.what.replace(/\.$/, ''), best = o.judgments.filter((j) => j.money < 0 && !nothing(j.money)).sort((a, b) => a.money - b.money)[0];
+  const y = last(d.company.history).is, { most } = gap(o), it = d.company.what.replace(/\.$/, ''), best = o.judgments.filter((j) => j.money < 0 && !nothing(j.money) && (o.sold || j.later)).sort((a, b) => a.money - b.money)[0];
   const sale = o.sold ? `It sold for ${say(o.price, 'usdm')}${d.shown > 0 ? `, or ${say(o.price / d.shown, 'x')} that EBITDA` : ''}, ${many(o.days, 'day')} after the first call.”` : 'It did not sell.” Then say why, before anybody asks.';
   const out = [{ head: 'What it was', text: `“I ran the sale of a private company in a practice deal. It ${it[0].toLowerCase()}${it.slice(1)}, with ${millions(y.revenue)} of revenue and ${say(d.shown, 'usdm')} of adjusted EBITDA. ${sale}` }];
   if (best) out.push({ head: 'A decision that worked', text: `**${plainly(best.title)}** ${ended(best.did)} ${best.say}` });

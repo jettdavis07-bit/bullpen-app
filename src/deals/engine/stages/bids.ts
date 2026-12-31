@@ -142,13 +142,17 @@ export const bids: Step[] = [
       const fell = mine.notes.fell ? extra.find((x) => /^It could not finish/.test(String(suit(mine, x.id).why ?? ''))) : undefined;
       if (fell && money > 0.05) return `${fell.name} could not finish, and by then the others had cooled down. Without it the owner would have had about ${$(money)} more.`;
       const everybody = inState(at, 'bidding').every((x) => move.picks!.includes(x.id));
-      if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way${mine.over === 'unsold' ? '' : ', and there were enough others'}.` : ''}`;
+      if (money <= 0.05) return `${everybody ? `Everybody who had written came. ${money < -0.05 ? 'A shorter list would have brought less.' : 'A shorter list would have brought the same.'}` : 'Nobody you left out would have changed the ending.'}${left ? ` ${left.name} dropped out on the way, and there were enough others.` : ''}`;
       if (mine.leaked && !theirs.leaked) return `So many visitors were hard to explain, and word got out. A shorter list of guests would have kept about ${$(money)} in the price.`;
       if (won) return `You left out ${won.name}. It would have ended up with the company at ${$(theirs.bid!.headline)}, and the owner would have had about ${$(money)} more.`;
       if (missed.length) return `${left ? `${left.name} dropped out before the final bids, which was bad luck, and it left too few. ` : ''}With ${names(missed)} still in the race, ${move.picks!.length === 1 ? called(suit(at, move.picks![0])) : 'the others'} would have gone higher. That was worth about ${$(money)}.`;
       const own = extra.find((x) => x.id === mine.chosen?.id);
       if (own) return `${own.name} met the managers, and in the end it got the company. Without it the owner would have had about ${$(money)} more. The invitation only made that possible, and it was decided later.`;
       return `${cap(names(extra))} took up the managers’ time and added nothing. Without ${extra.length === 1 ? 'it' : 'them'} the owner would have had about ${$(money)} more.`;
+    },
+    lost: ({ at, move, mine }, other) => {
+      const left = at.suits.find((x) => x.id === at.luck.drops && move.picks!.includes(x.id) && suit(mine, x.id).state === 'out');
+      return left ? `${left.name} dropped out before the final bids, which was bad luck. ${other}` : other;
     },
   },
 ];
