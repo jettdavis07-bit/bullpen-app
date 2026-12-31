@@ -7,7 +7,7 @@ import { $, ask, blank, clean, draw, num, pct, places, times, whole } from './_k
 /** A kind of business, what it is valued on, why, and what EV/EBITDA gets wrong about it. */
 const KINDS: { is: Rich; how: Rich; why: Rich; spoils: string }[] = [
   { is: 'A bank', how: 'Price to book, next to return on equity', why: 'Interest is its main cost and its main income, and EBITDA leaves both out. What it earns on its book decides what that book is worth.', spoils: 'for a bank it leaves out interest' },
-  { is: 'An owner of office buildings', how: 'Net asset value, and price to funds from operations', why: 'Price each building by its rent and take off the debt. Its net income is after depreciation on buildings that may be gaining value, so funds from operations puts that back.', spoils: 'for an owner of buildings it skips what they would sell for' },
+  { is: 'An owner of office buildings', how: 'Net asset value, and price to funds from operations', why: 'Price each building by its rent and take off the debt. Its net income is after depreciation, and most buildings lose value far more slowly than the books say, so funds from operations puts that back.', spoils: 'for an owner of buildings it skips what they would sell for' },
   { is: 'A young software company with losses', how: 'EV/revenue, next to growth and retention', why: 'It has no earnings to put a multiple on yet. What its sales are worth depends on how fast they grow and how many customers stay.', spoils: 'for a young software company there is no EBITDA yet' },
   { is: 'A gold mine with nine years of ore', how: 'Each year’s cash until it closes, and nothing after', why: 'A terminal value would pay for ore that does not exist. The cost of closing the mine comes off too.', spoils: 'for a mine it pays for years after the ore is gone' },
   { is: 'A drug developer with nothing on sale', how: 'Each drug alone, times its chance of approval', why: 'There are no sales to measure yet. Most drugs that enter testing never reach the market, so each forecast is multiplied by its odds.', spoils: 'for a drug developer there is nothing to measure yet' },
@@ -22,7 +22,7 @@ const CASES: ((r: Rng) => Case)[] = [
   (r) => { const m = r.step(11, 19, 1), deposits = r.step(4000, 30000, 1000); return {
     ask: `Theo values a bank at ${times(m)} EBITDA, and counts its ${$(deposits)} of deposits as debt. What should he do?`,
     right: ['Use price to book, and read it next to return on equity', 'Interest is what a bank lives on, and EBITDA leaves it out. Comparing the shares with book value avoids that.'],
-    wrong: [['Leave the deposits out, and keep EV/EBITDA', 'EBITDA is before interest, and interest is its main cost and its main income.'], ['Switch to EV/revenue, because its profits jump around', 'Enterprise value has no clear meaning for a bank, whatever you divide it by.'], ['Take its cash off the deposits first', 'Most of that cash belongs to the people who put it there.']],
+    wrong: [['Leave the deposits out, and keep EV/EBITDA', 'EBITDA is before interest, and interest is its main cost and its main income.'], ['Switch to EV/revenue, because its profits jump around', 'Enterprise value has no clear meaning for a bank, whatever you divide it by.'], ['Take its cash off the deposits first', 'The bank owes most of that cash to the people who put it there, and they can ask for it any day.']],
     steps: [{ say: 'A bank pays for deposits and lends the money out for more. Deposits are its raw material, like shoes for a shoe shop.' }, { say: 'EBITDA is before interest, so it leaves out the main cost and the main income.' }, { say: 'So go straight to the shares. Compare their price with book value, and look at what the bank earns on that book.' }],
     rule: 'Value a bank on its shares: price to book, next to return on equity.', say: 'I would not use EV/EBITDA for a bank, because interest is its business. I would use price to book, and look at its return on equity.',
   }; },
@@ -54,7 +54,7 @@ const CASES: ((r: Rng) => Case)[] = [
     steps: [{ say: 'A multiple needs a number above zero under it. This company has no EBITDA to offer, and no earnings either.' }, { say: 'It does have revenue.', math: `${$(ev)} / ${$(revenue)} = ${times(m)}` }, { say: 'What a dollar of its sales is worth depends on growth, on how many customers stay, and on the margin it can reach one day. So those go next to it.' }],
     rule: 'No EBITDA yet: use revenue, and put growth and retention next to it.', say: `It has no EBITDA yet, so I would show ${times(m)} revenue. Next to that I want its ${pct(g)} of growth and what last year’s customers are paying now.`,
   }; },
-  (r) => { const v = draw(r, (q) => ({ beer: q.step(40, 160, 10), print: q.step(20, 120, 10), hi: q.step(11, 14, 1), lo: q.step(5, 7, 1) }), (v) => v.beer !== v.print), x = sumOfParts({ parts: [{ name: 'Beer', ebitda: v.beer, multiple: v.hi }, { name: 'Printing', ebitda: v.print, multiple: v.lo }] }), all = v.beer + v.print, mean = (v.hi + v.lo) / 2; return {
+  (r) => { const v = draw(r, (q) => ({ beer: q.step(40, 160, 10), print: q.step(20, 120, 10), hi: q.step(8, 11, 1), lo: q.step(5, 7, 1) }), (v) => v.beer !== v.print), x = sumOfParts({ parts: [{ name: 'Beer', ebitda: v.beer, multiple: v.hi }, { name: 'Printing', ebitda: v.print, multiple: v.lo }] }), all = v.beer + v.print, mean = (v.hi + v.lo) / 2; return {
     ask: `A group makes ${$(v.beer)} of EBITDA from beer and ${$(v.print)} from printing. Brewers trade at ${times(v.hi)}, printers at ${times(v.lo)}. What is the whole business worth?`,
     right: [`${$(x.ev)}, with each part on its own multiple`, 'Beer gets a brewer’s multiple, and printing gets a printer’s.'],
     wrong: [[`${$(all * v.hi)}, with everything on the brewers’ ${times(v.hi)}`, 'That pays a brewer’s price for a printer.'], [`${$(all * mean)}, with everything on ${times(mean)}, halfway between`, `Halfway counts the two as equally large, and ${v.beer > v.print ? 'beer' : 'printing'} brings in more.`], [`${$(v.beer * v.hi)}, because buyers only want the beer`, 'The printer makes money, so it is worth something.']],
@@ -80,7 +80,8 @@ const against = (v: { r: number; ke: number }): string => (Math.abs(v.r - v.ke) 
 
 /** To a tenth of a percent, as people say it. */
 const near = (x: number): string => say(x, 'pct', 1);
-const PLACES = ['An office building', 'A warehouse', 'An apartment block', 'A shopping center', 'A storage site', 'A row of shops'];
+/** With the lowest and highest cap rate, in percent, at which such buildings sold around 2026. */
+const PLACES: [string, number, number][] = [['An office building', 6, 8.5], ['A warehouse', 5, 7.5], ['An apartment block', 4.5, 6.5], ['A shopping center', 6, 8], ['A storage site', 5, 7], ['A row of shops', 6, 8]];
 /** Lines of business a group can have, with the lowest and highest multiple its peers trade at here. */
 const LINES: [string, number, number][] = [['Packaging', 8, 10], ['Hotels', 11, 14], ['Printing', 5, 7], ['Snacks', 10, 13], ['Trucking', 5, 7], ['Medical devices', 13, 17], ['Car parts', 5, 7], ['Building products', 8, 11], ['Radio stations', 5, 7], ['Pet food', 11, 14]];
 interface Group { parts: { name: string; ebitda: number; multiple: number }[]; cost: number; debt: number; shares: number }
@@ -163,9 +164,9 @@ export const drills: Drill[] = [
   }),
 
   drill('val.sectors/building', 'Price buildings by their rent', [1, 2, 3], (rng, level): Draft => {
-    const who = rng.pick(PLACES);
+    const [who, low, high] = rng.pick(PLACES), usual = (rate: number): boolean => rate * 100 > low - 0.01 && rate * 100 < high + 0.01;
     if (level === 1) {
-      const v = draw(rng, (r) => { const value = r.step(20, 400, 10), rate = r.pick([4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]) / 100, noi = value * rate; return { value, rate, noi, rent: Math.round((noi / (1 - r.float(0.25, 0.45))) * 2) / 2 }; }, (v) => clean(0.1, v.noi, v.rent - v.noi) && v.rent - v.noi > 0.2 * v.rent && v.rent - v.noi < 0.5 * v.rent), costs = v.rent - v.noi;
+      const v = draw(rng, (r) => { const value = r.step(20, 400, 10), rate = r.pick([4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]) / 100, noi = value * rate; return { value, rate, noi, rent: Math.round((noi / (1 - r.float(0.25, 0.45))) * 2) / 2 }; }, (v) => usual(v.rate) && clean(0.1, v.noi, v.rent - v.noi) && v.rent - v.noi > 0.2 * v.rent && v.rent - v.noi < 0.5 * v.rent), costs = v.rent - v.noi;
       return {
         kind: 'number', prompt: `${who} brings in ${$(v.rent)} of rent a year, and running it costs ${$(costs)}. Buildings like it sell at a price where a year of income, after running costs, is ${pct(v.rate)} of the price. What is it worth?`,
         fields: [blank('value', 'What it is worth', v.noi / v.rate, 'usdm', { decimals: 0, traps: [trap(v.rent / v.rate, 'That is on all of the rent. The cost of running the building comes off first.'), trap(v.noi * v.rate * 100, 'You used the cap rate as a multiple. It is a year of income as a share of the price, so divide by it.'), trap(v.noi * v.rate, 'You multiplied by the cap rate. Divide by it.'), trap(costs / v.rate, 'That is the cost of running it. Use the rent that is left after that.'), trap((v.rent + costs) / v.rate, 'The costs come off the rent.')] })],
@@ -175,7 +176,7 @@ export const drills: Drill[] = [
       };
     }
     if (level === 2) {
-      const v = draw(rng, (r) => { const before = r.step(20, 400, 5), from = r.step(4, 8, 0.5) / 100, to = from + r.pick([-1, -0.5, 0.5, 1, 1, 1.5, 2]) / 100; return { before, from, to, noi: before * from, loan: before * r.pick([0.5, 0.6, 0.65]) }; }, (v) => { const x = capRateMove(v), own = v.before - v.loan, move = Math.abs(x.after - v.before) / own; return v.to >= 0.035 && clean(0.1, v.noi) && whole(x.after) && whole(v.loan) && clean(0.005, move) && move < 0.9 && x.after > v.loan * 1.05; });
+      const v = draw(rng, (r) => { const before = r.step(20, 400, 5), from = r.step(4, 8, 0.5) / 100, to = from + r.pick([-1, -0.5, 0.5, 1, 1, 1.5, 2]) / 100; return { before, from, to, noi: before * from, loan: before * r.pick([0.5, 0.6, 0.65]) }; }, (v) => { const x = capRateMove(v), own = v.before - v.loan, move = Math.abs(x.after - v.before) / own; return usual(v.to) && v.to >= 0.035 && clean(0.1, v.noi) && whole(x.after) && whole(v.loan) && clean(0.005, move) && move < 0.9 && x.after > v.loan * 1.05; });
       const x = capRateMove({ noi: v.noi, from: v.from, to: v.to }), up = v.to < v.from, own = v.before - v.loan, now = x.after - v.loan, move = Math.abs(now - own) / own, points = num(Math.abs(v.to - v.from) * 100), word = points === '1' ? 'point' : 'points';
       return {
         kind: 'number', prompt: `${who} makes ${$(v.noi)} a year after running costs. Its owner bought it at a cap rate of ${pct(v.from)}, with a loan of ${$(v.loan)}. ${up ? `Now buildings like it sell at ${pct(v.to)}. What did it cost, what is it worth now, and how much has the owner’s own money grown?` : `Now buildings like it sell at ${pct(v.to)}. What did it cost, what is it worth now, and how much of the owner’s own money is gone?`}`,
@@ -195,7 +196,7 @@ export const drills: Drill[] = [
     const v = draw(rng, (r) => { const assets = r.step(200, 3000, 50), rate = r.pick([5, 5.5, 6, 6.5, 7]) / 100, noi = assets * rate, shares = r.pick([10, 20, 25, 40, 50, 80, 100]), debt = Math.round((assets * r.float(0.3, 0.5)) / 10) * 10, ffo = Math.round(noi * r.float(0.55, 0.75)), dep = Math.round(noi * r.float(0.35, 0.5)), gain = r.step(2, 20, 1); return { assets, rate, noi, shares, debt, ffo, dep, gain, own: ffo - dep + gain, m: r.step(12, 20, 0.5) }; }, (v) => { const nav = (v.assets - v.debt) / v.shares, per = v.ffo / v.shares; return clean(0.5, v.noi) && clean(0.25, nav) && clean(0.05, per) && clean(0.05, per * v.m) && v.own > 0 && nav >= 5 && nav <= 90 && v.gain < 0.3 * v.ffo && Math.abs((per * v.m) / nav - 1) < 0.3 && Math.abs((per * v.m) / nav - 1) > 0.02; });
     const nav = propertyNav({ properties: [{ name: 'Buildings', noi: v.noi, capRate: v.rate }], claims: { debt: v.debt }, stack: { basicShares: v.shares } }), f = fundsFromOperations({ netIncome: v.own, depreciation: v.dep, gains: v.gain, shares: v.shares }), worth = f.perShare * v.m;
     return {
-      kind: 'number', prompt: `A listed company owns ${rng.pick(['office buildings', 'warehouses', 'apartment blocks', 'shopping centers', 'storage sites'])}. Buildings like these sell at a cap rate of ${pct(v.rate)}, and similar companies trade at ${times(v.m)} funds from operations. What is a share worth, measured both ways?`,
+      kind: 'number', prompt: `A listed company owns ${rng.pick(['rows of shops', 'warehouses', 'apartment blocks', 'shopping centers', 'storage sites'])}. Buildings like these sell at a cap rate of ${pct(v.rate)}, and similar companies trade at ${times(v.m)} funds from operations. What is a share worth, measured both ways?`,
       show: [facts([fact('Net operating income', v.noi, 'usdm', places(v.noi)), fact('Net debt', v.debt, 'usdm', 0), fact('Net income', v.own, 'usdm', 0), fact('Depreciation on buildings', v.dep, 'usdm', 0), fact('Gain on a building it sold', v.gain, 'usdm', 0), fact('Diluted shares', v.shares, 'shares', 0)])],
       fields: [
         blank('nav', 'Net asset value per share', nav.perShare!, 'ps', { traps: [trap(v.assets / v.shares, 'That is what the buildings are worth. The debt comes off first.'), trap((v.assets + v.debt) / v.shares, 'The debt comes off.')] }),
@@ -248,7 +249,7 @@ export const drills: Drill[] = [
         step('Take off net debt, and divide by the shares.', `(${$(x.ev)} - ${$(g.debt)}) / ${g.shares}m = ${ps(x.price!)}`), step('Today’s price against that.', `1 - ${ps(price)} / ${ps(x.price!)} = ${near(off)}`),
         step('Now start from today’s price. All the shares, plus net debt, is what the market pays for the whole business.', `${ps(price)} * ${g.shares}m + ${$(g.debt)} = ${$(market)}`), step(`Put head office back, and take off the first two at what they are worth. The rest is what the market pays for ${low}.`, `${$(market)} + ${$(drag)} - ${$(first.value)} - ${$(second.value)} = ${$(there)}`),
         step('Divide by its EBITDA.', `${$(there)} / ${$(last.ebitda)} = ${times(q)}`),
-      ], 'Take what you can price off the whole. What is left is the price of the rest.', `The parts are worth ${ps(x.price!)} a share and it trades ${near(off)} below that. If ${one.name.toLowerCase()} and ${two.name.toLowerCase()} are priced fairly, the market pays ${times(q)} for ${low}, where peers are at ${times(last.multiple)}. I would ask what worries people about that business.`),
+      ], 'Take what you can price off the whole. What is left is the price of the rest.', `The parts are worth ${ps(x.price!)} a share and it trades ${near(off)} below that. If ${one.name.toLowerCase()} and ${two.name.toLowerCase()} are priced fairly, the market pays ${times(q)} for ${low}, where peers are at ${times(last.multiple)}. A gap like that is often called a conglomerate discount. I would ask whether it comes from that business or from the group as a whole.`),
       seconds: 200,
     };
   }, ['ev.bridge']),
@@ -285,7 +286,7 @@ export const drills: Drill[] = [
       solution: solution(`${times(short.multiple)} for Jonas, and ${times(long.multiple)} for Lena.`, [
         step('Both put the rent back.', `${$(v.e)} + ${$(v.rent)} = ${$(short.ebitdar)}`), step('Jonas counts the leases with the old rule of thumb.', `${RENT_TIMES} * ${$(v.rent)} = ${$(short.leases)}`), step('His multiple.', `(${$(v.ev)} + ${$(short.leases)}) / ${$(short.ebitdar)} = ${times(short.multiple)}`),
         step('Lena values the stores by their rent, at the return landlords ask for.', `${$(v.rent)} / ${pct(v.rate)} = ${$(sold)}`), step('Her multiple.', `(${$(v.ev)} + ${$(sold)}) / ${$(long.ebitdar)} = ${times(long.multiple)}`),
-      ], 'The answer moves with how you value the leases, so say which way you used.', `At ${RENT_TIMES} times the rent it is at ${times(short.multiple)}. At what the stores would sell for it is at ${times(long.multiple)}. I would do it the same way for every company on the page, and say which way that is.`),
+      ], 'The answer moves with how you value the leases, so say which way you used. The lease liability on the balance sheet is a third way. It is usually lower, because it only counts the years left on the leases.', `At ${RENT_TIMES} times the rent it is at ${times(short.multiple)}. At what the stores would sell for it is at ${times(long.multiple)}. I would do it the same way for every company on the page, and say which way that is.`),
       seconds: 130,
     };
   }, ['ev.other']),

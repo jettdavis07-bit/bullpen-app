@@ -69,10 +69,19 @@ export function placeFor(rng: Rng, homes?: readonly string[]): Place {
   return rng.pick(PLACES.filter((p) => (homes ? homes.includes(p.city) || homes.includes(`${p.city}, ${p.state}`) : !ASKED.has(p.city) && !ASKED.has(`${p.city}, ${p.state}`))));
 }
 
-/** Where a company of this size works from this place: "Ohio", "Ohio and Indiana", "nine states in the Midwest". */
-export function areaFor(rng: Rng, place: Place, size: Size): string {
-  const all = [place.state, ...place.near];
-  if (size === 'small') return list(all.slice(0, rng.int(1, 2)));
-  if (size === 'mid') return list(all.slice(0, rng.int(2, all.length)));
-  return rng.pick([`${rng.pick(['six', 'seven', 'eight', 'nine'])} states across ${place.region}`, `${rng.pick(['11', '12', '14', '17', '19'])} states`, list(all)]);
+/** People in each state, in millions, rounded, around 2025. */
+const PEOPLE: Readonly<Record<string, number>> = { Maine: 1.4, 'New Hampshire': 1.4, Vermont: 0.6, Massachusetts: 7.1, 'Rhode Island': 1.1, Connecticut: 3.7, 'New York': 19.9, 'New Jersey': 9.5, Pennsylvania: 13.1, Delaware: 1.1, Maryland: 6.3, Virginia: 8.8, 'West Virginia': 1.8, Ohio: 11.9, Indiana: 6.9, Michigan: 10.1, Illinois: 12.7, Wisconsin: 6, Minnesota: 5.8, Iowa: 3.2, Missouri: 6.2, Nebraska: 2, Kansas: 3, 'South Dakota': 0.9, 'North Dakota': 0.8, Kentucky: 4.6, Tennessee: 7.2, 'North Carolina': 11, 'South Carolina': 5.5, Georgia: 11.2, Florida: 23.4, Alabama: 5.2, Mississippi: 2.9, Arkansas: 3.1, Louisiana: 4.6, Texas: 31.3, Oklahoma: 4.1, 'New Mexico': 2.1, Arizona: 7.6, Nevada: 3.3, Colorado: 6, Utah: 3.5, Wyoming: 0.6, Montana: 1.1, Idaho: 2, Washington: 8, Oregon: 4.3, California: 39.4 };
+/** What one company can sell in a year to each person where it works, in dollars. People spend far more on eating out and on doctors than on pest control. Oil and gas companies work where the oil is, whoever lives there. */
+const EACH: Readonly<Record<string, number>> = { restaurants: 40, healthcare: 40, upstream: Infinity, midstream: Infinity, oilfield: Infinity };
+
+/** Where a company of this size works from this place: "Ohio", "Ohio and Indiana", "nine states in and around the Midwest". It takes in more states until there are enough people for its sales. */
+export function areaFor(rng: Rng, place: Place, size: Size, sales: number, trade: string): string {
+  const all = [place.state, ...place.near], people = sales / (EACH[trade] ?? 15), enough = (n: number): boolean => people <= all.slice(0, n).reduce((a, s) => a + PEOPLE[s], 0);
+  if (size !== 'large') {
+    let n = size === 'small' ? rng.int(1, 2) : rng.int(2, all.length);
+    while (n < all.length && !enough(n)) n++;
+    if (enough(n)) return list(all.slice(0, n));
+  }
+  const wide = [`${rng.pick(['six', 'seven', 'eight', 'nine'])} states in and around ${place.region}`, `${rng.pick(['11', '12', '14', '17', '19'])} states`, list(all)], k = rng.int(0, 2);
+  return wide[k === 2 && !enough(all.length) ? 0 : k];
 }

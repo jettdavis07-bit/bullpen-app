@@ -98,12 +98,15 @@ function fair(p: Plan, q: Plan, t: Listing, own: { growth: number; margin: numbe
 type Odd = (p: Plan, rng: Rng, taken: Set<string>, c: Company) => PeerCompany | null;
 const listing = (q: Company, why: (t: Listing, w: Plan) => Rich, price = q.capital.sharePrice): PeerCompany => { const t = tradingOf(q, price)!, w = workingsOf(q.id); return { ...t, does: doesOf(w), belongs: false, why: why(t, w.plan) }; };
 
+/** Collecting gas and separating what is in it are one business in practice, and large companies report them as one. */
+const GAS = ['gathering', 'processing'];
+
 /** Companies that show up on a screen for the same industry code and do not belong. */
 const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
   other: (p, rng, taken, c) => {
     // The kind whose numbers are furthest from this company's.
     const far = (k: string): number => { const e = p.trade.kinds[k]; return Math.abs(mean(e.gross) - mean(p.money.gross)) * 2 + Math.abs(e.ppe - p.money.ppe) + Math.abs(mean(e.ebitda) - mean(p.money.ebitda)) * 3; };
-    const kind = Object.keys(p.trade.kinds).filter((k) => k !== p.business.kind).reduce((a, k) => (far(k) > far(a) ? k : a)), q = far(kind) < 0.15 ? null : listedLike(p, rng, taken, { size: p.size, health: 'steady', businesses: p.trade.businesses.filter((b) => b.kind === kind) });
+    const kind = Object.keys(p.trade.kinds).filter((k) => k !== p.business.kind && !(GAS.includes(k) && GAS.includes(p.business.kind))).reduce((a, k) => (far(k) > far(a) ? k : a)), q = far(kind) < 0.15 ? null : listedLike(p, rng, taken, { size: p.size, health: 'steady', businesses: p.trade.businesses.filter((b) => b.kind === kind) });
     if (!q) return null;
     const a = ratiosOf(last(c.history)), b = ratiosOf(last(q.history)), plant = (x: Company): number => last(x.history).bs.ppe / last(x.history).is.revenue;
     // The first difference that is large enough to change what a buyer of shares would pay. A student should see at once that the two do not compare.

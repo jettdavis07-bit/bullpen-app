@@ -135,6 +135,7 @@ export const lesson: Lesson = {
       solution: solution(`Mostly growth, what that growth costs, and risk. The one at 15 should grow faster. It should also earn more on the money it puts in, because growth that earns only what investors want adds nothing. And if its sales are steadier, they accept a lower return. It does not take much. A company that makes ${$(EBITDA)}, grows ${pct(SLOW.growth)} and earns ${pct(SLOW.returns)} on new money can be worth ${x(slow)}. Let it grow ${pct(FAST.growth)} and earn ${pct(FAST.returns)}, and it is worth ${x(fast)}. Before any of that, I would check that EBITDA means the same thing at both.`, [step('Name the reasons, give one number, and say what you would check first.')]),
       follow: [
         { ask: 'So is the one at 15 too expensive?', answer: 'The multiple alone cannot tell me. I would work out how much growth that price needs, and ask whether the company can do it.' },
+        { ask: 'Can a chain grow 4.5% a year forever?', answer: 'No, not forever. The whole economy grows about 4% a year, with inflation in it. The example keeps the pace going for good so that the effect is easy to see. In real life growth slows down, and then the gap between the two is smaller.' },
         { ask: 'Could it be that the one at 8 has more debt?', answer: 'That could explain a lower P/E. EV/EBITDA counts lenders and shareholders together, so ordinary debt hardly moves it.' },
       ],
     }),

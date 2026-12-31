@@ -22,7 +22,7 @@ export const questions: Question[] = [
       { text: 'Price to book, read next to return on equity', correct: true, why: 'Book value is the shareholders’ money. What the bank earns on it decides what it is worth.' },
       { text: 'EV/EBITDA, with its deposits counted as debt', why: 'Taking deposits is its business, and EBITDA leaves out the interest that is its main cost and income.' },
       { text: 'EV/revenue, because its profits jump around', why: 'Its revenue is mostly interest, and enterprise value has no clear meaning for a bank.' },
-      { text: 'Price to cash, because it holds so much of it', why: 'Most of that cash belongs to depositors. They can ask for it back tomorrow.' },
+      { text: 'Price to cash, because it holds so much of it', why: 'The bank owes most of that cash to depositors, and they can ask for it back tomorrow.' },
     ],
   },
   {

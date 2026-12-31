@@ -16,7 +16,7 @@ const real = (years: number) => annuity(CASH, RATE, years);
 const BEFORE = 40, NOW = 50, STAY = 46, LEAVE = 34;
 
 /** Cap rates where both prices come out even: today, later, and an income that goes with them. */
-const CAPS = [[0.05, 0.06, 30], [0.04, 0.05, 20], [0.06, 0.075, 30], [0.05, 0.0625, 25], [0.06, 0.08, 24], [0.07, 0.08, 28], [0.08, 0.1, 24]] as const;
+const CAPS = [[0.05, 0.06, 30], [0.05, 0.07, 35], [0.06, 0.075, 30], [0.05, 0.0625, 25], [0.06, 0.08, 24], [0.07, 0.08, 28], [0.06, 0.07, 42]] as const;
 const warehouses = (rng: Rng) => { const [from, to, noi] = rng.pick(CAPS); return { from, to, noi: noi * rng.pick([1, 2, 3]) }; };
 
 export const lesson: Lesson = {
@@ -143,7 +143,7 @@ export const lesson: Lesson = {
         { id: 'number', text: `A number, such as ${pct(EARNS)} against ${pct(WANT)}, which gives about ${x(bank(EARNS, WANT).multiple, 2)}.` },
         { id: 'debt', text: 'What savers put in is not ordinary debt, so enterprise value does not work either.' },
       ],
-      solution: solution(`With price to book, and P/E next to it. A bank takes in savings and lends them out, so interest is what it earns and what it pays. EBITDA leaves interest out, and that leaves out the business. Enterprise value does not work either, because I would have to count people’s savings as debt. So I look at the shares alone. What matters is return on equity. A bank that earns what investors want is worth about its book. If it earns ${pct(EARNS)} and they want ${pct(WANT)}, with ${pct(GROWTH)} growth, it is worth about ${x(bank(EARNS, WANT).multiple, 2)}.`, [
+      solution: solution(`With price to book, and P/E next to it. Most people use tangible book, which leaves out goodwill. A bank takes in savings and lends them out, so interest is what it earns and what it pays. EBITDA leaves interest out, and that leaves out the business. Enterprise value does not work either, because I would have to count people’s savings as debt. So I look at the shares alone. What matters is return on equity. A bank that earns what investors want is worth about its book. If it earns ${pct(EARNS)} and they want ${pct(WANT)}, with ${pct(GROWTH)} growth, it is worth about ${x(bank(EARNS, WANT).multiple, 2)}.`, [
         step('Say what you would use, why the usual one fails, and what the answer depends on.'),
         step('If they ask where the number comes from, it is the return less growth, divided by what investors want less growth.', `(${pct(EARNS)} - ${pct(GROWTH)}) / (${pct(WANT)} - ${pct(GROWTH)}) = ${roundTo(bank(EARNS, WANT).multiple, 2)}`),
       ]),

@@ -72,7 +72,7 @@ export function planFor(seed: number, asked: CompanyOptions = {}): Plan {
   const p: Plan = {
     id: code({ industry, size, listed, health, seed: at.seed }, asked), seed: at.seed, trade, business, money: { ...trade.kinds[business.kind], ...business.tune }, size, health, owner, place, name, founded, lastYear, years, sales,
     ticker: listed ? tickerFor(from('ticker'), name) : null,
-    each: (business.counts ?? []).map(([, [a, b]], i) => from(`each/${i}`).float(a, b)), area: areaFor(from('area'), place, size),
+    each: (business.counts ?? []).map(([, [a, b]], i) => from(`each/${i}`).float(a, b)), area: areaFor(from('area'), place, size, sales, trade.id),
     yearEnd: from('year end').weighted(['December', 'June', 'September', 'March'], (m) => ({ December: 0.82, June: 0.07, September: 0.07, March: 0.04 })[m]!), turns: [],
   };
   return { ...p, turns: turnsFor(from('turns'), p) };

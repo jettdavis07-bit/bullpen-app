@@ -23,7 +23,7 @@ const CALLS: Record<Way, [call: Rich, why: Rich][]> = {
   ],
   dcf: [
     ['A toll road earns money for 30 more years under a contract, and then the state takes it back.', 'The contract says when the cash starts and when it stops, and a DCF can follow it year by year.'],
-    ['A wind farm has sold all its power at a fixed price for the next 20 years.', 'Price and volume are close to certain, so there is little to guess, and each year can be written down.'],
+    ['A wind farm has sold all its power at a fixed price for the next 20 years.', 'The price is fixed, and people have measured how much the wind blows in an average year. So each year can be written down.'],
     ['A water pipeline has 25 years of signed contracts. No pipeline like it is listed or has been sold.', 'There is nobody to compare it with, and its cash is known. That is the best case for a DCF.'],
   ],
   fund: [
@@ -44,7 +44,7 @@ interface Case { ask: Rich; right: [Rich, Rich]; wrong: [Rich, Rich][]; steps: {
 /** Cases with enough in them to choose a method and say why the others do not fit. */
 const CASES: ((rng: Rng, name: string) => Case)[] = [
   (rng) => {
-    const sales = rng.step(40, 120, 10), loss = rng.step(10, 30, 5), m = rng.pick([4, 5, 6]), margin = rng.pick([0.2, 0.25]);
+    const sales = rng.step(40, 120, 10), loss = rng.step(10, 30, 5), m = rng.pick([8, 10, 12]), margin = rng.pick([0.2, 0.25]);
     return {
       ask: `A company sells software by subscription. Sales grew ${pct(rng.step(0.4, 0.8, 0.1))} last year to ${$(sales)}, and it lost ${$(loss)}, because it spends so much to win customers. Where do you start?`,
       right: ['A multiple of revenue, from listed software companies that grow about as fast', 'Revenue is the only line that says something yet. Then ask what margin it could reach one day.'],
@@ -104,21 +104,21 @@ const CASES: ((rng: Rng, name: string) => Case)[] = [
     };
   },
   (rng) => {
-    const v = draw(rng, (r) => ({ noi: r.step(20, 90, 2), cap: r.pick([0.05, 0.055, 0.06, 0.065, 0.07, 0.08]) }), (v) => clean(10, v.noi / v.cap)), value = v.noi / v.cap;
+    const v = draw(rng, (r) => ({ noi: r.step(20, 90, 2), cap: r.pick([0.045, 0.05, 0.055, 0.06, 0.065]) }), (v) => clean(10, v.noi / v.cap)), value = v.noi / v.cap;
     return {
       ask: `A company owns apartment buildings and rents them out. They bring in ${$(v.noi)} a year after running costs, and buildings like them sell at a cap rate of ${pct(v.cap)}. How do you value it?`,
       right: ['Rent after running costs, divided by the cap rate, less its debt', 'That is what the buildings would sell for, and they are nearly all it has.'],
-      wrong: [['A P/E', 'Depreciation on the buildings pulls net income far down, while many buildings keep their value.'], ['What the buildings stand at on the balance sheet', 'That is what they cost, less depreciation. What they would sell for can be far from it.'], ['Rent after running costs, times the cap rate', `A cap rate is a yearly return, so you divide by it. Times ${pct(v.cap)} would make the buildings worth ${$(v.noi * v.cap)}.`]],
+      wrong: [['A P/E', 'Depreciation on the buildings pulls net income far down, while many buildings keep their value.'], ['What the buildings stand at on the balance sheet', 'That is what they cost, less depreciation. What they would sell for can be far from it.'], ['Rent after running costs, times the cap rate', `A cap rate is a year of income as a share of the price, so you divide by it. Times ${pct(v.cap)} would make the buildings worth ${$(v.noi * v.cap)}.`]],
       steps: [{ say: 'Divide the income of the buildings by the cap rate.', math: `${$(v.noi)} / ${pct(v.cap)} = ${$(value)}` }, { say: 'Take off its debt to get to the shares.' }],
       rule: 'For a company that owns buildings, value the buildings.', say: `${$(v.noi)} at ${a(pct(v.cap))} cap rate is ${$(value)} of buildings. Less debt, that is the net asset value, and I would check it against a multiple of FFO.`,
     };
   },
   (rng) => {
-    const stock = rng.step(100, 400, 50), cents = rng.pick([0.4, 0.5, 0.6]);
+    const stock = rng.step(100, 400, 50), cents = rng.pick([0.7, 0.8, 0.9]);
     return {
       ask: `A chain of department stores is closing for good. Its shelves hold goods that cost ${$(stock)}. The lenders ask what they will get back. How do you value it?`,
       right: ['What each thing it owns would fetch in a quick sale, less the cost of closing', 'There is no business left to value, only things to sell.'],
-      wrong: [['EV/EBITDA from other store chains', 'Those will be open next year. This one will not.'], ['A DCF', 'A DCF counts the cash a business earns over the years. This one stops now.'], ['What it all stands at on the balance sheet', 'The books assume an open store that sells at normal prices. A closing sale brings in much less.']],
+      wrong: [['EV/EBITDA from other store chains', 'Those will be open next year. This one will not.'], ['A DCF', 'A DCF counts the cash a business earns over the years. This one stops now.'], ['What it all stands at on the balance sheet', 'The books assume a store that stays open. In a closing sale the goods bring in less, and shelves and computers next to nothing.']],
       steps: [{ say: `Go through what it owns, line by line, and ask what it brings in a hurry. Goods might fetch ${num(cents * 100)} cents for each dollar they cost.`, math: `${$(stock)} * ${pct(cents)} = ${$(stock * cents)}` }, { say: 'Take off wages, rent and advisers for the months of the sale. Then the lenders are paid in order, the ones with collateral first.' }],
       rule: 'A company that is closing is worth what its things sell for.', say: `I would go down the balance sheet and mark each line at what it brings in a quick sale. Goods that cost ${$(stock)} might bring ${$(stock * cents)}. Then I take off the cost of closing.`,
     };

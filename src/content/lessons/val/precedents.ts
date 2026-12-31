@@ -88,7 +88,7 @@ export const lesson: Lesson = {
         { text: 'Snack machines in offices, $700m, last year', bin: 'use', why: 'It is one step further away. It fills machines in the same offices from the same kind of truck. Say on the page that you widened the search.' },
         { text: 'Office water, $400m, out of bankruptcy', bin: 'leave', why: 'The seller had no choice. A healthy company should get more.' },
         { text: 'Office water, $700m, eleven years ago', bin: 'leave', why: 'Share prices and the cost of borrowing were different then, so the price can mislead.' },
-        { text: 'A maker of soft drinks, $40bn, last year', bin: 'leave', why: 'It makes what it sells, and it is about 40 times as large.' },
+        { text: 'A maker of soft drinks, $40bn, last year', bin: 'leave', why: 'It makes what it sells, and it is about 50 times as large.' },
       ],
       solution: solution('A similar business, a similar size, a healthy seller, and the last few years.', [
         step('Three deals that you can explain are better than twenty that you cannot.'),

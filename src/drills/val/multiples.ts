@@ -24,7 +24,7 @@ const REASONS: Card[] = [
   ['A patent behind a third of its profit runs out in two years', 'down', 'A third of today’s EBITDA has an end date.'],
   ['It has split its shares two for one', 'none', 'There are twice as many shares at half the price. The business is worth what it was.'],
   ['One share costs $400, and shares of the peers cost about $40', 'none', 'The price of one share depends on how many there are. It says nothing about the business.'],
-  ['It closes its books in June, and the peers in December', 'none', 'Line up the twelve months first. After that, there is nothing left to explain.'],
+  ['The twelve months are lined up already. It closes its books in June, and the peers in December', 'none', 'The months were the only difference, and lining them up takes it away.'],
   ['It borrowed money and bought back some of its own shares', 'none', 'Lenders now have a larger part and shareholders a smaller one. The whole business is worth about the same, though its P/E will move.'],
   ['It moved its listing from one American stock exchange to another', 'none', 'The same shares trade in another place. Its customers will never notice.'],
 ];
@@ -46,7 +46,7 @@ const ROUNDS: Record<1 | 2, Maker[]> = {
   ],
   2: [
     ['ebit', (r) => { const v = draw(r, (r) => ({ m: r.step(5, 14, 1), da: r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]) }), (v) => clean(0.5, v.m / (1 - v.da))); return x(`${times(v.m)} EBITDA, and D&A is ${pct(v.da)} of EBITDA. EV/EBIT?`, v.m / (1 - v.da), `EBIT is ${pct(1 - v.da)} of EBITDA, so divide by ${pct(1 - v.da)}.`); }],
-    ['forward', (r) => { const v = draw(r, (r) => ({ m: r.int(10, 36), g: r.pick([0.1, 0.2, 0.25, 0.5]) }), (v) => clean(0.5, v.m / (1 + v.g))); return x(`A P/E of ${times(v.m)} on last year. Earnings grow ${pct(v.g)}. P/E on next year?`, v.m / (1 + v.g), `The price is the same and earnings are ${pct(v.g)} higher, so divide by ${num(1 + v.g)}.`); }],
+    ['forward', (r) => { const v = draw(r, (r) => ({ m: r.int(10, 36), g: r.pick([0.1, 0.2, 0.25, 0.5]) }), (v) => clean(0.5, v.m / (1 + v.g))); return x(`A P/E of ${times(v.m)} on last year. Earnings grow ${pct(v.g)} this year. P/E on this year?`, v.m / (1 + v.g), `The price is the same and earnings are ${pct(v.g)} higher, so divide by ${num(1 + v.g)}.`); }],
     ['book', (r) => { const v = draw(r, (r) => ({ pe: r.int(8, 20), roe: r.pick([0.08, 0.1, 0.12, 0.15, 0.2]) }), (v) => clean(0.1, v.pe * v.roe)); return x(`A P/E of ${times(v.pe)} and a return on equity of ${pct(v.roe)}. Price to book?`, v.pe * v.roe, 'Earnings are that share of book value, so multiply the two.'); }],
     ['peg', (r) => { const v = draw(r, (r) => ({ g: r.pick([5, 8, 10, 12, 15, 20, 25]), k: r.pick([0.5, 0.8, 1, 1.2, 1.5, 2, 2.5]) }), (v) => whole(v.g * v.k) && v.g * v.k >= 8 && v.g * v.k <= 45); return plain(`A P/E of ${times(v.g * v.k)}, with earnings growing ${num(v.g)}% a year. PEG ratio?`, v.k, `Divide the P/E by the growth, written as a whole number: ${num(v.g * v.k)} over ${num(v.g)}.`); }],
     ['margin', (r) => { const v = draw(r, (r) => ({ s: r.step(0.5, 4, 0.5), m: r.step(5, 16, 1) }), (v) => clean(0.01, v.s / v.m) && v.s / v.m >= 0.05 && v.s / v.m <= 0.5); return per(`${times(v.s)} revenue and ${times(v.m)} EBITDA. EBITDA margin?`, v.s / v.m, `The same value over both, so divide one multiple by the other: ${num(v.s)} over ${num(v.m)}.`); }],
@@ -67,7 +67,7 @@ export const drills: Drill[] = [
         solution: solution(`${rank.map((c) => `${c.name} at ${times(evEbit(c))}`).join(', then ')}.`, [
           step('To grow, a company puts back a part of its after-tax profit: growth over the return on new money. The rest is cash for investors.'),
           ...rank.map((c) => step(`**${c.name}** puts back ${about(c.growth / c.returns)} of its profit.`, `(1 - ${pct(TAX)}) * (1 - ${pct(c.growth)} / ${pct(c.returns)}) / (${pct(c.rate)} - ${pct(c.growth)}) = ${times(evEbit(c))}`)),
-        ], 'Growth lifts a multiple only when each new dollar earns more than investors ask for.', `${fast.name} grows fastest and still does not come first, because each new dollar earns only ${pct(fast.returns)} and investors ask for ${pct(fast.rate)}. Growth like that costs more than it is worth.`),
+        ], 'Growth lifts a multiple only when each new dollar earns more than investors ask for. No company outgrows the economy forever, so use sums like this one for the order.', `${fast.name} grows fastest and still does not come first, because each new dollar earns only ${pct(fast.returns)} and investors ask for ${pct(fast.rate)}. Growth like that costs more than it is worth.`),
         seconds: 110,
       };
     }
@@ -119,7 +119,7 @@ export const drills: Drill[] = [
       solution: solution(way === 'flat' ? `${times(one.evEbit)} at both. Growing faster changes nothing here.` : `${times(one.evEbit)} at ${pct(v.slow)}, and ${times(two.evEbit)} at ${pct(v.fast)}. ${way === 'up' ? 'Growing faster is worth it.' : 'Growing faster makes it worth less.'}`, [
         step(`At ${pct(v.slow)}, ${about(one.reinvested)} of the profit goes back in.`, line(v.slow, one.evEbit)), step(`At ${pct(v.fast)}, ${about(two.reinvested)} goes back in.`, line(v.fast, two.evEbit)),
         step(way === 'up' ? `Each new dollar earns ${pct(v.returns)}, more than the ${pct(v.rate)} investors ask for, so more growth adds value.` : way === 'down' ? `Each new dollar earns ${pct(v.returns)}, less than the ${pct(v.rate)} investors ask for. Every step of growth loses a little value.` : `Each new dollar earns ${pct(v.returns)}, exactly what investors ask for. Growth then adds nothing and costs nothing.`),
-      ], 'Hold the return on new money against what investors ask for. Above it, growth adds value. Below it, growth destroys value.', way === 'up' ? `Growing faster helps here, because new money earns ${pct(v.returns)} and costs ${pct(v.rate)}. The multiple goes from ${times(one.evEbit)} to ${times(two.evEbit)}.` : way === 'down' ? `I would tell the boss to slow down. New money earns ${pct(v.returns)} and costs ${pct(v.rate)}, so at ${pct(v.fast)} growth the multiple falls from ${times(one.evEbit)} to ${times(two.evEbit)}.` : `It makes no difference. New money earns ${pct(v.returns)} and costs ${pct(v.rate)}, so the multiple stays at ${times(one.evEbit)}. First raise the return, then grow.`),
+      ], 'Hold the return on new money against what investors ask for. Above it, growth adds value. Below it, growth destroys value. No company outgrows the economy forever, so use the sum for the direction.', way === 'up' ? `Growing faster helps here, because new money earns ${pct(v.returns)} and costs ${pct(v.rate)}. The multiple goes from ${times(one.evEbit)} to ${times(two.evEbit)}.` : way === 'down' ? `I would tell the boss to slow down. New money earns ${pct(v.returns)} and costs ${pct(v.rate)}, so at ${pct(v.fast)} growth the multiple falls from ${times(one.evEbit)} to ${times(two.evEbit)}.` : `It makes no difference. New money earns ${pct(v.returns)} and costs ${pct(v.rate)}, so the multiple stays at ${times(one.evEbit)}. First raise the return, then grow.`),
       seconds: 120,
     };
   }, ['dcf.tv']),
@@ -150,7 +150,7 @@ export const drills: Drill[] = [
       solution: solution(`${slow} falls ${about(falls[0])} and ${fast} falls ${about(falls[1])}.`, [
         step(`${slow}: old gap over new gap.`, `1 - (${pct(v.from)} - ${pct(v.g1)}) / (${pct(to)} - ${pct(v.g1)}) = ${about(falls[0])}`), step(`${fast}, the same way.`, `1 - (${pct(v.from)} - ${pct(v.g2)}) / (${pct(to)} - ${pct(v.g2)}) = ${about(falls[1])}`),
         step(`More of the cash of ${fast} comes many years from now, and a higher rate takes the most off cash that is far away.`),
-      ], 'When rates rise, companies that grow fast lose the most.', `Both fall, and ${fast} falls more, ${about(falls[1])} against ${about(falls[0])}. Its value sits further out in the future, so a higher rate hurts it more.`),
+      ], 'When rates rise, companies that grow fast lose the most. No company outgrows the economy forever, so use the sum for the direction.', `Both fall, and ${fast} falls more, ${about(falls[1])} against ${about(falls[0])}. Its value sits further out in the future, so a higher rate hurts it more.`),
       seconds: 90,
     };
   }, ['dcf.tv']),
@@ -195,7 +195,7 @@ export const drills: Drill[] = [
       hints: ['Average the six margins first.', `The average margin is ${pct(avg)}.`],
       solution: solution(`${$(n)} in a normal year, worth ${$(ev)}, which is ${times(ev / now)} this year’s EBITDA.`, [
         step('The average margin over the six years.', `(${v.margins.map((x) => pct(x)).join(' + ')}) / 6 = ${pct(avg)}`), step('On this year’s sales.', `${pct(avg)} * ${$(sales)} = ${$(n)}`), step('At the peers’ multiple.', `${times(v.m)} * ${$(n)} = ${$(ev)}`), step('This year it makes more than that, so on this year the same value looks low.', `${$(ev)} / (${pct(v.margins[5])} * ${$(sales)}) = ${times(ev / now)}`),
-      ], 'In a boom, a low multiple is no bargain. The market is looking at a normal year.', `In a normal year it makes about ${$(n)}, so at ${times(v.m)} it is worth ${$(ev)}. That is only ${times(ev / now)} this year’s EBITDA, and it is still a full price.`),
+      ], 'In a boom, a low multiple is no bargain. The market is looking at a normal year.', `In a normal year it makes about ${$(n)}, so at ${times(v.m)} it is worth ${$(ev)}. That is only ${times(ev / now)} this year’s EBITDA, and it is still a full price. Sales are high in a boom as well, so I would ask what it sells in a normal year.`),
       seconds: 130,
     };
   }),

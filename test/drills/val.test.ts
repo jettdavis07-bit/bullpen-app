@@ -158,7 +158,7 @@ const HAND: [id: string, level: Level, seed: number, answers: number[]][] = [
   ['sectors/bank', 2, 1, [120, 0.08, 0.75]], // 515 - 195 + 165 - 285 - 40 is 160, less a quarter, on 1,500. 6 over 8
   ['sectors/bank', 3, 1, [0.85, 1.3, 78]], // 4,200 over 70m is 60 a share. 630 over 4,200 is 15%. 13 over 10
   ['sectors/building', 1, 1, [240]], // 24.50 less 6.50 is 18, over 7.5%
-  ['sectors/building', 2, 1, [350, 280, 0.4]], // 28 over 8%, and over 10%. 70 lost on 175
+  ['sectors/building', 2, 1, [80, 64, 0.5]], // 3.20 over 4%, and over 5%. 16 lost on 32
   ['sectors/building', 3, 1, [21, 1.4, 20.3]], // 45.50 over 7% is 650, less 230, over 20m. 19 + 16 - 7 is 28
   ['sectors/parts', 2, 1, [300, 570, 700, 120, 1450, 22.5]], // 900 left after 550 of net debt, over 40m
   ['sectors/parts', 3, 1, [97.25, 10 / 97.25, 4.5]], // 450 + 1,955 + 425 - 135 - 750 is 1,945, over 20m. 10 x 20m is 200 less for the last, so 225 over 50
@@ -178,7 +178,7 @@ const PICKED: [id: string, level: Level, seed: number, says: RegExp][] = [
   ['methods/check-dcf', 3, 1, /^Sales growth.*15% a year/], // 5% until now
   ['methods/check-dcf', 3, 7, /^WACC: 6\.5%/], // 9.5% for the peers
   ['sectors/measure', 2, 2, /it is at 20x$/], // 80 x 4 is 320, over 4 plus 12
-  ['sectors/measure', 2, 3, /^\$2,640m/], // 160 x 12 is 1,920, and 120 x 6 is 720
+  ['sectors/measure', 2, 3, /^\$2,160m/], // 160 x 9 is 1,440, and 120 x 6 is 720
   ['sectors/measure', 2, 5, /^Use price to book/],
   ['sectors/measure', 2, 10, /^The leases/], // 1,040 over 160 is 6.5x. With 400 it is 1,440, or 9x
 ];

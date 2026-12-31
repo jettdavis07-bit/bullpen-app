@@ -73,12 +73,12 @@ export const lesson: Lesson = {
       prompt: 'Theo searches again and comes back with six more names. What do you do with each one?',
       bins: [{ id: 'count', label: 'Count it' }, { id: 'fix', label: 'Fix, then count' }, { id: 'out', label: 'Leave it out' }],
       cards: [
-        { text: 'School buses in Canada', bin: 'count', why: 'It does the same work, and a school board signs for years there too.' },
+        { text: 'School buses in New England', bin: 'count', why: 'It does the same work, and a school district signs for years there too.' },
         { text: 'Vans for riders in wheelchairs, paid by cities', bin: 'count', why: 'Drivers, vehicles and a contract with a city. It has good and bad years for the same reasons.' },
         { text: 'A factory that builds buses', bin: 'out', why: 'It sells each bus once. When districts are short of money they keep the old ones, and its orders fall.' },
         { text: 'A website for bus tickets', bin: 'out', why: 'It takes a cut of every ticket and runs no buses. That is the app again.' },
         { text: 'School buses, and last week somebody offered to buy it', bin: 'fix', why: 'Use the share price from before the offer. Today’s price has a buyer’s premium in it, and the other prices do not.' },
-        { text: 'City buses, after a $20m lawsuit', bin: 'fix', why: 'The payment is in this year’s costs, so EBITDA is too low and the multiple too high. Add it back, because a normal year does not have it.' },
+        { text: 'City buses, after a $20m lawsuit, the first in its history', bin: 'fix', why: 'The payment is in this year’s costs, so EBITDA is too low and the multiple too high. Add it back, because a normal year does not have it.' },
       ],
       solution: solution('Two count, two need a repair first, and two stay out.', [
         step('The ones that count do the same kind of work for the same kind of customer.'),

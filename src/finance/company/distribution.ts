@@ -188,7 +188,7 @@ export const distribution: Trade = {
     },
     {
       id: 'beer', kind: 'trade', sales: [40, 1900], tune: { gross: [0.24, 0.31], ebitda: [0.075, 0.13], growth: [-0.03, 0.05], ppe: 0.09, dep: 0.016, days: [10, 24, 23], perHead: [420, 580], goodwill: 0.6 }, worth: 1.05,
-      does: 'distributes {beer and hard seltzer|beer and wine|beer, water and soft drinks} to bars and stores in {state}', goods: 'cases of beer',
+      does: 'distributes {beer and hard seltzer|beer and wine|beer, water and soft drinks} to bars and stores in {area}', goods: 'cases of beer',
       called: ['Distributing', 'Beverage', 'Beverages', 'Distributors'],
       parts: [['Beer', 76], ['Wine and spirits', 12, 1.1], ['Water and soft drinks', 12, 0.9]],
       buyers: ['a convenience store chain', 'a grocery chain', 'a stadium', 'a chain of sports bars', 'a liquor store chain'],

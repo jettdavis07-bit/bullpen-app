@@ -9,12 +9,12 @@ const alike = (rng: Rng, count: number): string[] => companyNames(rng, count, rn
 const OLD_PRICE = 'You divided by the offer. A premium is measured on the price before it.';
 
 /** A business to sell, companies like it, one that only sounds like it, and a giant. */
-interface Trade { what: string; same: string[]; near: string; giant: string }
+interface Trade { what: string; same: string[]; near: string; giant: string; /** The lowest and highest multiple of EBITDA, where 8 to 11 would be wrong. */ range?: [number, number] }
 const TRADES: Trade[] = [
   { what: 'runs a chain of car washes', same: ['a chain of car washes in Ohio', 'a chain of car washes in Texas', 'a chain of car washes in Arizona', 'a chain of car washes and oil change shops', 'a chain of self-service car washes', 'a chain of truck washes'], near: 'a maker of car wax', giant: 'the largest chain of car washes in the country' },
   { what: 'runs funeral homes', same: ['a group of funeral homes in Iowa', 'a group of funeral homes in Florida', 'a group of funeral homes in Maine', 'a group of funeral homes and cemeteries', 'a group of funeral homes in Oregon', 'a chain of cremation centers'], near: 'a maker of coffins', giant: 'the largest group of funeral homes in the country' },
   { what: 'makes ice cream for supermarkets', same: ['a maker of frozen desserts', 'a maker of ice cream bars', 'a maker of frozen yogurt', 'a maker of sorbet and ice pops', 'a maker of ice cream for store brands', 'a maker of frozen pies'], near: 'a chain of ice cream shops', giant: 'the largest maker of ice cream in the country' },
-  { what: 'sells software that hotels pay for every month', same: ['a seller of booking software for hotels', 'a seller of housekeeping software for hotels', 'a seller of subscription software for restaurants', 'a seller of subscription software for campgrounds', 'a seller of check-in software for hotels', 'a seller of subscription software for golf clubs'], near: 'a chain of small hotels', giant: 'the largest seller of hotel software in the world' },
+  { what: 'sells software that hotels pay for every month', same: ['a seller of booking software for hotels', 'a seller of housekeeping software for hotels', 'a seller of subscription software for restaurants', 'a seller of subscription software for campgrounds', 'a seller of check-in software for hotels', 'a seller of subscription software for golf clubs'], near: 'a chain of small hotels', giant: 'the largest seller of hotel software in the world', range: [14, 17] },
   { what: 'distributes electrical supplies to contractors', same: ['a distributor of electrical supplies', 'a distributor of plumbing parts', 'a distributor of heating and cooling parts', 'a distributor of lighting to contractors', 'a distributor of roofing materials', 'a distributor of tools to contractors'], near: 'a maker of light bulbs', giant: 'the largest distributor of electrical supplies in the country' },
   { what: 'runs dental offices', same: ['a group of dental offices in Utah', 'a group of dental offices in Georgia', 'a group of eye care clinics', 'a group of dental offices in Nevada', 'a group of skin care clinics', 'a group of children’s dental offices'], near: 'a maker of dental chairs', giant: 'the largest group of dental offices in the country' },
   { what: 'delivers bottled water to offices', same: ['a company that delivers water to offices', 'a company that delivers coffee to offices', 'a company that delivers water and ice to restaurants', 'a company that delivers snacks to offices', 'a company that rents water coolers to offices', 'a company that delivers fruit to offices'], near: 'a brand of bottled water sold in supermarkets', giant: 'the largest office water company in the country' },
@@ -35,7 +35,7 @@ const BAD: Tell[] = [
   (r, _x, e, m, t) => ({ text: `Last year a rival bought all of ${t.near}, with ${sized(r, e)} of EBITDA, for ${times(m)}`, bin: 'out', why: 'It sounds close, and it earns its money in another way.' }),
   (r, x, e, m) => ({ text: `Last year a fund bought 15% of ${x}, with ${sized(r, e)} of EBITDA, at ${times(m - 1.5)}`, bin: 'out', why: 'With 15% the fund cannot decide anything, so this price has no payment for control in it.' }),
   (r, x, e, m) => ({ text: `Last month a buyer offered ${times(m + 1)} for all of ${x}, with ${sized(r, e)} of EBITDA, and the owners have not agreed`, bin: 'out', why: 'So far it is an offer. Nobody has sold at that price.' }),
-  (_r, _x, e, m, t) => ({ text: `Last year a foreign group bought all of ${t.giant}, with ${$(e * 20)} of EBITDA, for ${times(m + 3)}`, bin: 'out', why: 'It makes 20 times as much EBITDA. Companies that large find more buyers and cheaper loans, so they sell for more.' }),
+  (_r, _x, e, m, t) => ({ text: `Last year a foreign group bought all of ${t.giant}, with ${$(e * 20)} of EBITDA, for ${times(m + 3)}`, bin: 'out', why: 'It makes 20 times as much EBITDA. A company that large is safer and can borrow more cheaply, so it sells for more.' }),
   (r, x, e, m) => ({ text: `Last year a mother sold all of ${x}, with ${sized(r, e)} of EBITDA, to her son for ${times(m - 3)}`, bin: 'out', why: 'A family does not bargain the way strangers do. This price says little about what a buyer from outside would pay.' }),
 ];
 
@@ -82,14 +82,14 @@ export const drills: Drill[] = [
       hints: ['Which of the three prices is from before anybody knew?', `The story came two weeks before the news, so ${ps(v.month)} is the last price here without it.`],
       solution: solution(`${about(p.day)} over the last price, ${about(p.month)} over the price before the story, and ${times(m)} EBITDA.`, [
         step('Against the last price before the news.', `${ps(v.offer)} / ${ps(v.day)} - 1 = ${about(p.day)}`), step('Against the price a month before, when nobody knew.', `${ps(v.offer)} / ${ps(v.month)} - 1 = ${about(p.month)}`), step('The multiple does not depend on any of the old prices.', buys),
-      ], 'When word gets out early, measure the premium on the price from before that, and write down which day you used.', `The headline premium is ${about(p.day)}, but the shares had already jumped on the story. Against the price before it, the buyer paid ${about(p.month)}. I would show both dates.`),
+      ], 'When word gets out early, measure the premium on the price from before that. Bankers call it the unaffected price. Write down which day you used.', `The headline premium is ${about(p.day)}, but the shares had already jumped on the story. Against the price before it, the buyer paid ${about(p.month)}. I would show both dates.`),
       seconds: 120,
     };
   }, ['ev.bridge']),
 
   drill('val.precedents/which-deals', 'Pick the deals that count', [1, 2], (rng, level): Draft => {
     const t = rng.pick(TRADES), e = rng.step(20, 60, 10), names = rng.shuffle(t.same), one = level === 1, tells = [...rng.some(GOOD, one ? 2 : 3), ...(one ? rng.some(BAD.slice(0, 3), 2) : [...rng.some(BAD.slice(0, 3), 1), ...rng.some(BAD.slice(3), 2)])];
-    const cards = rng.shuffle(tells.map((f, i) => f(rng, names[i], e, rng.step(8, 11, 0.5), t)));
+    const [low, high] = t.range ?? [8, 11], cards = rng.shuffle(tells.map((f, i) => f(rng, names[i], e, rng.step(low, high, 0.5), t)));
     return {
       kind: 'sort', prompt: `Your client ${t.what}. Its EBITDA is ${$(e)}. ${rng.pick(['The owner wants to sell all of it.', 'The owner asks what a buyer would pay for all of it.'])} Which of these belong on the page of past deals?`,
       bins: [{ id: 'in', label: 'Put it on the page' }, { id: 'out', label: 'Leave it out' }], cards,

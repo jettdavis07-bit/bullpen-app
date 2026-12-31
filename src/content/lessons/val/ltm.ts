@@ -112,7 +112,7 @@ export const lesson: Lesson = {
         ['When an auditor has checked the numbers for that quarter', 'Then the quarter is right. It still says nothing about the other three.'],
       ]),
       solution: solution('When the quarters are alike.', [
-        step('The pool company made this much in the fall and winter of last year.', `${YEAR[2]} + ${YEAR[3]} = ${YEAR[2] + YEAR[3]}`),
+        step(`The pool company made ${$(YEAR[2])} from October to December and ${$(YEAR[3])} from January to March, so this much in fall and winter together.`, `${YEAR[2]} + ${YEAR[3]} = ${YEAR[2] + YEAR[3]}`),
         step(`So ${$(4 * NEW)} is a year with four springs in it. One period stretched over a whole year is called a run rate. Ask which period it was before you use it.`),
       ]),
     }),

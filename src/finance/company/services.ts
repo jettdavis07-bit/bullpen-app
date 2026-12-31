@@ -248,7 +248,7 @@ export const services: Trade = {
       season: 'The first heat wave and the first cold week bring the most calls. Large replacements wait for school holidays.',
     },
     {
-      id: 'dumpsters', kind: 'routes', sales: [30, 620], tune: { ppe: 0.5, dep: 0.085, ebitda: [0.19, 0.3], gross: [0.4, 0.53], days: [44, 4, 34], perHead: [170, 230] },
+      id: 'dumpsters', kind: 'routes', sales: [30, 620], worth: 0.6, tune: { ppe: 0.5, dep: 0.085, ebitda: [0.19, 0.3], gross: [0.4, 0.53], days: [44, 4, 34], perHead: [170, 230] },
       does: 'rents {portable toilets and fences|dumpsters and portable toilets|dumpsters} to {builders and event planners|home builders and contractors} in {area}', goods: 'rentals',
       called: ['Site Services', 'Sanitation', 'Rentals', 'Site Rentals'],
       parts: [['Construction sites', 70], ['Events', 18, 1.2], ['Long-term rentals', 12, 1.1]],

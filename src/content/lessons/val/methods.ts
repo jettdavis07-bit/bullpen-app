@@ -91,7 +91,7 @@ export const lesson: Lesson = {
         text: 'Change one dial, and only one, until the DCF and the comps share a price.',
         done: (v) => { const d = cash({ growth: v.growth, rate: v.rate }), c = comps(PEERS); return (same(v.growth, BELIEF.growth) || same(v.rate, BELIEF.rate)) && d.low <= c.high && d.high >= c.low; },
         hint: 'The low end of the DCF has to come down to the high end of the comps. Which of the two dials do you believe in less?',
-        after: `One point on either dial is enough. At 5% growth the DCF was at ${x(dcf(BELIEF) / EBITDA)} EBITDA, and no buyer had paid more than ${x(DEALS + 1)}. It was saying that this company will do better than every other one on the page. That is the thing to check before five o’clock.`,
+        after: `One point on either dial is enough. At 5% growth the DCF was at ${x(dcf(BELIEF) / EBITDA)} EBITDA, and no buyer had paid more than ${x(DEALS + 1)}. It was saying that this company will do better than every other one on the page. 5% a year for good is also more than the whole economy grows, so check that before five o’clock.`,
       },
     }),
     ask((rng) => {
@@ -145,6 +145,7 @@ export const lesson: Lesson = {
       solution: solution('Each method answers its own question. Comps show what investors pay for a few shares today. Past deals show what buyers paid for whole companies, and they often come out highest, because a buyer pays for control. A buyout model is often lowest, because a fund has to earn its return. A DCF uses our own forecast, so it can land anywhere. I would start where the ranges overlap. If one stands apart, I want to know what it believes before I ask you to believe it.', [step('Say what each one is for, say which way it leans, and finish with what you would do.')]),
       follow: [
         { ask: 'Why not just take the average of the four?', answer: 'Because it hides the problem. If one of them rests on a bad input, the average has some of that in it. I would show the range and give the most weight to the method I trust most here.' },
+        { ask: 'This company is listed. What else goes on the page?', answer: 'Its share price before the letter, the range it traded in over the last 52 weeks, and the premium in the offer. They are no way to value a company, but the board looks at them first, because every shareholder will.' },
         { ask: 'What if none of the bars overlap?', answer: 'I would find out why before anyone else sees the page. It is often one hopeful forecast, or peers that do not fit. If the gap is real, the page has to explain it.' },
       ],
     }),

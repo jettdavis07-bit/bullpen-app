@@ -9,7 +9,7 @@ import { $, ask, blank, cardSteps, clean, deal, draw, normal, num, pct, places, 
 interface Client { what: string; in: [text: Rich, why: Rich][]; out: [text: Rich, why: Rich][] }
 const CLIENTS: Client[] = [
   { what: 'runs a chain of low-price gyms', in: [
-    ['Runs climbing gyms with monthly members', 'Members pay every month and cancel in the same months of the year, and most of the cost is rent.'],
+    ['Runs climbing gyms with monthly members', 'Members pay every month and cancel in the same months of the year, and rent is one of the largest costs.'],
     ['Runs yoga studios with monthly members', 'It lives on the same thing: how many members join, and how many stay.'],
     ['Runs swim clubs with monthly members', 'A building, a monthly fee and people who may cancel. The numbers move for the same reasons.'],
     ['Lends its brand to gym owners and runs 200 gyms itself', 'Part of its income is fees, so look at that part, but most of what moves it is the same.'],
@@ -39,7 +39,7 @@ const CLIENTS: Client[] = [
     ['Runs 300 dental offices', 'It sells care. Every extra patient needs a chair and a dentist.'],
     ['Makes dental X-ray machines', 'It sells a machine once every ten years, from a factory.'],
     ['Installs software for hospitals, billed by the hour', 'It sells hours, so growing means hiring. The client can grow without that.'],
-    ['Makes video games', 'It is software, but one game sells and the next one does not. Nothing comes back every month by itself.'],
+    ['Makes video games', 'It is software, but one game sells and the next one does not. Players spend when they feel like it, and a dentist pays every month.'],
   ] },
   { what: 'makes crackers and cookies for supermarkets', in: [
     ['Makes breakfast cereal for supermarkets', 'It has the same buyers, the same shelves, and people eat it in good years and bad.'],
@@ -58,7 +58,7 @@ const CLIENTS: Client[] = [
     ['Tests water valves for towns every year', 'The work comes back every year without anyone having to sell it again.'],
     ['Inspects bridges for state governments', 'The contracts are larger, and the work is as steady.'],
   ], out: [
-    ['Makes elevators', 'It sells when towers go up. In a building slump its orders fall and the tests go on.'],
+    ['Makes elevators for new towers, and leaves the upkeep to others', 'It sells when towers go up. In a building slump its orders fall and the tests go on.'],
     ['Builds office towers', 'Its work depends on new projects, and one bad contract can cost it a year of profit.'],
     ['Paints buildings', 'An owner who is short of money can wait another year to paint.'],
     ['Owns office buildings and rents them out', 'It earns rent on property. Elevators are one of its costs.'],
@@ -67,7 +67,7 @@ const CLIENTS: Client[] = [
     ['Runs animal emergency hospitals', 'It has the same patients and the same scarce staff, and owners pay on the spot.'],
     ['Runs dental offices in the suburbs', 'It is a chain of small clinics that buys out local owners and lives on repeat visits.'],
     ['Runs eye care clinics', 'It has the same kind of site and staff, and patients who come back every year.'],
-    ['Runs grooming and boarding for pets in 400 places', 'It serves the same owners. They can skip it more easily than a sick dog, so its bad years are worse.'],
+    ['Runs grooming and boarding for pets in 400 places', 'It serves the same owners from small sites like a clinic’s, and they come back every few weeks. Grooming is easier to put off than a sick dog, so say on the page that this one fits less well.'],
   ], out: [
     ['Makes pet food', 'It runs factories and sells through stores.'],
     ['Sells pet insurance', 'It takes money first and pays claims later, so EBITDA hardly describes it.'],
@@ -148,7 +148,7 @@ const STORIES: Story[] = [
   (rng, name, mid) => {
     const v = draw(rng, (r) => ({ e: r.step(40, 180, 5), gain: r.step(10, 80, 5), m: mid + r.pick([0, 0.5]) }), (v) => { const now = ((v.e - v.gain) * v.m) / v.e; return v.e > v.gain * 1.5 && clean(0.1, now) && now <= mid - 2; }), ev = (v.e - v.gain) * v.m, m = ev / v.e;
     return {
-      fact: `Its ${$(v.e)} of EBITDA includes ${$(v.gain)} from selling an old building for more than it cost.`, ev, ebitda: v.e,
+      fact: `Its ${$(v.e)} of EBITDA includes ${$(v.gain)} from selling an old building for more than it stood at in the books.`, ev, ebitda: v.e,
       right: [`Take the ${$(v.gain)} out, which gives ${times(v.m)}`, 'It does not sell buildings for a living, and this one is gone.'],
       wrong: [[`Leave it at ${times(m)}: it is simply the cheapest of the five`, 'It looks cheap because of money it can only make once.'], [`Add the ${$(v.gain)} to EBITDA, which gives ${times(ev / (v.e + v.gain))}`, 'It is in there already. Adding it again makes the multiple even less true.'], DROP],
       steps: [{ say: 'Take the gain out of EBITDA.', math: `${$(v.e)} - ${$(v.gain)} = ${$(v.e - v.gain)}` }, { say: 'Divide the value by what is left.', math: `${$(ev)} / ${$(v.e - v.gain)} = ${times(v.m)}` }],
