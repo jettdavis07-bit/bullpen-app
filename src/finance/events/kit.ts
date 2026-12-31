@@ -25,8 +25,8 @@ export interface EventKind {
   skill: SkillId;
   /** Dials with sensible ranges and round steps. The tax rate is always called "tax". */
   inputs: Input[];
-  /** The amounts here never come out even, as with the payments on a lease, so a page has to use `asPrinted` values. */
-  rounds?: boolean;
+  /** How many of the amounts here never come out even, as with the payments on a lease. A page has to use `asPrinted` values for these. */
+  rounds?: number;
   /** The interviewer's sentence for these inputs. One per stage, and each stands on its own. */
   ask(v: Values, stage: number): Rich;
   /** [""] when there is only one. */

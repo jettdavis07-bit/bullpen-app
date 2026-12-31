@@ -49,6 +49,8 @@ export interface FlowLine {
   note?: Rich;
   /** Other values that also count, such as the answer worked from figures the question prints rounded. */
   also?: number[];
+  /** The lines this one is made of, all of them further up, and whether each is added or taken off. When those are right, their sum as it was typed is right too. */
+  from?: [id: string, sign: 1 | -1][];
 }
 
 export type Cell = string | number | { given: number; unit?: Unit; decimals?: number } | (Omit<NumberField, 'label' | 'id'> & { ask: true });

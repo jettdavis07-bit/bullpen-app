@@ -1,6 +1,7 @@
 /** Checks an answer and says where it went wrong. The marks are what the red pen draws. */
 import { DECIMALS, fmt, type Unit } from './fmt';
 import type { ChoiceTask, Draft, EstimateTask, FlowTask, GridTask, MatchTask, NumberField, NumberTask, OrderTask, RapidTask, RecallTask, Rich, SortTask, Within, WordTask } from './exercise';
+import { roundTo } from './num';
 import { readNumber, typedTo } from './parse';
 
 export type Response =
@@ -107,12 +108,18 @@ function choice(t: ChoiceTask, picked: number[]): Verdict {
 }
 
 function flow(t: FlowTask, values: Record<string, string>): Verdict {
-  const unit = t.unit ?? 'usdm';
-  const marks = t.lines.filter((l) => l.ask).map((l) => {
+  const unit = t.unit ?? 'usdm', good = new Map<string, number>(); // what is on the page, line by line, as far as it is right
+  const marks = t.lines.flatMap((l): Mark[] => {
+    if (!l.ask) { good.set(l.id, roundTo(l.answer, 1)); return []; }
     const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point
-    const f = { answer: l.answer, unit, decimals: 1, also: l.also }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) };
-    if (!m.ok && !values[l.id]?.trim()) return { ...m, note: l.note ?? 'This line moves.' };
-    return m.ok ? m : { ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) };
+    const f = { answer: l.answer, unit, decimals: 1, also: l.also }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) }, got = readNumber(typed, unit);
+    // Lines rounded one by one can add up to a tenth more or less. The sum is right all the same.
+    const adds = got != null && !!l.from?.every(([id]) => good.has(id)) && close(got, l.from.reduce((a, [id, sign]) => a + sign * good.get(id)!, 0), unit, { abs: 0.05 });
+    if (got != null && (m.ok || adds)) good.set(l.id, got);
+    if (m.ok) return [m];
+    if (adds) return [{ at: l.id, ok: true }];
+    if (!values[l.id]?.trim()) return [{ ...m, note: l.note ?? 'This line moves.' }];
+    return [{ ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) }];
   });
   // Most lines do not move, so leaving everything blank must not earn a good score: lines that do move carry the weight.
   const w = (id: string) => (t.lines.find((l) => l.id === id)!.answer !== 0 ? 1 : 0.35);

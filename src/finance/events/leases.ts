@@ -6,25 +6,26 @@ const group = 'Leases';
 
 /**
  * Lease payments never come out even. The books keep every decimal, so a lease worth $58.34477m goes on at exactly that. A page can only say "$58.3m", and
- * whoever answers goes on from $58.3m and can land a tenth away from the books. With `printed` in the values (see `asPrinted` in events.ts) each amount is
- * taken the way the page prints it, so the sums on the page are true as they stand.
+ * whoever answers goes on from $58.3m and can land a tenth away from the books. With `printed` in the values (see `asPrinted` in events.ts) an amount is
+ * taken the way the page prints it, so the sums on the page are true as they stand. Each lease has two such amounts, the first with the bit 1 and the second
+ * with the bit 2: 3 is a page, 0 is the books, and 1 is somebody who starts from the page and keeps every decimal from there.
  */
-const kept = (v: Values, x: number): number => (v.printed ? written(x) : x);
+const kept = (v: Values, bit: 1 | 2, x: number): number => ((v.printed ?? 0) & bit ? written(x) : x);
 
 /** What a string of equal yearly payments is worth today, the first one a year from now. */
-const today = (v: Values): number => kept(v, (v.rent * (1 - (1 + v.rate) ** -v.years)) / v.rate);
-const interest = (v: Values): number => kept(v, v.rate * today(v));
-const paidDown = (v: Values): number => kept(v, v.rent - interest(v));
+const today = (v: Values): number => kept(v, 1, (v.rent * (1 - (1 + v.rate) ** -v.years)) / v.rate);
+const interest = (v: Values): number => kept(v, 2, v.rate * today(v));
+const paidDown = (v: Values): number => kept(v, 2, v.rent - interest(v));
 
 /** The level yearly payment on a finance lease worth `value` today, and how much of the first one comes off what is owed. */
-const payment = (v: Values): number => kept(v, (v.value * v.rate) / (1 - (1 + v.rate) ** -v.life));
-const firstOff = (v: Values): number => kept(v, payment(v) - v.value * v.rate);
+const payment = (v: Values): number => kept(v, 1, (v.value * v.rate) / (1 - (1 + v.rate) ** -v.life));
+const firstOff = (v: Values): number => kept(v, 1, payment(v) - v.value * v.rate);
 /** A year's share of the right to use it. */
-const usedUp = (v: Values): number => kept(v, v.value / v.life);
+const usedUp = (v: Values): number => kept(v, 2, v.value / v.life);
 
 export const LEASES: EventKind[] = [
   event({
-    id: 'operating-lease', group, name: 'Rents a warehouse', level: 3, skill: 'acct.debt', rounds: true,
+    id: 'operating-lease', group, name: 'Rents a warehouse', level: 3, skill: 'acct.debt', rounds: 2,
     inputs: [money('rent', 'Rent a year', 10, 5, 50, 5), years('years', 'Years of the lease', 5, 3, 10, 1), rate('rate', 'Borrowing rate', 0.06, 0.04, 0.09, 0.01), TAX],
     stages: [
       {
@@ -63,7 +64,7 @@ export const LEASES: EventKind[] = [
   }),
 
   event({
-    id: 'finance-lease', group, name: 'Leases a machine for its whole life', level: 3, skill: 'acct.debt', rounds: true,
+    id: 'finance-lease', group, name: 'Leases a machine for its whole life', level: 3, skill: 'acct.debt', rounds: 2,
     inputs: [money('value', 'Value of the lease', 100, 50, 200, 50), years('life', 'Years', 5, 4, 10, 1), rate('rate', 'Interest rate', 0.05, 0.04, 0.1, 0.01), TAX],
     stages: [
       {

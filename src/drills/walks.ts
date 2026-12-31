@@ -1,8 +1,9 @@
 /** Turns an accounting event into questions. The engine supplies the numbers, the reasons and the mistakes; this decides what to ask. */
+import { close } from '~/core/check';
 import type { Draft, Drill, FlowLine, Level, Step } from '~/core/exercise';
 import { delta } from '~/core/fmt';
 import type { Rng } from '~/core/rng';
-import { asPrinted, flowLines, sampleValues, settle, startValues, type EventKind, type Line, type Values, type Walk } from '~/finance/events';
+import { asPrinted, flowLines, lineOf, mixesOf, sampleValues, settle, startValues, type EventKind, type Line, type Values, type Walk } from '~/finance/events';
 import { lineInfo } from '~/finance/accounts';
 import { drill, field, solution, step } from './kit';
 
@@ -25,13 +26,20 @@ export function walkSteps(w: Walk): Step[] {
 }
 
 /**
- * An event as a page asks about it. Everything on the page goes on from the amounts as they are printed. Where the books hold more decimals than that, an answer
- * worked out with all of them can round a tenth away, and it is just as right: `also` has it.
+ * An event as a page asks about it. Everything on the page goes on from the amounts as they are printed. Other ways to work it out are just as right, and can
+ * land a tenth away: with all the decimals of an amount that the page rounds, and with each line written down to one decimal before the next. `also` has
+ * those answers.
  */
 export function onPage(e: EventKind, values: Values, stage: number): { v: Values; w: Walk; also(line: Line): number[]; lines(lines: FlowLine[]): FlowLine[] } {
-  const v = asPrinted(e, values), w = e.walk(v, stage), books = v === values ? w.moves : settle(e.entry(values, stage)).moves;
-  const also = (line: Line): number[] => { const x = books[line] ?? 0; return Math.abs(x - (w.moves[line] ?? 0)) > 1e-9 ? [x] : []; };
-  return { v, w, also, lines: (lines) => lines.map((l) => { const others = also(l.id); return others.length ? { ...l, also: others } : l; }) };
+  const v = asPrinted(e, values), w = e.walk(v, stage), entries = mixesOf(e, values).map((x) => e.entry(x, stage));
+  const kept = entries.map((x) => settle(x).moves), written = entries.map((x) => settle(x, 1).moves);
+  const also = (line: Line): number[] => {
+    const out = [w.moves[line] ?? 0];
+    for (const m of kept) if (!out.some((x) => Math.abs(x - (m[line] ?? 0)) < 1e-9)) out.push(m[line] ?? 0);
+    for (const m of written) if (!out.some((x) => close(m[line] ?? 0, x, 'usdm'))) out.push(m[line] ?? 0); // these have one decimal already, so nobody rounds them again
+    return out.slice(1);
+  };
+  return { v, w, also, lines: (lines) => lines.map((l) => { const others = also(lineOf(l.id)); return others.length ? { ...l, also: others } : l; }) };
 }
 
 /** One event with these numbers: all three statements, to be filled in line by line. */

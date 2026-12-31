@@ -16,7 +16,28 @@ const task = (e: EventKind, v: Values, stage: number, w: Walk, lines: FlowLine[]
 const STAGES = EVENTS.flatMap((e) => [0, 1, 2].flatMap((seed) => { const v = sampleValues(e, new Rng(seed)); return e.stages.map((_, stage) => ({ e, v, stage, w: e.walk(v, stage) })); })).filter(({ w }) => Object.keys(w.moves).length);
 const depreciation = eventById('depreciation-up').walk({ amount: 10, tax: 0.25 }, 0);
 
+/** What a line is made of, as one string: "+is.netIncome -is.toNci". */
+const madeOf = (id: string, stage: number, v: Values, line: string): string | undefined => flowLines(eventById(id).walk(v, stage)).find((l) => l.id === line)!.from?.map(([part, sign]) => `${sign > 0 ? '+' : '-'}${part}`).join(' ');
+const start = (id: string): Values => Object.fromEntries(eventById(id).inputs.map((d) => [d.id, d.value]));
+
 describe('lines for a drill', () => {
+  it('say what each sum is made of, in lines that are on the page', () => {
+    const lease = (line: string) => madeOf('finance-lease', 1, start('finance-lease'), line);
+    // EBITDA has no line of its own that moves, and the page leaves out total liabilities and total equity.
+    expect(lease('is.ebit')).toBe('+is.ebitda -is.amortization');
+    expect(lease('is.netIncome')).toBe('+is.preTax -is.taxCurrent');
+    expect(lease('cf.netIncome')).toBe('+is.netIncome');
+    expect(lease('cf.change')).toBe('+cf.cfo +cf.cfi +cf.cff');
+    expect(lease('bs.cash')).toBe('+cf.change');
+    expect(lease('assets')).toBe('+bs.cash +bs.rouAsset');
+    expect(lease('claims')).toBe('+bs.leases +bs.retained');
+  });
+  it('follow profit into retained earnings, after the outside owners and after a dividend', () => {
+    expect(madeOf('buys-80-percent', 1, start('buys-80-percent'), 'bs.retained')).toBe('+is.netIncome -is.toNci');
+    expect(madeOf('dividend-paid', 0, start('dividend-paid'), 'bs.retained')).toBe('+is.netIncome +cf.dividends');
+    // Declared and not paid yet: no line on the page says what came off, so nothing is claimed.
+    expect(madeOf('dividend-declared', 0, start('dividend-declared'), 'bs.retained')).toBeUndefined();
+  });
   it('make a sound question of every stage of every event', () => {
     const out = STAGES.flatMap(({ e, v, stage, w }, i) => {
       const options: FlowOptions[] = [{}, { ask: 'movers', decoys: 3, rng: new Rng(i), still: e.still?.(v, stage) }];

@@ -70,6 +70,28 @@ describe('the three-statement walk', () => {
     { id: 'capex', part: 'cf', label: 'Capex', answer: 0, ask: true }, { id: 'cash', part: 'bs', label: 'Cash', answer: 4, ask: false }] };
   it('takes a blank as no change', () => { expect(check(t, { kind: 'flow', values: { dep: '10', ni: '-6' } }).right).toBe(true); });
   it('gives nothing for an empty page', () => { expect(check(t, { kind: 'flow', values: {} }).score).toBe(0); });
+  describe('and a sum of lines', () => {
+    // 50 / 7 = 7.142857 is used up, and there is $2m of interest. 40% of the 9.142857 saves 3.657143, so net income is down 5.485714. On paper that reads 7.1, 9.1, 3.7 and 5.4.
+    const lease: Draft = { kind: 'flow', prompt: '', solution, lines: [
+      { id: 'used', part: 'is', label: 'Amortization', answer: 50 / 7, ask: true }, { id: 'interest', part: 'is', label: 'Interest expense', answer: 2, ask: false },
+      { id: 'pre', part: 'is', label: 'Pre-tax income', answer: -64 / 7, ask: true, total: true, from: [['used', -1], ['interest', -1]] }, { id: 'tax', part: 'is', label: 'Taxes', answer: -25.6 / 7, ask: true },
+      { id: 'ni', part: 'is', label: 'Net income', answer: -38.4 / 7, ask: true, total: true, from: [['pre', 1], ['tax', -1]] }, { id: 'kept', part: 'bs', label: 'Retained earnings', answer: -38.4 / 7, ask: true, from: [['ni', 1]] },
+    ] };
+    const marks = (values: Record<string, string>) => Object.fromEntries(check(lease, { kind: 'flow', values }).marks.map((m) => [m.at, m.ok]));
+    it('counts when it fits the lines above it, and those are right', () => {
+      expect(marks({ used: '7.1', pre: '-9.1', tax: '-3.7', ni: '-5.4', kept: '-5.4' })).toEqual({ used: true, pre: true, tax: true, ni: true, kept: true });
+      expect(marks({ used: '7.14', pre: '-9.14', tax: '-3.66', ni: '-5.5', kept: '-5.5' })).toEqual({ used: true, pre: true, tax: true, ni: true, kept: true });
+      expect(check(lease, { kind: 'flow', values: { used: '7.1', pre: '-9.1', tax: '-3.7', ni: '-5.4', kept: '-5.4' } })).toMatchObject({ right: true, score: 1 });
+    });
+    it('does not count when it fits a line that is wrong', () => {
+      expect(marks({ used: '7.1', pre: '-9.1', tax: '-3', ni: '-6.1', kept: '-6.1' })).toEqual({ used: true, pre: true, tax: false, ni: false, kept: false });
+      expect(marks({ used: '7.1', pre: '-9.1', tax: '', ni: '-9.1', kept: '-9.1' })).toEqual({ used: true, pre: true, tax: false, ni: false, kept: false });
+    });
+    it('does not count when it does not fit, however close it is', () => {
+      expect(marks({ used: '7.1', pre: '-9.1', tax: '-3.6', ni: '-5.4', kept: '-5.5' })).toMatchObject({ tax: false, ni: false, kept: true });
+      expect(marks({ used: '7.1', pre: '-9.1', tax: '-3.7', ni: '-5.3', kept: '-5.3' })).toMatchObject({ tax: true, ni: false, kept: false });
+    });
+  });
   it('explains the line that was missed', () => { const v = check(t, { kind: 'flow', values: { dep: '10' } }); expect(v.right).toBe(false); expect(v.marks.find((m) => m.at === 'ni')!.note).toMatch(/40% tax/); });
 });
 

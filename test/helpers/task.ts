@@ -28,7 +28,7 @@ const unknown = (thing: object, known: string[], at: string): string[] => Object
 const FIELD = ['id', 'label', 'unit', 'answer', 'within', 'decimals', 'traps', 'also'], names = (t: Draft, at: string): string[] => [
   ...unknown(t, [...SHARED, ...OWN[t.kind]], at), ...unknown(t.solution, ['answer', 'steps', 'rule', 'say'], `${at} solution`), ...t.solution.steps.flatMap((s) => unknown(s, ['say', 'math', 'show', 'label', 'value', 'unit'], `${at} step`)),
   ...(t.kind === 'number' ? t.fields.flatMap((f) => unknown(f, FIELD, `${at} field`)) : t.kind === 'choice' ? t.options.flatMap((o) => unknown(o, ['text', 'correct', 'why'], `${at} option`)) : t.kind === 'sort' ? t.cards.flatMap((c) => unknown(c, ['text', 'bin', 'why'], `${at} card`)) : t.kind === 'match' ? t.pairs.flatMap((p) => unknown(p, ['left', 'right'], `${at} pair`))
-    : t.kind === 'flow' ? t.lines.flatMap((l) => unknown(l, ['id', 'part', 'label', 'answer', 'ask', 'total', 'note', 'also'], `${at} line`)) : t.kind === 'recall' ? t.points.flatMap((p) => unknown(p, ['id', 'text', 'must'], `${at} point`)) : t.kind === 'rapid' ? t.items.flatMap((q) => unknown(q, ['ask', 'answer', 'unit', 'within'], `${at} item`))
+    : t.kind === 'flow' ? t.lines.flatMap((l) => unknown(l, ['id', 'part', 'label', 'answer', 'ask', 'total', 'note', 'also', 'from'], `${at} line`)) : t.kind === 'recall' ? t.points.flatMap((p) => unknown(p, ['id', 'text', 'must'], `${at} point`)) : t.kind === 'rapid' ? t.items.flatMap((q) => unknown(q, ['ask', 'answer', 'unit', 'within'], `${at} item`))
     : t.kind === 'grid' ? t.rows.flatMap((r) => [...unknown(r, ['label', 'cells', 'total', 'head'], `${at} row`), ...r.cells.flatMap((c) => (typeof c === 'object' ? unknown(c, [...FIELD, 'ask', 'given'], `${at} cell`) : []))]) : []),
 ];
 const finite = (...xs: (number | undefined)[]): boolean => xs.every((x) => x === undefined || Number.isFinite(x));
@@ -79,6 +79,12 @@ export function taskProblems(t: Draft, at = 'task'): string[] {
       const assets = sum('bs').find((l) => l.id === 'assets'), claims = sum('bs').find((l) => l.id === 'claims');
       if (assets && claims && Math.abs(assets.answer - claims.answer) > 1e-6) out.push(`${at}: does not balance (${assets.answer} and ${claims.answer})`);
       t.lines.forEach((l) => l.note && out.push(...problems(l.note, `${at} line ${l.id}`)));
+      t.lines.forEach((l, i) => {
+        if (!l.from) return;
+        const above = new Map(t.lines.slice(0, i).map((x) => [x.id, x.answer])), lost = l.from.filter(([id]) => !above.has(id));
+        if (lost.length) out.push(`${at}: ${l.id} is made of ${lost.map(([id]) => id).join(', ')}, which ${lost.length > 1 ? 'are' : 'is'} not above it`);
+        else if (Math.abs(l.from.reduce((a, [id, sign]) => a + sign * above.get(id)!, 0) - l.answer) > 1e-6) out.push(`${at}: ${l.id} is not the sum of its parts`);
+      });
       break;
     }
     case 'order': if (t.items.length < 3 || new Set(t.items).size !== t.items.length) out.push(`${at}: too few or repeated items`); t.items.forEach((x, i) => out.push(...problems(x, `${at} item ${i}`))); break;

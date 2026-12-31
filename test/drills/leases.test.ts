@@ -1,12 +1,14 @@
 /**
  * The first year of a lease, asked hundreds of times. A payment on a lease never comes out even, so the page prints it rounded. Students get from the page to an
- * answer in three ways: with a calculator from the printed amounts, line by line with one decimal, or in a spreadsheet from the terms of the lease. All three count.
+ * answer with a calculator from the printed amounts, or in a spreadsheet from the terms of the lease. They keep every decimal, or write each line down with one and
+ * go on from there. All of these count.
  */
 import { describe, expect, it } from 'vitest';
 import { check, perfect } from '~/core/check';
 import { build, type Exercise } from '~/core/exercise';
-import { quickDrill, walkDrill } from '~/drills/walks';
-import { eventById } from '~/finance/events';
+import { drill } from '~/drills/kit';
+import { quickDrill, walkDrill, walkTask } from '~/drills/walks';
+import { eventById, type Values } from '~/finance/events';
 
 const SEEDS = Array.from({ length: 400 }, (_, i) => i + 1);
 const amount = (text: string, pattern: RegExp): number => { const m = pattern.exec(text); if (!m) throw Error(`No ${pattern} in: ${text}`); return Number(m[1]); };
@@ -42,13 +44,47 @@ function byHand(prompt: string, keep: (x: number) => number, exact = false): Lin
   };
 }
 
+/** On paper, with the tax from a calculator that still has every decimal: -9.142857 is written down as -9.1, 40% of it as -3.7, and net income as -5.4. */
+function onPaper(prompt: string, exact: boolean): Lines {
+  const all = byHand(prompt, same, exact), used = tenth(all['is.amortization'] ?? 0), pre = tenth(all['is.preTax']), saved = tenth(-all['is.taxCurrent']), profit = tenth(pre + saved);
+  if (!used) { const down = tenth(-all['bs.leases']), total = tenth(profit - down); return { ...all, 'is.taxCurrent': -saved, 'is.netIncome': profit, 'cf.netIncome': profit, 'cf.cfo': profit, 'cf.change': profit, 'bs.cash': profit, 'bs.rouAsset': -down, assets: total, 'bs.leases': -down, 'bs.retained': profit, claims: total }; }
+  const down = tenth(-all['cf.debtRepaid']), cfo = tenth(profit + used), cash = tenth(cfo - down);
+  return { ...byHand(prompt, tenth, exact), 'is.taxCurrent': -saved, 'is.netIncome': profit, 'cf.netIncome': profit, 'cf.cfo': cfo, 'cf.change': cash, 'bs.cash': cash, assets: tenth(cash - used), 'bs.retained': profit, claims: tenth(profit - down) };
+}
+
 const WAYS: [name: string, lines: (prompt: string) => Lines, write: (x: number) => string][] = [
   ['with a calculator, from the amounts on the page', (p) => byHand(p, same), String],
   ['with a calculator, and rounded at the end', (p) => byHand(p, same), (x) => tenth(x).toFixed(1)],
   ['line by line, each to a tenth', (p) => byHand(p, tenth), (x) => tenth(x).toFixed(1)],
   ['in a spreadsheet, from the terms of the lease', (p) => byHand(p, same, true), String],
   ['in a spreadsheet, and rounded at the end', (p) => byHand(p, same, true), (x) => tenth(x).toFixed(1)],
+  ['in a spreadsheet with every line rounded to a tenth', (p) => byHand(p, tenth, true), (x) => tenth(x).toFixed(1)],
+  ['on paper, with the tax from a calculator', (p) => onPaper(p, false), (x) => tenth(x).toFixed(1)],
+  ['on paper from the terms of the lease, with the tax from a calculator', (p) => onPaper(p, true), (x) => tenth(x).toFixed(1)],
 ];
+
+/** Answers to these questions that are right and do not count. */
+function refusedBy(questions: Exercise[], lines: (prompt: string) => Lines, write: (x: number) => string): string[] {
+  const refused: string[] = [];
+  for (const q of questions) {
+    const mine = lines(q.prompt), response = perfect(q);
+    if (response.kind !== 'flow' || q.kind !== 'flow') throw Error('Expected the three statements');
+    for (const line of q.lines) if (line.ask && line.answer !== 0) { expect(mine, `${line.id} in ${q.prompt}`).toHaveProperty([line.id]); response.values[line.id] = write(mine[line.id]); }
+    for (const m of check(q, response).marks) if (!m.ok) refused.push(`${m.at}: ${response.values[m.at]}, wants ${m.want} | ${q.prompt}`);
+  }
+  return refused;
+}
+
+/** The first year with every mix of numbers on the dials, and the tax rates of real interviews. */
+function everyMix(id: string): Exercise[] {
+  const e = eventById(id), one = (values: Values) => build(drill(`${e.skill}/every-mix`, e.name, [e.level], (rng) => walkTask(e, values, 1, rng)), 1);
+  let mixes: Values[] = [{}];
+  for (const d of e.inputs) {
+    const stops = d.id === 'tax' ? [0.2, 0.25, 0.3, 0.4] : Array.from({ length: Math.round((d.max - d.min) / d.step) + 1 }, (_, i) => Number((d.min + i * d.step).toFixed(4)));
+    mixes = mixes.flatMap((v) => stops.map((x) => ({ ...v, [d.id]: x })));
+  }
+  return mixes.map(one);
+}
 
 describe.each(Object.entries(QUESTIONS))('the first year of a lease on a %s', (_, questions) => {
   it('is asked often enough here, with many different numbers', () => {
@@ -56,16 +92,7 @@ describe.each(Object.entries(QUESTIONS))('the first year of a lease on a %s', (_
     expect(new Set(questions.map((q) => q.prompt)).size).toBeGreaterThan(40);
   });
 
-  it.each(WAYS)('counts when it is worked out %s', (_, lines, write) => {
-    const refused: string[] = [];
-    for (const q of questions) {
-      const mine = lines(q.prompt), response = perfect(q);
-      if (response.kind !== 'flow' || q.kind !== 'flow') throw Error('Expected the three statements');
-      for (const line of q.lines) if (line.ask && line.answer !== 0) { expect(mine, `${line.id} in ${q.prompt}`).toHaveProperty([line.id]); response.values[line.id] = write(mine[line.id]); }
-      for (const m of check(q, response).marks) if (!m.ok) refused.push(`${m.at}: ${response.values[m.at]}, wants ${m.want} | ${q.prompt}`);
-    }
-    expect(refused).toEqual([]);
-  });
+  it.each(WAYS)('counts when it is worked out %s', (_, lines, write) => { expect(refusedBy(questions, lines, write)).toEqual([]); });
 
   it('shows sums that are true as printed', () => {
     for (const q of questions) {
@@ -89,6 +116,13 @@ describe.each(Object.entries(QUESTIONS))('the first year of a lease on a %s', (_
       }
     }
   });
+});
+
+// A drill draws a few of these mixes. A right answer that is refused in one of the others would only wait for its day.
+it.each([['operating-lease', 1920], ['finance-lease', 784]] as const)('counts all of these ways for every mix of numbers in a year of the %s', (id, count) => {
+  const questions = everyMix(id);
+  expect(new Set(questions.map((q) => q.prompt)).size).toBe(count);
+  for (const [name, lines, write] of WAYS) expect(refusedBy(questions, lines, write), name).toEqual([]);
 });
 
 it('counts all of these ways in the short question as well, which asks for profit and cash', () => {

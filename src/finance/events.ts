@@ -20,7 +20,7 @@ import { addWalks, settle, type Walk } from './walk';
 export type { Line } from './accounts';
 export type { EventKind, Input, Slip, Values } from './events/kit';
 export { applyTo, audit, totalBs, totalCf, totalIs } from './statements';
-export { addWalks, flowLines, settle, walkOf, type Entry, type FlowOptions, type Posting, type Settled, type TaxRule, type Walk } from './walk';
+export { addWalks, flowLines, lineOf, settle, walkOf, type Entry, type FlowOptions, type Posting, type Settled, type TaxRule, type Walk } from './walk';
 
 export const EVENTS: readonly EventKind[] = [
   ...OPERATIONS, ...INVENTORY, ...REVENUE, ...TIMING, ...CAPITAL, ...WRITEDOWNS, ...SALES, ...DEBT, ...LEASES, ...EQUITY, ...TAXES, ...ACQUISITIONS, ...STAKES,
@@ -42,7 +42,9 @@ export const startValues = (e: EventKind): Values => Object.fromEntries(e.inputs
  * The values for a page. Where amounts never come out even, a page prints them rounded and the reader goes on from there. With these values the event does
  * the same, so every sum on the page is true as printed. The books themselves (the event with its plain values) keep every decimal.
  */
-export const asPrinted = (e: EventKind, v: Values): Values => (e.rounds ? { ...v, printed: 1 } : v);
+export const asPrinted = (e: EventKind, v: Values): Values => (e.rounds ? { ...v, printed: 2 ** e.rounds - 1 } : v);
+/** Every way to go on from a page like that: each of those amounts the way it is printed, or with all of its decimals. The first has them all, as the books do. */
+export const mixesOf = (e: EventKind, v: Values): Values[] => (e.rounds ? Array.from({ length: 2 ** e.rounds }, (_, printed) => ({ ...v, printed })) : [v]);
 
 /** Everything from the first stage up to this one, added together. */
 export const runningTotal = (e: EventKind, v: Values, stage = e.stages.length - 1): Walk => addWalks(...e.stages.slice(0, stage + 1).map((_, i) => e.walk(v, i)));
