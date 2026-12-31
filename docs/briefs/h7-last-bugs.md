@@ -2,7 +2,7 @@
 
 Your parts H3, H4 and H5 are in `main`, together with H1 and H2 from Codex. This is what is left of them.
 
-**Branch:** `work/H7`, from the latest `main`. **Yours alone until you are done:** `src/practice/AskAbout.tsx`, `src/models/`, `src/sheet/ui/state.ts`, `src/content/models/kit.ts`, `src/content/questions/`, and the tests for them.
+**Branch:** `work/H7`, from the latest `main`, in a folder of its own: `git fetch origin`, then `git worktree add ../bullpen-H7 -b work/H7 origin/main`. **Yours alone until you are done:** `src/practice/AskAbout.tsx`, `src/models/`, `src/sheet/ui/state.ts`, `src/content/models/kit.ts`, `src/content/questions/`, and the tests for them.
 
 If you think that a point here is wrong, leave it out, write why in `docs/reports/H7.md` with your source, and go on with the next one. Do not wait for an answer.
 

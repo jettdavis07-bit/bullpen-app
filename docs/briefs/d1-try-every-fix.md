@@ -4,11 +4,14 @@ Six testers found 151 bugs, listed in `docs/reviews/testers.md`. All but three a
 
 **Branch:** `work/D1`, from the latest `main`. If your agents have already begun to fix bugs in an older copy, push that as `work/D1-old` so that nothing is lost, and start again from `main`. Most of those bugs are fixed there by now. Take over from the old branch only what step 2 shows to be still broken.
 
-## 1. One copy for everybody
+## 1. One copy for everybody, in a folder of its own
+
+Other models work in the folder that is open now. Do not switch its branch.
 
 ```
-git fetch
-git switch -c work/D1 origin/main
+git fetch origin
+git worktree add ../bullpen-D1 -b work/D1 origin/main
+cd ../bullpen-D1
 git push -u origin work/D1
 npm install
 node scripts/index.mjs && node scripts/build.mjs

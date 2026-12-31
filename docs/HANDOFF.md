@@ -43,7 +43,7 @@ All five parts of the list of bugs are in `main`. Of the 151 findings, 148 are m
 | **R16** | Grok | Reads the new questions and the changed deals for wrong finance and facts | `docs/briefs/r16-new-questions.md` |
 | **H6** | Codex | A file in real Excel while the others work, then everything together, tested and released | `docs/briefs/h6-release.md` |
 
-They can all work at the same time: each has files of its own, or writes only a report. Start from the latest `main`, push `work/<part>` to claim it, and stop when it is pushed. **Nobody starts H1 to H5 again.** If you are another model, take an open review from `docs/WORK.md`.
+They can all work at the same time: each has files of its own, or writes only a report. **Each model works in its own folder**, because two in one folder switch the branch under each other: `git fetch origin`, then `git worktree add ../bullpen-H7 -b work/H7 origin/main`. Push the branch to claim the part, and stop when the work is pushed. **Nobody starts H1 to H5 again.** If you are another model, take an open review from `docs/WORK.md`.
 
 ### After that
 
