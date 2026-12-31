@@ -16,7 +16,7 @@ export const WRITEDOWNS: EventKind[] = [
         'cf.writeDowns': `The money was spent when the company was bought, so the whole ${$(v.amount)} goes back.`,
         'bs.goodwill': `Goodwill is carried at ${$(v.amount)} less from now on. US rules never let it go back up.`,
       }),
-      say: (v) => `Pre-tax income is down ${$(v.amount)}. The charge is not deductible, so there is no tax effect and net income is down the full ${$(v.amount)} as well. On the cash flow statement I add it all back, because no cash left, so cash does not change. On the balance sheet, goodwill and retained earnings are both down ${$(v.amount)}. If the goodwill had come from buying assets, it would be deductible over time, and there would be a deferred tax effect too.`,
+      say: (v) => `Pre-tax income is down ${$(v.amount)}. The charge is not deductible, so there is no tax effect and net income is down the full ${$(v.amount)} as well. On the cash flow statement I add it all back, because no cash left, so cash does not change. On the balance sheet, goodwill and retained earnings are both down ${$(v.amount)}.${v.tax ? ' If the goodwill had come from buying assets, it would be deductible over time, and there would be a deferred tax effect too.' : ''}`,
       slips: (v) => [
         { line: 'is.netIncome', value: -v.amount * (1 - v.tax), note: 'You took a tax saving. This goodwill came from buying shares, so it was never deductible.' },
         { line: 'bs.cash', value: v.amount * v.tax, note: 'No tax is saved, so there is no cash effect at all.' },
@@ -61,9 +61,9 @@ export const WRITEDOWNS: EventKind[] = [
         'cf.writeDowns': `The plant was paid for years ago, so the whole ${$(v.amount)} goes back.`,
         'bs.ppe': `The plant is carried at ${$(v.amount)} less, and future depreciation will be lower.`,
       }),
-      say: (v, c) => `Pre-tax income is down ${$(v.amount)}, and net income is ${by(c.ni)}. Adjusted EBITDA does not move, because bankers leave this write-down out. No cash left, so on the cash flow statement I add back the full ${$(v.amount)}, and cash is ${by(c.cash)}${c.cash ? ' from the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.amount)} and retained earnings are ${by(c.ni)}. In practice the deduction often waits until the plant is sold or scrapped. Then the tax saving would be deferred and cash would not move.`,
+      say: (v, c) => `Pre-tax income is down ${$(v.amount)}, and net income is ${by(c.ni)}. Adjusted EBITDA does not move, because bankers leave this write-down out. No cash left, so on the cash flow statement I add back the full ${$(v.amount)}, and cash is ${by(c.cash)}${c.cash ? ' from the tax saved' : ''}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.amount)} and retained earnings are ${by(c.ni)}.${c.cash ? ' In practice the deduction often waits until the plant is sold or scrapped. Then the tax saving would be deferred and cash would not move.' : ''}`,
       slips: (v) => [
-        { line: 'is.depreciation', value: v.amount, note: 'Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.' },
+        { line: 'is.depreciation', value: v.amount, note: 'Depreciation spreads a cost over the years the plant is used, as planned from the start. This is a sudden loss, so it goes under write-downs.' },
         { line: 'cf.capex', value: v.amount, note: 'Nothing was bought or sold. The add-back belongs under operations.' },
       ],
       still: () => ({ 'is.ebitda': 'Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.', 'cf.saleProceeds': 'The plant was not sold, so no buyer paid anything.' }),
@@ -122,6 +122,7 @@ export const WRITEDOWNS: EventKind[] = [
           'is.revenue': `Customers paid ${$(v.cost - v.loss + v.extra)} for the goods.`,
           'is.cogs': `The goods were on the books at ${$(v.cost - v.loss)} after the write-down, so that is their cost now.`,
           'cf.inventory': `The goods were paid for long ago, so the ${$(v.cost - v.loss)} of cost used no cash now and goes back.`,
+          'bs.inventory': `The goods are gone, so the ${$(v.cost - v.loss)} they were carried at comes off.`,
         }),
         say: (v, c) => `Revenue is ${$(v.cost - v.loss + v.extra)} and the cost of the goods is ${$(v.cost - v.loss)}, what they were on the books for after the write-down. That makes a profit of ${$(v.extra)}, and net income is ${by(c.ni)}. On the cash flow statement I add back the ${$(v.cost - v.loss)} drop in inventory, so cash is ${by(c.cash)}. US rules do not let a company write goods back up, so a recovery only shows once they are sold. Look at both years together: the company still lost ${$(v.loss - v.extra)} before tax.`,
         slips: (v) => [
@@ -157,7 +158,7 @@ export const WRITEDOWNS: EventKind[] = [
         name: 'One of them goes under',
         ask: (v) => `A company set up ${a($(v.owed * v.share))} allowance for bad debts last year and deducted it then. Now a customer who owes ${$((v.owed * v.share) / 2)} goes under and will never pay. The company takes that customer off its books. What happens on the three statements?`,
         entry: () => ({ postings: [] }),
-        say: (v) => `Nothing moves. The loss was charged last year, when the company set up the ${$(v.owed * v.share)} allowance. Now it uses ${$((v.owed * v.share) / 2)} of it. What customers owe falls by ${$((v.owed * v.share) / 2)}, and the allowance taken off against it falls by the same ${$((v.owed * v.share) / 2)}, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.`,
+        say: (v) => `Nothing moves. The loss was charged last year, when the company set up the ${$(v.owed * v.share)} allowance. Now it uses ${$((v.owed * v.share) / 2)} of it. What customers owe falls by ${$((v.owed * v.share) / 2)}, and the allowance taken off it falls by the same ${$((v.owed * v.share) / 2)}, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.`,
         slips: (v) => [
           { line: 'is.sga', value: (v.owed * v.share) / 2, note: 'The loss was charged when the allowance was set up. Charging it again would count it twice.' },
           { line: 'bs.receivables', value: -(v.owed * v.share) / 2, note: 'Receivables are shown less the allowance, and both fell by the same amount.' },

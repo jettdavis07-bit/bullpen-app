@@ -110,7 +110,7 @@ export const TIMING: EventKind[] = [
           'cf.accrued': `The ${$(v.expected)} the company had been expecting to pay goes out now.`,
           'bs.accrued': `The case is closed, so the ${$(v.expected)} is no longer owed.`,
         }),
-        say: (v, c) => `Most of the cost is already in last year’s numbers. Only the ${$(v.extra)} above what was expected is new, so net income is ${by(c.ni)}. All ${$(v.expected + v.extra)} is paid now, though. On the cash flow statement, net income takes ${$(-c.ni)} and the drop in accrued expenses takes ${$(v.expected)}, so cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, accrued expenses are down ${$(v.expected)} and retained earnings are ${by(c.ni)}.`,
+        say: (v, c) => `${$(v.expected)} of the cost is already in last year’s numbers. Only the ${$(v.extra)} above what was expected is new, so net income is ${by(c.ni)}. All ${$(v.expected + v.extra)} is paid now, though. On the cash flow statement, net income takes ${$(-c.ni)} and the drop in accrued expenses takes ${$(v.expected)}, so cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, accrued expenses are down ${$(v.expected)} and retained earnings are ${by(c.ni)}.`,
         slips: (v) => [
           { line: 'is.sga', value: v.expected + v.extra, note: `You charged the whole settlement. ${$(v.expected)} of it was already charged last year.` },
           { line: 'is.sga', value: 0, note: `The settlement cost ${$(v.extra)} more than expected, and that part is new.` },

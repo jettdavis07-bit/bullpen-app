@@ -209,7 +209,7 @@ export const CAPITAL: EventKind[] = [
     stages: [
       {
         name: 'The year it is built',
-        ask: (v) => `A company pays its engineers ${$(v.amount)} to build software that it will use itself for ${v.life} years. The planning is finished and none of the money is for training, so under US rules the cost goes on the balance sheet. The tax return follows the books. Walk me through the year it is built.`,
+        ask: (v) => `A company pays its engineers ${$(v.amount)} to build software that it will use itself for ${v.life} years. The planning is done, the project is approved and likely to be finished, and none of the money is for training, so under US rules the cost goes on the balance sheet. The tax return follows the books. Walk me through the year it is built.`,
         entry: (v) => ({ postings: [dr('intangibles', v.amount, 'capex'), cr('cash', v.amount)] }),
         why: (v) => ({ 'cf.capex': `The ${$(v.amount)} built something the company will use for ${v.life} years, so it counts as capital spending.`, 'bs.intangibles': `The software is an asset that cannot be touched, carried at the ${$(v.amount)} it cost to build.` }),
         say: (v) => `The software will be used for ${v.life} years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, ${$(v.amount)} goes out under investing. On the balance sheet, cash is down ${$(v.amount)} and intangible assets are up ${$(v.amount)}, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.`,
@@ -251,7 +251,7 @@ export const CAPITAL: EventKind[] = [
       say: (v, c) => `R&D is down ${$(v.amount)} and amortization is up ${$(v.amount / v.life)}, so EBITDA is up ${$(v.amount)} and net income is ${by(c.ni)}. Cash from operations is ${by(c.of('cf.cfo'))}, but capital spending is up ${$(v.amount)}, so cash is ${by(c.cash)}${c.cash ? ', all of it extra tax' : ''}. On the balance sheet, intangible assets are up ${$(c.of('bs.intangibles'))}. Nothing about the business changed. That is why I look at what a company capitalizes before I trust its EBITDA.`,
       slips: (v) => [
         { line: 'is.ebitda', value: v.amount - v.amount / v.life, note: `Amortization comes off below EBITDA, so EBITDA is up by the whole ${$(v.amount)}.` },
-        { line: 'cf.change', value: v.amount * (1 - v.tax), note: 'The company spends exactly the same cash as before. The only real change is that it pays more tax.' },
+        { line: 'cf.change', value: v.amount * (1 - v.tax), note: `The company spends exactly the same cash as before.${v.tax ? ' The only real change is that it pays more tax.' : ''}` },
       ],
       still: () => ({ 'bs.ppe': 'Our statements keep software with intangible assets.' }),
     }],

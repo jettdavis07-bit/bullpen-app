@@ -175,7 +175,7 @@ export const INVENTORY: EventKind[] = [
     id: 'lifo-instead', group, name: 'Uses LIFO while costs are rising', level: 3, skill: 'acct.inv',
     inputs: [money('gap', 'Extra cost of goods sold under LIFO', 20, 10, 60, 10), TAXED],
     stages: [{
-      ask: (v) => `Costs are rising. A company that uses LIFO reports ${$(v.gap)} more cost of goods sold this year than it would with FIFO. It uses LIFO on its tax return too, at ${pct(v.tax)}. How are its three statements different?`,
+      ask: (v) => `Costs are rising. In its first year on LIFO, a company reports ${$(v.gap)} more cost of goods sold than it would with FIFO. It uses LIFO on its tax return too, at ${pct(v.tax)}. How are its three statements different?`,
       entry: (v) => ({ postings: [dr('cogs', v.gap), cr('inventory', v.gap)], tax: v.tax }),
       why: (v) => ({
         'is.cogs': `LIFO charges the newest goods first, and those cost the most, so cost of goods sold is ${$(v.gap)} higher.`,

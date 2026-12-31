@@ -118,13 +118,13 @@ export const OPERATIONS: EventKind[] = [
     id: 'pays-suppliers-later', group, name: 'Takes longer to pay suppliers', level: 2, skill: 'acct.wc',
     inputs: [money('cogs', 'Cost of goods sold a year', 730, 73, 1460, 73), days('days', 'Extra days to pay', 5, 5, 30, 5)],
     stages: [{
-      ask: (v) => `Cost of goods sold runs at ${$(v.cogs)} a year, and that is also what it buys from suppliers on credit, spread evenly. The company starts paying its suppliers ${v.days} days later than it used to. What happens to profit, to cash, and to the balance sheet?`,
+      ask: (v) => `A company’s cost of goods sold runs at ${$(v.cogs)} a year, and that is also what it buys from suppliers on credit, spread evenly. It starts paying them ${v.days} days later than it used to. What happens to profit, to cash, and to the balance sheet?`,
       entry: (v) => ({ postings: [dr('cash', (v.cogs / 365) * v.days), cr('payables', (v.cogs / 365) * v.days)] }),
       why: (v, c) => ({
         'cf.payables': `Another ${v.days} days of bills, ${$(c.cash)}, are still unpaid, so that cash is still here.`,
         'bs.payables': `The company buys ${$(v.cogs / 365)} a day, so ${v.days} more days means it owes suppliers ${$(c.cash)} more.`,
       }),
-      say: (v, c) => `Profit does not change, because the goods cost the same. The company buys ${$(v.cogs / 365)} a day, so holding the bills ${v.days} days longer means payables are up ${$(c.cash)}. On the cash flow statement, that adds ${$(c.cash)} to cash from operations. On the balance sheet, cash and payables are both up ${$(c.cash)}. It is a one-time gain: next year the company pays a full year of bills again.`,
+      say: (v, c) => `Profit does not change, because the goods cost the same. The company buys ${$(v.cogs / 365)} a day, so holding the bills ${v.days} days longer means payables are up ${$(c.cash)}. On the cash flow statement, that adds ${$(c.cash)} to cash from operations. On the balance sheet, cash and payables are both up ${$(c.cash)}. It helps cash only once: next year the company pays a full year of bills again.`,
       slips: (v, c) => [
         { line: 'is.cogs', value: -c.cash, note: 'Paying later does not make the goods cheaper. The cost is the same.' },
         { line: 'cf.payables', value: -c.cash, note: 'That sign says the company paid faster. Bills left unpaid keep cash in the company.' },
@@ -200,7 +200,7 @@ export const OPERATIONS: EventKind[] = [
         'cf.writeDowns': `Only the severance took cash. The ${$(v.equipment)} write-off did not, so it goes back.`,
         'bs.ppe': `The ${$(v.equipment)} of equipment comes off the books.`,
       }),
-      say: (v, c) => `That is ${$(-c.pre)} of charges, so net income is ${by(c.ni)}. The write-off used no cash, so I add back ${$(v.equipment)}. Cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment)}, and retained earnings are ${by(c.ni)}. EBITDA is down by the ${$(v.severance)} of severance and the ${$(v.equipment)} write-off, ${$(v.severance + v.equipment)} in all. Leaving the write-off out gives adjusted EBITDA, which is down by the ${$(v.severance)} of severance. A banker would usually add the severance back as a one-time cost.`,
+      say: (v, c) => `That is ${$(-c.pre)} of charges, so net income is ${by(c.ni)}. The write-off used no cash, so I add back ${$(v.equipment)}. Cash is ${by(c.cash)}. On the balance sheet, cash is ${by(c.cash)}, PP&E is down ${$(v.equipment)}, and retained earnings are ${by(c.ni)}. EBITDA is down by the ${$(v.severance)} of severance. Bankers leave the ${$(v.equipment)} write-off out of it, and a public company has to call that adjusted EBITDA, because strict EBITDA takes off both. A banker would usually add the severance back too, as a one-time cost.`,
       slips: (v) => [
         { line: 'is.ebitda', value: -(v.severance + v.equipment), note: `Bankers leave write-offs out of EBITDA, and so do our statements. Only the ${$(v.severance)} of severance comes off it here.` },
         { line: 'cf.writeDowns', value: v.severance + v.equipment, note: `The severance was paid in cash, so only the ${$(v.equipment)} write-off goes back.` },

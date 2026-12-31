@@ -22,9 +22,9 @@ export const SALES: EventKind[] = [
         { line: 'cf.gains', value: 0, note: `You left the gain in operations. The full ${$(v.book + v.gain)} is already under investing, so the gain would count twice.` },
         { line: 'cf.saleProceeds', value: v.gain, note: `The buyer paid the whole ${$(v.book + v.gain)}. The gain is only the part above book value.` },
         { line: 'is.revenue', value: v.book + v.gain, note: `The company does not sell warehouses for a living, so only the ${$(v.gain)} gain shows up, on its own line.` },
-        { line: 'bs.ppe', value: -(v.book + v.gain), note: `PP&E only ever held ${$(v.book)} for this warehouse, so that is all that can come off.` },
+        { line: 'bs.ppe', value: -(v.book + v.gain), note: `PP&E holds ${$(v.book)} for this warehouse today, so that is all that can come off.` },
       ],
-      still: () => ({ 'is.revenue': 'Selling warehouses is not the business, so only the gain shows up, on its own line.', 'cf.capex': 'Capital spending is for buying. The price goes on the line for sales.', 'is.depreciation': 'The sale itself is not depreciation. Depreciation on this warehouse stops from here.' }),
+      still: () => ({ 'is.revenue': 'Selling warehouses is not the business, so only the gain shows up, on its own line.', 'cf.capex': 'Capital spending is for buying. The price goes on the line for proceeds from selling assets.', 'is.depreciation': 'The sale itself is not depreciation. Depreciation on this warehouse stops from here.' }),
     }],
   }),
 
@@ -71,7 +71,7 @@ export const SALES: EventKind[] = [
         'bs.inventory': `The division’s ${$(v.inventory)} of goods went with it.`,
         'bs.goodwill': `The goodwill from buying the division leaves with it, all ${$(v.goodwill)}.`,
       }),
-      say: (v, c) => `The division is on the books for, goodwill included, ${$(v.ppe + v.inventory + v.goodwill)}. It sells for ${$(v.ppe + v.inventory + v.goodwill + v.gain)}, so the gain is ${$(v.gain)} and net income is ${by(c.ni)}. On the cash flow statement the gain comes out of operations and the full price goes under investing, so cash is ${by(c.cash)}. On the balance sheet, PP&E, inventory and goodwill all come off, and retained earnings are ${by(c.ni)}. If selling the division is a strategic shift that has a major effect on the company’s operations and results, the gain goes under discontinued operations.`,
+      say: (v, c) => `With its goodwill, the division is on the books for ${$(v.ppe + v.inventory + v.goodwill)}. It sells for ${$(v.ppe + v.inventory + v.goodwill + v.gain)}, so the gain is ${$(v.gain)} and net income is ${by(c.ni)}. On the cash flow statement the gain comes out of operations and the full price goes under investing, so cash is ${by(c.cash)}. On the balance sheet, PP&E, inventory and goodwill all come off, and retained earnings are ${by(c.ni)}. If the sale is a strategic shift with a major effect on operations and results, the gain goes under discontinued operations.`,
       slips: (v) => [
         { line: 'is.otherIncome', value: v.gain + v.goodwill, note: `You left out the goodwill. It belongs to the division, so the ${$(v.goodwill)} comes off with everything else.` },
         { line: 'cf.inventory', value: v.inventory, note: 'These goods left as part of the sale of the division, so they are inside the price, under investing.' },

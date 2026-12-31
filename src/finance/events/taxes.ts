@@ -45,10 +45,10 @@ export const TAXES: EventKind[] = [
             'bs.dtl': `The gap between the books and the tax return starts to close, and ${due} of the tax put off is settled.`,
           };
         },
-        say: (v, c) => `Net income is ${by(c.ni)}, the same as last year, because the books have not changed. The tax return is different. ${c.of('is.taxCurrent') ? `It has little left to deduct, so the bill falls by only ${$(-c.of('is.taxCurrent'))}` : 'It used up the whole cost in year one, so the bill does not fall at all'}. On the cash flow statement I add back the depreciation and take off ${$(-c.of('cf.deferredTax'))} of deferred tax, so cash is ${by(c.cash)}. On the balance sheet, PP&E is down ${$(v.cost / v.life)} and the deferred tax liability is down ${$(-c.of('bs.dtl'))}. The company paid less last year and pays it back over time.`,
+        say: (v, c) => `Net income is ${by(c.ni)}, the same as last year, because the books have not changed. The tax return is different. ${c.of('is.taxCurrent') ? `It has less left to deduct than the books do, so the bill falls by only ${$(-c.of('is.taxCurrent'))}` : 'It used up the whole cost in year one, so the bill does not fall at all'}. On the cash flow statement I add back the depreciation and take off ${$(-c.of('cf.deferredTax'))} of deferred tax, so cash is ${by(c.cash)}. On the balance sheet, PP&E is down ${$(v.cost / v.life)} and the deferred tax liability is down ${$(-c.of('bs.dtl'))}. The company paid less last year and pays it back over time.`,
         slips: (v) => [
           { line: 'bs.dtl', value: v.tax * (v.share * v.cost - v.cost / v.life), note: 'That was last year, when the tax return was ahead. This year the books catch up, so the liability shrinks.' },
-          { line: 'is.taxCurrent', value: -v.tax * (v.cost / v.life), note: 'The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.' },
+          { line: 'is.taxCurrent', value: -v.tax * (v.cost / v.life), note: v.share < 1 ? 'The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.' : 'The tax return used up the whole cost in the first year, so this year’s bill does not fall at all.' },
         ],
         still: () => ({ 'bs.dta': 'The company is paying back tax it put off. It has no extra tax to get back.', 'is.taxCurrent': 'The tax return deducted the whole cost in year one, so nothing is left to lower this year’s bill.' }),
       },
@@ -89,7 +89,7 @@ export const TAXES: EventKind[] = [
           'cf.deferredTax': `The company paid ${$(c.of('cf.deferredTax'))} less tax than its income statement shows, so that goes back.`,
           'bs.dta': `The old loss has been used, so the ${$(-c.of('bs.dta'))} asset is gone.`,
         }),
-        say: (v, c) => `Pre-tax income is ${$(v.profit)}, so tax expense is ${$(c.tax)} and net income is ${$(c.ni)}. The tax bill is smaller, because the old loss wipes out ${$(v.loss)} of profit. Tax is due on ${$(v.profit - v.loss)}, which is ${$(c.of('is.taxCurrent'))}. The other ${$(c.of('is.taxDeferred'))} is deferred tax, and I add it back, so cash is ${by(c.cash)}. The deferred tax asset goes to zero. US rules let a loss cover at most 80% of a year’s taxable income, and here it covers less than that.`,
+        say: (v, c) => `Pre-tax income is ${$(v.profit)}, so tax expense is ${$(c.tax)} and net income is ${$(c.ni)}. The tax bill is smaller, because the old loss wipes out ${$(v.loss)} of profit. Tax is due on ${$(v.profit - v.loss)}, and ${pct(v.tax)} of that is ${$(c.of('is.taxCurrent'))}. The other ${$(c.of('is.taxDeferred'))} is deferred tax, and I add it back, so cash is ${by(c.cash)}. The deferred tax asset goes to zero. US rules let a loss cover at most 80% of a year’s taxable income, and here it covers less than that.`,
         slips: (v) => [
           { line: 'is.netIncome', value: v.profit - v.tax * (v.profit - v.loss), note: `The saving from the old loss was counted in last year’s net income. This year tax expense is on the full ${$(v.profit)}.` },
           { line: 'bs.cash', value: v.profit * (1 - v.tax), note: `You forgot last year’s loss. It cuts this year’s tax bill by ${$(v.loss * v.tax)}.` },
@@ -158,7 +158,7 @@ export const TAXES: EventKind[] = [
           { line: 'bs.cash', value: v.profit * (1 - v.tax), note: 'The tax is not due until April, so all the cash is still there in December.' },
           { line: 'bs.dtl', value: v.profit * v.tax, note: 'Tax that is due in a few months is taxes payable. Deferred tax is for gaps between the books and the tax return.' },
         ],
-        still: () => ({ 'bs.dtl': 'The books and the tax return agree on this year’s profit. The bill has only not been paid yet.', 'is.taxDeferred': 'The books and the tax return agree, so nothing is deferred.' }),
+        still: () => ({ 'bs.dtl': 'The books and the tax return agree on this year’s profit. The bill just has not been paid yet.', 'is.taxDeferred': 'The books and the tax return agree, so nothing is deferred.' }),
       },
       {
         name: 'The tax is paid',

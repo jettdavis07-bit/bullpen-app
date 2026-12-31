@@ -66,7 +66,7 @@ export const REVENUE: EventKind[] = [
           'is.revenue': `The gym delivered the memberships it still owed, so the ${$(c.of('is.revenue'))} paid for them counts now.`,
           'bs.deferredRevenue': `The gym no longer owes the ${$(c.of('is.revenue'))} of memberships.`,
         }),
-        say: (v, c) => `The last ${$(c.of('is.revenue'))} has been earned, so it moves from deferred revenue to revenue. Net income is ${by(c.ni)}. No customer pays anything this year, so on the cash flow statement the ${$(c.of('is.revenue'))} fall in deferred revenue comes off, and cash is ${by(c.cash)}${c.cash ? ', which is the tax' : ''}. On the balance sheet, deferred revenue is down ${$(c.of('is.revenue'))}, retained earnings are ${by(c.ni)}, and cash accounts for the rest.`,
+        say: (v, c) => `The last ${$(c.of('is.revenue'))} has been earned, so it moves from deferred revenue to revenue. Net income is ${by(c.ni)}. No customer pays anything this year, so on the cash flow statement the ${$(c.of('is.revenue'))} fall in deferred revenue comes off, and cash is ${by(c.cash)}${c.cash ? ', which is the tax' : ''}. On the balance sheet, deferred revenue is down ${$(c.of('is.revenue'))}, retained earnings are ${by(c.ni)} and cash is ${by(c.cash)}.`,
         slips: (v, c) => [{ line: 'bs.cash', value: c.of('is.revenue'), note: 'Members paid last year. No cash comes in from them this year.' }],
         still: () => ({ 'bs.receivables': 'Members paid last year, so nobody owes the gym anything.' }),
       },
@@ -79,7 +79,7 @@ export const REVENUE: EventKind[] = [
     stages: [
       {
         name: 'Sells the cards',
-        ask: (v) => `A store sells ${$(v.amount)} of gift cards for cash in December. Nobody has used one yet, and no tax is due until they are. What happens on the three statements?`,
+        ask: (v) => `A store sells ${$(v.amount)} of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are. What happens on the three statements?`,
         entry: (v) => ({ postings: [dr('cash', v.amount), cr('deferredRevenue', v.amount)] }),
         why: (v) => ({
           'cf.deferredRevenue': `Shoppers paid ${$(v.amount)} and have not picked anything yet, so the cash is in before the revenue.`,
@@ -105,14 +105,14 @@ export const REVENUE: EventKind[] = [
       },
       {
         name: 'The rest are never used',
-        ask: (v) => `Years later, ${$(v.amount * (1 - v.used))} of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. The tax is due now, at ${pct(v.tax)}. What happens?`,
+        ask: (v) => `Years later, ${$(v.amount * (1 - v.used))} of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. Assume the tax is due now, at ${pct(v.tax)}. What happens?`,
         entry: (v) => { const rest = v.amount * (1 - v.used); return { postings: [dr('deferredRevenue', rest), cr('revenue', rest)], tax: v.tax }; },
         why: (v, c) => ({
           'is.revenue': `Nobody is coming for the last ${$(c.of('is.revenue'))}, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.`,
           'cf.deferredRevenue': `The ${$(c.of('is.revenue'))} came in when the cards were sold, so no cash comes in now and it comes off.`,
           'bs.deferredRevenue': `The store no longer expects to hand over ${$(c.of('is.revenue'))} of goods.`,
         }),
-        say: (v, c) => `The last ${$(c.of('is.revenue'))} of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. There is no cost against it, so net income is ${by(c.ni)}. No cash comes in, because the cards were paid for when they were sold, so cash is ${by(c.cash)}${c.cash ? ', which is the tax' : ''}. A store with a long record would estimate breakage early and count it as the other cards are used.`,
+        say: (v, c) => `The last ${$(c.of('is.revenue'))} of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. It has no cost against it, so net income is ${by(c.ni)}. The cards were paid for long ago, so cash is ${by(c.cash)}${c.cash ? ', which is the tax' : ''}. A store with a long record would estimate breakage early and count it as the other cards are used.${c.cash ? ' In practice US tax is due by the year after the sale, so cash would not move now.' : ''}`,
         slips: (v, c) => [{ line: 'is.cogs', value: c.of('is.revenue') * v.cost, note: 'Nobody took any goods, so there is no cost.' }],
         still: () => ({ 'is.cogs': 'Nobody took any goods, so there is no cost.', 'bs.inventory': 'No goods leave the shelf.' }),
       },

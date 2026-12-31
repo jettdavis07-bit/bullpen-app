@@ -58,7 +58,7 @@ export const LEASES: EventKind[] = [
           { line: 'bs.leases', value: -v.rent, note: `${$(interest(v))} of the rent is interest, so only ${$(paidDown(v))} comes off the liability.` },
           { line: 'cf.debtRepaid', value: -paidDown(v), note: 'That is how a finance lease works. Rent on an operating lease stays under operations.' },
         ],
-        still: () => ({ 'is.interestExpense': 'An operating lease shows one rent cost. The interest inside it is not split out.', 'is.amortization': 'That line is for finance leases. An operating lease shows one rent cost.', 'cf.debtRepaid': 'Rent on an operating lease is all under operations.' }),
+        still: () => ({ 'is.interestExpense': 'An operating lease shows one rent cost. The interest inside it is not split out.', 'is.amortization': 'Of the two kinds of lease, only a finance lease uses that line. An operating lease shows one rent cost.', 'cf.debtRepaid': 'Rent on an operating lease is all under operations.' }),
       },
     ],
   }),
@@ -115,7 +115,7 @@ export const LEASES: EventKind[] = [
     id: 'sale-leaseback', group, name: 'Sells its building and rents it back', level: 3, skill: 'acct.debt',
     inputs: [money('book', 'On the books at', 60, 40, 100, 20), money('gain', 'Sold for this much more', 40, 10, 60, 10), money('rent', 'Value today of the rent promised', 40, 10, 40, 10), TAX],
     stages: [{
-      ask: (v) => `A company sells its head office for ${$(v.book + v.gain)} in cash and rents it back for a few years. The building is on the books at ${$(v.book)}. The rent it promises is worth ${$(v.rent)} today. The price is fair, it counts as a sale, and the gain is taxed now at ${pct(v.tax)}. What happens on the three statements?`,
+      ask: (v) => `A company sells its head office for ${$(v.book + v.gain)} in cash and rents it back. The building is on the books at ${$(v.book)}. The rent it promises is worth ${$(v.rent)} today. The price is fair, it counts as a sale, and the gain is taxed now at ${pct(v.tax)}. What happens on the three statements?`,
       entry: (v) => ({
         postings: [dr('cash', v.book + v.gain), cr('ppe', v.book, 'saleProceeds'), cr('otherIncome', v.gain, { off: 'gains', on: 'saleProceeds' }), dr('rouAsset', v.rent, 'none'), cr('leases', v.rent, 'none')],
         tax: v.tax,

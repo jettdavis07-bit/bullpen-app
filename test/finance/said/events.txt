@@ -147,8 +147,8 @@
 == pays-suppliers-later
 
   as it starts
-    ask: Cost of goods sold runs at $730m a year, and that is also what it buys from suppliers on credit, spread evenly. The company starts paying its suppliers 5 days later than it used to. What happens to profit, to cash, and to the balance sheet?
-    say: Profit does not change, because the goods cost the same. The company buys $2m a day, so holding the bills 5 days longer means payables are up $10m. On the cash flow statement, that adds $10m to cash from operations. On the balance sheet, cash and payables are both up $10m. It is a one-time gain: next year the company pays a full year of bills again.
+    ask: A company’s cost of goods sold runs at $730m a year, and that is also what it buys from suppliers on credit, spread evenly. It starts paying them 5 days later than it used to. What happens to profit, to cash, and to the balance sheet?
+    say: Profit does not change, because the goods cost the same. The company buys $2m a day, so holding the bills 5 days longer means payables are up $10m. On the cash flow statement, that adds $10m to cash from operations. On the balance sheet, cash and payables are both up $10m. It helps cash only once: next year the company pays a full year of bills again.
     cf.payables: Another 5 days of bills, $10m, are still unpaid, so that cash is still here.
     cf.cfo: Only one line moves in this section: payables, +$10m.
     bs.payables: The company buys $2m a day, so 5 more days means it owes suppliers $10m more.
@@ -212,7 +212,7 @@
 
   as it starts
     ask: A company closes a plant. It pays $30m of severance in cash and writes off $20m of equipment. Both are deductible now at 25%. What does that do to the statements, and what would you do with it in EBITDA?
-    say: That is $50m of charges, so net income is down $37.5m. The write-off used no cash, so I add back $20m. Cash is down $17.5m. On the balance sheet, cash is down $17.5m, PP&E is down $20m, and retained earnings are down $37.5m. EBITDA is down by the $30m of severance and the $20m write-off, $50m in all. Leaving the write-off out gives adjusted EBITDA, which is down by the $30m of severance. A banker would usually add the severance back as a one-time cost.
+    say: That is $50m of charges, so net income is down $37.5m. The write-off used no cash, so I add back $20m. Cash is down $17.5m. On the balance sheet, cash is down $17.5m, PP&E is down $20m, and retained earnings are down $37.5m. EBITDA is down by the $30m of severance. Bankers leave the $20m write-off out of it, and a public company has to call that adjusted EBITDA, because strict EBITDA takes off both. A banker would usually add the severance back too, as a one-time cost.
     is.sga: Severance of $30m is pay, so it is a cost this year.
     is.writeDowns: The equipment will not be used again, so its $20m is charged now.
     is.ebit: EBITDA is down $30m and write-downs are up $20m, so EBIT is down $50m.
@@ -434,7 +434,7 @@
 == lifo-instead
 
   as it starts
-    ask: Costs are rising. A company that uses LIFO reports $20m more cost of goods sold this year than it would with FIFO. It uses LIFO on its tax return too, at 25%. How are its three statements different?
+    ask: Costs are rising. In its first year on LIFO, a company reports $20m more cost of goods sold than it would with FIFO. It uses LIFO on its tax return too, at 25%. How are its three statements different?
     say: LIFO charges the newest goods first, and when costs are rising those are the most expensive ones. Cost of goods sold is up $20m, so net income is down $15m. On the cash flow statement, the $20m lower inventory goes back, so cash is up $5m, all of it tax saved. On the balance sheet, inventory is down $20m and retained earnings are down $15m. The profit looks worse and the cash is better. IFRS does not allow LIFO.
     is.cogs: LIFO charges the newest goods first, and those cost the most, so cost of goods sold is $20m higher.
     is.grossProfit: Gross profit is down $20m, because cost of goods sold is up $20m.
@@ -511,7 +511,7 @@
 
   as it starts, the rest of the months
     ask: At the start of the year a gym chain owed its members $12m of memberships they had already paid for. It has now delivered them. The tax is due now, at 25%. What moves this year?
-    say: The last $12m has been earned, so it moves from deferred revenue to revenue. Net income is up $9m. No customer pays anything this year, so on the cash flow statement the $12m fall in deferred revenue comes off, and cash is down $3m, which is the tax. On the balance sheet, deferred revenue is down $12m, retained earnings are up $9m, and cash accounts for the rest.
+    say: The last $12m has been earned, so it moves from deferred revenue to revenue. Net income is up $9m. No customer pays anything this year, so on the cash flow statement the $12m fall in deferred revenue comes off, and cash is down $3m, which is the tax. On the balance sheet, deferred revenue is down $12m, retained earnings are up $9m and cash is down $3m.
     is.revenue: The gym delivered the memberships it still owed, so the $12m paid for them counts now.
     bs.deferredRevenue: The gym no longer owes the $12m of memberships.
     mistake, $12.0m on bs.cash: Members paid last year. No cash comes in from them this year.
@@ -528,14 +528,14 @@
     (26 more like those above)
 
   tax 0, the rest of the months
-    say: The last $12m has been earned, so it moves from deferred revenue to revenue. Net income is up $12m. No customer pays anything this year, so on the cash flow statement the $12m fall in deferred revenue comes off, and cash is unchanged. On the balance sheet, deferred revenue is down $12m, retained earnings are up $12m, and cash accounts for the rest.
+    say: The last $12m has been earned, so it moves from deferred revenue to revenue. Net income is up $12m. No customer pays anything this year, so on the cash flow statement the $12m fall in deferred revenue comes off, and cash is unchanged. On the balance sheet, deferred revenue is down $12m, retained earnings are up $12m and cash is unchanged.
     summary: Net income rises by $12m, cash does not change, and total assets stay the same.
     (17 more like those above)
 
 == gift-cards
 
   as it starts, sells the cards
-    ask: A store sells $100m of gift cards for cash in December. Nobody has used one yet, and no tax is due until they are. What happens on the three statements?
+    ask: A store sells $100m of gift cards for cash in December. Nobody has used one yet. Assume no tax is due until they are. What happens on the three statements?
     say: Selling a gift card is not a sale yet. The store has taken $100m and owes $100m of goods to whoever holds the cards, so the income statement does not move. On the cash flow statement, deferred revenue is up $100m, so cash from operations is up $100m. On the balance sheet, cash and deferred revenue are both up $100m. Revenue comes when people use the cards.
     cf.deferredRevenue: Shoppers paid $100m and have not picked anything yet, so the cash is in before the revenue.
     bs.deferredRevenue: The store owes $100m of goods to whoever holds the cards.
@@ -556,8 +556,8 @@
     (21 more like those above)
 
   as it starts, the rest are never used
-    ask: Years later, $10m of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. The tax is due now, at 25%. What happens?
-    say: The last $10m of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. There is no cost against it, so net income is up $7.5m. No cash comes in, because the cards were paid for when they were sold, so cash is down $2.5m, which is the tax. A store with a long record would estimate breakage early and count it as the other cards are used.
+    ask: Years later, $10m of a store’s gift cards are still unused, and it has become clear that they never will be. The store had not counted on that. Assume the tax is due now, at 25%. What happens?
+    say: The last $10m of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. It has no cost against it, so net income is up $7.5m. The cards were paid for long ago, so cash is down $2.5m, which is the tax. A store with a long record would estimate breakage early and count it as the other cards are used. In practice US tax is due by the year after the sale, so cash would not move now.
     is.revenue: Nobody is coming for the last $10m, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.
     cf.deferredRevenue: The $10m came in when the cards were sold, so no cash comes in now and it comes off.
     bs.deferredRevenue: The store no longer expects to hand over $10m of goods.
@@ -570,7 +570,7 @@
     (24 more like those above)
 
   tax 0, the rest are never used
-    say: The last $10m of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. There is no cost against it, so net income is up $10m. No cash comes in, because the cards were paid for when they were sold, so cash is unchanged. A store with a long record would estimate breakage early and count it as the other cards are used.
+    say: The last $10m of deferred revenue becomes revenue, because the store no longer expects to owe anyone goods for it. The trade calls this breakage. It has no cost against it, so net income is up $10m. The cards were paid for long ago, so cash is unchanged. A store with a long record would estimate breakage early and count it as the other cards are used.
     (20 more like those above)
 
 == customer-deposit
@@ -753,7 +753,7 @@
 
   as it starts, the case is settled
     ask: Last year a company put a $20m lawsuit loss on its books. Now it settles and pays $25m in cash. The tax rate is 25%, and what was charged last year was deducted last year. What happens on the three statements?
-    say: Most of the cost is already in last year’s numbers. Only the $5m above what was expected is new, so net income is down $3.75m. All $25m is paid now, though. On the cash flow statement, net income takes $3.75m and the drop in accrued expenses takes $20m, so cash is down $23.75m. On the balance sheet, cash is down $23.75m, accrued expenses are down $20m and retained earnings are down $3.75m.
+    say: $20m of the cost is already in last year’s numbers. Only the $5m above what was expected is new, so net income is down $3.75m. All $25m is paid now, though. On the cash flow statement, net income takes $3.75m and the drop in accrued expenses takes $20m, so cash is down $23.75m. On the balance sheet, cash is down $23.75m, accrued expenses are down $20m and retained earnings are down $3.75m.
     is.sga: Of the $25m, $20m was charged last year. Only the other $5m is new.
     cf.accrued: The $20m the company had been expecting to pay goes out now.
     bs.accrued: The case is closed, so the $20m is no longer owed.
@@ -933,7 +933,7 @@
 == capitalized-software
 
   as it starts, the year it is built
-    ask: A company pays its engineers $30m to build software that it will use itself for 3 years. The planning is finished and none of the money is for training, so under US rules the cost goes on the balance sheet. The tax return follows the books. Walk me through the year it is built.
+    ask: A company pays its engineers $30m to build software that it will use itself for 3 years. The planning is done, the project is approved and likely to be finished, and none of the money is for training, so under US rules the cost goes on the balance sheet. The tax return follows the books. Walk me through the year it is built.
     say: The software will be used for 3 years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, $30m goes out under investing. On the balance sheet, cash is down $30m and intangible assets are up $30m, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.
     cf.capex: The $30m built something the company will use for 3 years, so it counts as capital spending.
     bs.intangibles: The software is an asset that cannot be touched, carried at the $30m it cost to build.
@@ -1045,13 +1045,13 @@
     is.writeDowns: The plant will not earn back what the books say it is worth, so the $40m loss counts now.
     cf.writeDowns: The plant was paid for years ago, so the whole $40m goes back.
     bs.ppe: The plant is carried at $40m less, and future depreciation will be lower.
-    mistake, $40.0m on is.depreciation: Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.
+    mistake, $40.0m on is.depreciation: Depreciation spreads a cost over the years the plant is used, as planned from the start. This is a sudden loss, so it goes under write-downs.
     mistake, $40.0m on cf.capex: Nothing was bought or sold. The add-back belongs under operations.
     cf.saleProceeds: The plant was not sold, so no buyer paid anything.
     (19 more like those above)
 
   tax 0
-    say: Pre-tax income is down $40m, and net income is down $40m. Adjusted EBITDA does not move, because bankers leave this write-down out. No cash left, so on the cash flow statement I add back the full $40m, and cash is unchanged. On the balance sheet, cash is unchanged, PP&E is down $40m and retained earnings are down $40m. In practice the deduction often waits until the plant is sold or scrapped. Then the tax saving would be deferred and cash would not move.
+    say: Pre-tax income is down $40m, and net income is down $40m. Adjusted EBITDA does not move, because bankers leave this write-down out. No cash left, so on the cash flow statement I add back the full $40m, and cash is unchanged. On the balance sheet, cash is unchanged, PP&E is down $40m and retained earnings are down $40m.
     (20 more like those above)
 
 == intangible-write-down
@@ -1090,7 +1090,7 @@
     say: Revenue is $35m and the cost of the goods is $30m, what they were on the books for after the write-down. That makes a profit of $5m, and net income is up $3.75m. On the cash flow statement I add back the $30m drop in inventory, so cash is up $33.75m. US rules do not let a company write goods back up, so a recovery only shows once they are sold. Look at both years together: the company still lost $15m before tax.
     is.cogs: The goods were on the books at $30m after the write-down, so that is their cost now.
     cf.inventory: The goods were paid for long ago, so the $30m of cost used no cash now and goes back.
-    bs.inventory: Goods that cost $30m are gone.
+    bs.inventory: The goods are gone, so the $30m they were carried at comes off.
     mistake, $50.0m on is.cogs: The goods were written down to $30m. The other $20m was already charged last year.
     mistake, $20.0m on cf.writeDowns: The write-down was last year. This year is an ordinary sale.
     is.writeDowns: The write-down was charged last year.
@@ -1118,7 +1118,7 @@
 
   as it starts, one of them goes under
     ask: A company set up an $8m allowance for bad debts last year and deducted it then. Now a customer who owes $4m goes under and will never pay. The company takes that customer off its books. What happens on the three statements?
-    say: Nothing moves. The loss was charged last year, when the company set up the $8m allowance. Now it uses $4m of it. What customers owe falls by $4m, and the allowance taken off against it falls by the same $4m, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.
+    say: Nothing moves. The loss was charged last year, when the company set up the $8m allowance. Now it uses $4m of it. What customers owe falls by $4m, and the allowance taken off it falls by the same $4m, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.
     mistake, $4.0m on is.sga: The loss was charged when the allowance was set up. Charging it again would count it twice.
     mistake, ($4.0m) on bs.receivables: Receivables are shown less the allowance, and both fell by the same amount.
     is.taxCurrent: The tax return deducted the whole allowance last year, so there is nothing new to deduct.
@@ -1147,9 +1147,9 @@
     mistake, $0.0m on cf.gains: You left the gain in operations. The full $100m is already under investing, so the gain would count twice.
     mistake, $40.0m on cf.saleProceeds: The buyer paid the whole $100m. The gain is only the part above book value.
     mistake, $100.0m on is.revenue: The company does not sell warehouses for a living, so only the $40m gain shows up, on its own line.
-    mistake, ($100.0m) on bs.ppe: PP&E only ever held $60m for this warehouse, so that is all that can come off.
+    mistake, ($100.0m) on bs.ppe: PP&E holds $60m for this warehouse today, so that is all that can come off.
     is.revenue: Selling warehouses is not the business, so only the gain shows up, on its own line.
-    cf.capex: Capital spending is for buying. The price goes on the line for sales.
+    cf.capex: Capital spending is for buying. The price goes on the line for proceeds from selling assets.
     is.depreciation: The sale itself is not depreciation. Depreciation on this warehouse stops from here.
     (14 more like those above)
 
@@ -1177,7 +1177,7 @@
 
   as it starts
     ask: A company sells a division for $300m in cash. On the books it has $100m of PP&E, $30m of inventory and $50m of goodwill. The gain is taxed now at 25%. What happens on the three statements?
-    say: The division is on the books for, goodwill included, $180m. It sells for $300m, so the gain is $120m and net income is up $90m. On the cash flow statement the gain comes out of operations and the full price goes under investing, so cash is up $270m. On the balance sheet, PP&E, inventory and goodwill all come off, and retained earnings are up $90m. If selling the division is a strategic shift that has a major effect on the company’s operations and results, the gain goes under discontinued operations.
+    say: With its goodwill, the division is on the books for $180m. It sells for $300m, so the gain is $120m and net income is up $90m. On the cash flow statement the gain comes out of operations and the full price goes under investing, so cash is up $270m. On the balance sheet, PP&E, inventory and goodwill all come off, and retained earnings are up $90m. If the sale is a strategic shift with a major effect on operations and results, the gain goes under discontinued operations.
     is.otherIncome: The division was on the books at $180m in all and sold for $300m, so the gain is $120m. Our statements keep it below EBIT. Companies that report operating income count it there, and analysts take it back out.
     cf.saleProceeds: The buyer paid $300m for everything together, and all of it is investing.
     bs.inventory: The division’s $30m of goods went with it.
@@ -1349,7 +1349,7 @@
     (14 more like those above)
 
   tax 0, one year on
-    say: Interest is down 3% of $200m, which is $6m. EBITDA and EBIT stay the same, and pre-tax income is up $6m. Less interest also means less to deduct, so net income is up $6m. All of it is cash, so cash is up $6m and retained earnings match. What the company owes has not changed.
+    say: Interest is down 3% of $200m, which is $6m. EBITDA and EBIT stay the same, and pre-tax income is up $6m. There is no tax on it, so net income is up $6m as well. All of it is cash, so cash is up $6m and retained earnings match. What the company owes has not changed.
     (17 more like those above)
 
 == repay-at-premium
@@ -1473,7 +1473,7 @@
     mistake, ($10.0m) on bs.leases: $2.5m of the rent is interest, so only $7.5m comes off the liability.
     mistake, ($7.5m) on cf.debtRepaid: That is how a finance lease works. Rent on an operating lease stays under operations.
     is.interestExpense: An operating lease shows one rent cost. The interest inside it is not split out.
-    is.amortization: That line is for finance leases. An operating lease shows one rent cost.
+    is.amortization: Of the two kinds of lease, only a finance lease uses that line. An operating lease shows one rent cost.
     cf.debtRepaid: Rent on an operating lease is all under operations.
     (15 more like those above)
 
@@ -1510,7 +1510,7 @@
 == sale-leaseback
 
   as it starts
-    ask: A company sells its head office for $100m in cash and rents it back for a few years. The building is on the books at $60m. The rent it promises is worth $40m today. The price is fair, it counts as a sale, and the gain is taxed now at 25%. What happens on the three statements?
+    ask: A company sells its head office for $100m in cash and rents it back. The building is on the books at $60m. The rent it promises is worth $40m today. The price is fair, it counts as a sale, and the gain is taxed now at 25%. What happens on the three statements?
     say: There are two parts, a sale and a lease. The sale makes a gain of $40m, so net income is up $30m. On the cash flow statement I take the gain out of operations and show the full $100m under investing, so cash is up $90m. The building comes off PP&E at $60m. Then the lease adds $40m to each side, with no cash. The company has the money today, and it has rent to pay from now on.
     cf.saleProceeds: The buyer paid $100m, and the whole price belongs under investing.
     bs.ppe: The building belongs to the buyer now, so the full $60m comes off.
@@ -1556,7 +1556,7 @@
 
   as it starts
     ask: A company spends $50m of cash buying back its own shares. Walk me through the three statements.
-    say: Nothing happens on the income statement, because a buyback is not an expense. On the cash flow statement, $50m goes out under financing. On the balance sheet, cash is down $50m and equity is down $50m, often called treasury stock. If net income is positive and stays the same while the weighted share count falls, earnings per share go up. If the company is losing money, fewer shares make the loss per share worse. Most listed US companies also owe a 1% excise tax on net buybacks.
+    say: Nothing happens on the income statement, because a buyback is not an expense. On the cash flow statement, $50m goes out under financing. On the balance sheet, cash is down $50m and equity is down $50m, on a line often called treasury stock. If net income is positive and stays the same while the weighted share count falls, earnings per share go up. If the company is losing money, fewer shares make the loss per share worse. Most listed US companies also owe a 1% excise tax on net buybacks.
     cf.buybacks: The company paid $50m of cash for its own shares.
     cf.cff: Only one line moves in this section: share buybacks, -$50m.
     bs.commonStock: The $50m of shares comes off equity. Many companies show it on a line of its own, called treasury stock.
@@ -1708,18 +1708,19 @@
     bs.ppe: Another year of 5 is used up, which is $20m.
     bs.dtl: The gap between the books and the tax return starts to close, and $5m of the tax put off is settled.
     mistake, $20.0m on bs.dtl: That was last year, when the tax return was ahead. This year the books catch up, so the liability shrinks.
-    mistake, ($5.0m) on is.taxCurrent: The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.
+    mistake, ($5.0m) on is.taxCurrent: The tax return used up the whole cost in the first year, so this year’s bill does not fall at all.
     bs.dta: The company is paying back tax it put off. It has no extra tax to get back.
     is.taxCurrent: The tax return deducted the whole cost in year one, so nothing is left to lower this year’s bill.
     (16 more like those above)
 
   share 0.6, year two
     ask: A company bought $100m of equipment a year ago. Its books spread the cost over 5 years. Its tax return deducted 60% in the first year and spreads the rest evenly over the years left. The tax rate is 25%. What does the second year of depreciation do?
-    say: Net income is down $15m, the same as last year, because the books have not changed. The tax return is different. It has little left to deduct, so the bill falls by only $2.5m. On the cash flow statement I add back the depreciation and take off $2.5m of deferred tax, so cash is up $2.5m. On the balance sheet, PP&E is down $20m and the deferred tax liability is down $2.5m. The company paid less last year and pays it back over time.
+    say: Net income is down $15m, the same as last year, because the books have not changed. The tax return is different. It has less left to deduct than the books do, so the bill falls by only $2.5m. On the cash flow statement I add back the depreciation and take off $2.5m of deferred tax, so cash is up $2.5m. On the balance sheet, PP&E is down $20m and the deferred tax liability is down $2.5m. The company paid less last year and pays it back over time.
     is.taxCurrent: The tax return has only $10m left to deduct this year, which cuts the bill by $2.5m.
     is.taxDeferred: The books charge $20m and the tax return only $10m, so $2.5m of the tax put off last year comes due.
     is.netIncome: Pre-tax income is down $20m, current tax is down $2.5m, and deferred tax is down $2.5m, so net income is down $15m.
-    (25 more like those above)
+    mistake, ($5.0m) on is.taxCurrent: The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.
+    (24 more like those above)
 
   tax 0.4, year two
     cf.deferredTax: Net income counts an $8m tax saving that came in as cash last year, so it comes off.
@@ -1746,7 +1747,7 @@
 
   as it starts, the first profit
     ask: Last year a company lost $40m and paid no tax. This year it sells $200m for cash and spends $100m on running costs. The tax rate is 25%. Last year it recorded the full deferred tax asset on that loss, with no allowance. Walk me through this year, using last year’s loss.
-    say: Pre-tax income is $100m, so tax expense is $25m and net income is $75m. The tax bill is smaller, because the old loss wipes out $40m of profit. Tax is due on $60m, which is $15m. The other $10m is deferred tax, and I add it back, so cash is up $85m. The deferred tax asset goes to zero. US rules let a loss cover at most 80% of a year’s taxable income, and here it covers less than that.
+    say: Pre-tax income is $100m, so tax expense is $25m and net income is $75m. The tax bill is smaller, because the old loss wipes out $40m of profit. Tax is due on $60m, and 25% of that is $15m. The other $10m is deferred tax, and I add it back, so cash is up $85m. The deferred tax asset goes to zero. US rules let a loss cover at most 80% of a year’s taxable income, and here it covers less than that.
     is.ebitda: Gross profit is up $200m and SG&A is up $100m, so EBITDA is up $100m.
     is.taxCurrent: Last year’s $40m loss comes off the $100m profit, so tax is due on $60m. At 25% that is $15m.
     is.taxDeferred: The $10m saved by the old loss was already counted last year, so it cannot count twice.
@@ -1801,7 +1802,7 @@
     bs.claims: Taxes payable +$10m and retained earnings +$30m add up to +$40m, the same as total assets.
     mistake, $30.0m on bs.cash: The tax is not due until April, so all the cash is still there in December.
     mistake, $10.0m on bs.dtl: Tax that is due in a few months is taxes payable. Deferred tax is for gaps between the books and the tax return.
-    bs.dtl: The books and the tax return agree on this year’s profit. The bill has only not been paid yet.
+    bs.dtl: The books and the tax return agree on this year’s profit. The bill just has not been paid yet.
     is.taxDeferred: The books and the tax return agree, so nothing is deferred.
     (15 more like those above)
 
@@ -1849,7 +1850,7 @@
 
   as it starts
     ask: A company buys one of its suppliers for $100m in cash. The supplier has $50m of equipment and $10m of inventory, both on its books at what they are worth, and it owes nothing. What happens on the buyer’s three statements on the day of the deal?
-    say: Nothing happens on the income statement on the day of the deal. On the cash flow statement, $100m goes out under investing. On the balance sheet, the buyer takes on $50m of equipment and $10m of inventory. It paid $100m, so the $40m that is left over goes on as goodwill. Cash is down $100m and the other assets are up $100m, so total assets do not change. Goodwill is not amortized, but it is tested every year.
+    say: Nothing happens on the income statement on the day of the deal. On the cash flow statement, $100m goes out under investing. On the balance sheet, the buyer takes on $50m of equipment and $10m of inventory. It paid $100m, so the $40m that is left over goes on as goodwill. Cash is down $100m and the other assets are up $100m, so total assets do not change. Public companies do not amortize goodwill, but they test it every year.
     cf.acquisitions: The buyer paid $100m for the whole company, and all of it goes on this one line.
     cf.cfi: Only one line moves in this section: acquisitions and investments, -$100m.
     bs.inventory: The supplier’s $10m of goods belong to the buyer now.
@@ -1906,14 +1907,14 @@
     mistake, $55.0m on is.preTax: You left out the interest. The deal was paid for with debt, and that costs $24m a year.
     mistake, $15.0m on is.amortization: Public companies do not amortize goodwill. It stays where it is unless it is written down.
     bs.debt: The interest was paid, and none of the loan was.
-    is.amortization: Goodwill is not amortized, and the deal brought no other intangible assets.
+    is.amortization: Public companies do not amortize goodwill, and the deal brought no other intangible assets.
     (20 more like those above)
 
 == buy-company-with-debt
 
   as it starts
     ask: A company pays $100m in cash for all the shares of a target. The target has equipment worth $100m, the same as on its books, and a $40m loan that stays in place after the deal. What happens on the buyer’s three statements that day?
-    say: The buyer paid $100m for the shares and also took on $40m of debt, so the business really cost $140m. That is the difference between equity value and enterprise value. On the cash flow statement only the $100m shows, under investing, because no lender handed over cash. On the balance sheet, equipment is up $100m, goodwill is up $40m and debt is up $40m. With cash down $100m, both sides grow by $40m.
+    say: The buyer paid $100m for the shares and also took on $40m of debt, so the business really cost $140m. The $100m is equity value and the $140m is enterprise value. On the cash flow statement only the $100m shows, under investing, because no lender handed over cash. On the balance sheet, equipment is up $100m, goodwill is up $40m and debt is up $40m. With cash down $100m, both sides grow by $40m.
     cf.acquisitions: Only the $100m paid for the shares was cash. The loan came along without any money moving.
     bs.goodwill: The buyer paid $100m and took on $40m of debt, $140m in all, for equipment worth $100m. The rest is goodwill.
     bs.assets: Cash -$100m, PP&E +$100m, and goodwill +$40m add up to +$40m.
@@ -2122,5 +2123,5 @@
     mistake, $48.0m on is.revenue: With control the parent counts all of the revenue, and takes the other owners’ part out at the bottom.
     mistake, $15.0m on bs.retained: 20% of the profit belongs to the other owners. It goes to noncontrolling interest.
     cf.dividends: The subsidiary kept its profit, so nothing was paid to the other owners.
-    is.otherIncome: That line is for stakes without control. This subsidiary is added in line by line.
+    is.otherIncome: A share of another company’s profit goes there only when the owner has no control. This subsidiary is added in line by line.
     (14 more like those above)

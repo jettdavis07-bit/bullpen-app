@@ -157,7 +157,7 @@ export const STAKES: EventKind[] = [
           { line: 'is.revenue', value: v.revenue * OURS, note: 'With control the parent counts all of the revenue, and takes the other owners’ part out at the bottom.' },
           { line: 'bs.retained', value: (v.revenue - v.costs) * (1 - v.tax), note: `${pct(THEIRS)} of the profit belongs to the other owners. It goes to noncontrolling interest.` },
         ],
-        still: () => ({ 'is.cogs': 'The question calls all of its costs running costs, so they are in SG&A.', 'cf.dividends': 'The subsidiary kept its profit, so nothing was paid to the other owners.', 'is.otherIncome': 'That line is for stakes without control. This subsidiary is added in line by line.' }),
+        still: () => ({ 'is.cogs': 'The question calls all of its costs running costs, so they are in SG&A.', 'cf.dividends': 'The subsidiary kept its profit, so nothing was paid to the other owners.', 'is.otherIncome': 'A share of another company’s profit goes there only when the owner has no control. This subsidiary is added in line by line.' }),
       },
     ],
   }),

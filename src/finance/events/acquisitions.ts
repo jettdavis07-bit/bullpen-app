@@ -29,7 +29,7 @@ export const ACQUISITIONS: EventKind[] = [
         'bs.ppe': `The supplier’s equipment comes over at the ${$(v.equipment)} it is worth.`,
         'bs.goodwill': `The buyer paid ${$(v.price)} for things worth ${$(v.equipment + v.inventory)}. The other ${$(v.price - v.equipment - v.inventory)} is goodwill.`,
       }),
-      say: (v) => `Nothing happens on the income statement on the day of the deal. On the cash flow statement, ${$(v.price)} goes out under investing. On the balance sheet, the buyer takes on ${$(v.equipment)} of equipment and ${$(v.inventory)} of inventory. It paid ${$(v.price)}, so the ${$(v.price - v.equipment - v.inventory)} that is left over goes on as goodwill. Cash is down ${$(v.price)} and the other assets are up ${$(v.price)}, so total assets do not change. Goodwill is not amortized, but it is tested every year.`,
+      say: (v) => `Nothing happens on the income statement on the day of the deal. On the cash flow statement, ${$(v.price)} goes out under investing. On the balance sheet, the buyer takes on ${$(v.equipment)} of equipment and ${$(v.inventory)} of inventory. It paid ${$(v.price)}, so the ${$(v.price - v.equipment - v.inventory)} that is left over goes on as goodwill. Cash is down ${$(v.price)} and the other assets are up ${$(v.price)}, so total assets do not change. Public companies do not amortize goodwill, but they test it every year.`,
       slips: (v) => [
         { line: 'bs.goodwill', value: v.price, note: `That is the whole price. The buyer got ${$(v.equipment + v.inventory)} of equipment and goods for it, so goodwill is only the rest.` },
         { line: 'cf.capex', value: -v.equipment, note: 'The equipment came as part of a company, so it is inside the price, under acquisitions.' },
@@ -63,20 +63,21 @@ export const ACQUISITIONS: EventKind[] = [
   event({
     id: 'buy-company-debt', group, name: 'Buys a company with borrowed money', level: 3, skill: 'ma.accretion',
     inputs: [
-      money('price', 'Price, all borrowed', 300, 200, 400, 50), money('equipment', 'Its equipment is worth', 150, 100, 200, 50), rate('rate', 'Interest rate', 0.08, 0.05, 0.1, 0.01),
-      money('revenue', 'Its revenue', 200, 200, 300, 20), money('costs', 'Its running costs', 130, 100, 130, 10), TAX,
+      // Whatever the dials say, the price is about three to six times EBITDA, as it would be for a business like this, and the first year ends with a profit.
+      money('price', 'Price, all borrowed', 300, 300, 450, 50), money('equipment', 'Its equipment is worth', 150, 100, 200, 50), rate('rate', 'Interest rate', 0.08, 0.05, 0.1, 0.01),
+      money('revenue', 'Its revenue', 200, 200, 220, 10), money('costs', 'Its running costs', 130, 120, 130, 10), TAX,
     ],
     stages: [
       {
         name: 'The day of the deal',
         ask: (v) => `A company borrows ${$(v.price)} and buys a services business with it the same day. The business has equipment worth ${$(v.equipment)}, the same as on its books, and owes nothing. What happens on the buyer’s three statements that day?`,
-        entry: (v) => ({ postings: [dr('ppe', v.equipment, 'acquisitions'), ...(v.price > v.equipment ? [dr('goodwill', v.price - v.equipment, 'acquisitions')] : []), cr('debt', v.price, 'debtIssued')] }),
+        entry: (v) => ({ postings: [dr('ppe', v.equipment, 'acquisitions'), dr('goodwill', v.price - v.equipment, 'acquisitions'), cr('debt', v.price, 'debtIssued')] }),
         why: (v) => ({
           'cf.acquisitions': `The sellers got ${$(v.price)} of cash for the business.`,
           'bs.ppe': `The equipment comes over at the ${$(v.equipment)} it is worth.`,
           'bs.goodwill': `The buyer paid ${$(v.price)} for equipment worth ${$(v.equipment)}. The other ${$(v.price - v.equipment)} is goodwill.`,
         }),
-        say: (v) => `On the cash flow statement, ${$(v.price)} comes in from lenders under financing and goes straight out to the sellers under investing, so cash does not change. On the balance sheet, the buyer takes on the equipment at ${$(v.equipment)}${v.price > v.equipment ? `, and the other ${$(v.price - v.equipment)} of the price is goodwill` : ' and pays exactly that, so there is no goodwill'}. Debt is up ${$(v.price)}, so both sides grow by the same amount. Nothing touches the income statement yet. The target’s sales, its depreciation and the interest all start from here.`,
+        say: (v) => `On the cash flow statement, ${$(v.price)} comes in from lenders under financing and goes straight out to the sellers under investing, so cash does not change. On the balance sheet, the buyer takes on the equipment at ${$(v.equipment)}, and the other ${$(v.price - v.equipment)} of the price is goodwill. Debt is up ${$(v.price)}, so both sides grow by the same amount. Nothing touches the income statement yet. The target’s sales, its depreciation and the interest all start from here.`,
         slips: (v) => [
           { line: 'bs.cash', value: -v.price, note: 'The loan brought in as much as the deal cost, so cash is where it started.' },
           { line: 'is.interestExpense', value: v.price * v.rate, note: 'That is the first year of interest. On the day of the deal none has built up.' },
@@ -106,7 +107,7 @@ export const ACQUISITIONS: EventKind[] = [
           { line: 'is.preTax', value: v.revenue - v.costs - v.equipment / LIFE, note: `You left out the interest. The deal was paid for with debt, and that costs ${$(v.price * v.rate)} a year.` },
           { line: 'is.amortization', value: (v.price - v.equipment) / LIFE, note: 'Public companies do not amortize goodwill. It stays where it is unless it is written down.' },
         ],
-        still: () => ({ 'bs.goodwill': 'Public companies do not amortize goodwill. It stays where it is unless it is written down.', 'bs.debt': 'The interest was paid, and none of the loan was.', 'is.amortization': 'Goodwill is not amortized, and the deal brought no other intangible assets.' }),
+        still: () => ({ 'bs.goodwill': 'Public companies do not amortize goodwill. It stays where it is unless it is written down.', 'bs.debt': 'The interest was paid, and none of the loan was.', 'is.amortization': 'Public companies do not amortize goodwill, and the deal brought no other intangible assets.' }),
       },
     ],
   }),
@@ -123,7 +124,7 @@ export const ACQUISITIONS: EventKind[] = [
         'bs.goodwill': `The buyer paid ${$(v.price)} and took on ${$(v.debt)} of debt, ${$(v.price + v.debt)} in all, for equipment worth ${$(v.equipment)}. The rest is goodwill.`,
         'bs.debt': `The target still owes its ${$(v.debt)} loan, and the buyer’s statements now include the target.`,
       }),
-      say: (v) => `The buyer paid ${$(v.price)} for the shares and also took on ${$(v.debt)} of debt, so the business really cost ${$(v.price + v.debt)}. That is the difference between equity value and enterprise value. On the cash flow statement only the ${$(v.price)} shows, under investing, because no lender handed over cash. On the balance sheet, equipment is up ${$(v.equipment)}, goodwill is up ${$(goodwill.withDebt(v))} and debt is up ${$(v.debt)}. With cash down ${$(v.price)}, both sides grow by ${$(v.debt)}.`,
+      say: (v) => `The buyer paid ${$(v.price)} for the shares and also took on ${$(v.debt)} of debt, so the business really cost ${$(v.price + v.debt)}. The ${$(v.price)} is equity value and the ${$(v.price + v.debt)} is enterprise value. On the cash flow statement only the ${$(v.price)} shows, under investing, because no lender handed over cash. On the balance sheet, equipment is up ${$(v.equipment)}, goodwill is up ${$(goodwill.withDebt(v))} and debt is up ${$(v.debt)}. With cash down ${$(v.price)}, both sides grow by ${$(v.debt)}.`,
       slips: (v) => [
         { line: 'bs.goodwill', value: v.price - v.equipment, note: `You forgot the loan. Taking on ${$(v.debt)} of debt is part of what the buyer paid, so goodwill is higher by that much.` },
         { line: 'cf.debtIssued', value: v.debt, note: 'The target borrowed this money before the deal. No lender hands over cash now.' },
