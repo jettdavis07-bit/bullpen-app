@@ -170,7 +170,7 @@ export const CAPITAL: EventKind[] = [
     stages: [
       {
         name: 'While it is being built',
-        ask: (v) => `A company has borrowed ${$(v.cost)} at ${pct(v.rate)} and spent it on a plant that is still being built. This year it pays the interest in cash. The tax return treats the interest the way the books do. How does it show up on the three statements?`,
+        ask: (v) => `Before this year began, a company had borrowed ${$(v.cost)} at ${pct(v.rate)} and spent all of it on a plant. Construction continued all year. This year it pays the interest in cash. The tax return treats the interest the way the books do. How does it show up on the three statements?`,
         entry: (v) => ({ postings: [dr('ppe', v.cost * v.rate, 'capex'), cr('cash', v.cost * v.rate)] }),
         why: (v) => ({
           'cf.capex': `The ${$(v.cost * v.rate)} of interest is part of the cost of the plant, so it goes out as capital spending.`,
@@ -209,7 +209,7 @@ export const CAPITAL: EventKind[] = [
     stages: [
       {
         name: 'The year it is built',
-        ask: (v) => `A company pays its engineers ${$(v.amount)} to build software that it will use itself for ${v.life} years. It puts the cost on the balance sheet, and the tax return follows the books. Walk me through the year it is built.`,
+        ask: (v) => `A company pays its engineers ${$(v.amount)} of eligible development cost, after the point when US rules require capitalization and with no training included, to build software that it will use itself for ${v.life} years. It puts that cost on the balance sheet, and the tax return follows the books. Walk me through the year it is built.`,
         entry: (v) => ({ postings: [dr('intangibles', v.amount, 'capex'), cr('cash', v.amount)] }),
         why: (v) => ({ 'cf.capex': `The ${$(v.amount)} built something the company will use for ${v.life} years, so it counts as capital spending.`, 'bs.intangibles': `The software is an asset that cannot be touched, carried at the ${$(v.amount)} it cost to build.` }),
         say: (v) => `The software will be used for ${v.life} years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, ${$(v.amount)} goes out under investing. On the balance sheet, cash is down ${$(v.amount)} and intangible assets are up ${$(v.amount)}, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.`,
@@ -239,7 +239,7 @@ export const CAPITAL: EventKind[] = [
     id: 'capitalize-instead', group, name: 'Stops expensing a cost and capitalizes it', level: 3, skill: 'acct.qoe',
     inputs: [money('amount', 'Yearly software work', 30, 15, 90, 15), years('life', 'Years it is spread over', 3, 3, 5, 1), TAX],
     stages: [{
-      ask: (v) => `A company used to expense ${$(v.amount)} of software work a year as R&D. This year it puts that cost on the balance sheet and spreads it over ${v.life} years, starting now. It spends the same cash. The tax rate is ${pct(v.tax)} and the tax return follows the books. How do this year’s statements look different?`,
+      ask: (v) => `A company used to expense ${$(v.amount)} of software work a year as R&D. This year the work is eligible development cost that meets the criteria for capitalization, so it goes on the balance sheet and is spread over ${v.life} years, starting now. It spends the same cash. The tax rate is ${pct(v.tax)} and the tax return follows the books. How do this year’s statements look different?`,
       entry: (v) => ({ postings: [dr('intangibles', v.amount, 'capex'), cr('rd', v.amount), dr('amortization', v.amount / v.life), cr('intangibles', v.amount / v.life, 'da')], tax: v.tax }),
       why: (v) => ({
         'is.rd': `The ${$(v.amount)} of software work is no longer charged to R&D.`,
@@ -261,7 +261,7 @@ export const CAPITAL: EventKind[] = [
     id: 'longer-life', group, name: 'Decides its equipment will last longer', level: 3, skill: 'acct.tax',
     inputs: [money('book', 'Equipment on the books', 120, 60, 240, 60), years('before', 'Years left, old plan', 5, 4, 6, 1), years('after', 'Years left, new plan', 10, 10, 20, 5), TAXED],
     stages: [{
-      ask: (v) => `Equipment is on the books at ${$(v.book)}. The company planned to depreciate it over ${v.before} more years and now decides it will last ${v.after}. The tax return does not change. The tax rate is ${pct(v.tax)}. What happens to this year’s statements?`,
+      ask: (v) => `Equipment is on the books at ${$(v.book)}. The company planned to depreciate it over ${v.before} more years and now decides it will last ${v.after}. The tax return does not change: assume its tax basis equals the book value at the start, and it keeps its original schedule. The tax rate is ${pct(v.tax)}. What happens to this year’s statements?`,
       entry: (v) => { const less = v.book / v.before - v.book / v.after; return { postings: [dr('ppe', less, 'da'), cr('depreciation', less)], tax: { rate: v.tax, taxable: 0, gap: 'dtl' } }; },
       why: (v, c) => ({
         'is.depreciation': `The yearly charge drops from ${$(v.book / v.before)} to ${$(v.book / v.after)}.`,

@@ -65,10 +65,11 @@ function verdict(marks: Mark[], score: number, right = score >= 0.999, note?: Ri
   return { score, right, headline, marks, note };
 }
 
-function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>, at: string, blank: Rich = 'Left blank.'): Mark {
+function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'> & { also?: number[] }, at: string, blank: Rich = 'Left blank.'): Mark {
   const got = readNumber(typed ?? '', f.unit);
   if (got == null) return { at, ok: false, want: show(f), note: typed?.trim() ? 'I could not read that as a number.' : blank };
   if (close(got, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true };
+  if (f.also?.some((a) => close(got, a, f.unit, f.within, f.decimals))) return { at, ok: true };
   // "0.25" for 25% is the right answer in the way a spreadsheet writes it.
   if (f.unit === 'pct' && f.answer !== 0 && !/%|percent|pct|bps?/i.test(typed!) && close(got * 100, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true, want: show(f) };
   return { at, ok: false, want: show(f), note: diagnose(got, f) };
@@ -93,7 +94,7 @@ function flow(t: FlowTask, values: Record<string, string>): Verdict {
   const unit = t.unit ?? 'usdm';
   const marks = t.lines.filter((l) => l.ask).map((l) => {
     const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point
-    const f = { answer: l.answer, unit, decimals: 1 }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) };
+    const f = { answer: l.answer, unit, decimals: 1, also: l.also }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) };
     if (!m.ok && !values[l.id]?.trim()) return { ...m, note: l.note ?? 'This line moves.' };
     return m.ok ? m : { ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) };
   });

@@ -173,7 +173,7 @@ export const DEBT: EventKind[] = [
           { line: 'is.interestExpense', value: v.amount * v.fee, note: 'The fee is a cost of the whole loan, so it is spread over its years. None of it counts on the first day.' },
           { line: 'bs.debt', value: v.amount, note: `That is what has to be paid back. The balance sheet shows it less the ${$(v.amount * v.fee)} fee.` },
         ],
-        still: () => ({ 'bs.prepaid': 'The fee used to be shown as an asset. US rules now take it off the debt.', 'is.interestExpense': 'The fee is spread over the years of the loan, starting tomorrow.' }),
+        still: () => ({ 'bs.prepaid': 'The lender kept the fee out of the money, so it is a discount on the loan, and debt issuance costs are taken off the debt too.', 'is.interestExpense': 'The fee is spread over the years of the loan, starting tomorrow.' }),
       },
       {
         name: 'The first year',
@@ -211,7 +211,7 @@ export const DEBT: EventKind[] = [
         name: 'One year on',
         ask: (v) => `A year ago a company replaced ${$(v.amount)} of ${pct(v.before)} debt with the same amount at ${pct(v.after)}. The tax rate is ${pct(v.tax)}. How is this year different from what it would have been?`,
         entry: (v) => { const saved = v.amount * (v.before - v.after); return { postings: [dr('cash', saved), cr('interestExpense', saved)], tax: v.tax }; },
-        why: (v, c) => ({ 'is.interestExpense': `The rate is ${pct(v.before - v.after)} lower on ${$(v.amount)}, which saves ${$(c.pre)} a year.` }),
+        why: (v, c) => ({ 'is.interestExpense': `The rate is ${((v.before - v.after) * 100).toFixed(1).replace(/\.0$/, '')} percentage points lower on ${$(v.amount)}, which saves ${$(c.pre)} a year.` }),
         say: (v, c) => `Interest is down ${pct(v.before - v.after)} of ${$(v.amount)}, which is ${$(c.pre)}. EBITDA and EBIT stay the same, and pre-tax income is up ${$(c.pre)}. Less interest also means less to deduct, so ${c.tax ? `tax is up ${$(c.tax)} and ` : ''}net income is ${by(c.ni)}. All of it is cash, so cash is ${by(c.cash)} and retained earnings match. What the company owes has not changed.`,
         slips: (v) => [{ line: 'is.interestExpense', value: v.amount * v.after, note: `That is the whole interest bill at the new rate. The change is the gap between the two rates: ${$(v.amount * (v.before - v.after))} less.` }],
         still: () => ({ 'bs.debt': 'The company owes the same amount, only at a lower rate.', 'is.ebit': 'Interest comes off below EBIT.' }),

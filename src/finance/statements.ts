@@ -62,6 +62,9 @@ export function audit(prev: Year | null, year: Year, within = 0.001): string[] {
   // Dividends declared and not yet paid sit in accrued expenses, and payouts to a subsidiary's outside owners come out of their own line.
   const kept = is.netIncome - is.toNci + cf.dividends, moved = bs.retained - prev.bs.retained, gap = moved - kept;
   const unpaid = bs.accrued - prev.bs.accrued - cf.accrued, outside = bs.nci - prev.bs.nci - is.toNci;
-  if ([0, unpaid, outside, unpaid + outside].every((x) => off(gap + x, 0))) out.push(`Retained earnings moved by ${$(moved)}, but net income less dividends is ${$(kept)}.`);
+  // The accrued line also holds other liabilities that never touch the cash flow statement, such as an earnout,
+  // so the unpaid dividend can be any part of that change. Only warn when no such part, with or without the outside owners' payout, explains the gap.
+  const explains = (x: number) => (unpaid >= 0 ? x >= -within && x <= unpaid + within : x <= within && x >= unpaid - within);
+  if ([0, outside].every((o) => !explains(-(gap + o)))) out.push(`Retained earnings moved by ${$(moved)}, but net income less dividends is ${$(kept)}.`);
   return out;
 }

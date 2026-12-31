@@ -20,7 +20,7 @@ export const TAXES: EventKind[] = [
           'is.taxDeferred': `The tax return deducted ${$(v.share * v.cost - v.cost / v.life)} more than the books did. Tax on that gap, ${$(c.of('is.taxDeferred'))}, is only put off.`,
           'cf.deferredTax': `The company paid ${$(c.of('cf.deferredTax'))} less tax than its income statement shows, so that goes back.`,
           'bs.ppe': `The books have used up ${$(v.cost / v.life)} of the equipment, whatever the tax return says.`,
-          'bs.dtl': `The books will still charge depreciation after the tax return runs out, and then ${$(c.of('bs.dtl'))} of tax comes due.`,
+          'bs.dtl': `The tax return has deducted more than the books so far, so ${$(c.of('bs.dtl'))} of tax is put off until later years, when the books deduct more than the tax return.`,
         }),
         say: (v, c) => `The books charge ${$(v.cost / v.life)}, so tax expense is ${by(c.tax)} and net income is ${by(c.ni)}. The tax return deducts ${$(v.share * v.cost)}, so the company really pays ${$(-c.of('is.taxCurrent'))} less this year. The ${$(c.of('is.taxDeferred'))} between the two is deferred tax. On the cash flow statement I add back the depreciation and the deferred tax, so cash is ${by(c.cash)}. On the balance sheet, PP&E is down ${$(v.cost / v.life)}, and the deferred tax liability is up ${$(c.of('bs.dtl'))}, because that tax comes due later.`,
         slips: (v) => [
@@ -61,7 +61,7 @@ export const TAXES: EventKind[] = [
     stages: [
       {
         name: 'The year of the loss',
-        ask: (v) => `In its first year a company sells ${$(COSTS - v.loss)} for cash and spends ${$(COSTS)} on running costs, so it loses ${$(v.loss)} before tax. The tax rate is ${pct(v.tax)}, and it expects to make money soon. What goes on the three statements?`,
+        ask: (v) => `In its first year a company sells ${$(COSTS - v.loss)} for cash and spends ${$(COSTS)} on running costs, so it loses ${$(v.loss)} before tax. The tax rate is ${pct(v.tax)}, and it expects enough future profit to use the whole loss, so it records the full deferred tax asset with no allowance. What goes on the three statements?`,
         entry: (v) => ({ postings: [dr('cash', COSTS - v.loss), cr('revenue', COSTS - v.loss), dr('sga', COSTS), cr('cash', COSTS)], tax: { rate: v.tax, taxable: 0, gap: 'dta' } }),
         why: (v, c) => ({
           'is.revenue': `Customers bought and paid for ${$(COSTS - v.loss)}.`,
@@ -79,7 +79,7 @@ export const TAXES: EventKind[] = [
       },
       {
         name: 'The first profit',
-        ask: (v) => `Last year a company lost ${$(v.loss)} and paid no tax. This year it sells ${$(COSTS + v.profit)} for cash and spends ${$(COSTS)} on running costs. The tax rate is ${pct(v.tax)}. Walk me through this year, using last year’s loss.`,
+        ask: (v) => `Last year a company lost ${$(v.loss)} and paid no tax. This year it sells ${$(COSTS + v.profit)} for cash and spends ${$(COSTS)} on running costs. The tax rate is ${pct(v.tax)}. Last year it recorded the full deferred tax asset on that loss, with no allowance. Walk me through this year, using last year’s loss.`,
         entry: (v) => ({ postings: [dr('cash', COSTS + v.profit), cr('revenue', COSTS + v.profit), dr('sga', COSTS), cr('cash', COSTS)], tax: { rate: v.tax, taxable: v.profit - v.loss, gap: 'dta' } }),
         why: (v, c) => ({
           'is.revenue': `Customers bought and paid for ${$(COSTS + v.profit)}.`,
@@ -103,7 +103,7 @@ export const TAXES: EventKind[] = [
     id: 'valuation-allowance', group, name: 'Gives up on using its old losses', level: 3, skill: 'acct.tax',
     inputs: [money('amount', 'Deferred tax asset', 10, 5, 50, 5)],
     stages: [{
-      ask: (v) => `A company carries ${a($(v.amount))} deferred tax asset from old losses. Its outlook gets worse, and it no longer expects enough profit to use them. What happens on the three statements?`,
+      ask: (v) => `A company carries ${a($(v.amount))} deferred tax asset from old losses. Its outlook gets worse, and it no longer expects to use any of them, so the whole asset needs an allowance. What happens on the three statements?`,
       entry: (v) => ({ postings: [dr('taxDeferred', v.amount), cr('dta', v.amount)] }),
       why: (v) => ({
         'is.taxDeferred': `The ${$(v.amount)} of future tax savings was counted as profit when it was booked. Now that it looks lost, it comes back out through tax expense.`,
@@ -192,7 +192,7 @@ export const TAXES: EventKind[] = [
     id: 'tax-credit', group, name: 'Earns a tax credit', level: 2, skill: 'acct.tax',
     inputs: [money('amount', 'Tax credit', 5, 1, 20, 1), TAXED],
     stages: [{
-      ask: (v) => `A company earns ${a($(v.amount))} tax credit for its research and uses it on this year’s tax bill. The tax rate is ${pct(v.tax)}. What does the credit do to the three statements, and how is it different from ${a($(v.amount))} deduction?`,
+      ask: (v) => `A company earns ${a($(v.amount))} tax credit for its research, fully usable this year and worth its full amount, and uses it on this year’s tax bill. The tax rate is ${pct(v.tax)}. What does the credit do to the three statements, and how is it different from ${a($(v.amount))} deduction?`,
       entry: (v) => ({ postings: [dr('cash', v.amount), cr('taxCurrent', v.amount)] }),
       why: (v) => ({ 'is.taxCurrent': `A credit comes straight off the tax bill, so the company pays ${$(v.amount)} less.`, 'is.netIncome': `Pre-tax income is the same and tax is down ${$(v.amount)}, so net income is up ${$(v.amount)}.` }),
       say: (v) => `A credit comes off the tax bill itself, dollar for dollar. Pre-tax income does not change. Tax is down ${$(v.amount)}, so net income is up ${$(v.amount)}, and since the company pays that much less, cash is up ${$(v.amount)} as well. On the balance sheet, cash and retained earnings are both up ${$(v.amount)}. ${A($(v.amount))} deduction is worth less. It only lowers taxable income, so at ${a(pct(v.tax))} tax rate it would save ${$(v.amount * v.tax)}.`,

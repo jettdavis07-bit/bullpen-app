@@ -177,7 +177,7 @@ export function stillReason(id: Line, m: Moves): Rich {
   if (!l.total) return STILL[id] ?? 'Nothing happens on this line.';
   const ps = id === 'bs.claims' ? claimLines(m) : moving(id, m);
   if (ps.length > 1) return l.part === 'is' ? `The changes above it cancel out: ${list(ps.map((p) => `${p.word} ${is(p)} ${by(m[p.id])}`))}.` : `${cap(printed(ps, m))} cancel out.`;
-  if (l.part === 'is') return id === 'is.netIncome' ? 'Nothing on the income statement changes, so neither does net income.' : `Nothing above ${l.word} changes.`;
+  if (l.part === 'is') return id === 'is.netIncome' ? (Math.abs(at(m, 'is.toCommon') - at(m, 'is.netIncome')) > 1e-9 ? 'Net income does not change. Income left for common shareholders does, because the preferred dividend comes off below net income.' : 'Nothing on the income statement changes, so neither does net income.') : `Nothing above ${l.word} changes.`;
   return EMPTY[id] ?? (isSide(id) ? 'Nothing on this side moves.' : 'Nothing in this section moves.');
 }
 
