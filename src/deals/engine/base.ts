@@ -27,13 +27,13 @@ function usualSuit(b: Buyer, i: number, rng: Rng, used: Set<string>): Suit {
     id: `b${i + 1}`, name: b.name, kind: b.kind, buyer: b, what: b.what, notes: [{ label: 'Why it would buy', value: b.why.split('. ')[0].replace(/\.$/, '') + '.' }, { label: 'What could stop it', value: b.worry }],
     person: { name: personFor(rng, used, null), role: b.kind === 'strategic' ? 'Head of acquisitions' : 'Partner' }, floor: b.opens.ev, limit: b.most.ev, form: { kind: 'cash' }, letter: 'price',
     talks: rival ? 0.06 : b.kind === 'strategic' ? 0.03 : 0.015, certain: vote ? 0.8 : fund ? 0.86 : 0.95, risk: vote ? 'Its own shareholders have to vote.' : fund ? 'It has to borrow about half of the price, and no lender has signed yet.' : 'It has the money.',
-    needs: fund ? 45 : 35, asks: fund ? 60 : 45, keeps: !rival, promise: rival ? 'It would run the company from its own head office.' : patient ? 'It would keep the managers, the name and the place.' : fund ? 'It would keep the managers and buy smaller companies.' : 'It would keep the company as a unit of its own.', state: 'on the list', ...(rival ? { rival } : {}),
+    needs: fund ? 45 : 35, asks: fund ? 60 : 45, finish: vote ? 'Our board agrees to ask our shareholders' : rival ? 'An outside law firm finishes with your prices by customer' : fund ? 'Our lenders sign' : patient ? 'The families we invest for agree' : 'Our board meets and votes', keeps: !rival, promise: rival ? 'It would run the company from its own head office.' : patient ? 'It would keep the managers, the name and the place.' : fund ? 'It would keep the managers and buy smaller companies.' : 'It would keep the company as a unit of its own.', state: 'on the list', ...(rival ? { rival } : {}),
   };
 }
 
 function drawn(seed: number): Luck {
   const rng = new Rng(seed).fork('luck');
-  return { leak: rng.float(0.3, 0.9), close: rng.float(0, 1), goal: rng.next(), shares: rng.float(-0.2, 0.2, 2), claim: 0, drops: null };
+  return { leak: rng.float(0.3, 0.9), close: rng.float(0, 1), goal: rng.next(), shares: rng.float(-0.2, 0.2, 2), claim: 0, drops: null, calm: false };
 }
 
 const made = new Map<string, Base>();

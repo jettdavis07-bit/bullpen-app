@@ -5,7 +5,8 @@
 import { many } from '~/core/fmt';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
-import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { after, effect, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { onTable } from '../market';
 import { demand } from '../stages/close';
 
 const craig = (s: State, text: string, by?: 'phone' | 'room' | 'email', subject?: string) => line({ name: 'Craig Sharpe', role: `President, ${s.base.company.name}`, side: 'client' }, text, by, subject);
@@ -79,7 +80,7 @@ export const candles: Spec = {
   luck: { leak: 0.58, close: 0.84, goal: 0.5, shares: -0.05, drops: 'b3', claim: 1.9 },
   claim: 'A chain of stores had sent back a dozen trucks of candles in December, and the sale was still in the books.',
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { needs: 60, asks: 75, certain: 0.78, keeps: false, promise: 'It would need about four months from the letter to the closing, and closer to a year if the regulator asks for more papers.', risk: 'Together the two would sell a large part of all scented candles in the country. A regulator will want to read about that, and regulators read slowly.', notes: [{ label: 'Why it would buy', value: 'It makes the same candles, and one plant would do for both.' }, { label: 'What could stop it', value: 'A regulator. The two of them stand next to each other on every shelf.' }] },
+    b1: { needs: 60, asks: 75, finish: 'Our lawyers finish the papers for the regulator', certain: 0.78, keeps: false, promise: 'It would need about four months from the letter to the closing, and closer to a year if the regulator asks for more papers.', risk: 'Together the two would sell a large part of all scented candles in the country. A regulator will want to read about that, and regulators read slowly.', notes: [{ label: 'Why it would buy', value: 'It makes the same candles, and one plant would do for both.' }, { label: 'What could stop it', value: 'A regulator. The two of them stand next to each other on every shelf.' }] },
     b2: { needs: 38, asks: 45, certain: 0.94, keeps: true, promise: 'It can sign in six weeks, and it asked for the calendar before it asked for the price.', notes: [{ label: 'Why it would buy', value: 'People buy patio chairs in spring and candles in autumn.' }, { label: 'What could stop it', value: 'Very little. It has bought three companies in two years.' }] },
     b3: { letter: 'range', certain: 0.93, keeps: true, promise: 'It can sign in six weeks.' },
     b4: { letter: 'shares only', needs: 35, asks: 45, certain: 0.88, keeps: true, promise: 'It does this for a living, and it is quick.', risk: 'It has to borrow about half of the price. Its lender has written a letter, and that is more than most have.' },
@@ -131,7 +132,7 @@ export const candles: Spec = {
       line('dana', 'Every visit takes days, and here a day has a price. Who comes?'),
     ],
     'final.pick': (s) => [
-      owner(s, inState(s, 'final').length === 1 ? 'There is one, so I will not ask you which. Can I write it into my calendar?' : 'I do not need the highest one. I need the one that I can write into my calendar.', 'room'),
+      owner(s, onTable(s).length === 1 ? 'There is one, so I will not ask you which. Can I write it into my calendar?' : 'I do not need the highest one. I need the one that I can write into my calendar.', 'room'),
       line('dana', 'It is in the table. Price, odds, and days.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Copper Crossing. Then I will tell my investors “by winter”, and I will not say which one.', 'phone')],
@@ -139,7 +140,7 @@ export const candles: Spec = {
     'final.pick:b4': (s) => [owner(s, 'Another fund. We will be very polite to each other, and nobody will believe a word.', 'phone')],
     'close.guard': (s) => [
       owner(s, 'I give the money back to my investors on the day it lands. If a tenth of it sits somewhere for a year and a half, I have to explain that to every one of them.', 'phone'),
-      line('theo', 'So either 10% of the price waits with a third party, or somebody pays an insurer.'),
+      line('theo', 'So the promises in the contract, which lawyers call representations and warranties, need somebody behind them. Either 10% of the price waits with a third party, or somebody pays an insurer. In most sales the buyer pays. This one wants the 10%, so the fund would have to.'),
     ],
     'close.retrade': (s) => {
       const { ask, found } = demand(s), x = s.chosen!;

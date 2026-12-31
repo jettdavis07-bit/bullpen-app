@@ -5,6 +5,7 @@
 import { makeCompany } from '~/finance/company';
 import { $, roundTo } from '~/drills/kit';
 import { inState, inWords, line, owner, suit, them, type Spec } from '../model';
+import { onTable } from '../market';
 import { demand } from '../stages/close';
 
 export const bolts: Spec = {
@@ -30,15 +31,15 @@ export const bolts: Spec = {
   luck: { leak: 0.36, close: 0.5, goal: 0.6, shares: -0.08, drops: 'b3' },
   suits: (found) => [
     ...found.map((x) => ({ ...x, ...({
-      b1: { promise: 'It would run the company from its own head office and close the one in Albuquerque within a year.', risk: 'It wants to speak to ten customers before it signs.', certain: 0.92, asks: 45, notes: [{ label: 'Why it would buy', value: 'It does the same work in the same states, and one head office is cheaper than two.' }, { label: 'What could stop it', value: 'It is the competitor. Its salespeople meet our customers every week.' }] },
+      b1: { promise: 'It would run the company from its own head office and close the one in Albuquerque within a year.', risk: 'It wants to speak to ten customers before it signs.', certain: 0.92, needs: 45, asks: 60, finish: 'We have spoken to ten of your customers', notes: [{ label: 'Why it would buy', value: 'It does the same work in the same states, and one head office is cheaper than two.' }, { label: 'What could stop it', value: 'It is the competitor. Its salespeople meet our customers every week.' }] },
       b2: { letter: 'range', promise: 'It has a branch four miles from the warehouse and sells no bolts. It would keep the people and the building.', risk: 'It has the money.', notes: [{ label: 'Why it would buy', value: 'It sells bearings to the same factories and has no bolts to offer them.' }, { label: 'What could stop it', value: 'It has never kept bins full for anybody, so it needs the people who do.' }] },
       b3: { form: { kind: 'shares', part: 0.35 }, promise: 'It would leave the company alone and add a name to the letterhead.', risk: 'It has the cash part. The rest is its own shares.', notes: [{ label: 'Why it would buy', value: 'It sells connectors and sensors, and bolts go into the same machines.' }, { label: 'What could stop it', value: 'Its own shareholders, who were promised a quiet year.' }] },
       b4: { form: { kind: 'later', part: 0.25, odds: 0.45, years: 2, goal: 'EBITDA reaches $10m in the second year' }, asks: 60, notes: [{ label: 'Why it would buy', value: 'It already owns a company that sells bearings in Florida and Georgia, and would join the two.' }, { label: 'What could stop it', value: 'Its lenders want to see that the two fit.' }] },
       b5: { name: 'Orchard Wharf Partners', what: 'Orchard Wharf Partners invests the money of a few families. It borrows less than other funds and has no date by which it must sell.', needs: 30, asks: 30, certain: 0.97, promise: 'It would keep the managers, the name and the building.', risk: 'It uses little borrowed money and has the rest.', notes: [{ label: 'Why it would buy', value: 'It likes companies that people will still need in twenty years.' }, { label: 'What could stop it', value: 'Price. It has never won an auction, and is proud of it.' }] },
       b6: { name: 'Cobbler Hill Capital', what: 'Cobbler Hill Capital is a private equity fund that has not owned a company in this industry yet.', letter: 'shares only', notes: [{ label: 'Why it would buy', value: 'It wants to buy one distributor and then six small ones.' }, { label: 'What could stop it', value: 'It has nothing to save, so anybody in the trade can outbid it.' }] },
     } as Record<string, Partial<typeof x>>)[x.id] })),
-    { id: 'd1', name: 'An importer in Long Beach', kind: 'strategic', buyer: null, what: 'It ships bolts from Taiwan and would like a warehouse of its own.', notes: [{ label: 'Why it would buy', value: 'It asks a lot of questions about who buys what from us.' }, { label: 'What could stop it', value: 'It has $9m of sales, and no bank would lend it the rest.' }], person: { name: 'The owner', role: 'Owner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.05, certain: 0, risk: '', needs: 60, asks: 60, keeps: false, promise: '', state: 'on the list' },
-    { id: 'd2', name: 'A search fund in Dallas', kind: 'financial', buyer: null, what: 'Two business school graduates who are looking for one company to buy and run.', notes: [{ label: 'Why it would buy', value: 'They have read about bins.' }, { label: 'What could stop it', value: 'Their investors have promised them up to $12m.' }], person: { name: 'The older of the two', role: 'Partner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.02, certain: 0, risk: '', needs: 60, asks: 60, keeps: true, promise: '', state: 'on the list' },
+    { id: 'd1', name: 'An importer in Long Beach', kind: 'strategic', buyer: null, what: 'It ships bolts from Taiwan and would like a warehouse of its own.', notes: [{ label: 'Why it would buy', value: 'It asks a lot of questions about who buys what from us.' }, { label: 'What could stop it', value: 'It has $9m of sales, and no bank would lend it the rest.' }], person: { name: 'The owner', role: 'Owner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.05, certain: 0, risk: '', needs: 60, asks: 60, finish: 'Our bank answers', keeps: false, promise: '', state: 'on the list' },
+    { id: 'd2', name: 'A search fund in Dallas', kind: 'financial', buyer: null, what: 'Two business school graduates who are looking for one company to buy and run.', notes: [{ label: 'Why it would buy', value: 'They have read about bins.' }, { label: 'What could stop it', value: 'Their investors have promised them up to $12m.' }], person: { name: 'The older of the two', role: 'Partner' }, floor: 0, limit: 0, form: { kind: 'cash' }, letter: 'price', talks: 0.02, certain: 0, risk: '', needs: 60, asks: 60, finish: 'Our investors agree', keeps: true, promise: '', state: 'on the list' },
   ],
   words: {
     'call.owner': (s) => [
@@ -94,7 +95,7 @@ export const bolts: Spec = {
       line('dana', 'Each one we invite costs Aaron a week. Each one we drop is gone. Three or four is usual, which is a habit and not a law.'),
     ],
     'final.pick': (s) => [
-      owner(s, `My father would have taken ${inState(s, 'final').length === 1 ? 'the money' : 'the highest one'} and moved to Santa Fe. I still have to live here. What would you do?`, 'room'),
+      owner(s, `My father would have taken ${onTable(s).length === 1 ? 'the money' : 'the highest one'} and moved to Santa Fe. I still have to live here. What would you do?`, 'room'),
       line('hollis', 'Remember what she said on the first day. All of it.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Timber Ferry. Then I tell the office myself, before lunch, and not by email.', 'phone')],

@@ -6,7 +6,7 @@ import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
-import { bidFrom, takeOff } from '../market';
+import { bidFrom, onTable, takeOff } from '../market';
 import { demand } from '../stages/close';
 
 const doug = (s: State, text: string, by?: 'phone' | 'room' | 'email', subject?: string) => line({ name: 'Doug Hathorne', role: `President, ${s.base.company.name}`, side: 'client' }, text, by, subject);
@@ -184,7 +184,7 @@ export const name: Spec = {
       line('dana', 'Who comes?'),
     ],
     'final.pick': (s) => [
-      doug(s, inState(s, 'final').length === 1 ? 'There is one. Take it. Are we done?' : 'Highest one. Are we done?', 'room'),
+      doug(s, onTable(s).length === 1 ? 'There is one. Take it. Are we done?' : 'Highest one. Are we done?', 'room'),
       owner(s, 'I am not done.', 'room'),
       line('hollis', s.notes.agreed ? 'You both signed a page in the first month. Let us read it out loud, and then look at the table.' : 'They are both looking at you. This would have been easier in the first month.'),
     ],

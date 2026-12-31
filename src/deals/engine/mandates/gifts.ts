@@ -6,7 +6,7 @@ import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
-import { bidFrom, ranked } from '../market';
+import { bidFrom, onTable, ranked } from '../market';
 import { demand } from '../stages/close';
 
 /** The odds of a goal that the buyer’s own bookkeeping decides, and of one that anybody can count. */
@@ -24,6 +24,7 @@ const shape: Step = {
     return [
       owner(s, `Dunmere says ${$(b.headline)}. I have read that page nine times. Then I read the page behind it.`, 'phone'),
       line('dana', `${$(b.cash)} is money. The bank gets ${$(s.base.debt)} of that. ${$(b.shares)} is Dunmere’s own shares. ${$(b.later)} comes in two years, if EBITDA is above $9m. After the sale, Dunmere decides what counts as a cost.`),
+      line('theo', 'How many shares Wendell gets is settled on the day we sign. He cannot sell them for six months, so a bad half year for Dunmere is his.'),
       line('hollis', 'I sold a bowling alley like that once. The rest of the price depended on the number of games. The first thing the buyer did was tear out four lanes to put in a bar.'),
       line('renata', 'So what do we ask them to change?'),
     ];
@@ -97,7 +98,7 @@ export const gifts: Spec = {
   season: [0.75, 0.7, 0.65, 0.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 0.95, 0.85], onTheDay: 0.8,
   luck: { leak: 0.5, close: 0.87, goal: 0.52, shares: -0.15, drops: 'b3' },
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { form: { kind: 'later', part: 1 / 3, odds: PROFIT, years: 2, goal: 'EBITDA is above $9m in the second year', shares: 0.4 }, needs: 35, asks: 45, certain: 0.93, promise: 'It has a help desk of its own, in another state, and it has not said which one stays.', risk: 'The cash part is small, and it has that. Its shares trade at 18.8x EBITDA, so it likes to pay with them.', notes: [{ label: 'Why it would buy', value: 'It sells to the same churches. They could run on one system.' }, { label: 'What could stop it', value: 'It likes to pay with anything except money.' }] },
+    b1: { form: { kind: 'later', part: 1 / 3, odds: PROFIT, years: 2, goal: 'EBITDA is above $9m in the second year', shares: 0.4 }, needs: 45, asks: 60, finish: 'Our lawyers finish the papers for the new shares', certain: 0.93, promise: 'It has a help desk of its own, in another state, and it has not said which one stays.', risk: 'The cash part is small, and it has that. Its shares trade at 18.8x EBITDA, so it likes to pay with them.', notes: [{ label: 'Why it would buy', value: 'It sells to the same churches. They could run on one system.' }, { label: 'What could stop it', value: 'It likes to pay with anything except money.' }] },
     b2: { certain: 0.94, promise: 'It would leave the company in Dallas and the help desk where it is.', notes: [{ label: 'Why it would buy', value: 'It collects rent for landlords. A gift every month looks a lot like rent.' }, { label: 'What could stop it', value: 'It has never had a customer that is closed on every day except Sunday.' }] },
     b3: { letter: 'range', certain: 0.93, promise: 'It would keep the help desk.', notes: [{ label: 'Why it would buy', value: 'It runs the tills in restaurants, and it wants customers who never close down.' }, { label: 'What could stop it', value: 'Two other companies it is looking at.' }] },
     b4: { letter: 'shares only', certain: 0.85, promise: 'It would join it with the rent software it owns, and keep the managers.' },
@@ -163,15 +164,15 @@ export const gifts: Spec = {
     'final.pick': (s) => [
       owner(s, 'I have made my own table. I have a column for money, a column for paper, and a column for maybe.', 'room'),
       line('dana', 'That is the right table.'),
-      line('renata', inState(s, 'final').length === 1 ? 'And there is one row in it. Do we tell him to take it?' : 'Then which one do we tell him to take?'),
+      line('renata', onTable(s).length === 1 ? 'And there is one row in it. Do we tell him to take it?' : 'Then which one do we tell him to take?'),
     ],
     'final.pick:b1': (s) => [owner(s, suit(s, 'b1').form.kind === 'later' ? 'Dunmere, then. I have bought a notebook for the two years. I will write the number down every Sunday.' : 'Dunmere. Paper and money, and no maybe. I can explain that to my cousins.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'The rent people. They asked the help desk what the hardest question was. Nobody from Dunmere asked the help desk anything.', 'phone')],
     'final.pick:b4': (s) => [owner(s, 'The fund. They brought a table that was better than mine. I have asked them for the file.', 'phone')],
     'final.pick:b5': (s) => [owner(s, 'Slipway. One of them stayed for lunch, and we talked about bells.', 'phone')],
     'close.guard': (s) => [
-      line('dana', s.bid && s.bid.later && s.bid.shares ? `The contract has fifteen pages of promises. Somebody has to stand behind them. Look at the cash before you choose. There is ${$(s.bid.cash)} of it, and the bank gets ${$(s.base.debt)}.` : 'The contract has fifteen pages of promises. The accounts are right, the taxes are paid, nobody is suing. If one of them is false, the buyer wants to be paid back.'),
-      line('theo', s.bid && s.bid.later && s.bid.shares ? `With 10% of the price held back, Wendell sells his company for ${$(s.bid.headline)} and goes home with enough for one house. For now, I mean.` : 'Either 10% of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it.'),
+      line('dana', s.bid && s.bid.later && s.bid.shares ? `The contract has fifteen pages of promises, which lawyers call representations and warranties. Somebody has to stand behind them. Look at the cash before you choose. There is ${$(s.bid.cash)} of it, and the bank gets ${$(s.base.debt)}.` : 'The contract has fifteen pages of promises, which lawyers call representations and warranties. The accounts are right, the taxes are paid, nobody is suing. If one of them is false, the buyer wants to be paid back.'),
+      line('theo', s.bid && s.bid.later && s.bid.shares ? `With 10% of the cash and the shares held back, Wendell sells his company for ${$(s.bid.headline)} and goes home with enough for one house. For now, I mean. An insurer could stand behind the promises. In most sales the buyer pays for that, and ${s.chosen!.name.split(' ')[0]} will not.` : 'Either 10% of the price sits with a third party for eighteen months, or somebody pays an insurer to stand behind it. In most sales the buyer pays for that. This buyer wants the 10%, so the owners would have to.'),
     ],
     'close.peg': (s) => [
       line('dana', 'Working capital. Churches pay for the year in January, so the company owes them the rest of the year. That makes it negative. Do not let the sign frighten you.'),

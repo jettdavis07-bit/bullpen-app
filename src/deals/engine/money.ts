@@ -4,12 +4,12 @@ import { many } from '~/core/fmt';
 import { lerp, mean, roundTo, sum } from '~/core/num';
 import { closingPrice, type ClosingResult } from '~/finance/structure';
 import { $, pct } from '~/drills/kit';
-import type { Base, State } from './model';
+import type { Base, Bid, State } from './model';
 
-/** Success fees fall as deals get larger. The three points are averages from a survey of advisers in the United States; between them the line is drawn on a logarithmic scale. */
-const FEES: readonly [size: number, rate: number][] = [[20, 0.039], [100, 0.02], [150, 0.018]];
+/** Success fees fall as deals get larger. The first three points come from a fee guide for the United States: the one at $150m is an average, the two before it are what most advisers answered. The guide ends there. For $100m to $500m advisers quote 1% to 2%, and the last point is the middle of that. Between the points the line is drawn on a logarithmic scale, and it stays flat after the last. */
+const FEES: readonly [size: number, rate: number][] = [[20, 0.039], [100, 0.02], [150, 0.018], [300, 0.015]];
 export function feeRate(size: number): number {
-  const i = Math.max(1, FEES.findIndex(([x], j) => j > 0 && size <= x)), [a, b] = size >= 150 ? [FEES[2], FEES[2]] : [FEES[i - 1], FEES[i]];
+  const top = FEES[FEES.length - 1], i = Math.max(1, FEES.findIndex(([x], j) => j > 0 && size <= x)), [a, b] = size >= top[0] ? [top, top] : [FEES[i - 1], FEES[i]];
   return roundTo(a === b ? a[1] : lerp(a[1], b[1], Math.max(0, Math.log(size / a[0]) / Math.log(b[0] / a[0]))), 3);
 }
 /** The seller’s own lawyers and accountants. */
@@ -17,6 +17,8 @@ export const advisers = (size: number): number => roundTo(0.5 + size * 0.004, 1)
 /** Without insurance the usual escrow is about a tenth of the price for a year to a year and a half. With it, about half a percent. */
 export const HELD = 0.1;
 export const HELD_INSURED = 0.005;
+/** What waits in escrow. A part of the price that may never be paid does not count, which is also how surveys of contracts measure it. */
+export const heldOf = (b: Pick<Bid, 'headline' | 'later'>, insured: boolean): number => roundTo((b.headline - b.later) * (insured ? HELD_INSURED : HELD), 1);
 /** What a policy costs the seller when it pays for all of it: about 3% of a cover worth a tenth of the price, plus the insurer’s own checks. */
 export const INSURANCE = 0.003;
 export const UNDERWRITING = 0.1;
@@ -41,7 +43,7 @@ export function wireOf(s: State): { lines: WireLine[]; toOwner: number; onTheDay
   const b = s.bid!, { base, luck } = s, x = s.chosen!, f = x.form, paid = closing(s), rate = rateOf(s), fee = roundTo(b.headline * rate, 1), costs = costsOf(s), insured = s.guard === 'insurance';
   const policy = insured ? roundTo(b.headline * INSURANCE + UNDERWRITING, 1) : 0, off = roundTo(-base.debt, 1), adjustment = roundTo(paid.adjustment, 1);
   // Escrow is paid out of cash. Where most of the price is something else, less cash can be held.
-  const free = Math.max(0, roundTo(b.cash + off + base.cash + adjustment - fee - costs - policy, 1)), held = Math.min(free, roundTo(b.headline * (insured ? HELD_INSURED : HELD), 1)), claim = Math.min(held, luck.claim), paidBy = insured ? 'insurer' : 'escrow';
+  const free = Math.max(0, roundTo(b.cash + off + base.cash + adjustment - fee - costs - policy, 1)), held = Math.min(free, heldOf(b, insured)), claim = Math.min(held, luck.claim), back = roundTo(held - claim, 1), why = s.spec.claim ?? 'Something had turned up that nobody had known.';
   const met = f.kind === 'later' && f.odds >= luck.goal, moved = b.shares ? roundTo(b.shares * luck.shares, 1) : 0;
   const lines: WireLine[] = [
     { label: 'Price in the contract', amount: b.headline, say: 'For the business without its debt and without its cash.' },
@@ -52,12 +54,13 @@ export function wireOf(s: State): { lines: WireLine[]; toOwner: number; onTheDay
     { label: 'Our fee', amount: -fee, say: `${pct(rate)} of the price, paid only because it closed.` },
     { label: 'Lawyers and accountants', amount: -costs, say: 'They are paid whether it closes or not.' },
     ...(policy ? [{ label: 'Insurance for the seller’s promises', amount: -policy, say: 'The insurer pays if a promise turns out to be false, so almost nothing is held back.' }] : []),
-    { label: 'Held in escrow', amount: -held, say: insured ? 'A small part of the price waits with a third party for a year.' : `${pct(HELD)} of the price waits with a third party for eighteen months, in case a promise was false.` },
-    { label: 'Escrow paid back', amount: roundTo(held - (paidBy === 'escrow' ? claim : 0), 1), say: !luck.claim ? 'Nobody claimed anything.' : paidBy === 'escrow' ? `The buyer claimed ${$(claim)}. ${s.spec.claim ?? 'Something had turned up that nobody had known.'}` : `The buyer claimed ${$(luck.claim)}, and the insurer paid it. ${s.spec.claim ?? 'Something had turned up that nobody had known.'}` },
+    { label: 'Held in escrow', amount: -held, say: insured ? 'A small part of the price waits with a third party for a year.' : `${pct(HELD)} of ${b.later ? 'what is paid at the closing' : 'the price'} waits with a third party for eighteen months, in case a promise was false.` },
+    // A policy leaves the first part of a claim to the two sides, and the small escrow is there for it.
+    { label: 'Escrow paid back', amount: back, say: !luck.claim ? 'Nobody claimed anything.' : !insured ? `The buyer claimed ${$(claim)}. ${why}` : `The buyer claimed ${$(luck.claim)}. ${why} ${luck.claim <= held ? 'It came out of the money held back.' : held < 0.05 ? 'The insurer paid it.' : `A policy does not pay the first part of a claim, and the money held back is there for that. So the ${$(held)} is gone, and the insurer paid the rest.`}` },
     ...(b.later ? [{ label: met ? 'The goal was met' : 'The goal was missed', amount: met ? b.later : 0, say: f.kind === 'later' ? `The odds were about ${pct(f.odds, 0)}. ${met ? `It came in after ${many(f.years, 'year')}, and this page counts all of it.` : 'Nothing came.'}` : undefined }] : []),
     ...(moved ? [{ label: moved > 0 ? 'What the shares gained' : 'What the shares lost', amount: moved, say: 'By the day they could be sold.' }] : []),
   ];
-  const late = wait(s, held - (paidBy === 'escrow' ? claim : 0), insured ? 1 : 1.5), slow = wait(s, sum(lines.map((l) => l.amount)), s.day / 365);
+  const late = wait(s, back, insured ? 1 : 1.5), slow = wait(s, sum(lines.map((l) => l.amount)), s.day / 365);
   if (late) lines.push({ label: 'What the escrow cost by coming late', amount: -late, say: `No money moves here. The fund is meant to make ${pct(s.spec.hurdle!, 0)} a year, so money that comes later is worth less to it.` });
   if (slow) lines.push({ label: `What ${Math.round(s.day)} days cost`, amount: -slow, say: `${late ? 'No money moves here either.' : 'No money moves here.'} It is ${pct(s.spec.hurdle!, 0)} a year on what the fund gets, from the first call to the closing.` });
   const toOwner = roundTo(sum(lines.map((l) => l.amount)), 1);

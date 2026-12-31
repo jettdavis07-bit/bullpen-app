@@ -55,10 +55,10 @@ describe('four whole deals by hand', () => {
     expect([s.chosen!.name, b.headline, b.later, b.shares, b.cash]).toEqual(['Dunmere Ministry Software', 107.7, 36, 43, 28.7]);
     // Counted today, with a goal at odds of 62%: 28.7 + 43 * 0.9 + 36 * 0.62 / 1.12^2 = 28.7 + 38.7 + 17.79 = 85.19.
     expect(worthOfBid(b, s.chosen!.form)).toBeCloseTo(85.19, 1);
-    // For the shares: 107.7 - 14.8 debt + 2.1 cash + 0.5 working capital = 95.5. Our fee is 2.6%, 2.8. A tenth waits, 10.8.
-    // On the day: 95.5 - 36 - 43 - 2.8 - 0.7 - 10.8 = 2.2. In the end the escrow comes back, the goal is met, and the shares lose 15%, 6.5: 95.5 - 2.8 - 0.7 - 6.5 = 85.5.
-    expect([at('Debt repaid'), at('Working capital above the peg'), at('Our fee'), at('Held in escrow'), at('What the shares lost')]).toEqual([-14.8, 0.5, -2.8, -10.8, -6.5]);
-    expect(w.onTheDay).toBeCloseTo(2.2, 6); expect(w.toOwner).toBeCloseTo(85.5, 6);
+    // For the shares: 107.7 - 14.8 debt + 2.1 cash + 0.5 working capital = 95.5. Our fee is 2.6%, 2.8. A tenth of what is paid at the closing waits: 107.7 - 36 = 71.7, so 7.2.
+    // On the day: 95.5 - 36 - 43 - 2.8 - 0.7 - 7.2 = 5.8. In the end the escrow comes back, the goal is met, and the shares lose 15%, 6.5: 95.5 - 2.8 - 0.7 - 6.5 = 85.5.
+    expect([at('Debt repaid'), at('Working capital above the peg'), at('Our fee'), at('Held in escrow'), at('What the shares lost')]).toEqual([-14.8, 0.5, -2.8, -7.2, -6.5]);
+    expect(w.onTheDay).toBeCloseTo(5.8, 6); expect(w.toOwner).toBeCloseTo(85.5, 6);
     // The same letter with the goal it came with, at odds of 40%. It is missed, and 36 never comes.
     const missed = wireOf({ ...s, chosen: { ...s.chosen!, form: { kind: 'later', part: 1 / 3, odds: 0.4, years: 2, goal: 'EBITDA is above $9m', shares: 0.4 } } });
     expect(missed.toOwner).toBeCloseTo(49.5, 6);
@@ -66,11 +66,14 @@ describe('four whole deals by hand', () => {
   it('Westmere Home Fragrance, whose owner counts 20% a year', () => {
     const { s } = bestOf(byId('candles') as Spec), w = wireOf(s), at = (like: RegExp): number => w.lines.find((l) => like.test(l.label))?.amount ?? NaN;
     expect([s.chosen!.name, s.bid!.headline, s.day, s.guard]).toEqual(['Cavanaugh Outdoor Furniture', 188.8, 231, 'insurance']);
-    // 188.8 - 35.3 debt + 9.5 cash + 3.1 working capital = 166.1. Our fee is 1.4%, 2.6. Lawyers 1.2, and 0.4 for accountants of our own. The policy is 0.3% and 0.1: 0.7.
-    expect([at(/^Debt/), at(/^Working/), at(/^Our fee/), at(/^Lawyers/), at(/^Insurance/)]).toEqual([-35.3, 3.1, -2.6, -1.6, -0.7]);
-    // 166.1 - 2.6 - 1.6 - 0.7 = 161.2. A year at 20% makes 1.2, and 231 days make 1.2^0.633 = 1.1223, so waiting took 161.2 * (1 - 1 / 1.1223) = 17.6.
-    expect(at(/^What 231 days cost/)).toBeCloseTo(-17.6, 6); expect(at(/^What the escrow cost/)).toBeCloseTo(-0.2, 6);
-    expect(w.toOwner).toBeCloseTo(143.4, 6);
+    // The fee for a company worth 171: between 1.8% at 150 and 1.5% at 300 on a logarithmic scale, 1.8 - 0.3 * ln(1.139) / ln(2) = 1.74%, so 1.7%. The fund pays 78% of that, 1.3%.
+    expect(feeRate(s.base.worth.ev)).toBeCloseTo(0.017, 9);
+    // 188.8 - 35.3 debt + 9.5 cash + 3.1 working capital = 166.1. Our fee is 1.3%, 2.5. Lawyers 1.2, and 0.4 for accountants of our own. The policy is 0.3% and 0.1: 0.7.
+    expect([at(/^Debt/), at(/^Working/), at(/^Our fee/), at(/^Lawyers/), at(/^Insurance/)]).toEqual([-35.3, 3.1, -2.5, -1.6, -0.7]);
+    // The buyer claims 1.9. The first part comes out of the money held back, half a percent of 188.8, so all 0.9 of that is gone.
+    expect([at(/^Held in escrow/), at(/^Escrow paid back/)]).toEqual([-0.9, 0]);
+    // 166.1 - 2.5 - 1.6 - 0.7 - 0.9 = 160.4. A year at 20% makes 1.2, and 231 days make 1.2^0.633 = 1.1223, so waiting took 160.4 * (1 - 1 / 1.1223) = 17.5.
+    expect(at(/^What 231 days cost/)).toBeCloseTo(-17.5, 6); expect(w.toOwner).toBeCloseTo(142.9, 6);
     // The same money in escrow for a year and a half would cost 18.9 * (1 - 1 / 1.2^1.5) = 4.5, before anybody claims anything.
     const waits = wireOf({ ...s, guard: 'escrow', luck: { ...s.luck, claim: 0 } });
     expect(waits.lines.find((l) => /^What the escrow cost/.test(l.label))!.amount).toBeCloseTo(-4.5, 6);
@@ -120,8 +123,10 @@ describe('buyers', () => {
 
 describe('the money at the end', () => {
   it('charges less for each dollar as deals get larger', () => {
-    expect([20, 100, 150, 400].map(feeRate)).toEqual([0.039, 0.02, 0.018, 0.018]);
-    for (let x = 20; x < 400; x += 5) { expect(feeRate(x + 5)).toBeLessThanOrEqual(feeRate(x)); expect((x + 5) * feeRate(x + 5)).toBeGreaterThan(x * feeRate(x) * 0.97); }
+    // Between 150 and 300 the line falls from 1.8% to 1.5%: at 212, the middle on a logarithmic scale, 1.65%.
+    expect([20, 100, 150, 212, 300, 400].map(feeRate)).toEqual([0.039, 0.02, 0.018, 0.017, 0.015, 0.015]);
+    // The rate is rounded to a tenth of a percent, and one such step near 1.6% is a sixteenth of the fee. Apart from that a larger deal never pays less.
+    for (let x = 20; x < 400; x += 5) { expect(feeRate(x + 5)).toBeLessThanOrEqual(feeRate(x)); expect((x + 5) * feeRate(x + 5)).toBeGreaterThan(x * feeRate(x) * (1 - 1 / 16)); }
     expect(advisers(100)).toBe(0.9);
   });
   it('takes money off once, and never more than there is', () => {

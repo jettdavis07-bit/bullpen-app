@@ -6,6 +6,7 @@ import { roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, line, owner, suit, them, type Spec, type State, type Step } from '../model';
+import { onTable } from '../market';
 import { demand } from '../stages/close';
 
 /** What the calls of a rival’s salespeople cost once they know who pays what. */
@@ -87,7 +88,7 @@ export const rival: Spec = {
   season: [1, 1.02, 1.05, 1.1, 1.1, 1.05, 1, 0.95, 0.93, 0.92, 0.93, 0.95], onTheDay: 0.94,
   luck: { leak: 0.62, close: 0.8, goal: 0.45, shares: 0.05, drops: 'b4' },
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { floor: 228, limit: 318, needs: 50, asks: 60, certain: 0.87, promise: 'It would move every customer to its own system within two years.', risk: 'It has the money. The two together would be the largest in the country, so a regulator will want to read about it.', notes: [{ label: 'Why it would buy', value: 'It sells the same thing to larger landlords, and it loses a customer to Yarrow about once a week.' }, { label: 'What could stop it', value: 'Nothing that it says out loud. It asked for the price list before it asked for the accounts.' }] },
+    b1: { floor: 228, limit: 318, needs: 52, asks: 60, finish: 'Our lawyers finish the papers for the regulator', certain: 0.87, promise: 'It would move every customer to its own system within two years.', risk: 'It has the money. The two together would be the largest in the country, so a regulator will want to read about it.', notes: [{ label: 'Why it would buy', value: 'It sells the same thing to larger landlords, and it loses a customer to Yarrow about once a week.' }, { label: 'What could stop it', value: 'Nothing that it says out loud. It asked for the price list before it asked for the accounts.' }] },
     b2: { letter: 'shares only', certain: 0.86, promise: 'It would join it with the rent software it owns, and keep one of the two names.' },
     b3: { letter: 'range', certain: 0.94, promise: 'It would keep the name and the people. It sells tills to restaurants and has never met a landlord.', notes: [{ label: 'Why it would buy', value: 'Tenants pay every month. Diners do not.' }, { label: 'What could stop it', value: 'It would be new to all of this, and it knows that.' }] },
     b4: { certain: 0.93, promise: 'It would keep the name for a few years.' },
@@ -151,7 +152,7 @@ export const rival: Spec = {
       line('renata', 'And they want $0.6m more off, for the people who joined in the autumn. What do we say?'),
     ],
     'final.pick': (s) => [
-      owner(s, suit(s, 'b1').state === 'final' ? 'Ten years of that man and his lunch, and now they want to hand me a check.' : inState(s, 'final').length === 1 ? 'So it is this one. Can they explain the product to a landlord who hates computers?' : 'So it is one of these. Which one would you want to explain the product to?', 'room'),
+      owner(s, onTable(s).some((x) => x.id === 'b1') ? 'Ten years of that man and his lunch, and now they want to hand me a check.' : onTable(s).length === 1 ? 'So it is this one. Can they explain the product to a landlord who hates computers?' : 'So it is one of these. Which one would you want to explain the product to?', 'room'),
       line('renata', 'Look at the price, and at how likely it is to arrive.'),
     ],
     'final.pick:b1': (s) => [owner(s, 'Tallyhouse. I am going to frame the letter. On the day it closes I am going to call my customers, before Tallyhouse does.', 'phone')],

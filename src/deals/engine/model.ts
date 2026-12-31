@@ -85,6 +85,8 @@ export interface Suit {
   /** Days alone with the company that it needs to finish, and that it asks for. */
   needs: number;
   asks: number;
+  /** The job on its own plan that ends last, on day `needs`: "Our lenders sign". */
+  finish: string;
   /** Whether what the owner wants besides money is safe with it, in half a sentence. */
   keeps: boolean;
   promise: Rich;
@@ -124,6 +126,8 @@ export interface Luck {
   claim: number;
   /** A buyer in the second round that leaves before the final bids. */
   drops: string | null;
+  /** The last buyer leaves the price alone, as long as it has nothing in its hand and somebody is waiting behind it. Where this is false, it calls and tries. */
+  calm: boolean;
 }
 
 /** Everything about a mandate that never changes while it is played. */

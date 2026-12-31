@@ -97,6 +97,8 @@ export function writeFinals(s: State): void {
 }
 /** Offers that are still there, best first by what they are worth. */
 export const ranked = (s: State): Suit[] => inState(s, 'final').filter((x) => x.last).sort((a, b) => b.last!.worth - a.last!.worth || b.last!.cash - a.last!.cash);
+/** The offers the owner can still take. When one buyer has been promised the company for a better number, the others have been told that it is over. They can still be called if that one falls through, but nobody chooses between them any more. */
+export const onTable = (s: State): Suit[] => (s.notes.cold ? ranked(s).slice(0, 1) : ranked(s));
 /** A buyer moves part of the way from where it is to its limit. */
 export function raise(s: State, x: Suit, part: number): number {
   const was = x.last!.worth, { limit } = spanOf(s, x, inFinals(s));

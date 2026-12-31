@@ -2,7 +2,7 @@
 import { roundStep, roundTo } from '~/core/num';
 import type { Block } from '~/core/exercise';
 import { $, fact, facts, field, pct, solution, step as work, trap } from '~/drills/kit';
-import { heldAgainst, inFinals, isClose, raise, ranked, writeFinals } from '../market';
+import { heldAgainst, inFinals, isClose, onTable, raise, ranked, writeFinals } from '../market';
 import { FAILED } from '../money';
 import { after, effect, inState, inWords, line, owner, saved, suit, wordsFor, type State, type Step, type Suit } from '../model';
 import { letterOf, maybeLeak, terms } from './bids';
@@ -19,12 +19,12 @@ export const TODAY = 0.3;
 
 /** The owner’s own favorite: the best headline among those that keep what matters, if it is not too far behind. */
 export function favorite(s: State): Suit | undefined {
-  const all = ranked(s), top = Math.max(0, ...all.map((x) => x.last!.headline)), keep = all.filter((x) => x.keeps && x.last!.headline >= top * 0.9);
+  const all = onTable(s), top = Math.max(0, ...all.map((x) => x.last!.headline)), keep = all.filter((x) => x.keeps && x.last!.headline >= top * 0.9);
   return s.spec.favorite?.(all) ?? [...(keep.length ? keep : all)].sort((a, b) => b.last!.headline - a.last!.headline)[0];
 }
 /** What the company brings if a sale fails this late. */
 const fallback = (s: State): number => { const v = (s.base.worth.ev + (inFinals(s) - s.base.ebitda) * s.base.multiple) * (1 - FAILED); return roundStep(v, v > 200 ? 5 : 1); };
-const board = (s: State): Block => ({ type: 'table', head: ['', 'Final offer', 'How it is paid', 'What we count it as', 'Time alone'], rows: ranked(s).map((x) => [x.name, $(x.last!.headline), terms(x, x.last!), $(roundTo(x.last!.worth, 1)), `${x.asks} days`]) });
+const board = (s: State): Block => ({ type: 'table', head: ['', 'Final offer', 'How it is paid', 'What we count it as', 'Time alone'], rows: onTable(s).map((x) => [x.name, $(x.last!.headline), terms(x, x.last!), $(roundTo(x.last!.worth, 1)), `${x.asks} days`]) });
 const PUSHED: Record<string, [did: string, instead: string]> = { take: ['took the bids as they were', 'Take the bids as they are.'], push: ['asked the best two for one more round', 'Ask the best two for one more round.'], today: ['told the best one what it would take to sign the letter this week', 'Tell the best one what it would take to sign the letter this week.'] };
 
 export const finals: Step[] = [
@@ -126,14 +126,14 @@ export const finals: Step[] = [
       owner(s, 'You have shown me the table. Now tell me what you would do.', 'room'),
       line('hollis', `Remember what ${s.spec.client.he} said on the first day. All of it.`),
     ]),
-    papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }, ...ranked(s).map((x) => letterOf(s, x, x.last!, true))],
+    papers: (s) => [{ id: 'finals', kind: 'page', title: 'Final offers', blocks: [board(s)] }, ...onTable(s).map((x) => letterOf(s, x, x.last!, true))],
     ask: (s) => ({
-      kind: 'choose', prompt: `Which offer do you tell ${s.spec.client.short} to take?`, min: 1, max: 1,
-      options: ranked(s).map((x) => ({ id: x.id, label: `**${x.name}**`, note: x.promise, facts: [{ label: 'Final offer', value: $(x.last!.headline) }, { label: 'Paid in', value: terms(x, x.last!) }, { label: 'We count it as', value: $(roundTo(x.last!.worth, 1)) }, { label: 'How sure', value: x.risk }, { label: 'Time alone it asks for', value: `${x.asks} days` }] })),
+      kind: 'choose', prompt: onTable(s).length === 1 ? `One offer is left. Do you tell ${s.spec.client.short} to take it?` : `Which offer do you tell ${s.spec.client.short} to take?`, min: 1, max: 1,
+      options: onTable(s).map((x) => ({ id: x.id, label: `**${x.name}**`, note: x.promise, facts: [{ label: 'Final offer', value: $(x.last!.headline) }, { label: 'Paid in', value: terms(x, x.last!) }, { label: 'We count it as', value: $(roundTo(x.last!.worth, 1)) }, { label: 'How sure', value: x.risk }, { label: 'Time alone it asks for', value: `${x.asks} days` }] })),
     }),
-    choice: (s) => ({ ids: ranked(s).map((x) => x.id), min: 1, max: 1 }),
-    tries: (s) => ranked(s).map((x) => ({ scene: 'final.pick', picks: [x.id] })),
-    usual: (s) => ({ scene: 'final.pick', picks: [[...ranked(s)].sort((a, b) => b.certain * b.last!.worth - a.certain * a.last!.worth || b.last!.worth - a.last!.worth)[0].id] }),
+    choice: (s) => ({ ids: onTable(s).map((x) => x.id), min: 1, max: 1 }),
+    tries: (s) => onTable(s).map((x) => ({ scene: 'final.pick', picks: [x.id] })),
+    usual: (s) => ({ scene: 'final.pick', picks: [[...onTable(s)].sort((a, b) => b.certain * b.last!.worth - a.certain * a.last!.worth || b.last!.worth - a.last!.worth)[0].id] }),
     then: (s, m) => {
       const said = suit(s, m.picks![0]), own = favorite(s)!, follows = s.trust >= FOLLOWS || own.id === said.id, x = follows ? said : own, who = s.spec.client.short;
       s.notes.followed = follows ? 1 : 0;

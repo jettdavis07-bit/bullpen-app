@@ -6,7 +6,7 @@ import { text as plain } from '~/core/rich';
 import { engine } from '~/deals/engine';
 import { begin } from '~/deals/engine/base';
 import { bestOf, playOut } from '~/deals/engine/judge';
-import { bidFrom, spanOf } from '~/deals/engine/market';
+import { bidFrom, onTable, spanOf } from '~/deals/engine/market';
 import { called, inState, names, saved, type Compared, type Spec, type State, type Suit } from '~/deals/engine/model';
 import { run, sceneOf, type Chooser } from '~/deals/engine/run';
 import { findings } from '~/deals/engine/stages/meetings';
@@ -22,7 +22,7 @@ describe('with one or two buyers left', () => {
     // Words that only fit when there are two or more.
     const several = /\b(both of them|all of them|each of them|every letter|the letters|two of them|three of them|the others|highest one|which one|one of these|them all)\b/i, fine = /which one stays|opinions here|do not discuss|Ask the best two/, found = new Set<string>();
     for (const spec of specs) for (let i = 0; i < 12; i++) through(spec, 50 + i, { 'buyers.list': (s) => new Rng(i).shuffle(real(s)).slice(0, 2), 'bids.invite': (s) => [inState(s, 'bidding')[0].id] }, (scene, s) => {
-      const left = { bids: inState(s, 'bidding').length, final: inState(s, 'final').length }[scene.stage as 'bids' | 'final'];
+      const left = scene.id === 'final.pick' ? onTable(s).length : { bids: inState(s, 'bidding').length, final: inState(s, 'final').length }[scene.stage as 'bids' | 'final'];
       if (left === 1 && scene.id !== 'final.kitchen') for (const t of words(scene)) if (several.test(t) && !fine.test(t)) found.add(`${spec.id} ${scene.id}: ${t}`);
     });
     expect([...found]).toEqual([]);

@@ -7,7 +7,7 @@ import { lerp, roundTo } from '~/core/num';
 import { makeCompany } from '~/finance/company';
 import { $ } from '~/drills/kit';
 import { after, effect, inState, inWords, line, owner, them, type Spec, type State, type Step } from '../model';
-import { PASSED_ON, ranked } from '../market';
+import { onTable, PASSED_ON, ranked } from '../market';
 import { demand } from '../stages/close';
 import { findings } from '../stages/meetings';
 
@@ -154,8 +154,8 @@ export const wells: Spec = {
       return [line('theo', `Oil is at ${price(s.day)}. It was at $84 at the top.`), line('renata', b ? `${a.name} is first and ${b.name} is second, ${$(roundTo(a.last!.worth - b.last!.worth, 1))} behind. Ten days for one more round is ten days.` : `One bid, from ${a.name}, and the oil price does not wait for us.`)];
     },
     'final.pick': (s) => [
-      owner(s, inState(s, 'final').length === 1 ? 'I have read it. I keep coming back to whether they still pick up the phone if oil goes to fifty.' : 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),
-      line('hollis', `It is at ${price(s.day)} today. ${inState(s, 'final').length === 1 ? 'Ask that question about them, and then about their lenders.' : 'Ask that question about each of them, and about each of their lenders.'}`),
+      owner(s, onTable(s).length === 1 ? 'I have read it. I keep coming back to whether they still pick up the phone if oil goes to fifty.' : 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),
+      line('hollis', `It is at ${price(s.day)} today. ${onTable(s).length === 1 ? 'Ask that question about them, and then about their lenders.' : 'Ask that question about each of them, and about each of their lenders.'}`),
     ],
     'final.pick:b1': (s) => [owner(s, 'Turning Bit. More money than I have ever seen on paper. Let us get it off the paper.', 'phone')],
     'final.pick:b2': (s) => [owner(s, 'Blue Norther. Their man rode along at five and brought his own shovel. I nearly hired him.', 'phone')],
