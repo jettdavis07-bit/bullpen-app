@@ -6,7 +6,7 @@ It lives as a private claude.ai artifact, works on a phone and in a Windows brow
 
 ## Who it is for
 
-A college sophomore or junior studying finance, recruiting for a summer analyst seat, often at a smaller bank, often from a school the big banks do not visit. They know they should be preparing. The hard part is starting, and not knowing whether they are ready. Many also care about startups. Many are aiming at Houston, where the interviews turn to oil and gas.
+A college student who is recruiting for a summer analyst seat, often at a smaller bank, often from a school the big banks do not visit. The hard part is starting, and not knowing whether they are ready. Many also care about startups, and some are aiming at Houston, where the interviews turn to oil and gas.
 
 ## What it must do
 

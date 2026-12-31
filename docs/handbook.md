@@ -2,9 +2,9 @@
 
 Read this before writing anything. `docs/design.md` says what Bullpen is and for whom. This says how it is built and written.
 
-## The person
+## The reader
 
-A college sophomore studying finance who is recruiting for a summer analyst seat at a small bank, maybe in Houston energy. Smart, busy, puts things off. Knows the words from class but falls apart at "why?". They read on a phone between classes and on a Windows laptop at night. Every sentence is for them.
+A college student who is recruiting for a summer analyst seat, often at a smaller bank. Smart and busy. Knows the words from class and gets stuck at "why?". They read on a phone between classes and on a laptop at night. Every sentence is for them.
 
 ## Rules for everyone
 
