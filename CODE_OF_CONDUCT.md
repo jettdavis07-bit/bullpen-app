@@ -7,4 +7,4 @@ Many people here are students, and some are writing in public for the first time
 - No insults, no harassment, and no remarks about who somebody is, where they study or where they work.
 - Keep private things private. Do not post anybody's name, messages, employer or interview without their consent.
 
-If somebody breaks this, use **Report content** in the menu of the comment, or write a [private report](https://github.com/jettdavis07-bit/bullpen/security/advisories/new) that only the maintainers can read. Maintainers may edit or delete comments, close issues, and block people who do not stop.
+If somebody breaks this, use **Report content** in the menu of the comment, which goes to GitHub, or [open an issue](https://github.com/jettdavis07-bit/bullpen-app/issues/new) that links to the comment. Maintainers may edit or delete comments, close issues, and block people who do not stop.

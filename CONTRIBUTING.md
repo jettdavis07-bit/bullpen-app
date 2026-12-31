@@ -4,7 +4,7 @@
 
 This is the most useful thing anybody can do here, and it takes no code. Students repeat these answers in real interviews.
 
-[Open an issue](https://github.com/jettdavis07-bit/bullpen/issues/new/choose) and pick "An answer is wrong". Copy the question with its numbers, say what the app answers, and say what you think is right and why. A rule, a filing or your own calculation all count as a reason.
+[Open an issue](https://github.com/jettdavis07-bit/bullpen-app/issues/new/choose) and pick "An answer is wrong". Copy the question with its numbers, say what the app answers, and say what you think is right and why. A rule, a filing or your own calculation all count as a reason.
 
 ## Change something
 
@@ -50,7 +50,7 @@ A model that did not write the code finds mistakes its author cannot, so checkin
 ### With T3 Code
 
 1. Install T3 Code from [t3.codes/download](https://t3.codes/download), or run `winget install T3Tools.T3Code` in PowerShell. It uses the agents that are already on your computer, so sign in to at least one first: `codex login` for Codex, `claude auth login` for Claude Code.
-2. Press **Add project**, choose GitHub or paste `https://github.com/jettdavis07-bit/bullpen`, and let it copy the code to your computer.
+2. Press **Add project**, choose GitHub or paste `https://github.com/jettdavis07-bit/bullpen-app`, and let it copy the code to your computer.
 3. Start a thread. Pick the model next to the message box, and pick **New worktree** so that each model works in its own copy.
 4. Paste the message above.
 

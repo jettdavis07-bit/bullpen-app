@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/jettdavis07-bit/bullpen.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/jettdavis07-bit/bullpen-app.git" },
   "type": "module",
   "description": "Interview training for investment banking recruits, five minutes at a time.",
   "scripts": {

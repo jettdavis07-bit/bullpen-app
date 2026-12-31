@@ -1,6 +1,6 @@
 # Security
 
-Please [report a weakness privately](https://github.com/jettdavis07-bit/bullpen/security/advisories/new) and not in a public issue. Say what you did, what happened, and what somebody could do with it. Fixes go into `main`, which is the only version there is.
+Please do not describe a weakness in a public issue. [Open an issue](https://github.com/jettdavis07-bit/bullpen-app/issues/new) that says only that you found one, and a maintainer will open a private page on GitHub for the two of you. There, say what you did, what happened, and what somebody could do with it. Fixes go into `main`, which is the only version there is.
 
 What helps to know:
 

@@ -26,8 +26,8 @@ Bullpen asks what banks ask. It works out the right answer with accounting and v
 You need [Git](https://git-scm.com) and [Node](https://nodejs.org) 22 or newer. Then, in a terminal:
 
 ```
-git clone https://github.com/jettdavis07-bit/bullpen
-cd bullpen
+git clone https://github.com/jettdavis07-bit/bullpen-app
+cd bullpen-app
 npm install
 npm run build
 npm run dev
@@ -54,7 +54,7 @@ You will repeat them in a real interview, so this is what most of the work went 
 - AI reviewers that had not seen the answers worked through all of the questions from scratch, and through the drills and lessons on five of the twelve topics so far. What they found is in [docs/reviews](docs/reviews), and what is left to check is in [docs/WORK.md](docs/WORK.md).
 - No banker has gone through it yet. If you are one, an hour of your time would help a lot of students.
 
-Mistakes will still be in there. **If you find one, [please say so](https://github.com/jettdavis07-bit/bullpen/issues/new/choose).** Nothing helps the next student more.
+Mistakes will still be in there. **If you find one, [please say so](https://github.com/jettdavis07-bit/bullpen-app/issues/new/choose).** Nothing helps the next student more.
 
 ## Take part
 
