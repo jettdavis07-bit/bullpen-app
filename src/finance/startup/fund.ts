@@ -7,7 +7,7 @@ import type { ChartSpec, Rich } from '~/core/exercise';
 import { say as fmt } from '~/core/fmt';
 import { sum } from '~/core/num';
 import { Rng } from '~/core/rng';
-import { $, a, pct } from '../events/words';
+import { $, A, a, pct } from '../events/words';
 import { need, times, work, type Working } from '../tvm';
 
 const ok = (...xs: number[]): boolean => xs.every((x) => Number.isFinite(x) && x >= 0);
@@ -32,13 +32,14 @@ export function fundPlan({ size, fee = 0.02, years = 10, companies, reserves = 0
     ...(reserves > 0 ? [work('Kept for later rounds', reserved, 'usdm', 'This goes to the companies that are doing well, so that the fund is not diluted there.', `${$(toInvest)} * ${pct(reserves)} = ${$(reserved)}`)] : []),
     work('First check', check, 'usdm', 'Divide the rest by the number of companies.', `(${$(toInvest)} - ${$(reserved)}) / ${whole(companies)} = ${$(check)}`),
   ];
-  return { fees, toInvest, reserved, check, steps, say: `Out of ${a($(size))} fund there is ${$(toInvest)} to invest after ${$(fees)} of fees. ${reserves > 0 ? `With ${pct(reserves)} kept for later rounds, each of the ${whole(companies)} companies gets a first check of ${$(check)}.` : `Each of the ${whole(companies)} companies gets ${$(check)}.`}` };
+  return { fees, toInvest, reserved, check, steps, say: `Out of ${a($(size))} fund there is ${$(toInvest)} to invest after ${$(fees)} of fees. ${reserves > 0 ? `With ${pct(reserves)} kept for later rounds, ${companies === 1 ? 'the one company' : `each of the ${whole(companies)} companies`} gets a first check of ${$(check)}.` : `${companies === 1 ? 'The one company' : `Each of the ${whole(companies)} companies`} gets ${$(check)}.`}` };
 }
 
 export interface Bucket { companies: number; /** Times the money that went in. */ multiple: number }
 /** What the winners have to bring back when most of the others do not. */
 export function winnersNeeded({ size, target, check, others, winners }: { size: number; /** What the fund wants back, as a multiple of its size. */ target: number; check: number; others: readonly Bucket[]; winners: number }): { fromOthers: number; fromWinners: number; each: number; multiple: number; steps: Working[]; say: Rich } {
   need(ok(size, target) && size > 0 && check > 0 && winners >= 1 && others.every((o) => ok(o.companies, o.multiple)), 'The fund, the check and the number of winners have to be above zero.');
+  const checks = sum(others.map((o) => o.companies)) + winners; need(checks * check <= size * (1 + 1e-9), `${A($(size))} fund cannot write ${whole(checks)} checks of ${$(check)}.`);
   const fromOthers = sum(others.map((o) => o.companies * check * o.multiple)), fromWinners = Math.max(0, size * target - fromOthers), each = fromWinners / winners, multiple = each / check, paying = others.filter((o) => o.multiple > 0 && o.companies > 0), lost = sum(others.filter((o) => o.multiple === 0).map((o) => o.companies));
   const steps = [
     work('Wanted in all', size * target, 'usdm', 'The size of the fund times the multiple it wants.', `${$(size)} * ${times(target)} = ${$(size * target)}`),
@@ -106,5 +107,5 @@ export function simulateFund({ companies, seed, funds = 1000, odds = ODDS }: { c
   need(Number.isInteger(companies) && companies >= 1 && Number.isInteger(funds) && funds >= 1 && odds.lose >= 0 && odds.lose <= 1 && odds.power > 0 && odds.most >= 1, 'A simulation needs whole numbers of companies and funds, and odds between 0% and 100%.');
   const rng = new Rng(seed), all = Array.from({ length: funds }, () => { const xs = Array.from({ length: companies }, () => drawMultiple(rng, odds)).sort((a, b) => b - a), total = sum(xs); return { xs, multiple: total / companies, best: total > 0 ? xs[0]! / total : 0 }; }).sort((a, b) => a.multiple - b.multiple);
   const typical = all[Math.floor((funds - 1) / 2)]!, multiples = all.map((f) => f.multiple), part = (x: number) => multiples.filter((m) => m >= x).length / funds, average = sum(multiples) / funds;
-  return { funds: multiples, middle: typical.multiple, average, aboveOne: part(1), aboveThree: part(3), fromBest: typical.best, example: typical.xs, chart: { kind: 'bar', title: 'One typical fund, company by company', labels: typical.xs.map((_, i) => `${i + 1}`), values: typical.xs, unit: 'x', highlight: 0 }, say: `With ${whole(companies)} ${companies === 1 ? 'company' : 'companies'} the fund in the middle returns ${times(typical.multiple)}, and its best company brings ${pct(typical.best)} of that. ${pct(part(3))} of the funds return three times or more.` };
+  return { funds: multiples, middle: typical.multiple, average, aboveOne: part(1), aboveThree: part(3), fromBest: typical.best, example: typical.xs, chart: { kind: 'bar', title: 'One typical fund, company by company', labels: typical.xs.map((_, i) => `${i + 1}`), values: typical.xs, unit: 'x', highlight: 0 }, say: `In this simulation, before fees and carry, the fund in the middle returns ${times(typical.multiple)} with ${whole(companies)} ${companies === 1 ? 'company' : 'companies'}${companies === 1 ? '' : `, and its best company brings ${pct(typical.best)} of that`}. ${pct(part(3))} of the funds return three times or more.` };
 }

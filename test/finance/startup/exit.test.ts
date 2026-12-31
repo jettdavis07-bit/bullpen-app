@@ -44,12 +44,14 @@ describe('one investor, as our questions ask it', () => {
 describe('two offers, at every price', () => {
   const offer = (name: string, amount: number, pre: number, preference: Preference) => ({ name, amount, pre, preference }), at = (a: Offer, b: Offer) => { const r = compareOffers(a, b, [5, 20, 60]); expect(wrong(r)).toEqual([]); return [r.cross.map((x) => Math.round(x * 1e6) / 1e6), r.say]; };
   // $5m at $15m and sharing: others get 75% * (V - 5). $6m at $18m without: V - 6 up to $24m and 75% above. 0.75V - 3.75 = V - 6 at $9m, far below what either is worth.
-  it('finds a crossing at a low price', () => expect(at(offer('Cedar', 5, 15, { multiple: 1, participating: true }), offer('Dogwood', 6, 18, { multiple: 1 }))).toEqual([[9], 'Cedar leaves more for the others up to a sale at $9m. Dogwood leaves more above that.']));
+  it('finds a crossing at a low price', () => expect(at(offer('Cedar', 5, 15, { multiple: 1, participating: true }), offer('Dogwood', 6, 18, { multiple: 1 }))).toEqual([[9], 'Up to $5m neither leaves anything for the others. Cedar leaves more from there up to a sale at $9m. Dogwood leaves more above that.']));
   // Both sell 20%. $4m that shares up to 2x: 0.8 * (V - 4) up to $24m, V - 8 up to $40m, then 80%. $5m at 1.5x: V - 7.5 up to $37.5m, then 80%. 0.8V - 3.2 = V - 7.5 at $21.5m, and from $40m on both leave 80%.
   it('says when both leave the same', () => {
-    expect(at(offer('Alder', 4, 16, { multiple: 1, participating: true, cap: 2 }), offer('Birch', 5, 20, { multiple: 1.5 }))).toEqual([[21.5], 'Alder leaves more for the others up to a sale at $21.5m. Birch leaves more above that, up to $40m. Both leave the same above that.']);
+    expect(at(offer('Alder', 4, 16, { multiple: 1, participating: true, cap: 2 }), offer('Birch', 5, 20, { multiple: 1.5 }))).toEqual([[21.5], 'Up to $4m neither leaves anything for the others. Alder leaves more from there up to a sale at $21.5m. Birch leaves more above that, up to $40m. Both leave the same above that.']);
     // 1x and 2x on the same $10m at $30m: the second one converts at $80m, and then both are 25%.
-    expect(at(offer('Alder', 10, 30, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 2 }))).toEqual([[], 'Alder leaves more for the others up to a sale at $80m. Both leave the same above that.']);
+    expect(at(offer('Alder', 10, 30, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 2 }))).toEqual([[], 'Up to $10m neither leaves anything for the others. Alder leaves more from there up to a sale at $80m. Both leave the same above that.']);
+    // The same $10m at $30m, sharing up to 2x or 3x. Others get 75% * (V - 10) from both up to $50m, where 10 + 25% * 40 = 20. The first one converts at $80m and the second at 30 / 25% = $120m, and from there on both leave 75%.
+    expect(at(offer('Alder', 10, 30, { multiple: 1, participating: true, cap: 2 }), offer('Birch', 10, 30, { multiple: 1, participating: true, cap: 3 }))).toEqual([[], 'Up to $50m both leave the others the same. Alder leaves more from there up to a sale at $120m. Both leave the same above that.']);
     expect(at(offer('Alder', 10, 30, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 1 }))).toEqual([[], 'Both leave the others the same at every price.']); expect(at(offer('Alder', 10, 40, { multiple: 1 }), offer('Birch', 10, 30, { multiple: 1, participating: true }))).toEqual([[], 'Alder leaves the others at least as much at every price.']);
   });
   it('crosses where the better one changes, on 200 random pairs', () => {

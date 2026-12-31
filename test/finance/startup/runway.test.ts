@@ -52,11 +52,11 @@ describe('month by month, as our questions ask it', () => {
     // 300 - 60 of serving - 200 = 40 thousand a month for five months, so 2,200 is there when ten people join. From then on 300 - 60 - 400 = -160: 13 months take 2,080, and the 14th, which is month 19, takes the rest.
     const p = { cash: 2, sales: 0.3, growth: 0, costs: 0.2, serving: 0.2, hires: [{ month: 6, people: 10, each: 0.02 }] }, f = forecast(p); near(f.rows[4]!.cash, 2.2); near(f.rows[17]!.cash, 0.12); expect([f.profitIn, f.againIn, f.outIn, f.alive]).toEqual([1, 6, 19, false]);
     // Down 31 * 160 - 200 = 4,760 at the end of month 36.
-    near(f.needs, 4.76); expect(f.say).toBe('It makes money at first, but loses money again from month 6. The money runs out in month 19.');
+    near(f.needs, 4.76); expect(f.say).toBe('It makes money at first, but starts to lose money in month 6. The money runs out in month 19.');
     // Enough cash does not make it a company that pays for itself.
-    const rich = forecast({ ...p, cash: 9 }); expect([rich.outIn, rich.alive]).toEqual([null, false]); expect(rich.say).toBe('It makes money at first, but loses money again from month 6. After 36 months it still does, and $4.24m is left.');
+    const rich = forecast({ ...p, cash: 9 }); expect([rich.outIn, rich.alive]).toEqual([null, false]); expect(rich.say).toBe('It makes money at first, but starts to lose money in month 6. After 36 months it still does, and $4.24m is left.');
     // At 4% growth sales pass 400 / 0.8 = 500 in month 15, because 1.04^14 = 1.73 and 1.04^13 = 1.665.
-    const grows = forecast({ ...p, growth: 0.04 }); expect([grows.againIn, grows.outIn, grows.alive]).toEqual([6, null, true]); expect(grows.say).toBe('It makes money at first, but loses money again from month 6. From month 15 on it makes money, and the least it ever has is $1.8m.');
+    const grows = forecast({ ...p, growth: 0.04 }); expect([grows.againIn, grows.outIn, grows.alive]).toEqual([6, null, true]); expect(grows.say).toBe('It makes money at first, but starts to lose money in month 6. From month 15 on it makes money, and the least it ever has is $1.8m.');
     expect(forecast({ ...plan, cash: 0.2, hires: [{ month: 12, people: 10, each: 0.02 }] }).say).toBe('The money runs out in month 3. It would have made money from month 9, and lost money again from month 12.');
     // Sales that shrink 2% a month fall under 200 in month 22: 300 * 0.98^21 = 196.3, and 0.98^20 leaves 200.3.
     expect(forecast({ cash: 1, sales: 0.3, growth: -0.02, costs: 0.2 })).toMatchObject({ profitIn: 1, againIn: 22, outIn: null, needs: 0, alive: false });
@@ -67,7 +67,7 @@ describe('month by month, as our questions ask it', () => {
     expect(f.rows.slice(0, 4).map((r) => r.net)).toEqual([-4, -3, -1, 3]); expect([f.profitIn, f.needs, f.lowest]).toEqual([4, 8, { month: 3, cash: 2 }]); expect(step(f, 'Losses until it makes money')).toMatchObject({ value: 8, say: 'Add up the losses of the first 3 months. This is what it needs in all.' });
     // Sales of 10, 5, 2.5 and 1.25 against 5: +5, 0, -2.5 and -3.75. After the good month it is down 1.25.
     const g = forecast({ cash: 1, sales: 10, growth: -0.5, costs: 5, months: 4 });
-    expect([g.profitIn, g.againIn, g.outIn, g.needs]).toEqual([1, 3, 4, 1.25]); expect(step(g, 'Cash it needs in all')).toMatchObject({ value: 1.25, say: 'Add up what every month brings in or loses. The total is lowest after month 4, and it still loses money then.' }); expect(step(g, 'Losses until it makes money')).toBeUndefined();
+    expect([g.profitIn, g.againIn, g.outIn, g.needs]).toEqual([1, 3, 4, 1.25]); expect(step(g, 'The most it is down in these months')).toMatchObject({ value: 1.25, say: 'Add up what every month brings in or loses. The total is lowest after month 4, and it still loses money then.' }); expect(step(g, 'Losses until it makes money')).toBeUndefined();
     // Two months of it take nothing away from what month 1 brought in, so it needs no cash at all.
     const h = forecast({ cash: 1, sales: 10, growth: -0.5, costs: 5, months: 3 }); expect([h.againIn, h.needs]).toEqual([3, 0]); expect(h.steps.map((s) => s.label)).toEqual(['Month 1']);
   });

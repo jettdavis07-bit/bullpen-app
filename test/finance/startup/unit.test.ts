@@ -22,17 +22,17 @@ describe('one customer', () => {
     // 1 + 0.8 + 0.7 + 0.65 = 3.15 months of $40 = $126. In the last two months 65 of 80 stayed, which is 90.139% a month. The 56 months up to the fifth year: 40 * 0.65 * 0.90139 * (1 - 0.90139^56) / 0.09861 = $236.95.
     const g = real([1, 0.8, 0.7, 0.65]).fromGroup!; near(g.seen, 126); near(g.tail, 236.95, 5e-3); near(g.value, 362.95, 5e-3);
     // At 4% a month the same five years bring 40 * (1 - 0.96^60) / 0.04 = $913.65, and a group that does lose 4% every month gives just that.
-    near(g.against, 913.65, 5e-3); near(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).fromGroup!.value, g.against, 1e-9); expect(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).say).toMatch(/Over five years, a real group pays about what 4% leaving a month would give\.$/);
-    expect(real([1, 0.8, 0.7, 0.65]).say).toMatch(/Over five years, a real group pays only \$362\.95, where 4% leaving a month would give \$913\.65\. Fewer of its customers stay\.$/);
+    near(g.against, 913.65, 5e-3); near(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).fromGroup!.value, g.against, 1e-9); expect(real(Array.from({ length: 9 }, (_, i) => 0.96 ** i)).say).toMatch(/Over five years, a real group leaves you about what 4% leaving a month would give, \$913\.65\.$/);
+    expect(real([1, 0.8, 0.7, 0.65]).say).toMatch(/Over five years, a real group leaves you only \$362\.95, where 4% leaving a month would give \$913\.65\. Fewer of its customers stay\.$/);
   });
   it('does not stop paying because nobody left last month', () => {
     const real = (group: number[]) => customerValue({ pays: 50, serve: 10, leaves: 0.04, cost: 300, group }), tail = (group: number[]) => real(group).fromGroup!.tail;
     // Half a point fewer customers in month 4 makes a small difference.
     expect(tail([1, 0.6, 0.55, 0.55])).toBeGreaterThan(tail([1, 0.6, 0.55, 0.545])); expect(tail([1, 0.6, 0.55, 0.55])).toBeLessThan(tail([1, 0.6, 0.55, 0.545]) * 1.15);
     // Nobody left in the last two of five months: 55 more months of 40 * 0.9 = $1,980. If everybody has left there is nothing more to come.
-    near(tail([1, 0.9, 0.9, 0.9, 0.9]), 1980); expect(real([1, 0.9, 0.9, 0.9, 0.9]).steps.map((s) => s.say).join(' ')).toMatch(/Nobody left in the last 2 months\. If that stays so, they pay another \$1,980 by the end of year five\./); near(real([1, 0.5, 0]).fromGroup!.value, 60);
+    near(tail([1, 0.9, 0.9, 0.9, 0.9]), 1980); expect(real([1, 0.9, 0.9, 0.9, 0.9]).steps.map((s) => s.say).join(' ')).toMatch(/Nobody left in the last 2 months\. If that stays so, you keep another \$1,980 by the end of year five\./); near(real([1, 0.5, 0]).fromGroup!.value, 60);
     // A group we have seen for longer than five years needs no guess.
-    const old = real(Array.from({ length: 70 }, (_, i) => 0.97 ** i)); expect(old.fromGroup!.tail).toBe(0); near(old.fromGroup!.against, 1000 * (1 - 0.96 ** 70)); expect(old.say).toMatch(/Over 70 months, a real group pays \$1,175\.22, where 4% leaving a month would give \$942\.59\. More of its customers stay\.$/);
+    const old = real(Array.from({ length: 70 }, (_, i) => 0.97 ** i)); expect(old.fromGroup!.tail).toBe(0); near(old.fromGroup!.against, 1000 * (1 - 0.96 ** 70)); expect(old.say).toMatch(/Over 70 months, a real group leaves you \$1,175\.22, where 4% leaving a month would give \$942\.59\. More of its customers stay\.$/);
   });
   it('says when a customer never pays back what it cost to win one', () => {
     // $10 a month for 10 months is $100. At a cost of $200 that is half of it, and 200 / 10 = 20 months is longer than they stay.
@@ -72,7 +72,7 @@ describe('customers who stay', () => {
   });
   it('compares groups at the same age', () => {
     // First: 100, 80, 70. Second: 200, 140. Month 2: 220 of 300 = 73.3%. Second less first at month 2: 70% - 80%.
-    const c = cohortTable([{ name: 'January', active: [100, 80, 70] }, { name: 'February', active: [200, 140] }]); near(c.average[1]!, 220 / 300); near(c.average[2]!, 0.7); near(c.change!, -0.1); expect(c.say).toMatch(/leave faster/); expect(c.block).toMatchObject({ rows: [['January', '100%', '80%', '70%'], ['February', '100%', '70%', '']] });
+    const c = cohortTable([{ name: 'January', active: [100, 80, 70] }, { name: 'February', active: [200, 140] }]); near(c.average[1]!, 220 / 300); near(c.average[2]!, 0.7); near(c.change!, -0.1); expect(c.say).toBe('In month 2, 80% of the first group were still paying, against 70% of the newest group. The newest one leaves faster. If the next ones do too, the averages will get worse.'); expect(c.block).toMatchObject({ rows: [['January', '100%', '80%', '70%'], ['February', '100%', '70%', '']] });
   });
 });
 

@@ -6,7 +6,7 @@ import type { ChartSpec, Rich } from '~/core/exercise';
 import { say as fmt } from '~/core/fmt';
 import { bisect, sum } from '~/core/num';
 import { need, plus, times, work, type Working } from '../tvm';
-import { cash as $, fmtMonths, inMath } from './words';
+import { cash as $, fmtMonths, inMath, none } from './words';
 
 const ok = (...xs: number[]): boolean => xs.every((x) => Number.isFinite(x) && x >= 0);
 
@@ -16,7 +16,7 @@ export function runwayOf({ cash, spends, earns = 0 }: { cash: number; spends: nu
   need(ok(cash, spends, earns), 'Cash, spending and sales cannot be below zero.');
   const net = spends - earns, months = net > 1e-12 ? cash / net : null;
   const steps = [work('Net burn', net, 'usdm', 'What goes out each month, less what comes in.', `${inMath(spends)} - ${inMath(earns)} = ${inMath(net)}`), ...(months !== null ? [work('Runway', months, 'num', 'In months. Divide the cash by the net burn.', `${inMath(cash)} / ${inMath(net)} = ${fmt(months, 'num', 2)}`)] : [])];
-  return { gross: spends, net, months, steps, say: months === null ? `The company takes in ${net < 0 ? `${$(-net)} more than it spends` : 'as much as it spends'}, so the money does not run out.` : `It loses ${$(net)} a month, and ${$(cash)} lasts ${fmtMonths(months)}.` };
+  return { gross: spends, net, months, steps, say: months === null ? `The company takes in ${net < 0 ? `${$(-net)} a month more than it spends` : 'as much as it spends'}, so the money does not run out.` : `It loses ${$(net)} a month, and ${$(cash)} lasts ${fmtMonths(months)}.` };
 }
 
 export interface Hire { month: number; people: number; /** What each costs a month, with taxes and benefits. */ each: number }
@@ -42,7 +42,7 @@ export interface Forecast {
   /** First month in which the company makes money, first one after it in which it loses money again, and first in which the cash is gone. Null if not in the months shown. */
   profitIn: number | null; againIn: number | null; outIn: number | null;
   /** The most it is ever down since the start, money raised left out: the cash it needs in all. With one good month and no bad one after it, that is all the losses before it. */
-  needs: number; lowest: { month: number; cash: number };
+  needs: number; /** The least cash there ever is. Month 0 is the start. */ lowest: { month: number; cash: number };
   /** Gets to profit on the money it has, and still makes money in the last month shown. */
   alive: boolean; chart: ChartSpec; steps: Working[]; say: Rich;
 }
@@ -59,20 +59,29 @@ export function forecast(p: Plan): Forecast {
     left += net + (raise && raise.month === month ? raise.amount : 0); rows.push({ month, sales: now, serving: serve, costs: out, net, cash: left });
   }
   const good = (r: Month) => r.net >= -1e-12, first = rows[0]!, last = rows[rows.length - 1]!, profitIn = rows.find(good)?.month ?? null, againIn = profitIn === null ? null : rows.find((r) => r.month > profitIn && !good(r))?.month ?? null, outIn = rows.find((r) => r.cash < -1e-12)?.month ?? null;
-  const bad = rows.filter((r) => profitIn === null || r.month < profitIn), lowest = rows.reduce((a, b) => (b.cash < a.cash - 1e-12 ? b : a)), alive = outIn === null && good(last), raised = raise && raise.month <= months ? raise.amount : 0, spare = cash + raised;
+  const bad = rows.filter((r) => profitIn === null || r.month < profitIn), lowest = rows.reduce((a, b) => (b.cash < a.cash - 1e-12 ? { month: b.month, cash: b.cash } : a), { month: 0, cash }), alive = outIn === null && good(last), raised = raise && raise.month <= months ? raise.amount : 0, spare = cash + raised;
   let down = 0, needs = 0, deepest = 0;
   for (const r of rows) { down -= r.net; if (down > needs + 1e-12) { needs = down; deepest = r.month; } }
+  const still = !good(last), int = (x: number): string => fmt(x, 'int'), over = none(last.cash) ? 'nothing' : $(last.cash);
+  // Sales that just cover the costs are no profit yet.
+  const earns = (from: number, to = months + 1): boolean => rows.some((r) => r.month >= from && r.month < to && !none(r.net)), does = (from: number, to?: number): string => (earns(from, to) ? 'makes money' : 'breaks even'), did = (from: number, to?: number): string => (earns(from, to) ? 'made money' : 'broken even');
+  const late = outIn !== null && raise ? ` But the cash is gone in month ${outIn}, before the new money comes in month ${raise.month}.` : '', sums = none(last.cash - (spare - needs)) || !still ? `${plus([cash, ...(raised ? [raised] : []), -needs], inMath)} = ${inMath(spare - needs)}` : undefined;
   const steps = [
-    work('Month 1', first.net, 'usdm', first.net < 0 ? 'Sales less all costs. This is the net burn.' : 'Sales less all costs. It makes money from the start.', `${plus([first.sales, ...(first.serving > 0 ? [-first.serving] : []), -first.costs], inMath)} = ${inMath(first.net)}`),
-    ...(againIn !== null && needs > 0 ? [work('Cash it needs in all', needs, 'usdm', `Add up what every month brings in or loses. The total is lowest after month ${deepest}${good(last) ? '' : ', and it still loses money then'}.`)] : againIn === null && bad.length > 1 ? [work('Losses until it makes money', needs, 'usdm', profitIn === null ? `It loses money in every month shown, ${fmt(months, 'int')} in all. Add them up.` : `Add up the losses of the first ${fmt(bad.length, 'int')} months. This is what it needs in all.`)] : []),
-    ...(needs > 0 ? [work('To spare', spare - needs, 'usdm', `The cash it has, less what it needs.${spare < needs - 1e-12 ? ' It is short by this much.' : outIn !== null && raise ? ` But the cash is gone in month ${outIn}, before the new money comes in month ${raise.month}.` : ''}`, `${plus([cash, ...(raised ? [raised] : []), -needs], inMath)} = ${inMath(spare - needs)}`)] : []),
+    work('Month 1', first.net, 'usdm', `Sales less all costs. ${none(first.net) ? 'They are the same, so nothing is left over.' : first.net < 0 ? 'This is the net burn.' : 'It makes money from the start.'}`, `${plus([first.sales, ...(first.serving > 0 ? [-first.serving] : []), -first.costs], inMath)} = ${inMath(first.net)}`),
+    ...(againIn !== null && needs > 0 ? [work(still ? 'The most it is down in these months' : 'Cash it needs in all', needs, 'usdm', `Add up what every month brings in or loses. The total is lowest after month ${deepest}${still && deepest === months ? ', and it still loses money then' : ''}.`)]
+      : profitIn === null && months > 1 ? [work('Losses in the months shown', needs, 'usdm', `It loses money in every one of the ${int(months)} months. Add them up.`)]
+      : againIn === null && bad.length > 1 ? [work(`Losses until it ${does(profitIn!)}`, needs, 'usdm', `Add up the losses of the first ${int(bad.length)} months. This is what it needs in all.`)] : []),
+    ...(needs <= 0 ? [] : still ? [work(`Left after ${fmtMonths(months)}`, last.cash, 'usdm', last.cash < 0 && !none(last.cash) ? `The money is gone in month ${outIn}, and the last month shown still has a loss, so at least this much is missing.` : `The last month shown still has a loss, so nobody can say yet whether this is enough.${late}`, sums)]
+      : [work('To spare', spare - needs, 'usdm', `The cash it has, less what it needs.${spare < needs - 1e-12 ? ' It is short by this much.' : late}`, sums)]),
   ];
   // Hiring, or sales that shrink, can turn a company that makes money back into one that does not.
-  const lastBad = rows.reduce((m, r) => (good(r) ? m : r.month), 0);
-  const say: Rich = againIn !== null && outIn !== null && outIn < profitIn! ? `The money runs out in month ${outIn}. It would have made money from month ${profitIn}, and lost money again from month ${againIn}.`
-    : againIn !== null ? `It makes money ${profitIn === 1 ? 'at first' : `in month ${profitIn}`}, but loses money again from month ${againIn}. ${outIn !== null ? `The money runs out in month ${outIn}.` : alive ? `From month ${lastBad + 1} on it makes money, and the least it ever has is ${$(lowest.cash)}.` : `After ${fmtMonths(months)} it still does, and ${$(last.cash)} is left.`}`
-    : profitIn === 1 ? 'It makes money from the first month.' : alive ? `It makes money from month ${profitIn} on. Until then it loses ${$(needs)} in all, and the least it ever has is ${$(lowest.cash)}.` : outIn !== null ? `The money runs out in month ${outIn}.${profitIn !== null ? ` It would have made money from month ${profitIn} on, and needs ${$(needs)} to get there.` : ''}` : `After ${fmtMonths(months)} it still loses money, and ${$(last.cash)} is left.`;
-  return { rows, profitIn, againIn, outIn, needs, lowest: { month: lowest.month, cash: lowest.cash }, alive, steps, say, chart: { kind: 'line', title: 'Cash left', x: rows.map((r) => r.month), unit: 'usdm', xLabel: 'Month', series: [{ name: 'Cash', values: rows.map((r) => r.cash) }] } };
+  const lastBad = rows.reduce((m, r) => (good(r) ? m : r.month), 0), least = lowest.month === 0 ? `it never has less than the ${$(cash)} it starts with` : none(lowest.cash) ? `nothing is left after month ${lowest.month}` : `the least it ever has is ${$(lowest.cash)}`, profitable = rows.find((r) => r.net > 0 && !none(r.net))?.month ?? null;
+  const say: Rich = againIn !== null && outIn !== null && outIn < profitIn! ? `The money runs out in month ${outIn}. It would have ${did(profitIn!, againIn)} ${againIn - profitIn! === 1 ? 'in' : 'from'} month ${profitIn}, and lost money again from month ${againIn}.`
+    : againIn !== null ? `It ${does(profitIn!, againIn)} ${profitIn === 1 ? 'at first, but starts to lose money' : `${againIn - profitIn! === 1 ? `in month ${profitIn}` : `from month ${profitIn} on`}, but starts to lose money again`} in month ${againIn}. ${outIn !== null ? `The money runs out in month ${outIn}.` : alive ? `From month ${lastBad + 1} on it ${does(lastBad + 1)}, and ${least}.` : `After ${fmtMonths(months)} it still does, and ${over} is left.`}`
+    : profitIn === 1 ? (profitable === 1 ? 'It makes money from the first month.' : profitable === null ? 'Sales cover all costs from the first month, and nothing is left over.' : `It breaks even at first and makes money from month ${profitable} on.`)
+    : alive ? `It ${does(profitIn!)} from month ${profitIn} on. Until then it loses ${$(needs)} in all, and ${least}.`
+    : outIn !== null ? `The money runs out in month ${outIn}.${profitIn !== null ? ` It would have ${did(profitIn)} from month ${profitIn} on, and needs ${$(needs)} to get there.` : ''}` : `After ${fmtMonths(months)} it still loses money, and ${over} is left.`;
+  return { rows, profitIn, againIn, outIn, needs, lowest, alive, steps, say, chart: { kind: 'line', title: 'Cash left', x: rows.map((r) => r.month), unit: 'usdm', xLabel: 'Month', series: [{ name: 'Cash', values: rows.map((r) => r.cash) }] } };
 }
 /** The slowest growth at which it still gets to profit on the money it has. Null if no growth up to 100% a month does it. */
 export function growthNeeded(p: Plan): number | null {
@@ -92,7 +101,10 @@ export function cutNowOrLater({ cash, burn, less, wait }: { cash: number; burn: 
   need(ok(cash, burn, less, ...wait) && less > 0 && burn > 0 && wait.length > 0, 'A cut needs some burn, and has to be above zero.');
   const after = burn - less, rows = wait.map((w) => { const left = Math.max(0, cash - w * burn); return { wait: w, cash: left, months: after > 1e-12 ? left / after : null }; }), a = rows[0]!, b = rows[rows.length - 1]!;
   const steps = rows.flatMap((r) => [work(r.wait === 0 ? 'Cash now' : `Cash after waiting ${fmtMonths(r.wait)}`, r.cash, 'usdm', r.wait === 0 ? 'Nothing is lost yet.' : 'Every month of waiting costs a full month of burn.', r.wait === 0 || r.cash === 0 ? undefined : `${inMath(cash)} - ${fmt(r.wait, 'num', r.wait % 1 ? 1 : 0)} * ${inMath(burn)} = ${inMath(r.cash)}`), ...(r.months === null ? [] : [work('Months it lasts after the cut', r.months, 'num', 'Divide by the smaller burn.', `${inMath(r.cash)} / (${inMath(burn)} - ${inMath(less)}) = ${fmt(r.months, 'num', 2)}`)])]);
-  return { rows, steps, say: a.months === null ? 'After the cut the company does not lose money any more.' : `Cutting ${$(less)} a month ${a.wait === 0 ? 'now' : `in ${fmtMonths(a.wait)}`} leaves ${fmtMonths(a.months)}.${rows.length > 1 ? ` Waiting ${fmtMonths(b.wait)} leaves ${b.months! > 0 ? `only ${fmtMonths(b.months!)}` : 'nothing'}.` : ''}` };
+  // Count both from today, because the months after a later cut start later. And the money can be gone before the cut comes.
+  const gone = (r: typeof a): boolean => r.wait > 0 && none(r.cash), all = (r: typeof a): string => `${fmtMonths(r.wait + r.months!)}${r.wait > 0 ? ' in all' : ''}`;
+  const early = gone(a) ? `The money is gone before the cut comes in ${fmtMonths(a.wait)}.` : `${a.wait === 0 ? `Cut ${$(less)} a month now` : `Wait ${fmtMonths(a.wait)}, then cut ${$(less)} a month,`} and ${a.months === null ? 'the company stops losing money' : `the money lasts ${all(a)}`}.`;
+  return { rows, steps, say: rows.length === 1 || gone(a) ? early : `${early} Wait ${fmtMonths(b.wait)} ${gone(b) ? 'and the money is gone by then' : b.months === null ? `and that costs ${$(a.cash - b.cash)}` : `with the cut and it lasts ${all(b)}`}.` };
 }
 
 /** Dollars lost for each new dollar of yearly recurring revenue. It is hard to flatter, because it counts every cost wherever it is filed. */
