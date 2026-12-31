@@ -127,6 +127,7 @@ export const lesson: Lesson = {
       ['renata', 'Good. Now tell me what is wrong with your sheet.'],
       ['theo', `I kept the interest the same every year. It really falls as the loan is paid off, so a full model says ${pct(model)} where the sheet says ${pct(told.irr)}.`],
       ['dana', `And you left out the fees. At 3% of the price they add ${$(0.03 * told.price)} to the check, and the ${pct(model)} becomes ${pct(withFees)}. The two do not cancel out, so your sheet flatters the deal a little.`],
+      ['renata', `And your tax is a little low. US law lets a large company deduct interest only up to about 30% of its EBITDA in a year, and in year one yours is ${pct(one.interest / one.ebitda, 0)}. The rest moves to later years, so here it changes little.`],
     ),
     ask((rng) => {
       const { g, s } = another(rng), [y1] = s.years, end = s.years[YEARS - 1], extra = s.cash[1] - s.cash[0], total = sum(s.cash), level = s.debt - YEARS * y1.cash, worn = s.owed + YEARS * g.wear, near = [2, 2.5, 3].reduce((a, m) => (Math.abs(m - s.moic) < Math.abs(a - s.moic) ? m : a));

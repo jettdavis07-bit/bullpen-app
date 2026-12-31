@@ -11,9 +11,9 @@ const label = (kind: DebtKind): string => DEBT_KINDS[kind].name;
 const TOLD: Partial<Record<DebtKind, string[]>> = {
   revolver: ['The company draws on it when cash is short and pays it back as soon as it can', 'It works like a credit card, and is usually empty on the day of the deal', 'It costs a small fee even when nobody has borrowed anything'],
   termA: ['Banks hold it themselves and want a good part of it back every year', 'It is repaid in real steps, more each year, over about five years'],
-  termB: ['It is sold to loan funds. About 1% is due each year, and the rest at the end', 'Only 1% a year has to be repaid, but spare cash usually goes to it as well'],
-  seniorNotes: ['Bonds with a fixed rate. Paying them back in the first years costs a premium', 'Bonds that rank ahead of the junior debt. Nothing is due on them until the end'],
-  mezzanine: ['It waits behind all the senior debt, and often comes with a small share of the equity', 'Part of its interest is usually added to the loan, and it ranks just above the owners'],
+  termB: ['It is sold to loan funds. About 1% is due each year, and the rest at the end', 'Many loan funds own a piece of it. Only 1% a year has to be repaid, but spare cash usually goes to it as well'],
+  seniorNotes: ['Bonds with a fixed rate. Paying them back in the first years costs a premium', 'Bonds that rank ahead of the junior debt. Only interest is paid on them until the end'],
+  mezzanine: ['It waits behind all the senior debt, and often comes with a small share of the equity', 'Part of its interest is usually added to the loan. A special fund lends it, behind all the senior debt'],
   unitranche: ['One loan from a private lender that takes the place of a senior and a junior one', 'One lender, one contract, and a rate between those of senior and junior debt'],
   secondLien: ['It has a claim on the same assets as the first loan, and is paid out of them second'],
   sellerNote: ['The old owner lends the buyer part of the price and waits to be paid back', 'No bank and no fund lends it. It comes from the person who sold the company'],
@@ -44,7 +44,7 @@ export const drills: Drill[] = [
       kind: 'match', prompt: rng.pick([`These lines describe the loans in five buyouts, and the names have fallen off. What is each one called?`, `Someone at ${companyName(rng)} asks what all these loans are. Match each line with a name.`, `A lender walks you through five loans, one line each, for ${companyName(rng)}. Which loan is which?`]),
       pairs: used.map((k) => ({ left: rng.pick(TOLD[k]!), right: label(k) })), extra: kinds.slice(5).map(label),
       hints: ['Ask who lends it, how it is paid back, and who is ahead of it.', 'A is repaid in real steps, B about 1% a year. Notes are bonds. Mezzanine is junior debt.'],
-      solution: solution('Who lends it, how it is paid back, and where it stands in line tell them apart.', used.map((k) => step(`**${label(k)}.** ${DEBT_KINDS[k].what}`)), 'Term loan A comes from banks and is repaid in steps. Term loan B comes from loan funds, with about 1% a year. Notes are bonds, and nothing is due until the end.', 'I tell them apart by three things: who lends the money, how it is paid back, and who is paid before them.'),
+      solution: solution('Who lends it, how it is paid back, and where it stands in line tell them apart.', used.map((k) => step(`**${label(k)}.** ${DEBT_KINDS[k].what}`)), 'Term loan A comes from banks and is repaid in steps. Term loan B comes from loan funds, with about 1% a year. Notes are bonds. They pay interest every year and are repaid all at once at the end.', 'I tell them apart by three things: who lends the money, how it is paid back, and who is paid before them.'),
       seconds: 60,
     };
   }),
@@ -147,7 +147,7 @@ export const drills: Drill[] = [
           blank('cure', 'New money from the owners', cure, 'usdm', { decimals: 0, traps: [trap(most, 'That is what it may owe. How much more does it owe?'), trap(debt - v.t * e1, 'That takes it back to where it was before. It only has to get to the limit.')] }),
         ],
         hints: [`EBITDA is now ${usd(e1)}.`, `At the limit it may owe ${v.limit} times that.`],
-        solution: solution(`${mx(now)}, so the owners need ${usd(cure)}.`, [step('The new EBITDA.', `${usd(v.e)} * (1 - ${pct(v.fall)}) = ${usd(e1)}`), step(`That is over the limit of ${mx(v.limit)}.`, `${usd(debt)} / ${usd(e1)} = ${mx(now)}`), step('What it may owe at this EBITDA.', `${v.limit} * ${usd(e1)} = ${usd(most)}`), step('The rest has to be paid off.', `${usd(debt)} - ${usd(most)} = ${usd(cure)}`)], `You can get back to the limit by paying off debt or by earning more. At a limit of ${mx(v.limit)}, one more dollar of EBITDA does as much as ${v.limit} dollars of debt paid off.`, `EBITDA is down to ${usd(e1)}, so debt is ${mx(now)} and the covenant is broken. At ${mx(v.limit)} it may owe ${usd(most)}, so the owners would have to put in ${usd(cure)}. More often the lenders agree to wait, for a fee or a higher rate.`),
+        solution: solution(`${mx(now)}, so the owners need ${usd(cure)}.`, [step('The new EBITDA.', `${usd(v.e)} * (1 - ${pct(v.fall)}) = ${usd(e1)}`), step(`That is over the limit of ${mx(v.limit)}.`, `${usd(debt)} / ${usd(e1)} = ${mx(now)}`), step('What it may owe at this EBITDA.', `${v.limit} * ${usd(e1)} = ${usd(most)}`), step('The rest has to be paid off.', `${usd(debt)} - ${usd(most)} = ${usd(cure)}`)], `You can get back to the limit by paying off debt or by earning more. At a limit of ${mx(v.limit)}, one more dollar of EBITDA does as much as ${v.limit} dollars of debt paid off.`, `EBITDA is down to ${usd(e1)}, so debt is ${mx(now)} and the covenant is broken. At ${mx(v.limit)} it may owe ${usd(most)}, so the owners would have to pay off ${usd(cure)} of debt. In most US contracts their money may count as EBITDA instead, and then about ${usd(roundTo(cure / v.limit, 1))} is enough. Or the lenders agree to wait, for a fee or a higher rate.`),
         seconds: 60,
       };
     }

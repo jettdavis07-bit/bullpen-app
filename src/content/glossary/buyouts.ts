@@ -26,7 +26,7 @@ export const buyouts: Entry[] = [
     def: 'The fund’s own money in a buyout: what is still left to pay once all the debt has been raised.',
     formula: 'Sponsor equity = total uses - debt',
     example: 'The deal needs $520m and lenders give $300m. The fund puts in $220m, or 42% of the total.',
-    watch: 'Put the fees into the uses before you work it out, or it comes out too small.',
+    watch: 'Put the fees into the uses before you work it out, and take off what the managers put in as well.',
   },
   {
     name: 'Management rollover', aka: ['rollover', 'rollover equity', 'equity rollover'], skill: 'lbo.su', see: ['sponsor-equity', 'sources-and-uses', 'leveraged-buyout'],
@@ -206,7 +206,7 @@ export const buyouts: Entry[] = [
     name: 'Dividend recap', aka: ['dividend recapitalization', 'recap'], skill: 'lbo.exit', see: ['exit', 'leverage-ratio', 'dividends'],
     def: 'When a company borrows more and pays the money to its owners as a dividend, without being sold.',
     example: 'A company with $80m of EBITDA goes from 3x to 5x of debt. The extra $160m goes to the fund.',
-    watch: 'Getting money back early raises IRR, and the company is left with more debt to carry through a bad year.',
+    watch: 'Getting money back early usually raises IRR, and the company is left with more debt to carry through a bad year.',
   },
   {
     name: 'Paper LBO', skill: 'lbo.paper', see: ['leveraged-buyout', 'moic', 'irr', 'sources-and-uses'],

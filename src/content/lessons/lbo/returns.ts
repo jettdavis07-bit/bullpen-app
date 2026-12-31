@@ -89,7 +89,7 @@ export const lesson: Lesson = {
         text: `Another fund has offered ${$(RIVAL)}. Beat it, and keep the highest return you can.`,
         done: ({ want }) => Math.abs(want - 0.17) < 1e-9,
         hint: 'A lower return means that each dollar of year five is worth more to you today. Come down one point at a time.',
-        after: `At 17% you can pay ${$(canPay(0.17), 0)}. The company did not get better on the way down from 25%. You agreed to earn less. When two funds bid for the same company with the same loan, the one that wants less wins.`,
+        after: `At 17% you can pay ${$(canPay(0.17), 0)}. The company did not get better on the way down from 25%. You agreed to earn less. When two funds have the same plan for a company and the same loan, the one that wants less wins.`,
       },
     }),
     ask((rng) => {

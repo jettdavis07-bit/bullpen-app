@@ -58,7 +58,7 @@ export const lesson: Lesson = {
       const d = another(rng);
       return {
         kind: 'number', seconds: 70,
-        prompt: `Another deal, and this time nobody is short on the day. How big is the fund’s check? The lenders then call and say they will only give ${x(d.turns - 1)} EBITDA. How big is it now?`,
+        prompt: `Another deal, and this time nobody is short on the day. How big is the fund’s check? And how big would it be if the lenders gave only ${x(d.turns - 1)} EBITDA?`,
         show: [facts([fact('EBITDA', d.ebitda, 'usdm'), fact('Multiple paid', d.multiple, 'x'), fact('Lenders give, times EBITDA', d.turns, 'x'), fact('All fees', d.fees, 'usdm'), fact('Cash the company needs', d.till, 'usdm')])],
         fields: [
           field('check', 'The fund’s check', d.check, 'usdm', { traps: [trap(d.price - d.loan, `That is only the price less the loan. The ${$(d.fees + d.till)} of fees and cash has to come from somebody.`), trap(d.total, 'That is everything that has to be paid. Take off what the lenders bring.')] }),
@@ -98,7 +98,7 @@ export const lesson: Lesson = {
     scene(
       ['renata', 'The lenders have one question before they send anything. How much of this is your own money?'],
       ['theo', `${$(CHECK)} of ${$(told.total)}, so ${pct(CHECK / told.total, 0)}. If the company turns out to be worth less, that money is lost before theirs.`],
-      ['dana', `They lent ${$(LOAN)} on a company that cost ${$(PRICE)}. Its value can fall by more than a third before they lose a dollar. That is what they are asking about.`],
+      ['dana', `They lent ${$(LOAN)} on a company that cost ${$(PRICE)}. Its value can fall by more than a third before they lose a dollar. That is what they are asking about. Today many of them want the owners to put in half or more, so 41% looks thin.`],
     ),
     ask((rng) => {
       const price = rng.step(300, 700, 50), debt = rng.step(60, 160, 20), cash = rng.step(10, 50, 10), home = price - debt + cash;

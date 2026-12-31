@@ -137,7 +137,7 @@ export const lesson: Lesson = {
         text: 'Take EBITDA down until the first thing goes wrong, and stop there.',
         done: ({ ebitda }) => { const y = yearAt(ebitda); return !y.tests[0].ok && y.freeCash >= -1e-9; },
         hint: 'Watch two lines: the cash after every bill, and the debt next to what the contract allows.',
-        after: 'The company has paid everybody and has still broken a promise. That kind of promise is a [[covenant]]. The lenders could now ask for all their money back. Most of the time they agree to wait, for a fee, a higher rate, or new money from the fund.',
+        after: 'The company has paid everybody and has still broken a promise. That kind of promise is a [[covenant]]. The lenders could now ask for all their money back. Most of the time they agree to wait, for a fee, a higher rate, or new money from the fund. One thing is left out here: US law lets a large company deduct only about 30% of its EBITDA in interest, so the real tax bill would be higher.',
       },
     }),
     ask((rng) => {
@@ -153,7 +153,8 @@ export const lesson: Lesson = {
         solution: solution(`EBITDA of ${$(d.line)}, and ${$(d.cure)} of debt.`, [
           step('The EBITDA that this much debt needs.', `${$(d.debt)} // ${d.limit} = ${$(d.line)}`),
           step(`The debt that ${$(d.ebitda)} can carry.`, `${d.limit} * ${$(d.ebitda)} = ${$(d.limit * d.ebitda)}`),
-          step('The difference has to go. It is often the fund that puts in the money for it.', `${$(d.debt)} - ${$(d.limit * d.ebitda)} = ${$(d.cure)}`),
+          step('The difference has to go.', `${$(d.debt)} - ${$(d.limit * d.ebitda)} = ${$(d.cure)}`),
+          step(`In most US contracts the fund has a cheaper way. It puts in the ${$(d.line - d.ebitda)} of EBITDA that is missing, and its money counts as EBITDA in the test.`),
         ]),
       };
     }),
@@ -170,7 +171,7 @@ export const lesson: Lesson = {
       solution: solution(`First the revolver and the term loans. They have a claim on the company’s assets, so they are paid first and cost the least. Then notes, usually without any claim on assets. Last is mezzanine debt, which costs the most and may get a small share of the equity. The fund is last in line, after all of them. Say a company owes ${$(LOAN.owed)}, ${$(NOTES.owed)} and ${$(MEZZ.owed)} and sells for ${$(SOLD)}. The loan gets all of its money, the notes get ${$(told.notes)}, and the rest get nothing.`, [step('Say the order, say why the price goes up, and then prove it with one sale.')]),
       follow: [
         { ask: 'Do all lenders check the debt against EBITDA every quarter?', answer: 'No. Many loans to smaller companies have that test. Most large loans that are sold to investors only have one that is checked when the company wants to do something, such as borrow more or pay a dividend.' },
-        { ask: 'The company has spare cash. Which debt does it pay off first?', answer: 'Usually the term loan, although it is the cheapest. Its contract asks for the spare cash, and notes often cost a penalty to repay early.' },
+        { ask: 'The company has spare cash. Which debt does it pay off first?', answer: 'The revolver first, if it has drawn on it. After that usually the term loan, although it costs less than the notes. Its contract asks for the spare cash, and notes often cost a penalty to repay early.' },
         { ask: 'How do you decide how much debt a company can carry?', answer: 'I start with what lenders give similar companies, as a number of times EBITDA. Then I take a bad year and check that the company can still pay interest, tax and the spending it cannot put off.' },
       ],
     }),
