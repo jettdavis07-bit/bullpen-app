@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { ai, askClaude } from '~/core/ai';
 import { CAST } from '~/core/cast';
 import { many, minus, minutes, uncap } from '~/core/fmt';
+import { framed } from '~/core/platform';
 import { hash } from '~/core/rng';
 import { go } from '~/core/router';
 import { skill, slug } from '~/core/skills';
@@ -29,9 +30,9 @@ export interface ReportProps { /** The interview, by the id it was filed under. 
 
 export function Report(p: ReportProps) {
   const { value, error, again } = useLoad(async () => ({ tape: await tapes.get(p.id) }), [p.id]);
-  if (error) return <div class="page rep-alone">{p.top}<Empty title="This report did not load." action={<Button kind="main" onClick={again}>Try again</Button>}>Your interview is saved. Check your connection and try once more.</Empty></div>;
+  if (error) return <div class="page rep-alone">{p.top}<Empty page title="This report did not load." action={<Button kind="main" onClick={again}>Try again</Button>}>Your interview is saved. Check your connection and try once more.</Empty></div>;
   if (!value) return <div class="page"><Waiting>Getting the notes</Waiting></div>;
-  if (!value.tape?.turns?.length) return <div class="page rep-alone">{p.top}<Empty title="The conversation is not on this device.">It may have been deleted, or it was held on another device that has not finished saving.</Empty></div>;
+  if (!value.tape?.turns?.length) return <div class="page rep-alone">{p.top}<Empty page title="The conversation is not on this device.">It may have been deleted, or it was held on another device that has not finished saving.</Empty></div>;
   return <Opened key={value.tape.id} {...p} from={value.tape} />;
 }
 
@@ -63,7 +64,7 @@ function Opened({ from, top, after, back = `debrief-${from.id}` }: ReportProps &
               <h1>{waits ? 'Your answers still need marking.' : callLine(who, r.verdict.call)}</h1>
               {waits ? (
                 <>
-                  <p>{tape.live ? `The marks for ${many(open.length, 'answer')} did not come through, so you give them yourself.` : `Nobody has judged ${many(open.length, 'answer')} yet, because Claude was not there.`} For each one you see a strong answer and tick what you really said. Then {me.first} gives you the decision.</p>
+                  <p>{tape.live ? `The marks for ${many(open.length, 'answer')} did not come through, so you give them yourself.` : framed() ? `Nobody has judged ${many(open.length, 'answer')} yet, because Claude was not there.` : `Here you judge ${many(open.length, 'answer')} yourself.`} For each one you see a strong answer and tick what you really said. Then {me.first} gives you the decision.</p>
                   <div class="row"><Button kind="main" size="l" onClick={() => mark(open)}>Mark {many(open.length, 'answer')}</Button></div>
                 </>
               ) : busy ? <p role="status">{me.first} is finding the words<span class="btn-dots" aria-hidden="true"><i /><i /><i /></span></p> : words && <p>{neat(words)}</p>}

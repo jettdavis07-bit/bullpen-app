@@ -1,5 +1,6 @@
 /** Small hooks every screen uses. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { framed } from '~/core/platform';
 import type { Source } from '~/core/store';
 
 /** Redraws when the source changes. Works with stores, records, shelves, the router, Claude, the speaker and the microphone. */
@@ -102,7 +103,8 @@ export function useLoad<T>(load: () => Promise<T>, deps: readonly unknown[]): { 
     load().then((value) => live && set({ value }), (error) => live && set({ error }));
     return () => { live = false; };
   }, [...deps, turn]);
-  return { ...s, again: () => retry((n) => n + 1) };
+  // On a page of its own, a file that failed once stays failed until the page is loaded again. It comes back to the same place.
+  return { ...s, again: () => { if (s.error && !framed()) location.reload(); else retry((n) => n + 1); } };
 }
 
 /** Puts the screen's name in the tab, and moves the reader to the top of it. */

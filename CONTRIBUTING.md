@@ -54,6 +54,26 @@ A model that did not write the code finds mistakes its author cannot, so checkin
 3. Start a thread. Pick the model next to the message box, and pick **New worktree** so that each model works in its own copy.
 4. Paste the message above.
 
+## Put it on a web page
+
+Bullpen can also be a page that anybody opens, with nothing to install and no server. GitHub does that for free when the repository is public:
+
+1. In the repository, open **Settings**, then **Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+
+From then on, every change to `main` that passes the check goes online by itself, a few minutes later ([pages.yml](.github/workflows/pages.yml)). To look at that page before anybody else does:
+
+```
+npm run build -- --site http://127.0.0.1:8130/ --code https://github.com/<owner>/<repository>
+npm run dev
+```
+
+On that page, "Something looks wrong" under an answer opens the form for a wrong answer with the question filled in. What it puts under "Where it is" brings the same question back, with the same numbers:
+
+```
+node scripts/read.mjs task d:acct.wc/days:2@k3
+```
+
 ## What happens to what you send
 
 By sending a change you say that it is yours to give, and that it may be used under the [MIT license](LICENSE) like the rest of Bullpen.

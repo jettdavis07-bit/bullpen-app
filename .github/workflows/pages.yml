@@ -1,0 +1,75 @@
+# Puts Bullpen on a web page of its own (https://<owner>.github.io/<repository>/) after every change to main that passes the check.
+# It does nothing until somebody who runs the repository switches it on once: Settings, Pages, Source: GitHub Actions.
+name: Web page
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: web-page
+  cancel-in-progress: false
+jobs:
+  ask:
+    name: Is it switched on?
+    # Only for a push to our own main that passed, or when somebody starts it by hand. Never for a pull request, whose code nobody has read yet.
+    if: >-
+      !github.event.repository.private && (github.event_name == 'workflow_dispatch' || (
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      address: ${{ steps.pages.outputs.address }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          address=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq 'select(.build_type != "legacy") | .html_url') || address=''
+          echo "address=$address" >> "$GITHUB_OUTPUT"
+          if [ -z "$address" ]; then
+            echo 'The web page is not switched on. To switch it on: Settings, Pages, Source: GitHub Actions.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+  build:
+    name: Build it
+    needs: ask
+    if: needs.ask.outputs.address != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -- --site "$ADDRESS" --code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+        env:
+          ADDRESS: ${{ needs.ask.outputs.address }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  online:
+    name: Put it online
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - id: page
+        uses: actions/deploy-pages@v5

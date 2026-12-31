@@ -34,7 +34,7 @@ export function SkillPage() {
   const items = useMemo(() => catalog().filter((c) => c.skills[0] === id), [id]);
   const models = useMemo(() => (id ? modelsOn(id) : []), [id]), inDeals = useMemo(() => (id ? dealsOn(id) : []), [id]);
   const { value: questions } = useLoad(async () => (id ? (await topicQuestions(skill(id).topic)).filter((q) => q.skills[0] === id) : []), [id]);
-  if (!id) return <div class="page read"><Empty title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
+  if (!id) return <div class="page read"><Empty page title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
   const s = skill(id), state = mind.skills.get(id)!, lesson = lessonList.find((l) => l.id === id), drills = items.filter((i) => i.type === 'drill'), tried = items.filter((i) => mind.cards.has(i.item)), due = tried.filter((i) => dueAt(mind.cards.get(i.item)!) <= now()).length, before = s.after.map((a) => skill(a as SkillId)).filter((a) => standing(mind.skills.get(a.id as SkillId)!) === 'untried' || standing(mind.skills.get(a.id as SkillId)!) === 'shaky');
   const go2 = () => startSession({ only: { skill: id }, title: s.name, back: `skill-${slug(id)}` });
   return (

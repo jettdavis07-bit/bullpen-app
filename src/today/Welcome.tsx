@@ -1,12 +1,13 @@
 /** The first visit: three short questions, then straight into five minutes of work. Everything can be changed later. */
 import { useState } from 'preact/hooks';
 import { dates, me } from '~/core/app';
+import { codeHome } from '~/core/platform';
 import type { Start } from '~/core/mastery';
 import { newId, newSeed } from '~/core/rng';
 import { isDay, today } from '~/core/time';
 import { Glass } from '~/lucite/Glass';
 import { startSession } from '~/practice/run';
-import { Button, Check, TextInput } from '~/ui/controls';
+import { Button, Check, OutLink, TextInput } from '~/ui/controls';
 import { useTitle } from '~/ui/hooks';
 
 const STARTS: { id: Start; name: string; note: string }[] = [
@@ -16,7 +17,7 @@ const STARTS: { id: Start; name: string; note: string }[] = [
 ];
 
 export function Welcome() {
-  const [step, go] = useState(0), [name, setName] = useState(''), [target, setTarget] = useState(''), [day, setDay] = useState(''), [energy, setEnergy] = useState(false);
+  const [step, go] = useState(0), [name, setName] = useState(''), [target, setTarget] = useState(''), [day, setDay] = useState(''), [energy, setEnergy] = useState(false), home = codeHome();
   useTitle('Welcome');
   const done = (start: Start) => {
     me.set({ name: name.trim(), target: target.trim(), start, also: energy ? ['energy'] : [], since: Date.now(), plate: newSeed() % 997 });
@@ -32,6 +33,7 @@ export function Welcome() {
           <TextInput label="What should the name plate say?" value={name} onInput={setName} max={24} placeholder="Your first name" autoFocus complete="given-name" />
           <Glass field="#1f33ff" width={340} height={200} toy={{ shape: 'plate', title: name.trim() || 'Your name', line: 'Summer analyst', tint: 0, seed: 1 }} />
           <div class="row"><Button kind="main" size="l" type="submit">Next</Button></div>
+          {home && <p class="welcome-note">Free, with no account. What you do here stays in this browser. The code is <OutLink href={home}>open to everyone</OutLink>.</p>}
         </form>
       ) : step === 1 ? (
         <form class="welcome-in" onSubmit={(e) => { e.preventDefault(); go(2); }}>

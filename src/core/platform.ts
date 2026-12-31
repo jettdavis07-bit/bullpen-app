@@ -76,6 +76,12 @@ export const forgetPlatform = (): void => asked.clear();
 /** Is there a Claude around the page at all? False when the file is opened on its own. */
 export const framed = (): boolean => !!claude()?.use;
 
+/** Where the code behind this page lives, when whoever put the page online said so in its head. Null inside Claude, and on a computer of one's own. */
+export function codeHome(): string | null {
+  const at = framed() || typeof document === 'undefined' ? null : document.querySelector<HTMLMetaElement>('meta[name="code"]')?.content;
+  return at && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(at) ? at : null;
+}
+
 /** Starts the app, with whatever it was doing when a newer version replaced the page underneath it. */
 export function startWith(start: (data: unknown) => void): void {
   const hot = claude()?.hot;
@@ -83,6 +89,16 @@ export function startWith(start: (data: unknown) => void): void {
   else start(hot?.data ?? null);
 }
 export function onReload(get: () => unknown): void { claude()?.hot?.snapshot?.(get); }
+
+/**
+ * Asks the browser not to clear what is saved here. On a page of its own there is no account that has a second copy, and Safari
+ * clears a page that nobody opened for a week. Most browsers decide without asking the person.
+ */
+export async function keepHere(): Promise<boolean> {
+  const s = framed() || typeof navigator === 'undefined' ? undefined : navigator.storage;
+  if (!s?.persist || !s.persisted) return false;
+  try { return (await s.persisted()) || (await s.persist()); } catch { return false; }
+}
 
 /** Offers a file. Says what happened: saved, the person said no, or it cannot be done here. */
 export async function saveFile(filename: string, data: string | Blob | Uint8Array): Promise<'saved' | 'declined' | 'unavailable'> {

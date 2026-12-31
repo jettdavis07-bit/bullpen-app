@@ -158,6 +158,7 @@ function StoryPage({ s: first }: { s: Kept }) {
   return (
     <div class="page st">
       <Back />
+      <h1 class="vh">{s.title || 'A story'}</h1>
       <div class="st-two">
         <div class="stack st-form" ref={form}>
           <TextInput label="A name for it" value={s.title} onInput={(title) => set({ title })} max={48} placeholder="The food bank" />

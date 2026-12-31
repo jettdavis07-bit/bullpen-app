@@ -16,7 +16,7 @@ export function ModelPage() {
   const { value, error, again } = useLoad(async () => { const task = found ? await modelFor(found.id) : null; return task ? openWork(task) : null; }, [found?.id]);
   if (error) return <div class="page read stack"><h1>This model did not load</h1><p>Check your connection and try again. What you built is kept.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button><Button onClick={() => go('models')}>All models</Button></div></div>;
   if (value === undefined) return <div class="page"><Waiting>Opening the sheet</Waiting></div>;
-  if (!value || !found) return <div class="page read"><Empty title="There is no model here." action={<Button onClick={() => go('models')}>All models</Button>} /></div>;
+  if (!value || !found) return <div class="page read"><Empty page title="There is no model here." action={<Button onClick={() => go('models')}>All models</Button>} /></div>;
   return <Table key={found.id} first={value} />;
 }
 

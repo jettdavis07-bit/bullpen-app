@@ -1,9 +1,9 @@
 /** Where it starts: open the store, load the list of questions, draw the first screen, then look for Claude and a voice. */
 import { render } from 'preact';
-import { openStore, setCatalog } from '~/core/app';
+import { me, openStore, setCatalog } from '~/core/app';
 import { findClaude } from '~/core/ai';
 import { readCatalog } from '~/core/catalog';
-import { onReload, startWith } from '~/core/platform';
+import { keepHere, onReload, startWith } from '~/core/platform';
 import { startRouter } from '~/core/router';
 import { findVoice } from '~/core/voice';
 import { screens as deals } from '~/deals/screens';
@@ -33,7 +33,7 @@ const SHEETS: Sheet[] = [
 const SCREENS: Record<string, Screen> = {
   today: { load: async () => Today },
   practice: { load: async () => (await import('~/practice/Practice')).Practice },
-  skill: { load: async () => (await import('~/practice/SkillPage')).SkillPage },
+  skill: { guest: true, load: async () => (await import('~/practice/SkillPage')).SkillPage },
   session: { load: async () => (await import('~/practice/Session')).Session, full: true },
   preferences: { load: async () => (await import('~/settings/Preferences')).Preferences },
   ...learn, ...interviews, ...firms, ...progress, ...puzzle, ...words, ...models, ...keys, ...deals,
@@ -48,5 +48,6 @@ startWith((data) => {
     render(<Shell sheets={SHEETS} screens={SCREENS} welcome={Welcome} />, document.getElementById('app')!);
     void findClaude();
     findVoice();
+    if (me.get().since) void keepHere(); // from the second visit on: some browsers ask the person, and the first visit has questions enough
   });
 });

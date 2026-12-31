@@ -2,6 +2,7 @@
 //   node scripts/read.mjs lesson acct.link [--seed 2]
 //   node scripts/read.mjs drill acct.wc [--each 2] [--level 1] [--seed 1] [--short]
 //   node scripts/read.mjs drill acct.wc/days
+//   node scripts/read.mjs task d:acct.wc/days:2@k3      exactly the question somebody saw. That name is in the form for a wrong answer, under "Where it is".
 // With --blind the answers, hints and notes stay out and the choices come in the order of the alphabet: answer first, then print it again without --blind.
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
@@ -9,7 +10,11 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), src = join(root, 'src'), args = process.argv.slice(2), val = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d), short = args.includes('--short'), blind = args.includes('--blind');
+const seen = process.argv[2] === 'task' ? process.argv[3] ?? '' : '', exact = /^d:([^:]+):(\d)@([0-9a-z]+)$/.exec(seen), written = /^q:(\w+\.\w+)/.exec(seen);
+if (written) { console.log(`That is a written question, with the same numbers for everybody: node scripts/ask.mjs ${written[1]} --answers`); process.exit(0); }
+if (process.argv[2] === 'task' && !exact) { console.error('Say which, as it stands in the report: node scripts/read.mjs task d:acct.wc/days:2@k3'); process.exit(1); }
+const args = exact ? ['drill', exact[1], '--level', exact[2], '--seed', String(parseInt(exact[3], 36)), '--each', '1', ...process.argv.slice(4)] : process.argv.slice(2);
+const root = fileURLToPath(new URL('..', import.meta.url)), src = join(root, 'src'), val = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d), short = args.includes('--short'), blind = args.includes('--blind');
 const [kind, id = ''] = args, [topic, rest = ''] = id.split('.'), skill = rest.split('/')[0], from = kind === 'lesson' ? `content/lessons/${topic}/${skill}` : `drills/${topic}/${skill}`;
 if (!['lesson', 'drill'].includes(kind) || !existsSync(join(src, `${from}.ts`))) { console.error(kind === 'lesson' || kind === 'drill' ? `There is no ${kind} called ${id}` : 'Say which: node scripts/read.mjs lesson acct.link, or node scripts/read.mjs drill acct.wc'); process.exit(1); }
 const out = join(root, '.tmp', `read-${process.pid}.mjs`), P = (s = '') => console.log(s);

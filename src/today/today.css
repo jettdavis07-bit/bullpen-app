@@ -147,6 +147,9 @@
   font-size: 1.125rem;
   max-inline-size: 34rem;
 }
+.welcome .welcome-note {
+  font-size: var(--t-s);
+}
 .welcome .input {
   max-inline-size: 26rem;
   min-block-size: 56px;

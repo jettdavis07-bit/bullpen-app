@@ -12,13 +12,18 @@ import { useSource } from '~/ui/hooks';
 import type { Result } from '~/ui/task/TaskView';
 
 const shown = (b: Block): string => (b.type === 'facts' ? b.items.map((f) => `${f.label}: ${typeof f.value === 'number' ? fmt(f.value, f.unit ?? 'num', { trim: true }) : text(f.value)}`).join('\n') : b.type === 'table' ? [b.head ?? [], ...b.rows].map((r) => r.map((c) => (typeof c === 'number' ? fmt(c, b.unit ?? 'num') : text(String(c)))).join(' | ')).join('\n') : b.type === 'quote' || b.type === 'text' ? text(b.text) : '');
+/** The question as it stands on the screen, in words. */
+export const asked = (ex: Exercise): string => [text(ex.prompt), ...(ex.show ?? []).map(shown), ex.kind === 'choice' ? `Options: ${ex.options.map((o) => `${text(o.text)}${o.correct ? ' (correct)' : ''}`).join('; ')}` : ''].filter(Boolean).join('\n');
+/** What we say the answer is, and how we get there. */
+export const told = (ex: Exercise): string => [
+  ex.kind === 'flow' ? `Right answers: ${ex.lines.filter((l) => l.ask).map((l) => `${l.label} ${l.answer}`).join(', ')}` : '',
+  `Answer: ${text(ex.solution.answer)}`, `Working: ${ex.solution.steps.map((x) => `${text(x.say)}${x.math ? ` [${x.math}]` : ''}`).join(' ')}`, ex.solution.rule ? `Rule: ${text(ex.solution.rule)}` : '',
+].filter(Boolean).join('\n');
 /** The question, its answer and what the person put, in words. */
 export function brief(ex: Exercise, r?: Result): string {
-  const s = ex.solution, mine = r && (r.response.kind === 'recall' ? r.response.text : r.verdict.marks.filter((m) => !m.ok).map((m) => `${m.at}: should be ${m.want ?? 'different'}${m.note ? ` (${text(m.note)})` : ''}`).join('\n'));
+  const mine = r && (r.response.kind === 'recall' ? r.response.text : r.verdict.marks.filter((m) => !m.ok).map((m) => `${m.at}: should be ${m.want ?? 'different'}${m.note ? ` (${text(m.note)})` : ''}`).join('\n'));
   return [
-    `Question: ${text(ex.prompt)}`, ...(ex.show ?? []).map(shown),
-    ex.kind === 'choice' ? `Options: ${ex.options.map((o) => `${text(o.text)}${o.correct ? ' (correct)' : ''}`).join('; ')}` : '', ex.kind === 'flow' ? `Right answers: ${ex.lines.filter((l) => l.ask).map((l) => `${l.label} ${l.answer}`).join(', ')}` : '',
-    `Answer: ${text(s.answer)}`, `Working: ${s.steps.map((x) => `${text(x.say)}${x.math ? ` [${x.math}]` : ''}`).join(' ')}`, s.rule ? `Rule: ${text(s.rule)}` : '',
+    `Question: ${asked(ex)}`, told(ex),
     r ? `The student ${r.verdict.right ? 'got it right' : 'got it wrong'}.${mine ? ` ${quoted('student_answer', mine, 3000)}` : ''}` : '',
   ].filter(Boolean).join('\n');
 }

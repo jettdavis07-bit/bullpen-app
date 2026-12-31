@@ -2,12 +2,12 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import { me, store, syncState } from '~/core/app';
-import { copyText, saveFile } from '~/core/platform';
+import { codeHome, copyText, framed, saveFile } from '~/core/platform';
 import { ai } from '~/core/ai';
 import { speaker } from '~/core/voice';
 import { today } from '~/core/time';
 import { flagList, flags } from '~/practice/flags';
-import { Button, Choices, LinkButton, Switch, TextInput } from '~/ui/controls';
+import { Button, Choices, LinkButton, OutLink, Switch, TextInput } from '~/ui/controls';
 import { askFirst, toast } from '~/ui/dialogs';
 import { useSource, useTitle } from '~/ui/hooks';
 
@@ -15,14 +15,14 @@ import { useSource, useTitle } from '~/ui/hooks';
 const Theirs = ({ tag }: { tag: 'claude-share' | 'claude-comment' }) => h(tag as 'span', null);
 
 export function Preferences() {
-  const p = useSource(me), claude = useSource(ai), voice = useSource(speaker), marked = useSource(flags), sync = useSource(syncState), [busy, work] = useState(false);
+  const p = useSource(me), claude = useSource(ai), voice = useSource(speaker), marked = useSource(flags), sync = useSource(syncState), [busy, work] = useState(false), home = codeHome();
   useTitle('Preferences');
   const save = async () => { work(true); const r = await saveFile(`bullpen-${today()}.json`, JSON.stringify(await store.dump(), null, 1)); work(false); toast(r === 'saved' ? 'Saved to your downloads.' : r === 'declined' ? 'Nothing was saved.' : 'This view cannot save files.'); };
   const restore = (f: File | undefined) => {
     if (!f) return;
     void f.text().then((t) => store.restore(JSON.parse(t))).then(() => toast('Your copy is back.'), () => toast('That file is not a Bullpen copy.'));
   };
-  const over = async () => { if (await askFirst({ title: 'Start over?', text: 'This erases every answer, model, story and date, here and in your account. It cannot be undone. Save a copy first if you might want it back.', yes: 'Erase everything', danger: true })) { await store.startOver(); toast('Everything is gone. Welcome back.'); } };
+  const over = async () => { if (await askFirst({ title: 'Start over?', text: `This erases every answer, model, story and date, here${framed() ? ' and in your account' : ''}. It cannot be undone. Save a copy first if you might want it back.`, yes: 'Erase everything', danger: true })) { await store.startOver(); toast('Everything is gone. Welcome back.'); } };
   return (
     <div class="page read">
       <header class="page-head"><h1>Preferences</h1></header>
@@ -48,18 +48,22 @@ export function Preferences() {
         </section>
         <section>
           <h2>Look</h2>
-          <Choices label="Theme" options={[{ value: 'auto', label: 'Same as Claude' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} value={p.theme} onChange={(theme) => me.set({ theme })} />
+          <Choices label="Theme" options={[{ value: 'auto', label: framed() ? 'Same as Claude' : 'Same as this device' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} value={p.theme} onChange={(theme) => me.set({ theme })} />
         </section>
         {marked.size > 0 && (
           <section>
             <h2>Questions you flagged</h2>
             <ul class="end-lines">{flags.all().map((f) => <li key={f.id} style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}><span>{f.title}{f.note && <small class="dim" style={{ display: 'block' }}>{f.note}</small>}</span><LinkButton onClick={() => flags.remove(f.id)}>Remove</LinkButton></li>)}</ul>
-            <div class="row"><Button icon="copy" onClick={() => void copyText(flagList()).then((ok) => toast(ok ? 'Copied.' : 'This view cannot copy.'))}>Copy the list</Button></div>
+            <div class="row"><Button icon="copy" onClick={() => void copyText(flagList()).then((ok) => toast(ok ? 'Copied.' : 'This view cannot copy.'))}>Copy the list</Button>{home && <OutLink kind="plain" href={`${home}/issues/new/choose`}>Tell us on GitHub</OutLink>}</div>
           </section>
         )}
         <section>
           <h2>Your data</h2>
-          <p class="soft">{sync !== 'local' && sync !== 'starting' ? 'Your work is saved on this device and in your Claude account, where only you can see it.' : 'Your work is saved on this device. It joins your Claude account when this page can reach it.'} {claude === 'ready' ? 'Conversations use your own Claude plan.' : ''}</p>
+          <p class="soft">{!framed()
+            ? 'Your work is saved in this browser and nowhere else. A browser can clear what a page has saved, and Safari does that after a week without a visit. Save a copy now and then.'
+            : sync !== 'local' && sync !== 'starting'
+              ? 'Your work is saved on this device and in your Claude account, where only you can see it.'
+              : 'Your work is saved on this device. It joins your Claude account when this page can reach it.'} {claude === 'ready' ? 'Conversations use your own Claude plan.' : ''}</p>
           <div class="row">
             <Button icon="save" busy={busy} onClick={() => void save()}>Save a copy</Button>
             <label class="btn btn-plain btn-m">Load a copy<input type="file" class="vh" accept=".json,application/json" onChange={(e) => { restore(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} /></label>
@@ -67,6 +71,13 @@ export function Preferences() {
           </div>
           <div class="row"><Theirs tag="claude-share" /><Theirs tag="claude-comment" /></div>
         </section>
+        {home && (
+          <section>
+            <h2>About Bullpen</h2>
+            <p class="soft">Bullpen is free, and everyone can read its code. AI models wrote almost all of it, and no banker has checked it yet, so an answer can still be wrong. When you find one, press “Something looks wrong” under it and tell us.</p>
+            <div class="row"><OutLink kind="plain" href={home}>See the code</OutLink><OutLink kind="plain" href={`${home}/issues/new/choose`}>Report a mistake or an idea</OutLink></div>
+          </section>
+        )}
       </div>
     </div>
   );

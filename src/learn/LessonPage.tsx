@@ -27,7 +27,7 @@ function Find({ name }: { name: string }) {
   const id = skillFromSlug(name), { value: lesson, error, again } = useLoad(async () => (id ? await lessonFor(id) : null), [id]);
   if (error) return <div class="page read stack"><h1>This lesson did not load</h1><p>Check your connection and try again. Your place is kept.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button><Button onClick={() => go('lesson')}>All lessons</Button></div></div>;
   if (lesson === undefined) return <div class="page"><Waiting>Opening the lesson</Waiting></div>;
-  if (!lesson) return <div class="page read"><Empty title="There is no lesson on this yet." action={<Button onClick={() => go('lesson')}>All lessons</Button>} /></div>;
+  if (!lesson) return <div class="page read"><Empty page title="There is no lesson on this yet." action={<Button onClick={() => go('lesson')}>All lessons</Button>} /></div>;
   return <Reader lesson={lesson} />;
 }
 

@@ -5,6 +5,28 @@
 .no-dock {
   --dock: 0px;
 }
+.guest {
+  --dock: 72px;
+}
+.guest-bar {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s5);
+  min-block-size: calc(72px + env(safe-area-inset-bottom, 0px));
+  padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--field);
+  color: var(--on-field);
+  font-size: var(--t-s);
+  line-height: 1.35;
+}
+.guest-bar > .btn {
+  flex: none;
+}
 #main {
   min-block-size: 100dvh;
   padding-block-end: calc(var(--dock) + env(safe-area-inset-bottom, 0px));

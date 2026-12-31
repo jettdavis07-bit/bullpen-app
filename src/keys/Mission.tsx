@@ -18,7 +18,7 @@ import { counter, linesOf, par, shortest, withKeys } from './ways';
 
 export function MissionPage() {
   const { arg } = useSource(router), m = mission(arg), [turn, again] = useState(0);
-  if (!m) return <div class="page read"><Empty title="There is no such mission." action={<Button onClick={() => go('keys')}>The keyboard</Button>} /></div>;
+  if (!m) return <div class="page read"><Empty page title="There is no such mission." action={<Button onClick={() => go('keys')}>The keyboard</Button>} /></div>;
   return <One key={`${m.id} ${turn}`} m={m} again={() => again(turn + 1)} />;
 }
 

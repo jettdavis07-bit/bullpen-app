@@ -5,6 +5,7 @@ import { ai } from '~/core/ai';
 import { CAST, EVERYONE } from '~/core/cast';
 import type { CastId } from '~/core/exercise';
 import { fmt, many, minutes, say, uncap } from '~/core/fmt';
+import { framed } from '~/core/platform';
 import { go } from '~/core/router';
 import { near } from '~/core/time';
 import { ear, speaker } from '~/core/voice';
@@ -67,7 +68,10 @@ function SetUp({ left }: { left: Tape | null }) {
     if (left) await saved(fileLive()); // the one that was left gets its report first
     await sitDown({ who, kind, minutes: length, ...(setting ? { setting } : {}) });
   };
-  const how = `${voice.can && speaks() ? `${first} talks to you.` : `${first} writes the questions.`} You answer out loud${mic.can ? ' or by typing' : ', or type'}.`;
+  const loud = `You answer out loud${mic.can ? ' or by typing' : ', or type'}`;
+  const how = claude === 'off'
+    ? `${framed() ? 'Claude is not here, so ' : ''}${first} asks from a written list. ${loud}, and mark your own answers at the end.`
+    : `${voice.can && speaks() ? `${first} talks to you.` : `${first} writes the questions.`} ${loud}.`;
   return (
     <section class="iv-top on-field">
       <div class="iv-in">
@@ -82,7 +86,7 @@ function SetUp({ left }: { left: Tape | null }) {
         </fieldset>
         <div class="iv-do">
           <Button kind="main" size="l" busy={busy} onClick={() => void begin()}>Start the interview</Button>
-          <p class="iv-how">{claude === 'off' ? `${how} Claude is not here, so ${first} asks from a written list and you mark your own answers at the end.` : how}</p>
+          <p class="iv-how">{how}</p>
           <Choices<number> label="How long" value={length} onChange={setLength} options={[10, 20, 30].map((m) => ({ value: m, label: `${m} min` }))} />
           <Choices<Kind> label="What kind" value={kind} onChange={setKind} options={(Object.keys(KIND_WORDS) as Kind[]).map((k) => ({ value: k, label: KIND_WORDS[k].name }))} />
           <p class="iv-how">{KIND_WORDS[kind].line}.</p>

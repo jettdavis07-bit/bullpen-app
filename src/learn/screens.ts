@@ -2,5 +2,5 @@
 import type { Screen } from '~/ui/Shell';
 
 export const screens: Record<string, Screen> = {
-  lesson: { load: async () => (await import('./LessonPage')).LessonPage },
+  lesson: { guest: true, load: async () => (await import('./LessonPage')).LessonPage },
 };

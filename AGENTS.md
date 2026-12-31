@@ -33,6 +33,7 @@ npm run size                        size by folder
 node scripts/ask.mjs acct.link      the interview questions of one skill (--answers shows the answers)
 node scripts/read.mjs lesson acct.link    a lesson as plain words, with every answer
 node scripts/read.mjs drill acct.wc       two of each drill of one skill, with answers and the mistakes they name
+node scripts/read.mjs task d:acct.wc/days:2@k3    exactly the question that a report of a wrong answer is about
 node test/helpers/walk.mjs lesson acct.link --phone    pictures of every step, joined together (build first). Also: drill acct.wc, deal gifts
 node test/helpers/wide.mjs acct.wc        tables that are wider than a phone (build first)
 node scripts/workbooks.mjs .tmp/workbooks    every spreadsheet model as an Excel file, with what we say is in each cell

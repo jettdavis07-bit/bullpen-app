@@ -48,6 +48,11 @@ export function IconButton({ icon, label, size = 20, pressed, onClick, disabled,
 /** Looks like a link, acts like a button. */
 export function LinkButton({ children, ...rest }: Press & { children: ComponentChildren }) { return <button type="button" class="link" {...rest}>{children}</button>; }
 
+/** Leads to another site, which opens beside this one. Looks like a button when it has a `kind`. */
+export function OutLink({ href, children, kind, onClick }: { href: string; children: ComponentChildren; kind?: 'main' | 'plain'; onClick?(): void }) {
+  return <a class={kind ? `btn btn-${kind} btn-m` : 'link'} href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}><span>{children}</span>{kind && <Icon name="open" size={16} />}</a>;
+}
+
 /** One of a few. For more than five, use a Select. */
 export function Choices<T extends string | number>({ label, options, value, onChange, hideLabel = false, wrap = false }: { label: string; options: { value: T; label: ComponentChildren; note?: string }[]; value: T | null; onChange(v: T): void; hideLabel?: boolean; wrap?: boolean }) {
   const name = useId();
@@ -197,8 +202,8 @@ export function Waiting({ children = 'Loading' }: { children?: ComponentChildren
 }
 
 /** When there is nothing yet: say what will be here and how to get it. */
-export function Empty({ title, children, action }: { title: string; children?: ComponentChildren; action?: ComponentChildren }) {
-  return <div class="empty"><h3>{title}</h3>{children && <div class="soft">{children}</div>}{action && <div class="row">{action}</div>}</div>;
+export function Empty({ title, page, children, action }: { title: string; /** It is all there is on the page, so its title is the heading of the page. */ page?: boolean; children?: ComponentChildren; action?: ComponentChildren }) {
+  return <div class="empty">{page ? <h1>{title}</h1> : <h3>{title}</h3>}{children && <div class="soft">{children}</div>}{action && <div class="row">{action}</div>}</div>;
 }
 /** A unit's marks around a number that is still being typed. */
 export const Around = ({ unit, children }: { unit: Unit; children: ComponentChildren }) => { const [a, b] = unitParts(unit); return <>{a && <span class="unit">{a}</span>}{children}{b && <span class="unit">{b}</span>}</>; };

@@ -12,7 +12,7 @@ import { Keypad } from './Keypad';
 import { Popover } from './Popover';
 
 export interface Sheet { id: string; name: string; icon: IconName; /** Other screens that belong to this tab. */ also?: string[] }
-export interface Screen { load(): Promise<ComponentType>; /** Fills the window: no tabs. */ full?: boolean; /** Stays on the page while the second half of the address changes, so that a search box keeps what is typed in it. */ stays?: boolean }
+export interface Screen { load(): Promise<ComponentType>; /** Can be read by somebody who followed a link and has never been here. */ guest?: boolean; /** Fills the window: no tabs. */ full?: boolean; /** Stays on the page while the second half of the address changes, so that a search box keeps what is typed in it. */ stays?: boolean }
 
 /** Loads with the first use: most visits never need it. */
 const find = (): void => { void import('~/find/Find').then((m) => m.openFind()); };
@@ -22,9 +22,9 @@ async function load(name: string, s: Screen): Promise<ComponentType> { const c =
 
 export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly Sheet[]; screens: Record<string, Screen>; welcome: ComponentType }) {
   const place = useSource(router), who = useSource(me), name = screens[place.screen] ? place.screen : 'today', screen = screens[name];
-  const address = `${name}-${(!screen.stays && place.arg) || ''}`, before = useRef(address);
+  const address = `${name}-${(!screen.stays && place.arg) || ''}`, before = useRef(address), guest = !who.since && !!screen.guest;
   useTheme(who.theme);
-  useEffect(() => { document.documentElement.classList.toggle('no-dock', !!screen.full || !who.since); }, [screen, who.since]);
+  useEffect(() => { document.documentElement.classList.toggle('no-dock', !guest && (!!screen.full || !who.since)); document.documentElement.classList.toggle('guest', guest); }, [screen, who.since]);
   // Whoever moves with the keyboard starts at the top of the new page, and not in the tabs they came from. A page that puts the focus somewhere itself has done so by now.
   useEffect(() => {
     if (before.current === address) return;
@@ -34,14 +34,24 @@ export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly 
   }, [address]);
   // Not in the middle of an interview or a test: those fill the window.
   useKeys((k, e) => { if (k === '/' || (k.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey)) { find(); return true; } }, !screen.full && !!who.since);
-  if (!who.since) return <><Welcome /><Dialogs /><Toasts /><Keypad /></>;
+  if (!who.since && !guest) return <><Welcome /><Dialogs /><Toasts /><Keypad /></>;
   return (
     <>
       <a class="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the page</a>
       <main id="main" tabIndex={-1}><Boundary key={address}><Show name={name} screen={screen} address={address} /></Boundary></main>
-      {!screen.full && <Tabs sheets={sheets} at={name} />}
+      {guest ? <Guest /> : !screen.full && <Tabs sheets={sheets} at={name} />}
       <Keypad /><Dialogs /><Toasts />
     </>
+  );
+}
+
+/** Somebody sent them one page. They can read it first, and this says what it is a part of. */
+function Guest() {
+  return (
+    <aside class="guest-bar on-field" aria-label="About this page">
+      <p>This is a page from <strong>Bullpen</strong>, which gets you ready for banking interviews, five minutes at a time.</p>
+      <Button kind="main" onClick={() => go('today')}>Start</Button>
+    </aside>
   );
 }
 

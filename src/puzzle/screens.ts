@@ -2,5 +2,5 @@
 import type { Screen } from '~/ui/Shell';
 
 export const screens: Record<string, Screen> = {
-  puzzle: { load: async () => (await import('./Puzzle')).Puzzle },
+  puzzle: { guest: true, load: async () => (await import('./Puzzle')).Puzzle },
 };
