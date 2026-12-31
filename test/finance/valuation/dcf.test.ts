@@ -267,6 +267,18 @@ describe('warnings', () => {
     expect(say({ forecast: [-100, 80], rate: 0.1, terminal: { growth: 0.03 } }, 'terminal-everything')).toContain('because the forecast years lose cash');
     expect(ids({ forecast: [-50, 80], rate: 0.1, terminal: { growth: 0.03 } })).toEqual(['terminal-heavy']); // 20.7 of 993.5 comes from the forecast
     expect(ids({ ...BASE, claims: { debt: 5000 } })).toContain('no-equity');
+    // What is worth nothing, what is worth less, and claims that take exactly all of it are three different things.
+    const plain = (forecast: number[], debt = 0) => runDcf({ forecast, rate: 0.1, terminal: { growth: 0 }, claims: { debt } }).warnings.filter((w) => ['no-equity', 'last-flow'].includes(w.id)).map((w) => String(w.say).split('. ')[0]);
+    expect(plain([-10])).toEqual(['On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid', 'Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value']);
+    expect(plain([0])).toEqual(['On these numbers the business itself is worth nothing, before anybody with a claim on it is paid', 'The last year of the forecast brings in no cash, so a growth rate cannot give it a value']);
+    expect(plain([100], 1000)).toEqual(['The claims ahead of the shareholders take all that the business is worth']);
+    // A normal year can lose money after a last year that does not.
+    const odd = runDcf({ ...BASE, terminal: { growth: 0.02, normal: { margin: 0 } } });
+    expect(odd.warnings.find((w) => w.id === 'last-flow')?.say).toBe('The normal year after the forecast loses cash, so a growth rate cannot give it a value. Look again at what a normal year is.');
+    // A multiple of a loss: the advice is not to use one.
+    const loss = runDcf({ forecast: [-20], rate: 0.1, terminal: { growth: 0.02, multiple: 8, metric: -5 } }).warnings;
+    expect(loss.map((w) => w.id)).toEqual(['no-equity', 'last-flow', 'multiple-of-a-loss']);
+    expect(loss[1].say).toMatch(/Forecast further out\.$/);
   });
 });
 
@@ -309,6 +321,30 @@ describe('the tax savings on their own', () => {
     expect(r.shieldValue).toBeCloseTo(8.330367, 6);
     expect(r.distress).toBe(5);
     expect(r.ev).toBeCloseTo(1003.330367, 6);
+  });
+  it('saves no more tax than there was to pay, and none in a year without a profit', () => {
+    // Revenue of 100 that never grows, 10 of EBIT, 2.5 of tax and 7.5 of cash a year. Interest is 20, so it saves the 2.5 and no more: 25 at 10% forever.
+    const flat: DcfDrivers = { revenue: 100, years: 2, growth: [0], ebitMargin: [0.1], da: [0], capex: [0], workingCapital: [0], tax: 0.25 }, heavy = { debt: [200], interestRate: 0.1, growth: 0 };
+    const r = apv({ forecast: flat, ...heavy, unleveredCost: 0.1 });
+    expect([r.unlevered.ev, r.shieldValue, r.ev].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([75, 25, 100]);
+    expect(r.steps[1].say).toBe('Interest is deductible, so it saves 25% of itself in tax every year. In a year when profit is smaller than interest, the interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because the debt moves with the business.');
+    // Shareholders pay 20 and get 2.5 back out of 7.5, forever: -10 at 20%.
+    expect(leveredDcf({ forecast: flat, ...heavy, costOfEquity: 0.2 }).equity).toBeCloseTo(-50, 9);
+    // The first year loses 10 and the second makes 10. Interest of 4 saves 1 in the second, and 1 a year from then on.
+    const turns = apv({ forecast: { ...flat, ebitMargin: [-0.1, 0.1] }, debt: [40], interestRate: 0.1, growth: 0, unleveredCost: 0.1 });
+    expect(turns.shields.map((s) => s.shield)).toEqual([0, 1]);
+    expect(turns.shieldValue).toBeCloseTo(1 / 0.1 / 1.1, 9);
+    // Plain cash flows do not say what EBIT is, so there all of the interest counts.
+    expect(apv({ forecast: [7.5, 7.5], tax: 0.25, ...heavy, unleveredCost: 0.1 }).shieldValue).toBeCloseTo(50, 9);
+  });
+  it('needs no rate for savings that are not there', () => {
+    const alone = { forecast: [100], tax: 0.25, unleveredCost: 0.1, growth: 0 };
+    for (const [more, say] of [[{ debt: [0], interestRate: 0 }, 'There is no debt, so there is no interest and no tax to save.'], [{ debt: [50], interestRate: 0 }, 'Interest saves no tax here.'], [{ debt: [50], interestRate: 0.06, tax: 0 }, 'Interest saves no tax here.']] as const) {
+      const r = apv({ ...alone, ...more, debt: [...more.debt] });
+      expect(r.ev).toBeCloseTo(1000, 9); expect(r.steps[1].say).toBe(say);
+    }
+    const free = apv({ ...alone, debt: [0], interestRate: 0.06 }).steps.at(-1)!;
+    expect([free.say, free.math]).toEqual(['Nobody comes before the shareholders, so all of it is theirs.', undefined]);
   });
   it('takes the tax rate from the drivers', () => {
     expect(apv({ forecast: DRIVERS, unleveredCost: 0.1, debt: [400], interestRate: 0.06, growth: 0.03 }).shieldValue).toBeCloseTo(100, 9);
@@ -359,6 +395,7 @@ describe('the edges and the words', () => {
     complaint(() => leveredDcf({ forecast: [1], tax: 0.25, costOfEquity: 0.1, debt: [5], interestRate: -0.05, growth: 0.02 }));
     complaint(() => apv({ forecast: [1], tax: 0.25, unleveredCost: 0.1, debt: [5], interestRate: 0.05, growth: 0.02, debtGrowth: 0.05 }));
     complaint(() => apv({ forecast: [1], tax: 0.25, unleveredCost: 0.1, debt: [5], interestRate: 0.05, growth: 0.02, distress: { chance: 2, cost: 1 } }));
-    complaint(() => apv({ forecast: [1], tax: 0.25, unleveredCost: 0.1, debt: [5], interestRate: 0, growth: 0.02 }));
+    complaint(() => apv({ forecast: [1], tax: 0.25, unleveredCost: 0.1, debt: [5], interestRate: 0.05, shieldRate: 0, growth: 0.02 }));
+    complaint(() => tornado({ forecast: [1], rate: 0.03, terminal: { growth: 0.04 } }, [{ id: 'rate', from: 0.08, to: 0.1 }]));
   });
 });

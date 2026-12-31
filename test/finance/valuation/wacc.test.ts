@@ -84,6 +84,31 @@ describe('WACC against debt', () => {
     expect(waccCurve({ ...usual, spread: () => 0.2 }).say).toMatch(/never helps/);
     expect(waccCurve({ ...usual, spread: () => 0 }).say).toMatch(/still lowers/);
   });
+  it('says no more than the list it was given can show', () => {
+    const list = (debtShares: number[], more = {}) => waccCurve({ ...usual, ...more, debtShares }), order = list([0.6, 0, 0.3]);
+    expect(order.points.map((p) => p.debtShare)).toEqual([0, 0.3, 0.6]);
+    expect(order.say).toBe(list([0, 0.3, 0.6]).say);
+    expect(list([0.4, 0.5, 0.6]).say).toMatch(/^WACC is lowest with the least debt on this list, 9\.\d+% at 40%\. More than that raises it\.$/);
+    expect(list([0.4]).say).toMatch(/^WACC is 9\.\d+% with 40% debt\.$/);
+    expect(list([0, 0.5, 0.9], { tax: 0, spread: () => 0 }).say).toBe('WACC is 9.5% at every mix here. What cheap debt saves, shareholders take back by asking for more.');
+  });
+});
+
+describe('preferred stock', () => {
+  it('adds to the risk of the shares like debt does, and the words say so', () => {
+    const plain = { beta: 0.9, equity: 900, debt: 0, tax: 0.25 }, say = (target: { debt: number; preferred?: number }, ...more: Partial<Peer>[]) => peerBeta(more.map((m, k) => ({ ...plain, name: `Peer ${k + 1}`, ...m })), { equity: 900, tax: 0.25, ...target }).steps.map((s) => s.say);
+    expect(say({ debt: 0, preferred: 90 }, { preferred: 100 }, { preferred: 100, debt: 300 }, {})).toEqual([
+      'Peer 1 has no debt, but preferred stock worth 11.11% of its equity. Taking that out leaves the risk of the business: 0.81.',
+      'Peer 2 has debt worth 33.33% and preferred stock worth 11.11% of its equity. Taking both out leaves the risk of the business: 0.66.',
+      'Peer 3 has no debt, so its beta of 0.9 is already the risk of the business.',
+      'Take the middle of the 3 unlevered betas, so that one odd peer cannot pull the answer.',
+      'The target has no debt, but preferred stock worth 10% of its equity, so that goes back in.',
+    ]);
+    expect(say({ debt: 300, preferred: 90 }, {}, {}).slice(-2)).toEqual(['With only two peers the middle is their average, and one odd peer still pulls it. Look for more.', 'The target has debt worth 33.33% and preferred stock worth 10% of its equity, so both go back in.']);
+  });
+  it('has to have a cost', () => {
+    expect(complaint(() => wacc({ equity: 500, debt: 300, preferred: 200, costOfEquity: 0.12, costOfDebt: 0.06, tax: 0.25 }))).toBe('Preferred stock is not free. Say what it costs.');
+  });
 });
 
 describe('the edges and the words', () => {

@@ -30,6 +30,10 @@ export const plus = (xs: readonly number[], write: (x: number) => string = $): s
 export const sh = (x: number): string => say(x, 'shares', Math.abs(x * 10 - Math.round(x * 10)) < 1e-6 ? 1 : 2);
 
 const needRate = (rate: number): void => need(Number.isFinite(rate) && rate > -1, 'A rate has to be above -100%.');
+/** Two rates that are the same to a person. A computer can leave a hair between them: 5% less 1% less 1% is 3.0000000000000002%. */
+const HAIR = 1e-9;
+/** Payments that grow this fast forever have no end to their value at this rate. */
+export const outgrows = (growth: number, rate: number): boolean => rate - growth < HAIR;
 
 // ------------------------------------------------------------------------------------------------ one amount
 
@@ -57,11 +61,12 @@ export function cagr(from: number, to: number, years: number): number {
   need(years > 0, 'Growth needs some time to happen in.');
   return (to / from) ** (1 / years) - 1;
 }
-/** How many years until money is `multiple` times what it was. */
+/** How many years until money is `multiple` times what it was. With a rate below zero, how long until it is down to a half, or any other part. */
 export function yearsToReach(multiple: number, rate: number): number {
   need(multiple > 0, 'Money cannot grow to nothing or less.');
-  need(rate > 0, 'At a rate of zero or less, money never grows.');
-  return Math.log(multiple) / Math.log1p(rate);
+  needRate(rate);
+  need(multiple === 1 || (multiple > 1 ? rate > 0 : rate < 0), rate === 0 ? 'At a rate of zero, money never changes.' : rate > 0 ? 'At a rate above zero, money never shrinks.' : 'At a rate below zero, money never grows.');
+  return multiple === 1 ? 0 : Math.log(multiple) / Math.log1p(rate);
 }
 /** Years to double: 72 divided by the rate, and the truth. */
 export const yearsToDouble = (rate: number): { quick: number; exact: number } => ({ exact: yearsToReach(2, rate), quick: 0.72 / rate });
@@ -91,7 +96,7 @@ export const annuityFuture = (payment: number, rate: number, count: number, o: P
 /** Today's value of payments that never stop. The rate has to be above the growth, or the sum has no end. */
 export function perpetuity(payment: number, rate: number, { growth = 0, due = false }: Payments = {}): number {
   needRate(rate);
-  need(rate > growth, `Payments that grow ${pct(growth)} a year forever have no value at a rate of ${pct(rate)}. The rate has to be above the growth.`);
+  need(!outgrows(growth, rate), `Payments that grow ${pct(growth)} a year forever cannot be valued at a rate of ${pct(rate)}. The rate has to be above the growth.`);
   return (payment / (rate - growth)) * (due ? 1 + rate : 1);
 }
 
@@ -130,23 +135,26 @@ export function xnpv(rate: number, flows: readonly Dated[], asOf: Day | undefine
 // ------------------------------------------------------------------------------------------------ IRR
 
 interface Flow { at: number; amount: number }
-/** How far to look, as the natural log of 1 + rate: from a hair above -100% to money growing 72 billion times over in a period. */
-const EDGE = 25;
+/** Where the cash changes direction: the places of the flows that go the other way from the one before. */
+const turns = (flows: readonly Flow[]): number[] => flows.flatMap((f, i) => (i > 0 && f.amount * flows[i - 1].amount < 0 ? [i] : []));
 
 /**
- * Every log rate where the flows are worth nothing in total, lowest first.
+ * Every log rate (the natural log of 1 + rate) where the flows are worth nothing in total, lowest first.
  * Flows that change direction once have exactly one. With more changes, taking the slope around one of them removes that change, so the
- * places where the slope is zero can be found the same way, and between two of those the value crosses zero at most once. None can be missed.
+ * places where the slope is zero can be found the same way, and between two of those the value crosses zero at most once. None can be missed:
+ * past the two ends of the search, the first flow or the last one weighs more than all the others together.
  */
 function zeros(given: readonly Flow[]): number[] {
-  const flows = given.filter((f) => f.amount !== 0), turn = flows.findIndex((f, i) => i > 0 && f.amount * flows[i - 1].amount < 0);
-  if (turn < 0) return [];
-  const first = flows[0].at, end = flows[flows.length - 1].at;
+  const flows = given.filter((f) => f.amount !== 0), [turn] = turns(flows), n = flows.length;
+  if (turn === undefined) return [];
+  const first = flows[0].at, end = flows[n - 1].at, all = sum(flows.map((f) => Math.abs(f.amount)));
+  /** How far to look on the side where `one` weighs most. The nearest other flow is `gap` away, and one more keeps the answer off the end itself. */
+  const edge = (one: number, gap: number): number => 1 + Math.max(0, Math.log((all - Math.abs(one)) / Math.abs(one)) / gap), low = -edge(flows[n - 1].amount, end - flows[n - 2].at), high = edge(flows[0].amount, flows[1].at - first);
   /** Worth at a log rate, seen from whichever end keeps the numbers small. Only its sign and its size next to the parts matter. */
   const parts = (u: number) => flows.map((f) => f.amount * Math.exp(-(f.at - (u >= 0 ? first : end)) * u));
   const worth = (u: number): number => { const p = parts(u), total = sum(p); return Math.abs(total) <= 1e-12 * sum(p.map(Math.abs)) ? 0 : total; };
   const pivot = (flows[turn].at + flows[turn - 1].at) / 2;
-  const stops = [-EDGE, ...zeros(flows.map((f) => ({ at: f.at, amount: f.amount * (pivot - f.at) }))), EDGE];
+  const stops = [low, ...zeros(flows.map((f) => ({ at: f.at, amount: f.amount * (pivot - f.at) }))).filter((u) => u > low && u < high), high];
   const found = stops.slice(1, -1).filter((u) => worth(u) === 0);
   for (let i = 1; i < stops.length; i++) {
     const [lo, hi] = [stops[i - 1], stops[i]];
@@ -158,16 +166,21 @@ function zeros(given: readonly Flow[]): number[] {
 const yearly = (flows: readonly number[]): Flow[] => flows.map((amount, at) => ({ at, amount }));
 function dated(flows: readonly Dated[]): Flow[] {
   if (!flows.length) return [];
-  const byDay = new Map<number, number>();
-  for (const f of flows) { const at = yearsBetween(flows[0].on, f.on); byDay.set(at, (byDay.get(at) ?? 0) + f.amount); }
-  return [...byDay].map(([at, amount]) => ({ at, amount })).sort((a, b) => a.at - b.at);
+  const byDay = new Map<number, number[]>();
+  for (const f of flows) { const at = yearsBetween(flows[0].on, f.on); byDay.set(at, [...(byDay.get(at) ?? []), f.amount]); }
+  // What goes in and out on one day is one flow. Two that cancel leave nothing, whatever hair the computer leaves between them.
+  const net = (xs: readonly number[]): number => { const total = sum(xs); return Math.abs(total) <= 1e-12 * sum(xs.map(Math.abs)) ? 0 : total; };
+  return [...byDay].map(([at, xs]) => ({ at, amount: net(xs) })).sort((a, b) => a.at - b.at);
 }
 const isDated = (flows: readonly number[] | readonly Dated[]): flows is readonly Dated[] => typeof flows[0] === 'object';
-function rates(flows: readonly number[] | readonly Dated[]): number[] {
+/** The flows that move any cash, in order. */
+function moves(flows: readonly number[] | readonly Dated[]): Flow[] {
   const all = isDated(flows) ? dated(flows) : yearly(flows);
   need(allFinite(...all.map((f) => f.amount)), 'Every cash flow has to be a number.');
-  return zeros(all).map(Math.expm1);
+  return all.filter((f) => f.amount !== 0);
 }
+/** A yearly rate for ten times the money overnight is a number with hundreds of digits, which a computer cannot hold. Those are left out. */
+const rates = (flows: readonly number[] | readonly Dated[]): number[] => zeros(moves(flows)).map(Math.expm1).filter(Number.isFinite);
 /** With several to choose from, the one nearest 10%, because that is where a spreadsheet starts looking. */
 const usual = (all: readonly number[]): number | null => (all.length ? all.reduce((a, b) => (Math.abs(b - 0.1) < Math.abs(a - 0.1) ? b : a)) : null);
 
@@ -179,11 +192,13 @@ export const xirr = (flows: readonly Dated[]): number | null => usual(rates(flow
 export interface IrrReport { rate: number | null; /** Every rate that works, lowest first. */ all: number[]; say: Rich }
 /** The IRR with what to make of it: whether there is one, and whether it is the only one. */
 export function irrReport(flows: readonly number[] | readonly Dated[]): IrrReport {
-  const all = rates(flows), rate = usual(all), shown = (r: number) => pct(roundTo(r, 4));
-  const amounts = isDated(flows) ? flows.map((f) => f.amount) : flows;
-  const words = rate !== null && all.length === 1 ? `The IRR is ${shown(rate)}. At that rate, what comes back is worth exactly what went in.`
+  const all = rates(flows), rate = usual(all), shown = (r: number) => (r > 100 ? 'more than 10,000%' : r < -0.9999 ? 'close to -100%' : pct(roundTo(r, 4)));
+  const left = moves(flows), changes = turns(left).length, days = left.length ? Math.round((left[left.length - 1].at - left[0].at) * 365) : 0, soon = days > 0 && days <= 31 ? ` All of this happens within ${days === 1 ? 'a day' : `${days} days`}, so a rate for a whole year says little.` : '';
+  const words = rate !== null && all.length === 1 ? `The IRR is ${shown(rate)}. At ${rate > 100 || rate < -0.9999 ? 'the exact rate' : 'that rate'}, what comes back is worth exactly what went in.${soon}`
     : rate !== null ? `There are ${all.length} answers, ${list(all.map(shown))}, because the cash changes direction more than once. Compare net present values here.`
-    : amounts.some((x) => x > 0) && amounts.some((x) => x < 0) ? 'There is no IRR. These flows are not worth zero at any rate. Compare net present values here.'
+    : !left.length ? (flows.some((f) => (typeof f === 'number' ? f : f.amount) !== 0) ? 'There is no IRR. What goes in comes back on the same day, so the flows are worth zero at every rate.' : 'There is no IRR. No cash moves at all.')
+    : changes % 2 ? 'The IRR is too large to write down, because so much comes back so soon. Look at the gain itself.' // an odd number of changes always has an answer
+    : changes ? 'There is no IRR. These flows are not worth zero at any rate. Compare net present values here.'
     : 'There is no IRR. All the cash goes the same way, so there is nothing to compare.';
   return { rate, all, say: words };
 }
@@ -207,7 +222,7 @@ export function loanPayment({ amount, rate, years, perYear = 12, balloon = 0 }: 
   const count = years * perYear, i = rate / perYear;
   need(amount > 0, 'A loan has to be for more than nothing.');
   need(rate >= 0, 'A loan needs an interest rate of zero or more.');
-  need(count >= 1 && same(count, Math.round(count)), 'A loan has to run for a whole number of payments.');
+  need(years > 0 && perYear > 0 && count >= 1 && same(count, Math.round(count)), 'A loan has to run for a whole number of payments.');
   need(balloon >= 0 && balloon <= amount, 'What is left at the end has to be between nothing and the whole loan.');
   return (amount - balloon / growthFactor(i, count)) / annuity(1, i, count);
 }
@@ -227,10 +242,12 @@ export function loanSchedule(loan: Loan): { payment: number; rows: LoanRow[]; in
 
 const fine = (x: number): string => say(x, 'usdm', 2);
 const power = (base: string, n: string): string => (n === '1' ? base : `${base}^${n}`);
+/** "(1 + 8%)", "(1 - 5%)" when money shrinks, and "(1 + 8% / 12)" for a month. */
+const onePlus = (rate: number, perYear = 1): string => `(1 ${rate < 0 ? '-' : '+'} ${pct(Math.abs(rate))}${perYear === 1 ? '' : ` / ${perYear}`})`;
 /** What $1 grows to, written out: "(1 + 8%)^5", or "(1 + 8% / 12)^60" for months. */
-const grows = (rate: number, years: number, perYear = 1): string => (perYear === Infinity ? `e^(${pct(rate)} * ${num(years)})` : power(perYear === 1 ? `(1 + ${pct(rate)})` : `(1 + ${pct(rate)} / ${perYear})`, num(years * perYear)));
+const grows = (rate: number, years: number, perYear = 1): string => (perYear === Infinity ? `e^(${pct(rate)} * ${num(years)})` : power(onePlus(rate, perYear), num(years * perYear)));
 const often = (years: number, perYear: number): string => (perYear === 1 ? '' : perYear === Infinity ? ' Interest is added at every moment, which is what the number e is for.' : ` Interest is added ${perYear} times a year, so use the rate over ${perYear}, once for each of the ${num(years * perYear)} periods.`);
-const sooner = (value: number, rate: number): Working => work('With the first one today', value * (1 + rate), 'usdm', 'The first payment is today, so every payment comes one period sooner. Multiply by one plus the rate.', `${fine(value)} * (1 + ${pct(rate)}) = ${fine(value * (1 + rate))}`);
+const sooner = (value: number, rate: number): Working => work('With the first one today', value * (1 + rate), 'usdm', 'The first payment is today, so every payment comes one period sooner. Multiply by one plus the rate.', `${fine(value)} * ${onePlus(rate)} = ${fine(value * (1 + rate))}`);
 
 /** The working behind the numbers above, for a drill to show. Each entry takes what the function of that name takes, and its last line is the answer. */
 export const working = {
@@ -242,11 +259,11 @@ export const working = {
   perpetuity: (payment: number, rate: number, { growth = 0, due = false }: Payments = {}): Working[] => { const value = perpetuity(payment, rate, { growth }); return [work('Payments forever', value, 'usdm', growth ? 'Divide the first payment by the rate less the growth.' : 'Divide one payment by the rate.', `${fine(payment)} / ${growth ? `(${plus([rate, -growth], pct)})` : pct(rate)} = ${fine(value)}`), ...(due ? [sooner(value, rate)] : [])]; },
   annuity: (payment: number, rate: number, count: number, { growth = 0, due = false }: Payments = {}): Working[] => {
     const value = annuity(payment, rate, count, { growth }), steps: Working[] = [], n = num(count);
-    if (rate === growth) steps.push(work('Payments that stop', value, 'usdm', rate ? 'Each payment grows as fast as it is discounted, so all of them are worth the same today.' : 'At a rate of zero, waiting costs nothing, so add the payments up.', `${n} * ${fine(payment)}${rate ? ` / (1 + ${pct(rate)})` : ''} = ${fine(value)}`));
+    if (Math.abs(rate - growth) < HAIR) steps.push(work('Payments that stop', value, 'usdm', rate ? 'Each payment grows as fast as it is discounted, so all of them are worth the same today.' : 'At a rate of zero, waiting costs nothing, so add the payments up.', `${n} * ${fine(payment)}${rate ? ` / ${onePlus(rate)}` : ''} = ${fine(value)}`));
     else if (rate > growth) {
       const forever = perpetuity(payment, rate, { growth }), rest = forever - value;
-      steps.push(...working.perpetuity(payment, rate, { growth }), work('The ones that never come', rest, 'usdm', `These payments stop after ${say(count, 'int')}. ${growth ? `By then the rest would have ${growth > 0 ? 'grown' : 'shrunk'}.` : `The rest would still be worth ${fine(forever)} at that point.`} Work out what that is today.`, `${fine(forever)}${growth ? ` * ${power(`(1 + ${pct(growth)})`, n)}` : ''} / ${grows(rate, count)} = ${fine(rest)}`), work('Payments that stop', value, 'usdm', 'Take them off.', `${plus([forever, -rest], fine)} = ${fine(value)}`));
-    } else steps.push(work('Payments that stop', value, 'usdm', 'The payments grow faster than they are discounted, so each one is worth more today than the one before. Use the formula for payments that grow and then stop.', `${fine(payment)} * (${power(`((1 + ${pct(growth)}) / (1 + ${pct(rate)}))`, n)} - 1) / (${plus([growth, -rate], pct)}) = ${fine(value)}`));
+      steps.push(...working.perpetuity(payment, rate, { growth }), work('The ones that never come', rest, 'usdm', `These payments stop after ${say(count, 'int')}. ${growth ? `By then the rest would have ${growth > 0 ? 'grown' : 'shrunk'}.` : `The rest would still be worth ${fine(forever)} at that point.`} Work out what that is today.`, `${fine(forever)}${growth ? ` * ${power(onePlus(growth), n)}` : ''} / ${grows(rate, count)} = ${fine(rest)}`), work('Payments that stop', value, 'usdm', 'Take them off.', `${plus([forever, -rest], fine)} = ${fine(value)}`));
+    } else steps.push(work('Payments that stop', value, 'usdm', 'The payments grow faster than they are discounted, so each one is worth more today than the one before. Use the formula for payments that grow and then stop.', `${fine(payment)} * (${power(`(${onePlus(growth)} / ${onePlus(rate)})`, n)} - 1) / (${plus([growth, -rate], pct)}) = ${fine(value)}`));
     return due ? [...steps, sooner(value, rate)] : steps;
   },
   npv: (rate: number, flows: readonly number[], o: Timing = {}): Working[] => { const { rows, total } = discountTable(rate, flows, o); return [{ ...work('Net present value', total, 'usdm', `Divide each flow by what $1 would grow to by then, and add them up. The first one is today, so it stays as it is.${o.mid ? ' The others come in over the year, so they count from the middle of it.' : ''}`), show: { type: 'table', head: ['', 'Cash', 'Years away', 'Factor', 'Worth today'], rows: rows.map((r, i) => [i ? `Year ${i}` : 'Today', fine(r.flow), num(r.t, 1), num(r.factor, 4), fine(r.value)]) } }]; },

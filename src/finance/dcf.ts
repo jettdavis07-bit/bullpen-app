@@ -10,7 +10,7 @@ import { daysBetween, isDay, type Day } from '~/core/time';
 import { bridgeBack, claimWords, land, shareStep, toPrice, type Bridge, type Claims } from './bridge';
 import type { Solved, Stack } from './dilution';
 import { $, A, pct } from './events/words';
-import { allFinite, growthFactor, need, num, plus, times, work, type Working } from './tvm';
+import { allFinite, growthFactor, need, num, outgrows, plus, times, work, type Working } from './tvm';
 import type { Year } from './types';
 
 // ------------------------------------------------------------------------------------------------ the forecast
@@ -222,7 +222,7 @@ function nextYear(i: DcfInput, flows: readonly number[], lines: readonly (FlowYe
 const checkRate = (rate: number): void => need(rate > 0 && rate <= 1, 'The discount rate has to be above 0% and no more than 100%.');
 const checkGrowth = (g: number, rate: number): void => {
   need(g > -1, 'Cash flow cannot shrink by more than all of it.');
-  need(g < rate, `Growing ${pct(g)} forever needs a discount rate above that, and ${pct(rate)} is not. The value would have no end.`);
+  need(!outgrows(g, rate), `Growing ${pct(g)} forever needs a discount rate above that, and ${pct(rate)} is not. The value would have no end.`);
 };
 
 /** The whole valuation with no words. Quick enough for a table or a slider. */
@@ -240,7 +240,7 @@ export function valueDcf(i: DcfInput): DcfValue {
   };
 
   let byGrowth: TerminalCase | null = null, byMultiple: TerminalCase | null = null, normalYear: FlowYear | null = null;
-  if (tv.growth !== undefined && !(tv.use === 'multiple' && tv.growth >= rate)) {
+  if (tv.growth !== undefined && !(tv.use === 'multiple' && outgrows(tv.growth, rate))) {
     checkGrowth(tv.growth, rate);
     const next = nextYear(i, flows, lines, tv.growth), value = next.flow / (rate - tv.growth);
     normalYear = next.lines;
@@ -263,24 +263,35 @@ export function valueDcf(i: DcfInput): DcfValue {
 
 const root = (rate: number, t: number): string => `(1 + ${pct(rate)})^${num(t, 2)}`;
 const pace = (g: number): string => (g === 0 ? 'stays level' : `${g > 0 ? 'grows' : 'shrinks'} ${pct(Math.abs(g))} a year`);
+/** What cash that goes on forever is divided by: "(10% - 3%)", "(10% + 2%)" when it shrinks, and "10%" when it stays level. */
+const under = (rate: number, g: number): string => (g ? `(${plus([rate, -g], pct)})` : pct(rate));
+/** What the multiple is of, and that figure in the last year. Undefined when nobody gave it. */
+const NAMES = { ebitda: 'EBITDA', ebit: 'EBIT', revenue: 'revenue' } as const;
+const multiplied = ({ terminal: tv }: DcfInput, end: DcfYear): number | undefined => tv.metric ?? end.lines?.[tv.of ?? 'ebitda'];
+/** Why the value by growth is brought back the way it is. In a forecast of part of one year, that value stands half a year before the end, which can be before today. */
+function backByGrowth(i: DcfInput, count: number, t: number): string {
+  if (!i.mid) return 'Bring it back to today with the last year’s factor.';
+  if (count > 1 || (i.stub ?? 1) === 1) return 'Bring it back to today. Cash comes in through the year, so it uses the last year’s mid-year factor.';
+  return `Bring it back to today. Cash comes in through the year, so this value stands half a year before the end of year 1.${Math.abs(t) < 0.005 ? ' That is today, so nothing changes.' : t < 0 ? ' That is behind us already, so it grows until today.' : ''}`;
+}
 
 /** The whole valuation with its working, its bridge and its warnings. */
 export function runDcf(i: DcfInput): DcfResult {
-  const v = valueDcf(i), { claims = {}, terminal: tv, rate } = i, n = v.years.length, end = last(v.years), name = { ebitda: 'EBITDA', ebit: 'EBIT', revenue: 'revenue' }[tv.of ?? 'ebitda'];
+  const v = valueDcf(i), { claims = {}, terminal: tv, rate } = i, n = v.years.length, end = last(v.years), name = NAMES[tv.of ?? 'ebitda'];
   const landed = i.stack ? toPrice(v.ev, claims, i.stack) : null, bridge = landed?.bridge ?? bridgeBack(v.ev, claims);
-  const metric = tv.metric ?? end.lines?.[tv.of ?? 'ebitda'], g = v.byGrowth, m = v.byMultiple, start = v.normalYear ? v.normalYear.flow : end.flow * (1 + (tv.growth ?? 0));
+  const metric = multiplied(i, end), g = v.byGrowth, m = v.byMultiple, start = v.normalYear ? v.normalYear.flow : end.flow * (1 + (tv.growth ?? 0));
   const used = tv.use === 'growth' ? [g!] : tv.use === 'multiple' ? [m!] : [g, m].filter((c) => c !== null);
   const steps: Working[] = [
     { ...work('Forecast years', v.forecastPresent, 'usdm', `${n === 1 ? `Discount the free cash flow of year 1 at ${pct(rate)}.` : `Discount each year’s free cash flow at ${pct(rate)} and add up the results.`}${i.stub !== undefined && i.stub < 1 ? ` Only ${pct(i.stub)} of the first year is still ahead, so only that part of its cash counts.` : ''}`, `${n <= 6 ? plus(v.years.map((y) => y.present)) : `"${n} years of cash flow, discounted"`}${n === 1 ? '' : ` = ${$(v.forecastPresent)}`}`), show: dcfTable(v) },
     ...(g && used.includes(g) ? [
-      work('Terminal value, by growth', g.value, 'usdm', `After year ${n}, cash flow ${pace(tv.growth!)} forever, and the first one is ${$(start)}. Divide it by the discount rate less the growth.`, `${$(start)} / (${pct(rate)} - ${pct(tv.growth!)}) = ${$(g.value)}`),
-      work('Its value today', g.present, 'usdm', i.mid ? 'Bring it back to today. Cash comes in through the year, so it uses the last year’s mid-year factor.' : 'Bring it back to today with the last year’s factor.', `${$(g.value)} / ${root(rate, g.t)} = ${$(g.present)}`),
+      work('Terminal value, by growth', g.value, 'usdm', `After year ${n}, cash flow ${pace(tv.growth!)} forever${v.normalYear ? `. The first of those years was made a normal one on purpose, so its ${$(start)} does not follow from year ${n}` : `, and the first one is ${$(start)}`}. Divide it by the discount rate${tv.growth ? ` ${tv.growth > 0 ? 'less the growth' : 'plus the pace at which it shrinks'}` : ''}.`, `${$(start)} / ${under(rate, tv.growth!)} = ${$(g.value)}`),
+      work('Its value today', g.present, 'usdm', backByGrowth(i, n, g.t), `${$(g.value)} / ${root(rate, g.t)} = ${$(g.present)}`),
     ] : []),
     ...(m && used.includes(m) ? [
       work('Terminal value, by multiple', m.value, 'usdm', `Suppose the business is sold at the end of year ${n} for ${times(tv.multiple!)} that year’s ${name}.`, `${times(tv.multiple!)} * ${$(metric!)} = ${$(m.value)}`),
       work('Its value today', m.present, 'usdm', i.mid ? 'Bring it back to today. A sale happens on one day at the end of the year, so it is discounted from there even with mid-year cash flows.' : 'Bring it back to today with the last year’s factor.', `${$(m.value)} / ${root(rate, m.t)} = ${$(m.present)}`),
     ] : []),
-    work('Enterprise value', v.ev, 'usdm', used.length > 1 ? 'Average the two terminal values and add the forecast years.' : 'Add the two parts. This is what the business is worth to everyone who paid for it.', used.length > 1 ? `${$(v.forecastPresent)} + (${$(g!.present)} + ${$(m!.present)}) / 2 = ${$(v.ev)}` : `${$(v.forecastPresent)} ${v.terminalPresent < 0 ? '-' : '+'} ${$(Math.abs(v.terminalPresent))} = ${$(v.ev)}`),
+    work('Enterprise value', v.ev, 'usdm', used.length > 1 ? 'Average the two terminal values and add the forecast years.' : 'Add the two parts. This is what the business is worth to everyone who paid for it.', used.length > 1 ? `${$(v.forecastPresent)} + (${plus([g!.present, m!.present])}) / 2 = ${$(v.ev)}` : `${$(v.forecastPresent)} ${v.terminalPresent < 0 ? '-' : '+'} ${$(Math.abs(v.terminalPresent))} = ${$(v.ev)}`),
     ...(bridge.steps.length > 2 ? [work('Equity value', v.equity, 'usdm', 'Take off what is owed to everyone who is paid before shareholders. Add the cash and anything else that is not part of the business.', `${$(v.ev)} ${claimWords(claims, i.stack, v.price)} = ${$(v.equity)}`)] : []),
     ...(landed ? [shareStep(v.equity, landed.price, i.stack!)] : []),
   ];
@@ -295,18 +306,22 @@ const HEAVY = 0.85, THIN = 0.03, STILL_FAST = 0.05, APART = 0.25;
 
 /** What a careful reader would question, most serious first. */
 export function warningsOf(i: DcfInput, v: DcfValue): Warning[] {
-  const { terminal: tv, rate } = i, end = last(v.years), l = v.normalYear ?? end.lines, first = v.years[0].lines, g = v.byGrowth, m = v.byMultiple, n = v.years.length, out: Warning[] = [];
+  const { terminal: tv, rate } = i, end = last(v.years), l = v.normalYear ?? end.lines, first = v.years[0].lines, g = v.byGrowth, m = v.byMultiple, n = v.years.length, metric = multiplied(i, end), loss = metric !== undefined && metric <= 0, out: Warning[] = [];
   const say = (id: string, when: boolean, words: () => Rich) => { if (when) out.push({ id, say: words() }); };
-  say('no-equity', v.equity <= 0, () => 'The claims ahead of the shareholders are worth more than the business. On these numbers the shares are worth nothing.');
-  say('last-flow', !!g && g.value <= 0, () => `Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value. Forecast further out, or use a multiple.`);
+  const none = 1e-9 * Math.max(1, Math.abs(v.ev)); // a computer can leave a hair of a dollar where there is nothing
+  say('no-equity', v.equity <= none, () => (v.ev <= 0 ? `On these numbers the business itself is worth ${v.ev < 0 ? 'less than ' : ''}nothing, before anybody with a claim on it is paid. The shares are worth nothing.`
+    : `The claims ahead of the shareholders ${v.equity < -none ? 'are worth more than the business' : 'take all that the business is worth'}. On these numbers the shares are worth nothing.`));
+  say('last-flow', !!g && g.value <= 0, () => `${v.normalYear ? `The normal year after the forecast ${g!.value < 0 ? 'loses' : 'brings in no'} cash` : g!.value < 0 ? 'Free cash flow is still below zero when the forecast ends' : 'The last year of the forecast brings in no cash'}, so a growth rate cannot give it a value. ${v.normalYear ? 'Look again at what a normal year is.' : `Forecast further out${loss ? '' : ', or use a multiple'}.`}`);
+  say('multiple-of-a-loss', !!m && loss, () => `The last year’s ${NAMES[tv.of ?? 'ebitda']} is ${$(metric!)}, and a multiple only says something about a profit. Bankers write NM there, for not meaningful. Forecast further out, until there is a profit to multiply.`);
   say('growth-above-economy', (tv.growth ?? 0) > ECONOMY, () => `Growing ${pct(tv.growth!)} a year forever is faster than the economy can be expected to grow. In the end the company would be bigger than the economy.`);
   say('multiple-means-growth', !!m && m.growth !== null && m.growth > ECONOMY, () => `Selling at ${times(tv.multiple!)} only makes sense if cash flow then grows ${pct(m!.growth!)} a year forever. That is faster than the economy can be expected to grow.`);
-  say('multiple-means-shrinking', !!m && m.growth !== null && m.growth < 0, () => `Selling at ${times(tv.multiple!)} means cash flow then shrinks ${pct(-m!.growth!)} a year forever. That is a low multiple for a healthy business.`);
-  say('methods-apart', !!g && !!m && g.value > 0 && g.multiple !== null && m.ev > 0 && Math.abs(g.ev / m.ev - 1) > APART, () => `The two terminal values do not agree. Growing ${pct(tv.growth!)} forever is like selling at ${times(g!.multiple!)}, and you used ${times(tv.multiple!)}. At least one of them needs another look.`);
-  say('terminal-heavy', v.terminalShare !== null && v.terminalShare > HEAVY && v.terminalShare <= 1, () => `The terminal value is ${pct(Math.round(v.terminalShare! * 100) / 100)} of the total. Nearly all of the answer rests on what happens after year ${n}.`);
+  say('multiple-means-shrinking', !!m && m.growth !== null && m.growth < 0, () => `Selling at ${times(tv.multiple!)} means cash flow then ${pct(m!.growth!) === '0%' ? 'never grows again' : `shrinks ${pct(-m!.growth!)} a year forever`}. That is a low multiple for a healthy business.`);
+  say('methods-apart', !!g && !!m && g.value > 0 && g.multiple !== null && m.ev > 0 && Math.abs(g.ev / m.ev - 1) > APART, () => `The two terminal values do not agree. Growing ${pct(tv.growth!)} forever is like selling at ${times(g!.multiple!)}, and ${tv.use === 'growth' ? 'the multiple to compare it with is' : 'you used'} ${times(tv.multiple!)}. At least one of them needs another look.`);
+  say('terminal-heavy', v.terminalShare !== null && v.terminalShare > HEAVY && v.terminalShare <= 1, () => `The terminal value is ${v.terminalShare! > 0.995 ? 'more than 99%' : pct(Math.round(v.terminalShare! * 100) / 100)} of the total. Nearly all of the answer rests on what happens after year ${n}.`);
   say('terminal-everything', v.terminalShare !== null && v.terminalShare > 1, () => `The terminal value is more than all of the total, because the forecast years lose cash. The whole answer rests on what happens after year ${n}.`);
-  say('thin-gap', tv.growth !== undefined && tv.use !== 'multiple' && rate - tv.growth < THIN, () => { const points = num((rate - tv.growth!) * 100, 1); return `The discount rate is only ${points} ${points === '1' ? 'point' : 'points'} above the growth rate. A small change in either one moves the value a lot.`; });
-  say('capex-below-da', !!l && l.capex < l.da * 0.999, () => `In ${v.normalYear ? 'the normal year' : 'the last year'} the company spends ${$(l!.capex)} on equipment and counts ${$(l!.da)} of D&A. It cannot use things up faster than it replaces them forever. The exception is amortization from past deals, which never needs replacing.`);
+  say('thin-gap', tv.growth !== undefined && tv.use !== 'multiple' && rate - tv.growth < THIN, () => { const points = num((rate - tv.growth!) * 100, 1); return `The discount rate is ${points === '0' ? 'less than a tenth of a point' : `only ${points} ${points === '1' ? 'point' : 'points'}`} above the growth rate. A small change in either one moves the value a lot.`; });
+  // A company that shrinks forever does spend less than it uses up. That is how it shrinks.
+  say('capex-below-da', !!l && l.capex < l.da * 0.999 && !(tv.use !== 'multiple' && (tv.growth ?? 0) < 0), () => `In ${v.normalYear ? 'the normal year' : 'the last year'} the company spends ${$(l!.capex)} on equipment and counts ${$(l!.da)} of D&A. It cannot use things up faster than it replaces them forever. The exception is amortization from past deals, which never needs replacing.`);
   say('still-growing-fast', tv.growth !== undefined && n > 1 && !!end.lines && end.lines.revenue / v.years[n - 2].lines!.revenue - 1 - tv.growth > STILL_FAST, () => `Revenue still grows ${pct(end.lines!.revenue / v.years[n - 2].lines!.revenue - 1)} in the last year and then drops to ${pct(tv.growth!)} forever. A longer forecast would let it slow down on the way.`);
   say('margin-climbs', !!first && !!end.lines && end.lines.ebit / end.lines.revenue - first.ebit / first.revenue > 0.08, () => `The EBIT margin climbs from ${pct(first!.ebit / first!.revenue)} to ${pct(end.lines!.ebit / end.lines!.revenue)}. Be ready to say what makes that happen.`);
   return out;
@@ -346,9 +361,10 @@ export const DCF_VARS: Record<DcfVar, { name: string; unit: Unit; adds: boolean 
   capex: { name: 'Capital spending, change each year', unit: 'pct', adds: true },
   workingCapital: { name: 'Working capital, change each year', unit: 'pct', adds: true },
 };
-/** The same valuation with one thing changed. */
+/** The same valuation with one thing changed. What is added to every year is added to the normal year too, because that one stands for all the years after the forecast. */
 export function withVar(i: DcfInput, id: DcfVar, x: number): DcfInput {
   const { name } = DCF_VARS[id], tv = i.terminal, more = (xs: readonly number[]) => xs.map((y) => y + x);
+  const after = (key: 'margin' | 'capex' | 'workingCapital'): Terminal => { const now = tv.normal?.[key]; return now === undefined ? tv : { ...tv, normal: { ...tv.normal, [key]: now + x } }; };
   if (id === 'rate') return { ...i, rate: x };
   if (id === 'terminalGrowth') { need(tv.growth !== undefined, 'This valuation has no growth forever to change.'); return { ...i, terminal: { ...tv, growth: x } }; }
   if (id === 'terminalMultiple') { need(tv.multiple !== undefined, 'This valuation has no exit multiple to change.'); return { ...i, terminal: { ...tv, multiple: x } }; }
@@ -356,17 +372,17 @@ export function withVar(i: DcfInput, id: DcfVar, x: number): DcfInput {
   const f = i.forecast;
   if (id === 'tax') return { ...i, forecast: { ...f, tax: x } };
   if (id === 'growth') return { ...i, forecast: { ...f, growth: more(f.growth) } };
-  if (id === 'capex') return { ...i, forecast: { ...f, capex: more(f.capex) } };
-  if (id === 'margin') return { ...i, forecast: f.ebitMargin ? { ...f, ebitMargin: more(f.ebitMargin) } : { ...f, ebitdaMargin: more(f.ebitdaMargin!) } };
+  if (id === 'capex') return { ...i, terminal: after('capex'), forecast: { ...f, capex: more(f.capex) } };
+  if (id === 'margin') return { ...i, terminal: after('margin'), forecast: f.ebitMargin ? { ...f, ebitMargin: more(f.ebitMargin) } : { ...f, ebitdaMargin: more(f.ebitdaMargin!) } };
   need(!isDays(f.workingCapital), 'Working capital is worked out from days here, so change the days.');
-  return { ...i, forecast: { ...f, workingCapital: more(f.workingCapital) } };
+  return { ...i, terminal: after('workingCapital'), forecast: { ...f, workingCapital: more(f.workingCapital) } };
 }
 
 export type DcfOutput = 'price' | 'equity' | 'ev';
 const OUTPUT_UNIT: Record<DcfOutput, Unit> = { price: 'ps', equity: 'usdm', ev: 'usdm' };
 const outputOf = (i: DcfInput, of?: DcfOutput): DcfOutput => { const o = of ?? (i.stack ? 'price' : 'ev'); need(o !== 'price' || !!i.stack, 'A price needs a share count.'); return o; };
 /** One cell. Null where growth forever is at or above the discount rate, so there is no answer. */
-const cell = (i: DcfInput, of: DcfOutput): number | null => (i.terminal.use !== 'multiple' && i.terminal.growth !== undefined && i.terminal.growth >= i.rate ? null : valueDcf(i)[of]);
+const cell = (i: DcfInput, of: DcfOutput): number | null => (i.terminal.use !== 'multiple' && i.terminal.growth !== undefined && outgrows(i.terminal.growth, i.rate) ? null : valueDcf(i)[of]);
 const nowAt = (i: DcfInput, id: DcfVar): number => (id === 'rate' ? i.rate : id === 'terminalGrowth' ? i.terminal.growth! : id === 'terminalMultiple' ? i.terminal.multiple! : id === 'tax' && isDrivers(i.forecast) ? i.forecast.tax : 0);
 
 export interface Grid {
@@ -405,7 +421,7 @@ export interface Swing {
 export function tornado(i: DcfInput, ranges: readonly { id: DcfVar; from: number; to: number }[], of?: DcfOutput): { of: DcfOutput; base: number; rows: Swing[] } {
   const o = outputOf(i, of), value = (id: DcfVar, input: number) => { const v = cell(withVar(i, id, input), o); need(v !== null, `${DCF_VARS[id].name} cannot reach ${fmt(input, DCF_VARS[id].unit, { trim: true })} here, because growth forever has to stay below the discount rate.`); return { input, value: v }; };
   const rows = ranges.map((r): Swing => { const from = value(r.id, r.from), to = value(r.id, r.to), low = Math.min(from.value, to.value), high = Math.max(from.value, to.value); return { id: r.id, label: DCF_VARS[r.id].name, from, to, low, high, swing: high - low }; });
-  return { of: o, base: cell(i, o)!, rows: rows.sort((x, y) => y.swing - x.swing) };
+  return { of: o, base: valueDcf(i)[o]!, rows: rows.sort((x, y) => y.swing - x.swing) };
 }
 /** The same as bars around the answer. */
 export const tornadoChart = (t: ReturnType<typeof tornado>, title?: string): ChartSpec => ({
@@ -426,17 +442,25 @@ interface WithDebt extends Pick<DcfInput, 'forecast' | 'mid' | 'stack'> {
   /** Everything in the bridge except the debt in `debt`. */
   claims?: Omit<Claims, 'debt'>;
 }
-export interface DebtYear { year: number; opening: number; closing: number; interest: number; /** Tax saved, because interest is deductible. */ shield: number; /** Borrowed, less repaid. */ borrowed: number }
+export interface DebtYear { year: number; opening: number; closing: number; interest: number; /** Tax saved, because interest is deductible. Never more than there was to pay. */ shield: number; /** Borrowed, less repaid. */ borrowed: number }
 function taxOf(i: WithDebt): number {
   const tax = i.tax ?? (isDrivers(i.forecast) ? i.forecast.tax : NaN);
   need(tax >= 0 && tax < 1, 'Give a tax rate, from 0% to under 100%.');
   return tax;
 }
-function debtYears(i: WithDebt, count: number): DebtYear[] {
+type Lines = readonly (FlowYear | null)[];
+/** The tax that interest saves in a year with this EBIT. A year without a profit has no tax to save. Plain cash flows do not say what EBIT is, so there all of the interest counts. */
+const saved = (interest: number, ebit: number | undefined, tax: number): number => tax * (ebit === undefined ? interest : Math.max(0, Math.min(interest, ebit)));
+/** What has to be said when interest saves less than its share of the tax, or would in real life. */
+function shieldNote(debts: readonly DebtYear[], lines: Lines, tax: number): string {
+  const short = debts.some((d) => d.shield < d.interest * tax - 1e-9), over = debts.some((d, k) => d.shield > 0 && lines[k] !== null && d.interest > 0.3 * lines[k]!.ebitda);
+  return `${short ? ' In a year when profit is smaller than interest, the interest saves only the tax there was to pay.' : ''}${over ? ' In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller.' : ''}`;
+}
+function debtYears(i: WithDebt, lines: Lines): DebtYear[] {
   need(i.debt.length > 0 && allFinite(...i.debt) && i.debt.every((d) => d >= 0), 'Give the debt today, and at the end of each year if it changes.');
   need(i.interestRate >= 0 && i.interestRate < 1, 'An interest rate runs from 0% to under 100%.');
   const tax = taxOf(i);
-  return Array.from({ length: count }, (_, k) => { const opening = at(i.debt, k), closing = at(i.debt, k + 1), interest = opening * i.interestRate; return { year: k + 1, opening, closing, interest, shield: interest * tax, borrowed: closing - opening }; });
+  return lines.map((l, k) => { const opening = at(i.debt, k), closing = at(i.debt, k + 1), interest = opening * i.interestRate; return { year: k + 1, opening, closing, interest, shield: saved(interest, l?.ebit, tax), borrowed: closing - opening }; });
 }
 
 export interface LeveredInput extends WithDebt { costOfEquity: number }
@@ -448,15 +472,15 @@ export interface LeveredResult { years: LeveredYear[]; forecastPresent: number; 
  * After the forecast, debt grows as fast as the business does.
  */
 export function leveredDcf(i: LeveredInput): LeveredResult {
-  const { flows } = read(i.forecast), { costOfEquity: ke, growth: g, mid = false } = i, slots = calendar(flows.length, mid, 1), debts = debtYears(i, flows.length);
+  const { flows, lines } = read(i.forecast), { costOfEquity: ke, growth: g, mid = false } = i, slots = calendar(flows.length, mid, 1), debts = debtYears(i, lines), tax = taxOf(i), ebit = last(lines)?.ebit;
   checkRate(ke);
   checkGrowth(g, ke);
   const years = slots.map((s, k): LeveredYear => { const d = debts[k], factor = 1 / growthFactor(ke, s.t), flow = flows[k] - d.interest + d.shield + d.borrowed; return { ...d, unlevered: flows[k], flow, t: s.t, factor, present: flow * factor }; });
-  const owed = last(debts).closing, cost = owed * i.interestRate * (1 - taxOf(i)), next = last(flows) * (1 + g) - cost + g * owed, value = next / (ke - g), present = value * last(years).factor, forecastPresent = sum(years.map((y) => y.present));
+  const owed = last(debts).closing, interest = owed * i.interestRate, cost = interest - saved(interest, ebit === undefined ? ebit : ebit * (1 + g), tax), next = last(flows) * (1 + g) - cost + g * owed, value = next / (ke - g), present = value * last(years).factor, forecastPresent = sum(years.map((y) => y.present));
   const rest = i.claims ?? {}, ours = forecastPresent + present, { equity, price } = land(ours, rest, i.stack), shown = claimWords(rest, i.stack, price), bond = shown !== claimWords(rest);
   return { years, forecastPresent, terminal: { flow: next, value, present }, equity, price, steps: [
-    work('Cash to shareholders', forecastPresent, 'usdm', `Start each year from free cash flow. Take off interest after tax and add what was borrowed, less what was repaid. Discount at the ${pct(ke)} cost of equity.`, years.length <= 6 ? `${plus(years.map((y) => y.present))}${years.length > 1 ? ` = ${$(forecastPresent)}` : ''}` : undefined),
-    work('Terminal value', value, 'usdm', `The year after, ${$(next)} reaches shareholders, and it ${pace(g)} from there.${owed ? ' Debt moves with it.' : ''}`, `${$(next)} / (${pct(ke)} - ${pct(g)}) = ${$(value)}`),
+    work('Cash to shareholders', forecastPresent, 'usdm', `Start each year from free cash flow. Take off interest after tax and add what was borrowed, less what was repaid.${shieldNote(debts, lines, tax)} Discount at the ${pct(ke)} cost of equity.`, years.length <= 6 ? `${plus(years.map((y) => y.present))}${years.length > 1 ? ` = ${$(forecastPresent)}` : ''}` : undefined),
+    work('Terminal value', value, 'usdm', `The year after, ${$(next)} reaches shareholders, and it ${pace(g)} from there.${owed ? ' Debt moves with it.' : ''}`, `${$(next)} / ${under(ke, g)} = ${$(value)}`),
     work('Its value today', present, 'usdm', 'Bring it back to today with the last year’s factor.', `${$(value)} / ${root(ke, last(years).t)} = ${$(present)}`),
     work('Equity value', equity, 'usdm', !shown ? 'Add the two parts. Lenders have already been paid out of the cash flows, so no debt comes off.' : `Add the two parts, then the items that never went through the cash flows. ${bond ? 'The convertible bond is one of them, because nobody would convert it at this price. The other lenders have already been paid, so their debt does not come off.' : 'Lenders have already been paid, so no debt comes off.'}`, `${$(forecastPresent)} ${present < 0 ? '-' : '+'} ${$(Math.abs(present))}${shown ? ` ${shown}` : ''} = ${$(equity)}`),
     ...(i.stack ? [shareStep(equity, price!, i.stack)] : []),
@@ -481,18 +505,20 @@ export interface ApvResult { unlevered: DcfValue; shields: ShieldYear[]; /** Sav
 /** Adjusted present value: the business as if it had no debt, plus the tax that debt saves, less the harm it might do. */
 export function apv(i: ApvInput): ApvResult {
   const { unleveredCost: ru, interestRate, shieldRate = interestRate, debtGrowth = 0, distress, claims = {} } = i, unlevered = valueDcf({ forecast: i.forecast, rate: ru, mid: i.mid, terminal: { growth: i.growth } });
-  need(shieldRate > 0, 'The tax savings need a discount rate above zero.');
-  need(debtGrowth > -1 && debtGrowth < shieldRate, `Debt that grows ${pct(debtGrowth)} forever needs a rate above that to value its tax savings, and ${pct(shieldRate)} is not.`);
+  const { years } = unlevered, lines = years.map((y) => y.lines), tax = taxOf(i), debts = debtYears(i, lines), end = last(debts), saves = tax > 0 && interestRate > 0 && i.debt.some((d) => d > 0);
+  need(!saves || shieldRate > 0, 'The tax savings need a discount rate above zero.');
+  need(!saves || (debtGrowth > -1 && !outgrows(debtGrowth, shieldRate)), `Debt that grows ${pct(debtGrowth)} forever needs a rate above that to value its tax savings, and ${pct(shieldRate)} is not.`);
   need(!distress || (distress.chance >= 0 && distress.chance <= 1 && distress.cost >= 0), 'Trouble needs a chance between 0% and 100% and a cost of zero or more.');
-  const debts = debtYears(i, unlevered.years.length), shields = debts.map((d, k): ShieldYear => { const { t } = unlevered.years[k], factor = 1 / growthFactor(shieldRate, t); return { ...d, t, factor, present: d.shield * factor }; });
-  const later = (last(debts).closing * interestRate * taxOf(i)) / (shieldRate - debtGrowth), shieldAfter = later * last(shields).factor, shieldValue = sum(shields.map((s) => s.present)) + shieldAfter, harm = distress ? distress.chance * distress.cost : 0;
+  const shields = debts.map((d, k): ShieldYear => { const { t } = years[k], factor = 1 / growthFactor(shieldRate, t); return { ...d, t, factor, present: d.shield * factor }; });
+  const ebit = last(lines)?.ebit, later = saves ? saved(end.closing * interestRate, ebit === undefined ? ebit : ebit * (1 + i.growth), tax) / (shieldRate - debtGrowth) : 0, shieldAfter = later * last(shields).factor, shieldValue = sum(shields.map((s) => s.present)) + shieldAfter, harm = distress ? distress.chance * distress.cost : 0;
   const ev = unlevered.ev + shieldValue - harm, all: Claims = { ...claims, debt: at(i.debt, 0) }, { equity, price } = land(ev, all, i.stack), shown = claimWords(all, i.stack, price);
   return { unlevered, shields, shieldAfter, shieldValue, distress: harm, ev, equity, price, steps: [
     work('With no debt', unlevered.ev, 'usdm', `Value the business as if it had no debt, at the ${pct(ru)} its owners would want then.`, `${$(unlevered.forecastPresent)} ${unlevered.terminalPresent < 0 ? '-' : '+'} ${$(Math.abs(unlevered.terminalPresent))} = ${$(unlevered.ev)}`),
-    work('Tax savings', shieldValue, 'usdm', `Interest is deductible, so it saves ${pct(taxOf(i))} of itself in tax every year. Discount those savings at ${pct(shieldRate)}${shieldRate === ru ? ', because the debt moves with the business' : shieldRate === interestRate ? ', because they are about as safe as the debt' : ''}.`, `${$(sum(shields.map((s) => s.present)))} + ${$(shieldAfter)} = ${$(shieldValue)}`),
+    work('Tax savings', shieldValue, 'usdm', !saves ? (i.debt.some((d) => d > 0) ? 'Interest saves no tax here.' : 'There is no debt, so there is no interest and no tax to save.')
+      : `Interest is deductible, so it saves ${pct(tax)} of itself in tax every year.${shieldNote(debts, lines, tax)}${end.closing ? ` After the forecast the debt ${pace(debtGrowth)}.` : ''} Discount those savings at ${pct(shieldRate)}${shieldRate === ru ? (debtGrowth === i.growth ? ', because the debt moves with the business' : ', as if they were as risky as the business') : shieldRate === interestRate ? ', because they are about as safe as the debt' : ''}.`, saves ? `${$(sum(shields.map((s) => s.present)))} + ${$(shieldAfter)} = ${$(shieldValue)}` : undefined),
     ...(distress ? [work('Risk of trouble', -harm, 'usdm', `${A(pct(distress.chance))} chance of losing ${$(distress.cost)} costs ${$(harm)} today.`, `${pct(distress.chance)} * ${$(distress.cost)} = ${$(harm)}`)] : []),
     work('Enterprise value', ev, 'usdm', `Add ${distress ? 'the first two and take off the third' : 'the two together'}.`, `${$(unlevered.ev)} + ${$(shieldValue)}${distress ? ` - ${$(harm)}` : ''} = ${$(ev)}`),
-    work('Equity value', equity, 'usdm', 'Now the debt comes off, along with the rest of the bridge.', `${$(ev)}${shown ? ` ${shown}` : ''} = ${$(equity)}`),
+    work('Equity value', equity, 'usdm', i.debt[0] ? 'Now the debt comes off, along with the rest of the bridge.' : shown ? 'There is no debt to take off, so only the rest of the bridge is left.' : 'Nobody comes before the shareholders, so all of it is theirs.', shown ? `${$(ev)} ${shown} = ${$(equity)}` : undefined),
     ...(i.stack ? [shareStep(equity, price!, i.stack)] : []),
   ] };
 }

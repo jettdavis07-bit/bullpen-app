@@ -71,11 +71,11 @@ export const RULES: readonly { multiple: number; number: number; does: string }[
 
 /** How a multiple turns into a yearly return, line by line, with a rule of thumb to check it when there is one. */
 export function explainIrr(multiple: number, years: number): Working[] {
-  const exact = irrFrom(multiple, years), rule = RULES.find((r) => r.multiple === multiple), m = times(multiple), n = say(years, 'num');
+  const exact = irrFrom(multiple, years), rule = RULES.find((r) => r.multiple === multiple), m = times(multiple), n = say(years, 'num'), short = rule ? exact - rule.number / 100 / years : 0;
   return [
     work('What it means', multiple, 'x', `Growing at the same rate for ${say(years, 'years')} has to turn $1 into ${Number.isInteger(multiple) ? `$${multiple}` : ps(multiple)}.`, `(1 + IRR)^${n} = ${m}`),
     work('IRR', exact, 'pct', years === 1 ? 'With only one year, the gain is the return.' : `Undo the ${say(years, 'years')} of growth to get one year of it.`, years === 1 ? `${m} - 1 = ${rate(exact)}` : `${m}^(1//${n}) - 1 = ${rate(exact)}`),
-    ...(rule && years > 1 ? [work('Quick check', rule.number / 100 / years, 'pct', `Money ${rule.does} at about ${rule.number}% divided by the years.${exact > 0.12 ? ' That runs a little low at high returns.' : ''}`, `${rule.number}% // ${n} = ${rate(rule.number / 100 / years)}`)] : []),
+    ...(rule && years > 1 ? [work('Quick check', rule.number / 100 / years, 'pct', `Money ${rule.does} at about ${rule.number}% divided by the years.${short > 0.03 ? ` At a return this high it runs ${say(short * 100, 'num', 0)} points low.` : exact > 0.12 ? ' That runs a little low at high returns.' : ''}`, `${rule.number}% // ${n} = ${rate(rule.number / 100 / years)}`)] : []),
   ];
 }
 

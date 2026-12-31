@@ -59,10 +59,14 @@ describe('words with a number, a side or a reason in them', () => {
   const drivers = { revenue: 1000, years: 3, growth: [0.08, 0.06, 0.04], ebitMargin: [0.15], da: [0.04], capex: [0.06], workingCapital: [0.1], tax: 0.25 };
   it('in a cost of capital and a DCF', () => {
     const funding = wacc({ equity: 700, debt: 300, costOfEquity: 0.11, costOfDebt: 0.06, tax: 0.25 });
-    expect(funding.parts.find((p) => p.id === 'debt')!.why).toBe('Lenders put in 30% and charge 6%. Interest lowers the tax bill, so it really costs 4.5%.');
-    const save = (shieldRate?: number) => at(apv({ forecast: [100], tax: 0.25, debt: [400], interestRate: 0.05, growth: 0.02, unleveredCost: 0.1, shieldRate }), 'Tax savings');
+    expect(funding.parts.find((p) => p.id === 'debt')!.why).toBe('Debt is 30% of the value, and new lenders would charge 6%. Interest lowers the tax bill, so it really costs 4.5%.');
+    const untaxed = wacc({ equity: 700, debt: 300, costOfEquity: 0.11, costOfDebt: 0.06, tax: 0 }).steps[1];
+    expect([untaxed.say, untaxed.math]).toEqual(['Debt is 30% of the value, and new lenders would charge 6%. No tax is counted here, so that is what it costs.', '30% * 6% = 1.8%']);
+    const save = (shieldRate?: number, debtGrowth?: number) => at(apv({ forecast: [100], tax: 0.25, debt: [400], interestRate: 0.05, growth: 0.02, unleveredCost: 0.1, shieldRate, debtGrowth }), 'Tax savings');
     expect(save()).toMatch(/at 5%, because they are about as safe as the debt\.$/);
-    expect(save(0.1)).toMatch(/at 10%, because the debt moves with the business\.$/);
+    // The debt only moves with the business when it grows as fast as the business does.
+    expect(save(0.1, 0.02)).toMatch(/After the forecast the debt grows 2% a year\. Discount those savings at 10%, because the debt moves with the business\.$/);
+    expect(save(0.1)).toMatch(/After the forecast the debt stays level\. Discount those savings at 10%, as if they were as risky as the business\.$/);
     expect(save(0.07)).toMatch(/Discount those savings at 7%\.$/);
     const ev = (terminal: { growth?: number; multiple?: number }) => at(runDcf({ forecast: drivers, rate: 0.1, terminal }), 'Enterprise value');
     expect(ev({ growth: 0.02, multiple: 8 })).toMatch(/^Average the two terminal values/);

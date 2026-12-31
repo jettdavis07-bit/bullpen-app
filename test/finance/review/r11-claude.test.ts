@@ -686,50 +686,50 @@ describe('mistakes: each of these fails until the engine is put right', () => {
 
   // The weights are market values. Bonds sold for $1,000m and now worth $820m are 40% of the value, but lenders put in $1,000m, and nobody "charges 7%" on it: the 7% is what new lenders would ask.
   // Right: "Equity is 60% of the value, and shareholders want 11%." "Debt is 40% of the value, and new lenders would charge 7%. Interest lowers the tax bill, so it really costs 5.25%."
-  it.fails('wacc: a share of the market value is not a share of what was put in', () => {
+  it('wacc: a share of the market value is not a share of what was put in', () => {
     for (const s of wacc({ equity: 1230, debt: 820, costOfEquity: 0.11, costOfDebt: 0.07, tax: 0.25 }).steps) expect(words(s.say)).not.toMatch(/put in|put money in/);
   });
 
   const start: OwnDrivers = { revenue: 200, years: 4, growth: [0.4, 0.3, 0.2, 0.1], ebitMargin: [-0.2, -0.05, 0.02, 0.15], da: [0.04], capex: [0.05], workingCapital: [0.1], tax: 0.25 }, young = { forecast: start, debt: [300], interestRate: 0.08, growth: 0.03 };
   // EBIT is -56, -18.2, 8.7 and 72.1, so the tax bill without debt is 0, 0, 2.2 and 18.0. Interest of 24 can save 0, 0, 2.2 and 6. The engine says 6 every year.
-  it.fails('apv: interest saves no tax in a year without a tax bill', () => {
+  it('apv: interest saves no tax in a year without a tax bill', () => {
     const r = apv({ ...young, unleveredCost: 0.12 });
     ownProject(start).forEach((y, j) => expect(r.shields[j].shield).toBeCloseTo(ownSaving(y.ebit, 24, 0.25), 6));
   });
   // Shareholders lose the full 24 of interest in year 1: -66.8 - 24 = -90.8. The engine gives 6 of it back and says -84.8.
-  it.fails('leveredDcf: the same', () => { expect(leveredDcf({ ...young, costOfEquity: 0.15 }).years[0].flow).toBeCloseTo(ownProject(start)[0].flow - 24, 6); });
+  it('leveredDcf: the same', () => { expect(leveredDcf({ ...young, costOfEquity: 0.15 }).years[0].flow).toBeCloseTo(ownProject(start)[0].flow - 24, 6); });
   // Interest of 225 on EBIT of 220.5: the bill was 55.1, so no more than that can be saved. The engine saves 56.25.
-  it.fails('apv: interest cannot save more tax than there was to pay', () => {
+  it('apv: interest cannot save more tax than there was to pay', () => {
     const forecast: OwnDrivers = { revenue: 1000, years: 5, growth: [0.05], ebitdaMargin: [0.25], da: [0.04], capex: [0.05], workingCapital: [0.1], tax: 0.25 };
     expect(apv({ forecast, debt: [2500], interestRate: 0.09, growth: 0.03, unleveredCost: 0.1 }).shields[0].shield).toBeLessThanOrEqual(ownProject(forecast)[0].taxes + 1e-9);
   });
 
   // The debt is $400m today and stays $400m forever, while the business grows 2% a year. It says "at 10%, because the debt moves with the business", and values the savings at $60m. Debt that did move would save $71.3m.
-  it.fails('apv: the debt does not move with the business when it stays level', () => {
+  it('apv: the debt does not move with the business when it stays level', () => {
     const r = apv({ forecast: [100, 105, 110], debt: [400], interestRate: 0.06, tax: 0.25, growth: 0.02, unleveredCost: 0.1, shieldRate: 0.1 });
     expect(r.shieldValue).toBeCloseTo(ownShields({ years: 3, debt: [400], interestRate: 0.06, tax: 0.25, shieldRate: 0.1, debtGrowth: 0 }), 6);
     expect(step(r.steps, 'Tax savings').say).not.toMatch(/the debt moves with the business/);
   });
 
   // 5% less two steps of 1% is 3.0000000000000002% to a computer. 3% against 3% has no answer, and the table writes 27,983,531,665,214,730,000.
-  it.fails('sensitivity: a rate equal to the growth has no value, however it was worked out', () => { expect(sensitivity({ forecast: [100, 100], rate: 0.05, terminal: { growth: 0.02 } }, 'rate', [0.05, 0.04, 0.05 - 0.01 * 2], 'terminalGrowth', [0.02, 0.03], 'ev').values[2][1]).toBeNull(); });
-  it.fails('perpetuity: the same', () => { expect(refuses(() => perpetuity(100, 0.05 - 0.01 * 2, { growth: 0.03 }))).toBe(true); });
+  it('sensitivity: a rate equal to the growth has no value, however it was worked out', () => { expect(sensitivity({ forecast: [100, 100], rate: 0.05, terminal: { growth: 0.02 } }, 'rate', [0.05, 0.04, 0.05 - 0.01 * 2], 'terminalGrowth', [0.02, 0.03], 'ev').values[2][1]).toBeNull(); });
+  it('perpetuity: the same', () => { expect(refuses(() => perpetuity(100, 0.05 - 0.01 * 2, { growth: 0.03 }))).toBe(true); });
   // Prints "$100m / (7% - 7%) = $7,205,759,403,792,807,000m". The number itself, 10 payments of 100 / 1.07, is right.
-  it.fails('working.annuity: the same', () => { for (const s of working.annuity(100, 0.07, 10, { growth: 0.06999999999999999 })) expect(s.math).not.toContain('(7% - 7%)'); });
+  it('working.annuity: the same', () => { for (const s of working.annuity(100, 0.07, 10, { growth: 0.06999999999999999 })) expect(s.math).not.toContain('(7% - 7%)'); });
 
   // Without tax, and with lenders who never ask for more, the mix makes no difference: 8% everywhere. It says "bottoms out at 8% with 20% debt, and is back up to 8% at 90%".
-  it.fails('waccCurve: a flat line has no bottom', () => { expect(words(waccCurve({ riskFree: 0.04, premium: 0.05, unleveredBeta: 0.8, tax: 0, spread: () => 0 }).say)).not.toMatch(/bottom/); });
+  it('waccCurve: a flat line has no bottom', () => { expect(words(waccCurve({ riskFree: 0.04, premium: 0.05, unleveredBeta: 0.8, tax: 0, spread: () => 0 }).say)).not.toMatch(/bottom/); });
   // 9.00% with no debt, 8.69% at 30%, 8.74% at 40%. Debt helps this company; the list only starts past the best point.
-  it.fails('waccCurve: a list that starts with debt cannot say that debt never helps', () => {
+  it('waccCurve: a list that starts with debt cannot say that debt never helps', () => {
     const c = { riskFree: 0.04, premium: 0.05, unleveredBeta: 1, tax: 0.25 };
     expect(waccCurve({ ...c, debtShares: [0.4] }).points[0].wacc).toBeLessThan(waccCurve({ ...c, debtShares: [0] }).points[0].wacc);
     expect(words(waccCurve({ ...c, debtShares: [0.4, 0.5, 0.6] }).say)).not.toMatch(/never helps/);
   });
   // It says "is back up to 9% at 0%": the last of the list is not the most debt.
-  it.fails('waccCurve: a list in another order', () => { expect(words(waccCurve({ riskFree: 0.04, premium: 0.05, unleveredBeta: 1, tax: 0.25, debtShares: [0.6, 0.3, 0] }).say)).not.toMatch(/back up to 9% at 0%/); });
+  it('waccCurve: a list in another order', () => { expect(words(waccCurve({ riskFree: 0.04, premium: 0.05, unleveredBeta: 1, tax: 0.25, debtShares: [0.6, 0.3, 0] }).say)).not.toMatch(/back up to 9% at 0%/); });
 
   // Two points of margin in every year: with the normal year left as it is the value moves by 131, and by 456 when it moves along. Beside the rate, both growth rates and capital spending it drops from second place to last.
-  it.fails('tornado: "change each year" has to reach the normal year, which stands for all the years after', () => {
+  it('tornado: "change each year" has to reach the normal year, which stands for all the years after', () => {
     const plainly = (normal: OwnTerminal['normal']): DcfInput => ({ forecast: { revenue: 1000, years: 5, growth: [0.05], ebitMargin: [0.2], da: [0.04], capex: [0.045], workingCapital: [0.1], tax: 0.25 }, rate: 0.1, terminal: { growth: 0.025, normal } }), move = (i: DcfInput) => tornado(i, [{ id: 'margin', from: -0.02, to: 0.02 }]).rows[0].swing;
     // The same company twice: once the normal year takes over the last year's margin, once it gives the same 20% itself.
     expect(valueDcf(plainly({ margin: 0.2 })).ev).toBeCloseTo(valueDcf(plainly({ da: 0.04 })).ev, 6);
@@ -737,40 +737,40 @@ describe('mistakes: each of these fails until the engine is put right', () => {
   });
 
   // There are no claims here at all. Right: the business itself is worth less than nothing.
-  it.fails('warnings: no claims, so they cannot be worth more than the business', () => { expect(says({ forecast: [-10, -10], rate: 0.1, terminal: { growth: 0.02 } }, 'no-equity')).not.toMatch(/claims ahead of the shareholders/); });
+  it('warnings: no claims, so they cannot be worth more than the business', () => { expect(says({ forecast: [-10, -10], rate: 0.1, terminal: { growth: 0.02 } }, 'no-equity')).not.toMatch(/claims ahead of the shareholders/); });
   // The last year brings in exactly nothing, which is not "still below zero".
-  it.fails('warnings: nothing is not below zero', () => { expect(says({ forecast: [10, 0], rate: 0.1, terminal: { growth: 0.02 } }, 'last-flow')).not.toMatch(/below zero/); });
+  it('warnings: nothing is not below zero', () => { expect(says({ forecast: [10, 0], rate: 0.1, terminal: { growth: 0.02 } }, 'last-flow')).not.toMatch(/below zero/); });
   // 8 times a loss of $63.8m: "sold at the end of year 5" for -$510.5m, which is $317m off today's value. Nobody pays to be rid of a business this way, and there is no warning at all.
-  it.fails('warnings: a multiple of a loss means nothing', () => { expect(runDcf({ forecast: { revenue: 1000, years: 5, growth: [0.05], ebitdaMargin: [0.1, 0.05, 0, -0.03, -0.05], da: [0.03], capex: [0.03], workingCapital: [0], tax: 0.25 }, rate: 0.1, terminal: { multiple: 8 }, claims: { cash: 2000 } }).warnings).not.toEqual([]); });
+  it('warnings: a multiple of a loss means nothing', () => { expect(runDcf({ forecast: { revenue: 1000, years: 5, growth: [0.05], ebitdaMargin: [0.1, 0.05, 0, -0.03, -0.05], da: [0.03], capex: [0.03], workingCapital: [0], tax: 0.25 }, rate: 0.1, terminal: { multiple: 8 }, claims: { cash: 2000 } }).warnings).not.toEqual([]); });
   // The multiple was only given to compare with: the value uses growth.
-  it.fails('warnings: the multiple was not used', () => { expect(says({ forecast: [100], rate: 0.1, terminal: { growth: 0.02, multiple: 30, metric: 150, use: 'growth' } }, 'methods-apart')).not.toMatch(/you used 30x/); });
+  it('warnings: the multiple was not used', () => { expect(says({ forecast: [100], rate: 0.1, terminal: { growth: 0.02, multiple: 30, metric: 150, use: 'growth' } }, 'methods-apart')).not.toMatch(/you used 30x/); });
   // A gap of 0.01 points and a shrinking of 0.001% are rounded to nothing: "only 0 points above", "shrinks 0% a year forever".
-  it.fails('warnings: a number too small to print', () => { expect([says({ forecast: [100], rate: 0.1, terminal: { growth: 0.0999 } }, 'thin-gap'), says({ forecast: [100], rate: 0.1, terminal: { multiple: 1, metric: 999.9 } }, 'multiple-means-shrinking')].filter((w) => /only 0 points|shrinks 0%/.test(w))).toEqual([]); });
+  it('warnings: a number too small to print', () => { expect([says({ forecast: [100], rate: 0.1, terminal: { growth: 0.0999 } }, 'thin-gap'), says({ forecast: [100], rate: 0.1, terminal: { multiple: 1, metric: 999.9 } }, 'multiple-means-shrinking')].filter((w) => /only 0 points|shrinks 0%/.test(w))).toEqual([]); });
   // A company that gets 5% smaller every year uses things up faster than it replaces them, forever. That is how it gets smaller.
-  it.fails('warnings: a shrinking company may spend less than its D&A', () => { expect(runDcf({ forecast: { revenue: 1000, years: 5, growth: [-0.05], ebitMargin: [0.2], da: [0.05], capex: [0.04], workingCapital: [0.1], tax: 0.25 }, rate: 0.1, terminal: { growth: -0.05 } }).warnings.map((w) => w.id)).not.toContain('capex-below-da'); });
+  it('warnings: a shrinking company may spend less than its D&A', () => { expect(runDcf({ forecast: { revenue: 1000, years: 5, growth: [-0.05], ebitMargin: [0.2], da: [0.05], capex: [0.04], workingCapital: [0.1], tax: 0.25 }, rate: 0.1, terminal: { growth: -0.05 } }).warnings.map((w) => w.id)).not.toContain('capex-below-da'); });
 
   // Half a year is left of a forecast of one year. The value by growth stands half a year before its end, which is today: a factor of 1. The number is right, but the last year's mid-year factor is 0.9765.
-  it.fails('runDcf: the reason for the factor, in a forecast of part of one year', () => {
+  it('runDcf: the reason for the factor, in a forecast of part of one year', () => {
     const r = runDcf({ forecast: [100], rate: 0.1, mid: true, stub: 0.5, terminal: { growth: 0.02 } });
     if (step(r.steps, 'Its value today').say.includes('the last year’s mid-year factor')) expect(r.byGrowth!.factor).toBeCloseTo(r.years[0].factor, 6);
   });
   // The table ends at 172.6 and "the first one" after it is 150.5, under the words "cash flow grows 2.5% a year". Somebody has to say that the year after was made normal.
-  it.fails('runDcf: a normal year has to be named where it is used', () => { expect(step(runDcf({ forecast: { revenue: 1000, years: 5, growth: [0.05], ebitMargin: [0.2], da: [0.04], capex: [0.05], workingCapital: [0.1], tax: 0.25 }, rate: 0.1, terminal: { growth: 0.025, normal: { margin: 0.17 } } }).steps, 'Terminal value, by growth').say).toMatch(/normal/); });
+  it('runDcf: a normal year has to be named where it is used', () => { expect(step(runDcf({ forecast: { revenue: 1000, years: 5, growth: [0.05], ebitMargin: [0.2], da: [0.04], capex: [0.05], workingCapital: [0.1], tax: 0.25 }, rate: 0.1, terminal: { growth: 0.025, normal: { margin: 0.17 } } }).steps, 'Terminal value, by growth').say).toMatch(/normal/); });
 
   const peer = { name: 'Peer', beta: 0.9, equity: 900, debt: 0, tax: 0.25 }, target = { equity: 900, debt: 0, tax: 0.25 };
   // It puts 11% back in for the preferred stock in the same line.
-  it.fails('peerBeta: "nothing has to be put back in" for a target with preferred stock', () => { expect(step(peerBeta([peer], { ...target, preferred: 100 }).steps, 'Beta for the target').say).not.toMatch(/nothing has to be put back in/); });
+  it('peerBeta: "nothing has to be put back in" for a target with preferred stock', () => { expect(step(peerBeta([peer], { ...target, preferred: 100 }).steps, 'Beta for the target').say).not.toMatch(/nothing has to be put back in/); });
   // It goes from 0.9 to 0.81 in the same line.
-  it.fails('peerBeta: "already the risk of the business" for a peer with preferred stock', () => { expect(step(peerBeta([{ ...peer, preferred: 100 }], target).steps, 'Peer').say).not.toMatch(/already the risk of the business/); });
+  it('peerBeta: "already the risk of the business" for a peer with preferred stock', () => { expect(step(peerBeta([{ ...peer, preferred: 100 }], target).steps, 'Peer').say).not.toMatch(/already the risk of the business/); });
   // The middle of 1 and 3 is 2, their average: an odd one pulls it as far as it pulls the mean.
-  it.fails('peerBeta: with two peers the median protects from nothing', () => { expect(step(peerBeta([{ ...peer, beta: 1 }, { ...peer, name: 'Other', beta: 3 }], target).steps, 'Median').say).not.toMatch(/cannot pull/); });
+  it('peerBeta: with two peers the median protects from nothing', () => { expect(step(peerBeta([{ ...peer, beta: 1 }, { ...peer, name: 'Other', beta: 3 }], target).steps, 'Median').say).not.toMatch(/cannot pull/); });
 
-  it.fails('wacc: without tax, interest does not lower the tax bill', () => { expect(step(wacc({ equity: 600, debt: 400, costOfEquity: 0.1, costOfDebt: 0.06, tax: 0 }).steps, 'Debt').say).not.toMatch(/lowers the tax bill/); });
+  it('wacc: without tax, interest does not lower the tax bill', () => { expect(step(wacc({ equity: 600, debt: 400, costOfEquity: 0.1, costOfDebt: 0.06, tax: 0 }).steps, 'Debt').say).not.toMatch(/lowers the tax bill/); });
   // It counts the preferred stock as free money: 7.35%, and "Preferred holders put in 20% and get 0%".
-  it.fails('wacc: preferred stock without a cost', () => { expect(refuses(() => wacc({ equity: 500, debt: 300, preferred: 200, costOfEquity: 0.12, costOfDebt: 0.06, tax: 0.25 }))).toBe(true); });
+  it('wacc: preferred stock without a cost', () => { expect(refuses(() => wacc({ equity: 500, debt: 300, preferred: 200, costOfEquity: 0.12, costOfDebt: 0.06, tax: 0.25 }))).toBe(true); });
 
   // "$161.9m / (9% - -2%)". The rest of the app writes 9% + 2%.
-  it.fails('math: no plus or minus in front of a minus', () => {
+  it('math: no plus or minus in front of a minus', () => {
     const lines = [
       ...runDcf({ forecast: [100], rate: 0.09, terminal: { growth: -0.02 } }).steps, ...leveredDcf({ forecast: [100], debt: [200], interestRate: 0.05, tax: 0.25, growth: -0.02, costOfEquity: 0.1 }).steps, ...runDcf({ forecast: [-100], rate: 0.09, terminal: { growth: 0.02, multiple: 3, metric: -50 } }).steps,
       ...working.futureValue(100, -0.05, 3), ...working.presentValue(100, -0.05, 3), ...working.effectiveRate(-0.05, 12), ...capm({ riskFree: 0.04, beta: -0.3, premium: 0.05 }).steps,
@@ -779,13 +779,13 @@ describe('mistakes: each of these fails until the engine is put right', () => {
   });
 
   // 10% in a day is an IRR of 1.1^365 a year. It is past the end of the search (72 billion times a year), which is not the same as none.
-  it.fails('irrReport: an IRR too large to look for is still an IRR', () => { expect(words(irrReport([{ on: '2027-01-01', amount: -100 }, { on: '2027-01-02', amount: 110 }]).say)).not.toMatch(/There is no IRR/); });
+  it('irrReport: an IRR too large to look for is still an IRR', () => { expect(words(irrReport([{ on: '2027-01-01', amount: -100 }, { on: '2027-01-02', amount: 110 }]).say)).not.toMatch(/There is no IRR/); });
   // At -5% a year money halves in 13.5 years. The refusal says "money never grows", which nobody asked it to.
-  it.fails('yearsToReach: half the money at a rate below zero', () => { expect(yearsToReach(0.5, -0.05)).toBeCloseTo(halve((y) => 0.95 ** y - 0.5, 0, 100, 80), 6); });
+  it('yearsToReach: half the money at a rate below zero', () => { expect(yearsToReach(0.5, -0.05)).toBeCloseTo(halve((y) => 0.95 ** y - 0.5, 0, 100, 80), 6); });
   // A company without debt has no savings, whatever the rate. It asks for a rate above zero.
-  it.fails('apv: no debt at all is worth the business alone', () => { expect(apv({ forecast: [100], debt: [0], interestRate: 0, tax: 0.25, growth: 0.02, unleveredCost: 0.1 }).ev).toBeCloseTo(ownDcf({ forecast: [100], rate: 0.1, terminal: { growth: 0.02 } }).ev, 6); });
+  it('apv: no debt at all is worth the business alone', () => { expect(apv({ forecast: [100], debt: [0], interestRate: 0, tax: 0.25, growth: 0.02, unleveredCost: 0.1 }).ev).toBeCloseTo(ownDcf({ forecast: [100], rate: 0.1, terminal: { growth: 0.02 } }).ev, 6); });
   // At 3% against 4% growth there is no answer to draw the bars around. It returns null under a type that promises a number.
-  it.fails('tornado: a starting point without an answer', () => { expect(refuses(() => tornado({ forecast: [100], rate: 0.03, terminal: { growth: 0.04 } }, [{ id: 'rate', from: 0.08, to: 0.1 }]))).toBe(true); });
+  it('tornado: a starting point without an answer', () => { expect(refuses(() => tornado({ forecast: [100], rate: 0.03, terminal: { growth: 0.04 } }, [{ id: 'rate', from: 0.08, to: 0.1 }]))).toBe(true); });
   // 4x in 2 years is 100% a year and the rule says 72%: 28 points short is not "a little low".
-  it.fails('explainIrr: how far off the rule of thumb is', () => { const [, exact, quick] = explainIrr(4, 2); if (exact.value - quick.value > 0.05) expect(words(quick.say)).not.toMatch(/a little low/); });
+  it('explainIrr: how far off the rule of thumb is', () => { const [, exact, quick] = explainIrr(4, 2); if (exact.value - quick.value > 0.05) expect(words(quick.say)).not.toMatch(/a little low/); });
 });

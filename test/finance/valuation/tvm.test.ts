@@ -104,7 +104,21 @@ describe('IRR', () => {
     for (const flows of [[], [0, 0], [100, 50], [-100, -5], [100, -200, 150]]) expect(irr(flows)).toBeNull();
     expect(irrReport([100, -200, 150]).say).toMatch(/not worth zero at any rate/);
     expect(irrReport([100, 50]).say).toMatch(/same way/);
-    expect(irr([-100, 1e15])).toBeNull(); // money growing ten trillion times over is not a rate anyone can use
+  });
+  it('finds a rate however large it is, and does not print all of it', () => {
+    const day = (n: number, back: number) => [{ on: '2027-01-01', amount: -100 }, { on: `2027-01-${String(1 + n).padStart(2, '0')}`, amount: back }];
+    expect(irr([-100, 1e15])! / 1e13).toBeCloseTo(1, 6);
+    expect(xirr(day(1, 110))! / 1.1 ** 365).toBeCloseTo(1, 6);
+    expect(xirr(day(7, 60))).toBeCloseTo(0.6 ** (365 / 7) - 1, 14);
+    expect(irrReport(day(1, 110)).say).toBe('The IRR is more than 10,000%. At the exact rate, what comes back is worth exactly what went in. All of this happens within a day, so a rate for a whole year says little.');
+    expect(irrReport(day(7, 60)).say).toMatch(/^The IRR is close to -100%\. .* within 7 days/);
+    // Twenty times the money overnight, every day for a year, has 474 digits. A computer cannot hold that.
+    expect(irrReport(day(1, 2000))).toEqual({ rate: null, all: [], say: 'The IRR is too large to write down, because so much comes back so soon. Look at the gain itself.' });
+  });
+  it('sees that money in and out on one day is worth zero at every rate', () => {
+    const on = '2027-01-01';
+    expect(irrReport([{ on, amount: -0.3 }, { on, amount: 0.1 }, { on, amount: 0.2 }]).say).toBe('There is no IRR. What goes in comes back on the same day, so the flows are worth zero at every rate.'); // 0.1 + 0.2 - 0.3 is not quite zero to a computer
+    expect(irrReport([0, 0]).say).toBe('There is no IRR. No cash moves at all.');
   });
   it('finds every one when there are several, and says so', () => {
     const two = irrReport([-100, 230, -132]); // 1.1 and 1.2 solve 100y^2 - 230y + 132 = 0
@@ -198,7 +212,8 @@ describe('the edges', () => {
     complaint(() => perpetuity(100, 0.05, { growth: 0.05 }));
     complaint(() => cagr(-5, 10, 3));
     complaint(() => cagr(5, 10, 0));
-    complaint(() => yearsToReach(2, 0));
+    expect([[2, 0], [2, -0.1], [0.5, 0.1]].map(([m, r]) => complaint(() => yearsToReach(m, r)))).toEqual(['At a rate of zero, money never changes.', 'At a rate below zero, money never grows.', 'At a rate above zero, money never shrinks.']);
+    expect(yearsToReach(1, 0)).toBe(0);
     complaint(() => yearsToReach(0, 0.1));
     complaint(() => annuity(1, 0.1, -1));
     complaint(() => annuity(1, 0.1, 3, { growth: -1 }));

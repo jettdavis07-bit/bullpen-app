@@ -513,7 +513,7 @@ describe('R11 tvm.ts independent checks', () => {
 
   // Right behavior: xirr should find the annualized IRR for short-dated flows even when |ln(1 + r)| > 25,
   // e.g. scaling the search bound by the time span (end - first) instead of using a fixed EDGE = 25.
-  it.fails('xirr finds the exact annualized IRR for short-dated flows beyond fixed EDGE = 25', () => {
+  it('xirr finds the exact annualized IRR for short-dated flows beyond fixed EDGE = 25', () => {
     // 7-day 40% loss: exact XIRR = 0.6^(365/7) - 1 ≈ -0.9999999999973
     const weekLoss: Dated[] = [
       { on: '2025-01-01', amount: -100 },
@@ -533,7 +533,7 @@ describe('R11 tvm.ts independent checks', () => {
 
   // Right behavior: irrReport should check the net cash flow per date (not raw un-netted amounts).
   // When same-day flows cancel to zero, NPV is zero at every rate, so saying "not worth zero at any rate" is false.
-  it.fails('irrReport does not claim flows are never worth zero when same-day dated flows cancel to zero', () => {
+  it('irrReport does not claim flows are never worth zero when same-day dated flows cancel to zero', () => {
     const cancel: Dated[] = [
       { on: '2025-01-01', amount: -100 },
       { on: '2025-01-01', amount: 100 },
@@ -544,7 +544,7 @@ describe('R11 tvm.ts independent checks', () => {
   });
 
   // Right behavior: loanPayment should require years > 0 and perYear > 0, not just years * perYear >= 1.
-  it.fails('loanPayment rejects negative years and negative perYear', () => {
+  it('loanPayment rejects negative years and negative perYear', () => {
     expect(() => loanPayment({ amount: 100, rate: 0.06, years: -1, perYear: -12 })).toThrow(RangeError);
   });
 });
@@ -655,7 +655,7 @@ describe('R11 wacc.ts independent checks', () => {
 
   // Right behavior: when a peer or target has preferred stock and zero debt, peerBeta adjusts the beta for
   // preferred stock, so its explanation must not say the beta is already unlevered or that nothing is put back in.
-  it.fails('peerBeta prose acknowledges preferred stock when debt is zero', () => {
+  it('peerBeta prose acknowledges preferred stock when debt is zero', () => {
     const pb = peerBeta(
       [{ name: 'Peer A', beta: 1.5, debt: 0, equity: 100, preferred: 50, tax: 0.25 }],
       { debt: 0, equity: 100, preferred: 50, tax: 0.25 },
@@ -667,7 +667,7 @@ describe('R11 wacc.ts independent checks', () => {
   });
 
   // Right behavior: when preferred > 0, wacc should require costOfPreferred instead of silently defaulting it to 0%.
-  it.fails('wacc rejects preferred > 0 when costOfPreferred is omitted', () => {
+  it('wacc rejects preferred > 0 when costOfPreferred is omitted', () => {
     expect(() =>
       wacc({ equity: 100, debt: 50, preferred: 50, costOfEquity: 0.12, costOfDebt: 0.06, tax: 0.25 }),
     ).toThrow(RangeError);
@@ -849,7 +849,7 @@ describe('R11 dcf.ts independent checks', () => {
 
   // Right behavior: for a 1-year forecast with stub < 1 and mid = true, Year 1 is discounted at t = stub / 2,
   // while perpetuity-growth terminal value is discounted at t = stub - 0.5. The prose must not claim they use the same factor.
-  it.fails('runDcf prose does not say growth TV uses the last year mid-year factor when n = 1, stub < 1, mid = true', () => {
+  it('runDcf prose does not say growth TV uses the last year mid-year factor when n = 1, stub < 1, mid = true', () => {
     const res = runDcf({ forecast: [100], rate: 0.1, stub: 0.5, mid: true, terminal: { growth: 0.03 } });
     // Year 1 mid-year t is 0.25, whereas growth TV t is 0.0 (different factors!)
     expect(res.years[0].t).toBeCloseTo(0.25, 9);
@@ -859,7 +859,7 @@ describe('R11 dcf.ts independent checks', () => {
   });
 
   // Right behavior: negative terminal growth should format as "10% + 2%" (via plus([rate, -g], pct)), not "10% - -2%".
-  it.fails('runDcf and leveredDcf do not print double-minus math when terminal growth is negative', () => {
+  it('runDcf and leveredDcf do not print double-minus math when terminal growth is negative', () => {
     const r = runDcf({ forecast: [100, 100], rate: 0.1, terminal: { growth: -0.02 } });
     const tvStep = r.steps.find((s) => s.label === 'Terminal value, by growth')!;
     expect(tvStep.math).not.toContain('- -');
