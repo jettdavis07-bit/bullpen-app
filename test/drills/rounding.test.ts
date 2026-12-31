@@ -77,6 +77,15 @@ describe('a page filled in with one decimal', () => {
     expect(pages).toBeGreaterThan(8000); expect(differs, 'pages where rounding first gives another tenth').toBeGreaterThan(200); expect(far).toBeLessThan(0.3);
     expect(refused).toEqual([]);
   });
+  it('does not count when cash goes down on paper and up in truth', () => {
+    // $150m for 7 years at 6%, taxed at 30%: 21.43 is used up and 9 is interest, so income is down 21.3 and cash from operations is up 0.13. Income of -21.4 and 21.3 used up are each close enough, and their sum is not.
+    const e = EVENTS.find((x) => x.id === 'finance-lease')!, v = { ...startValues(e), value: 150, life: 7, rate: 0.06, tax: 0.3 }, stage = movingStages(e).find((i) => (e.walk(v, i).moves['is.netIncome'] ?? 0) !== 0)!, moves = e.walk(v, stage).moves;
+    expect(moves['is.netIncome']).toBeCloseTo(-21.3, 6); expect(moves['cf.cfo']).toBeCloseTo(150 / 7 - 21.3, 6);
+    const q = build(drill('acct.leases/any', '', [3], (rng) => walkTask(e, v, stage, rng)), 1), paper = onPaper(moves);
+    const page = (changed: Record<string, string>) => { const r = perfect(q); if (q.kind !== 'flow' || r.kind !== 'flow') throw Error('Expected the three statements'); for (const l of q.lines) if (l.ask) r.values[l.id] = changed[l.id] ?? (paper[l.id] ?? 0).toFixed(1); return check(q, r).marks.filter((m) => !m.ok).map((m) => m.at); };
+    expect(page({})).toEqual([]); expect(page({ 'cf.cfo': '-0.1' })).toEqual(['cf.cfo']);
+    expect(page({ 'is.netIncome': '-21.4', 'cf.netIncome': '-21.4', 'cf.da': '21.3', 'cf.cfo': '-0.1' })).toEqual(['cf.cfo']);
+  });
   it('counts for a lease whose tax and income were rounded apart from each other', () => {
     // $50m for 8 years at 7%, taxed at 25%: 50 / 8 = 6.25 is used up and 50 * 7% = 3.5 is interest, so income is down 9.75 and tax is down 2.4375. Written down first that is 9.8 and 2.4, which leaves 7.4.
     const e = EVENTS.find((x) => x.id === 'finance-lease')!, v = { ...startValues(e), value: 50, life: 8, rate: 0.07, tax: 0.25 }, stage = movingStages(e).find((i) => (e.walk(v, i).moves['is.netIncome'] ?? 0) !== 0)!, task = quickTask(e, v, stage);

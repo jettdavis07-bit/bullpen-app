@@ -120,12 +120,14 @@ function flow(t: FlowTask, values: Record<string, string>): Verdict {
     const f = { answer: l.answer, unit, decimals: 1, also: l.also }, was = field(typed, f, l.id), m = was.want == null ? was : { ...was, want: fmt(l.answer, unit, { trim: true, bare: true }) }, got = readNumber(typed, unit);
     // Lines rounded one by one can add up to a tenth more or less. The sum is right all the same, as long as rounding can explain how far off it is.
     const sums = got != null && !!l.from?.every(([id]) => good.has(id)) && close(got, l.from.reduce((a, [id, sign]) => a + sign * good.get(id)!, 0), unit, { abs: 0.05 });
-    const adds = sums && [l.answer, ...(l.also ?? [])].some((x) => close(got, x, unit, { abs: 0.05 * (pieces(l.id) + 1) }));
+    // Rounding does not turn an increase into a decrease, unless next to nothing happens. "Up 0.1" and "down 0.1" are two different answers.
+    const turned = (x: number): boolean => x * got! < 0 && Math.abs(x) > 0.05, answers = [l.answer, ...(l.also ?? [])];
+    const adds = sums && answers.some((x) => close(got, x, unit, { abs: 0.05 * (pieces(l.id) + 1) }) && !turned(x));
     if (got != null && (m.ok || adds)) good.set(l.id, got);
     if (m.ok) return [m];
     if (adds) return [{ at: l.id, ok: true }];
     if (!values[l.id]?.trim()) return [{ ...m, note: l.note ?? 'This line moves.' }];
-    if (sums) return [{ ...m, note: 'This is the sum of your lines, and each of them is a little off. Write every line to one decimal.' }];
+    if (sums) return [{ ...m, note: answers.every(turned) ? 'This is the sum of your lines, but the right sum goes the other way. Each of them is a little off, so write every line to one decimal.' : 'This is the sum of your lines, and each of them is a little off. Write every line to one decimal.' }];
     return [{ ...m, note: l.answer === 0 ? (l.note ?? 'Nothing happens on this line.') : (m.note ?? l.note) }];
   });
   // Most lines do not move, so leaving everything blank must not earn a good score: lines that do move carry the weight.

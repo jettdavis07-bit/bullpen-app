@@ -99,11 +99,25 @@ describe('the three-statement walk', () => {
     const page = (ni: string, back: string, cfo: string) => check(large, { kind: 'flow', values: { ni, start: ni, back, cfo } }).marks;
     it('does not count when it is further off than rounding can take it, even if every line in it counts', () => {
       expect(page('-49.84', '49.75', '-0.09').map((m) => m.ok)).toEqual([true, true, true, false]); expect(page('-49.84', '49.79', '').map((m) => m.ok)).toEqual([true, true, true, false]);
-      expect(page('-49.84', '49.75', '-0.09')[3].note).toBe('This is the sum of your lines, and each of them is a little off. Write every line to one decimal.');
+      expect(page('-49.84', '49.75', '-0.09')[3].note).toBe('This is the sum of your lines, but the right sum goes the other way. Each of them is a little off, so write every line to one decimal.');
+      expect(page('-49.7', '49.8', '0.1')[3].note).toBe('This is the sum of your lines, and each of them is a little off. Write every line to one decimal.');
       expect(page('-49.84', '49.79', '')[3].note).toBe('Income is down 49.6, and 50 of that used no cash.');
       expect(page('-49.6', '50', '0.4').every((m) => m.ok)).toBe(true);
       // Three pieces, a twentieth each, and one more for the total: up to 0.2 off counts as rounding.
       expect(page('-49.7', '49.9', '0.2').map((m) => m.ok)).toEqual([true, true, true, true]); expect(page('-49.7', '49.8', '0.1').map((m) => m.ok)).toEqual([true, true, true, false]);
+    });
+    // $150m over 7 years uses up 21.43 a year, and 6% of it is 9 of interest. At 30% tax net income is down 21.3, so cash from operations is up 0.13. With 21.4 and 21.3 the wrong way round it would be down 0.1.
+    const slight: Draft = { kind: 'flow', prompt: '', solution, lines: [
+      { id: 'used', part: 'is', label: 'Amortization', answer: 150 / 7, ask: true, also: [21.4] }, { id: 'interest', part: 'is', label: 'Interest', answer: 9, ask: true }, { id: 'tax', part: 'is', label: 'Taxes', answer: -(150 / 7 + 9) * 0.3, ask: true },
+      { id: 'ni', part: 'is', label: 'Net income', answer: -(150 / 7 + 9) * 0.7, ask: true, total: true, from: [['used', -1], ['interest', -1], ['tax', -1]] }, { id: 'cfo', part: 'cf', label: 'Cash from operations', answer: 150 / 7 - (150 / 7 + 9) * 0.7, ask: true, total: true, from: [['ni', 1], ['used', 1]] },
+    ] };
+    it('does not count when the sum goes the other way', () => {
+      const page = (used: string, tax: string, ni: string, cfo: string) => check(slight, { kind: 'flow', values: { used, interest: '9', tax, ni, cfo } }).marks;
+      expect(page('21.4', '-9.1', '-21.3', '0.1').every((m) => m.ok)).toBe(true); expect(page('21.43', '-9.13', '-21.3', '0.13').every((m) => m.ok)).toBe(true);
+      expect(page('21.4', '-9.1', '-21.4', '0').map((m) => m.ok)).toEqual([true, true, true, true, true]);
+      expect(page('21.3', '-9.1', '-21.4', '-0.1').map((m) => m.ok)).toEqual([true, true, true, true, false]);
+      expect(page('21.3', '-9.1', '-21.4', '-0.1')[4].note).toBe('This is the sum of your lines, but the right sum goes the other way. Each of them is a little off, so write every line to one decimal.');
+      expect(page('21.4', '-9.1', '-21.3', '-0.1')[4].note).toBe('Right size, wrong direction. Check the sign.');
     });
     it('gives no room for lines where nothing happens', () => {
       // The same page with two more lines in the sum, and both are zero. A zero is never rounded, so it is still three pieces and 0.2.
