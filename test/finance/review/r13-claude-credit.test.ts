@@ -388,62 +388,62 @@ describe('R13 waterfall', () => {
   });
 
   // Right: 100 and 0. A claim without a rank comes after the one listed before it. The engine gives it its place in the list, counted from zero (here 1), which is the rank the first lien was given.
-  it.fails('puts a claim without a rank after the one before it, also when that one has a rank', () => {
+  it('puts a claim without a rank after the one before it, also when that one has a rank', () => {
     const got = shareOut([{ id: 'first', kind: 'secured', owed: 100, rank: 1 }, { id: 'second', kind: 'secondLien', owed: 100 }], 100); expect([got.first, got.second]).toEqual([100, 0]);
   });
-  it.fails('does not pay a junior claim first because the others have high ranks', () => {
+  it('does not pay a junior claim first because the others have high ranks', () => {
     expect(shareOut([{ id: 'a', kind: 'secured', owed: 100, rank: 10 }, { id: 'b', kind: 'unsecured', owed: 100, rank: 20 }, { id: 'c', kind: 'subordinated', owed: 100 }], 100).a).toBeCloseTo(100, 9);
   });
 
   // Right: 50 and 100. The rest of the loan waits behind the second lien, just before the junior bonds. The engine puts it half a rank before them, which is 1.4 here and ahead of the second lien.
-  it.fails('keeps a shortfall behind a second lien when ranks lie close together', () => {
+  it('keeps a shortfall behind a second lien when ranks lie close together', () => {
     const at = (second: number, junior: number) => shareOut([{ id: 'loan', kind: 'secured', owed: 100, collateral: 50, rank: 1 }, { id: 'second', kind: 'secondLien', owed: 100, rank: second }, { id: 'junior', kind: 'subordinated', owed: 100, rank: junior }], 150);
     expect(at(2, 3).second).toBeCloseTo(100, 9); expect(at(1.5, 1.9)).toEqual(at(2, 3));
   });
   // Right: the ranks are the same, so the answer is too. Listed loan, bonds, trade the bonds get $66.67m. Listed trade, bonds, loan they get $100m.
-  it.fails('does not move a shortfall when the same ranks are listed in another order', () => {
+  it('does not move a shortfall when the same ranks are listed in another order', () => {
     const loan: Claim = { id: 'loan', kind: 'secured', owed: 100, collateral: 50, rank: 1 }, bonds: Claim = { id: 'bonds', kind: 'senior', owed: 100, rank: 2 }, trade: Claim = { id: 'trade', kind: 'unsecured', owed: 100, rank: 3 };
     expect(shareOut([trade, bonds, loan], 150).bonds).toBeCloseTo(shareOut([loan, bonds, trade], 150).bonds, 9);
   });
 
   // Right: `land`. The lender gets 60% of what it is owed and nobody else gets anything. The engine says null, and "The value is used up exactly where one claim ends". The plan on the same input says that the lender owns 100%.
-  it.fails('names the lender whose assets take the whole value as the place where it runs out', () => { for (const value of [60, 100, 120]) expect(waterfall(LAND, value).fulcrum, String(value)).toBe('land'); });
+  it('names the lender whose assets take the whole value as the place where it runs out', () => { for (const value of [60, 100, 120]) expect(waterfall(LAND, value).fulcrum, String(value)).toBe('land'); });
   // Right: the lender is whole at 440, together with trade, and trade starts at 120. The engine says 200, and 200 to 440. Its own series has the lender at 165 when the value is 300.
-  it.fails('finds the turning points of a lender whose assets fall short', () => {
+  it('finds the turning points of a lender whose assets fall short', () => {
     const c = recoveryCurve(LAND, 500, 11), land = row(c.turns, 'land'), trade = row(c.turns, 'trade'); expect(shareOut(LAND, 300).land).toBeCloseTo(165, 9); expect([land.whole, trade.from]).toEqual([440, 120]);
   });
   // Right: it is owed $200m and gets $160m in all. $120m is what its assets cover.
-  it.fails('does not say that a lender whose assets fall short is owed what they cover', () => {
+  it('does not say that a lender whose assets fall short is owed what they cover', () => {
     const w = waterfall([{ id: 'costs', kind: 'admin', owed: 10 }, ...LAND], 290); expect(row(w.rows, 'land').paid).toBeCloseTo(160, 9); expect(w.steps.map((s) => s.say).join(' ')).not.toMatch(/owed \$120m and get all of it/);
   });
   // Right: at 600 every creditor is paid in full and nothing is left over.
-  it.fails('does not say that creditors are short when they are paid to the dollar', () => { const w = waterfall(BASE, 600); for (const c of BASE) expect(row(w.rows, c.id).recovery).toBe(1); expect(row(w.rows, 'common').why).not.toMatch(/Creditors are not paid in full/); });
+  it('does not say that creditors are short when they are paid to the dollar', () => { const w = waterfall(BASE, 600); for (const c of BASE) expect(row(w.rows, c.id).recovery).toBe(1); expect(row(w.rows, 'common').why).not.toMatch(/Creditors are not paid in full/); });
   // Right: a plan has to pay the costs of the case in full, in cash, unless they agree to less. If the value does not cover them there is no plan, and nobody "ends up owning most of it".
-  it.fails('does not make the lawyers the owners', () => { const w = waterfall([{ id: 'costs', kind: 'admin', owed: 20 }, ...BASE], 10); expect(w.fulcrum).toBe('costs'); expect(w.say).not.toMatch(/owning most of it/); });
+  it('does not make the lawyers the owners', () => { const w = waterfall([{ id: 'costs', kind: 'admin', owed: 20 }, ...BASE], 10); expect(w.fulcrum).toBe('costs'); expect(w.say).not.toMatch(/owning most of it/); });
 
   // Right: the loan is first in line, so it takes all $150m of the new debt and 20% of the stock, and the bondholders own 80%. The engine follows the list, gives the debt to the bonds, and names the lenders as owners.
-  it.fails('hands out new debt down the line and not down the list', () => {
+  it('hands out new debt down the line and not down the list', () => {
     const p = planOf({ value: 400, newDebt: 150, claims: [{ id: 'bonds', kind: 'senior', owed: 300, rank: 2 }, { id: 'loan', kind: 'secured', owed: 200, rank: 1 }] }); expect(row(p.rows, 'loan').debt).toBeCloseTo(150, 9); expect(p.owner).toBe('bonds');
   });
   // Right: two claims of the same size in the same place get the same. The engine gives all of the cash to the one listed first, and 75% of the company to the other.
-  it.fails('treats two claims in the same place alike', () => {
+  it('treats two claims in the same place alike', () => {
     const p = planOf({ value: 150, newDebt: 0, cash: 50, claims: [{ id: 'a', kind: 'senior', owed: 100, rank: 1 }, { id: 'b', kind: 'senior', owed: 100, rank: 1 }] }); expect(row(p.rows, 'a').share).toBeCloseTo(row(p.rows, 'b').share, 9);
   });
   // Right: at 700 there is enough for the managers' $55m and for every creditor, so all of them are whole and the old owners keep $45m. The engine takes the shares from everybody alike: bonds and junior bonds end at 90% while old stock keeps $90m.
-  it.fails('takes the shares for managers from the owners before any creditor', () => { const p = planOf({ value: 700, newDebt: 150, management: 0.1, claims: BASE }); for (const c of BASE) expect(row(p.rows, c.id).total, c.id).toBeCloseTo(c.owed, 6); });
+  it('takes the shares for managers from the owners before any creditor', () => { const p = planOf({ value: 700, newDebt: 150, management: 0.1, claims: BASE }); for (const c of BASE) expect(row(p.rows, c.id).total, c.id).toBeCloseTo(c.owed, 6); });
   // Right: the bondholders give it. The loan ahead of them stays whole. The engine takes 5% of the lenders' stock as well, so they end at 98.75%.
-  it.fails('takes a gift from the class that gives it, and leaves the one ahead whole', () => { expect(row(planOf({ value: 400, newDebt: 150, gift: { to: 'junior', share: 0.05 }, claims: BASE }).rows, 'loan').recovery).toBeCloseTo(1, 9); });
+  it('takes a gift from the class that gives it, and leaves the one ahead whole', () => { expect(row(planOf({ value: 400, newDebt: 150, gift: { to: 'junior', share: 0.05 }, claims: BASE }).rows, 'loan').recovery).toBeCloseTo(1, 9); });
   // Right: refuse it, or leave the stock where it was. The engine lets 5% of the company vanish.
-  it.fails('does not lose stock on a gift to somebody who is not there', () => {
+  it('does not lose stock on a gift to somebody who is not there', () => {
     let share = 0; try { for (const x of planOf({ value: 400, newDebt: 150, gift: { to: 'nobody', share: 0.05 }, claims: BASE }).rows) share += x.share; } catch { share = 1; } expect(share).toBeCloseTo(1, 9);
   });
 
   // Right: the pieces bring $198m after costs and the running business $140m, so it is worth less alive. The same page says so in its last line.
-  it.fails('does not say that the business is worth more alive when it is not', () => {
+  it('does not say that the business is worth more alive when it is not', () => {
     const t = sevenOrEleven({ claims: BASE, pieces: [{ name: 'Inventory', book: 200, brings: 0.5 }, { name: 'Machines', book: 300, brings: 0.4 }], costs: 0.1, running: 150, caseCosts: 10 }); expect(t.say).toMatch(/no case for keeping it running/); expect(words(t.steps, 'Kept running')).not.toMatch(/worth more alive/);
   });
   // Right: creditors are whole both ways, so all of the $300m goes to the shareholders. The page says "worth $300m more to the creditors as a group. Common stock gain from it."
-  it.fails('does not credit the creditors with what goes to the shareholders', () => { expect(sevenOrEleven({ claims: BASE, pieces: [{ name: 'Land', book: 900, brings: 1 }], costs: 0, running: 1200 }).say).not.toMatch(/\$300m more to the creditors/); });
+  it('does not credit the creditors with what goes to the shareholders', () => { expect(sevenOrEleven({ claims: BASE, pieces: [{ name: 'Land', book: 900, brings: 1 }], costs: 0, running: 1200 }).say).not.toMatch(/\$300m more to the creditors/); });
 });
 
 // ================================================================================================ selling and buying back shares
