@@ -137,7 +137,7 @@ describe('walking away', () => {
   // Safe: 95% of 50 and 5% of 40. Bold: 70% of 53 and 30% of 42, or of 40 without the fee
   it('weighs a safe bid against a higher one', () => {
     const safe = { name: 'Alder', perShare: 50, chance: 0.95, fallback: 40 }, bold = { name: 'Birch', perShare: 53, chance: 0.7, fallback: 40 };
-    const without = compareBids([bold, safe], 10); near(without.bids[0].worth, 49.5); near(without.bids[1].worth, 49.1); expect(without.say).toBe('Alder comes first, at $49.50 a share, once the chance that each deal falls through is counted. Birch offers more, $53.00, and that is worth $49.10.');
+    const without = compareBids([bold, safe], 10); near(without.bids[0].worth, 49.5); near(without.bids[1].worth, 49.1); expect(without.say).toBe('Alder comes first, at $49.50 a share, once the chance that a deal falls through is counted. Birch offers more, $53.00, and that is worth $49.10.');
     const covered = compareBids([bold, safe].map((b) => ({ ...b, ...(b === bold ? { reverseFee: 20 } : {}) })), 10); near(covered.bids[0].ifNot, 42); near(covered.bids[0].worth, 49.7); expect(covered.bids[0].bid.name).toBe('Birch');
     near(compareBids([{ ...safe, years: 1 }], 10, 0.1).bids[0].worth, 45); near(compareBids([{ ...safe, years: 1 }], 10).bids[0].worth, 49.5); near(compareBids([{ ...safe, perShare: 0.8, chance: 0.5, fallback: 0.4 }], 10).bids[0].worth, 0.6);
   });
@@ -157,10 +157,17 @@ describe('landing exactly on a line', () => {
   // $60 half of the time and $40 the other half is $50 as well. $70 a fifth of the time is $46, and $53 with a chance of 70% is $49.10
   it('puts bids that are worth the same side by side', () => {
     const [alder, birch, cedar] = [{ name: 'Alder', perShare: 50, chance: 1, fallback: 40 }, { name: 'Birch', perShare: 60, chance: 0.5, fallback: 40 }, { name: 'Cedar', perShare: 70, chance: 0.2, fallback: 40 }];
-    expect(compareBids([alder, birch], 10).say).toBe('Alder and Birch come out the same, at $50.00 a share, once the chance that each deal falls through is counted.'); expect(compareBids([cedar, alder, birch], 10).say).toBe('Alder and Birch come out the same, at $50.00 a share, once the chance that each deal falls through is counted. Cedar offers more, $70.00, and that is worth $46.00.');
+    expect(compareBids([alder, birch], 10).say).toBe('Alder and Birch come out the same, at $50.00 a share, once the chance that a deal falls through is counted.'); expect(compareBids([cedar, alder, birch], 10).say).toBe('Alder and Birch come out the same, at $50.00 a share, once the chance that a deal falls through is counted. Cedar offers more, $70.00, and that is worth $46.00.');
     expect(compareBids([{ ...alder, perShare: 49.1 }, { ...birch, perShare: 53, chance: 0.7 }], 10).say).toMatch(/ come out the same, at \$49\.10 a share/);
     // The same price, or one that only looks the same, is no higher offer
-    for (const perShare of [50, 50.004]) expect(compareBids([alder, { ...birch, perShare }], 10).say).toBe('Alder comes first, at $50.00 a share, once the chance that each deal falls through is counted.');
+    for (const perShare of [50, 50.004]) expect(compareBids([alder, { ...birch, perShare }], 10).say).toBe('Alder comes first, at $50.00 a share, once the chance that a deal falls through is counted.');
+  });
+  // $33 in a year and a half at 10% is 33 / 1.1^1.5. At 90% a bid is worth nine tenths of its price and $2 more, and two years at 10% divide that by 1.21
+  it('counts the wait, the chance, both or neither, and says which', () => {
+    const [a, b] = [{ name: 'Alder', perShare: 30, chance: 1, fallback: 20 }, { name: 'Birch', perShare: 33, chance: 1, fallback: 20 }], wait = compareBids([a, { ...b, years: 1.5 }], 40, 0.1), both = compareBids([{ ...a, chance: 0.9 }, { ...b, perShare: 32, chance: 0.9, years: 2 }], 40, 0.1);
+    near(wait.bids[1].worth, 28.603878, 1e-6); expect(wait.say).toBe('Alder comes first, at $30.00 a share, once the wait is counted. Birch offers more, $33.00, and that is worth $28.60.'); expect(wait.bids.map((x) => x.say)).toEqual(['Alder pays $30.00 for certain.', 'Birch pays $33.00 for certain, worth $28.60 today.']);
+    near(both.bids[1].worth, 30.8 / 1.21, 1e-9); expect(both.say).toBe('Alder comes first, at $29.00 a share, once the wait and the chance that a deal falls through are counted. Birch offers more, $32.00, and that is worth $25.45.');
+    expect(compareBids([a, b], 40).say).toBe('Birch comes first, at $33.00 a share.'); expect(compareBids([a, { ...b, years: 1.5 }], 40).say).toBe('Birch comes first, at $33.00 a share.'); // no discount rate, so waiting costs nothing
   });
   // Nobody bids in fractions of a cent. 515.04 less the fee of 15 is $50.004 a share, and 515.06 is $50.006
   it('does not tell two numbers apart that are written the same', () => {
@@ -234,10 +241,14 @@ describe('what it says', () => {
     expect([{ cash: 12 }, { debt: 50 }, { workingCapital: 23 }, {}].map((more) => closingPrice({ headline: 200, peg: 20, workingCapital: 20, ...more }).steps.at(-1)!.math)).toEqual(['$200m + $12m = $212m', '$200m - $50m = $150m', '$200m + $3m = $203m', undefined]);
     expect(closingPrice({ headline: 200, peg: [18, 22], workingCapital: 20 }).steps[1].say).toBe('Working capital averaged $20m over the last 2 months. That is the peg.'); expect(closingPrice({ headline: 200, peg: 20, workingCapital: 20 }).say).toBe('The sellers get $200m at closing. The headline price was $200m, and nothing changes it.');
   });
+  it('writes out a result that misses the goal by a hair', () => {
+    const at = (first: number) => valueEarnout({ terms: { kind: 'all', over: 30, pay: 20 }, scenarios: [{ name: 'Plan', chance: 1, results: [first, 30] }], rate: 0.1 }).steps[0].say; // 20 / 1.21 is 16.5
+    expect(at(29.999)).toBe('EBITDA comes to $29.999m, then $30m, so the earnout pays nothing, then $20m. That is worth $16.5m today.'); expect(at(29.4)).toBe('EBITDA comes to $29.4m, then $30m, so the earnout pays nothing, then $20m. That is worth $16.5m today.');
+  });
   it('says less when there is less to say', () => {
     expect(valueEarnout({ rate: 0.1, terms: { kind: 'share', over: 20, share: 0.4 }, measure: 'Revenue', scenarios: [{ name: 'Good', chance: 0.5, results: [30] }, { name: 'Bad', chance: 0.5, results: [15] }] }).say).toBe('There is no limit to what the earnout can pay. Counting how likely each case is and how long the wait is, it is worth $1.8m today.');
     const at = (terms: ExchangeTerms) => exchangeSay(exchangeAt({ terms, targetShares: 30, buyerShares: 60, signed: 40 }, 44)); expect(at({ kind: 'fixed', ratio: 0.5 })).toBe('With the buyer at $44.00, each target share gets 0.5 of a buyer share, worth $22.00. That is 10% more than on the day of signing. The buyer issues 15m shares, and the target’s holders own 20% of the company.'); expect(at({ kind: 'floating', value: 20 })).toContain('That is the same as on the day of signing.');
-    const { bids, say } = compareBids([{ name: 'Alder', perShare: 50, chance: 1, fallback: 40, years: 1 }, { name: 'Birch', perShare: 53, chance: 0.7, fallback: 40, reverseFee: 20 }], 10, 0.05); expect(bids.map((b) => b.say)).toEqual(['Birch offers $53.00 with a chance of 70% of closing. If it falls through, a share is worth $42.00, with $2.00 of that from the fee the bidder owes. Together that is worth $49.70 today.', 'Alder pays $50.00 for certain, worth $47.62 today.']); expect(say).toBe('Birch comes first, at $49.70 a share, once the chance that each deal falls through is counted.');
+    const { bids, say } = compareBids([{ name: 'Alder', perShare: 50, chance: 1, fallback: 40, years: 1 }, { name: 'Birch', perShare: 53, chance: 0.7, fallback: 40, reverseFee: 20 }], 10, 0.05); expect(bids.map((b) => b.say)).toEqual(['Birch offers $53.00 with a chance of 70% of closing. If it falls through, a share is worth $42.00, with $2.00 of that from the fee the bidder owes. Together that is worth $49.70 today.', 'Alder pays $50.00 for certain, worth $47.62 today.']); expect(say).toBe('Birch comes first, at $49.70 a share, once the wait and the chance that a deal falls through are counted.');
   });
   it('finds words when an amount is nothing, or less', () => {
     const promise = (terms: EarnoutInput['terms'], upfront = 0) => valueEarnout({ upfront, rate: 0.1, terms, scenarios: [{ name: 'A', chance: 1, results: [60] }] }).say;

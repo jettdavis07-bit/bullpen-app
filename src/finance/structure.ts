@@ -6,7 +6,7 @@ import type { ChartSpec, Rich } from '~/core/exercise';
 import { cap, list, many, say } from '~/core/fmt';
 import { bisect, clamp, mean, range, roundTo, same, sum } from '~/core/num';
 import { $, pct } from './events/words';
-import { some } from './lbo/apart';
+import { apart, some } from './lbo/apart';
 import { onlyNumbers, taxRates } from './lbo/sound';
 import { buyerShares as shareOf } from './merger';
 import { TAX_LIFE } from './ppa';
@@ -63,8 +63,10 @@ export function valueEarnout({ upfront = 0, terms, scenarios, rate, measure = 'E
   need(scenarios.every((s) => isShare(s.chance)) && same(sum(scenarios.map((s) => s.chance)), 1), 'The chances have to add up to 100%.');
   const cases = scenarios.map((s): EarnoutCase => { const payments = s.results.map((x) => earned(terms, x)); return { ...s, payments, total: sum(payments), worth: today(payments) }; });
   const weigh = (f: (c: EarnoutCase) => number): number => sum(cases.map((c) => c.chance * f(c))), expected = weigh((c) => c.total), worth = weigh((c) => c.worth), yearly = terms.kind === 'all' ? terms.pay : terms.share === 0 ? 0 : terms.most, most = yearly === undefined ? null : yearly * years;
+  /** A result that misses the line by a hair does not look like one that reaches it. */
+  const shown = (x: number): string => (earned(terms, x) === 0 && some(x) === some(terms.over) ? apart(x, terms.over, some, 'usdm')(x) : some(x));
   const steps = [
-    ...cases.map((c) => work(c.name, c.worth, 'usdm', `${measure} comes to ${then(c.results)}, so the earnout pays ${c.total === 0 ? 'nothing' : `${then(c.payments)}. That is worth ${$(c.worth)} today`}.`)),
+    ...cases.map((c) => work(c.name, c.worth, 'usdm', `${measure} comes to ${c.results.map(shown).join(', then ')}, so the earnout pays ${c.total === 0 ? 'nothing' : `${then(c.payments)}. That is worth ${$(c.worth)} today`}.`)),
     work('The earnout today', worth, 'usdm', `Weighted by how likely each case is, the earnout is worth ${some(worth)} today.`, `${cases.map((c) => `${pct(c.chance)} * ${$(c.worth)}`).join(' + ')} = ${$(worth)}`),
   ];
   return {
@@ -376,7 +378,8 @@ export function compareBids(bids: readonly Bid[], shares: number, rate = 0): { b
   need(bids.every((b) => b.fallback >= 0 && (b.reverseFee ?? 0) >= 0 && (b.years ?? 0) >= 0), 'What a share is worth without the deal, the fee and the years have to be zero or more.');
   const all = bids.map((bid): BidWorth => {
     const ifNot = bid.fallback + (bid.reverseFee ?? 0) / shares, worth = presentValue(bid.chance * bid.perShare + (1 - bid.chance) * ifNot, rate, bid.years ?? 0);
-    return { bid, ifNot, worth, say: bid.chance === 1 ? `${bid.name} pays ${ps(bid.perShare)} for certain, worth ${ps(worth)} today.` : `${bid.name} offers ${ps(bid.perShare)} with a chance of ${pct(bid.chance)} of closing. If it falls through, a share is worth ${ps(ifNot)}${bid.reverseFee ? `, with ${ps(bid.reverseFee / shares)} of that from the fee the bidder owes` : ''}. Together that is worth ${ps(worth)} today.` };
+    return { bid, ifNot, worth, say: bid.chance === 1 ? `${bid.name} pays ${ps(bid.perShare)} for certain${ps(worth) === ps(bid.perShare) ? '' : `, worth ${ps(worth)} today`}.` : `${bid.name} offers ${ps(bid.perShare)} with a chance of ${pct(bid.chance)} of closing. If it falls through, a share is worth ${ps(ifNot)}${bid.reverseFee ? `, with ${ps(bid.reverseFee / shares)} of that from the fee the bidder owes` : ''}. Together that is worth ${ps(worth)} today.` };
   }).sort((x, y) => y.worth - x.worth), best = all[0], top = all.reduce((x, y) => (roundTo(y.bid.perShare, 2) > roundTo(x.bid.perShare, 2) ? y : x)), level = all.filter((x) => ps(x.worth) === ps(best.worth));
-  return { bids: all, say: `${level.length > 1 ? `${list(level.map((x) => x.bid.name))} come out the same` : `${best.bid.name} comes first`}, at ${ps(best.worth)} a share, once the chance that each deal falls through is counted.${level.includes(top) ? '' : ` ${top.bid.name} offers more, ${ps(top.bid.perShare)}, and that is worth ${ps(top.worth)}.`}` };
+  const counted = [...(rate > 0 && bids.some((b) => (b.years ?? 0) > 0) ? ['the wait'] : []), ...(bids.some((b) => b.chance < 1) ? ['the chance that a deal falls through'] : [])];
+  return { bids: all, say: `${level.length > 1 ? `${list(level.map((x) => x.bid.name))} come out the same` : `${best.bid.name} comes first`}, at ${ps(best.worth)} a share${counted.length ? `, once ${list(counted)} ${counted.length > 1 ? 'are' : 'is'} counted` : ''}.${level.includes(top) ? '' : ` ${top.bid.name} offers more, ${ps(top.bid.perShare)}, and that is worth ${ps(top.worth)}.`}` };
 }

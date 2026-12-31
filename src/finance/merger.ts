@@ -150,9 +150,11 @@ function inPrint({ eps: now, alone, accretion }: MergerYear): { digits: number; 
 }
 /** "EPS goes from $2.00 to $2.12 in year 1, up $0.12, so the deal is 6% accretive." */
 export function verdict(r: MergerResult, year = 1): Rich {
-  const y = r.years[year - 1], size = y.alone ? Math.abs(y.accretion / y.alone) : 0, { digits, change } = inPrint(y);
-  if (Math.abs(y.accretion) < 0.005 && size < 0.0005) return `EPS stays at ${eps(y.alone, 2)} in year ${year}, so the deal breaks even.`;
-  return `EPS goes from ${eps(y.alone, digits)} to ${eps(y.eps, digits)} in year ${year}, ${y.accretion > 0 ? 'up' : 'down'} ${change === 0 ? 'less than a tenth of a cent' : eps(change, digits)}, so the deal is ${y.percent === null ? '' : `${pct(roundTo(size, size < 0.001 ? 4 : 3))} `}${call(y.accretion > 0)}.`;
+  const y = r.years[year - 1], up = y.accretion > 0, { digits, change } = inPrint(y);
+  if (Math.abs(y.accretion) <= 1e-9 * Math.max(1, Math.abs(y.alone))) return `EPS stays at ${eps(y.alone, 2)} in year ${year}, so the deal breaks even.`;
+  const size = Math.abs(y.percent ?? 0), part = y.percent === null ? '' : `${size < 5e-5 ? 'less than 0.01%' : pct(roundTo(size, size < 0.001 ? 4 : 3))} `;
+  const moves = change === 0 ? `EPS goes ${up ? 'up' : 'down'} from ${eps(y.alone, 2)} by less than a tenth of a cent in year ${year}` : `EPS goes from ${eps(y.alone, digits)} to ${eps(y.eps, digits)} in year ${year}, ${up ? 'up' : 'down'} ${eps(change, digits)}`;
+  return `${moves}, so the deal is ${part}${call(up)}.`;
 }
 
 /** Every step from the offer to accretion, for one year. */
@@ -161,6 +163,8 @@ export function mergerSteps(r: MergerResult, year = 1): Working[] {
   const paidWith = ([[funding.cash, 'cash on hand'], [funding.debt, 'new debt'], [funding.stock, 'new shares']] as [number, string][]).filter(([x]) => x > 0).map(([x, what]) => `${$(x)} of ${what}`);
   /** `up` says whether it raises net income: synergies usually do, and what is written up does not. */
   const one = (id: MergerLineId, words: (before: string, after: string, up: boolean) => Rich): Working[] => { const l = line(id); return l ? [work(l.label, l.after, 'usdm', words($(Math.abs(l.before)), $(Math.abs(l.after)), l.before > 0))] : []; };
+  /** Why the same interest costs one company more than the other after tax. */
+  const deducts = same(own, tax) ? '' : !own ? ` The target paid no tax, so its interest saved it none. The buyer deducts it at ${pct(tax)}.` : !tax ? ` The target deducted the interest at a tax rate of ${pct(own)}. The buyer pays no tax, so it has nothing to deduct it from.` : ` The target deducted the interest at a tax rate of ${pct(own)}, and the buyer deducts it at ${pct(tax)}.`;
   const { intangibles = 0, years: life = 10, ppe = 0, ppeYears = 10 } = input.writeUps ?? {}, reached = inYear(input.synergies?.reached, year, 1), parts = y.lines.map((l, i) => (i === 0 ? $(l.after) : `${l.after < 0 ? '-' : '+'} ${$(Math.abs(l.after))}`)).join(' ');
   return [
     ...(price.premium !== null && target.price !== undefined ? [work('Offer per share', price.perShare, 'ps', price.premium >= 0 ? `The target trades at ${ps(target.price)}. With a premium of ${pct(roundTo(price.premium, 3))}, the offer is ${ps(price.perShare)}.` : `The target trades at ${ps(target.price)}, and the offer of ${ps(price.perShare)} is below that.`, `${ps(target.price)} * (1 ${price.premium < 0 ? '-' : '+'} ${pct(roundTo(Math.abs(price.premium), 3))}) = ${ps(price.perShare)}`)] : []),
@@ -173,7 +177,7 @@ export function mergerSteps(r: MergerResult, year = 1): Working[] {
     ...one('financing', (b, a) => `Fees for raising the debt are spread over ${say(input.fees?.term ?? 7, 'years')}, ${b} of them this year.${kept(tax)}${a}.`),
     ...one('amortization', (b, a, up) => `${up ? `The target’s intangibles are written down by ${$(-intangibles)}` : `The deal puts ${$(intangibles)} of intangibles on the books`}. Spread over ${say(life, 'years')}, that is ${b} ${up ? 'less' : 'of'} amortization this year.${kept(own)}${a}.`),
     ...one('depreciation', (b, a, up) => `PP&E is written ${up ? 'down' : 'up'} by ${$(Math.abs(ppe))}. Spread over ${say(ppeYears, 'years')}, that is ${b} ${up ? 'less' : 'more'} depreciation this year.${kept(own)}${a}.`),
-    ...one('refinance', (_, a) => `The target’s ${$(funding.refinanced)} of debt is replaced at ${pct(input.debtRate ?? 0)}, after costing ${pct(input.refinance?.rate ?? 0)}. After tax that ${some(line('refinance')!.after) === 'nothing' ? 'makes no difference' : `${line('refinance')!.after > 0 ? 'saves' : 'costs'} ${a} a year`}.`),
+    ...one('refinance', (_, a) => `The target’s ${$(funding.refinanced)} of debt is replaced at ${pct(input.debtRate ?? 0)}, ${same(input.debtRate ?? 0, input.refinance?.rate ?? 0) ? 'the rate it had' : `after costing ${pct(input.refinance?.rate ?? 0)}`}.${deducts} ${own || tax ? 'After tax that' : 'That'} ${some(line('refinance')!.after) === 'nothing' ? 'makes no difference' : line('refinance')!.after > 0 ? `saves ${a} a year` : `costs ${a} more a year`}.`),
     work('Net income together', y.netIncome, 'usdm', `Add the two companies’ net income and everything that changes. That comes to ${some(y.netIncome)}.`, `${parts} = ${$(y.netIncome)}`),
     work('Shares', shares, 'shares', funding.newShares > 0 ? `The buyer had ${sh(buyer.shares)} shares and issues ${sh(funding.newShares)} more.` : `No new shares are issued, so there are still ${sh(shares)}.`, funding.newShares > 0 ? `${sh(buyer.shares)} + ${sh(funding.newShares)} = ${sh(shares)}` : undefined),
     work('EPS', y.eps, 'ps', `Spread over ${sh(shares)} shares, that is ${eps(y.eps, inPrint(y).digits)} each.`, `${$(y.netIncome)} // ${sh(shares)} = ${eps(y.eps, inPrint(y).digits)}`),
@@ -293,13 +297,13 @@ export function bestMix(input: MergerInput, { maxLeverage, minCash = 0 }: { maxL
   const least = Math.max(0, (price - spare) / (1 - fee));
   const corners = [[0, 0], [cashWith(0), 0], [0, debt], [cashWith(debt), debt], ...(least <= debt ? [[price - least, least]] : [])].map(([c, d]) => ({ cash: c / price, debt: d / price, stock: Math.max(0, 1 - (c + d) / price) }));
   const tried = corners.filter((m, i) => corners.findIndex((k) => same(k.cash, m.cash) && same(k.debt, m.debt)) === i).map((mix) => { const result = runMerger({ ...input, mix, years: Math.max(year, input.years ?? 3) }); return { mix, result, eps: result.years[year - 1].eps }; }).sort((a, b) => b.eps - a.eps), best = tried[0];
-  const over = room < -1e-9, short = spendable < -1e-9, words = list(KINDS.filter((k) => best.mix[k] > 1e-9).map((k) => `${pct(roundTo(best.mix[k], 3))} ${k}`));
+  const over = room < -1e-9, short = spendable < -1e-9, words = ({ mix }: { mix: MixAnswer['mix'] }): string => list(KINDS.filter((k) => roundTo(mix[k], 3) > 0).map((k) => `${pct(roundTo(mix[k], 3))} ${k}`)), level = tried.slice(1).filter((t) => same(t.eps, best.eps, 1e-9)).map(words);
   const before = [
     ...(over ? [`The two companies already owe more than ${times(maxLeverage)} EBITDA, so there is no room for new debt.`] : []),
     ...(short ? [minCash > 0 ? `The buyer has less than ${$(minCash)} of cash${spendable + minCash < (buyer.cash ?? 0) ? ' once the fees are paid' : ''}, so none of it can go into the price.` : 'The buyer does not have the cash to pay the fees.'] : []),
     ...(!short && debt < wanted - 1e-9 ? [debt > 0 ? `There is only enough cash to pay the fees on ${$(debt)} of new debt.` : 'There is no cash to pay the fees on new debt.'] : []),
   ], inside = [...(over ? [] : [`inside a limit of ${times(maxLeverage)} EBITDA of debt`]), ...(minCash > 0 && !short ? [`with at least ${$(minCash)} of cash left`] : [])];
-  return { mix: best.mix, result: best.result, tried: tried.map(({ mix, eps }) => ({ mix, eps })), say: [...before, `Paying with ${words} gives the highest EPS, ${eps(best.eps, 2)} in year ${year}${inside.length ? `, ${inside.join(' and ')}` : ''}.`].join(' ') };
+  return { mix: best.mix, result: best.result, tried: tried.map(({ mix, eps }) => ({ mix, eps })), say: [...before, `Paying with ${words(best)} gives the highest EPS, ${eps(best.eps, 2)} in year ${year}${inside.length ? `, ${inside.join(' and ')}` : ''}.`, ...(level.length ? [`Paying with ${list(level, 'or')} gives the same, and so does anything in between.`] : [])].join(' ') };
 }
 
 // ------------------------------------------------------------------------------------------------ tables

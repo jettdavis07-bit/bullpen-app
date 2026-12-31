@@ -259,7 +259,7 @@ describe('what it says', () => {
     // Worth 92 - 9 - 10 = 73 for 67 in all: 6 short, 1.5 of tax on it, and a gain of 4.5
     expect(said({ kind: 'election', refinance: true, earnout: 7, writeUps: { intangibles: -10 } })).toEqual({
       ...always, cash: 'All $112m is paid in cash.', intangibles: 'The target’s intangibles are worth $10m less than its books said.', dta: 'The target’s old tax savings do not pass to the buyer.', accrued: 'The buyer may have to pay the sellers more later, and that promise is worth $7m today.',
-      revolver: 'The $12m the target had drawn on its revolver is repaid.', debt: 'The target’s $40m of debt is repaid.', dtl: 'The tax return starts again at the price, so the $6m the target owed for tax it put off goes. The price is low, so the tax return starts $6m below the books. Tax at 25% on that is $1.5m.',
+      revolver: 'The $12m the target had drawn on its revolver is repaid.', debt: 'The target’s $40m of debt is repaid.', dtl: 'The tax return starts again at the price, so the $6m the target owed for tax it put off goes. The price is low. Once the later payment is made too, the tax return is still $6m below the books. Tax at 25% on that is $1.5m.',
       retained: 'The target’s past losses go with the rest of its equity. Paying less than the net assets are worth is a gain of $4.5m.',
     });
     expect(said({ stock: 20 }).cash).toBe('New shares do not cover all of it, so $40m comes out of cash.'); expect(said({ debt: 45 }).cash).toBe('New debt does not cover all of it, so $15m comes out of cash.'); expect(said({ stock: 70 }).cash).toBe('New shares bring in $10m more than the deal costs, and that stays in cash.');
@@ -307,6 +307,12 @@ describe('what it says', () => {
     expect(yearsAfter(down)).toBe('Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $24m less, which costs $6m of cash tax. The target’s old tax return still had $120m to deduct that was gone from its books. The new one does not get that.');
     // In a stock deal the old tax return carries on, and with no tax there is nothing behind it
     expect([runPurchase({ price: 100, bookEquity: 90, oldDeferredTax: 10 }).regained, runPurchase({ price: 100, bookEquity: 90, oldDeferredTax: 10, kind: 'asset', taxRate: 0 }).regained]).toEqual([0, 0]); expect(badly(yearsAfter(up))).toEqual([]); expect(badly(yearsAfter(down))).toEqual([]);
+  });
+  // Worth 230 against a price of 150 and 50 later. The tax return starts at the 150 and gets the 50 when it is paid, which leaves it 30 behind
+  it('counts a later payment when it says how far the tax return is behind', () => {
+    const r = runPurchase({ price: 150, earnout: 50, bookEquity: 200, writeUps: { ppe: 30 }, kind: 'asset' }), now = runPurchase({ price: 200, bookEquity: 200, writeUps: { ppe: 30 }, kind: 'asset' }), tax = (x: typeof r) => purchaseSteps(x).find((s) => s.label === 'Deferred tax')!; expect([r.gap, r.deferredTax, now.gap]).toEqual([30, 7.5, 30]);
+    expect(tax(r).say).toBe('Even with the later payment, the price is $30m less than all of this is worth. The tax return starts at the price, so it will be that far below the books once everything is paid, and accountants count it that way from the first day. Tax at 25% on it is $7.5m, which is a liability.');
+    expect(tax(now).say).toBe('The price is $30m less than all of this is worth, so the tax return starts that far below the books. Tax at 25% on it is $7.5m, which is a liability.'); near(r.years[0].deducted, -5); // 150 is 50 less than the 200 the old tax return had, over ten years
   });
   it('leaves an earnout out of the deductions until it is paid, and still has no deferred tax on the day', () => {
     // Worth 450 for 380 now and 100 later, so 30 of goodwill. The tax return has 380 to hand out: nothing for goodwill, nothing for the list of 50, and 20 less for the equipment

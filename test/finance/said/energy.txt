@@ -10,6 +10,10 @@
     Write-down before tax, $1,000.0m: Divide by one minus the tax rate. The other $250m comes off deferred tax. No cash moves, and it is never written back up, even if prices recover next quarter.  [$750m / (1 - 25%) = $1,000m]
     (2 more like those above)
 
+  {"book":1000,"value":-100}
+    The ceiling, $0.0m: At the SEC price these barrels would lose money, so they are not proved and count as zero.
+    (3 more like those above)
+
   {"book":100,"value":100,"tax":0}
     On the books, after tax, $100.0m: No deferred tax goes with the pool, so nothing comes off it.
     The ceiling, $100.0m: Take proved reserves at 10% and the SEC price. There is no income tax to take off.
@@ -23,6 +27,10 @@
     The ceiling, $500.0m: Take proved reserves at 10% and the SEC price. The tax return still has at least that much to deduct, so no income tax comes off.
     Write-down before tax, $2,500.0m: Only $125m of deferred tax is there to come off, so add that to the gap. No cash moves, and it is never written back up, even if prices recover next quarter.  [$2,375m + $125m = $2,500m]
     (2 more like those above)
+
+  {"book":1000,"value":-100,"unproved":50}
+    The ceiling, $37.5m: At the SEC price these barrels would lose money, so they are not proved and count as zero. That leaves the land, less the income tax on what it is worth.  [$0m + $50m - $12.5m = $37.5m]
+    (3 more like those above)
 
   {"book":2000,"value":2000,"unproved":100}
     The ceiling, $1,575.0m: Take proved reserves at 10% and the SEC price, add the land that is not proved, and subtract the income tax those barrels will pay.  [$2,000m + $100m - $525m = $1,575m]
@@ -100,10 +108,14 @@
     Net income, ($71.3m): Take 25% off for income tax. Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances. A lower price can also shrink reserves and bring a write-down, and that comes on top.  [(-$95m) * (1 - 25%) = -$71.25m]
     (8 more like those above)
 
+  {"barrels":10,"change":10,"productionTax":0,"tax":0}
+    Production tax, $0.0m: There is no production tax here. Running costs and depletion stay where they are, because the company pumped the same barrels.
+    Net income, $100.0m: There is no income tax here. Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances.  [$100m * (1 - 0%) = $100m]
+    (9 more like those above)
+
   {"barrels":10,"change":-10,"productionTax":0,"hedged":1}
     Swaps, $100.0m: Swaps cover 100% of the barrels and pay the difference on those.  [100% * $100m = $100m]
-    Production tax, $0.0m: There is no production tax here. Running costs and depletion stay where they are, because the company pumped the same barrels.
-    (10 more like those above)
+    (11 more like those above)
 
   {"barrels":4,"change":5,"productionTax":0.07,"hedged":0.3}
     Swaps, ($6.0m): Swaps cover 30% of the barrels, and the company pays the difference on those.  [30% * (-$20m) = -$6m]
@@ -112,21 +124,25 @@
 
 == energy/accounting.sideBySide
 
-  {"wells":5,"each":10,"dry":0,"produced":[1],"cash":[60]}
+  {"wells":4,"each":10,"dry":4,"produced":[1],"cash":[5]}
     head: Successful efforts, year 1
     head: Full cost, year 1
     rows: Pre-tax income
     rows: Net income
     rows: Left on the books
+    Charged at once under successful efforts, $40.0m: All 4 wells found nothing. All of that is an expense in the first year.  [4 * $10m = $40m]
+    First year under successful efforts, $40.0m: Add the first year of depletion on the $0m that stays on the books.  [$40m + $0m * 100% = $40m]
+    First year under full cost, $40.0m: All $40m goes on the books and is spread over the barrels.  [$40m * 100% = $40m]
+    Over the whole life, $40.0m: All of the barrels come out in the first year, so both methods charge the same total in that year.  [$40m + $0m = $40m]
+
+  {"wells":5,"each":10,"dry":0,"produced":[1],"cash":[60]}
     Charged at once under successful efforts, $0.0m: Nothing was dry, so there is nothing to charge at once.
-    First year under successful efforts, $50.0m: Add the first year of depletion on the $50m that stays on the books.  [$0m + $50m * 100% = $50m]
-    First year under full cost, $50.0m: All $50m goes on the books and is spread over the barrels.  [$50m * 100% = $50m]
     Over the whole life, $50.0m: Nothing was charged at once, so both methods show the same numbers in every year.  [$0m + $50m = $50m]
+    (7 more like those above)
 
   {"wells":10,"each":10,"dry":2,"produced":[1],"cash":[50]}
     Charged at once under successful efforts, $20.0m: 2 of the 10 wells found nothing. All of that is an expense in the first year.  [2 * $10m = $20m]
-    Over the whole life, $100.0m: All of the barrels come out in the first year, so both methods charge the same total in that year.  [$20m + $80m = $100m]
-    (7 more like those above)
+    (8 more like those above)
 
   {"wells":3,"each":10,"dry":3,"produced":[0.6,0.4],"cash":[5]}
     Over the whole life, $30.0m: Both charge the same total in the end. Full cost shows more profit early and less later. The cash is the same in every year, and so is EBITDAX.  [$30m + $0m = $30m]
@@ -167,6 +183,10 @@
     Collected by the seller, $3.0m: Closing is 1 month after the effective date. The wells have been the buyer’s since then, and the seller kept collecting.
     Price at closing, $97.0m: Start from the price. Take off what the seller collected.  [$100m - $3m = $97m]
     (3 more like those above)
+
+  {"price":200,"collected":[0]}
+    Collected by the seller, $0.0m: Closing is 1 month after the effective date. The wells have been the buyer’s since then, and after costs they brought in nothing.
+    (4 more like those above)
 
   {"price":500,"collected":[-5,2]}
     Collected by the seller, ($3.0m): Closing is 2 months after the effective date. The wells have been the buyer’s since then, and the seller paid for them while they cost more to run than they brought in.  [-$5m + $2m = -$3m]
@@ -255,10 +275,10 @@
     Price for each proved boe, $3.33: Ask how much of it still has to be drilled.  [1,000 / 300 = $3.33]
     (8 more like those above)
 
-  {"price":300,"production":10000,"perFlowing":25000,"acres":5000,"flowingValue":300}
+  {"price":300,"production":10000,"perFlowing":30000,"acres":5000,"flowingValue":300}
     Covered by flowing wells, 100.0%: The flowing wells alone are worth the price at 10%, so the land is a bonus.
     Covered by flowing wells, 100.0%: The flowing wells alone are worth the price at 10%, so the land is a bonus.  [$300m / $300m = 100%]
-    (8 more like those above)
+    (6 more like those above)
 
   {"price":300,"production":10000,"perFlowing":30000,"acres":5000,"flowingValue":200}
     Covered by flowing wells, 66.7%: The flowing wells are worth $200m at 10%. The rest of the price only comes back if new wells get drilled and work.
@@ -276,7 +296,7 @@
     Still owed at the end, $52.8m: The investor takes 80% of the cash and still never earns 10% a year, so its share never drops.
     What the investor earns, (100.0%): It gets less than it asked for, and the wells are the only thing it can look to.
     Value to the company, $11.9m: Discounted at 10%, its side is worth $11.9m, and it puts in nothing. Drilling alone would be worth -$40.5m, so the company is better off with the investor in, who earns less than 10% a year.
-    Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. Its share never changes, so it gets the same part of the value.  [$48m / $60m = 80%]
+    Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. All of the cash comes at the same time, so it gets the same part of the value.  [$48m / $60m = 80%]
 
   {"wells":20,"each":9,"pays":0.8,"before":0.8,"after":0.1,"hurdle":0.1,"cash":[80]}
     Paid by the investor, $144.0m: It pays 80%. The company pays the other $36m and gets all 20 wells drilled.  [$180m * 80% = $144m]
@@ -290,6 +310,10 @@
     Share of the cash that goes to the investor, 67.4%: This is over the whole life of the wells. Early cash is worth more, so its share of the value is higher than this.  [$80.9m / $120m = 67.4%]
     (6 more like those above)
 
+  {"wells":20,"each":9,"pays":0.8,"before":0.8,"after":0.1,"hurdle":0.1,"cash":[80,50]}
+    Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. Its share never changes, so it gets the same part of the value.  [$104m / $130m = 80%]
+    (9 more like those above)
+
   {"wells":1,"each":10,"pays":0.8,"before":0.8,"after":0.2,"hurdle":0.1,"cash":[10,10],"perYear":1}
     Cost of the wells, $10.0m: 1 well at $10m.  [1 * $10m = $10m]
     Paid by the investor, $8.0m: It pays 80%. The company pays the other $2m and gets the whole well drilled.  [$10m * 80% = $8m]
@@ -297,6 +321,10 @@
     What the investor earns, 26.3%: This is above 10%, because it keeps its smaller share for as long as the wells run. It gets back 1.33x its money.
     Value to the company, $5.9m: Discounted at 10%, its side is worth $5.9m after the $2m it puts in. Drilling alone would be worth $7.4m, and it would have to find $10m first. The difference is the price of someone else’s money.
     (5 more like those above)
+
+  {"wells":10,"each":10,"pays":0.9,"before":0.82,"after":0.8,"hurdle":0.2,"cash":[110],"perYear":1}
+    Value to the company, $8.0m: Discounted at 10%, its side is worth $8m after the $10m it puts in. Drilling alone would be worth nothing, so the company is better off with the investor in, who earns less than 10% a year.
+    (9 more like those above)
 
   {"wells":10,"each":10,"pays":0.9,"before":0.8,"after":0.1,"hurdle":0.15,"perYear":1,"cash":[129.375]}
     What the investor earns, 15.0%: It earns what it asked for and nothing more, because the wells bring in nothing after that. It gets back 1.15x its money.
@@ -311,6 +339,10 @@
 
   {"curve":{"initial":100,"decline":0.4,"b":0},"years":5}
     After 1 year, 67.0%: The wells already flowing keep going, and 32.97% of the output is gone. On this curve every well loses the same share each year, young or old.
+    (2 more like those above)
+
+  {"curve":{"initial":100,"decline":1,"b":1,"terminal":0.5},"years":1}
+    After 2 years, 34.4%: Another 39.35% of what was left is gone. Every well has reached its final decline, so from here they all lose the same share each year.
     (2 more like those above)
 
 == energy/decline.economicLimit
@@ -377,9 +409,21 @@
     Gross margin for each barrel, ($96.00): It pays $0.50 more than the benchmark for its crude.  [$4.50 - ($100.00 + $0.50) = -$96.00]
     (5 more like those above)
 
+  {"crude":70,"products":[{"name":"Fuel","yield":1,"price":90}],"benchmark":20}
+    Share of the benchmark it captures, 100.0%: The benchmark crack spread is $20.00. It makes exactly the benchmark.  [$20.00 / $20.00 = 100%]
+    (6 more like those above)
+
   {"crude":70,"products":[{"yield":0.5,"price":80},{"yield":0.4,"price":100},{"yield":0.2,"price":50}]}
     Everything it makes, $90.00: Multiply each product by its price and add them up. More than one barrel comes out, because the lighter fuels take up more room than the crude did.  [0.5 * $80.00 + 0.4 * $100.00 + 0.2 * $50.00 = $90.00]
     (5 more like those above)
+
+  {"crude":70,"products":[{"name":"A","yield":0.3,"price":90},{"name":"B","yield":0.6,"price":90},{"name":"C","yield":0.1,"price":90}]}
+    head: From one barrel
+    rows: Everything it makes
+    rows: Gross margin
+    Everything it makes, $90.00: Multiply each product by its price and add them up.  [0.3 * $90.00 + 0.6 * $90.00 + 0.1 * $90.00 = $90.00]
+    Gross margin for each barrel, $20.00: Take off the crude at the benchmark price.  [$90.00 - $70.00 = $20.00]
+    (1 more like those above)
 
 == energy/downstream.refineryYear
 
@@ -388,14 +432,18 @@
     Each day, $2.4m: Multiply by the 200,000 barrels it runs.  [0.2 * $12.00 = $2.4m]
     In a year, $876.0m: Multiply by 365 days. One more dollar on the crack spread would add $73m, which is why these earnings swing so much.  [0.2 * $12.00 * 365 = $876m]
 
+  {"capacity":200000,"runs":0,"margin":10,"running":8}
+    Barrels run in a day, 0: It does not run at all.  [200,000 * 0% = 0]
+    In a year, $0.0m: Multiply by 365 days. A better crack spread adds nothing until it starts again.  [0 * $2.00 * 365 = $0m]
+    (2 more like those above)
+
   {"capacity":100000,"runs":0.8,"margin":4,"running":6}
     Barrels run in a day, 80,000: It runs 80% full. Repairs and slow markets keep it below its limit.  [100,000 * 80% = 80,000]
     (3 more like those above)
 
   {"capacity":200000,"runs":0,"margin":10,"running":8,"fixed":90}
-    Barrels run in a day, 0: It does not run at all.  [200,000 * 0% = 0]
     In a year, ($90.0m): Multiply by 365 days and take off the costs that are there whether or not it runs. A better crack spread adds nothing until it starts again.  [0 * $2.00 * 365 - $90m = -$90m]
-    (2 more like those above)
+    (3 more like those above)
 
 == energy/hedging.hedgeBook
 
@@ -405,15 +453,15 @@
     rows: Price after hedges
     Share hedged, 200.0%: Compare barrels under a hedge with barrels produced.  [2 / 1 = 200%]
     Quarters with too much hedged, 1: In quarter 1 the company hedged more than it produced. If prices rise above the cap it owes money on barrels it never had to sell.
-    Paid by the hedges, ($20.0m): Add up every quarter. The hedges cost the company money, and its barrels sold for more too. That does not make up for all of it, because some of the hedged barrels were never produced.  [-$20m = -$20m]
+    Paid by the hedges, ($20.0m): The hedges cost the company money, and its barrels sold for more too. That does not make up for all of it, because some of the hedged barrels were never produced.
 
   {"produced":[1],"positions":[{"hedge":{"kind":"put","floor":60},"volumes":[2]}],"markets":[70]}
     Quarters with too much hedged, 1: In quarter 1 the company hedged more than it produced. Puts cost no more than their premium when prices rise. Without barrels to sell they are still a bet that prices fall.
-    Paid by the hedges, $0.0m: Add up every quarter. In the end the hedges neither paid nor cost anything.  [$0m = $0m]
+    Paid by the hedges, $0.0m: In the end the hedges neither paid nor cost anything.
     (4 more like those above)
 
   {"produced":[1],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[1]}],"markets":[60]}
-    Paid by the hedges, $10.0m: Add up every quarter. This is cash on top of what the barrels sold for.  [$10m = $10m]
+    Paid by the hedges, $10.0m: This is cash on top of what the barrels sold for.
     (4 more like those above)
 
   {"produced":[1],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[2]}],"markets":[80]}
@@ -421,23 +469,45 @@
     (5 more like those above)
 
   {"produced":[1],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[1]}],"markets":[80]}
-    Paid by the hedges, ($10.0m): Add up every quarter. The hedges cost the company money, and its barrels sold for more to make up for it.  [-$10m = -$10m]
+    Paid by the hedges, ($10.0m): The hedges cost the company money, and its barrels sold for more to make up for it.
+    (4 more like those above)
+
+  {"produced":[10],"positions":[{"hedge":{"kind":"basis","gap":-3},"volumes":[20]}],"markets":[70]}
+    Share hedged, 0.0%: Compare barrels with a hedge on the price itself with barrels produced. Basis swaps are not in here, because they only fix the local gap.  [0 / 10 = 0%]
+    Quarters with too many basis swaps, 1: In quarter 1 the basis swaps cover more barrels than the company produced. The extra ones are a bet that the local price falls further behind the benchmark.
     (4 more like those above)
 
   {"produced":[2,2],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[2]}],"markets":[60]}
     Share hedged, 50.0%: Compare barrels under a hedge with barrels produced. It goes from 100% in the first quarter to 0% in the last, so the protection runs out over time.  [2 / 4 = 50%]
-    (4 more like those above)
+    Paid by the hedges, $20.0m: Add up every quarter. This is cash on top of what the barrels sold for.  [$20m + $0m = $20m]
+    (3 more like those above)
 
   {"produced":[1,1],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[2,2]}],"markets":[80]}
     Quarters with too much hedged, 2: In these quarters the company hedged more than it produced. If prices rise it owes money on barrels it never had to sell.
     (5 more like those above)
 
-  {"produced":[1],"positions":[{"hedge":{"kind":"put","floor":60,"premium":3},"volumes":[2]}],"markets":[70]}
-    Paid by the hedges, ($6.0m): Add up every quarter. What the hedges paid does not cover their premiums. That is what the protection cost.  [-$6m = -$6m]
+  {"produced":[10,10],"positions":[{"hedge":{"kind":"basis","gap":-3},"volumes":[20,12]}],"markets":[70]}
+    Quarters with too many basis swaps, 2: In these quarters the basis swaps cover more barrels than the company produced. The extra ones are a bet that the local price falls further behind the benchmark.
     (5 more like those above)
 
+  {"produced":[10,10],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[20,10]}],"markets":[70]}
+    Share hedged, 150.0%: Compare barrels under a hedge with barrels produced. It goes from 200% in the first quarter to 100% in the last, so every barrel is covered all the way through.  [30 / 20 = 150%]
+    (5 more like those above)
+
+  {"produced":[1],"positions":[{"hedge":{"kind":"put","floor":60,"premium":3},"volumes":[2]}],"markets":[70]}
+    Paid by the hedges, ($6.0m): The hedges paid nothing, so the premiums are what the protection cost.
+    (5 more like those above)
+
+  {"produced":[10],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[10]}],"markets":[80],"locals":[70]}
+    Paid by the hedges, ($100.0m): The hedges settle on the benchmark, and they cost the company money. Its barrels sell at the local price, and that did not rise above the fixed price, so nothing makes up for it.
+    (4 more like those above)
+
   {"produced":[2],"positions":[{"hedge":{"kind":"swap","price":70},"volumes":[2]},{"hedge":{"kind":"put","floor":60,"premium":3},"volumes":[1]}],"markets":[80]}
-    Paid by the hedges, ($23.0m): Add up every quarter. The hedges cost the company money, and its barrels sold for more to make up for it. The premiums come on top.  [-$23m = -$23m]
+    Paid by the hedges, ($23.0m): The hedges cost the company money, and its barrels sold for more to make up for it. The premiums come on top.
+    (5 more like those above)
+
+  {"produced":[2],"positions":[{"hedge":{"kind":"collar","floor":50,"cap":80},"volumes":[3]},{"hedge":{"kind":"collar","floor":60,"cap":70},"volumes":[0]}],"markets":[60]}
+    Quarters with too much hedged, 1: In quarter 1 the company hedged more than it produced. If prices rise above the caps it owes money on barrels it never had to sell.
     (5 more like those above)
 
 == energy/hedging.hedgeTable
@@ -469,7 +539,8 @@
 
   {"hedge":{"kind":"put","floor":60,"premium":3},"volumes":[1],"forwards":[60]}
     If forward prices come true, ($3.0m): Each quarter, take what the hedge would pay at the forward price and multiply by the barrels. This is only what the options would pay if prices went exactly there. The premium of $3.00 on each barrel is still to be paid, so it comes off.  [-$3m = -$3m]
-    (5 more like those above)
+    Worth today, ($3.0m): Discount each quarter at 5% a year. This is something the company owes, and it comes off a net asset value. A bank would pay more for these options, because prices can still move.
+    (4 more like those above)
 
 == energy/hedging.payoffChart
 
@@ -485,24 +556,34 @@
 
 == energy/hedging.protect
 
+  {"before":1000,"after":700,"share":0.6}
+    Paid back by the hedges, $180.0m: EBITDAX without hedges goes from $1,000m to $700m. Swaps at the old price cover 60% of that move.  [60% * ($1,000m - $700m) = $180m]
+    EBITDAX with hedges, $880.0m: Add it to the lower EBITDAX.  [$700m + $180m = $880m]
+
   {"before":1000,"after":1200,"share":0.5}
     Given up to the hedges, $100.0m: EBITDAX without hedges goes from $1,000m to $1,200m. Swaps at the old price cover 50% of that move.  [50% * ($1,200m - $1,000m) = $100m]
     EBITDAX with hedges, $1,100.0m: Take it off the higher EBITDAX.  [$1,200m - $100m = $1,100m]
 
-  {"before":1000,"after":700,"share":0.6,"debt":500}
-    Paid back by the hedges, $180.0m: EBITDAX without hedges goes from $1,000m to $700m. Swaps at the old price cover 60% of that move.  [60% * ($1,000m - $700m) = $180m]
-    EBITDAX with hedges, $880.0m: Add it to the lower EBITDAX.  [$700m + $180m = $880m]
-    Debt to EBITDAX, 0.6x: The debt did not move. Without hedges this would be 0.71x, and it was 0.5x before the price moved. Next year’s barrels are only protected if they are hedged as well.  [$500m / $880m = 0.57x]
+  {"before":100,"after":60,"share":0,"debt":200}
+    Paid back by the hedges, $0.0m: EBITDAX without hedges goes from $100m to $60m. Nothing is hedged, so nothing comes back.  [0% * ($100m - $60m) = $0m]
+    EBITDAX with hedges, $60.0m: The hedges change nothing here.  [$60m + $0m = $60m]
+    Debt to EBITDAX, 3.3x: The debt did not move. Without hedges this would be 3.33x, and it was 2x before the price moved. Next year’s barrels are only protected if they are hedged as well.  [$200m / $60m = 3.33x]
+
+  {"before":100,"after":100,"share":0.5,"debt":200}
+    Paid back by the hedges, $0.0m: EBITDAX stays at $100m, so there is nothing for the hedges to pay.  [50% * ($100m - $100m) = $0m]
+    Debt to EBITDAX, 2.0x: Neither the debt nor EBITDAX moved, so this is what it was.  [$200m / $100m = 2x]
+    (1 more like those above)
 
 == energy/hedging.realizedPrice
 
-  {"volume":3,"hedged":3,"hedge":{"kind":"swap","price":70},"market":30}
-    Sales at the market price, $90.0m: All 3m barrels are sold at the market price of $30.00. The hedge is a separate contract and no oil moves under it.  [3 * $30.00 = $90m]
-    Paid by the hedge, $120.0m: The hedge covers 3m barrels and pays $40.00 on each.  [3 * $40.00 = $120m]
-    Average price, $70.00: Divide what came in by the barrels sold. The hedge was for 100% of what it sold.  [$210m / 3m = $70.00]
+  {"volume":1,"hedged":2,"hedge":{"kind":"basis","gap":-3},"market":70}
+    Sales at the market price, $70.0m: All 1m barrels are sold at the market price of $70.00. The hedge is a separate contract and no oil moves under it.  [1 * $70.00 = $70m]
+    Paid by the hedge, ($6.0m): The hedge covers 2m barrels and costs $3.00 on each.  [2 * (-$3.00) = -$6m]
+    Average price, $64.00: Divide what came in by the barrels sold. The hedge was for 200% of what it sold.  [$64m / 1m = $64.00]
+    Lost on barrels it never had, $3.0m: It hedged 1m barrels more than it produced. There is no sale to set against those, so they are a bet on the gap between the local price and the benchmark, and this one lost.  [1 * $3.00 = $3m]
 
-  {"volume":6,"hedged":3,"hedge":{"kind":"swap","price":70},"market":90}
-    Paid by the hedge, ($60.0m): The hedge covers 3m barrels and costs $20.00 on each.  [3 * (-$20.00) = -$60m]
+  {"volume":3,"hedged":3,"hedge":{"kind":"swap","price":70},"market":30}
+    Paid by the hedge, $120.0m: The hedge covers 3m barrels and pays $40.00 on each.  [3 * $40.00 = $120m]
     (2 more like those above)
 
   {"volume":8,"hedged":9,"hedge":{"kind":"swap","price":80},"market":90}
@@ -524,6 +605,14 @@
 
   {"volume":10,"hedged":6,"hedge":{"kind":"basis","gap":-2},"market":90,"local":86}
     Paid by the hedge, $12.0m: The hedge settles on the gap between that and the benchmark, which is at $90.00. It covers 6m barrels and pays $2.00 on each.  [6 * $2.00 = $12m]
+    (2 more like those above)
+
+  {"volume":1,"hedged":0.5,"hedge":{"kind":"put","floor":60,"premium":2},"market":50}
+    Paid by the hedge, $4.0m: The hedge covers 0.5m barrels and pays $10.00 on each. After the premium of $2.00 that is $8.00.  [0.5 * $8.00 = $4m]
+    (2 more like those above)
+
+  {"volume":1,"hedged":0.5,"hedge":{"kind":"put","floor":60,"premium":2},"market":70}
+    Paid by the hedge, ($1.0m): The hedge covers 0.5m barrels and pays nothing on them, and each one cost a premium of $2.00.  [0.5 * (-$2.00) = -$1m]
     (2 more like those above)
 
 == energy/hedging.settle
@@ -560,16 +649,20 @@
     What the hedge pays, $0.05: The local price is the same as the benchmark, and the hedge fixed it at $0.05 above. The other side pays the difference.
     (1 more like those above)
 
+  {"kind":"basis","gap":0}, 70, 68
+    What the hedge pays, $2.00: The local price is $2.00 below the benchmark, and the hedge fixed the two at the same price. The other side pays the difference.
+    What the barrel brings in, $70.00: The barrel is sold at the local price of $68.00 as always. Add what the hedge pays, or take off what it costs.  [$68.00 + $2.00 = $70.00]
+
+  {"kind":"basis","gap":0}, 70, 70
+    What the hedge pays, $0.00: The local price is the same as the benchmark, and the hedge fixed the two at the same price. Nobody pays anything.
+    (1 more like those above)
+
   {"kind":"basis","gap":-2}, 70, 60
     What the hedge pays, $8.00: The local price is $10.00 below the benchmark, and the hedge fixed that gap at $2.00 below. The other side pays the difference.
-    What the barrel brings in, $68.00: The barrel is sold at the local price of $60.00 as always. Add what the hedge pays, or take off what it costs.  [$60.00 + $8.00 = $68.00]
+    (1 more like those above)
 
   {"kind":"basis","gap":-2}, 70, 72
     What the hedge pays, ($4.00): The local price is $2.00 above the benchmark, and the hedge fixed that gap at $2.00 below. The producer pays the difference.
-    (1 more like those above)
-
-  {"kind":"basis","gap":-2}, 70, 68
-    What the hedge pays, $0.00: The local price is $2.00 below the benchmark, and the hedge fixed that gap at $2.00 below. Nobody pays anything.
     (1 more like those above)
 
   {"kind":"basis","gap":0.05}, 0, -3
@@ -648,6 +741,10 @@
     Oil, $70,000.00: 1,000 barrels a day at $70.00 each. That is 66.7% of the boe and 88.6% of the money.  [1,000 * $70.00 = $70,000]
     Sales in a day, $79,000.00: Add them up.  [$70,000 + $9,000 = $79,000]
     (1 more like those above)
+
+  {"oil":1000,"gas":3000}, {"oil":70,"gas":-1}
+    Oil, $70,000.00: 1,000 barrels a day at $70.00 each. That is 66.7% of the boe.  [1,000 * $70.00 = $70,000]
+    (2 more like those above)
 
 == energy/metrics.ebitdax
 
@@ -756,7 +853,7 @@
     Net debt to EBITDAX, 0.8x: This is how many years of cash earnings the debt comes to. It moves with prices even when debt stays where it is, so ask what it would be at a low price.  [$600m / $800m = 0.75x]
 
   {"equity":100,"netDebt":-500,"ebitdax":400,"production":40000,"proved":200}
-    Enterprise value, ($400.0m): Add what the shares are worth and take off the cash beyond debt. It holds more cash than all of its shares cost, so no multiple of this means anything.  [$100m - $500m = -$400m]
+    Enterprise value, ($400.0m): Add what the shares are worth and take off the cash beyond debt. It holds at least as much cash as all of its shares cost, so no multiple of this means anything.  [$100m - $500m = -$400m]
 
   {"equity":900,"netDebt":300,"ebitdax":400,"production":40000,"proved":200,"freeCash":70}
     label: Free cash flow yield
@@ -776,24 +873,28 @@
 
 == energy/metrics.netback
 
-  {"benchmark":80,"royalty":0.2,"tax":0.05,"running":6}
+  {"benchmark":50,"royalty":0.2,"tax":0,"running":40}
     head: For each barrel
     rows: Benchmark price
     rows: Production tax
     rows: Running the well
-    Price at the well, $80.00: The well gets the benchmark price.
-    After royalty, $64.00: The mineral owner takes 20% of the sale and pays none of the costs.  [$80.00 * (1 - 20%) = $64.00]
-    After production tax, $60.80: The state takes 5% of the company’s own sales, whether or not the well makes money.  [$64.00 * (1 - 5%) = $60.80]
+    Price at the well, $50.00: The well gets the benchmark price.
+    After royalty, $40.00: The mineral owner takes 20% of the sale and pays none of the costs.  [$50.00 * (1 - 20%) = $40.00]
+    After production tax, $40.00: The state takes 0% of the company’s own sales, whether or not the well makes money.  [$40.00 * (1 - 0%) = $40.00]
+    Netback, $0.00: Take off the cost of running the well. Each barrel covers that and leaves nothing.  [$40.00 - $40.00 = $0.00]
+    For each barrel the company owns, $0.00: The company pays all of the costs and owns 80% of the barrels. Its $40.00 of running cost is $50.00 for each barrel it owns, so check which kind of barrel a cost is quoted on.  [$0.00 / (1 - 20%) = $0.00]
+
+  {"benchmark":80,"royalty":0.2,"tax":0.05,"running":6}
     Netback, $54.80: Take off the cost of running the well. This is the cash one barrel leaves before drilling, head office and interest.  [$60.80 - $6.00 = $54.80]
-    For each barrel the company owns, $68.50: The company pays all of the costs and owns 80% of the barrels. Its $6.00 of running cost is $7.50 for each barrel it owns, so check which kind of barrel a cost is quoted on.  [$54.80 / (1 - 20%) = $68.50]
+    (8 more like those above)
 
   {"benchmark":20,"royalty":0.2,"tax":0.05,"running":20}
     Netback, ($4.80): Take off the cost of running the well. The well loses money on every barrel at this price.  [$15.20 - $20.00 = -$4.80]
     (8 more like those above)
 
-  {"benchmark":60,"royalty":0.2,"tax":0.1,"running":9,"moving":5}
+  {"benchmark":50,"royalty":0.2,"tax":0,"running":40,"moving":3}
     rows: Gathering and transport
-    Netback, $29.20: Take off the cost of running the well and moving what it makes. This is the cash one barrel leaves before drilling, head office and interest.  [$43.20 - $9.00 - $5.00 = $29.20]
+    Netback, ($3.00): Take off the cost of running the well and moving what it makes. The well loses money on every barrel at this price.  [$40.00 - $40.00 - $3.00 = -$3.00]
     (8 more like those above)
 
   {"benchmark":70,"royalty":0.2,"tax":0.05,"running":9,"discount":2}
@@ -826,13 +927,21 @@
 
 == energy/metrics.valueAt
 
-  {"ebitdax":500,"production":40000,"proved":200,"netDebt":400,"shares":50}, {"evEbitdax":4,"evFlowing":50000,"evProved":10}
+  {"netDebt":900,"ebitdax":200,"production":20000,"proved":60,"shares":40}, {"evEbitdax":5,"evFlowing":40000,"evProved":10}
     label: On EBITDAX
     label: On flowing barrels
     label: On proved reserves
-    On EBITDAX, $32.00: The group trades at a 4x multiple of EBITDAX. Take off net debt and divide by the shares.  [(4 * $500m - $400m) / 50m = $32.00]
-    On flowing barrels, $32.00: The group trades at $50,000 for each boe a day, and the target makes 40,000. Take off net debt and divide by the shares.  [(50,000 * 0.04 - 400) / 50 = $32.00]
-    On proved reserves, $32.00: The group trades at $10.00 for each proved boe, and the target has 200m boe. Take off net debt and divide by the shares.  [($10.00 * 200 - 400) / 50 = $32.00]
+    On EBITDAX, $2.50: The group trades at a 5x multiple of EBITDAX. Take off net debt and divide by the shares.  [(5 * $200m - $900m) / 40m = $2.50]
+    On flowing barrels, ($2.50): The group trades at $40,000 for each boe a day, and the target makes 20,000. That makes the company worth $800m, and it owes $900m, so nothing is left for the shares.  [(40,000 * 0.02 - 900) / 40 = -$2.50]
+    On proved reserves, ($7.50): The group trades at $10.00 for each proved boe, and the target has 60m boe. That makes the company worth $600m, and it owes $900m, so nothing is left for the shares.  [($10.00 * 60 - 900) / 40 = -$7.50]
+
+  {"ebitdax":500,"production":100000,"proved":300,"netDebt":0,"shares":100}, {"evEbitdax":5,"evFlowing":30000,"evProved":10}
+    On EBITDAX, $25.00: The group trades at a 5x multiple of EBITDAX. It has no net debt, so divide by the shares.  [(5 * $500m) / 100m = $25.00]
+    (5 more like those above)
+
+  {"ebitdax":500,"production":100000,"proved":300,"netDebt":-100,"shares":100}, {"evEbitdax":5,"evFlowing":30000,"evProved":10}
+    On EBITDAX, $26.00: The group trades at a 5x multiple of EBITDAX. It has more cash than debt, so add the difference and divide by the shares.  [(5 * $500m + $100m) / 100m = $26.00]
+    (5 more like those above)
 
 == energy/midstream.buildMultiple
 
@@ -895,6 +1004,9 @@
   {"daily":500000,"fee":2}
     Fees in a year, $365.0m: It moves 500,000 barrels a day and charges $2.00 for each. The price of what is inside the pipe does not come into it.  [0.5 * 365 * 2 = $365m]
 
+  {"daily":500000,"fee":2,"unit":"mcf"}
+    Fees in a year, $365.0m: It moves 500,000 mcf a day and charges $2.00 for each. The price of what is inside the pipe does not come into it.  [0.5 * 365 * 2 = $365m]
+
   {"daily":200000,"fee":2,"change":-0.2}
     Change in fees, ($29.2m): Volume falls 20%, and the fees go with it. Most costs stay, so nearly all of this reaches EBITDA.  [$146m * (-20%) = -$29.2m]
     (1 more like those above)
@@ -930,6 +1042,11 @@
     Paid for what it did not ship, $0.00: It sent at least what it promised, so there is nothing to make up.
     Paid in all, each day, $60.00: Nothing was promised, so the pipe can count on none of it.
 
+  {"promised":100,"shipped":0,"fee":1}
+    Fees on what it shipped, $0.00: The customer sent nothing.  [0 * $1.00 = $0]
+    Paid for what it did not ship, $100.00: It promised 100 barrels a day, so it owes the fee on all of them. Some contracts settle this every month and others once a year.  [(100 - 0) * $1.00 = $100]
+    Paid in all, each day, $100.00: This is what the pipe can count on as long as the customer can pay.
+
   {"promised":100,"shipped":60,"fee":1}
     Paid for what it did not ship, $40.00: It promised 100 barrels a day, so it owes the fee on the other 40 as well. Some contracts settle this every month and others once a year.  [(100 - 60) * $1.00 = $40]
     Paid in all, each day, $100.00: Add the two. This is what the pipe can count on as long as the customer can pay.  [$60 + $40 = $100]
@@ -938,6 +1055,11 @@
   {"promised":100,"shipped":130,"fee":1}
     Paid in all, each day, $130.00: The pipe can count on $100 of this, for the volume that was promised. The rest comes only on days when the customer sends more.
     (2 more like those above)
+
+  {"promised":100000,"shipped":60000,"fee":0.5,"unit":"mcf"}
+    Fees on what it shipped, $30,000.00: The customer sent 60,000 mcf a day.  [60,000 * $0.50 = $30,000]
+    Paid for what it did not ship, $20,000.00: It promised 100,000 mcf a day, so it owes the fee on the other 40,000 as well. Some contracts settle this every month and others once a year.  [(100,000 - 60,000) * $0.50 = $20,000]
+    (1 more like those above)
 
 == energy/midstream.valuePipeline
 
@@ -991,26 +1113,42 @@
 
 == energy/nav.impliedByPrice
 
-  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
-    What the market says the company is worth, $110.0m: Multiply the share price by the shares and add net debt.  [$6.00 * 10m + $60m - $10m = $110m]
-    Left for undrilled wells, $4.6m: Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup.  [$110m - $105.4m = $4.6m]
-    Wells the market pays for, 2: This NAV puts $62.2m on 30 wells. The market pays 7.4% of that, which covers the first 2, or 0.2 years of drilling.
-    Oil price in the shares, $61.01/bbl: The other way to close the gap is the price. With oil at $61.01 for good and everything else the same, this NAV comes out at the share price.
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":20}, {"oil":70,"gas":3}
+    What the market says the company is worth, $250.0m: Multiply the share price by the shares and add net debt.  [$20.00 * 10m + $60m - $10m = $250m]
+    Beyond what this NAV counts, $48.1m: Take off everything in the NAV: the flowing wells and whatever else it owns, less head office and cleanup. There are no wells to drill here. The market pays more than that, so it expects a higher price, or something that is not in this NAV.  [$250m - $201.9m = $48.1m]
+    Oil price in the shares, $82.19/bbl: With oil at $82.19 for good and everything else the same, this NAV comes out at the share price.
 
-  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"other":[{"value":20}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":1}, {"oil":70,"gas":3}
-    Left for undrilled wells, ($161.9m): Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup. Nothing is left, so on these prices the undrilled wells come for free.  [$60m - $221.9m = -$161.9m]
-    (2 more like those above)
+  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":1}, {"oil":70,"gas":3}
+    Left for undrilled wells, ($141.9m): Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup. Nothing is left, so on these prices the undrilled wells come for free.  [$60m - $201.9m = -$141.9m]
+    Oil price in the shares, $11.74/bbl: The other way to close the gap is the price. With oil at $11.74 for good and everything else the same, this NAV comes out at the share price.
+    (1 more like those above)
+
+  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
+    Wells the market pays for, 0.1: This NAV puts $1,910.1m on 30 wells. The market pays 0.2% of that, which does not cover the first well.
+    (3 more like those above)
+
+  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
+    Wells the market pays for, 2: This NAV puts $62.2m on 30 wells. The market pays 7.4% of that, which covers the first 2, or 0.2 years of drilling.
+    (3 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":20}, {"oil":70,"gas":3}
-    Wells the market pays for, 30: This NAV puts $62.2m on all 30 of them. The market pays more than that, so it expects better wells, more of them, or a higher price.
+    Wells the market pays for, 30: This NAV puts $62.2m on all 30 wells. The market pays more than that, so it expects better wells, more of them, or a higher price.
     (3 more like those above)
 
   {"base":{"rate":5000,"mix":{"oil":0.1938147370237857,"gas":0.5822402623511586,"ngl":0.22394500062505573},"decline":[0.2],"taxes":0.02,"perBoe":10},"areas":[{"well":{"gas":{"initial":20000,"decline":1,"b":1},"working":1,"royalty":0.2,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":10000},"cost":10},"locations":30,"perYear":20,"keep":1}],"overhead":{"yearly":40,"years":10},"debt":200,"cash":20,"shares":90,"price":60}, {"oil":70,"gas":[6]}, {}
     Gas price in the shares, $19.09/mcf: The other way to close the gap is the price. With gas at $19.09 for good and everything else the same, this NAV comes out at the share price.
     (3 more like those above)
 
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":30,"perYear":10}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":14}, {"oil":70,"gas":3}
+    Wells the market pays for, 1.2: This NAV puts $1,910.1m on 30 wells. The market pays 4.4% of that, which covers the first 1.2, or 0.1 years of drilling.
+    (3 more like those above)
+
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","keep":0.5,"locations":1,"perYear":10,"well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1}}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":7}, {"oil":70,"gas":3}
+    Wells the market pays for, 1: This NAV puts $2.3m on the only well. The market pays more than that, so it expects a better well, more of them, or a higher price.
+    (3 more like those above)
+
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"differential":{"oil":-10},"taxes":0.1,"perBoe":14,"yearly":30},"areas":[{"well":{"oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"other":[{"value":20}],"overhead":{"yearly":5,"years":10},"plugging":4,"debt":60,"cash":10,"shares":10,"price":10.06}, {"oil":70,"gas":3}
-    Wells the market pays for, 30: This NAV puts $78.1m on all 30 of them, and the market pays the same. It expects about what this NAV does.
+    Wells the market pays for, 30: This NAV puts $78.1m on all 30 wells, and the market pays the same. It expects about what this NAV does.
     (3 more like those above)
 
 == energy/nav.inventory
@@ -1019,22 +1157,29 @@
     A year of drilling, $8.0m: It drills 1 well a year, and each adds $8m on the day it is drilled.  [1 * $8m = $8m]
     Worth today, $75.4m: That goes on for 30 years. Discounted at 10%, it is worth 31.4% of the $240m it would be if they could all be drilled today.  [$8m * (1 - 1 / (1 + 10%)^30) / 10% = $75.4m]
 
+  {"locations":1,"perYear":10,"each":2}
+    A year of drilling, $2.0m: It drills the only well in the first year, and it adds $2m on the day it is drilled.  [1 * $2m = $2m]
+    Worth today, $1.8m: The wait is one year. Discounted at 10%, it is worth 90.9% of the $2m it would be if it could be drilled today.  [$2m / (1 + 10%) = $1.8m]
+
   {"locations":10,"perYear":50,"each":8}
     A year of drilling, $80.0m: It drills all 10 wells in the first year, and each adds $8m on the day it is drilled.  [10 * $8m = $80m]
-    Worth today, $72.7m: The wait is one year. Discounted at 10%, it is worth 90.9% of the $80m it would be if they could all be drilled today.  [$80m / (1 + 10%) = $72.7m]
-
-  {"locations":500,"perYear":25,"each":4}
-    A year of drilling, $100.0m: It drills 25 wells a year, and each adds $4m on the day it is drilled.  [25 * $4m = $100m]
     (1 more like those above)
 
-  {"locations":50,"perYear":10,"each":10,"rate":0}
-    Worth today, $500.0m: That goes on for 5 years. At a rate of 0% waiting costs nothing, so it is worth as much as if they could all be drilled today.  [$100m * 5 = $500m]
-    (1 more like those above)
-
-  {"locations":25,"perYear":10,"each":2,"keep":0.6}
+  {"locations":25,"perYear":10,"each":2}
+    A year of drilling, $20.0m: It drills 10 wells a year, and each adds $2m on the day it is drilled.  [10 * $2m = $20m]
     Worth today, $42.2m: That goes on for 2 years, and the last 5 wells follow in the third. Discounted at 10%, it is worth 84.4% of the $50m it would be if they could all be drilled today.
-    After the haircut, $25.3m: Count 60%, because some wells disappoint and some never get drilled.  [$42.2m * 60% = $25.3m]
+
+  {"locations":21,"perYear":10,"each":2}
+    Worth today, $36.2m: That goes on for 2 years, and the last well follows in the third. Discounted at 10%, it is worth 86.2% of the $42m it would be if they could all be drilled today.
     (1 more like those above)
+
+  {"locations":10,"perYear":50,"each":8,"rate":0}
+    Worth today, $80.0m: The wait is one year. At a rate of 0% waiting costs nothing, so it is worth as much as if they could all be drilled today.
+    (1 more like those above)
+
+  {"locations":30,"perYear":10,"each":2,"keep":0.6}
+    After the haircut, $29.8m: Count 60%, because some wells disappoint and some never get drilled.  [$49.7m * 60% = $29.8m]
+    (2 more like those above)
 
 == energy/nav.navFromParts
 
@@ -1049,6 +1194,10 @@
     Worth to shareholders, $4,944.0m: Lenders are paid first, so take off net debt.  [$4,994m - $50m = $4,944m]
     For each share, $12.36: Divide by the diluted shares. Without a single new well it would be $7.36, so most of this does not need a new well.  [$4,944m / 400m = $12.36]
 
+  {"flowing":500,"undrilled":2000,"overhead":0,"netDebt":1000,"shares":400}
+    For each share, $3.75: Divide by the diluted shares. Without new wells nothing would be left, so all of this rests on drilling that has not happened.  [$1,500m / 400m = $3.75]
+    (6 more like those above)
+
   {"flowing":1000,"undrilled":500,"overhead":700,"netDebt":-300,"shares":80}
     Worth to shareholders, $1,100.0m: It has more cash than debt, so add the difference.  [$800m + $300m = $1,100m]
     (8 more like those above)
@@ -1058,9 +1207,11 @@
     (8 more like those above)
 
   {"flowing":100,"undrilled":0,"overhead":0,"netDebt":0,"shares":10,"price":8}
+    Everything it owns, $100.0m: The flowing wells are all that is counted.
     Worth to shareholders, $100.0m: It has no net debt, so all of it belongs to shareholders.
+    For each share, $10.00: Divide by the diluted shares. None of this rests on new wells.  [$100m / 10m = $10.00]
     Price to NAV, 0.8x: The shares trade at $8.00, so the market pays less than this says they are worth. Find out what it assumes before calling the shares cheap.  [$8.00 / $10.00 = 0.8x]
-    (6 more like those above)
+    (4 more like those above)
 
   {"flowing":100,"undrilled":0,"overhead":0,"netDebt":0,"shares":10,"price":12}
     Price to NAV, 1.2x: The shares trade at $12.00, so the market pays more than this says they are worth. Find out what it assumes before calling the shares expensive.  [$12.00 / $10.00 = 1.2x]
@@ -1073,12 +1224,13 @@
     (7 more like those above)
 
   {"flowing":2000,"undrilled":0,"other":[{"value":400}],"overhead":0,"netDebt":0,"shares":100}
-    Everything it owns, $2,400.0m: Add the flowing wells and the undrilled ones, and the rest.  [$2,000m + $0m + $400m = $2,400m]
+    Everything it owns, $2,400.0m: Add the flowing wells and the rest. No new wells are counted.  [$2,000m + $400m = $2,400m]
     (6 more like those above)
 
-  {"flowing":1370,"undrilled":3720,"hedges":60,"overhead":300,"netDebt":200,"shares":216,"price":21.6}
-    Price to NAV, 1.0x: The shares trade at $21.60, so the market pays about what this says they are worth.  [$21.60 / $21.53 = 1x]
-    (9 more like those above)
+  {"flowing":1400,"undrilled":3700,"hedges":60,"overhead":300,"netDebt":200,"shares":216,"price":21.6}
+    Everything it owns, $5,160.0m: Add the flowing wells and the undrilled ones, and the rest.  [$1,400m + $3,700m + $60m = $5,160m]
+    Price to NAV, 1.0x: The shares trade at $21.60, so the market pays about what this says they are worth.  [$21.60 / $21.57 = 1x]
+    (8 more like those above)
 
 == energy/nav.navGrid
 
@@ -1088,6 +1240,11 @@
     colLabel: Discount rate
 
 == energy/nav.priceLever
+
+  {"kept":50,"cost":30,"wells":100,"debt":40,"move":0}
+    Change in the margin, 0.0%: The price does not move and the cost stays at $30.00 a barrel, so the margin stays at $20.00.  [$20.00 / $20.00 - 1 = 0%]
+    Value of the wells, $100.0m: The margin is the same, so the wells are worth what they were.  [$100m * (1 + 0%) = $100m]
+    Change for shareholders, 0.0%: The debt stays at $40m. $60m is left for shareholders, as before.  [$60m / $60m - 1 = 0%]
 
   {"kept":50,"cost":30,"wells":2000,"debt":800,"move":0.1}
     Change in the margin, 25.0%: What the company keeps goes from $50.00 to $55.00 a barrel. The cost stays at $30.00, so the margin rises from $20.00 to $25.00.  [$25.00 / $20.00 - 1 = 25%]
@@ -1108,36 +1265,49 @@
 
 == energy/nav.runNav
 
-  {"base":{"rate":70000,"mix":{"oil":0.8952675270847976,"gas":0.025393903388621568,"ngl":0.0793385695265808},"decline":[0.4],"taxes":0.02,"perBoe":10},"areas":[],"overhead":{"yearly":30,"years":10},"debt":60,"cash":100,"shares":100}, {"oil":90,"gas":[5]}, {}
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.4],"taxes":0.1,"perBoe":10},"areas":[],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":90,"gas":5}
     label: Flowing wells
     label: Undrilled wells
     label: Head office
     label: Net debt
     label: Worth to shareholders
-    Flowing wells, $2,873.3m: They bring in $1,436.7m next year after running costs and fade from there. Discount each year at 10%. The forecast ends after 80 years.
+    Flowing wells, $405.9m: They bring in $202.9m next year after running costs, and their output fades from there. Discount each year at 10%. The forecast ends after 80 years.
     rows: Costs and taxes
     rows: Worth today
-    Everything it owns, $2,873.3m: Add the flowing wells and the undrilled ones.  [$2,873.3m + $0m = $2,873.3m]
-    Worth to lenders and shareholders, $2,689.0m: Take off what head office will cost over the years. The wells’ own cash has not paid for that.  [$2,873.3m - $184.3m = $2,689m]
-    Worth to shareholders, $2,729.0m: It has more cash than debt, so add the difference.  [$2,689m + $40m = $2,729m]
-    For each share, $27.29: Divide by the diluted shares. Without a single new well it would be $27.29, so most of this does not need a new well.  [$2,729m / 100m = $27.29]
+    Everything it owns, $405.9m: The flowing wells are all that is counted.
+    Worth to lenders and shareholders, $375.1m: Take off what head office will cost over the years. The wells’ own cash has not paid for that.  [$405.9m - $30.7m = $375.1m]
+    Worth to shareholders, $325.1m: Lenders are paid first, so take off net debt.  [$375.1m - $50m = $325.1m]
+    For each share, $32.51: Divide by the diluted shares. None of this rests on new wells.  [$325.1m / 10m = $32.51]
     (5 more like those above)
 
+  {"name":"Paper","base":{"rate":8000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.3],"taxes":0,"perBoe":10},"areas":[],"overhead":{"yearly":0,"years":1},"debt":0,"cash":0,"shares":10}, {"oil":[9,9,40,5,5,40],"gas":3}
+    Flowing wells, $38.0m: In the first 2 years the wells cost $4.2m more than they bring in. From year 3 they pay again. In 2 of the years after that they cost more than they bring in, and the better ones make up for it. Discount each year at 10%. The forecast ends after 80 years.
+    Worth to shareholders, $38.0m: It has no net debt, so all of it belongs to shareholders.
+    (12 more like those above)
+
+  {"name":"Paper","base":{"rate":8000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0,"perBoe":10,"yearly":1},"areas":[],"overhead":{"yearly":0,"years":1},"debt":0,"cash":0,"shares":10}, {"oil":[9,30,5,40],"gas":3}
+    Flowing wells, $18.1m: In year 1 the wells cost $3.1m more than they bring in. From year 2 they pay again. In year 3 they cost $3.6m more than they bring in, and later years make up for it. Discount each year at 10%, until they stop paying after 6 years.
+    (13 more like those above)
+
+  {"base":{"rate":70000,"mix":{"oil":0.8952675270847976,"gas":0.025393903388621568,"ngl":0.0793385695265808},"decline":[0.4],"taxes":0.02,"perBoe":10},"areas":[],"overhead":{"yearly":30,"years":10},"debt":60,"cash":100,"shares":100}, {"oil":90,"gas":[5]}, {}
+    Worth to shareholders, $2,729.0m: It has more cash than debt, so add the difference.  [$2,689m + $40m = $2,729m]
+    (16 more like those above)
+
   {"base":{"rate":30000,"mix":{"oil":0.5486550801433623,"gas":0.31929781160037035,"ngl":0.13204710825626736},"decline":[0.36,0.34,0.12,0.16,0.21],"taxes":0.02,"perBoe":9.3,"yearly":25},"areas":[],"overhead":{"yearly":23,"years":8},"debt":370,"cash":140,"shares":67.3,"price":39.2}, {"oil":217,"gas":[6]}, {}
-    Flowing wells, $3,002.3m: They bring in $1,097.4m next year after running costs and fade from there. Discount each year at 10%, until they stop paying after 16 years.
-    Worth to shareholders, $2,649.6m: Lenders are paid first, so take off net debt.  [$2,879.6m - $230m = $2,649.6m]
     Price to NAV, 1.0x: The shares trade at $39.20, so the market pays about what this says they are worth.  [$39.20 / $39.37 = 1x]
-    (15 more like those above)
+    (17 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":14,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[25],"gas":3}
     Flowing wells, $0.0m: At this price the flowing wells do not pay for themselves.
     say: 30 wells, 10 a year, so the last is 3 years away. The first one is worth $40.4m on the day it is drilled. Count 50% of the total, for wells that disappoint.
-    For each share, $42.21: Divide by the diluted shares. Without a single new well it would be -$8.07, so most of this rests on drilling that has not happened.  [$422.1m / 10m = $42.21]
-    (15 more like those above)
+    Everything it owns, $502.9m: Add the flowing wells and the undrilled ones.  [$0m + $502.9m = $502.9m]
+    For each share, $42.21: Divide by the diluted shares. Without new wells nothing would be left, so all of this rests on drilling that has not happened.  [$422.1m / 10m = $42.21]
+    (14 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[70,30,70],"gas":3}
-    say: 30 wells, 10 a year, so the last is 4 years away. In one of those years a new well would lose money, so the places wait. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.
-    (17 more like those above)
+    say: 30 wells, 10 a year, so the last is 4 years away. In one of those years a new well would not earn 10% a year, so the places wait. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.
+    For each share, $16.92: Divide by the diluted shares. Without a single new well it would be $11.27, so most of this does not need a new well.  [$169.2m / 10m = $16.92]
+    (16 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"well":{"oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[48],"gas":3}
     say: At this price a new well here earns back its cost, but not 10% a year on top. So none is drilled.
@@ -1148,27 +1318,56 @@
     For each share, ($1.73): Divide by the diluted shares. Nothing is left for them on these numbers.  [-$156.1m / 90m = -$1.73]
     (16 more like those above)
 
-  {"base":{"rate":80000,"mix":{"oil":0.4362984236795455,"gas":0.020381557018665748,"ngl":0.5433200193017887},"decline":[0.2],"taxes":0.03,"perBoe":5},"areas":[{"well":{"oil":{"initial":1000,"decline":3,"b":1},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.07},"running":{"monthly":20000},"cost":10},"locations":5,"perYear":30,"keep":0.4}],"overhead":{"yearly":50,"years":20},"debt":700,"cash":200,"shares":100}, {"oil":80,"gas":6}, {}
-    say: 5 wells, drilled in the first year. The first one is worth $6.9m on the day it is drilled. Count 40% of the total, for wells that disappoint.
+  {"name":"Paper","base":{"rate":0,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0,"perBoe":10},"areas":[{"name":"Area 1","keep":0.5,"locations":1,"perYear":10,"well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10}}],"overhead":{"yearly":0,"years":1},"debt":0,"cash":0,"shares":10}, {"oil":70,"gas":3}
+    Flowing wells, $0.0m: No wells are flowing yet.
+    Area 1, $69.8m: 1 well, drilled in the first year. It is worth $153.6m on the day it is drilled. Count 50% of that, for wells that disappoint.  [$139.6m * 50% = $69.8m]
+    (13 more like those above)
+
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":10,"perYear":50}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":70,"gas":3}
+    Area 1, $698.2m: 10 wells, drilled in the first year. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$1,396.5m * 50% = $698.2m]
+    For each share, $85.01: Divide by the diluted shares. Without a single new well it would be $15.19, so most of this rests on drilling that has not happened.  [$850.1m / 10m = $85.01]
+    (16 more like those above)
+
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"Area 1","keep":1,"locations":30,"perYear":1,"well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10}}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[70,70,5],"gas":3}
+    Area 1, $4.7m: 1 of the 30 wells gets drilled, in the first year. After that a new well would not earn 10% a year any more. It is worth $5.1m on the day it is drilled. Nothing is taken off for risk.
+    (17 more like those above)
+
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":10,"perYear":50,"begins":1}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":70,"gas":3}
+    Area 1, $634.8m: 10 wells, drilled in the second year. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$1,269.5m * 50% = $634.8m]
+    (17 more like those above)
+
+  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"North","well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"other":[{"value":20}],"overhead":{"yearly":5,"years":10},"plugging":4,"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
+    label: Plugging the wells
+    Everything it owns, $2,162.7m: Add the flowing wells and the undrilled ones, and the rest.  [$232.6m + $1,910.1m + $20m = $2,162.7m]
+    Worth to lenders and shareholders, $2,127.9m: Take off what head office will cost over the years, and the cost of sealing the wells at the end. The wells’ own cash has not paid for either.  [$2,162.7m - $30.7m - $4m = $2,127.9m]
+    Price to NAV, 0.0x: The shares trade at $6.00, so the market pays less than this says they are worth. Find out what it assumes before calling the shares cheap.  [$6.00 / $207.79 = 0.03x]
+    (17 more like those above)
+
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"keep":0.5,"locations":10,"perYear":50}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[70,5,70],"gas":3}
+    Area 1, $20.7m: 10 wells, drilled in the second year. Before that a new well would not earn 10% a year, so the places wait. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$41.3m * 50% = $20.7m]
     (17 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"differential":{"oil":-10},"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"North","well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":45,"gas":3}
-    Flowing wells, $24.2m: They bring in $26.6m next year after running costs and fade from there. Discount each year at 10%, until they stop paying after 1 year.
+    Flowing wells, $24.2m: They bring in $26.6m next year after running costs, and their output fades from there. Discount each year at 10%, until they stop paying after 1 year.
     North, $0.0m: At this price a new well here does not earn back its cost, so none is drilled.
     (16 more like those above)
 
   {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"differential":{"oil":-10},"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":[70,70,30],"gas":3}
-    say: 10 of the 30 wells get drilled, 10 a year, so the last is 1 year away. After that a new well would lose money for good. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.
+    say: 10 of the 30 wells get drilled, all in the first year. After that a new well would not earn 10% a year any more. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.
     Price to NAV, 1.4x: The shares trade at $6.00, so the market pays more than this says they are worth. Find out what it assumes before calling the shares expensive.  [$6.00 / $4.31 = 1.39x]
     (17 more like those above)
 
-  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"North","well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"other":[{"value":20}],"overhead":{"yearly":5,"years":10},"plugging":4,"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
-    label: Plugging the wells
-    North, $1,910.1m: 30 wells, 10 a year, so the last is 3 years away. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$3,820.2m * 50% = $1,910.1m]
-    Everything it owns, $2,066.2m: Add the flowing wells and the undrilled ones, and the rest.  [$136.1m + $1,910.1m + $20m = $2,066.2m]
-    Worth to lenders and shareholders, $2,031.5m: Take off what head office will cost over the years, and the cost of sealing the wells at the end. The wells’ own cash has not paid for either.  [$2,066.2m - $30.7m - $4m = $2,031.5m]
-    Price to NAV, 0.0x: The shares trade at $6.00, so the market pays less than this says they are worth. Find out what it assumes before calling the shares cheap.  [$6.00 / $198.15 = 0.03x]
-    (16 more like those above)
+  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"Area 1","keep":0.5,"locations":10,"perYear":50,"begins":1,"well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1}}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[70,70,5,70],"gas":3}
+    Area 1, $18.8m: 10 wells, drilled in the third year. The area opens in the second, but a new well would not earn 10% a year until the third, so the places wait. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$37.6m * 50% = $18.8m]
+    (17 more like those above)
+
+  {"name":"Paper Oil","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10},"areas":[{"name":"North","well":{"name":"Paper well","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"locations":30,"perYear":10,"keep":0.5}],"other":[{"name":"Pipes","value":20}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":45,"gas":3}
+    Everything it owns, $153.8m: Add the flowing wells and the rest. No new wells are counted.  [$133.8m + $20m = $153.8m]
+    (17 more like those above)
+
+  {"name":"Tallow Creek Gas","base":{"rate":90000,"mix":{"oil":0,"gas":1,"ngl":0},"decline":[0.3],"taxes":0.04,"perBoe":5},"areas":[{"name":"Appalachia land","well":{"name":"Appalachia-style gas well","gas":{"initial":20000,"decline":1,"b":1},"working":1,"royalty":0.2,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":10000},"cost":10},"locations":200,"perYear":20,"begins":2,"keep":0.6}],"overhead":{"yearly":40,"years":20},"debt":700,"cash":60,"shares":40}, {"oil":70,"gas":[2]}
+    Appalachia land, $696.6m: 200 wells, 20 a year, and the first ones in the third year, so the last is 12 years away. The first one is worth $11.4m on the day it is drilled. Count 60% of the total, for wells that disappoint.  [$1,161m * 60% = $696.6m]
+    (18 more like those above)
 
 == energy/power.contractValue
 
@@ -1189,7 +1388,7 @@
 == energy/power.debtFor
 
   {"cash":10,"coverage":1.3,"rate":0,"years":20}
-    Payment the cash can carry, $7.7m: The lender wants cash of 1.3x each payment, so a windless or cloudy year does not break the loan.  [$10m / 1.3 = $7.7m]
+    Payment the cash can carry, $7.7m: The lender wants cash of 1.3x each payment. So the cash can fall 23.1% in a windless or cloudy year before it no longer covers the payment.  [$10m / 1.3 = $7.7m]
     Size of the loan, $153.8m: A loan is worth its payments. Discount 20 years of them at 0%.
 
   {"cash":10,"coverage":1,"rate":0.05,"years":1}
@@ -1259,16 +1458,23 @@
     Made from running, $68.0m: Take the other $0.60 off each spark spread. Multiply what is left by the hours and the 400 MW, for each block in which it runs, and add them up.
     (2 more like those above)
 
+  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"Off","hours":4000,"power":20}],"fixed":30}
+    Hours it runs, 0: It runs when power pays for the gas, and stays off the rest of the time. That is 0% of the year.
+    EBITDA, ($30.0m): Take off the wages and repairs that are there either way.  [$0m - $30m = -$30m]
+    (3 more like those above)
+
+  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"On","hours":5000,"power":40}],"ready":100}
+    Paid for being ready, $18.3m: Some markets pay for each MW that can be counted on, whether or not it runs. Here that is $100.00 a day. Most of Texas has no such payment.  [0.0005 * $100.00 * 365 = $18.25m]
+    (5 more like those above)
+
   {"plant":{"capacity":400,"heatRate":10},"gas":6,"blocks":[{"hours":3000,"power":70},{"hours":2000,"power":100}]}
     Hours it runs, 5,000: It runs when power pays for the gas, and stays off the rest of the time. That is 57.1% of the year.  [3,000 + 2,000 = 5,000]
     Made from running, $44.0m: Multiply the spark spread by the hours and the 400 MW, for each block in which it runs, and add them up. A few expensive hours can matter more than all the others.  [$12m + $32m = $44m]
     (2 more like those above)
 
-  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"On","hours":5000,"power":40},{"name":"Off","hours":3500,"power":20}],"ready":100,"fixed":30}
-    Hours it runs, 5,000: It runs when power pays for the gas, and stays off the rest of the time. That is 57.1% of the year.
-    Paid for being ready, $18.3m: Some markets pay for each MW that can be counted on, whether or not it runs. Here that is $100.00 a day. Most of Texas has no such payment.  [0.0005 * $100.00 * 365 = $18.25m]
-    EBITDA, $35.8m: Add the two, and take off the wages and repairs that are there either way.  [$47.5m + $18.25m - $30m = $35.75m]
-    (3 more like those above)
+  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"Off","hours":4000,"power":20}],"ready":100,"fixed":30}
+    EBITDA, ($11.8m): Add the two, and take off the wages and repairs that are there either way.  [$0m + $18.25m - $30m = -$11.75m]
+    (5 more like those above)
 
 == energy/power.regulatoryLag
 
@@ -1312,7 +1518,7 @@
 
   {"capacity":100,"factor":0.5,"price":50,"running":2,"cost":40,"years":2,"loan":{"rate":0.1,"years":2,"coverage":2}}
     rows: Debt payment
-    Payment the cash can carry, $10.0m: The lender wants cash of 2x each payment, so a windless or cloudy year does not break the loan.  [$19.9m / 2 = $9.95m]
+    Payment the cash can carry, $10.0m: The lender wants cash of 2x each payment. So the cash can fall 50% in a windless or cloudy year before it no longer covers the payment.  [$19.9m / 2 = $9.95m]
     Size of the loan, $17.3m: A loan is worth its payments. Discount 2 years of them at 10%.  [$9.95m * (1 - 1 / (1 + 10%)^2) / 10% = $17.3m]
     Left for the owners to pay, $22.7m: Take the loan off the cost.  [$40m - $17.3m = $22.7m]
     Return with no loan, (0.3%): This is the yearly return on the whole cost over 2 years, before income tax.
@@ -1348,14 +1554,29 @@
     Production credit in the first year, $4.2m: It gets $8.00 of tax credit for each MWh in the first year. What a tax credit is worth, and who can still claim it, depends on current law and on when the project is started and finished. Look it up before using a number.  [0.5256 * $8.00 = $4.2m]
     (6 more like those above)
 
+  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":20,"coverage":1},"fades":0.01}
+    Cash in the lowest year of the loan, $8.9m: Output fades, so of the 20 years the loan runs, year 20 brings in the least. The lender sizes the loan on that year.  [0.217117 * $50.00 - $2m = $8.9m]
+    (10 more like those above)
+
+  {"capacity":100,"factor":0.3,"price":50,"rises":-0.02,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":20,"coverage":1}}
+    Cash in the lowest year of the loan, $7.0m: The price falls, so of the 20 years the loan runs, year 20 brings in the least. The lender sizes the loan on that year.  [0.2628 * $34.06 - $2m = $7m]
+    (10 more like those above)
+
+  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":20,"coverage":1},"rises":-0.02,"fades":0.01}
+    Cash in the lowest year of the loan, $5.4m: Output fades and the price falls, so of the 20 years the loan runs, year 20 brings in the least. The lender sizes the loan on that year.  [0.217117 * $34.06 - $2m = $5.4m]
+    (10 more like those above)
+
+  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":20,"coverage":1},"rises":0.005,"fades":0.02}
+    Cash in the lowest year of the loan, $7.8m: The price rises, but not enough to make up for the output that fades, so of the 20 years the loan runs, year 20 brings in the least. The lender sizes the loan on that year.  [0.179028 * $54.97 - $2m = $7.8m]
+    (10 more like those above)
+
   {"capacity":100,"factor":0.3,"price":70,"running":2,"cost":100,"years":30,"credit":{"kind":"investment","share":0.3},"loan":{"rate":0.06,"years":20,"coverage":1}}
     What the lender really lends, $70.0m: The cash could carry more than there is to pay for. The loan stops at the cost less the credit, and the payment comes down to $6.1m. The cash covers that 2.69x. Most lenders stop sooner, because they want the owners to have money in it too.
     (10 more like those above)
 
   {"capacity":100,"factor":0.25,"price":55,"running":2,"cost":100,"years":30,"fades":0.005,"credit":{"kind":"investment","share":0.3},"loan":{"rate":0.06,"years":15,"coverage":1.3}}
-    Cash in the lowest year of the loan, $9.2m: Output fades, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.  [0.204158 * $55.00 - $2m = $9.2m]
     Left for the owners to pay, $1.1m: Take the loan and the credit off the cost.  [$100m - $68.9m - $30m = $1.1m]
-    (10 more like those above)
+    (11 more like those above)
 
 == energy/power.revenueRequirement
 
@@ -1420,21 +1641,30 @@
 
 == energy/rbl.borrowingBase
 
-  {"classes":[{"category":"pdp","value":800}]}
+  {"classes":[{"category":"pdp","value":0}]}
     name: Proved developed producing
     what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
     head: At bank prices
     head: Counts for
     rows: Borrowing base
+    Borrowing base, $0.0m: At the bank’s price the flowing wells leave nothing after what they cost to run, so the bank lends nothing.  [$0m * 60% = $0m]
+
+  {"classes":[{"category":"pdp","value":800}]}
     Borrowing base, $480.0m: The bank lends 60% of what the flowing wells are worth at its prices, so it is covered even if the wells disappoint.  [$800m * 60% = $480m]
+    (5 more like those above)
+
+  {"classes":[{"category":"pud","value":100}]}
+    name: Proved undeveloped
+    what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
+    rows: Over the cap
+    After the cap, $0.0m: Wells that are not flowing can be at most 30% of the total. Nothing that flows counts here, so none of the rest does either.  [$0m / (1 - 30%) = $0m]
+    Borrowing base, $0.0m: No flowing wells stand behind this loan, so the bank lends nothing.  [$0m * 60% = $0m]
+    (3 more like those above)
 
   {"classes":[{"category":"pdnp","value":100}]}
     name: Proved developed nonproducing
     what: The well is there and does not flow yet. It needs a small job first, such as opening another layer of rock.
-    rows: Over the cap
-    After the cap, $0.0m: Wells that are not flowing can be at most 30% of the total. The flowing wells are worth $0m, so that is the other 70%.  [$0m / (1 - 30%) = $0m]
-    Borrowing base, $0.0m: No flowing wells stand behind this loan, so the bank lends nothing.  [$0m * 60% = $0m]
-    (3 more like those above)
+    (6 more like those above)
 
   {"classes":[{"category":"possible","value":0}]}
     what: Less likely than not. All three together have about a one in ten chance of being reached.
@@ -1444,12 +1674,26 @@
     what: More likely than not. Together with proved, there is about an even chance of getting at least this much.
     (4 more like those above)
 
+  {"classes":[{"category":"pdp","value":100,"keep":0}]}
+    Borrowing base, $0.0m: The bank counts nothing of what the flowing wells are worth, so it lends nothing.  [$0m * 60% = $0m]
+    (5 more like those above)
+
+  {"classes":[{"category":"pdp","value":100,"keep":0.9}]}
+    Borrowing base, $54.0m: The bank counts 90% of what the flowing wells are worth at its prices and lends 60% of that, so it is covered even if the wells disappoint.  [$90m * 60% = $54m]
+    (5 more like those above)
+
+  {"classes":[{"category":"pdp","value":100}],"advance":1}
+    Borrowing base, $100.0m: The bank lends 100% of what the flowing wells are worth at its prices, so nothing is left to cover wells that disappoint.  [$100m * 100% = $100m]
+    (5 more like those above)
+
   {"classes":[{"category":"pdp","value":100},{"category":"pud","value":-50}]}
-    name: Proved undeveloped
-    what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
     Counted after haircuts, $100.0m: The bank values each class at its own low price and counts less of the ones that are further from flowing.  [$100m + $0m = $100m]
     Borrowing base, $60.0m: The bank lends 60% of that, so it is covered even if the wells disappoint.  [$100m * 60% = $60m]
-    (5 more like those above)
+    (7 more like those above)
+
+  {"classes":[{"category":"pdp","value":100},{"category":"pud","value":400}]}
+    After the cap, $142.9m: Wells that are not flowing can be at most 30% of the total. The flowing wells count for $100m, so that is the other 70%.  [$100m / (1 - 30%) = $142.9m]
+    (10 more like those above)
 
 == energy/rbl.cures
 
@@ -1473,9 +1717,9 @@
     Wells to pledge, $100.0m: The bank lends 60% of what flowing wells are worth, so divide the gap by that.  [$60m / 60% = $100m]
     Wells to sell, $120.0m: Each dollar of wells sold closes only $0.50 of the gap, because the base falls as well.  [$60m / (1 - 50%) = $120m]
 
-  {"short":40,"over":1}
-    how: Pay the same amount every month for 1 month, usually by drilling less.
-    Every month for 1 month, $40.0m: Split the gap into equal payments.  [$40m / 1 = $40m]
+  {"short":60,"cutPerDollar":0}
+    how: Every dollar sold pays down a dollar of debt and the base stays where it is, so it takes exactly the gap.
+    Wells to sell, $60.0m: Each dollar of wells sold closes a dollar of the gap, because the base does not fall.  [$60m / (1 - 0%) = $60m]
     (16 more like those above)
 
 == energy/rbl.leverageTest
@@ -1505,23 +1749,30 @@
     Liquidity, $130.0m: Add the cash in the bank.  [$100m + $30m = $130m]
     (1 more like those above)
 
+  {"base":200,"drawn":200,"letters":20}
+    Over the line by, $20.0m: What is drawn and the letters of credit come to more than the line now allows. It has to fix this, usually within 30 days or over six months.  [$200m + $20m - $200m = $20m]
+
   {"base":100,"promised":80,"drawn":50,"letters":5}
     Left on the line, $25.0m: The banks have promised $80m, which is less than the base, so the promise is the limit. Take off what is drawn and the letters of credit.  [$80m - $50m - $5m = $25m]
 
 == energy/rbl.redetermine
 
-  {"groups":[{"category":"pdp","first":5,"decline":0.1,"keeps":0.7,"perBoe":10,"yearly":0}],"spring":80,"fall":80,"drawn":400}
+  {"groups":[{"category":"pdp","first":10,"decline":0.2,"keeps":0.3,"perBoe":0,"yearly":0}],"spring":80,"fall":60,"drawn":10}
     name: Proved developed producing
     what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
     head: At bank prices
     head: Counts for
     rows: Borrowing base
-    Borrowing base, $606.0m: The bank lends 60% of what the flowing wells are worth at its prices, so it is covered even if the wells disappoint.  [$1,010m * 60% = $606m]
-    Left on the line, $206.0m: Take off what is drawn.  [$606m - $400m = $206m]
-    Base in spring, $606.0m: Futures are at $80.00. The bank uses $72.00, which is 10% lower.  [$1,010m * 60% = $606m]
-    Base in fall, $606.0m: Futures are at $80.00, so the bank uses $72.00 for the same wells.  [$1,010m * 60% = $606m]
-    Change in the base, 0.0%: The price is the same, so the base is too.  [$606m / $606m - 1 = 0%]
+    Borrowing base, $432.0m: The bank lends 60% of what the flowing wells are worth at its prices, so it is covered even if the wells disappoint.  [$720m * 60% = $432m]
+    Left on the line, $314.0m: Take off what is drawn.  [$324m - $10m = $314m]
+    Base in spring, $432.0m: Futures are at $80.00. The bank uses $72.00, which is 10% lower.  [$720m * 60% = $432m]
+    Base in fall, $324.0m: Futures are at $60.00, so the bank uses $54.00 for the same wells.  [$540m * 60% = $324m]
+    Change in the base, (25.0%): The price fell 25% and the base fell 25%. The wells that count have no costs here, so the base moves exactly with the price.  [$324m / $432m - 1 = -25%]
     (4 more like those above)
+
+  {"groups":[{"category":"pdp","first":5,"decline":0.1,"keeps":0.7,"perBoe":10,"yearly":0}],"spring":80,"fall":80,"drawn":400}
+    Change in the base, 0.0%: The price is the same, so the base is too.  [$606m / $606m - 1 = 0%]
+    (13 more like those above)
 
   {"groups":[{"category":"pdp","first":5,"decline":0.15,"keeps":0.7,"perBoe":10,"yearly":0}],"spring":80,"fall":70,"drawn":420}
     Over the line by, $10.8m: The company owes more than the line now allows. It has to fix this, usually within 30 days or over six months.  [$420m - $409.2m = $10.8m]
@@ -1536,22 +1787,27 @@
     Liquidity, $20.0m: Nothing is left on the line, so cash is all it has.  [$0m + $20m = $20m]
     (14 more like those above)
 
-  {"groups":[{"category":"pdp","first":14,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30},{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8},{"category":"probable","first":7,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":7},{"category":"possible","first":6,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":6}],"spring":70,"fall":50,"drawn":300,"cash":20}
+  {"groups":[{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30},{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8},{"category":"probable","first":7,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":7},{"category":"possible","first":6,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":6}],"spring":70,"fall":50,"drawn":300,"cash":20}
     name: Proved developed nonproducing
     what: The well is there and does not flow yet. It needs a small job first, such as opening another layer of rock.
     name: Proved undeveloped
     what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
     what: More likely than not. Together with proved, there is about an even chance of getting at least this much.
     what: Less likely than not. All three together have about a one in ten chance of being reached.
-    Counted after haircuts, $1,743.2m: The bank values each class at its own low price and counts less of the ones that are further from flowing.  [$1,352.9m + $141.8m + $248.5m + $0m + $0m = $1,743.2m]
-    Borrowing base, $1,045.9m: The bank lends 60% of that, so it is covered even if the wells disappoint.  [$1,743.2m * 60% = $1,045.9m]
-    Liquidity, $327.4m: Add the cash in the bank.  [$307.4m + $20m = $327.4m]
-    (14 more like those above)
+    rows: Over the cap
+    Counted after haircuts, $1,297.9m: The bank values each class at its own low price and counts less of the ones that are further from flowing.  [$907.6m + $141.8m + $248.5m + $0m + $0m = $1,297.9m]
+    After the cap, $1,296.6m: Wells that are not flowing can be at most 30% of the total. The flowing wells count for $907.6m, so that is the other 70%.  [$907.6m / (1 - 30%) = $1,296.6m]
+    Borrowing base, $777.9m: The bank lends 60% of that, so it is covered even if the wells disappoint.  [$1,296.6m * 60% = $777.9m]
+    Liquidity, $151.2m: Add the cash in the bank.  [$131.2m + $20m = $151.2m]
+    (16 more like those above)
 
 == energy/rbl.sellWells
 
   {"price":0,"cut":0}
     Closes the gap by, $0.0m: The $0m pays down the loan, and the base falls by $0m because those wells are gone. The sale does not help the loan at all.  [$0m - $0m = $0m]
+
+  {"price":50,"cut":80}
+    Widens the gap by, $30.0m: The $50m pays down the loan, but the base falls by $80m because those wells are gone. That is more than the sale brings in, so the company ends up further over its line.  [$80m - $50m = $30m]
 
 == energy/reserves.categoryOf
 
@@ -1595,17 +1851,18 @@
     name: Proved developed producing
     what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
     PDP, $100.0m: These are flowing, so they count in full.  [$100m * 100% = $100m]
-    What to pay for, $100.0m: Add them up. The report itself says $100m, as if every well were certain to be paid for, drilled on time and good.  [$100m = $100m]
+    What to pay for, $100.0m: Add them up. The report itself says the same.
 
   [{"category":"pud","value":100}]
     name: Proved undeveloped
     what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
     PUD, $60.0m: Count 60%. The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.  [$100m * 60% = $60m]
-    (1 more like those above)
+    What to pay for, $60.0m: Add them up. The report itself says $100m, as if every well were certain to be paid for, drilled on time and good.
 
   [{"category":"pud","value":-50}]
     PUD, $0.0m: These would lose $50m. Nobody has to go on with them, so they count for nothing.
-    (3 more like those above)
+    What to pay for, $0.0m: Add them up. The report itself says -$50m, because it also counts the wells that would lose money.
+    (2 more like those above)
 
   [{"category":"pdnp","value":80}]
     name: Proved developed nonproducing
@@ -1627,6 +1884,10 @@
     PUD, $200.0m: Count all of it. The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.  [$200m * 100% = $200m]
     (3 more like those above)
 
+  [{"category":"pdp","value":300},{"category":"pud","value":-50}]
+    What to pay for, $300.0m: Add them up. The report itself says $250m, because it also counts the wells that would lose money.  [$300m + $0m = $300m]
+    (6 more like those above)
+
 == energy/reserves.priceMove
 
   [{"category":"pdp","first":8,"decline":0.4,"keeps":0.6,"perBoe":8,"yearly":10}], 80, 70
@@ -1637,9 +1898,21 @@
     head: Runs for
     head: Worth at 10%
     PDP, $582.1m: 19.4m boe that bring in $707.6m over 7 years, after every cost.
-    Proved reserves, 19.4 mmboe: Add up the proved classes. 100% of them need no new wells.  [19.44 = 19.44]
-    PV-10, $582.1m: Add up what they are worth. Probable and possible barrels stay out of this number.  [$582.1m = $582.1m]
+    Proved reserves, 19.4 mmboe: Add up the proved classes. None of these barrels needs a new well.
+    PV-10, $582.1m: Add up what they are worth. Probable and possible barrels stay out of this number.
     (5 more like those above)
+
+  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.3,"perBoe":0,"yearly":0}], 80, 70
+    say: The price falls 12.5%. Proved reserves stay at 50m boe, and the PV-10 falls 12.5%. The wells that count have no costs here, so the value moves exactly with the price.
+    (13 more like those above)
+
+  [{"category":"pdp","first":2,"decline":0.3,"keeps":0.4,"perBoe":20,"yearly":18}], 74, 70
+    say: At $70.00 no proved class pays any more, so all 2m boe of proved reserves are gone. The oil is still in the ground.
+    why: It no longer earns back what it costs, so all of it drops out.
+    PDP, $1.1m: 2m boe that bring in $1.2m over 1 year, after every cost.
+    PDP, $0.0m: At $70.00 these barrels do not earn back what they cost, so they do not count.
+    Proved reserves, 0.0 mmboe: Add up the proved classes. None of them pays at this price.
+    (9 more like those above)
 
   [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30}], 45, 45
     say: The price did not move, so there is no change to compare.
@@ -1649,28 +1922,17 @@
   [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30}], 15, 16
     say: No proved class pays at either price, so there are no proved reserves to compare.
     why: It does not pay at either price.
-    PDP, $0.0m: At $15.00 these barrels do not earn back what they cost, so they do not count.
-    Proved reserves, 0.0 mmboe: Add up the proved classes. None of them pays at this price.  [0 = 0]
-    (10 more like those above)
+    (12 more like those above)
 
   [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30}], 15, 70
     say: At $15.00 no proved class pays, so there are no proved reserves. At $70.00 there are 46.6m boe, with a PV-10 of $1,067.1m.
     why: It earns back its cost at the new price, so it comes onto the list.
     (12 more like those above)
 
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30}], 70, 15
-    say: At $15.00 no proved class pays any more, so all 46.6m boe of proved reserves are gone. The oil is still in the ground.
-    why: It no longer earns back what it costs, so all of it drops out.
-    (12 more like those above)
-
   [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30}], 40, 44
     say: The price rises 10%. Proved reserves stay at 43.3m boe, and the PV-10 rises 22.4%. Costs do not move with the price, so value moves more.
     why: Each barrel leaves more.
     (12 more like those above)
-
-  [{"category":"pdp","first":1.5,"decline":0.3,"keeps":0.44,"perBoe":20,"yearly":18}], 74, 70
-    PDP, $0.8m: 1.5m boe that bring in $0.84m over 1 year, after every cost.
-    (13 more like those above)
 
   [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":14,"yearly":30},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8}], 55, 70
     say: The price rises 27.3%. Proved reserves go from 73.8m boe to 76m boe, and the PV-10 rises 48.4%. Costs do not move with the price, so value moves more.
@@ -1679,32 +1941,35 @@
     what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
     why: Each barrel leaves more and the cost of drilling stays the same, so the gain lands on what was left after it.
     PUD, $585.1m: 29.2m boe that bring in $750.8m over 10 years, after every cost.
-    (13 more like those above)
+    Proved reserves, 73.8 mmboe: Add up the proved classes. 60.5% of these barrels need no new wells.  [44.63 + 29.15 = 73.78]
+    PV-10, $1,183.6m: Add up what they are worth. Probable and possible barrels stay out of this number.  [$598.5m + $585.1m = $1,183.6m]
+    (11 more like those above)
 
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30},{"category":"pud","first":9,"decline":0.35,"cost":420,"keeps":0.72,"perBoe":12,"yearly":8}], 44, 40
-    say: The price falls 9.1%. Proved reserves go from 68.2m boe to 43.3m boe, and the PV-10 falls 3.2%. Wells that earn back their cost, but not 10% a year on top, count as barrels and take value away. That is why the total can go its own way when they join the list or leave it.
-    (18 more like those above)
-
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":14,"yearly":30},{"category":"possible","first":6,"decline":0.4,"cost":400,"keeps":0.7,"perBoe":10,"yearly":6}], 70, 55
+  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":14,"yearly":30},{"category":"possible","first":6,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":6}], 70, 55
+    say: The price falls 21.4%. Proved reserves go from 46.6m boe to 44.6m boe, and the PV-10 falls 36.1%. Costs do not move with the price, so value moves more.
     why: Each barrel leaves less, and the wells stop paying 2 years sooner.
     what: Less likely than not. All three together have about a one in ten chance of being reached.
-    Possible, $32.3m: 14.7m boe that bring in $127.2m over 8 years, after every cost.
-    (15 more like those above)
+    why: Each barrel leaves less and the cost of drilling stays the same, so the loss lands on what was left after it.
+    Possible, $432.3m: 14.7m boe that bring in $527.2m over 8 years, after every cost.
+    (13 more like those above)
 
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":14,"yearly":30},{"category":"pud","first":9,"decline":0.3,"cost":420,"keeps":0.7,"perBoe":12,"yearly":8},{"category":"probable","first":7,"decline":0.4,"cost":400,"keeps":0.7,"perBoe":10,"yearly":7}], 40, 45
+  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":14,"yearly":30},{"category":"probable","first":7,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":7}], 40, 45
     why: Each barrel leaves more, and the wells stop paying 1 year later.
     what: More likely than not. Together with proved, there is about an even chance of getting at least this much.
-    Probable, $0.0m: At $40.00 these barrels do not earn back what they cost, so they do not count.
-    (20 more like those above)
+    Probable, $214.9m: 16.7m boe that bring in $258.3m over 6 years, after every cost.
+    (15 more like those above)
 
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30},{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8},{"category":"probable","first":7,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":7},{"category":"possible","first":6,"decline":0.4,"cost":400,"keeps":0.72,"perBoe":10,"yearly":6}], 70, 60
-    why: Each barrel leaves less, and the wells stop paying 1 year sooner.
+  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":30},{"category":"pud","first":9,"decline":0.35,"cost":400,"keeps":0.7,"perBoe":12,"yearly":8}], 44, 40
+    say: The price falls 9.1%. Proved reserves go from 68.2m boe to 43.3m boe, and the PV-10 falls 3.9%. Wells that earn back their cost, but not 10% a year on top, count as barrels and take value away. That is why the total can go its own way when they join the list or leave it.
+    (18 more like those above)
+
+  [{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"possible","first":6,"decline":0.4,"cost":400,"keeps":0.7,"perBoe":10,"yearly":6}], 70, 60
     name: Proved developed nonproducing
     what: The well is there and does not flow yet. It needs a small job first, such as opening another layer of rock.
-    why: Each barrel leaves less and the cost of drilling stays the same, so the loss lands on what was left after it.
+    why: Each barrel leaves less, and the wells stop paying 1 year sooner.
     why: It still earns back its cost, but not 10% a year on top, so a buyer would give nothing for it.
     PDNP, $235.0m: 9.65m boe that bring in $331.3m over 15 years, after every cost.
-    (26 more like those above)
+    (13 more like those above)
 
 == energy/reserves.pvTen
 
@@ -1735,31 +2000,43 @@
 
 == energy/reserves.reserveReport
 
+  [{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8}], 70
+    name: Proved undeveloped
+    what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
+    head: Runs for
+    head: Worth at 10%
+    PUD, $819.5m: 29.4m boe that bring in $1,058.9m over 11 years, after every cost.
+    Proved reserves, 29.4 mmboe: Add up the proved classes. All of these barrels still need new wells.
+    PV-10, $819.5m: Add up what they are worth. Probable and possible barrels stay out of this number.
+
   [{"category":"pdp","first":2,"decline":0.2,"keeps":0.8,"perBoe":10,"yearly":5}], 70, 0.1
     name: Proved developed producing
     what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
-    head: Runs for
-    head: Worth at 10%
     PDP, $266.3m: 9.56m boe that bring in $369.8m over 14 years, after every cost.
-    Proved reserves, 9.6 mmboe: Add up the proved classes. 100% of them need no new wells.  [9.56 = 9.56]
-    PV-10, $266.3m: Add up what they are worth. Probable and possible barrels stay out of this number.  [$266.3m = $266.3m]
-
-  [{"category":"pud","first":9,"decline":0.3,"cost":400,"keeps":0.7,"perBoe":10,"yearly":8}], 35
-    name: Proved undeveloped
-    what: The oil is reasonably certain and the well is not drilled. Somebody still has to pay for it.
-    PUD, $0.0m: At $35.00 these barrels do not earn back what they cost, so they do not count.
-    Proved reserves, 0.0 mmboe: Add up the proved classes. None of them pays at this price.  [0 = 0]
+    Proved reserves, 9.6 mmboe: Add up the proved classes. None of these barrels needs a new well.
     (3 more like those above)
 
-  [{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8},{"category":"probable","first":7,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":7},{"category":"possible","first":6,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":6}], 70
+  [{"category":"probable","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8}], 70
+    what: More likely than not. Together with proved, there is about an even chance of getting at least this much.
+    Probable, $819.5m: 29.4m boe that bring in $1,058.9m over 11 years, after every cost.
+    Proved reserves, 0.0 mmboe: There is no proved class in this report.
+    PV-10, $0.0m: Probable and possible barrels stay out of this number, so nothing is left to count.
+    (2 more like those above)
+
+  [{"category":"pud","first":9,"decline":0.3,"cost":400,"keeps":0.7,"perBoe":10,"yearly":8}], 35
+    PUD, $0.0m: At $35.00 these barrels do not earn back what they cost, so they do not count.
+    Proved reserves, 0.0 mmboe: Add up the proved classes. None of them pays at this price.
+    (5 more like those above)
+
+  [{"category":"pdnp","first":2,"decline":0.2,"keeps":0.7,"perBoe":10,"yearly":3},{"category":"pud","first":9,"decline":0.3,"keeps":0.7,"perBoe":10,"yearly":8},{"category":"possible","first":6,"decline":0.4,"keeps":0.7,"perBoe":10,"yearly":6}], 70
     name: Proved developed nonproducing
     what: The well is there and does not flow yet. It needs a small job first, such as opening another layer of rock.
-    what: More likely than not. Together with proved, there is about an even chance of getting at least this much.
     what: Less likely than not. All three together have about a one in ten chance of being reached.
     PDNP, $235.0m: 9.65m boe that bring in $331.3m over 15 years, after every cost.
-    Probable, $504.4m: 17.2m boe that bring in $615m over 8 years, after every cost.
     Possible, $432.3m: 14.7m boe that bring in $527.2m over 8 years, after every cost.
-    (7 more like those above)
+    Proved reserves, 39.1 mmboe: Add up the proved classes. 24.7% of these barrels need no new wells.  [9.65 + 29.41 = 39.05]
+    PV-10, $1,054.4m: Add up what they are worth. Probable and possible barrels stay out of this number.  [$235m + $819.5m = $1,054.4m]
+    (5 more like those above)
 
 == energy/reserves.rollForward
 
@@ -1774,11 +2051,20 @@
     (2 more like those above)
 
   {"opening":300,"produced":40,"drilled":30,"revised":5}
-    Closing reserves, 295.0 mmboe: Start with the opening barrels. Take off what was produced, and add what was drilled and revised.  [300 - 40 + 30 + 5 = 295]
+    Closing reserves, 295.0 mmboe: Start with the opening barrels. Take off what was produced, and add what was drilled and revised up.  [300 - 40 + 30 + 5 = 295]
     (2 more like those above)
 
   {"opening":800,"produced":10,"drilled":30,"bought":60}
     Closing reserves, 880.0 mmboe: Start with the opening barrels. Take off what was produced, and add what was drilled and bought.  [800 - 10 + 30 + 60 = 880]
+    (2 more like those above)
+
+  {"opening":100,"produced":10,"drilled":20,"revised":-3}
+    Closing reserves, 107.0 mmboe: Start with the opening barrels. Take off what was produced and revised away, and add what was drilled.  [100 - 10 + 20 - 3 = 107]
+    Replaced in all, 170.0%: Divide everything that was added, less what was revised away, by production.  [(20 - 3) / 10 = 170%]
+    (1 more like those above)
+
+  {"opening":100,"produced":10,"drilled":20,"sold":2,"revised":3}
+    Closing reserves, 111.0 mmboe: Start with the opening barrels. Take off what was produced and sold, and add what was drilled and revised up.  [100 - 10 + 20 + 3 - 2 = 111]
     (2 more like those above)
 
   {"opening":300,"produced":40,"drilled":30,"bought":20,"sold":60}
@@ -1786,21 +2072,16 @@
     (2 more like those above)
 
   {"opening":300,"produced":20,"drilled":8,"bought":9,"revised":7}
-    Closing reserves, 304.0 mmboe: Start with the opening barrels. Take off what was produced, and add what was drilled, bought, and revised.  [300 - 20 + 8 + 9 + 7 = 304]
+    Closing reserves, 304.0 mmboe: Start with the opening barrels. Take off what was produced, and add what was drilled, bought, and revised up.  [300 - 20 + 8 + 9 + 7 = 304]
     (2 more like those above)
 
   {"opening":300,"produced":20,"drilled":10,"spent":200,"paid":90}
     With the ones it bought, $29.00: Add what it paid for wells, and the barrels that came with them.  [($200m + $90m) / (10 + 0) = $29.00]
     (4 more like those above)
 
-  {"opening":800,"produced":10,"drilled":90,"sold":40,"revised":40}
-    Closing reserves, 880.0 mmboe: Start with the opening barrels. Take off what was produced and sold, and add what was drilled and revised.  [800 - 10 + 90 + 40 - 40 = 880]
-    (2 more like those above)
-
   {"opening":100,"produced":10,"drilled":20,"bought":5,"sold":2,"revised":-3}
     Closing reserves, 110.0 mmboe: Start with the opening barrels. Take off what was produced, sold, and revised away, and add what was drilled and bought.  [100 - 10 + 20 + 5 - 3 - 2 = 110]
-    Replaced in all, 220.0%: Divide everything that was added, less what was revised away, by production. Barrels it sold are not in here, so ask about those as well.  [(20 + 5 - 3) / 10 = 220%]
-    (1 more like those above)
+    (2 more like those above)
 
 == energy/reserves.secPrice
 
@@ -1847,6 +2128,9 @@
   {"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":500,"years":1}, {"gas":3}
     Highest price tried, $400.00/bbl: Even at $400.00 a barrel this well does not earn 10% a year.
 
+  {"gas":{"initial":10000,"decline":0.5,"b":0.8},"processing":{"yield":8},"working":1,"royalty":0.2,"severance":{"oil":0.006,"gas":0.03},"running":{"monthly":7000},"cost":4}, {"gas":5}, {"of":"oil"}
+    Breakeven price, $0.00/bbl: The well earns 10% a year even if its liquids sell for nothing.
+
   {"oil":{"initial":1000,"decline":3,"b":0.9},"gas":{"initial":10000,"decline":0.5,"b":0.8},"working":1,"royalty":0.2,"severance":{"oil":0.006,"gas":0.03},"running":{"monthly":7000},"cost":4}, {"gas":5}, {}
     Breakeven price, $0.00/bbl: The well earns 10% a year even if its oil sells for nothing.
 
@@ -1865,7 +2149,7 @@
 
   {"oil":{"initial":1000,"decline":0.7,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10}, {"oil":70,"gas":3}
     Barrels over its life, 483,656: The well runs for 3.8 years and makes 483,656 barrels of oil equivalent. After that it no longer covers what it costs to run.
-    Cash after running costs, $18.0m: Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.  [$33.9m - $10.2m - $1.2m - $4.5m - $0m = $18m]
+    Cash after running costs, $18.0m: Take royalty, production tax, and the cost of running the well off sales. This is what the well brings in over its life.  [$33.9m - $10.2m - $1.2m - $4.5m = $18m]
     rows: Production and property tax
     rows: Running the well
     rows: Moving the oil and gas
@@ -1877,19 +2161,20 @@
 
   {"oil":{"initial":600,"decline":0.7,"b":1},"working":0.5,"royalty":0.3,"severance":{"oil":0.06,"gas":0.07},"running":{"monthly":10000},"cost":8}, {"oil":100,"gas":3}, {}
     Barrels over its life, 1,121,129: The well runs for 50 years and makes 1,121,129 barrels of oil equivalent, the partners’ part included. That is where the forecast ends.
-    Cash after running costs, $33.9m: Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is the company’s 50% of what the well brings in over its life.  [$56.1m - $16.8m - $2.4m - $3m - $0m = $33.9m]
+    Cash after running costs, $33.9m: Take royalty, production tax, and the cost of running the well off sales. This is the company’s 50% of what the well brings in over its life.  [$56.1m - $16.8m - $2.4m - $3m = $33.9m]
     Net present value, $13.6m: Take off the $4m the company pays for its 50% of the well. What is left is what drilling it adds.  [$17.6m - $4m = $13.6m]
     (7 more like those above)
 
-  {"oil":{"initial":1200,"decline":0.1,"b":0},"working":0.5,"royalty":0.2,"severance":{"oil":0.05,"gas":0.009},"running":{"monthly":4000},"cost":1.5}, {"oil":70,"gas":6}, {}
+  {"oil":{"initial":1000,"decline":0.1,"b":0},"working":0.5,"royalty":0.2,"severance":{"oil":0.05,"gas":0.009},"running":{"monthly":4000},"cost":1.5}, {"oil":70,"gas":6}, {}
     Payback, 1.0: The money is back after 1 month of sales.
     (9 more like those above)
 
   {"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10}, {"oil":10,"gas":0}
     Barrels over its life, 0: At these prices the well does not cover what it costs to run, so it is shut from the first day.
+    Cash after running costs, $0.0m: Take royalty, production tax, and the cost of running the well off sales. This is what the well brings in over its life.
     Net present value, ($10.0m): Take off the $10m the well costs. It costs more than it brings back.  [$0m - $10m = -$10m]
     For each dollar spent, (1.0): Each dollar put into this well loses $1.00 of value.  [-$10m / $10m = -1]
-    (5 more like those above)
+    (4 more like those above)
 
   {"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1}, {"oil":70,"gas":3}
     Barrels over its life, 365,000: The well runs for 1 year and makes 365,000 barrels of oil equivalent. That is where the forecast ends.
@@ -1899,421 +2184,38 @@
     Worth today, $2.1m: Discount each month at 10% a year. The $0.08m it costs to seal the well at the end is in here too.
     (5 more like those above)
 
-  {"gas":{"initial":6000,"decline":1.5,"b":1.2},"working":0.5,"royalty":0.1,"severance":{"oil":0.08,"gas":0.005},"running":{"monthly":20000},"cost":8,"plugging":0.1,"years":5}, {"oil":80,"gas":3.2}, {}
-    Worth today, $3.6m: Discount each month at 10% a year. The company’s $0.05m of the cost of sealing the well at the end is in here too.
-    Net present value, ($0.4m): Take off the $4m the company pays for its 50% of the well. It gives the money back, but not 10% a year on top.  [$3.6m - $4m = -$0.351m]
+  {"oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1}, {"oil":48,"gas":3}
+    Net present value, ($0.2m): Take off the $10m the well costs. It gives the money back, but not 10% a year on top.  [$9.8m - $10m = -$0.238m]
+    (9 more like those above)
+
+  {"gas":{"initial":6000,"decline":2,"b":1},"working":0.5,"royalty":0.1,"severance":{"oil":0.08,"gas":0.005},"running":{"monthly":20000},"cost":8,"plugging":0.1}, {"oil":80,"gas":3}, {}
+    Worth today, $2.7m: Discount each month at 10% a year. The company’s $0.05m of the cost of sealing the well at the end is in here too.
     (8 more like those above)
 
-  {"oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1}, {"oil":48,"gas":3}
-    (10 more like those above)
-
-== energy/nav.navFromParts
-
-  {"flowing":100,"undrilled":100,"other":[{"name":"Gathering pipes","value":800}],"overhead":0,"netDebt":0,"shares":10}
-    label: Flowing wells
-    label: Undrilled wells
-    label: Net debt
-    label: Worth to shareholders
-    Everything it owns, $1,000.0m: Add the flowing wells and the undrilled ones, and the rest.  [$100m + $100m + $800m = $1,000m]
-    Worth to shareholders, $1,000.0m: It has no net debt, so all of it belongs to shareholders.
-    For each share, $100.00: Divide by the diluted shares. Without a single new well it would be $90.00, so most of this does not need a new well.  [$1,000m / 10m = $100.00]
-    (1 more like those above)
-
-== energy/decline.afterDrillingStops
-
-  {"curve":{"initial":100,"decline":1,"b":1,"terminal":0.5},"years":1,"watch":5}
-    After 1 year, 56.8%: The wells already flowing keep going, and 43.22% of the output is gone. The youngest wells lose the most, because they fall fastest.
-    After 2 years, 34.4%: Another 39.35% of what was left is gone. Every well has reached its final decline, so from here they all lose the same share each year.
-    (3 more like those above)
-
-== energy/reserves.priceMove
-
-  [{"category":"pdp","first":10,"decline":0.2,"keeps":0.25,"perBoe":0,"yearly":0}], 80, 70
-    say: The price falls 12.5%. Proved reserves stay at 50m boe, and the PV-10 falls 12.5%. There are no costs here, so the value moves exactly with the price.
-    name: Proved developed producing
-    what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
-    why: Each barrel leaves less.
-    head: Runs for
-    head: Worth at 10%
-    PDP, $666.7m: 50m boe that bring in $1,000m over 100 years, after every cost.
-    Proved reserves, 50.0 mmboe: Add up the proved classes. 100% of them need no new wells.  [50 = 50]
-    PV-10, $666.7m: Add up what they are worth. Probable and possible barrels stay out of this number.  [$666.7m = $666.7m]
+  {"name":"X","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0,"severance":{"oil":0,"gas":0},"running":{"monthly":0},"cost":10,"years":1,"plugging":0.5}, {"oil":28,"gas":3}
+    Cash after running costs, $10.2m: Take the cost of running the well off sales. This is what the well brings in over its life.
+    rows: Production and property tax
+    Net present value, ($0.7m): Take off the $10m the well costs. With the cost of sealing it, it costs more than it brings back.  [$9.3m - $10m = -$0.745m]
+    IRR, (5.3%): At this yearly rate, the cash is worth exactly what the well cost.
+    Payback, 12.0: The sales pay for the well after 12 months. Sealing it at the end costs more than what is left over after that.
     (5 more like those above)
 
-== energy/rbl.sellWells
+  {"name":"X","oil":{"initial":1000,"decline":0,"b":0},"working":0.5,"royalty":0.2,"severance":{"oil":0,"gas":0},"adValorem":0.02,"running":{"monthly":100000},"cost":10}, {"oil":40,"gas":3}
+    Cash after running costs, $256.2m: Take royalty, property tax, and the cost of running the well off sales. This is the company’s 50% of what the well brings in over its life.  [$365m - $73m - $5.84m - $30m = $256.16m]
+    (9 more like those above)
 
-  {"price":50,"cut":80}
-    Widens the gap by, $30.0m: The $50m pays down the loan, but the base falls by $80m because those wells are gone. That is more than the sale brings in, so the company ends up further over its line.  [$80m - $50m = $30m]
+  {"name":"Flat","oil":{"initial":1000,"decline":0,"b":0},"working":0.5,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1}, {"oil":50,"gas":3}
+    Barrels over its life, 365,000: The well runs for 1 year and makes 365,000 barrels of oil equivalent, the partners’ part included. That is where the forecast ends.
+    (9 more like those above)
 
-== energy/nav.impliedByPrice
-
-  {"base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"well":{"oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"locations":30,"perYear":10,"keep":0.5}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
-    What the market says the company is worth, $110.0m: Multiply the share price by the shares and add net debt.  [$6.00 * 10m + $60m - $10m = $110m]
-    Left for undrilled wells, $4.6m: Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup.  [$110m - $105.4m = $4.6m]
-    Wells the market pays for, 0: This NAV puts $1,910.1m on 30 wells. The market pays 0.2% of that, which does not cover the first well.
-    Oil price in the shares, $13.42/bbl: The other way to close the gap is the price. With oil at $13.42 for good and everything else the same, this NAV comes out at the share price.
-
-== energy/downstream.grossMargin
-
-  {"crude":70,"products":[{"name":"A","yield":0.33,"price":90},{"name":"B","yield":0.56,"price":90},{"name":"C","yield":0.11,"price":90}]}
-    head: From one barrel
-    head: Sells for
-    rows: Everything it makes
-    rows: Gross margin
-    Everything it makes, $90.00: Multiply each product by its price and add them up.  [0.33 * $90.00 + 0.56 * $90.00 + 0.11 * $90.00 = $90.00]
-    Gross margin for each barrel, $20.00: Take off the crude at the benchmark price.  [$90.00 - $70.00 = $20.00]
-
-  {"crude":70,"products":[{"name":"Fuel","yield":1,"price":90}],"benchmark":20}
-    head: From one barrel
-    rows: Everything it makes
-    rows: Gross margin
-    Everything it makes, $90.00: Multiply each product by its price and add them up.  [1 * $90.00 = $90.00]
-    Gross margin for each barrel, $20.00: Take off the crude at the benchmark price.  [$90.00 - $70.00 = $20.00]
-    Share of the benchmark it captures, 100.0%: The benchmark crack spread is $20.00. It makes exactly the benchmark.  [$20.00 / $20.00 = 100%]
-    (1 more like those above)
-
-== energy/metrics.netback
-
-  {"benchmark":50,"royalty":0.2,"tax":0,"running":40}
-    head: For each barrel
-    rows: Benchmark price
-    rows: Production tax
-    rows: Running the well
-    Price at the well, $50.00: The well gets the benchmark price.
-    After royalty, $40.00: The mineral owner takes 20% of the sale and pays none of the costs.  [$50.00 * (1 - 20%) = $40.00]
-    After production tax, $40.00: The state takes 0% of the company’s own sales, whether or not the well makes money.  [$40.00 * (1 - 0%) = $40.00]
-    Netback, $0.00: Take off the cost of running the well. Each barrel covers that and leaves nothing.  [$40.00 - $40.00 = $0.00]
-    For each barrel the company owns, $0.00: The company pays all of the costs and owns 80% of the barrels. Its $40.00 of running cost is $50.00 for each barrel it owns, so check which kind of barrel a cost is quoted on.  [$0.00 / (1 - 20%) = $0.00]
-
-== energy/power.renewable
-
-  {"capacity":100,"factor":0.3,"price":50,"rises":-0.02,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":15,"coverage":1.3}}
-    rows: Running costs
-    rows: Debt payment
-    rows: To the owners
-    MWh in a year, 262,800: The wind and the sun are not always there, so it makes 30% of what it could. That share is its capacity factor.  [100 * 8,760 * 30% = 262,800]
-    Cash in the first year, $11.1m: The contract pays $50.00 for each MWh, and it sells 0.2628 million of them. There is no fuel to buy.  [0.2628 * $50.00 - $2m = $11.14m]
-    Cash in the lowest year of the loan, $7.9m: The price falls, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.  [0.2628 * $37.68 - $2m = $7.9m]
-    Payment the cash can carry, $6.1m: The lender wants cash of 1.3x each payment, so a windless or cloudy year does not break the loan.  [$7.9m / 1.3 = $6.1m]
-    Size of the loan, $59.0m: A loan is worth its payments. Discount 15 years of them at 6%.  [$6.1m * (1 - 1 / (1 + 6%)^15) / 6% = $59m]
-    Left for the owners to pay, $41.0m: Take the loan off the cost.  [$100m - $59m = $41m]
-    Return with no loan, 6.9%: This is the yearly return on the whole cost over 20 years, before income tax.
-    Return to the owners, 8.0%: The loan costs 6% and the project earns more than that, so borrowing lifts the return.
-
-== energy/well.breakeven
-
-  {"gas":{"initial":10000,"decline":0.5,"b":0.8},"processing":{"yield":8},"working":1,"royalty":0.2,"severance":{"oil":0.006,"gas":0.03},"running":{"monthly":7000},"cost":4}, {"gas":5}, {"of":"oil"}
-    Breakeven price, $0.00/bbl: The well earns 10% a year even if its liquids sell for nothing.
-
-== energy/rbl.borrowingBase
-
-  {"classes":[{"category":"pdp","value":100,"keep":0.9}]}
-    name: Proved developed producing
-    what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
-    head: At bank prices
-    head: Counts for
-    rows: Borrowing base
-    Borrowing base, $54.0m: The bank counts 90% of what the flowing wells are worth at its prices and lends 60% of that, so it is covered even if the wells disappoint.  [$90m * 60% = $54m]
-
-== energy/metrics.valueAt
-
-  {"ebitdax":500,"production":100000,"proved":300,"netDebt":-100,"shares":100}, {"evEbitdax":5,"evFlowing":30000,"evProved":10}
-    label: On EBITDAX
-    label: On flowing barrels
-    label: On proved reserves
-    On EBITDAX, $26.00: The group trades at a 5x multiple of EBITDAX. It has more cash than debt, so add the difference and divide by the shares.  [(5 * $500m + $100m) / 100m = $26.00]
-    On flowing barrels, $31.00: The group trades at $30,000 for each boe a day, and the target makes 100,000. It has more cash than debt, so add the difference and divide by the shares.  [(30,000 * 0.1 + 100) / 100 = $31.00]
-    On proved reserves, $31.00: The group trades at $10.00 for each proved boe, and the target has 300m boe. It has more cash than debt, so add the difference and divide by the shares.  [($10.00 * 300 + 100) / 100 = $31.00]
-
-== energy/well.runWell
-
-  {"name":"Flat","oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1}, {"oil":40,"gas":3}
-    Barrels over its life, 438,000: The well runs for 1 year and makes 438,000 barrels of oil equivalent. That is where the forecast ends.
-    Cash after running costs, $7.8m: Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.  [$17.52m - $4.38m - $0.657m - $4.7m - $0m = $7.8m]
-    rows: Production and property tax
-    rows: Running the well
-    rows: Moving the oil and gas
-    Worth today, $7.4m: Discount each month at 10% a year.
-    Net present value, ($2.6m): Take off the $10m the well costs. It costs more than it brings back.  [$7.4m - $10m = -$2.6m]
-    IRR, (36.1%): At this yearly rate, the cash is worth exactly what the well cost.
-    For each dollar spent, (0.3): Each dollar put into this well loses $0.26 of value.  [-$2.6m / $10m = -0.26]
-
-  {"name":"Flat","oil":{"initial":1200,"decline":0,"b":0},"working":0.5,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1}, {"oil":48,"gas":3}
-    Barrels over its life, 438,000: The well runs for 1 year and makes 438,000 barrels of oil equivalent, the partners’ part included. That is where the forecast ends.
-    Cash after running costs, $5.1m: Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is the company’s 50% of what the well brings in over its life.  [$10.5m - $2.6m - $0.394m - $2.4m - $0m = $5.1m]
-    Net present value, ($0.1m): Take off the $5m the company pays for its 50% of the well. It gives the money back, but not 10% a year on top.  [$4.9m - $5m = -$0.119m]
-    Payback, 12.0: The money is back after 12 months of sales.
+  {"name":"Old oil well","oil":{"initial":40,"decline":0.08,"b":0},"working":1,"royalty":0.2,"severance":{"oil":0.05,"gas":0.07},"adValorem":0.02,"running":{"monthly":9000},"cost":0}, {"oil":50,"gas":2}
+    Cash after running costs, $3.3m: Take royalty, production and property tax, and the cost of running the well off sales. This is what the well brings in over its life.  [$7.3m - $1.5m - $0.409m - $2.2m = $3.3m]
     (6 more like those above)
 
-  {"name":"Flat","oil":{"initial":1200,"decline":0,"b":0},"working":1,"royalty":0.25,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000,"oil":8},"cost":10,"years":1}, {"oil":60,"gas":3}
-    Net present value, $3.3m: Take off the $10m the well costs. What is left is what drilling it adds.  [$13.3m - $10m = $3.3m]
-    IRR, 92.8%: At this yearly rate, the cash is worth exactly what the well cost. Shale wells give money back early, so the rate can look huge on a small gain.
-    For each dollar spent, 0.3: Each dollar put into this well adds $0.33 of value on top of itself.  [$3.3m / $10m = 0.33]
-    (7 more like those above)
-
-== energy/decline.afterDrillingStops
-
-  {"curve":{"initial":100,"decline":2,"b":1,"terminal":0.5},"years":1,"watch":3}
-    After 1 year, 46.4%: The wells already flowing keep going, and 53.64% of the output is gone. The youngest wells lose the most, because they fall fastest.
-    After 2 years, 27.9%: Another 39.78% of what was left is gone. The wells still flowing are older, and older wells fall more gently.
-    After 3 years, 16.9%: Another 39.35% of what was left is gone. Every well has reached its final decline, so from here they all lose the same share each year.
-
-== energy/assetdeal.drillCo
-
-  {"wells":10,"each":10,"pays":0.8,"before":0.8,"after":0,"hurdle":0.15,"cash":[60,60],"perYear":1}
-    head: Paid in
-    rows: Cash from the wells
-    rows: To the investor
-    rows: To the company
-    Cost of the wells, $100.0m: 10 wells at $10m each.  [10 * $10m = $100m]
-    Paid by the investor, $80.0m: It pays 80%. The company pays the other $20m and gets all 10 wells drilled.  [$100m * 80% = $80m]
-    Still owed at the end, $2.6m: The investor takes 80% of the cash and still never earns 15% a year, so its share never drops.
-    What the investor earns, 13.1%: It gets less than it asked for, and the wells are the only thing it can look to.
-    Value to the company, $0.8m: Discounted at 10%, its side is worth $0.826m after the $20m it puts in. Drilling alone would be worth $4.1m, and it would have to find $100m first. The difference is the price of someone else’s money.
-    Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. Its share never changes, so it gets the same part of the value.  [$96m / $120m = 80%]
-
-  {"wells":10,"each":10,"pays":0.9,"before":0.8181818181818182,"after":0.8181818181818182,"hurdle":0.2,"cash":[110],"perYear":1}
-    Value to the company, $8.2m: Discounted at 10%, its side is worth $8.2m after the $10m it puts in. Drilling alone would be worth nothing, so the company is better off with the investor in, who earns less than 10% a year.
-    (9 more like those above)
-
-== energy/power.renewable
-
-  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":15,"coverage":1.3},"fades":0.01}
-    rows: Running costs
-    rows: Debt payment
-    rows: To the owners
-    MWh in a year, 262,800: The wind and the sun are not always there, so it makes 30% of what it could. That share is its capacity factor.  [100 * 8,760 * 30% = 262,800]
-    Cash in the first year, $11.1m: The contract pays $50.00 for each MWh, and it sells 0.2628 million of them. There is no fuel to buy.  [0.2628 * $50.00 - $2m = $11.14m]
-    Cash in the lowest year of the loan, $9.4m: Output fades, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.  [0.228306 * $50.00 - $2m = $9.4m]
-    Payment the cash can carry, $7.2m: The lender wants cash of 1.3x each payment, so a windless or cloudy year does not break the loan.  [$9.4m / 1.3 = $7.2m]
-    Size of the loan, $70.3m: A loan is worth its payments. Discount 15 years of them at 6%.  [$7.2m * (1 - 1 / (1 + 6%)^15) / 6% = $70.3m]
-    Left for the owners to pay, $29.7m: Take the loan off the cost.  [$100m - $70.3m = $29.7m]
-    Return with no loan, 8.1%: This is the yearly return on the whole cost over 20 years, before income tax.
-    Return to the owners, 11.3%: The loan costs 6% and the project earns more than that, so borrowing lifts the return.
-
-  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":15,"coverage":1.3},"rises":-0.02,"fades":0.01}
-    Cash in the lowest year of the loan, $6.6m: Output fades and the price falls, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.  [0.228306 * $37.68 - $2m = $6.6m]
-    Return to the owners, 5.6%: The loan costs more than the project earns, so borrowing lowers the return.
-    (9 more like those above)
-
-  {"capacity":100,"factor":0.3,"price":50,"running":2,"cost":100,"years":20,"loan":{"rate":0.06,"years":15,"coverage":1.3},"rises":0.005,"fades":0.02}
-    Cash in the lowest year of the loan, $8.6m: Output fades faster than the price rises, so of the 15 years the loan runs, year 15 brings in the least. The lender sizes the loan on that year.  [0.198057 * $53.62 - $2m = $8.6m]
+  {"name":"Paper gas well","gas":{"initial":10000,"decline":0,"b":0},"working":1,"royalty":0.2,"severance":{"oil":0.05,"gas":0.07},"running":{"monthly":0},"moving":{"gas":0.5},"cost":5}, {"oil":70,"gas":3}
+    Cash after running costs, $316.1m: Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.  [$547.5m - $109.5m - $30.66m - $91.25m = $316.09m]
     (10 more like those above)
 
-== energy/power.plantYear
-
-  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"On","hours":5000,"power":40},{"name":"Off","hours":3500,"power":20}],"ready":100}
-    head: Spark spread
-    rows: The year
-    Hours it runs, 5,000: It runs when power pays for the gas, and stays off the rest of the time. That is 57.1% of the year.
-    Made from running, $47.5m: Multiply the spark spread by the hours and the 500 MW, for each block in which it runs, and add them up. A few expensive hours can matter more than all the others.
-    Paid for being ready, $18.3m: Some markets pay for each MW that can be counted on, whether or not it runs. Here that is $100.00 a day. Most of Texas has no such payment.  [0.0005 * $100.00 * 365 = $18.25m]
-    EBITDA, $65.8m: Add the two.  [$47.5m + $18.25m = $65.75m]
-
-  {"plant":{"capacity":500,"heatRate":7},"gas":3,"blocks":[{"name":"On","hours":5000,"power":40},{"name":"Off","hours":3500,"power":20}],"fixed":30}
-    EBITDA, $17.5m: Take off the wages and repairs that are there either way.  [$47.5m - $30m = $17.5m]
-    (4 more like those above)
-
-== energy/nav.inventory
-
-  {"locations":25,"perYear":10,"each":2}
-    A year of drilling, $20.0m: It drills 10 wells a year, and each adds $2m on the day it is drilled.  [10 * $2m = $20m]
-    Worth today, $42.2m: That goes on for 2 years, and the last 5 wells follow in the third. Discounted at 10%, it is worth 84.4% of the $50m it would be if they could all be drilled today.
-
-  {"locations":21,"perYear":10,"each":2}
-    Worth today, $36.2m: That goes on for 2 years, and the last well follows in the third. Discounted at 10%, it is worth 86.2% of the $42m it would be if they could all be drilled today.
-    (1 more like those above)
-
-  {"locations":1,"perYear":10,"each":2}
-    A year of drilling, $2.0m: It drills the only well in the first year, and it adds $2m on the day it is drilled.  [1 * $2m = $2m]
-    Worth today, $1.8m: The wait is one year. Discounted at 10%, it is worth 90.9% of the $2m it would be if they could all be drilled today.  [$2m / (1 + 10%) = $1.8m]
-
-  {"locations":10,"perYear":50,"each":8,"rate":0}
-    A year of drilling, $80.0m: It drills all 10 wells in the first year, and each adds $8m on the day it is drilled.  [10 * $8m = $80m]
-    Worth today, $80.0m: The wait is one year. At a rate of 0% waiting costs nothing, so it is worth as much as if they could all be drilled today.
-
-  {"locations":25,"perYear":10,"each":2,"rate":0}
-    (2 more like those above)
-
-== energy/nav.runNav
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":180,"perYear":30,"begins":1}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":70,"gas":3}
-    label: Flowing wells
-    label: Undrilled wells
-    label: Head office
-    label: Net debt
-    label: Worth to shareholders
-    Flowing wells, $136.1m: They bring in $109.5m next year after running costs and fade from there. Discount each year at 10%, until they stop paying after 3 years.
-    rows: Costs and taxes
-    rows: Worth today
-    Area 1, $9,123.2m: 180 wells, 30 a year, and the first ones in the second year, so the last is 7 years away. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$18,246.3m * 50% = $9,123.2m]
-    Everything it owns, $9,259.3m: Add the flowing wells and the undrilled ones.  [$136.1m + $9,123.2m = $9,259.3m]
-    Worth to lenders and shareholders, $9,228.6m: Take off what head office will cost over the years. The wells’ own cash has not paid for that.  [$9,259.3m - $30.7m = $9,228.6m]
-    Worth to shareholders, $9,178.6m: Lenders are paid first, so take off net debt.  [$9,228.6m - $50m = $9,178.6m]
-    For each share, $917.86: Divide by the diluted shares. Without a single new well it would be $5.54, so most of this rests on drilling that has not happened.  [$9,178.6m / 10m = $917.86]
-    (5 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":10,"perYear":50}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":70,"gas":3}
-    Area 1, $698.2m: 10 wells, drilled in the first year. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$1,396.5m * 50% = $698.2m]
-    (17 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":10,"perYear":50,"begins":1}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":70,"gas":3}
-    Area 1, $634.8m: 10 wells, drilled in the second year. The first one is worth $153.6m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$1,269.5m * 50% = $634.8m]
-    (17 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10,"years":1},"keep":0.5,"locations":10,"perYear":50}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":[70,5,70],"gas":3}
-    Flowing wells, $99.6m: They bring in $109.5m next year after running costs and fade from there. Discount each year at 10%, until they stop paying after 1 year.
-    Area 1, $20.7m: 10 wells, drilled in the second year. Before that a new well would lose money, so the places wait. The first one is worth $5m on the day it is drilled. Count 50% of the total, for wells that disappoint.  [$41.3m * 50% = $20.7m]
-    (16 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.4],"taxes":0.1,"perBoe":10,"yearly":0},"areas":[],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10}, {"oil":90,"gas":5}
-    Flowing wells, $405.9m: They bring in $202.9m next year after running costs and fade from there. Discount each year at 10%. The forecast ends after 80 years.
-    For each share, $32.51: Divide by the diluted shares. Without a single new well it would be $32.51, so most of this does not need a new well.  [$325.1m / 10m = $32.51]
-    (15 more like those above)
-
-== energy/nav.impliedByPrice
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":30,"perYear":10}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":6}, {"oil":70,"gas":3}
-    What the market says the company is worth, $110.0m: Multiply the share price by the shares and add net debt.  [$6.00 * 10m + $60m - $10m = $110m]
-    Left for undrilled wells, $4.6m: Take off everything else in the NAV: the flowing wells and whatever else it owns, less head office and cleanup.  [$110m - $105.4m = $4.6m]
-    Wells the market pays for, 0: This NAV puts $1,910.1m on 30 wells. The market pays 0.2% of that, which does not cover the first well.
-    Oil price in the shares, $13.42/bbl: The other way to close the gap is the price. With oil at $13.42 for good and everything else the same, this NAV comes out at the share price.
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":30,"perYear":10}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":14}, {"oil":70,"gas":3}
-    Wells the market pays for, 1: This NAV puts $1,910.1m on 30 wells. The market pays 4.4% of that, which covers the first one, or 0.1 years of drilling.
-    (3 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":30,"perYear":10}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":60}, {"oil":70,"gas":3}
-    Wells the market pays for, 8: This NAV puts $1,910.1m on 30 wells. The market pays 28.5% of that, which covers the first 8, or 0.8 years of drilling.
-    (3 more like those above)
-
-  {"name":"Paper","base":{"rate":10000,"mix":{"oil":1,"gas":0,"ngl":0},"decline":[0.5],"taxes":0.1,"perBoe":10,"yearly":30},"areas":[{"name":"Area 1","well":{"name":"Paper","oil":{"initial":1000,"decline":0,"b":0},"working":1,"royalty":0.3,"severance":{"oil":0.05,"gas":0.05},"running":{"monthly":100000},"cost":10},"keep":0.5,"locations":30,"perYear":10}],"overhead":{"yearly":5,"years":10},"debt":60,"cash":10,"shares":10,"price":120}, {"oil":70,"gas":3}
-    (4 more like those above)
-
-== energy/downstream.refineryYear
-
-  {"capacity":200000,"runs":0,"margin":10,"running":8}
-    Barrels run in a day, 0: It does not run at all.  [200,000 * 0% = 0]
-    Left on each barrel, $2.00: Take the cost of running the refinery off the margin.  [$10.00 - $8.00 = $2.00]
-    Each day, $0.0m: Multiply by the 0 barrels it runs.  [0 * $2.00 = $0m]
-    In a year, $0.0m: Multiply by 365 days. A better crack spread adds nothing until it starts again.  [0 * $2.00 * 365 = $0m]
-
-== energy/accounting.priceEffects
-
-  {"barrels":10,"change":10,"productionTax":0,"tax":0}
-    income: Production tax
-    income: Pre-tax income
-    income: Income tax
-    income: Net income
-    cash: Change in cash
-    balance: Retained earnings
-    Revenue, $100.0m: It sells 10m barrels, and each brings in $10.00 more.  [10 * $10.00 = $100m]
-    Production tax, $0.0m: There is no production tax here. Running costs and depletion stay where they are, because the company pumped the same barrels.
-    Pre-tax income, $100.0m: Add them up.  [$100m + $0m = $100m]
-    Net income, $100.0m: There is no income tax here. Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances.  [$100m * (1 - 0%) = $100m]
-    (1 more like those above)
-
-  {"barrels":10,"change":-10,"productionTax":0.05,"tax":0}
-    Revenue, ($100.0m): It sells 10m barrels, and each brings in $10.00 less.  [10 * (-$10.00) = -$100m]
-    Production tax, $5.0m: Production tax is 5% of sales, so it falls too. Running costs and depletion stay where they are, because the company pumped the same barrels.  [5% * $100m = $5m]
-    Net income, ($95.0m): There is no income tax here. Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances. A lower price can also shrink reserves and bring a write-down, and that comes on top.  [(-$95m) * (1 - 0%) = -$95m]
-    (8 more like those above)
-
-== energy/midstream.feeLine
-
-  {"daily":500000,"fee":2,"unit":"mcf"}
-    Fees in a year, $365.0m: It moves 500,000 mcf a day and charges $2.00 for each. The price of what is inside the pipe does not come into it.  [0.5 * 365 * 2 = $365m]
-
-== energy/midstream.promisedVolume
-
-  {"promised":100000,"shipped":60000,"fee":0.5,"unit":"mcf"}
-    Fees on what it shipped, $30,000.00: The customer sent 60,000 mcf a day.  [60,000 * $0.50 = $30,000]
-    Paid for what it did not ship, $20,000.00: It promised 100,000 mcf a day, so it owes the fee on the other 40,000 as well. Some contracts settle this every month and others once a year.  [(100,000 - 60,000) * $0.50 = $20,000]
-    Paid in all, each day, $50,000.00: Add the two. This is what the pipe can count on as long as the customer can pay.  [$30,000 + $20,000 = $50,000]
-
-== energy/reserves.rollForward
-
-  {"opening":100,"produced":10,"drilled":20,"revised":-3}
-    Closing reserves, 107.0 mmboe: Start with the opening barrels. Take off what was produced and revised away, and add what was drilled.  [100 - 10 + 20 - 3 = 107]
-    Replaced in all, 170.0%: Divide everything that was added, less what was revised away, by production.  [(20 - 3) / 10 = 170%]
-    Replaced by drilling, 200.0%: Now count only the barrels the company drilled for. Buying takes money, and a higher price takes no work at all.  [20 / 10 = 200%]
-
-  {"opening":100,"produced":10,"drilled":20,"sold":2,"revised":3}
-    Closing reserves, 111.0 mmboe: Start with the opening barrels. Take off what was produced and sold, and add what was drilled and revised.  [100 - 10 + 20 + 3 - 2 = 111]
-    Replaced in all, 230.0%: Divide everything that was added by production. Barrels it sold are not in here, so ask about those as well.  [(20 + 3) / 10 = 230%]
-    (1 more like those above)
-
-== energy/rbl.redetermine
-
-  {"groups":[{"category":"pdp","first":10,"decline":0.2,"keeps":0.25,"perBoe":0,"yearly":0}],"spring":80,"fall":60,"drawn":10}
-    name: Proved developed producing
-    what: The well is drilled and flowing. Nothing is left to spend and the cash comes in today.
-    head: At bank prices
-    head: Counts for
-    rows: Borrowing base
-    Borrowing base, $360.0m: The bank lends 60% of what the flowing wells are worth at its prices, so it is covered even if the wells disappoint.  [$600m * 60% = $360m]
-    Left on the line, $260.0m: Take off what is drawn.  [$270m - $10m = $260m]
-    Base in spring, $360.0m: Futures are at $80.00. The bank uses $72.00, which is 10% lower.  [$600m * 60% = $360m]
-    Base in fall, $270.0m: Futures are at $60.00, so the bank uses $54.00 for the same wells.  [$450m * 60% = $270m]
-    Change in the base, (25.0%): The price fell 25% and the base fell 25%. There are no costs here, so the base moves exactly with the price.  [$270m / $360m - 1 = -25%]
-    (4 more like those above)
-
-== energy/rbl.sellWells
-
-  {"price":50,"cut":50}
-    Closes the gap by, $0.0m: The $50m pays down the loan, and the base falls by $50m because those wells are gone. The sale does not help the loan at all.  [$50m - $50m = $0m]
-
-== energy/hedging.settle
-
-  {"kind":"basis","gap":0}, 70, 68
-    What the hedge pays, $2.00: The local price is $2.00 below the benchmark, and the hedge fixed the two at the same price. The other side pays the difference.
-    What the barrel brings in, $70.00: The barrel is sold at the local price of $68.00 as always. Add what the hedge pays, or take off what it costs.  [$68.00 + $2.00 = $70.00]
-
-  {"kind":"basis","gap":-2}, 64.1, 62.1
-    What the hedge pays, $0.00: The local price is $2.00 below the benchmark, and the hedge fixed that gap at $2.00 below. Nobody pays anything.
-    (1 more like those above)
-
-  {"kind":"basis","gap":0}, 70, 70
-    What the hedge pays, $0.00: The local price is the same as the benchmark, and the hedge fixed the two at the same price. Nobody pays anything.
-    What the barrel brings in, $70.00: The barrel is sold at the market price as always. Add what the hedge pays, or take off what it costs.  [$70.00 + $0.00 = $70.00]
-
-== energy/hedging.realizedPrice
-
-  {"volume":2,"hedged":0,"hedge":{"kind":"swap","price":80},"market":90}
-    Sales at the market price, $180.0m: All 2m barrels are sold at the market price of $90.00. The hedge is a separate contract and no oil moves under it.  [2 * $90.00 = $180m]
-    Paid by the hedge, $0.0m: Nothing was hedged, so nothing is paid.
-    Average price, $90.00: Divide what came in by the barrels sold.  [$180m / 2m = $90.00]
-
-  {"volume":2,"hedged":1,"hedge":{"kind":"swap","price":80},"market":90}
-    Paid by the hedge, ($10.0m): The hedge covers 1m barrels and costs $10.00 on each.  [1 * (-$10.00) = -$10m]
-    Average price, $85.00: Divide what came in by the barrels sold. The hedge was for 50% of what it sold.  [$170m / 2m = $85.00]
-    (1 more like those above)
-
-== energy/metrics.valueAt
-
-  {"ebitdax":500,"production":100000,"proved":300,"netDebt":0,"shares":100}, {"evEbitdax":5,"evFlowing":30000,"evProved":10}
-    label: On EBITDAX
-    label: On flowing barrels
-    label: On proved reserves
-    On EBITDAX, $25.00: The group trades at a 5x multiple of EBITDAX. It has no net debt, so divide by the shares.  [(5 * $500m) / 100m = $25.00]
-    On flowing barrels, $30.00: The group trades at $30,000 for each boe a day, and the target makes 100,000. It has no net debt, so divide by the shares.  [(30,000 * 0.1) / 100 = $30.00]
-    On proved reserves, $30.00: The group trades at $10.00 for each proved boe, and the target has 300m boe. It has no net debt, so divide by the shares.  [($10.00 * 300) / 100 = $30.00]
-
-== energy/metrics.netback
-
-  {"benchmark":50,"royalty":0.2,"tax":0,"running":37,"moving":3}
-    head: For each barrel
-    rows: Benchmark price
-    rows: Production tax
-    rows: Running the well
-    rows: Gathering and transport
-    Price at the well, $50.00: The well gets the benchmark price.
-    After royalty, $40.00: The mineral owner takes 20% of the sale and pays none of the costs.  [$50.00 * (1 - 20%) = $40.00]
-    After production tax, $40.00: The state takes 0% of the company’s own sales, whether or not the well makes money.  [$40.00 * (1 - 0%) = $40.00]
-    Netback, $0.00: Take off the cost of running the well and moving what it makes. Each barrel covers that and leaves nothing.  [$40.00 - $37.00 - $3.00 = $0.00]
-    For each barrel the company owns, $0.00: The company pays all of the costs and owns 80% of the barrels. Its $37.00 of running cost is $46.25 for each barrel it owns, so check which kind of barrel a cost is quoted on.  [$0.00 / (1 - 20%) = $0.00]
-
-== energy/well.breakeven
-
-  {"name":"Wet","gas":{"initial":10000,"decline":0.5,"b":0.8},"processing":{"yield":8,"shrink":0},"working":1,"royalty":0.2,"severance":{"oil":0.006,"gas":0.03},"running":{"monthly":7000},"cost":4}, {"oil":70,"gas":5}, {"of":"oil"}
-    Breakeven price, $0.00/bbl: The well earns 10% a year even if its liquids sell for nothing.
+  {"name":"Haynesville-style gas well","gas":{"initial":30000,"decline":2,"b":0.9},"working":1,"royalty":0.3,"severance":{"oil":0.1,"gas":0.03},"adValorem":0.01,"running":{"monthly":20000},"moving":{"gas":0.4},"cost":20}, {"oil":50,"gas":5}
+    Cash after running costs, $51.9m: Take royalty, production and property tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.  [$106.2m - $31.8m - $3m - $10.9m - $8.5m = $51.9m]
+    (10 more like those above)
