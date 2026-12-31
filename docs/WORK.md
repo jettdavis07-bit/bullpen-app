@@ -20,6 +20,10 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers all twelve topics, the eight deals and the 43 models) |
 | **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (all twelve topics) |
+| **R10** | Write the enterprise value, dilution, multiples and deal structure engines again from the rules, and compare | `docs/briefs/r10-review-engines.md` | **Open**, nobody but Claude has checked these |
+| **R11** | The same for discounted cash flow, cost of capital, time value and returns | `docs/briefs/r10-review-engines.md` | **Open**, the same |
+| **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | **Open**, the same |
+| **R13** | The same for oil and gas, credit and startups | `docs/briefs/r10-review-engines.md` | **Open**, the same |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
