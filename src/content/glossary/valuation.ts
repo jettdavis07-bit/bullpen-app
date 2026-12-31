@@ -224,10 +224,17 @@ export const valuation: Entry[] = [
     watch: 'Bank deals are quoted against it, because goodwill cannot pay back a depositor.',
   },
   {
-    name: 'Cap rate', aka: ['capitalization rate'], skill: 'val.sectors', see: ['net-asset-value', 'funds-from-operations', 'current-yield'],
+    name: 'Cap rate', aka: ['capitalization rate'], skill: 'val.sectors', see: ['net-operating-income', 'net-asset-value', 'funds-from-operations', 'current-yield'],
     def: 'A building’s yearly income, after running costs and before debt and tax, as a share of its price.',
     formula: 'Cap rate = yearly income / price',
     example: 'A building earns $6m a year and sells for $100m: a 6% cap rate. At 8%, the same income is worth $75m.',
     watch: 'A higher cap rate means a lower price, as with the yield on a bond.',
+  },
+  {
+    name: 'Net operating income', aka: ['NOI'], skill: 'val.sectors', see: ['cap-rate', 'funds-from-operations', 'ebitda'],
+    def: 'What a building earns in a year: the rent, less the cost of running it. Interest, income tax and depreciation do not come off.',
+    formula: 'Net operating income = rent - running costs',
+    example: 'Rent is $9m a year. Repairs, insurance, property tax and staff cost $3m. That leaves $6m.',
+    watch: 'A new roof or new elevators are usually left out, so ask what the building will need in the next few years.',
   },
 ];

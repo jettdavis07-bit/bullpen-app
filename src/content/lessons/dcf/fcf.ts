@@ -19,7 +19,7 @@ export const lesson: Lesson = {
   id: 'dcf.fcf',
   title: 'EBITDA was $50m. Why did the bank account not move?',
   blurb: 'Follow one year of profit until it is cash, and see which part of it a DCF counts.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`An ice cream company has just had its best year. Sales grew by a quarter, to ${$(NOW.revenue)}, and [[EBITDA]] was ${$(NOW.ebitda)}.\n\nThe founder opens the company’s bank account. It holds exactly what it held a year ago. “So where is my ${$(NOW.ebitda)}?”`),
     ask({

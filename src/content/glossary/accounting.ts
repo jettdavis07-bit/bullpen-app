@@ -259,7 +259,7 @@ export const accounting: Entry[] = [
     watch: 'If it is close to the original cost, the equipment is old and big spending may be coming.',
   },
   {
-    name: 'Straight-line depreciation', aka: ['straight line'], skill: 'acct.da', see: ['accelerated-depreciation', 'useful-life', 'depreciation'],
+    name: 'Straight-line depreciation', aka: ['straight line'], skill: 'acct.da', see: ['accelerated-depreciation', 'useful-life', 'salvage-value', 'depreciation'],
     def: 'Charging the same amount every year over an asset’s life. It is the usual method in reports to shareholders.',
     formula: 'Charge = (cost - final value) / years',
     example: 'A truck costs $110,000, lasts 5 years and can be sold for $10,000 at the end. The charge is $20,000 a year.',
@@ -282,6 +282,12 @@ export const accounting: Entry[] = [
     def: 'The number of years a company expects to use an asset. Depreciation spreads the cost over it.',
     example: 'A $60m plant over 20 years costs $3m a year. Call it 30 years and the charge is $2m, with the same plant and the same cash.',
     watch: 'Managers choose it, so a longer life is a quiet way to raise profit.',
+  },
+  {
+    name: 'Salvage value', aka: ['residual value', 'scrap value'], skill: 'acct.da', see: ['straight-line-depreciation', 'useful-life', 'gain-on-sale'],
+    def: 'What a company expects to sell an asset for when it is done with it. It comes off the cost first, and depreciation spreads the rest.',
+    example: 'A machine costs $500,000, lasts 5 years and should sell for $50,000 at the end. Depreciation is $90,000 a year.',
+    watch: 'It is a guess, so selling for more or less than that brings a gain or a loss.',
   },
   {
     name: 'Intangible assets', aka: ['intangibles'], skill: 'acct.gw', see: ['goodwill', 'amortization', 'purchase-price-allocation'],

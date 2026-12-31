@@ -23,7 +23,7 @@ export const lesson: Lesson = {
   id: 'val.ltm',
   title: 'Their year ended in March and it is September. What did they earn?',
   blurb: 'How to get twelve fresh months out of old reports, and why every company on a page needs the same twelve.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text('This company sells chemicals for swimming pools. It makes most of its money from April to September, and its accounting year ends in March.\n\nIt is September now, and somebody wants to buy it. The first thing they ask is what the company earns in a year.'),
     play({

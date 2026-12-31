@@ -40,7 +40,7 @@ export const lesson: Lesson = {
   id: 'lbo.debt',
   title: `It sold for ${$(SOLD)} and owed ${$(OWES)}. Who got paid?`,
   blurb: 'Lenders stand in a line. See who is paid first, what the last ones charge for it, and what makes all of them nervous.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A fund bought a chain of bowling alleys. It put in ${$(PUT)} of its own money, and the company borrowed the rest from three lenders: ${$(LOAN.owed)} as a term loan, ${$(NOTES.owed)} as notes, which are a kind of bond, and ${$(MEZZ.owed)} as mezzanine debt.\n\nThen people stopped bowling. Today the company was sold for ${$(SOLD)}, and it owes ${$(OWES)}. Three lenders and the fund are on the phone, and all four want their money.`),
     ask({

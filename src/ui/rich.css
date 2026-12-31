@@ -112,6 +112,15 @@ code {
     padding-inline-start: 6px;
   }
 }
+/* The narrowest phones, 360 to 375 across. */
+@media (max-width: 375px) {
+  .table th {
+    font-size: 0.75rem;
+  }
+  .table .r {
+    padding-inline-start: 6px;
+  }
+}
 
 /* Glossary words */
 .term-wrap {

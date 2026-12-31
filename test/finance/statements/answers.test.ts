@@ -231,10 +231,12 @@ pik: amount 200, rate 0.12, tax 0.25
 financing-fees: amount 200, fee 0.025, life 5, rate 0.08, tax 0.25
   0  195  195 | cf debtIssued 195 | bs debt 195
   -12.75  -11.75  -11.75 | is interestExpense 17, taxCurrent -4.25 | cf gains 1 | bs debt 1
-# 18 of interest in cash and 0.9 of the 9 fee
+  -3  -199  -199 | is otherIncome -4, taxCurrent -1 | cf gains 4, debtRepaid -200 | bs debt -196
+# 18 of interest in cash and 0.9 of the 9 fee. Then the other 8.1 at once, and the loan was shown at 291.9
 financing-fees: amount 300, fee 0.03, life 10, rate 0.06, tax 0.25
   0  291  291 | cf debtIssued 291 | bs debt 291
   -14.175  -13.275  -13.275 | is interestExpense 18.9, taxCurrent -4.725 | cf gains 0.9 | bs debt 0.9
+  -6.075  -297.975  -297.975 | is otherIncome -8.1, taxCurrent -2.025 | cf gains 8.1, debtRepaid -300 | bs debt -291.9
 refinance: amount 200, before 0.09, after 0.06, tax 0.25
   0  0  0 | cf debtIssued 200, debtRepaid -200
   4.5  4.5  4.5 | is interestExpense -6, taxCurrent 1.5

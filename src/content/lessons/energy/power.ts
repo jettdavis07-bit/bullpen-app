@@ -34,7 +34,7 @@ export const lesson: Lesson = {
   id: 'energy.power',
   title: 'Power was free at noon. Who still got paid?',
   blurb: 'Run a gas plant for a day, and see why three power companies live on three different things.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`It is a bright, windy Sunday in April in Texas. At noon there is so much sun and wind that a megawatt-hour (MWh) of electricity, about what a home uses in a month, sells for nothing.\n\nThree companies are watching. A gas plant sells its power at the market price. A solar farm has sold all of its power for the next ${YEARS} years, at ${each(FIXED)} for each megawatt-hour. And a utility owns the poles and wires.\n\n> note: ${MADE_UP}`),
     ask({

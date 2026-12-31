@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   id: 'founder.vc',
   title: 'They loved it and said no. What sum did they do?',
   blurb: 'A fund starts from a sale that is years away. Its price comes out of that number, and so does its answer.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Your company makes software for wedding photographers. It earns a little money, and the customers stay. With ${$(CHECK)} you could grow faster, and in seven years somebody might pay ${$(GOOD_SALE)} for it.\n\nYou ask a [[venture capital]] fund. The partner says it is one of the best-run companies she has seen all year. Then she says no.`),
     ask({

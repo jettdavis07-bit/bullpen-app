@@ -7,7 +7,7 @@ export const lesson: Lesson = {
   id: 'acct.link',
   title: 'Depreciation goes up by $10m. Then what?',
   blurb: 'The question almost every interviewer asks, taken through all three statements.',
-  minutes: 6,
+  minutes: 7,
   steps: [
     text('You are ten minutes into a first interview. The associate puts your resume down and says: “Depreciation goes up by $10m. Walk me through the three statements.”\n\n[[Depreciation]] is how a company spreads the cost of a machine or a building over the years it is used. Two things to know here: the tax rate is 25%, and the machine was paid for years ago.'),
     ask({

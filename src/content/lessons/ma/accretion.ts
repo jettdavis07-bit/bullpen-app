@@ -12,7 +12,7 @@ export const lesson: Lesson = {
   id: 'ma.accretion',
   title: 'The price was fair. Why did earnings per share fall?',
   blurb: 'A chain of hardware stores buys a chain of garden centers. Find the way of paying that leaves earnings per share where they were.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text('A chain of hardware stores is buying a chain of garden centers for $500m. An outside firm calls the price fair. The garden centers earn $25m a year, so the stores will make more money than before.\n\nThe next morning somebody writes that the deal will lower the [[earnings per share]] of the stores. That is right too.'),
     ask({

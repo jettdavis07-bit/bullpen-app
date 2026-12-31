@@ -12,7 +12,7 @@ export const lesson: Lesson = {
   id: 'ma.ppa',
   title: 'You paid $300m for $120m of things. Where is the rest?',
   blurb: 'Put a purchase price away piece by piece, and meet a tax that nobody sent a bill for.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text('Last night a food company bought all the shares of a hot sauce maker for $300m. On the sauce maker’s own books, everything it owns less everything it owes comes to $120m.\n\nAt seven in the morning an accountant calls you. “I have $180m here with no name on it. Where do I put it?”'),
     ask({

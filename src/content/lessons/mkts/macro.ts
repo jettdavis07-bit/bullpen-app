@@ -20,7 +20,7 @@ export const lesson: Lesson = {
   id: 'mkts.macro',
   title: 'The Fed raised rates. Why did the price of a car wash fall?',
   blurb: 'Follow one move by the Fed into a deal, and find out which rates it does not reach.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`In the spring a fund and an owner shook hands. The fund would buy her chain of car washes for ${$(spring.price)}. The lawyers took until the autumn, and by then the Federal Reserve had raised its interest rate by two points.\n\nNow the fund has called. It can no longer pay ${$(spring.price)}. “Nothing about my car washes has changed,” says the owner. She is right.`),
     ask({

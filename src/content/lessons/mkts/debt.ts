@@ -22,7 +22,7 @@ export const lesson: Lesson = {
   id: 'mkts.debt',
   title: 'The loan costs 7% and the bond costs 8%. Who takes the bond?',
   blurb: 'Four ways to borrow $200m: what each one costs, and what each one forbids.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`A family that makes ice cream needs ${$(DEBT)} for a second plant. The company has EBITDA of ${$(EBITDA)} and no debt yet, so it would owe 4 times its EBITDA. The rating agencies say that would make it a B plus, because it is a small company.\n\nFour offers are on the kitchen table. The two loans have a first claim on the plant, and a [[floating rate]] that follows the market. The two bonds have no asset behind them, and a [[fixed rate]].`),
     ask({

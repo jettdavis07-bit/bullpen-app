@@ -24,7 +24,7 @@ export const lesson: Lesson = {
   id: 'energy.midstream',
   title: 'This pipeline pays 10% a year. What’s the catch?',
   blurb: 'Try to break a payout, and find out what a high yield is telling you.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Your uncle has found a partnership that owns an oil pipeline in West Texas. A unit of it costs ${each(COSTS)} and pays ${each(UNIT)} a year. “Ten percent,” he says. “What’s the catch?”\n\nThe pipe carries other people’s oil to the coast, and it charges a fee for each barrel.\n\n> note: ${MADE_UP}`),
     ask({

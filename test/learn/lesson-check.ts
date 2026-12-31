@@ -52,8 +52,8 @@ export function lessonProblems(l: Lesson, path?: string): string[] {
   marks.forEach((m, i) => { const j = marks.indexOf(m); if (j < i) out.push(`steps ${j + 1} and ${i + 1} say the same thing, so a kept place cannot tell them apart`); });
 
   const honest = honestMinutes(l);
-  if (!Number.isInteger(l.minutes) || l.minutes < 3 || l.minutes > 7) out.push(`minutes: ${l.minutes}; a lesson takes 3 to 7, in whole minutes`);
-  if (Math.abs(l.minutes - honest) > honest / 3) out.push(`minutes: says ${l.minutes}, but an honest estimate is ${honest.toFixed(1)}`);
+  if (!Number.isInteger(l.minutes) || l.minutes < 3 || l.minutes > 10) out.push(`minutes: ${l.minutes}; a lesson takes 3 to 10, in whole minutes`);
+  if (Math.abs(l.minutes - honest) > 1) out.push(`minutes: says ${l.minutes}, but an honest estimate is ${honest.toFixed(1)}`);
 
   l.steps.forEach((s, i) => {
     const at = `step ${i + 1}`;

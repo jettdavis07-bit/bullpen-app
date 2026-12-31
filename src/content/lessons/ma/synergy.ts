@@ -15,7 +15,7 @@ export const lesson: Lesson = {
   id: 'ma.synergy',
   title: 'Why would anyone pay $75m too much on purpose?',
   blurb: 'Two dairies, the same streets. Work out what the buyer has to save, and who ends up with it.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text('Two dairies deliver milk in the same city. Every morning each of them sends a truck down the same streets.\n\nOne of them offers $375m for the other. The stock market says that company is worth $300m. Nobody made a mistake: the board knows that it is paying $75m more, and it votes yes. The extra is called the [[control premium|premium]].'),
     ask({

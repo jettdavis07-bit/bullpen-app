@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   id: 'dcf.wacc',
   title: 'Debt costs 5% and equity costs 10%. Why not use only debt?',
   blurb: 'What a company pays for its money, and what happens to the price when it borrows more.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`A company runs parking garages and has never borrowed a dollar. Its shareholders expect to earn ${pct(NONE.costOfEquity)} a year. This week a bank offered to lend at ${pct(OFFER)}.\n\nThe founder does a sum. Interest comes off the profit that is taxed, so at a 25% tax rate the loan really costs ${pct(OFFER * (1 - TAX), 2)}. “Then let’s borrow, buy back half of the shares, and pay about ${pct(founder(0.5), 0)} for our money.” The average of what lenders and shareholders want, weighed by the size of each part, is called the [[WACC]].`),
     ask({

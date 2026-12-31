@@ -45,7 +45,7 @@ export const lesson: Lesson = {
   id: 'lbo.paper',
   title: 'One sheet, one pen, five minutes. What is the return?',
   blurb: 'A whole buyout by hand, one line at a time, and the places where people lose the thread.',
-  minutes: 7,
+  minutes: 10,
   steps: [
     text('“Let us do one on paper,” says the associate, and slides a sheet across the table. There are nine numbers on it. “Tell me what you are doing while you do it.”\n\nThis is a [[paper LBO]]: a buyout from the price to the return, without a computer. Nobody wants decimals. They want to see you do it in the right order.'),
     ask({

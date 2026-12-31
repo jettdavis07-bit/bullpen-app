@@ -29,7 +29,7 @@ export const lesson: Lesson = {
   id: 'energy.finance',
   title: `It owes ${$(OWES)}. The bank just cut the limit to ${$(NOW.limit)}. Now what?`,
   blurb: 'See why the limit on an oil company’s loan can shrink overnight, and get back under it.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`An oil producer in the DJ Basin borrows from its bank. In April the bank set the limit at ${$(THEN.limit)}, and the company has borrowed ${$(OWES)} of it. Then oil fell.\n\nThis morning a letter came. From today the limit is ${$(NOW.limit)}. The wells are the same ones as in April, and the company has never missed a payment.\n\n> note: ${MADE_UP}`),
     ask({

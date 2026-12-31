@@ -279,13 +279,16 @@ describe('linking the statements', () => {
 
 describe('depreciation and capital spending', () => {
   it('01: a ten-year machine', () => {
-    prove('acct.da-01', [10], [10 / 10], { short: [`you record ${$(10 / 10)} of expense each year`] });
+    const end = 1, left = 10 - end; // what it should still sell for after ten years
+    prove('acct.da-01', [10, end], [10 / 10, left, '$900,000'], { short: [`you record ${$(10 / 10)} of expense each year`], follow: [`$${plain((left / 10) * 1e6, 0)}. What it should still bring at the end`, `That leaves ${$(left)} to spread over ten years`] });
   });
   it('02: depreciation up $10m', () => {
-    const up = run('depreciation-up', { amount: 10 });
+    const up = run('depreciation-up', { amount: 10 }), books = run('faster-tax-depreciation', { cost: 50, life: 5, share: 1, tax: T }, 1); // the tax return has nothing left to deduct, and the books charge 10
     prove('acct.da-02', [10, pct(T)], [up('is.netIncome'), up('cf.change')], {
       short: [`pre-tax income falls by ${$(-up('is.preTax'))}`, `net income is down ${$(-up('is.netIncome'))}, but we add back the ${$(10)}`, `cash is up ${$(up('cf.change'))} and PP&E is down ${$(10)}`, `net income falls by ${$(-up('is.netIncome'))}`, `cash from operations is up ${$(up('cf.cfo'))}`, `assets are down ${$(-up('bs.assets'))}`, `retained earnings are down ${$(-up('bs.retained'))}`],
+      follow: [`Net income still falls by ${$(-books('is.netIncome'))}`, `The ${$(-books('bs.dtl'))} of tax that the books take off hasn’t been saved in cash`],
     });
+    expect([books('is.depreciation'), books('is.taxCurrent'), books('cf.change')]).toEqual([10, 0, 0]);
   });
   it('03: a factory bought with cash', () => {
     const day = run('buys-factory', { cost: 50, life: 25 });

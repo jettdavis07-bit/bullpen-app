@@ -127,7 +127,7 @@ A question is what an interviewer says, with an answer to say back. `src/content
 
 ## Writing a lesson
 
-A lesson answers one question in three to seven minutes. One per skill: `src/content/lessons/<topic>/<skill>.ts`, exporting `lesson: Lesson` (shape in `src/core/lesson.ts`).
+A lesson answers one question in about seven minutes, and in ten at the most. Write down the time that a real reader needs: the test holds it against 200 words a minute, the time each question gets, and a minute for each thing to play with. One per skill: `src/content/lessons/<topic>/<skill>.ts`, exporting `lesson: Lesson` (shape in `src/core/lesson.ts`).
 
 - Start from a situation, not a definition. Someone is asked something, or a number looks wrong.
 - Something to do at least every second step: a `try`, a `play` with a goal, a guess before the reveal. Reading alone does not stick.

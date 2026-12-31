@@ -19,7 +19,7 @@ export const lesson: Lesson = {
   id: 'acct.da',
   title: 'Same trucks, same year. Why is one profit twice the other?',
   blurb: 'What depreciation can change, and what it never can.',
-  minutes: 6,
+  minutes: 5,
   steps: [
     text('Two trucking companies bought the same trucks on the same day and paid the same $120m in cash. Both did the same business and brought in the same $60m before counting the trucks.\n\nThen they report profit before tax. Fairmont Freight says $20m. Ridgeway Freight says $40m.'),
     ask({

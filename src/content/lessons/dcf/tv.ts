@@ -20,7 +20,7 @@ export const lesson: Lesson = {
   id: 'dcf.tv',
   title: `${pct(SHARE, 0)} of the value comes after the forecast. Is that bad?`,
   blurb: 'Where the terminal value comes from, two ways to get it, and how each one checks the other.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`You have valued a company that looks after elevators in office buildings. You forecast its free cash flow for five years, from ${$(FIVE[0])} up to ${$(last(FIVE))} a year. For all the years after that you used one number, the [[terminal value]].\n\nAt a discount rate of ${pct(RATE)}, the whole company comes to ${near(NOW.ev)}, and ${near(NOW.terminalPresent)} of it is the terminal value. Renata looks at the page for four seconds. “${pct(SHARE, 0)} of this is years you never forecast. Can you forecast more of them?”`),
     ask({

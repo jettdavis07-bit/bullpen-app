@@ -64,7 +64,7 @@ Mistakes will still be in there. **If you find one, [please say so](https://gith
 |---|---|
 | `src/finance` | The engines that work out every answer |
 | `src/drills` | Questions that come with new numbers each time |
-| `src/content` | Written questions, lessons, models, and a glossary of 493 terms |
+| `src/content` | Written questions, lessons, models, and a glossary of 495 terms |
 | `src/deals` | The deal simulator |
 | `src/sheet` | The spreadsheet, from formulas to keys |
 | `src/interview` | Practice interviews, the camera, the superday |

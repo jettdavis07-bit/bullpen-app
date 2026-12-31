@@ -20,7 +20,7 @@ export const lesson: Lesson = {
   id: 'dcf.capm',
   title: `Same car washes. Why is one beta ${n(BUSINESS)} and the other ${n(SEEN)}?`,
   blurb: 'What a loan does to a share, and how to take it out of one company’s beta and put your own in.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Two companies run car washes in the same towns, at the same prices. Each of them makes ${$(MAKES)} in a normal year. One has no debt. The other owes ${$(LOAN)} and pays ${pct(INTEREST)} interest on it.\n\n[[beta|Beta]] says how much a share tends to move when the whole stock market moves. For the company with no debt it is ${n(BUSINESS)}. For the one with the loan it is ${n(SEEN)}: when the market falls 10%, its shares have tended to fall about 14%.`),
     ask({

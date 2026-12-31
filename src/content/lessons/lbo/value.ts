@@ -15,7 +15,7 @@ export const lesson: Lesson = {
   id: 'lbo.value',
   title: 'They tripled their money. Were they good, or was it the market?',
   blurb: 'Take a return apart into its three pieces, and see which of them the fund can claim.',
-  minutes: 6,
+  minutes: 7,
   steps: [
     text(`A university is choosing funds to give its money to, and you are helping. One fund has a page about a chain of garden centers. “We put in ${$(did.put)} and got back ${$(did.back)}. Three times our money in five years.”\n\nIt is true. You have three pairs of numbers that say how it was done.`),
     ask({

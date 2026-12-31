@@ -22,7 +22,7 @@ export const lesson: Lesson = {
   id: 'val.multiples',
   title: `They earn the same. Why is one worth ${x(fast)} and the other ${x(slow)}?`,
   blurb: 'Growth, what the growth costs, and risk. One of them can do nothing by itself.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`There are two chains of day care centers. Each makes ${$(EBITDA)} of [[EBITDA]] a year. Investors value the first at ${$(slow * EBITDA)}, or ${x(slow)} its EBITDA. They value the second at ${$(fast * EBITDA)}, or ${x(fast)}.\n\nThe head of the first chain has a plan. “We will double our growth, from 2% a year to 4%. That should close most of the gap.”`),
     ask({

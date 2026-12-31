@@ -16,7 +16,7 @@ export const lesson: Lesson = {
   id: 'ev.other',
   title: `Every part is worth ${TIMES} times EBITDA. Why does the whole show ${n(now.market / now.ebitda, 1)}?`,
   blurb: 'What to add and what to take off when a company owns part of another one, and a few more items people argue about.',
-  minutes: 6,
+  minutes: 7,
   steps: [
     text(`A company bakes crackers. Its own ovens make ${$(OWN)} of [[EBITDA]] a year. It also owns ${pct(MOST)} of a factory that makes ${$(FACTORY)}, and a local family owns the rest.\n\nBusinesses like these sell for ${TIMES} times EBITDA. The company has no debt and no spare cash. It reports ${$(now.ebitda)} of EBITDA, and its shares are worth ${$(now.market)}, which is ${x(now.market / now.ebitda)}.`),
     ask({

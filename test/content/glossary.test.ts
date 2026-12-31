@@ -112,6 +112,7 @@ const sums: Record<string, string[]> = {
   'd-a': ['25 + 5 = $30m', '70 + 30 = $100m'],
   'accumulated-depreciation': ['5 * 4 = $20m', '50 - 20 = $30m'],
   'straight-line-depreciation': ['(110000 - 10000) / 5 = $20,000'],
+  'salvage-value': ['(500000 - 50000) / 5 = $90,000'],
   'accelerated-depreciation': ['40 + 30 + 20 + 10 = $100m', '(40 + 30 + 20 + 10) * 0.25 = $25m'],
   'bonus-depreciation': ['40 * 25% = $10m', '40 / 10 * 25% = $1m'],
   'useful-life': ['60 / 20 = $3m', '60 / 30 = $2m'],
@@ -209,6 +210,7 @@ const sums: Record<string, string[]> = {
   'net-interest-margin': ['(600 - 250) / 10bn = 3.5%'],
   'tangible-book-value': ['500 - 80 - 20 = $400m'],
   'cap-rate': ['6 / 100 = 6%', '6 / 8% = $75m'],
+  'net-operating-income': ['9 - 3 = $6m'],
   // discounted cash flow
   'discounted-cash-flow': ['10 + 110 = $120m', '120 / (1 + 10%) = $109m'],
   'unlevered-free-cash-flow': ['80 * (1 - 25%) = $60m', '60 + 20 - 30 - 5 = $45m'],
@@ -489,6 +491,7 @@ const formulas: Record<string, [inputs: Record<string, string>, answer: string]>
   'return-on-assets': [{ 'net income': '100', assets: '10bn' }, '1%'],
   'dividend-discount-model': [{ 'next dividend': '2.00', r_e: '9%', g: '4%' }, '$40'],
   'cap-rate': [{ 'yearly income': '6', price: '100' }, '6%'],
+  'net-operating-income': [{ rent: '9', 'running costs': '3' }, '$6m'],
   'unlevered-free-cash-flow': [{ NOPAT: '60', 'D&A': '20', capex: '30', ΔNWC: '5' }, '$45m'],
   'present-value': [{ cash: '121', r: '10%', n: '2' }, '$100'],
   'perpetuity-growth-method': [{ FCF_n: '100', g: '2%', r: '10.5%' }, '$1.2bn'],

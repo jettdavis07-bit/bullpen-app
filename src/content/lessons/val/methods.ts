@@ -30,7 +30,7 @@ export const lesson: Lesson = {
   id: 'val.methods',
   title: 'Four methods, four answers. What do you tell the board?',
   blurb: 'Why each way of valuing a company says something else, and what to do about it.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A listed company that makes garage doors got a letter this morning. A competitor wants to buy it. The board meets at five, and it will ask your bank one question: what is this company worth?\n\nIt makes ${$(EBITDA)} of [[EBITDA]] and has no debt. Four people on your team have valued it, each in a different way. Their answers are about $420m, ${$(PEERS * EBITDA)}, ${$(DEALS * EBITDA)} and ${$(dcf(BELIEF))}, and all four of them know what they are doing.`),
     ask({

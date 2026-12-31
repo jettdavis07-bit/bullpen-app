@@ -25,7 +25,7 @@ export const lesson: Lesson = {
   id: 'dcf.sens',
   title: `One number moved by one point, and ${near(LOST)} is gone. Which one?`,
   blurb: 'Which guesses a DCF depends on, and how to show a client what that means.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Last night you valued a chain of climbing gyms at ${near(NIGHT)}, and went home at eleven. This morning the same file says ${near(MORNING)}.\n\nSomebody has changed one number in it, by one point. Nobody remembers which one.`),
     play({

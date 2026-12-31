@@ -19,7 +19,7 @@ export const lesson: Lesson = {
   id: 'lbo.basics',
   title: `Bought for ${$(PRICE)}, sold for ${$(PRICE)}. How did you double your money?`,
   blurb: 'A buyout where nothing about the company changes, and then one where the largest customer leaves.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A company that looks after elevators is for sale. Building owners pay it every month, in good years and in bad ones. It makes ${$(EBITDA)} of [[EBITDA]] a year, and the price is six times that, ${$(PRICE)}.\n\nYou work at a [[private equity]] fund. It borrows ${$(LOAN)}, puts in ${$(PUT)} of its own money and buys the company. Then nothing happens. For five years there are the same customers, the same prices and the same ${$(EBITDA)}. In year five the fund sells it for ${$(PRICE)}, exactly what it paid.`),
     ask({

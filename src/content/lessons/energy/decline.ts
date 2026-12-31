@@ -25,7 +25,7 @@ export const lesson: Lesson = {
   id: 'energy.decline',
   title: 'It makes $1bn a year. Why can it pay out only $400m?',
   blurb: 'Watch one oil well run down, and find out what it costs a company to stay the same size.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`A shareholder has written to an oil producer in the Eagle Ford. “You had $1bn of [[EBITDAX]] last year. You spent ${$(STILL.capital)} of it on new wells and paid us ${$(STILL.left!)}. Stop drilling, and pay us the whole $1bn every year.”\n\nThe company makes ${daily(MADE, '[[boe]]')}, and nothing is wrong with its wells. You have to write the answer.\n\n> note: ${MADE_UP}`),
     ask({

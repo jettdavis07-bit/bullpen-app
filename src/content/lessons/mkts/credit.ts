@@ -14,7 +14,7 @@ export const lesson: Lesson = {
   id: 'mkts.credit',
   title: 'It covers its interest almost three times. Would you lend to it?',
   blurb: 'Take a company’s sales down a little, and see what is left for the people who lent to it.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A chain of bowling alleys asks your bank for ${$(LOAN)}, so that one brother can buy out the other. In a normal year it has ${$(SALES)} of sales and ${$(normal.ebitda)} of [[EBITDA]]. The loan costs ${pct(RATE)}, so the interest is ${$(normal.interest)} a year.\n\n“We cover that almost three times,” the owner says. The sum is right. ${$(normal.ebitda)} over ${$(normal.interest)} is ${times(normal.coverage)}, and lenders call that [[interest coverage]].`),
     ask({

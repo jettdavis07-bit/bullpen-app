@@ -3,7 +3,7 @@
 **Yours:** `src/learn/*`, `src/content/lessons/acct/*.ts`, `test/content/lessons.test.ts`, `test/learn/*`. Report: `docs/reports/l1.md`.
 **Shape:** `src/core/lesson.ts` (fixed). `src/learn/LessonPage.tsx` and `src/learn/screens.ts` are there as a stub: `#lesson-acct-link` opens the lesson for that skill, `#lesson` with nothing after it lists them all.
 
-A lesson answers one question in three to seven minutes. It should feel like sitting next to someone good who hands you the mouse. Reading alone does not stick, so something is asked of the person at least every second step.
+A lesson answers one question in about seven minutes, and in ten at the most. It should feel like sitting next to someone good who hands you the mouse. Reading alone does not stick, so something is asked of the person at least every second step.
 
 ## The page
 

@@ -13,7 +13,7 @@ export const lesson: Lesson = {
   id: 'ev.bridge',
   title: `Two car wash chains, one price. Why is one check ${$(PRICE - hers)} smaller?`,
   blurb: 'What a business is worth, what its owners get, and the walk from one to the other.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Two owners sell their car wash chains in the same week, to the same buyer. The chains are the same size, and each one makes $10m a year before it pays any interest. The buyer pays ${$(PRICE)} for each business.\n\nThe first owner goes home with a check for ${$(PRICE)}. The second one gets ${$(hers)}, and now she is on the phone to you. “Did they cheat me?”`),
     ask({

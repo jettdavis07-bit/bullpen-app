@@ -1,10 +1,12 @@
 /** Debt and interest: borrowing, paying for the money, and the odd ways a loan can end. */
 import { many } from '~/core/fmt';
-import { $, a, by, cr, dr, event, money, pct, rate, TAX, years, type EventKind } from './kit';
+import { $, a, by, cr, dr, event, money, pct, rate, TAX, years, type EventKind, type Values } from './kit';
 
 const group = 'Debt and interest';
 /** What the floating loan costs before rates go up. */
 const OLD_RATE = 0.06;
+/** What the books have not charged yet of the fee for a loan, one year after it was taken. */
+const feeLeft = (v: Values): number => v.amount * v.fee * (1 - 1 / v.life);
 
 export const DEBT: EventKind[] = [
   event({
@@ -191,6 +193,24 @@ export const DEBT: EventKind[] = [
           { line: 'is.amortization', value: (v.amount * v.fee) / v.life, note: 'Spreading a loan fee is part of the cost of borrowing, so it goes in interest expense.' },
         ],
         still: () => ({ 'bs.prepaid': 'The fee was taken off the debt, so spreading it moves the debt.', 'cf.prepaid': 'The fee sits with the debt, so it goes back under other non-cash items.', 'is.amortization': 'Spreading a loan fee is part of the cost of borrowing, so it goes in interest expense.', 'cf.debtRepaid': 'None of the loan itself was paid back.' }),
+      },
+      {
+        name: 'Paid off early',
+        ask: (v) => `A company owes ${$(v.amount)} on a loan. ${$(feeLeft(v))} of the fee it paid at the start has not been charged yet. It pays the whole loan off early, in cash and without a penalty. The tax rate is ${pct(v.tax)}. What happens on the three statements that day?`,
+        entry: (v) => ({ postings: [dr('debt', v.amount - feeLeft(v), 'debtRepaid'), dr('otherIncome', feeLeft(v), { off: 'gains', on: 'debtRepaid' }), cr('cash', v.amount)], tax: v.tax }),
+        why: (v) => ({
+          'is.otherIncome': `The loan is gone, so there are no years left to spread the last ${$(feeLeft(v))} of the fee over. All of it counts today, as a loss.`,
+          'cf.gains': `The fee was paid when the loan began, so the ${$(feeLeft(v))} used no cash today and goes back.`,
+          'cf.debtRepaid': `The lender gets back the full ${$(v.amount)}.`,
+          'bs.debt': `The loan was shown at ${$(v.amount - feeLeft(v))}, which is ${$(v.amount)} less the ${$(feeLeft(v))} of fee not charged yet. All of that comes off.`,
+        }),
+        say: (v, c) => `The lender gets back the full ${$(v.amount)}, under financing. The last ${$(feeLeft(v))} of the fee has no years left to be spread over, so it counts today, as a loss below EBIT. Net income is ${by(c.ni)} after tax. That loss used no cash today, so I add it back, and cash is ${by(c.cash)}. On the balance sheet, debt is down ${$(v.amount - feeLeft(v))}, because the books showed the loan less that fee. Retained earnings are ${by(c.ni)}, and both sides are ${by(c.assets)}.`,
+        slips: (v) => [
+          { line: 'bs.debt', value: -v.amount, note: `The loan was on the books at ${$(v.amount - feeLeft(v))}, because the fee not charged yet had been taken off it.` },
+          { line: 'is.interestExpense', value: feeLeft(v), note: 'What is left of the fee is a cost of ending the loan. It goes on a line of its own, as a loss on paying off debt.' },
+          { line: 'cf.debtRepaid', value: -(v.amount - feeLeft(v)), note: `That is what the books showed. The lender is owed the full ${$(v.amount)}, and that is what was paid.` },
+        ],
+        still: () => ({ 'is.interestExpense': 'What is left of the fee is shown as a loss on paying the debt off early, apart from regular interest.', 'is.ebit': 'The cost of retiring debt comes off below EBIT.' }),
       },
     ],
   }),

@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   id: 'lbo.returns',
   title: `${x(MULTIPLE)} your money in five years. What is that a year?`,
   blurb: 'A few pairs of numbers to know by heart, and how to turn a return into a price.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`Renata is in the elevator with a coffee, holding the door open. “A fund put ${$(PUT)} into a company and got ${$(BACK)} back five years later. What is that a year?”\n\nThere is no time for a calculator.`),
     ask({

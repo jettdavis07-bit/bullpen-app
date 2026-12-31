@@ -641,6 +641,12 @@ const forecasts: Record<string, (values: Values) => Change[]> = {
         balances: { debt: annualFee },
         flows: { gains: annualFee },
       },
+      // Added by Claude when the event got a third stage, after this review.
+      {
+        income: { otherIncome: annualFee - amount * fee },
+        balances: { debt: amount * fee - annualFee - amount },
+        flows: { gains: amount * fee - annualFee, debtRepaid: -amount },
+      },
     ];
   },
   refinance: ({ amount, before, after }) => [

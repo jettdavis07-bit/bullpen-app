@@ -20,7 +20,7 @@ export const lesson: Lesson = {
   id: 'dcf.discount',
   title: 'Would you take $700 today, or $1,000 in five years?',
   blurb: 'What a discount rate is, how to use one in your head, and the half year that people forget.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text('A friend owes you $1,000, and you agreed that it would be paid back in five years. This morning they call. They could give you $700 today, and then you would be even.\n\nYou are sure that they would pay the full $1,000 if you waited.'),
     ask({

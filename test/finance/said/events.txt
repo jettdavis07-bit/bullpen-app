@@ -1326,6 +1326,20 @@
     cf.prepaid: The fee sits with the debt, so it goes back under other non-cash items.
     (19 more like those above)
 
+  as it starts, paid off early
+    ask: A company owes $200m on a loan. $4m of the fee it paid at the start has not been charged yet. It pays the whole loan off early, in cash and without a penalty. The tax rate is 25%. What happens on the three statements that day?
+    say: The lender gets back the full $200m, under financing. The last $4m of the fee has no years left to be spread over, so it counts today, as a loss below EBIT. Net income is down $3m after tax. That loss used no cash today, so I add it back, and cash is down $199m. On the balance sheet, debt is down $196m, because the books showed the loan less that fee. Retained earnings are down $3m, and both sides are down $199m.
+    is.otherIncome: The loan is gone, so there are no years left to spread the last $4m of the fee over. All of it counts today, as a loss.
+    cf.gains: The fee was paid when the loan began, so the $4m used no cash today and goes back.
+    cf.debtRepaid: The lender gets back the full $200m.
+    bs.debt: The loan was shown at $196m, which is $200m less the $4m of fee not charged yet. All of that comes off.
+    mistake, ($200.0m) on bs.debt: The loan was on the books at $196m, because the fee not charged yet had been taken off it.
+    mistake, $4.0m on is.interestExpense: What is left of the fee is a cost of ending the loan. It goes on a line of its own, as a loss on paying off debt.
+    mistake, ($196.0m) on cf.debtRepaid: That is what the books showed. The lender is owed the full $200m, and that is what was paid.
+    is.interestExpense: What is left of the fee is shown as a loss on paying the debt off early, apart from regular interest.
+    is.ebit: The cost of retiring debt comes off below EBIT.
+    (18 more like those above)
+
 == refinance
 
   as it starts, the day of the switch
@@ -1365,8 +1379,7 @@
     mistake, ($5.0m) on is.ebit: The premium is a cost of financing, so it comes off below EBIT.
     mistake, ($100.0m) on cf.debtRepaid: Lenders got $105m. US rules count the premium as financing along with the bonds themselves.
     is.interestExpense: The premium is shown as a loss on paying the debt off early, apart from regular interest.
-    is.ebit: The cost of retiring debt comes off below EBIT.
-    (18 more like those above)
+    (19 more like those above)
 
 == buy-debt-at-discount
 

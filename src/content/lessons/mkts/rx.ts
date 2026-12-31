@@ -22,7 +22,7 @@ export const lesson: Lesson = {
   id: 'mkts.rx',
   title: 'It owes $400m and is worth $220m. Who gets the keys?',
   blurb: 'Pay the line from the front, find the layer where the money runs out, and see what a long case costs.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A chain of movie theaters owes ${$(OWED)} and has missed a payment. Its advisers think that the whole chain is worth ${$(WORTH)}, with the theaters open and the staff at work.\n\nThis morning it filed for bankruptcy. The doors stay open, and nobody may collect until it is settled who gets what. The creditors stand in a line, and each one has to be paid in full before the next one gets anything. That is the [[absolute priority rule]].`),
     ask({

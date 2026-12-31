@@ -32,7 +32,7 @@ export const lesson: Lesson = {
   id: 'lbo.su',
   title: `${$(LOAN)} from lenders, ${$(SAID)} from you. Why is ${$(PRICE)} not enough?`,
   blurb: 'Everything that has to be paid on the day a deal closes, and who ends up paying it.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`It is seven in the morning, and the deal closes today. Your fund is buying a company that makes cardboard boxes. It has ${$(EBITDA)} of [[EBITDA]], and the price is eight times that, ${$(PRICE)}. The lenders are sending ${$(LOAN)}. So last night you told your boss that the fund has to send the other ${$(SAID)}.\n\nThe lawyer calls. “I have ${$(PRICE)} here. That is not enough to close.”`),
     ask({

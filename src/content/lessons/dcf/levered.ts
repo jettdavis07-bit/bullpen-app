@@ -19,7 +19,7 @@ export const lesson: Lesson = {
   id: 'dcf.levered',
   title: `One analyst says ${$(WHOLE)}, another says ${$(VALUE)}. Both are right.`,
   blurb: 'Cash before the bank is paid, cash after it, and which rate goes with which.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`Two analysts valued the same company last night, from the same forecast. It owns bowling alleys, and it makes the same money every year. It owes a bank ${$(LOAN)}, at ${pct(INTEREST)} interest.\n\nTheo’s page says ${$(WHOLE)}. Dana’s page says ${$(VALUE)}. Renata has read both of them twice, and she cannot find a mistake.`),
     ask({

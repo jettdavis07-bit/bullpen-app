@@ -37,7 +37,7 @@ export const lesson: Lesson = {
   id: 'lbo.exit',
   title: 'The yearly return went up and the total went down. How?',
   blurb: 'What a dividend paid with debt does to a fund, the ways to sell, and when it pays to wait.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`Dana reads from an old file about a chain of campgrounds. “We put in ${$(PUT)}. In year three the company paid us a dividend of ${$(ENOUGH)}, and in year five we sold. Because of the dividend we made ${pct(some.irr)} a year instead of ${pct(none.irr)}. We also made ${$(some.less)} less.”\n\nTheo thinks somebody mixed up two columns. Nobody did.`),
     ask({

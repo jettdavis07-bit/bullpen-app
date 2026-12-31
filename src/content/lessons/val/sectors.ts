@@ -23,7 +23,7 @@ export const lesson: Lesson = {
   id: 'val.sectors',
   title: 'What is the EBITDA of a bank?',
   blurb: 'Five companies, and why EV/EBITDA does not fit them all.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`Theo has a list of five kinds of company: a bank, an owner of warehouses, a gold mine, a software company and a pizza chain. He needs a way to value each one, so he writes EV/EBITDA next to all five.\n\nThe bank comes first. Last year it took in ${$(TOOK)} of interest from people it had lent to, and it paid ${$(PAID)} of interest to savers. [[EBITDA]] is profit before interest, so Theo starts to take the interest out.`),
     ask({

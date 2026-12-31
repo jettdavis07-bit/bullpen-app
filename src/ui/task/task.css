@@ -298,6 +298,25 @@
     font-stretch: 80%;
   }
 }
+/* The narrowest phones, 360 to 375 across. */
+@container (max-width: 345px) {
+  .grid-task {
+    font-size: 0.75rem;
+  }
+  .grid-task th,
+  .grid-task td,
+  .grid-task .r {
+    padding-inline: 0 3px;
+  }
+  .grid-task tr > :first-child {
+    inline-size: 4.9rem;
+    min-inline-size: 4.7rem;
+  }
+  .grid-task .cell {
+    inline-size: clamp(2.6rem, calc((100cqi - 5.4rem) / var(--cols, 1) - 6px), 6.5rem);
+    padding-inline: 4px;
+  }
+}
 .grid-task .cell-done {
   inline-size: auto;
 }

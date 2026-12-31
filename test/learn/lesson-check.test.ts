@@ -46,7 +46,7 @@ describe('the lesson as a whole', () => {
   });
   it('is honest about how long it takes', () => {
     expect(on({ minutes: 7 })).toMatch(/honest estimate is 2\.9/);
-    expect(on({ minutes: 2 })).toMatch(/3 to 7/);
+    expect(on({ minutes: 2 })).toMatch(/3 to 10/);
     expect(on({ minutes: 3.5 })).toMatch(/whole minutes/);
     expect(swap(0, text(words(900)))).toMatch(/honest estimate/);
   });

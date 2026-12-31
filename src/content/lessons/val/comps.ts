@@ -25,7 +25,7 @@ export const lesson: Lesson = {
   id: 'val.comps',
   title: `The average says ${$(worth(SIX.mean).ev)}. Why would you say ${$(worth(FIVE.median).ev)}?`,
   blurb: 'Six companies on a page, and one of them does not belong there.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A family owns 1,200 school buses and the contracts to run them. They may sell, and they ask your bank what the company is worth. Its shares are not traded, so nobody can look up a price.\n\nTheo found six listed companies that carry people on the road. For each one he divided [[enterprise value]] by [[EBITDA]]. The average was ${x(SIX.mean)}. The family’s company makes ${$(OWN.ebitda)} of EBITDA, so he wrote ${$(worth(SIX.mean).ev)}.\n\nDana read the page and wrote ${$(worth(FIVE.median).ev)}. A page like this is called [[comparable companies]], or comps. She and Theo disagree about only one of the six.`),
     ask({

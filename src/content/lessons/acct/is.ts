@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   id: 'acct.is',
   title: 'Sales were $100m. Where did the other $92.5m go?',
   blurb: 'An income statement from top to bottom, and which profit notices what.',
-  minutes: 6,
+  minutes: 7,
   steps: [
     text('Harlow Foods makes soup. Last year stores paid it $100m, and when the year was over there was $7.5m of profit to show for it. The owner asks you one thing: where did the other $92.5m go?\n\nThe [[income statement]] answers that. It starts with everything the company sold and takes the costs off in a set order, one kind at a time.'),
     ask({

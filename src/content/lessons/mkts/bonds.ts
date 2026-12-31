@@ -15,7 +15,7 @@ export const lesson: Lesson = {
   id: 'mkts.bonds',
   title: 'Every payment arrived. Why did the safe bond lose 7%?',
   blurb: 'Which way a bond’s price goes when rates move, and how to say by how much.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`A rowing club is saving for a new boat. Last year its treasurer put the savings into one government bond, because it was the safest thing they could find. For each $100 it pays $4 every year, and the $100 comes back at the end.\n\nToday the statement says that each $100 is worth ${ps(worth)}. The treasurer has checked twice. Every payment has arrived. The only news is that new government bonds now pay $5 a year for each $100.`),
     ask({

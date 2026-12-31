@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   id: 'founder.captable',
   title: 'You owned all of it. Two rounds later, what is yours?',
   blurb: 'Take in an investor and set aside shares for the people you will hire. Then see what the next round does to your part.',
-  minutes: 7,
+  minutes: 8,
   steps: [
     text(`You built an app that finds a referee for any youth soccer game. You own all of it, ${SHARES} million shares.\n\nAn investor offers ${$(MONEY)} at ${$(PRE)} [[pre-money valuation|pre-money]], so that is what the company is worth before the ${$(MONEY)} goes in. The email ends with one more line: “This assumes an [[option pool]] of ${pct(POOL)} of the company after the round, made before our money comes in.” The pool is shares for people you have yet to hire.`),
     ask({

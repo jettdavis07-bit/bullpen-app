@@ -15,7 +15,7 @@ export const lesson: Lesson = {
   id: 'mkts.equity',
   title: 'The stock jumped 30% on its first day. Who paid for that?',
   blurb: 'An IPO from the first meeting to the first day, and two ways to raise money after it.',
-  minutes: 7,
+  minutes: 9,
   steps: [
     text(`A company that builds pizza ovens went public this morning. Last night it sold ${DEAL.primary} million new shares at $${DEAL.price} each, so it raised ${$(real.raised)}. Tonight the stock closed at $${DEAL.close}.\n\nThe founder is on every business channel, smiling. “Up 30% on the first day,” says the presenter. “What a success.”`),
     ask({
