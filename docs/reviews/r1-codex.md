@@ -8,7 +8,7 @@ Stages start at 0 and can appear alone in a [drill](../../src/drills/walks.ts#L3
 
 ## Verification after the fixes
 
-The findings below describe [the original code at `757ebcf`](https://github.com/jettdavis07-bit/bullpen/tree/757ebcf0f5768cab64fb08857d351d637420f6d1/src/finance). A separate [follow-up commit](https://github.com/jettdavis07-bit/bullpen/commit/a6894c1c1707a2dd18ae188154e863deb55a78df) addressed the review. Both lease cases now accept the answer from the printed amounts as well as the full-precision answer. The standard tolerance is unchanged.
+The findings below describe [the original code at `757ebcf`](https://github.com/jettdavis07-bit/bullpen-app/tree/757ebcf0f5768cab64fb08857d351d637420f6d1/src/finance). A separate [follow-up commit](https://github.com/jettdavis07-bit/bullpen-app/commit/a6894c1c1707a2dd18ae188154e863deb55a78df) addressed the review. Both lease cases now accept the answer from the printed amounts as well as the full-precision answer. The standard tolerance is unchanged.
 
 - Before the fixes, 100 R1 tests passed and the 11 counterexamples failed as expected. I also reversed the sign of the tax payable adjustment in my own calculation. The test caught a $20m difference in operating cash flow. I restored the calculation.
 - At `22de898`, all 111 R1 tests passed, including those 11 as ordinary tests. The type check and build passed. The full run passed 9,802 tests in 193 files with two skips outside R1.
