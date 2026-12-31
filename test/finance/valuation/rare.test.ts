@@ -6,6 +6,7 @@ import { solvePrice } from '~/finance/dilution';
 import { footballField, type Method } from '~/finance/field';
 import * as M from '~/finance/multiples';
 import { capm } from '~/finance/wacc';
+import { bankDividends, drugValue, pipeline, propertyNav, type Drug } from '~/finance/sectors';
 import { many, near } from './helpers';
 
 const at = (r: { steps: readonly { label: string; say: string }[] }, label: string): string => r.steps.find((s) => s.label === label)!.say;
@@ -238,4 +239,37 @@ it('a value by growth and one by multiple still come from the same cash', () => 
   // 104 * 1.04 / 6% = 1,802.67, and 9 * 180 = 1,620.
   expect([both.byGrowth!.value, both.byMultiple!.value].map((x) => Math.round(x * 100) / 100)).toEqual([1802.67, 1620]);
   expect(both.ev).toBeCloseTo((both.byGrowth!.ev + both.byMultiple!.ev) / 2, 9);
+});
+
+describe('industries', () => {
+  // Two years at $10m each cost 10 / 1.1 + 10 / 1.21 = $17.355m today. Half of $20m three years out is 10 / 1.331 = $7.513m. That is -$9.842m, and nobody has to run the trial.
+  const trial = (profit: number): Drug => ({ name: 'Drug A', stages: [{ name: 'Trial', years: 2, cost: 20, chance: 0.5 }], profits: [profit] });
+  it('stops a drug that costs more than it can bring in', () => {
+    expect(drugValue(trial(20), 0.1).value).toBeCloseTo(10 / 1.331 - 10 / 1.1 - 10 / 1.21, 9); expect(at(drugValue(trial(20), 0.1), 'Value of Drug A')).toMatch(/ As things are, going on costs more than it can be expected to bring in, so the company would stop\.$/);
+    const p = pipeline({ drugs: [trial(20)], rate: 0.1, claims: { cash: 10, debt: 3 }, stack: { basicShares: 10 } }); expect([p.ev, p.equity]).toEqual([0, 7]); expect(p.price).toBeCloseTo(0.7, 9);
+    expect(at(p, 'Drug A')).toBe('Going on with it would lose $9.8m, so the company would stop, and it counts for nothing.'); expect(at(p, 'The pipeline')).toBe('It has only this one.');
+    // An approved one that loses $11m next year: -$10m today, next to one that brings $110m.
+    const two = pipeline({ drugs: [{ name: 'Old', stages: [], profits: [-11] }, { name: 'New', stages: [], profits: [110] }], rate: 0.1 }); expect(two.ev).toBeCloseTo(100, 9); expect(two.steps.find((s) => s.label === 'The pipeline')!.math).toBe('$0m + $100m = $100m'); expect(at(drugValue({ name: 'Old', stages: [], profits: [-11] }, 0.1), 'Value of Old')).toMatch(/ It loses money, so the company would stop selling it\.$/);
+  });
+  it('does not keep a head office for less than it costs', () => {
+    // Half of $200m is 100 / 1.331 = $75.131m, less 17.355 is $57.776m, and head office costs $100m. The $20m of cash is still there, $2.00 for each of 10m shares.
+    const p = pipeline({ drugs: [trial(200)], rate: 0.1, overhead: 100, claims: { cash: 20 }, stack: { basicShares: 10 } }); expect(p.price).toBeCloseTo(2, 9);
+    expect(at(p, 'The pipeline')).toBe('Head office will cost $100m, and the drugs are worth only $57.8m. The company does better to stop and hand out what it has, so this counts for nothing.');
+    // 57.776 - 30 = 27.776 is above zero, so it stays.
+    expect(pipeline({ drugs: [trial(200)], rate: 0.1, overhead: 30 }).ev).toBeCloseTo(27.7761, 4);
+  });
+  it('speaks of cash only where some of the value is left', () => {
+    const say = (debt: number) => at(pipeline({ drugs: [trial(200)], rate: 0.1, claims: { debt, cash: 50 } }), 'Equity value'); expect(say(0)).toMatch(/ cash is often a large part of the value\.$/);
+    // 57.776 + 50 - 200 = -92.224.
+    expect(say(200)).toBe('Take off what is owed to everyone who is paid before shareholders, and add the cash. That is below zero, so the shares are worth nothing, and those ahead of them are $92.2m short.');
+  });
+  it('sees a tie as a tie', () => {
+    // 7 / 7% = $100m. A computer finds a hair less.
+    const say = (debt: number, cash = 0) => at(propertyNav({ properties: [{ name: 'Offices', noi: 7, capRate: 0.07 }], claims: { debt, cash } }), 'Net asset value'); expect(say(100)).toBe('Take off what is owed to everyone who is paid before shareholders. Nothing is left.'); expect(say(120, 20)).toMatch(/ Nothing is left\.$/); expect(say(101)).toMatch(/ More is owed than the buildings are worth\.$/); expect(say(99)).toMatch(/shareholders\.$/);
+  });
+  it('does not call a loss earnings', () => {
+    // 800 - 50 - 100 = $650m, 800 - 100 = $700m, and 800 + 50 - 100 = $750m.
+    const say = (netIncome: number) => at(bankDividends({ capital: 800, years: [{ netIncome, assets: 1000 }, { netIncome: 100, assets: 1000 }], target: 0.1, costOfEquity: 0.1, growth: 0.02 }), 'Dividends in the forecast').split('Discount what it pays out at 10%. ')[1];
+    expect([-50, 0, 50].map(say)).toEqual(['In year 1 it loses money and can still pay out $650m, because it starts with more capital than it needs.', 'In year 1 it earns nothing and can still pay out $700m, because it starts with more capital than it needs.', 'In year 1 that is more than it earns, because it starts with more capital than it needs.']);
+  });
 });

@@ -34,19 +34,30 @@
     What the new money buys, 25.0%: Divide the money by the value after it.  [$3m / ($9m + $3m) = 25%]
     (6 more like those above)
 
+  [{"type":"found","holders":[{"name":"Partner","shares":4,"vesting":{}}]},{"type":"leave","who":"Partner"}]
+    say: Partner leaves with nothing. The company buys back all 4m shares.
+    why: Keeps nothing. None of the 4m shares had been earned yet.
+    Earned, 0.0m: They leave before the cliff, so nothing is earned.
+    (3 more like those above)
+
+  [{"type":"found","holders":[{"name":"Ben","shares":4}]},{"type":"safe","from":"Ben","amount":0.2,"cap":4}]
+    say: Ben puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round. With what Ben has already, that makes 100%.
+    why: Still holds 4m shares. Counting every SAFE and note at its cap, 100% is really 100%.
+    Promised, 5.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.2m / $4m = 5%]
+    (3 more like those above)
+
   [{"type":"found","holders":[{"name":"You","shares":3}]},{"type":"round","name":"Seed","amount":0.5,"pre":2}]
     say: The company sells 20% of itself for $500,000, at $0.667 a share. It is worth $2m before the money and $2.5m after it.
     (12 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":10}]},{"type":"safe","from":"SAFE","amount":1,"cap":8}]
-    say: SAFE puts in $1m and gets no shares yet. At the $8m cap it is owed 12.5% of the company before the next round.
     why: Still holds 10m shares. Counting every SAFE and note at its cap, 100% is really 87.5%.
-    Promised, 12.5%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$1m / $8m = 12.5%]
-    (3 more like those above)
-
-  [{"type":"found","holders":[{"name":"Founders","shares":9}]},{"type":"safe","from":"Angel","amount":0.5,"cap":5}]
-    why: Still holds 9m shares. Counting every SAFE and note at its cap, 100% is really 90%.
     (5 more like those above)
+
+  [{"type":"found","holders":[{"shares":10,"name":"Ana"}]},{"type":"safe","from":"First","amount":0.3,"mfn":true}]
+    say: First puts in $300,000 and gets no shares yet. It can take over the terms of any SAFE or note that comes later.
+    Shares today, 0.0m: There is no cap yet, so the number of shares depends on the next round, and on any SAFE or note that comes before it.
+    (4 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":8}]},{"type":"round","name":"Seed","amount":2,"price":1}]
     Shares today, 8.0m: Count everything: founders, options, the pool, and earlier investors.
@@ -54,14 +65,14 @@
     (11 more like those above)
 
   [{"type":"found","holders":[{"name":"Partner","shares":4,"vesting":{}}]},{"type":"leave","month":40,"who":"Partner"}]
-    say: Partner leaves with 3.33m of 4m shares. The company buys back the other 666,667 shares, so everybody else owns a larger part.
+    say: Partner leaves with 3.33m of 4m shares. The company buys back the other 666,667 shares.
     why: Keeps 3.33m of 4m shares, which is what has been earned so far.
     Earned, 3.3m: That is 83.33% of what they were given.  [4m * 83.33% = 3.3333m]
     (3 more like those above)
 
-  [{"type":"found","holders":[{"name":"Founders","shares":10}]},{"type":"safe","from":"First","amount":0.3,"mfn":true}]
-    say: First puts in $300,000 and gets no shares yet. It can take over the terms of any SAFE or note that comes later.
-    Shares today, 0.0m: There is no cap yet, so the number of shares depends on the next round, and on any SAFE or note that comes before it.
+  [{"type":"found","holders":[{"name":"Ana","shares":9}]},{"type":"note","from":"Angel","amount":0.5,"rate":0.06,"cap":5}]
+    say: Angel puts in $500,000 and gets no shares yet. At the $5m cap that would be 9.09% of the company today.
+    Promised at the cap, 9.1%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.5m / ($5m + $0.5m) = 9.09%]
     (4 more like those above)
 
   [{"type":"found","holders":[{"name":"Ana","shares":5}]},{"type":"round","name":"Seed","amount":2,"post":8,"lead":"Fund"}]
@@ -69,10 +80,9 @@
     (9 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":4}]},{"type":"note","from":"Note","amount":0.5,"rate":0.1,"cap":6}]
-    say: Note puts in $500,000 and gets no shares yet. At the $6m cap it would be 7.69% of the company today.
     why: Still holds 4m shares. Counting every SAFE and note at its cap, 100% is really 92.31%.
     Promised at the cap, 7.7%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.5m / ($6m + $0.5m) = 7.69%]
-    (3 more like those above)
+    (4 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":8}],"pool":2},{"type":"grant","to":"Engineer","shares":2,"strike":0.5}]
     say: Engineer gets options on 2m shares, or 20% of the company. They come out of the pool, so nobody is diluted today.
@@ -81,10 +91,6 @@
     why: Gets options on 2m shares at $0.50, or 20% of the company. Nothing is earned for 12 months, and all of it after 48.
     Part of the company, 20.0%: Count every share, the pool included.  [2m / 10m = 20%]
     (10 more like those above)
-
-  [{"type":"found","holders":[{"name":"Founders","shares":9}]},{"type":"safe","from":"Angel","amount":0.5,"cap":5,"capOn":"pre"}]
-    Promised at the cap, 9.1%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.5m / ($5m + $0.5m) = 9.09%]
-    (5 more like those above)
 
   [{"type":"found","holders":[{"name":"Founder","shares":10}]},{"type":"round","name":"Series A","pre":10,"amount":5,"lead":"VC"}]
     Shares today, 10.0m: Count everything: founders, options, the pool, and earlier investors.
@@ -102,9 +108,24 @@
     Shares before the money, 1.1m: Add them up. The value before the money is spread over all of these.  [1m + 0.0667m = 1.0667m]
     (16 more like those above)
 
+  [{"type":"found","holders":[{"name":"Partner","shares":4,"vesting":{}},{"name":"Ana","shares":4}]},{"type":"leave","month":20,"who":"Partner"}]
+    say: Partner leaves with 1.67m of 4m shares. The company buys back the other 2.33m shares, so everybody else owns a larger part.
+    (7 more like those above)
+
   [{"type":"found","holders":[{"name":"Founders","shares":8}],"pool":2},{"type":"grant","to":"Engineer","shares":2,"strike":0.5,"vesting":{"cliff":0}}]
     why: Gets options on 2m shares at $0.50, or 20% of the company. A bit is earned every month, and all of it after 48 months.
     (14 more like those above)
+
+  [{"type":"found","holders":[{"name":"Founders","shares":9}]},{"type":"safe","from":"A","amount":0.2},{"type":"safe","from":"B","amount":0.8,"cap":8}]
+    say: The company starts with 9m shares, held by Founders.
+    why: Gets 9m of the 9m shares, which is 100%.
+    Shares in all, 9.0m: Add them up. Only the parts matter, so the number itself can be anything.  [9m = 9m]
+    say: A puts in $200,000 and gets no shares yet.
+    why: No shares are made yet, and there is no cap, so nobody can say how many it will be.
+    Shares today, 0.0m: There is no cap, so the number of shares depends on the next round alone.
+    say: B puts in $800,000 and gets no shares yet. At the $8m cap that is 10% of the company before the next round.
+    why: Still holds 9m shares. Counting the SAFEs and notes that have a cap, 100% is really 90%. The ones without a cap will take something as well.
+    Promised, 10.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.8m / $8m = 10%]
 
   [{"type":"found","holders":[{"name":"Founders","shares":8}],"pool":2},{"type":"grant","to":"Engineer","shares":2,"strike":0.5,"vesting":{"months":12}}]
     why: Gets options on 2m shares at $0.50, or 20% of the company. All of it is earned after 12 months, and nothing before.
@@ -113,6 +134,12 @@
   [{"type":"found","holders":[{"name":"Founders","shares":9}]},{"type":"safe","from":"Open","amount":0.3,"mfn":true},{"type":"safe","from":"Late","amount":0.6}]
     say: Open puts in $300,000 and gets no shares yet. It can take over the terms of any SAFE or note that comes later.
     (8 more like those above)
+
+  [{"type":"found","holders":[{"shares":8,"name":"Ana"}],"pool":2},{"type":"grant","to":"Engineer","shares":0.2,"strike":0.5},{"type":"leave","who":"Engineer"}]
+    why: Gives options on 200,000 shares to Engineer and has 1.8m left.
+    say: Engineer leaves with nothing. All 200,000 options go back to the pool.
+    why: Gets back 200,000 shares that were never earned.
+    (20 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":10}]},{"type":"round","name":"Series A","amount":9,"pre":30,"lead":"New investor","pool":{"size":0.1}}]
     Added to the pool, 1.5m: The new investor wants 10% of the company set aside after the round.
@@ -131,14 +158,6 @@
   [{"type":"found","holders":[{"name":"You","shares":9}]},{"type":"safe","from":"Angel","amount":0.5,"cap":5},{"type":"round","name":"Series A","amount":5,"pre":5}]
     why: The $500,000 turns into 1m shares at the price of the round, $0.50. The cap gives the same price. The cap is post-money, so that is 10% of the company before the new money. After the round it owns 5%.
     (22 more like those above)
-
-  [{"type":"found","holders":[{"name":"Founders","shares":8}],"pool":2},{"type":"grant","to":"Engineer","shares":0.2,"strike":0.5},{"type":"leave","who":"Engineer"}]
-    why: Gives options on 200,000 shares to Engineer and has 1.8m left.
-    say: Engineer leaves with nothing. All 200,000 options go back to the pool.
-    why: Gets back 200,000 shares that were never earned.
-    why: Keeps nothing. None of the 200,000 shares had been earned yet.
-    Earned, 0.0m: They leave before the cliff, so nothing is earned.
-    (18 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":10}]},{"type":"round","name":"Seed","amount":3,"pre":9,"lead":"Investor","pool":{"size":0.2,"when":"after"}}]
     say: The company sells 25% of itself for $3m, at $0.90 a share. It is worth $9m before the money and $12m after it. The pool is made after that, so in the end the new shares are 20% of the company.
@@ -163,6 +182,14 @@
     why: The $1m and $133,333 of interest turn into 1.7m shares at $0.667, because the $6m cap gives a lower price than the round. After the round it owns 13.24%.
     (19 more like those above)
 
+  [{"type":"found","holders":[{"name":"Ana","shares":9}]},{"type":"note","from":"Angel","amount":0.5,"rate":0.06,"cap":5},{"type":"note","from":"Angel","amount":0.5,"rate":0.06,"cap":10}]
+    say: Angel puts in $500,000 and gets no shares yet. At the $10m cap that would be 4.35% of the company today. With what Angel has already, that would make 13.04%.
+    (8 more like those above)
+
+  [{"type":"found","holders":[{"name":"Ana","shares":8}],"pool":2},{"type":"grant","to":"Engineer","shares":2,"strike":0.5},{"type":"round","name":"Seed","amount":1,"pre":9,"lead":"Fund"}]
+    why: It is used up, and nobody has asked for a new one.
+    (26 more like those above)
+
   [{"type":"found","holders":[{"name":"Founders","shares":9}]},{"type":"safe","from":"Angel","amount":0.5,"proRata":true},{"type":"round","name":"Series A","amount":4,"pre":20,"lead":"Fund"}]
     why: The $500,000 turns into 230,769 shares at the price of the round, $2.17. Puts in $100,000 more to keep its part of the company. After the round it owns 2.5%.
     (20 more like those above)
@@ -178,12 +205,6 @@
 
   [{"type":"found","holders":[{"name":"Founders","shares":0.8}]},{"type":"safe","from":"A","amount":0.5},{"type":"safe","from":"B","amount":0.4},{"type":"round","name":"Series A","amount":4,"pre":9}]
     name: Series A (SAFE)
-    say: The company starts with 800,000 shares, held by Founders.
-    why: Gets 800,000 of the 800,000 shares, which is 100%.
-    Shares in all, 0.8m: Add them up. Only the parts matter, so the number itself can be anything.  [0.8m = 0.8m]
-    say: A puts in $500,000 and gets no shares yet.
-    why: No shares are made yet, and there is no cap, so nobody can say how many it will be.
-    Shares today, 0.0m: There is no cap, so the number of shares depends on the next round alone.
     say: The company sells 30.77% of itself for $4m, at $10.13 a share. It is worth $9m before the money and $13m after it.
     why: Still holds 800,000 shares. There are 1.28m in all and there were 800,000, so 100% becomes 62.31%.
     why: The $500,000 turns into 49,383 shares at the price of the round, $10.13. After the round it owns 3.85%.
@@ -193,7 +214,7 @@
     Price of a share, $10.13: Divide the value before the money by those shares.  [$9m / 0.8889m = $10.125]
     New shares, 0.4m: Divide the money by the price.  [$4m / $10.125 = 0.3951m]
     What the new money buys, 30.8%: Divide the money by the value after it.  [$4m / ($9m + $4m) = 30.77%]
-    (14 more like those above)
+    (20 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":7}]},{"type":"round","name":"Seed","amount":6,"price":4,"lead":"Earlier"},{"type":"round","name":"Series A","amount":5,"price":2,"lead":"New"}]
     Shares today, 7.0m: Count everything: founders, options, the pool, and earlier investors.
@@ -219,7 +240,7 @@
     (18 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":8}]},{"type":"round","name":"Series A","amount":10,"price":5,"lead":"A fund"},{"type":"round","name":"Series B","amount":5,"pre":20,"lead":"B fund"}]
-    A fund: price at which it converts, $4.37: Take the old price. Multiply by the shares there would be if the new money had paid that old price, and divide by the shares there really are. The unused pool is left out.  [$5.00 * (10m + 1m) / (10m + 2.5714m) = $4.375]
+    A fund: price at which it converts, $4.38: Take the old price. Multiply by the shares there would be if the new money had paid that old price, and divide by the shares there really are. The unused pool is left out.  [$5.00 * (10m + 1m) / (10m + 2.5714m) = $4.375]
     (26 more like those above)
 
   [{"type":"found","holders":[{"name":"Ana","shares":2}]},{"type":"safe","from":"Angel 1","amount":0.3,"proRata":true},{"type":"round","name":"Series A","amount":6,"pre":30,"lead":"Fund","pool":{"size":0.2}}]
@@ -238,10 +259,8 @@
     why: Gives options on 300,000 shares to Staff and has 500,000 left.
     why: Gets options on 300,000 shares at $0.00, or 3.06% of the company. Nothing is earned for 12 months, and all of it after 48.
     Part of the company, 3.1%: Count every share, the pool included.  [0.3m / 9.8m = 3.06%]
-    say: A puts in $200,000 and gets no shares yet. At the $4m cap it is owed 5% of the company before the next round.
     why: Still holds 9m shares. Counting every SAFE and note at its cap, 91.84% is really 87.24%.
-    Promised, 5.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.2m / $4m = 5%]
-    (17 more like those above)
+    (19 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":7}]},{"type":"round","name":"Seed","amount":6,"price":4,"lead":"Earlier","protection":"ratchet"},{"type":"round","name":"Series A","amount":5,"price":2,"lead":"New"}]
     why: A full ratchet lowers the price at which its Seed shares convert from $4.00 to $2.00, which adds 1.5m shares. In all, 17.65% becomes 24%.
@@ -267,7 +286,7 @@
     (25 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":8}]},{"type":"safe","from":"A","amount":0.5,"cap":6},{"type":"safe","from":"B","amount":0.4,"cap":5,"capOn":"pre"},{"type":"round","name":"Series A","amount":4,"pre":9,"pool":{"size":0.1}}]
-    say: B puts in $400,000 and gets no shares yet. At the $5m cap it would be 6.79% of the company today.
+    say: B puts in $400,000 and gets no shares yet. At the $5m cap that would be 6.79% of the company today.
     Promised at the cap, 7.4%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.4m / ($5m + $0.4m) = 7.41%]
     why: The $500,000 turns into 797,201 shares at $0.627, because the $6m cap gives a lower price than the round. The cap is post-money, so that is 8.33% of the company before the new money and the larger pool. After the round it owns 4.94%.
     why: Grows by 1.62m shares, so that 10% of the company is still to be given out after the round. It counts in the price, so it comes out of those who were there before.
@@ -296,7 +315,7 @@
     why: A full ratchet lowers the price at which its Series A (note) shares convert from $6.53 to $3.20, which adds 127,551 shares. In all, 1.6% becomes 2.05%.
     (50 more like those above)
 
-  [{"type":"found","holders":[{"name":"Founders","shares":9}],"pool":0.75},{"type":"grant","to":"Promised","shares":0.35,"strike":0.01},{"type":"safe","from":"A","amount":0.2,"cap":4},{"type":"safe","from":"B","amount":0.8,"cap":8},{"type":"round","name":"Series A","amount":2,"pre":8.8,"lead":"C","pool":{"size":0.1}}]
+  [{"type":"found","holders":[{"name":"Founders","shares":9}],"pool":0.75},{"type":"grant","to":"Promised","shares":0.35,"strike":0.01},{"type":"safe","from":"A","amount":0.2,"cap":4},{"type":"safe","from":"B","amount":0.8,"cap":8},{"type":"round","amount":2,"pre":8.8,"lead":"C","pool":{"size":0.1},"name":"Seed"}]
     say: The company starts with 9.75m shares, held by Founders and an option pool.
     why: Gets 9m of the 9.75m shares, which is 92.31%.
     Shares in all, 9.8m: Add them up. Only the parts matter, so the number itself can be anything.  [9m + 0.75m = 9.75m]
@@ -304,7 +323,7 @@
     why: Nothing changes. The shares come out of the pool, which was counted already.
     why: Gets options on 350,000 shares at $0.01, or 3.59% of the company. Nothing is earned for 12 months, and all of it after 48.
     Part of the company, 3.6%: Count every share, the pool included.  [0.35m / 9.75m = 3.59%]
-    say: A puts in $200,000 and gets no shares yet. At the $4m cap it is owed 5% of the company before the next round.
+    say: A puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round.
     why: Still holds 9m shares. Counting every SAFE and note at its cap, 92.31% is really 87.69%.
     Promised, 5.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.2m / $4m = 5%]
     say: The company sells 18.52% of itself for $2m, at $0.697 a share. It is worth $8.8m before the money and $10.8m after it.
@@ -318,10 +337,10 @@
     Added to the pool, 1.1m: The new investor wants 10% of the company set aside after the round.
     Price of a share, $0.70: Divide the value before the money by those shares.  [$8.8m / 12.6195m = $0.6973]
     New shares, 2.9m: Divide the money by the price.  [$2m / $0.6973 = 2.8681m]
-    (30 more like those above)
+    (26 more like those above)
 
   [{"type":"found","holders":[{"name":"Founders","shares":9}],"pool":0.8},{"type":"grant","to":"Promised","shares":0.3,"strike":0.01},{"type":"safe","from":"A","amount":0.2,"cap":4,"capOn":"pre"},{"type":"safe","from":"B","amount":0.8},{"type":"round","name":"Series A","amount":5,"pre":20,"lead":"Others","others":[{"name":"C","amount":4}]}]
-    say: A puts in $200,000 and gets no shares yet. At the $4m cap it would be 4.76% of the company today.
+    say: A puts in $200,000 and gets no shares yet. At the $4m cap that would be 4.76% of the company today.
     Promised at the cap, 4.8%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.2m / ($4m + $0.2m) = 4.76%]
     why: No shares are made yet, and there is no cap, so nobody can say how many it will be.
     Shares today, 0.0m: There is no cap, so the number of shares depends on the next round alone.
@@ -330,9 +349,21 @@
 == startup/captable.applyEvent
 
   {"month":20,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":5,"vesting":{"start":0}}]}, {"type":"leave","who":"Ana"}
-    say: Ana leaves with 2.08m of 5m shares. The company buys back the other 2.92m shares, so everybody else owns a larger part.
+    say: Ana leaves with 2.08m of 5m shares. The company buys back the other 2.92m shares.
     why: Keeps 2.08m of 5m shares, which is what has been earned so far.
     Earned, 2.1m: That is 41.67% of what they were given.  [5m * 41.67% = 2.0833m]
+
+  {"month":20,"stakes":[{"holder":"First engineer","kind":"options","shares":0.2,"vesting":{"start":4},"name":"Common"}]}, {"type":"leave","who":"First engineer"}
+    say: First engineer leaves with options on 66,667 of 200,000 shares. Options usually have to be used within about 90 days of leaving. The other 133,333 options go back to the pool.
+    holder: Option pool
+    why: Keeps options on 66,667 of 200,000 shares, which is what has been earned so far. Options usually have to be used within about 90 days of leaving.
+    why: Gets back 133,333 shares that were never earned.
+    (7 more like those above)
+
+  {"month":20,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":5,"vesting":{"start":0}},{"holder":"Ben","kind":"common","name":"Common","shares":4}]}, {"type":"leave","who":"Ana"}
+    say: Ana leaves with 2.08m of 5m shares. The company buys back the other 2.92m shares, so everybody else owns a larger part.
+    why: Still holds 4m shares. There are 6.08m in all and there were 9m, so 44.44% becomes 65.75%.
+    (2 more like those above)
 
   {"month":0,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":6},{"holder":"Ben","kind":"common","name":"Common","shares":4}]}, {"type":"sell","from":"Ana","to":"Fund","shares":1,"price":2}
     say: Ana sells 1m old shares to Fund for $2m. The company gets no cash and nobody else is diluted.
@@ -341,19 +372,17 @@
     why: Pays $2m for 1m old shares.
     Paid to the seller, $2.0m: The company gets nothing. The money goes to the person who sold.  [1m * $2.00 = $2m]
 
-  {"month":0,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":5},{"holder":"Ben","kind":"common","name":"Common","shares":5,"vesting":{"start":0,"cliff":12}}]}, {"type":"leave","who":"Ben"}
+  {"month":0,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":5},{"holder":"Ben","kind":"common","name":"Common","shares":5,"vesting":{"start":0,"cliff":10}}]}, {"type":"leave","who":"Ben"}
     say: Ben leaves with nothing. The company buys back all 5m shares, so everybody else owns a larger part.
-    why: Still holds 5m shares. There are 5m in all and there were 10m, so 50% becomes 100%.
     why: Keeps nothing. None of the 5m shares had been earned yet.
     Earned, 0.0m: They leave before the cliff, so nothing is earned.
+    (1 more like those above)
 
   {"month":20,"stakes":[{"holder":"Ana","kind":"common","name":"Common","shares":5},{"holder":"First engineer","kind":"options","name":"Options","shares":0.2,"vesting":{"start":4}}]}, {"type":"leave","who":"First engineer"}
     say: First engineer leaves with options on 66,667 of 200,000 shares. Options usually have to be used within about 90 days of leaving. The other 133,333 options go back to the pool.
-    holder: Option pool
     why: Nothing changes.
     why: Keeps options on 66,667 of 200,000 shares, which is what has been earned so far. Options usually have to be used within about 90 days of leaving.
-    why: Gets back 133,333 shares that were never earned.
-    (7 more like those above)
+    (9 more like those above)
 
 == startup/captable.asConverted
 
@@ -368,16 +397,16 @@
   [{"holder":"Staff","name":"Options","kind":"options","strike":2}]
     say: Above $0m a share gets more than $2.00, so Staff will use the options.
 
+  [{"holder":"Angel","name":"SAFE","kind":"safe","money":0.5,"discount":0.2}]
+    say: Up to $0.5m the investors are getting their money back.
+    say: Up to $0.625m the rest goes to SAFEs with a discount. Above that, common stock starts to get something.
+
   [{"holder":"Founders","name":"Common","kind":"common"},{"holder":"Angel","name":"SAFE","kind":"safe","money":0.5}]
     say: Up to $0.5m everything goes to the investors. Above that, common stock starts to get something.
 
   [{"holder":"Founders","name":"Common","kind":"common"},{"holder":"Angel","name":"SAFE","kind":"safe","money":0.5,"valuationCap":10}]
     say: Above $0.5m, Angel does better as common stock, at its cap.
     (1 more like those above)
-
-  [{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"Angel","name":"SAFE","kind":"safe","money":0.5,"discount":0.2}]
-    say: Up to $0.5m the investors are getting their money back.
-    say: Up to $0.625m the rest goes to SAFEs with a discount. Above that, common stock starts to get something.
 
   [{"holder":"Founder","name":"Common","kind":"common","shares":8},{"holder":"VC","name":"Series A","kind":"preferred","shares":3,"money":10,"participating":true,"cap":3}]
     say: From $83.3m on, VC has all its cap allows, $30m.
@@ -388,8 +417,17 @@
     say: Up to $1m everything goes to the investors. Above that, common stock starts to get something.
     say: Above $1m, B does better as common stock, at its cap.
 
+  [{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]
+    say: Above $91m, Alder’s Series A does better as common stock.
+    (1 more like those above)
+
   [{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"A","name":"Series A","kind":"preferred","money":10},{"holder":"B","name":"Series B","kind":"preferred","shares":2,"money":30}]
     say: Above $130m, B does better as common stock.
+    (1 more like those above)
+
+  [{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Birch","name":"SAFE","kind":"safe","money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","money":2.5,"discount":0.2}]
+    say: Above $3.5m, Birch does better at its cap, before common stock gets anything.
+    say: Up to $4.167m the rest goes to SAFEs with a discount or a cap. Above that, common stock starts to get something.
     (1 more like those above)
 
   [{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":3},{"holder":"A","name":"Series A","kind":"preferred","money":8},{"holder":"B","name":"Series B","kind":"preferred","shares":2,"money":20,"participating":true,"cap":2}]
@@ -441,19 +479,30 @@
     Left to share, $7.0m: Nobody takes a preference, so all of it is shared.
     For each share, $1.75: Divide by every share that takes part.  [$7m / 4m = $1.75]
 
-  {"value":1,"debt":2,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":9}]}
+  {"value":1,"debt":2,"holdings":[{"kind":"common","shares":9,"holder":"Ana","name":"Common"}]}
     For the owners, $0.0m: Debt takes all of it.
     Left to share, $0.0m: Nothing is left after debt.
     (2 more like those above)
 
-  {"value":40,"debt":2,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8}]}
-    say: After $2m of debt, the owners share $38m. Common stock gets all of it.
-    For the owners, $38.0m: Lenders and advisers are paid before any owner.  [$40m - $2m = $38m]
+  {"value":3,"holdings":[{"holder":"Lender","name":"Note","kind":"note","shares":0,"money":0.5}]}
+    say: The owners share $3m. Lender takes its money back.
+    why: Takes its money back, $500,000.
+    Lender, off the top, $0.5m: Takes its money back, $500,000.  [1x * $0.5m = $0.5m]
+    Left to share, $2.5m: Take those amounts off what the owners share.  [$3m - $0.5m = $2.5m]
+
+  {"value":6,"costs":0.5,"holdings":[{"kind":"common","shares":4,"holder":"Ana","name":"Common"}]}
+    say: After $500,000 of costs, the owners share $5.5m. Common stock gets all of it.
+    For the owners, $5.5m: Lenders and advisers are paid before any owner.  [$6m - $0.5m = $5.5m]
     (3 more like those above)
 
-  {"value":1,"costs":0.5,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8}]}
-    say: After $500,000 of costs, the owners share $500,000. Common stock gets all of it.
+  {"value":40,"debt":2,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8}]}
+    say: After $2m of debt, the owners share $38m. Common stock gets all of it.
     (4 more like those above)
+
+  {"value":10,"debt":10,"costs":0.3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9}]}
+    For the owners, $0.0m: Debt and costs take all of it.
+    Left to share, $0.0m: Nothing is left after debt and costs.
+    (2 more like those above)
 
   {"value":6,"debt":2,"costs":0.5,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":4}]}
     say: After $2.5m of debt and costs, the owners share $3.5m. Common stock gets all of it.
@@ -462,8 +511,7 @@
   {"value":10,"holdings":[{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"discount":0.2}]}
     say: The owners share $10m. Angel uses its discount.
     why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000.
-    Angel, off the top, $0.6m: Its 20% discount buys shares worth $625,000. Its money back would be $500,000.  [$0.5m / (1 - 20%) = $0.625m]
-    Left to share, $9.4m: Take those amounts off what the owners share.  [$10m - $0.625m = $9.375m]
+    (2 more like those above)
 
   {"value":5,"debt":8,"holdings":[{"holder":"Fund","name":"Series A","kind":"preferred","shares":10,"money":10}]}
     why: Others are paid first, and nothing is left for this one.
@@ -485,6 +533,15 @@
     why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000. At its cap it would get $0m.
     (3 more like those above)
 
+  {"value":3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Fund","name":"Preferred","kind":"preferred","shares":1,"money":2}]}
+    say: The owners share $3m. Fund takes its preference. Common stock gets $1m, or 33.33%.
+    why: Takes its money back, $2m. As common stock it would get $300,000.
+    (4 more like those above)
+
+  {"value":4,"holdings":[{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":0.5}]}
+    say: The owners share $4m. Angel and Birch take their money back.
+    (5 more like those above)
+
   {"value":10,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":2}]}
     why: A share gets $1.25 and using an option costs $2.00, so nobody uses them.
     (4 more like those above)
@@ -499,11 +556,6 @@
     say: The owners share $8m. That is less than the investors are owed, so common stock gets nothing.
     why: There is less than all the investors are owed. This one is owed $10m and gets $8m.
     (4 more like those above)
-
-  {"value":30,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":30},{"holder":"Fund","name":"Series A","kind":"preferred","shares":10,"money":10}]}
-    say: The owners share $30m. Fund takes its preference. Common stock gets $20m, or 66.67%.
-    why: Takes its money back, $10m. As common stock it would get $7.5m.
-    (5 more like those above)
 
   {"value":60,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":30},{"holder":"Fund","name":"Series A","kind":"preferred","shares":10,"money":10}]}
     say: The owners share $60m. Fund does better as common stock. The other common stock gets $45m, or 75%.
@@ -524,29 +576,33 @@
     why: A share gets nothing, so nobody uses them.
     (4 more like those above)
 
-  {"value":20,"holdings":[{"holder":"Founders","name":"Common","shares":10,"kind":"common"},{"holder":"SAFE","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":8}]}
-    why: Turning into 1.43m common shares at its cap pays $2.5m. Taking its money back would pay $1m.
-    (4 more like those above)
+  {"value":5,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5}]}
+    say: The owners share $5m. For Angel, turning into common stock pays exactly as much as taking its money back. The other common stock gets $4.5m, or 90%.
+    why: Turning into 1m common shares at its cap pays $500,000. Taking its money back would pay $500,000.
+    (3 more like those above)
+
+  {"value":5,"holdings":[{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
+    Alder’s Seed, off the top, $0.5m: There is less than all the investors are owed. This one is owed $1m and gets $454,545.
+    (6 more like those above)
 
   {"value":30,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":30},{"holder":"Fund","name":"Series A","kind":"preferred","shares":10,"money":10,"multiple":2}]}
     why: Takes 2x its money, $20m. As common stock it would get $7.5m.
     (6 more like those above)
 
-  {"value":30,"holdings":[{"holder":"Team","name":"Common","kind":"common","shares":9},{"holder":"Investor","name":"Preferred","kind":"preferred","shares":6,"money":6,"participating":true}]}
-    why: Takes its $6m first, and then $9.6m more as if it held common stock.
-    (5 more like those above)
-
-  {"value":3,"holdings":[{"holder":"Common","name":"Common","kind":"common","shares":90},{"holder":"Investor","name":"Preferred","kind":"preferred","shares":10,"money":2,"participating":true}]}
-    say: The owners share $3m. Investor takes its preference. Common stock gets $900,000, or 30%.
-    (5 more like those above)
-
-  {"value":8,"holdings":[{"holder":"Founders","name":"Common","shares":9,"kind":"common"},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5,"discount":0.2}]}
-    why: Turning into 1m common shares at its cap pays $800,000. Its discount would pay $625,000.
+  {"value":3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Fund","name":"Preferred","kind":"preferred","shares":1,"money":2,"participating":true}]}
+    say: The owners share $3m. Fund takes its preference and shares in the rest. Common stock gets $900,000, or 30%.
+    why: Takes its $2m first, and then $100,000 more as if it held common stock.
     (4 more like those above)
 
-  {"value":60,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":30},{"holder":"Fund","name":"Series A","kind":"preferred","shares":10,"money":10,"participating":true,"cap":2}]}
-    why: Takes its $10m first and shares in the rest, but stops at 2x its money, which is $20m.
-    (6 more like those above)
+  {"value":6.25,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5,"discount":0.2}]}
+    say: The owners share $6.25m. For Angel, turning into common stock pays exactly as much as using its discount. The other common stock gets $5.6m, or 90%.
+    why: Turning into 1m common shares at its cap pays $625,000. Its discount would pay $625,000.
+    (3 more like those above)
+
+  {"value":20,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Fund","name":"Preferred","kind":"preferred","shares":1,"money":2,"participating":true,"cap":1.5}]}
+    say: The owners share $20m. Fund takes its preference and shares in the rest, up to 1.5x its money. Common stock gets $17m, or 85%.
+    why: Takes its $2m first and shares in the rest, but stops at 1.5x its money, which is $3m.
+    (4 more like those above)
 
   {"value":6,"holdings":[{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"discount":0.2},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"discount":0.1}]}
     say: The owners share $6m. Angel and Second angel use their discount.
@@ -560,6 +616,14 @@
     For each share, $354.29: Divide by every share that takes part.  [$400m / 1.129m = $354.2857]
     (3 more like those above)
 
+  {"value":10,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
+    say: The owners share $10m. Alder takes its preference. Common stock and options get $6m, or 60%.
+    (6 more like those above)
+
+  {"value":30,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
+    say: The owners share $30m. Alder does better as common stock. The other common stock and the options get $23.3m, or 77.78%.
+    (5 more like those above)
+
   {"value":40,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Staff","name":"Options","kind":"options","shares":1},{"holder":"A","name":"Series A","kind":"preferred","shares":1,"money":6}]}
     say: The owners share $40m. A takes its preference. Common stock and options get $34m, or 85%.
     why: 8m shares at $3.78 each.
@@ -568,8 +632,9 @@
     Left to share, $34.0m: Take those amounts off what the owners share.  [$40m - $6m = $34m]
     (3 more like those above)
 
-  {"value":100,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":10},{"holder":"Staff","name":"Options","kind":"options","shares":0.9},{"holder":"Fund 1","name":"Series A","kind":"preferred","shares":2,"money":5}]}
-    say: The owners share $100m. Fund 1 does better as common stock. The other common stock and the options get $84.5m, or 84.5%.
+  {"value":40,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
+    say: The owners share $40m. Alder’s Series A takes its preference. Alder’s Seed does better as common stock. The other common stock gets $26.7m, or 66.67%.
+    Alder’s Series A, off the top, $10.0m: Takes its money back, $10m. As common stock it would get $4m.  [1x * $10m = $10m]
     (6 more like those above)
 
   {"value":30,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":10},{"holder":"B","name":"Series B","kind":"preferred","shares":2,"money":30}]}
@@ -595,13 +660,14 @@
     Left to share, $200.0m: Nobody takes a preference, so all of it is shared.
     (6 more like those above)
 
-  {"value":20,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund 1","name":"Series A","kind":"preferred","shares":3,"money":10},{"holder":"Angel 1","name":"SAFE","kind":"safe","shares":0,"money":2}]}
-    say: The owners share $20m. Fund 1 and Angel 1 take their preference. Common stock gets $8m, or 40%.
-    (8 more like those above)
-
-  {"value":7,"debt":2,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8}]}
-    say: After $2m of debt, the owners share $5m. Second angel takes its preference. Common stock and options get $4.2m, or 84%.
+  {"value":80,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":10},{"holder":"Fund 1","name":"Series A","kind":"preferred","shares":2,"money":20},{"holder":"Fund 2","name":"Series B","kind":"preferred","shares":0.5,"money":10}]}
+    say: The owners share $80m. Fund 1 and Fund 2 take their preference. Common stock gets $50m, or 62.5%.
     (9 more like those above)
+
+  {"value":9,"holdings":[{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
+    why: Takes its money back, $5.5m. As common stock it would get $4.9m.
+    why: Its 20% discount buys shares worth $3.1m, and only $2.5m is there for it. Its money back would be $2.5m.
+    (6 more like those above)
 
   {"value":20,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Series A","kind":"preferred","shares":2,"money":5},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":10}]}
     why: Turning into 421,053 common shares at its cap pays $750,000. Taking its money back would pay $500,000. The cap leaves out preferred shares whose holders take their preference.
@@ -611,8 +677,12 @@
     say: The owners share $30m. Fund and Angel do better as common stock. The other common stock gets $22.8m, or 76%.
     (6 more like those above)
 
+  {"value":5,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5}]}
+    say: The owners share $5m. For Angel and Birch, turning into common stock pays exactly as much as taking their money back. The other common stock gets $4m, or 80%.
+    (5 more like those above)
+
   {"value":13,"holdings":[{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":4},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":8,"participating":true},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5}]}
-    say: The owners share $13m. A, B, and Angel take their preference.
+    say: The owners share $13m. A takes its preference. B takes its preference and shares in the rest. Angel takes its money back.
     why: Takes its money back, $4m. As common stock it would get $3m.
     why: Takes its $8m first, and then $500,000 more as if it held common stock.
     (8 more like those above)
@@ -622,14 +692,34 @@
     why: Its 10% discount buys shares worth $888,889. Its money back would be $800,000.
     (9 more like those above)
 
+  {"value":90,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":3},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":8,"participating":true,"cap":2}]}
+    say: The owners share $90m. B takes its preference and shares in the rest, up to 2x its money. A does better as common stock. The other common stock gets $55.5m, or 61.67%.
+    why: Takes its $8m first and shares in the rest, but stops at 2x its money, which is $16m.
+    (7 more like those above)
+
+  {"value":9.6,"holdings":[{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":3,"discount":0.2}]}
+    say: The owners share $9.6m. Fund takes its preference. Cedar uses its discount. Birch does better at its cap.
+    why: Its cap pays $1.03m. Taking its money back would pay $1m. The cap leaves out preferred shares whose holders take their preference.
+    (5 more like those above)
+
   {"value":20,"holdings":[{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":2},{"holder":"B","name":"Series B","kind":"preferred","shares":3,"money":13},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":8,"discount":0.2}]}
     say: The owners share $20m. B takes its preference. Angel uses its discount. A does better as common stock.
     why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000. At its cap it would get $437,500.
     (8 more like those above)
 
-  {"value":94.2304025296367,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":3},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":8,"participating":true,"cap":2}]}
-    why: Takes its $8m first and shares in the rest, but stops at 2x its money, which is $16m.
-    (8 more like those above)
+  {"value":20,"holdings":[{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":5},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"discount":0.2},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"discount":0.1}]}
+    say: The owners share $20m. Angel and Second angel use their discount. A does better as common stock.
+    why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000.
+    (9 more like those above)
+
+  {"value":40,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"First","name":"Seed","kind":"preferred","shares":1,"money":2,"participating":true,"cap":2},{"holder":"Second","name":"Series A","kind":"preferred","shares":1,"money":2,"participating":true}]}
+    why: Takes its $2m first and shares in the rest, but stops at 2x its money, which is $4m.
+    why: Takes its $2m first, and then $3.8m more as if it held common stock.
+    (7 more like those above)
+
+  {"value":100,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":9},{"holder":"Fund 1","name":"Series A","kind":"preferred","shares":2,"money":6,"participating":true},{"holder":"Fund 2","name":"Series B","kind":"preferred","shares":3,"money":10,"participating":true}]}
+    say: The owners share $100m. Fund 1 and Fund 2 take their preference and share in the rest. Common stock gets $54m, or 54%.
+    (9 more like those above)
 
   {"value":22.8,"holdings":[{"holder":"Staff","name":"Options","kind":"options","shares":1},{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":4},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":18},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"discount":0.1}]}
     say: The owners share $22.8m. A and B take their preference. Second angel uses its discount. Common stock gets nothing.
@@ -641,14 +731,14 @@
     why: Turning into 774,194 common shares at its cap pays $1m. Taking its money back would pay $800,000. The cap leaves out preferred shares whose holders take their preference.
     (12 more like those above)
 
+  {"value":10,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
+    say: The owners share $10m. Fund takes its preference. Cedar uses its discount. Birch does better as common stock. The other common stock gets $250,000, or 2.5%.
+    (8 more like those above)
+
   {"value":24.000001,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":9},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":3},{"holder":"A","name":"Series A","kind":"preferred","shares":3,"money":8},{"holder":"B","name":"Series B","kind":"preferred","shares":2,"money":16,"participating":true}]}
     why: A share gets $0.00 and using an option costs $3.00, so nobody uses them.
     why: Takes its $16m first, and then $0m more as if it held common stock.
     (9 more like those above)
-
-  {"value":20,"holdings":[{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":5},{"holder":"B","name":"Series B","kind":"preferred","shares":3,"money":10,"participating":true},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"discount":0.2},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"discount":0.1}]}
-    say: The owners share $20m. A and B take their preference. Angel and Second angel use their discount.
-    (14 more like those above)
 
   {"value":400,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":3},{"holder":"A","name":"Series A","kind":"preferred","shares":2,"money":4},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":8},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":9}]}
     say: The owners share $400m. A, B, and Angel do better as common stock. The other common stock and the options get $263.4m, or 65.86%.
@@ -659,14 +749,30 @@
     say: The owners share $400m. A, B, Angel, and Second angel do better as common stock. The other common stock gets $221.4m, or 55.34%.
     (11 more like those above)
 
+  {"value":45.94117747058823,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":7},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":1},{"holder":"A","name":"Series A","kind":"preferred","shares":1.5,"money":4},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":18,"participating":true},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"discount":0.15}]}
+    say: The owners share $45.9m. B takes its preference and shares in the rest. Second angel uses its discount. For A, turning into common stock pays exactly as much as keeping its preference. The other common stock and the options get $20.3m, or 44.26%.
+    (13 more like those above)
+
+  {"value":23.03328274056606,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":7.5},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":3},{"holder":"A","name":"Series A","kind":"preferred","shares":1,"money":7.5},{"holder":"B","name":"Series B","kind":"preferred","shares":1,"money":8,"participating":true},{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"discount":0.2},{"holder":"Second angel","name":"SAFE","kind":"safe","shares":0,"money":0.8,"valuationCap":7,"discount":0.15}]}
+    say: The owners share $23m. A takes its preference. B takes its preference and shares in the rest. Angel uses its discount. For Second angel, turning into common stock pays exactly as much as using its discount. The other common stock gets $5.3m, or 22.86%.
+    (15 more like those above)
+
 == startup/fund.fundPlan
+
+  {"size":200,"companies":1}
+    say: Out of a $200m fund there is $160m to invest after $40m of fees. With 50% kept for later rounds, the one company gets a first check of $80m.
+    Fees, $40.0m: They pay for salaries and offices, and they come out of the fund.  [$200m * 2% * 10 = $40m]
+    Left to invest, $160.0m: Take the fees off the fund.  [$200m - $40m = $160m]
+    Kept for later rounds, $80.0m: This goes to the companies that are doing well, so that the fund is not diluted there.  [$160m * 50% = $80m]
+    First check, $80.0m: Divide the rest by the number of companies.  [($160m - $80m) / 1 = $80m]
 
   {"size":100,"companies":30}
     say: Out of a $100m fund there is $80m to invest after $20m of fees. With 50% kept for later rounds, each of the 30 companies gets a first check of $1.3m.
-    Fees, $20.0m: They pay for salaries and offices, and they come out of the fund.  [$100m * 2% * 10 = $20m]
-    Left to invest, $80.0m: Take the fees off the fund.  [$100m - $20m = $80m]
-    Kept for later rounds, $40.0m: This goes to the companies that are doing well, so that the fund is not diluted there.  [$80m * 50% = $40m]
-    First check, $1.3m: Divide the rest by the number of companies.  [($80m - $40m) / 30 = $1.3m]
+    (4 more like those above)
+
+  {"size":200,"companies":1,"reserves":0}
+    say: Out of a $200m fund there is $160m to invest after $40m of fees. The one company gets $160m.
+    (3 more like those above)
 
   {"size":890,"companies":20,"reserves":0}
     say: Out of an $890m fund there is $712m to invest after $178m of fees. Each of the 20 companies gets $35.6m.
@@ -717,9 +823,13 @@
 
 == startup/fund.simulateFund
 
+  {"companies":1}
+    say: In this simulation, before fees and carry, the fund in the middle returns 0.42x with 1 company. 15% of the funds return three times or more.
+    title: One typical fund, company by company
+
   {"companies":30}
     say: In this simulation, before fees and carry, the fund in the middle returns 1.94x with 30 companies, and its best company brings 34.82% of that. 30.6% of the funds return three times or more.
-    title: One typical fund, company by company
+    (1 more like those above)
 
 == startup/fund.winnersNeeded
 
@@ -730,13 +840,13 @@
     From each of them, $160.0m: Divide by 1.  [$160m / 1 = $160m]
     Times its money, 32.0x: Divide by the check.  [$160m / $5m = 32x]
 
-  {"size":200,"target":3,"check":2,"others":[{"companies":1,"multiple":0}],"winners":1}
-    say: 1 company returns nothing. The fund wants $600m back, so its one winner has to return $600m, or 300x the check.
+  {"size":90,"target":2,"check":6,"others":[{"companies":5,"multiple":1}],"winners":3}
+    say: The fund wants $180m back, so each of its 3 winners has to return $50m, or 8.33x the check.
+    From the ones that do not fail, $30.0m: Companies, times the check, times what each dollar came back as.  [5 * $6m * 1x = $30m]
     (4 more like those above)
 
-  {"size":90,"target":2,"check":6,"others":[{"companies":7,"multiple":0},{"companies":5,"multiple":1}],"winners":3}
-    say: 7 companies return nothing. The fund wants $180m back, so each of its 3 winners has to return $50m, or 8.33x the check.
-    From the ones that do not fail, $30.0m: Companies, times the check, times what each dollar came back as.  [5 * $6m * 1x = $30m]
+  {"size":200,"target":3,"check":2,"others":[{"companies":1,"multiple":0}],"winners":1}
+    say: 1 company returns nothing. The fund wants $600m back, so its one winner has to return $600m, or 300x the check.
     (4 more like those above)
 
 == startup/runway.burnMultiple
@@ -762,45 +872,76 @@
 
 == startup/runway.cutNowOrLater
 
+  {"cash":1,"burn":0.5,"less":0.5,"wait":[4]}
+    say: The money is gone before the cut comes in 4 months.
+    Cash after waiting 4 months, $0.0m: Every month of waiting costs a full month of burn.
+
+  {"cash":3,"burn":0.3,"less":0.1,"wait":[2]}
+    say: Wait 2 months, then cut $100,000 a month, and the money lasts 14 months in all.
+    Cash after waiting 2 months, $2.4m: Every month of waiting costs a full month of burn.  [$3m - 2 * $0.3m = $2.4m]
+    Months it lasts after the cut, 12.0: Divide by the smaller burn.  [$2.4m / ($0.3m - $0.1m) = 12]
+
   {"cash":1,"burn":0.1,"less":0.05,"wait":[1]}
     say: Wait 1 month, then cut $50,000 a month, and the money lasts 19 months in all.
     Cash after waiting 1 month, $0.9m: Every month of waiting costs a full month of burn.  [$1m - 1 * $0.1m = $0.9m]
-    Months it lasts after the cut, 18.0: Divide by the smaller burn.  [$0.9m / ($0.1m - $0.05m) = 18]
+    (1 more like those above)
 
   {"cash":3,"burn":0.3,"less":0.1,"wait":[0,4]}
     say: Cut $100,000 a month now and the money lasts 15 months. Wait 4 months with the cut and it lasts 13 months in all.
     Cash now, $3.0m: Nothing is lost yet.
-    Cash after waiting 4 months, $1.8m: Every month of waiting costs a full month of burn.  [$3m - 4 * $0.3m = $1.8m]
-    (2 more like those above)
+    (3 more like those above)
 
   {"cash":2,"burn":0.3,"less":0.3,"wait":[0,2]}
     say: Cut $300,000 a month now and the company stops losing money. Wait 2 months and that costs $600,000.
     (2 more like those above)
 
-  {"cash":0.8,"burn":0.3,"less":0.2,"wait":[0,9]}
-    say: Cut $200,000 a month now and the money lasts 8 months. Wait 9 months and the money is gone by then.
-    Cash after waiting 9 months, $0.0m: Every month of waiting costs a full month of burn.
-    (3 more like those above)
+  {"cash":1,"burn":0.5,"less":0.5,"wait":[0,4]}
+    say: Cut $500,000 a month now and the company stops losing money. Wait 4 months and the money is gone by then.
+    (2 more like those above)
+
+  {"cash":1,"burn":0.5,"less":0.6,"wait":[0,1]}
+    say: Cut $600,000 a month now and the company starts to make money. Wait 1 month and that costs $600,000.
+    (2 more like those above)
+
+  {"cash":3,"burn":0.3,"less":0.6,"wait":[1,3]}
+    say: Wait 1 month, then cut $600,000 a month, and the company starts to make money. Wait 3 months instead and that costs another $1.2m.
+    (2 more like those above)
 
 == startup/runway.forecast
 
   {"cash":1,"sales":10,"growth":-0.5,"costs":5}
-    say: It makes money at first, but starts to lose money in month 3. The money runs out in month 4.
+    say: It makes money or breaks even at first, but starts to lose money in month 3. The money runs out in month 4.
     Month 1, $5.0m: Sales less all costs. It makes money from the start.  [$10m - $5m = $5m]
     The most it is down in these months, $160.0m: Add up what every month brings in or loses. The total is lowest after month 36, and it still loses money then.
     Left after 36 months, ($159.0m): The money is gone in month 4, and the last month shown still has a loss, so at least this much is missing.  [$1m - $160m = -$159m]
     title: Cash left
 
+  {"cash":1,"sales":0.2,"growth":0,"costs":0.2}
+    say: Sales cover all costs from the first month, and nothing is left over.
+    Month 1, $0.0m: Sales less all costs. They are the same, so nothing is left over.  [$0.2m - $0.2m = $0m]
+    (1 more like those above)
+
   {"sales":0.2,"growth":0.1,"costs":0.1,"cash":1}
     say: It makes money from the first month.
     (2 more like those above)
 
+  {"cash":100,"sales":0.1,"growth":0,"costs":0.3}
+    say: After 36 months it still loses money, and $92.8m is left.
+    Month 1, ($0.2m): Sales less all costs. This is the net burn.  [$0.1m - $0.3m = -$0.2m]
+    Losses in the months shown, $7.2m: It loses money in every one of the 36 months. Add them up.
+    Left after 36 months, $92.8m: The last month shown still has a loss. If it goes on like this, it loses money for another 20 years, and the money lasts that long.  [$100m - $7.2m = $92.8m]
+    (1 more like those above)
+
+  {"cash":1.8,"sales":0.6,"growth":0,"costs":0.65}
+    say: After 36 months it still loses money, and nothing is left.
+    Left after 36 months, $0.0m: The last month shown still has a loss. Nothing is left to pay for the next one, so this is not enough.  [$1.8m - $1.8m = $0m]
+    (3 more like those above)
+
   {"cash":0.5,"sales":0.1,"growth":0.1,"costs":0.2}
     say: It makes money from month 9 on. Until then it loses $456,411 in all, and the least it ever has is $43,589.
-    Month 1, ($0.1m): Sales less all costs. This is the net burn.  [$0.1m - $0.2m = -$0.1m]
     Losses until it makes money, $0.5m: Add up the losses of the first 8 months. This is what it needs in all.
     To spare, $0.0m: The cash it has, less what it needs.  [$0.5m - $0.4564m = $0.0436m]
-    (1 more like those above)
+    (2 more like those above)
 
   {"cash":1,"sales":0.3,"growth":-0.02,"costs":0.2}
     say: It makes money at first, but starts to lose money in month 22. After 36 months it still does, and $1.6m is left.
@@ -811,32 +952,64 @@
     To spare, ($0.1m): The cash it has, less what it needs. It is short by this much.  [$0.5m - $0.5513m = -$0.0513m]
     (3 more like those above)
 
-  {"sales":0.1,"growth":0.1,"costs":0.5,"cash":1,"months":4}
-    Losses in the months shown, $1.5m: It loses money in every one of the 4 months. Add them up.
+  {"cash":1,"sales":0,"growth":0,"costs":0.1,"months":2}
+    Left after 2 months, $0.8m: The last month shown still has a loss. If it goes on like this, the money is gone in month 11.  [$1m - $0.2m = $0.8m]
     (4 more like those above)
 
-  {"sales":0.1,"growth":0.1,"costs":0.3,"cash":1,"months":4}
-    say: After 4 months it still loses money, and $264,100 is left.
-    Left after 4 months, $0.3m: The last month shown still has a loss, so nobody can say yet whether this is enough.  [$1m - $0.7359m = $0.2641m]
-    (3 more like those above)
+  {"cash":3,"sales":0.1,"growth":0.1,"costs":0.3,"months":4}
+    Left after 4 months, $2.3m: The last month shown still has a loss. If it goes on like this, month 13 has no loss any more, and the money lasts until then.  [$3m - $0.7359m = $2.264m]
+    (4 more like those above)
 
   {"cash":4,"sales":0.4,"growth":0.03,"costs":0.6,"months":1}
     say: After 1 month it still loses money, and $3.8m is left.
-    Left after 1 month, $3.8m: The last month shown still has a loss, so nobody can say yet whether this is enough.  [$4m - $0.2m = $3.8m]
+    Left after 1 month, $3.8m: The last month shown still has a loss. If it goes on like this, month 15 has no loss any more, and the money lasts until then.  [$4m - $0.2m = $3.8m]
     (2 more like those above)
+
+  {"cash":2,"sales":0.1,"growth":0,"costs":0.2,"change":{"month":4,"less":0.1}}
+    say: It breaks even from month 4 on. Until then it loses $300,000 in all, and the least it ever has is $1.7m.
+    Losses until it breaks even, $0.3m: Add up the losses of the first 3 months. This is what it needs in all.
+    (3 more like those above)
 
   {"cash":0.2,"sales":0.1,"growth":0.1,"costs":0.2,"raise":{"month":5,"amount":1}}
     To spare, $0.7m: The cash it has, less what it needs. But the cash is gone in month 3, before the new money comes in month 5.  [$0.2m + $1m - $0.4564m = $0.7436m]
     (4 more like those above)
 
-  {"cash":0.2,"sales":0.1,"growth":0.1,"costs":0.2,"hires":[{"month":12,"people":10,"each":0.02}]}
-    say: The money runs out in month 3. It would have made money from month 9, and lost money again from month 12.
-    Cash it needs in all, $0.6m: Add up what every month brings in or loses. The total is lowest after month 15.
+  {"cash":0.5,"sales":0.1,"growth":0,"costs":0.3,"raise":{"month":5,"amount":4},"months":8}
+    Left after 8 months, $2.9m: The last month shown still has a loss. And the cash is gone in month 3, before the new money comes in month 5.  [$0.5m + $4m - $1.6m = $2.9m]
+    (4 more like those above)
+
+  {"cash":1,"sales":0.3,"growth":0,"costs":0.2,"hires":[{"month":4,"people":5,"each":0.02}]}
+    say: It makes money in the first 3 months and breaks even after that.
+    (2 more like those above)
+
+  {"cash":1,"sales":0.3,"growth":0,"costs":0.2,"hires":[{"month":2,"people":5,"each":0.02}]}
+    say: It makes money in the first month and breaks even after that.
+    (2 more like those above)
+
+  {"cash":2,"sales":0.3,"growth":0.04,"costs":0.2,"hires":[{"month":6,"people":10,"each":0.02}]}
+    say: It makes money at first, but starts to lose money in month 6. From month 9 on it makes money, and it never has less than the $2m it starts with.
+    (2 more like those above)
+
+  {"cash":5,"sales":0.25,"growth":0.2,"costs":0.3,"hires":[{"month":5,"people":20,"each":0.05}]}
+    say: It makes money from month 3 on, but starts to lose money again in month 5. From month 11 on it makes money, and the least it ever has is $2.5m.
+    Cash it needs in all, $2.5m: Add up what every month brings in or loses. The total is lowest after month 10.
     (3 more like those above)
 
-  {"cash":2,"sales":0.3,"growth":0.04,"costs":0.2,"serving":0.2,"hires":[{"month":6,"people":10,"each":0.02}]}
-    say: It makes money at first, but starts to lose money in month 6. From month 15 on it makes money, and the least it ever has is $1.8m.
+  {"cash":0.2,"sales":0.1,"growth":0.1,"costs":0.2,"hires":[{"month":12,"people":10,"each":0.02}]}
+    say: The money runs out in month 3. It would have made money from month 9, and lost money again from month 12.
     (4 more like those above)
+
+  {"cash":1,"sales":0.2,"growth":0,"costs":0.2,"hires":[{"month":3,"people":5,"each":0.02}],"change":{"month":5,"less":0.1}}
+    say: It breaks even at first, but starts to lose money in month 3. From month 5 on it breaks even, and the least it ever has is $800,000.
+    (4 more like those above)
+
+  {"cash":1,"sales":0.3,"growth":0,"costs":0.2,"hires":[{"month":2,"people":5,"each":0.02}],"change":{"month":4,"less":0.1}}
+    say: It makes money or breaks even in every month.
+    (2 more like those above)
+
+  {"cash":0,"sales":0.3,"growth":0,"costs":0.2,"hires":[{"month":3,"people":10,"each":0.02}],"change":{"month":5,"less":0.2}}
+    say: It makes money at first, but starts to lose money in month 3. From month 5 on it makes money, and it never needs any cash of its own.
+    (2 more like those above)
 
 == startup/runway.runwayOf
 
@@ -885,16 +1058,56 @@
     say: There is only one group to look at so far.
     title: Part of each group still paying
 
+  [{"name":"Jan","active":[100]},{"name":"Feb","active":[100]}]
+    say: No two groups have a second month yet, so there is nothing to compare.
+    (1 more like those above)
+
+  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,60]}]
+    say: The newer groups stay as long as the older ones. In month 2, 60% are left.
+    (1 more like those above)
+
   [{"name":"Group 1","active":[100,70]},{"name":"Group 2","active":[95,70]}]
     say: In month 2, 70% of the first group were still paying, against 73.68% of the newest group. The newest one stays longer. If the next ones do too, the averages will get better.
     (1 more like those above)
 
-  [{"name":"January","active":[100,80]},{"name":"February","active":[200,100]}]
-    say: In month 2, 80% of the first group were still paying, against 50% of the newest group. The newest one leaves faster. If the next ones do too, the averages will get worse.
+  [{"name":"Group 1","active":[100,80]},{"name":"Group 2","active":[100,60]}]
+    say: In month 2, 80% of the first group were still paying, against 60% of the newest group. The newest one leaves faster. If the next ones do too, the averages will get worse.
     (1 more like those above)
 
-  [{"name":"Group 1","active":[170,100,100,90]},{"name":"Group 2","active":[180,170,100,95]}]
-    say: The newer groups stay as long as the older ones. In month 4, 52.78% are left.
+  [{"name":"Jan","active":[100,80]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100]}]
+    say: In month 2, 80% of the first group were still paying, against 70% of Feb, the newest group with a second month. The newest one leaves faster. If the next ones do too, the averages will get worse.
+    (1 more like those above)
+
+  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100,80]}]
+    say: In month 2, 60% of the first group were still paying, against 80% of the newest group. Each group stays longer than the one before. If that goes on, the averages will get better.
+    (1 more like those above)
+
+  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,80]},{"name":"Mar","active":[100,60]}]
+    say: In month 2, 60% of the newest group are left, about the same as in the first one. The group in between did not do the same.
+    (1 more like those above)
+
+  [{"name":"Jan","active":[100,80]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100,60]}]
+    say: In month 2, 80% of the first group were still paying, against 60% of the newest group. Each group leaves faster than the one before. If that goes on, the averages will get worse.
+    (1 more like those above)
+
+  [{"name":"Jan","active":[100,80]},{"name":"Feb","active":[100,50]},{"name":"Mar","active":[100,70]}]
+    say: In month 2, 80% of the first group were still paying, against 70% of the newest group. The newest one leaves faster than the first. It is still better than the average so far, 66.67%.
+    (1 more like those above)
+
+  [{"name":"Group 1","active":[100,60]},{"name":"Group 2","active":[100,90]},{"name":"Group 3","active":[100,70]}]
+    say: In month 2, 60% of the first group were still paying, against 70% of the newest group. The newest one stays longer than the first. It is still worse than the average so far, 73.33%.
+    (1 more like those above)
+
+  [{"name":"Group 1","active":[100,60]},{"name":"Group 2","active":[100,80]},{"name":"Group 3","active":[100,70]}]
+    say: In month 2, 60% of the first group were still paying, against 70% of the newest group. The newest one stays longer than the first. That is about the average so far, 70%.
+    (1 more like those above)
+
+  [{"name":"Group 1","active":[100,60]},{"name":"Group 2","active":[100,80]},{"name":"Group 3","active":[100,90]},{"name":"Group 4","active":[100,60]}]
+    say: In month 2, 60% of the newest group are left, about the same as in the first one. The groups in between did not do the same.
+    (1 more like those above)
+
+  [{"name":"Group 1","active":[100,60]},{"name":"Group 2","active":[100,60]},{"name":"Group 3","active":[100,80]},{"name":"Group 4","active":[100,60]}]
+    say: In month 2, 60% of the newest group are left, about the same as in the first one. Not every group in between did the same.
     (1 more like those above)
 
 == startup/unit.costToWin
@@ -914,13 +1127,23 @@
 
 == startup/unit.customerValue
 
+  {"pays":10,"leaves":0.01,"cost":10}
+    say: You keep $10 a month from a customer who stays 100 months, so one is worth $1,000. That is 100x the $10 it costs to win one, and the money is back after 1 month.
+    Kept each month, $10.00: Take what it costs to serve a customer off what they pay. Sales are not the same as profit.  [$10 - $0 = $10]
+    Average stay, 100.0: In months. Divide one by the part that leaves every month.  [1 / 1% = 100]
+    Worth of a customer, $1,000.00: Multiply what you keep each month by the months they stay.  [$10 / 1% = $1,000]
+    Worth over cost, 100.0x: Many investors want to see at least three.  [$1,000 / $10 = 100x]
+    Months to earn it back, 1.0: Divide the cost of winning a customer by what you keep each month.  [$10 / $10 = 1]
+
   {"pays":80,"leaves":0.1,"cost":1000}
     say: You keep $80 a month from a customer who stays 10 months, so one is worth $800. That is 0.8x the $1,000 it costs to win one. It would take 12.5 months to earn that back, and the average customer does not stay that long, so winning them loses money.
-    Kept each month, $80.00: Take what it costs to serve a customer off what they pay. Sales are not the same as profit.  [$80 - $0 = $80]
-    Average stay, 10.0: In months. Divide one by the part that leaves every month.  [1 / 10% = 10]
-    Worth of a customer, $800.00: Multiply what you keep each month by the months they stay.  [$80 / 10% = $800]
-    Worth over cost, 0.8x: Many investors want to see at least three.  [$800 / $1,000 = 0.8x]
     Months to earn it back, 12.5: Divide the cost of winning a customer by what you keep each month. The average customer does not stay that long.  [$1,000 / $80 = 12.5]
+    (4 more like those above)
+
+  {"pays":50,"leaves":0.04,"cost":300}
+    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one. A customer who stays has paid it back after 6 months. Counting the ones who leave, it takes 6.7 months.
+    Months to earn it back, 6.0: Divide the cost of winning a customer by what you keep each month. That is for one who stays. Counting the ones who leave, it takes 6.7 months.  [$300 / $50 = 6]
+    (4 more like those above)
 
   {"pays":90,"serve":20,"leaves":0.1,"cost":90}
     say: You keep $70 a month from a customer who stays 10 months, so one is worth $700. That is 7.78x the $90 it costs to win one, and the money is back after 1.3 months.
@@ -931,30 +1154,38 @@
     (5 more like those above)
 
   {"pays":20,"leaves":0.05,"cost":90,"rate":0.1}
-    say: You keep $20 a month from a customer who stays 20 months, so one is worth $400. That is 4.44x the $90 it costs to win one, and the money is back after 4.5 months. Counting that later money is worth less, a customer is worth $344.98.
+    say: You keep $20 a month from a customer who stays 20 months, so one is worth $400. That is 4.44x the $90 it costs to win one. A customer who stays has paid it back after 4.5 months. Counting the ones who leave, it takes 5 months. Counting that later money is worth less, a customer is worth $344.98.
     Worth today, $344.98: Money that comes later is worth less, at 10% a year. Add the monthly rate to the part that leaves.
+    (5 more like those above)
+
+  {"pays":10,"leaves":0.5,"cost":30,"group":[1,0.8]}
+    say: You keep $10 a month from a customer who stays 2 months, so one is worth $20. That is 0.67x the $30 it costs to win one. It would take 3 months to earn that back, and the average customer does not stay that long, so winning them loses money. Over five years, a real group leaves you $50.00, where 50% leaving a month would give $20. More of its customers stay. That is more than the $30 it costs to win one, so a group like this pays for itself.
+    Worth, from a real group, $50.00: You kept $18 for each customer the group started with, in the 2 months we have seen. If the rest keep leaving at the pace of the last month, you keep another $32.00 by the end of year five.
     (5 more like those above)
 
   {"pays":5,"leaves":0.01,"cost":900,"group":[1,0.9]}
     say: You keep $5 a month from a customer who stays 100 months, so one is worth $500. That is 0.56x the $900 it costs to win one. It would take 180 months to earn that back, and the average customer does not stay that long, so winning them loses money. Over five years, a real group leaves you only $49.91, where 1% leaving a month would give $226.42. Fewer of its customers stay.
-    Worth, from a real group, $49.91: You kept $9.50 for each customer the group started with, in the 2 months we have seen. If the rest keep leaving at the pace of the last month, you keep another $40.41 by the end of year five.
-    (5 more like those above)
+    (6 more like those above)
+
+  {"pays":10,"leaves":0.1,"cost":5,"group":[1,1,0.8]}
+    say: You keep $10 a month from a customer who stays 10 months, so one is worth $100. That is 20x the $5 it costs to win one, and the money is back after 0.5 months. Over five years, a real group leaves you only $60.00, where 10% leaving a month would give $99.82. Fewer of them left at first, but the ones who are still there leave faster.
+    (6 more like those above)
 
   {"pays":50,"leaves":0.04,"cost":300,"group":[1,0.5]}
-    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one, and the money is back after 6 months. Over five years, a real group leaves you only $100, where 4% leaving a month would give $1,142.06. Fewer of its customers stay. That is less than the $300 it costs to win a customer, so at this pace winning them loses money.
+    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one. A customer who stays has paid it back after 6 months. Counting the ones who leave, it takes 6.7 months. Over five years, a real group leaves you only $100, where 4% leaving a month would give $1,142.06. Fewer of its customers stay. That is less than the $300 it costs to win a customer, so at this pace winning them loses money.
     (6 more like those above)
 
   {"pays":50,"leaves":0.04,"cost":300,"group":[1,0.96]}
-    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one, and the money is back after 6 months. Over five years, a real group leaves you about what 4% leaving a month would give, $1,142.06.
+    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one. A customer who stays has paid it back after 6 months. Counting the ones who leave, it takes 6.7 months. Over five years, a real group leaves you about what 4% leaving a month would give, $1,142.06.
     (6 more like those above)
 
-  {"pays":400,"leaves":0.13,"cost":70,"group":[1,0.6,0.55]}
-    say: You keep $400 a month from a customer who stays 7.7 months, so one is worth $3,076.92. That is 44x the $70 it costs to win one, and the money is back after 0.2 months. Over five years, a real group leaves you $3,263.02, where 13% leaving a month would give $3,076.20. More of them left at first, but the ones who are still there leave more slowly.
+  {"pays":10,"leaves":0.01,"cost":600,"group":[1,0.99]}
+    say: You keep $10 a month from a customer who stays 100 months, so one is worth $1,000. That is 1.67x the $600 it costs to win one. A customer who stays has paid it back after 60 months. Counting the ones who leave, it takes 91.2 months. Over five years, a real group leaves you about what 1% leaving a month would give, $452.84. That is less than the $600 it costs to win a customer, so the money is not back by then.
     (6 more like those above)
 
-  {"pays":200,"leaves":0.04,"cost":3000,"group":[1,0.6,0.6]}
-    say: You keep $200 a month from a customer who stays 25 months, so one is worth $5,000. That is 1.67x the $3,000 it costs to win one, and the money is back after 15 months. Over five years, a real group leaves you $7,280, where 4% leaving a month would give $4,568.24. More of them left at first, but the ones who are still there leave more slowly.
-    Worth, from a real group, $7,280.00: You kept $440 for each customer the group started with, in the 3 months we have seen. Nobody left in the last month. If that stays so, you keep another $6,840 by the end of year five.
+  {"pays":400,"leaves":0.13,"cost":70,"group":[1,0.6,0.6]}
+    say: You keep $400 a month from a customer who stays 7.7 months, so one is worth $3,076.92. That is 44x the $70 it costs to win one, and the money is back after 0.2 months. Over five years, a real group leaves you $14,560, where 13% leaving a month would give $3,076.20. More of them left at first, but the ones who are still there leave more slowly.
+    Worth, from a real group, $14,560.00: You kept $880 for each customer the group started with, in the 3 months we have seen. Nobody left in the last month. If that stays so, you keep another $13,680 by the end of year five.
     (5 more like those above)
 
   {"pays":50,"leaves":0.04,"cost":300,"group":[1,0.8,0.7,0.7]}
@@ -965,8 +1196,8 @@
     Worth, from a real group, $2,705.00: You kept $185 for each customer the group started with, in the 4 months we have seen. Nobody left in the last 2 months. If that stays so, you keep another $2,520 by the end of year five.
     (6 more like those above)
 
-  {"pays":50,"leaves":0.04,"cost":300,"group":[1,1,0.94,0.9,0.9,0.9,0.83,0.8,0.8,0.8,0.74,0.7,0.7,0.7,0.7,0.63,0.6,0.6,0.6,0.6,0.54,0.53,0.5,0.5,0.5,0.5,0.5,0.44,0.43,0.41,0.4,0.4,0.4,0.4,0.4,0.34,0.33,0.32,0.31,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.25,0.24,0.23,0.22,0.22,0.21,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.161]}
-    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one, and the money is back after 6 months. Over 61 months, a real group leaves you $1,441.05, where 4% leaving a month would give $1,146.38. More of its customers stay.
+  {"pays":50,"leaves":0.04,"cost":300,"group":[1,1,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.54,0.5,0.5,0.5,0.5,0.5,0.5,0.44,0.43,0.4,0.4,0.4,0.4,0.4,0.4,0.34,0.33,0.32,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.24,0.23,0.22,0.22,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2]}
+    say: You keep $50 a month from a customer who stays 25 months, so one is worth $1,250. That is 4.17x the $300 it costs to win one. A customer who stays has paid it back after 6 months. Counting the ones who leave, it takes 6.7 months. Over 61 months, a real group leaves you $1,435.50, where 4% leaving a month would give $1,146.38. More of its customers stay.
     (6 more like those above)
 
 == startup/unit.marketplace
@@ -975,34 +1206,56 @@
     say: Buyers spend $60m, and the company keeps $3m of it. Put a multiple on what it keeps. The rest belongs to the sellers.
     What it keeps, $3.0m: Most of what buyers pay belongs to the sellers. This part is its revenue.  [$60m * 5% = $3m]
 
+  {"sales":50,"take":1,"costs":0.03}
+    say: Buyers spend $50m, and the company keeps all of it. After costs that follow those sales there is $48.5m for everything else. Put a multiple on what it keeps.
+    What it keeps, $50.0m: It keeps everything buyers pay, so all of it is revenue.  [$50m * 100% = $50m]
+    After costs that follow the sales, $48.5m: Card fees are charged on everything buyers pay.  [$50m - $50m * 3% = $48.5m]
+
+  {"sales":50,"take":0,"costs":0.03}
+    say: Buyers spend $50m, and the company keeps none of it. The costs that follow those sales are $1.5m, so every sale loses money.
+    After costs that follow the sales, ($1.5m): Card fees are charged on everything buyers pay, and here they are more than the part it keeps.  [$0m - $50m * 3% = -$1.5m]
+    (1 more like those above)
+
   {"sales":50,"take":0.1,"costs":0.03}
-    say: Buyers spend $50m, and the company keeps $5m of it. After costs that follow those sales there is $3.5m for everything else. Put a multiple on what it keeps. The rest belongs to the sellers.
-    After costs that follow the sales, $3.5m: Card fees are charged on everything buyers pay, so they take a big part of a small slice.  [$5m - $50m * 3% = $3.5m]
+    After costs that follow the sales, $3.5m: Card fees are charged on everything buyers pay, and not only on the part it keeps, so they take 30% of that part.  [$5m - $50m * 3% = $3.5m]
+    (2 more like those above)
+
+  {"sales":50,"take":0.03,"costs":0.03}
+    say: Buyers spend $50m, and the company keeps $1.5m of it. After costs that follow those sales there is nothing for everything else. Put a multiple on what it keeps. The rest belongs to the sellers.
+    After costs that follow the sales, $0.0m: Card fees are charged on everything buyers pay, and not only on the part it keeps, so they take all of that part.  [$1.5m - $50m * 3% = $0m]
     (1 more like those above)
 
 == startup/unit.orderProfit
 
-  {"price":60,"making":60,"ads":30}
-    say: Each order loses $30, so selling more makes things worse.
+  {"price":100,"making":60}
+    say: Each order leaves $40, which is 40% of the price.
     label: Making it
     label: Left before ads
+    Left before ads, $40.00: Take off everything that comes with one more order. This is also the most you can pay for ads.  [$100 - $60 = $40]
+    Sales each dollar of ads has to bring, $2.50: Divide the price by what is left before ads.  [$100 / $40 = $2.50]
+
+  {"price":60,"making":60,"ads":30}
+    say: Each order loses $30, so selling more makes things worse.
     Left before ads, $0.00: Take off everything that comes with one more order. Nothing is left to pay for ads.  [$60 - $60 = $0]
     Left, ($30.00): Take off the ads it took to get the order.  [$0 - $30 = -$30]
+    (2 more like those above)
 
   {"price":50,"making":20,"ads":30}
     say: Each order leaves nothing. A dollar of ads brings in $1.67 of sales and has to bring in $1.67.
-    Left before ads, $30.00: Take off everything that comes with one more order. This is also the most you can pay for ads.  [$50 - $20 = $30]
-    Sales each dollar of ads has to bring, $1.67: Divide the price by what is left before ads.  [$50 / $30 = $1.67]
-    (3 more like those above)
+    (5 more like those above)
 
   {"price":40,"making":8,"returns":2}
-    say: Each order leaves $30, which is 75% of the price.
     label: Returns, on average
-    (4 more like those above)
+    (5 more like those above)
 
   {"price":30,"making":10,"cardFee":1}
     label: Card fee
     (5 more like those above)
+
+  {"price":100,"making":60,"fixed":40}
+    say: Each order leaves $40, which is 40% of the price. It takes 1 order a month to cover $40 of fixed costs.
+    Orders a month to break even, 1.0: Divide the fixed costs by what each order leaves.  [$40 / $40 = 1]
+    (4 more like those above)
 
   {"price":105,"discount":0.1,"making":7}
     say: Each order leaves $87.50, which is 92.59% of what the customer pays.
@@ -1013,8 +1266,7 @@
 
   {"price":100,"making":30,"fixed":10000}
     say: Each order leaves $70, which is 70% of the price. It takes 143 orders a month to cover $10,000 of fixed costs.
-    Orders a month to break even, 142.9: Divide the fixed costs by what each order leaves.  [$10,000 / $70 = 142.86]
-    (4 more like those above)
+    (5 more like those above)
 
   {"price":200,"making":50,"shipping":7.5}
     say: Each order leaves $142.50, which is 71.25% of the price.
@@ -1048,39 +1300,60 @@
 
 == startup/valuation.ownerRunBusiness
 
+  {"profit":0.1,"ownerPay":0,"manager":0.06,"multiple":2}
+    say: The business makes $100,000 a year for an owner who works in it, so at 2x it sells for $200,000. A buyer who hires a manager keeps $40,000, so for them the same price is 5x EBITDA.
+    label: Profit after tax
+    label: Seller’s discretionary earnings
+    Seller’s discretionary earnings, $0.1m: Nothing has to be added back to profit.
+    EBITDA with a hired manager, $0.0m: Somebody has to do the owner’s job, and a buyer who will not do it has to pay for it.  [$0.1m - $0.06m = $0.04m]
+    Price, $0.2m: Multiply by what similar small businesses sell for.  [$0.1m * 2x = $0.2m]
+
   {"profit":0.02,"ownerPay":0.05,"manager":0.09,"multiple":2}
     say: The business makes $70,000 a year for an owner who works in it, so at 2x it sells for $140,000. A buyer who has to hire a manager would lose $20,000 a year, so only somebody who wants the job will buy it.
-    label: Profit after tax
     label: What the owner is paid
-    label: Seller’s discretionary earnings
     Seller’s discretionary earnings, $0.1m: Start with profit after tax and add back what the owner is paid. That is all the money the business makes for one owner who works in it.  [$0.02m + $0.05m = $0.07m]
-    EBITDA with a hired manager, $0.0m: Somebody has to do the owner’s job, and a buyer who will not do it has to pay for it.  [$0.07m - $0.09m = -$0.02m]
-    Price, $0.1m: Multiply by what similar small businesses sell for.  [$0.07m * 2x = $0.14m]
+    (4 more like those above)
+
+  {"profit":0.01,"ownerPay":0.05,"manager":0.06,"multiple":2}
+    say: The business makes $60,000 a year for an owner who works in it, so at 2x it sells for $120,000. A buyer who has to hire a manager would keep nothing, so only somebody who wants the job will buy it.
+    (6 more like those above)
 
   {"profit":0.4,"da":0.02,"ownerPay":0.2,"manager":0.2,"multiple":4}
-    say: The business makes $620,000 a year for an owner who works in it, so at 4x it sells for $2.48m. A buyer who hires a manager keeps $420,000, so for them the same price is 5.9x EBITDA.
     label: Depreciation and amortization
     Seller’s discretionary earnings, $0.6m: Start with profit after tax and add back depreciation and what the owner is paid. That is all the money the business makes for one owner who works in it.  [$0.4m + $0.02m + $0.2m = $0.62m]
-    (5 more like those above)
+    (6 more like those above)
 
   {"profit":0.1,"da":0.02,"ownerPay":0.2,"once":0.01,"manager":0.1,"multiple":2}
     label: Costs that will not come back
     Seller’s discretionary earnings, $0.3m: Start with profit after tax and add back depreciation, what the owner is paid, and costs that will not come back. That is all the money the business makes for one owner who works in it.  [$0.1m + $0.02m + $0.2m + $0.01m = $0.33m]
     (7 more like those above)
 
+  {"profit":0.1,"tax":0.02,"interest":0.01,"da":0.01,"ownerPay":0.05,"once":0.03,"manager":0.06,"multiple":2}
+    Seller’s discretionary earnings, $0.2m: Start with profit after tax and add back tax, interest, depreciation, what the owner is paid, and costs that will not come back. That is all the money the business makes for one owner who works in it.  [$0.1m + $0.02m + $0.01m + $0.01m + $0.05m + $0.03m = $0.22m]
+    (8 more like those above)
+
 == startup/valuation.recurringRevenue
+
+  {"arr":10,"multiple":5,"growth":0}
+    say: At 5x recurring revenue the company is worth $50m. If revenue stays the same for 5 years and the company then sells at 5x, a buyer gets the money back and earns nothing.
+    Value today, $50.0m: Multiply yearly recurring revenue by the multiple.  [$10m * 5x = $50m]
+    Recurring revenue in 5 years, $10.0m: It stays the same.
+    Value then, $50.0m: Multiply it by the multiple at that time.  [$10m * 5x = $50m]
+    What the buyer earns a year, 0.0%: The yearly return from the price today to the value then.  [($50m / $50m)^(1 / 5) - 1 = 0%]
 
   {"arr":3,"multiple":8,"growth":0.3}
     say: At 8x recurring revenue the company is worth $24m. If revenue grows 30% a year for 5 years and the company then sells at 8x, a buyer earns 30% a year.
-    Value today, $24.0m: Multiply yearly recurring revenue by the multiple.  [$3m * 8x = $24m]
     Recurring revenue in 5 years, $11.1m: Let it grow 30% a year.  [$3m * (1 + 30%)^5 = $11.14m]
-    Value then, $89.1m: Multiply it by the multiple at that time.  [$11.14m * 8x = $89.11m]
-    What the buyer earns a year, 30.0%: The yearly return from the price today to the value then.  [($89.11m / $24m)^(1 / 5) - 1 = 30%]
+    (3 more like those above)
+
+  {"arr":10,"multiple":5,"growth":-0.1}
+    say: At 5x recurring revenue the company is worth $50m. If revenue shrinks 10% a year for 5 years and the company then sells at 5x, a buyer loses 10% a year.
+    Recurring revenue in 5 years, $5.9m: Let it shrink 10% a year.  [$10m * (1 - 10%)^5 = $5.905m]
+    (3 more like those above)
 
   {"arr":30,"multiple":20,"growth":0,"later":3}
     say: At 20x recurring revenue the company is worth $600m. If revenue stays the same for 5 years and the company then sells at 3x, a buyer loses 31.57% a year.
-    Recurring revenue in 5 years, $30.0m: It stays the same.
-    (3 more like those above)
+    (4 more like those above)
 
   {"arr":5,"multiple":10,"growth":0.6,"later":6}
     say: At 10x recurring revenue the company is worth $50m. If revenue grows 60% a year for 5 years and the company then sells at 6x, a buyer earns 44.46% a year. The growth has to make up for the lower multiple.
@@ -1118,8 +1391,24 @@
     say: Similar companies were worth $4m on average. This one scores 104.5% of that average, so it is worth $4.18m. What moves it most is this: product, at 130%. It is a way to argue about a price, and no proof of one.
     (5 more like those above)
 
+  2, {"Team":1.1,"Product":1.2}
+    say: Similar companies were worth $2m on average. This one scores 106% of that average, so it is worth $2.12m. Two things move it by the same amount, more than any other: team at 110% and product at 120%. It is a way to argue about a price, and no proof of one.
+    (5 more like those above)
+
   2, {"Size of the opportunity":2}
     say: Similar companies were worth $2m on average. This one scores 125% of that average, so it is worth $2.5m. What moves it most is this: size of the opportunity, at 200%. It is a way to argue about a price, and no proof of one.
+    (5 more like those above)
+
+  2, {"Team":1.25,"Size of the opportunity":0.7}
+    say: Similar companies were worth $2m on average. This one scores 100% of that average, so it is worth $2m. What is better than average makes up for what is worse: team at 125% and size of the opportunity at 70%. It is a way to argue about a price, and no proof of one.
+    (5 more like those above)
+
+  2, {"Team":1.25,"Size of the opportunity":0.7,"Product":1.2}
+    say: Similar companies were worth $2m on average. This one scores 103% of that average, so it is worth $2.06m. Two things move it most, and they cancel each other out: team at 125% and size of the opportunity at 70%. It is a way to argue about a price, and no proof of one.
+    (5 more like those above)
+
+  2, {"Competition":0.9,"Marketing and sales":0.9,"Other":0.8}
+    say: Similar companies were worth $2m on average. This one scores 97% of that average, so it is worth $1.94m. Several things move it by the same amount, more than any other: competition at 90%, marketing and sales at 90%, and other at 80%. It is a way to argue about a price, and no proof of one.
     (5 more like those above)
 
 == startup/valuation.ventureMethod
@@ -1136,474 +1425,3 @@
     say: They can pay $10m before the money. That comes from the $200m sale, the 8x they want and later dilution, and from nothing the company earns today.
     Their share now, 33.3%: Later rounds will shrink it, so they need more today.  [20% / (1 - 40%) = 33.33%]
     (5 more like those above)
-
-== startup/exit.breakPoints
-
-  [{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Alder","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":10},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":10}]
-    say: Up to $1m everything goes to the investors. Above that, common stock starts to get something.
-    say: Above $10m, Alder does better as common stock, at its cap.
-    (1 more like those above)
-
-== startup/exit.sellCompany
-
-  {"value":40,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
-    say: The owners share $40m. Alder’s Series A takes its preference. Alder’s Seed does better as common stock. The other common stock gets $26.7m, or 66.67%.
-    why: 8m shares at $3.33 each.
-    why: Turning into 1m common shares pays $3.3m. Keeping the preference would pay $1m.
-    why: Takes its money back, $10m. As common stock it would get $4m.
-    Alder’s Series A, off the top, $10.0m: Takes its money back, $10m. As common stock it would get $4m.  [1x * $10m = $10m]
-    Left to share, $30.0m: Take those amounts off what the owners share.  [$40m - $10m = $30m]
-    For each share, $3.33: Divide by every share that takes part.  [$30m / 9m = $3.3333]
-    (1 more like those above)
-
-== startup/unit.customerValue
-
-  {"pays":100,"serve":40,"leaves":0.05,"cost":300,"group":[1,0.9]}
-    say: You keep $60 a month from a customer who stays 20 months, so one is worth $1,200. That is 4x the $300 it costs to win one, and the money is back after 5 months. Over five years, a real group leaves you only $598.92, where 5% leaving a month would give $1,144.72. Fewer of its customers stay.
-    Kept each month, $60.00: Take what it costs to serve a customer off what they pay. Sales are not the same as profit.  [$100 - $40 = $60]
-    Average stay, 20.0: In months. Divide one by the part that leaves every month.  [1 / 5% = 20]
-    Worth of a customer, $1,200.00: Multiply what you keep each month by the months they stay.  [$60 / 5% = $1,200]
-    Worth, from a real group, $598.92: You kept $114 for each customer the group started with, in the 2 months we have seen. If the rest keep leaving at the pace of the last month, you keep another $484.92 by the end of year five.
-    Worth over cost, 4.0x: Many investors want to see at least three.  [$1,200 / $300 = 4x]
-    Months to earn it back, 5.0: Divide the cost of winning a customer by what you keep each month.  [$300 / $60 = 5]
-
-== startup/runway.forecast
-
-  {"cash":2,"sales":0.3,"growth":0.04,"costs":0.2,"hires":[{"month":6,"people":10,"each":0.02}]}
-    say: It makes money at first, but starts to lose money in month 6. From month 9 on it makes money, and it never has less than the $2m it starts with.
-    Month 1, $0.1m: Sales less all costs. It makes money from the start.  [$0.3m - $0.2m = $0.1m]
-    title: Cash left
-
-== startup/captable.applyAll
-
-  [{"type":"found","holders":[{"shares":10,"name":"Ana"}]},{"type":"safe","from":"First","amount":0.3,"mfn":true}]
-    say: The company starts with 10m shares, held by Ana.
-    why: Gets 10m of the 10m shares, which is 100%.
-    Shares in all, 10.0m: Add them up. Only the parts matter, so the number itself can be anything.  [10m = 10m]
-    say: First puts in $300,000 and gets no shares yet. It can take over the terms of any SAFE or note that comes later.
-    why: No shares are made yet, and there is no cap, so nobody can say how many it will be.
-    Shares today, 0.0m: There is no cap yet, so the number of shares depends on the next round, and on any SAFE or note that comes before it.
-
-== startup/runway.forecast
-
-  {"cash":1,"sales":0.2,"growth":0,"costs":0.2}
-    say: Sales cover all costs from the first month, and nothing is left over.
-    Month 1, $0.0m: Sales less all costs. They are the same, so nothing is left over.  [$0.2m - $0.2m = $0m]
-    title: Cash left
-
-== startup/runway.cutNowOrLater
-
-  {"cash":1,"burn":0.5,"less":0.5,"wait":[0,4]}
-    say: Cut $500,000 a month now and the company stops losing money. Wait 4 months and the money is gone by then.
-    Cash now, $1.0m: Nothing is lost yet.
-    Cash after waiting 4 months, $0.0m: Every month of waiting costs a full month of burn.
-
-== startup/unit.cohortTable
-
-  [{"name":"Jan","active":[100,80,60]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100]}]
-    say: In month 2, 80% of the first group were still paying, against 70% of Feb, the newest group with a second month. The newest one leaves faster. If the next ones do too, the averages will get worse.
-    title: Part of each group still paying
-
-== startup/exit.breakPoints
-
-  [{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]
-    say: Up to $11m everything goes to the investors. Above that, common stock starts to get something.
-    say: Above $19m, Alder’s Seed does better as common stock.
-    (1 more like those above)
-
-== startup/valuation.ownerRunBusiness
-
-  {"profit":0.01,"ownerPay":0.05,"manager":0.06,"multiple":2}
-    say: The business makes $60,000 a year for an owner who works in it, so at 2x it sells for $120,000. A buyer who has to hire a manager would keep nothing, so only somebody who wants the job will buy it.
-    label: Profit after tax
-    label: What the owner is paid
-    label: Seller’s discretionary earnings
-    Seller’s discretionary earnings, $0.1m: Start with profit after tax and add back what the owner is paid. That is all the money the business makes for one owner who works in it.  [$0.01m + $0.05m = $0.06m]
-    EBITDA with a hired manager, $0.0m: Somebody has to do the owner’s job, and a buyer who will not do it has to pay for it.  [$0.06m - $0.06m = $0m]
-    Price, $0.1m: Multiply by what similar small businesses sell for.  [$0.06m * 2x = $0.12m]
-
-== startup/exit.sellCompany
-
-  {"value":12.3,"debt":12,"costs":0.3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9}]}
-    say: Nothing is left for the owners.
-    why: Common stock is last in line, and nothing is left.
-    For the owners, $0.0m: Lenders and advisers are paid before any owner.  [$12.3m - $12m - $0.3m = $0m]
-    Left to share, $0.0m: Nothing is left after debt and costs.
-
-  {"value":1,"debt":2,"holdings":[{"kind":"common","shares":9,"holder":"Ana","name":"Common"}]}
-    For the owners, $0.0m: Debt takes all of it.
-    Left to share, $0.0m: Nothing is left after debt.
-    (2 more like those above)
-
-== startup/captable.asConverted
-
-  {"stakes":[{"shares":9,"holder":"Ana","kind":"common","name":"Common"}],"promised":[{"amount":0.5,"cap":5,"from":"Birch","kind":"note","capOn":"pre","rate":0,"month":0}],"month":0,"price":null}
-    why: The $500,000 would be 900,000 shares today, at $0.556 each, the price that its $5m cap gives.
-
-== startup/captable.applyAll
-
-  [{"type":"found","holders":[{"name":"Founders","shares":9}],"pool":0.75},{"type":"grant","to":"Promised","shares":0.35,"strike":0.01},{"type":"safe","from":"A","amount":0.2,"cap":4},{"type":"safe","from":"B","amount":0.8,"cap":8},{"type":"round","amount":2,"pre":8.8,"lead":"C","pool":{"size":0.1},"name":"Seed"}]
-    holder: Option pool
-    say: The company starts with 9.75m shares, held by Founders and an option pool.
-    why: Gets 9m of the 9.75m shares, which is 92.31%.
-    why: Set aside for people who are not here yet: 750,000 shares, or 7.69%.
-    Shares in all, 9.8m: Add them up. Only the parts matter, so the number itself can be anything.  [9m + 0.75m = 9.75m]
-    say: Promised gets options on 350,000 shares, or 3.59% of the company. They come out of the pool, so nobody is diluted today.
-    why: Nothing changes. The shares come out of the pool, which was counted already.
-    why: Gives options on 350,000 shares to Promised and has 400,000 left.
-    why: Gets options on 350,000 shares at $0.01, or 3.59% of the company. Nothing is earned for 12 months, and all of it after 48.
-    Part of the company, 3.6%: Count every share, the pool included.  [0.35m / 9.75m = 3.59%]
-    say: A puts in $200,000 and gets no shares yet. At the $4m cap it is owed 5% of the company before the next round.
-    why: Still holds 9m shares. Counting every SAFE and note at its cap, 92.31% is really 87.69%.
-    Promised, 5.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.2m / $4m = 5%]
-    say: The company sells 18.52% of itself for $2m, at $0.697 a share. It is worth $8.8m before the money and $10.8m after it.
-    why: Still holds 9m shares. There are 15.49m in all and there were 9.75m, so 92.31% becomes 58.11%.
-    why: Grows by 1.15m shares, so that 10% of the company is still to be given out after the round. It counts in the price, so it comes out of those who were there before.
-    why: The $200,000 turns into 573,538 shares at $0.349, because the $4m cap gives a lower price than the round. The cap is post-money, so that is 5% of the company before the new money and the larger pool. After the round it owns 3.7%.
-    why: The $800,000 turns into 1.15m shares at the price of the round, $0.6973. The cap would give a higher price, $0.6974, so it does nothing. After the round it owns 7.41%.
-    why: Puts in $2m for 2.87m new shares at $0.697, which is 18.52% of the company.
-    Shares today, 9.8m: Count everything: founders, options, the pool, and earlier investors.
-    A converts, 0.6m: The $200,000 turns into 573,538 shares at $0.349, because the $4m cap gives a lower price than the round. The cap is post-money, so that is 5% of the company before the new money and the larger pool.  [$0.2m / $0.3487 = 0.5735m]
-    Added to the pool, 1.1m: The new investor wants 10% of the company set aside after the round.
-    Shares before the money, 12.6m: Add them up. The value before the money is spread over all of these.  [9.75m + 0.5735m + 1.1472m + 1.1488m = 12.6195m]
-    Price of a share, $0.70: Divide the value before the money by those shares.  [$8.8m / 12.6195m = $0.6973]
-    New shares, 2.9m: Divide the money by the price.  [$2m / $0.6973 = 2.8681m]
-    What the new money buys, 18.5%: Divide the money by the value after it.  [$2m / ($8.8m + $2m) = 18.52%]
-    (21 more like those above)
-
-  [{"type":"found","holders":[{"name":"Founders","shares":9}],"pool":0.8},{"type":"grant","to":"Staff","shares":0.3,"strike":0},{"type":"safe","from":"A","amount":0.2},{"type":"safe","from":"B","amount":0.8,"cap":8}]
-    say: The company starts with 9.8m shares, held by Founders and an option pool.
-    why: Gets 9m of the 9.8m shares, which is 91.84%.
-    Shares in all, 9.8m: Add them up. Only the parts matter, so the number itself can be anything.  [9m + 0.8m = 9.8m]
-    say: Staff gets options on 300,000 shares, or 3.06% of the company. They come out of the pool, so nobody is diluted today.
-    why: Nothing changes. The shares come out of the pool, which was counted already.
-    why: Gets options on 300,000 shares at $0.00, or 3.06% of the company. Nothing is earned for 12 months, and all of it after 48.
-    Part of the company, 3.1%: Count every share, the pool included.  [0.3m / 9.8m = 3.06%]
-    why: No shares are made yet, and there is no cap, so nobody can say how many it will be.
-    Shares today, 0.0m: There is no cap, so the number of shares depends on the next round alone.
-    say: B puts in $800,000 and gets no shares yet. At the $8m cap it is owed 10% of the company before the next round.
-    why: Still holds 9m shares. Counting the SAFEs and notes that have a cap, 91.84% is really 82.65%. The ones without a cap will take something as well.
-    Promised, 10.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.8m / $8m = 10%]
-    (15 more like those above)
-
-== startup/unit.cohortTable
-
-  [{"name":"Jan","active":[100,70]},{"name":"Feb","active":[100,50]},{"name":"Mar","active":[100,72]}]
-    say: In month 2, 70% of the first group were still paying, against 72% of the newest group. The newest one stays longer. If the next ones do too, the averages will get better.
-    title: Part of each group still paying
-
-== startup/captable.applyEvent
-
-  {"month":20,"stakes":[{"shares":5,"holder":"Ana","kind":"common","name":"Common"},{"holder":"First engineer","kind":"options","shares":0.2,"vesting":{"start":4,"months":48,"cliff":12},"name":"Common"}],"promised":[],"price":null}, {"type":"leave","who":"First engineer"}
-    say: First engineer leaves with options on 66,667 of 200,000 shares. Options usually have to be used within about 90 days of leaving. The other 133,333 options go back to the pool.
-    holder: Option pool
-    why: Nothing changes.
-    why: Keeps options on 66,667 of 200,000 shares, which is what has been earned so far. Options usually have to be used within about 90 days of leaving.
-    why: Gets back 133,333 shares that were never earned.
-    Earned, 0.1m: That is 33.33% of what they were given.  [0.2m * 33.33% = 0.0667m]
-    (6 more like those above)
-
-  {"month":0,"stakes":[{"shares":5,"holder":"Ana","kind":"common","name":"Common"},{"holder":"Ben","shares":5,"vesting":{"start":0,"months":48,"cliff":12},"kind":"common","name":"Common"}],"promised":[],"price":null}, {"type":"leave","who":"Ben"}
-    say: Ben leaves with nothing. The company buys back all 5m shares, so everybody else owns a larger part.
-    why: Still holds 5m shares. There are 5m in all and there were 10m, so 50% becomes 100%.
-    why: Keeps nothing. None of the 5m shares had been earned yet.
-    Earned, 0.0m: They leave before the cliff, so nothing is earned.
-
-== startup/captable.applyAll
-
-  [{"type":"found","holders":[{"shares":8,"name":"Ana"}],"pool":2},{"type":"grant","to":"Engineer","shares":0.2,"strike":0.5},{"type":"leave","who":"Engineer"}]
-    holder: Option pool
-    say: The company starts with 10m shares, held by Ana and an option pool.
-    why: Gets 8m of the 10m shares, which is 80%.
-    why: Set aside for people who are not here yet: 2m shares, or 20%.
-    Shares in all, 10.0m: Add them up. Only the parts matter, so the number itself can be anything.  [8m + 2m = 10m]
-    say: Engineer gets options on 200,000 shares, or 2% of the company. They come out of the pool, so nobody is diluted today.
-    why: Nothing changes. The shares come out of the pool, which was counted already.
-    why: Gives options on 200,000 shares to Engineer and has 1.8m left.
-    why: Gets options on 200,000 shares at $0.50, or 2% of the company. Nothing is earned for 12 months, and all of it after 48.
-    Part of the company, 2.0%: Count every share, the pool included.  [0.2m / 10m = 2%]
-    say: Engineer leaves with nothing. All 200,000 options go back to the pool.
-    why: Gets back 200,000 shares that were never earned.
-    why: Keeps nothing. None of the 200,000 shares had been earned yet.
-    Earned, 0.0m: They leave before the cliff, so nothing is earned.
-    (9 more like those above)
-
-== startup/unit.marketplace
-
-  {"sales":50,"take":0.02,"costs":0.03}
-    say: Buyers spend $50m, and the company keeps $1m of it. The costs that follow those sales are $1.5m, $0.5m more than it keeps, so every sale loses money. Put a multiple on what it keeps. The rest belongs to the sellers.
-    What it keeps, $1.0m: Most of what buyers pay belongs to the sellers. This part is its revenue.  [$50m * 2% = $1m]
-    After costs that follow the sales, ($0.5m): Card fees are charged on everything buyers pay, and here they are more than the part it keeps.  [$1m - $50m * 3% = -$0.5m]
-
-== startup/unit.cohortTable
-
-  [{"name":"Jan","active":[100]},{"name":"Feb","active":[95]}]
-    say: No two groups have a second month yet, so there is nothing to compare.
-    title: Part of each group still paying
-
-== startup/valuation.recurringRevenue
-
-  {"arr":10,"multiple":5,"growth":-0.1}
-    say: At 5x recurring revenue the company is worth $50m. If revenue shrinks 10% a year for 5 years and the company then sells at 5x, a buyer loses 10% a year.
-    Value today, $50.0m: Multiply yearly recurring revenue by the multiple.  [$10m * 5x = $50m]
-    Recurring revenue in 5 years, $5.9m: Let it shrink 10% a year.  [$10m * (1 - 10%)^5 = $5.905m]
-    Value then, $29.5m: Multiply it by the multiple at that time.  [$5.905m * 5x = $29.52m]
-    What the buyer earns a year, (10.0%): The yearly return from the price today to the value then.  [($29.52m / $50m)^(1 / 5) - 1 = -10%]
-
-== startup/exit.sellCompany
-
-  {"value":6,"costs":0.5,"holdings":[{"kind":"common","shares":4,"holder":"Ana","name":"Common"}]}
-    say: After $500,000 of costs, the owners share $5.5m. Common stock gets all of it.
-    why: 4m shares at $1.38 each.
-    For the owners, $5.5m: Lenders and advisers are paid before any owner.  [$6m - $0.5m = $5.5m]
-    Left to share, $5.5m: Nobody takes a preference, so all of it is shared.
-    For each share, $1.38: Divide by every share that takes part.  [$5.5m / 4m = $1.375]
-
-== startup/runway.forecast
-
-  {"cash":1.8,"sales":0.6,"growth":0,"costs":0.65}
-    say: After 36 months it still loses money, and nothing is left.
-    Month 1, ($0.1m): Sales less all costs. This is the net burn.  [$0.6m - $0.65m = -$0.05m]
-    Losses in the months shown, $1.8m: It loses money in every one of the 36 months. Add them up.
-    Left after 36 months, $0.0m: The last month shown still has a loss, so nobody can say yet whether this is enough.  [$1.8m - $1.8m = $0m]
-    title: Cash left
-
-== startup/fund.fundPlan
-
-  {"size":200,"companies":1}
-    say: Out of a $200m fund there is $160m to invest after $40m of fees. With 50% kept for later rounds, the one company gets a first check of $80m.
-    Fees, $40.0m: They pay for salaries and offices, and they come out of the fund.  [$200m * 2% * 10 = $40m]
-    Left to invest, $160.0m: Take the fees off the fund.  [$200m - $40m = $160m]
-    Kept for later rounds, $80.0m: This goes to the companies that are doing well, so that the fund is not diluted there.  [$160m * 50% = $80m]
-    First check, $80.0m: Divide the rest by the number of companies.  [($160m - $80m) / 1 = $80m]
-
-== startup/runway.forecast
-
-  {"cash":3.4,"sales":0.2,"growth":0.05,"costs":0.3,"hires":[{"month":12,"people":10,"each":0.02}],"months":24}
-    say: It makes money from month 10 on, but starts to lose money again in month 12. From month 20 on it makes money, and the least it ever has is $2.2m.
-    Month 1, ($0.1m): Sales less all costs. This is the net burn.  [$0.2m - $0.3m = -$0.1m]
-    Cash it needs in all, $1.2m: Add up what every month brings in or loses. The total is lowest after month 19.
-    To spare, $2.2m: The cash it has, less what it needs.  [$3.4m - $1.192m = $2.208m]
-    title: Cash left
-
-== startup/captable.applyAll
-
-  [{"type":"found","holders":[{"name":"Ana","shares":8}]},{"type":"round","name":"Seed","lead":"Alder","amount":2,"pre":8,"protection":"ratchet"},{"type":"round","name":"Series A","lead":"Birch","amount":2,"pre":5,"proRata":["Alder"]}]
-    say: The company starts with 8m shares, held by Ana.
-    why: Gets 8m of the 8m shares, which is 100%.
-    Shares in all, 8.0m: Add them up. Only the parts matter, so the number itself can be anything.  [8m = 8m]
-    say: The company sells 20% of itself for $2m, at $1.00 a share. It is worth $8m before the money and $10m after it.
-    why: Still holds 8m shares. There are 10m in all and there were 8m, so 100% becomes 80%.
-    why: Puts in $2m for 2m new shares at $1.00, which is 20% of the company.
-    Shares today, 8.0m: Count everything: founders, options, the pool, and earlier investors.
-    Price of a share, $1.00: Divide the value before the money by those shares.  [$8m / 8m = $1.00]
-    New shares, 2.0m: Divide the money by the price.  [$2m / $1.00 = 2m]
-    What the new money buys, 20.0%: Divide the money by the value after it.  [$2m / ($8m + $2m) = 20%]
-    why: A full ratchet lowers the price at which its Seed shares convert from $1.00 to $0.375, which adds 3.33m shares. Puts in $400,000 more and buys 20% of the new shares, the part it had before them. In all, 20% becomes 34.29%.
-    Alder: price at which it converts, $0.38: A full ratchet treats them as if they had paid the new price.
-    Alder: shares added, 3.3m: Divide what they paid by that price, and take off the shares they had.  [$2m / $0.375 - 2m = 3.3333m]
-    Shares before the money, 13.3m: Add them up. The value before the money is spread over all of these.  [10m + 3.3333m = 13.3333m]
-    (10 more like those above)
-
-== startup/exit.sellCompany
-
-  {"value":5,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
-    say: The owners share $5m. That is less than the investors are owed, so common stock gets nothing.
-    why: Common stock is last in line, and nothing is left.
-    why: There is less than all the investors are owed. This one is owed $1m and gets $454,545.
-    Alder’s Seed, off the top, $0.5m: There is less than all the investors are owed. This one is owed $1m and gets $454,545.
-    Left to share, $0.0m: The investors take everything.
-    (3 more like those above)
-
-  {"value":120,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
-    say: The owners share $120m. Alder does better as common stock. The other common stock gets $96m, or 80%.
-    why: 8m shares at $12.00 each.
-    why: Turning into 1m common shares pays $12m. Keeping the preference would pay $1m.
-    Left to share, $120.0m: Nobody takes a preference, so all of it is shared.
-    For each share, $12.00: Divide by every share that takes part.  [$120m / 10m = $12.00]
-    (2 more like those above)
-
-  {"value":4,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
-    Fund, off the top, $2.4m: There is less than all the investors are owed. This one is owed $5.5m and gets $2.4m.
-    (8 more like those above)
-
-  {"value":9.55,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
-    say: The owners share $9.55m. Fund takes its preference. Cedar uses its discount. Birch does better as common stock. The other common stock gets nothing.
-    why: Takes its money back, $5.5m. As common stock it would get $237,500.
-    why: Its cap pays $1.01m. Taking its money back would pay $1m. The cap leaves out preferred shares whose holders take their preference.
-    why: Its 20% discount buys shares worth $3.1m, and only $3m is there for it. Its money back would be $2.5m.
-    Fund, off the top, $5.5m: Takes its money back, $5.5m. As common stock it would get $237,500.  [1x * $5.5m = $5.5m]
-    Left to share, $1.0m: Take those amounts off what the owners share.  [$9.55m - $5.5m - $3.037m = $1.013m]
-    (2 more like those above)
-
-  {"value":9.7,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
-    say: The owners share $9.7m. Fund takes its preference. Cedar uses its discount. Birch does better as common stock. The other common stock gets $25,000, or 0.26%.
-    why: Turning into 336m common shares at its cap pays $1.05m. Taking its money back would pay $1m. The cap leaves out preferred shares whose holders take their preference.
-    why: Its 20% discount buys shares worth $3.1m. Its money back would be $2.5m.
-    (6 more like those above)
-
-  {"value":40,"holdings":[{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]}
-    (9 more like those above)
-
-  {"value":1.5,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":5},{"holder":"Alder","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":5},{"holder":"Birch","name":"Note","kind":"safe","shares":0,"money":1,"valuationCap":4,"capOn":"pre"}]}
-    (7 more like those above)
-
-  {"value":6.1,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":5},{"holder":"Alder","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":5},{"holder":"Birch","name":"Note","kind":"safe","shares":0,"money":1,"valuationCap":4,"capOn":"pre"}]}
-    (7 more like those above)
-
-  {"value":12,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":5},{"holder":"Alder","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":5},{"holder":"Birch","name":"Note","kind":"safe","shares":0,"money":1,"valuationCap":4,"capOn":"pre"}]}
-    say: The owners share $12m. Alder and Birch do better as common stock. The other common stock gets $7.68m, or 64%.
-    (5 more like those above)
-
-  {"value":4,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":0.5},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
-    say: The owners share $4m. Alder takes its preference. Common stock gets nothing.
-    why: A share gets nothing, so nobody uses them.
-    (4 more like those above)
-
-  {"value":4.3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":0.5},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
-    say: The owners share $4.3m. Alder takes its preference. Common stock gets $300,000, or 6.98%.
-    why: A share gets $0.05 and using an option costs $0.50, so nobody uses them.
-    (5 more like those above)
-
-  {"value":10,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":0.5},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
-    say: The owners share $10m. Alder takes its preference. Common stock and options get $6m, or 60%.
-    why: 1m options, each worth $0.929 less the $0.50 it costs to use one.
-    For each share, $0.93: Add what the option holders pay in, and divide by every share that takes part.  [($6m + $0.5m) / 7m = $0.9286]
-    (4 more like those above)
-
-  {"value":30,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":0.5},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]}
-    say: The owners share $30m. Alder does better as common stock. The other common stock and the options get $23.2m, or 77.41%.
-    (5 more like those above)
-
-== startup/exit.breakPoints
-
-  [{"holder":"Founders","name":"Common","kind":"common","shares":8},{"holder":"Fund","name":"Seed","kind":"preferred","shares":0.5,"money":5.5},{"holder":"Birch","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":4},{"holder":"Cedar","name":"SAFE","kind":"safe","shares":0,"money":2.5,"discount":0.2}]
-    say: Up to $9m the investors are getting their money back.
-    say: Above $9.5m, Birch does better as common stock, at its cap.
-    say: Up to $9.667m the rest goes to SAFEs with a discount or a cap. Above that, common stock starts to get something.
-    say: Above $128.8m, Fund does better as common stock.
-
-  [{"holder":"Ana","name":"Common","kind":"common","shares":5},{"holder":"Alder","name":"SAFE","kind":"safe","shares":0,"money":1,"valuationCap":5},{"holder":"Birch","name":"Note","kind":"safe","shares":0,"money":1,"valuationCap":4,"capOn":"pre"}]
-    say: Up to $2m everything goes to the investors. Above that, common stock starts to get something.
-    (2 more like those above)
-
-  [{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Staff","name":"Options","kind":"options","shares":1,"strike":0.5},{"holder":"Alder","name":"Seed","kind":"preferred","shares":2,"money":4}]
-    say: Above $7m a share gets more than $0.50, so Staff will use the options.
-    (2 more like those above)
-
-== startup/exit.sellCompany
-
-  {"value":0,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":8},{"holder":"Alder","name":"Seed","kind":"preferred","shares":1,"money":1},{"holder":"Alder","name":"Series A","kind":"preferred","shares":1,"money":10}]}
-    say: Nothing is left for the owners.
-    why: Common stock is last in line, and nothing is left.
-    why: Others are paid first, and nothing is left for this one.
-    Left to share, $0.0m: The price is zero, so there is nothing to share.
-    (2 more like those above)
-
-  {"value":8,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":6},{"holder":"Alder","name":"Seed","kind":"preferred","shares":5.333333333333333,"money":8}]}
-    say: The owners share $8m. Alder takes its preference. Common stock gets nothing.
-    why: Takes its money back, $8m. As common stock it would get $3.8m.
-    Alder, off the top, $8.0m: Takes its money back, $8m. As common stock it would get $3.8m.  [1x * $8m = $8m]
-    Left to share, $0.0m: The investors take everything.
-    (1 more like those above)
-
-== startup/unit.cohortTable
-
-  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100,80]}]
-    say: In month 2, 60% of the first group were still paying, against 80% of the newest group. Each group stays longer than the one before. If that goes on, the averages will get better.
-    title: Part of each group still paying
-
-  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,80]},{"name":"Mar","active":[100,60]}]
-    say: In month 2, 60% of the newest group are left, about the same as in the first one. The groups in between did not do the same.
-    (1 more like those above)
-
-  [{"name":"Jan","active":[100,60]},{"name":"Feb","active":[100,60]}]
-    say: The newer groups stay as long as the older ones. In month 2, 60% are left.
-    (1 more like those above)
-
-  [{"name":"Jan","active":[100,80]},{"name":"Feb","active":[100,70]},{"name":"Mar","active":[100,60]}]
-    say: In month 2, 80% of the first group were still paying, against 60% of the newest group. Each group leaves faster than the one before. If that goes on, the averages will get worse.
-    (1 more like those above)
-
-== startup/unit.customerValue
-
-  {"pays":10,"leaves":0.1,"cost":5,"group":[1,1,0.8]}
-    say: You keep $10 a month from a customer who stays 10 months, so one is worth $100. That is 20x the $5 it costs to win one, and the money is back after 0.5 months. Over five years, a real group leaves you only $60.00, where 10% leaving a month would give $99.82. Fewer of them left at first, but the ones who are still there leave faster.
-    Kept each month, $10.00: Take what it costs to serve a customer off what they pay. Sales are not the same as profit.  [$10 - $0 = $10]
-    Average stay, 10.0: In months. Divide one by the part that leaves every month.  [1 / 10% = 10]
-    Worth of a customer, $100.00: Multiply what you keep each month by the months they stay.  [$10 / 10% = $100]
-    Worth, from a real group, $60.00: You kept $28 for each customer the group started with, in the 3 months we have seen. If the rest keep leaving at the pace of the last month, you keep another $32.00 by the end of year five.
-    Worth over cost, 20.0x: Many investors want to see at least three.  [$100 / $5 = 20x]
-    Months to earn it back, 0.5: Divide the cost of winning a customer by what you keep each month.  [$5 / $10 = 0.5]
-
-  {"pays":10,"leaves":0.5,"cost":30,"group":[1,0.8]}
-    say: You keep $10 a month from a customer who stays 2 months, so one is worth $20. That is 0.67x the $30 it costs to win one. It would take 3 months to earn that back, and the average customer does not stay that long, so winning them loses money. Over five years, a real group leaves you $50.00, where 50% leaving a month would give $20. More of its customers stay. That is more than the $30 it costs to win one, so a group like this pays for itself.
-    Months to earn it back, 3.0: Divide the cost of winning a customer by what you keep each month. The average customer does not stay that long.  [$30 / $10 = 3]
-    (5 more like those above)
-
-  {"pays":10,"leaves":0.01,"cost":700,"group":[1,0.988]}
-    say: You keep $10 a month from a customer who stays 100 months, so one is worth $1,000. That is 1.43x the $700 it costs to win one, and the money is back after 70 months. Over five years, a real group leaves you only $429.47, where 1% leaving a month would give $452.84. Fewer of its customers stay. That is less than the $700 it costs to win a customer, so the money is not back by then.
-    (6 more like those above)
-
-== startup/valuation.recurringRevenue
-
-  {"arr":10,"multiple":5,"growth":0}
-    say: At 5x recurring revenue the company is worth $50m. If revenue stays the same for 5 years and the company then sells at 5x, a buyer gets the money back and earns nothing.
-    Value today, $50.0m: Multiply yearly recurring revenue by the multiple.  [$10m * 5x = $50m]
-    Recurring revenue in 5 years, $10.0m: It stays the same.
-    Value then, $50.0m: Multiply it by the multiple at that time.  [$10m * 5x = $50m]
-    What the buyer earns a year, 0.0%: The yearly return from the price today to the value then.  [($50m / $50m)^(1 / 5) - 1 = 0%]
-
-  {"arr":10,"multiple":5,"growth":-0.1,"later":3}
-    say: At 5x recurring revenue the company is worth $50m. If revenue shrinks 10% a year for 5 years and the company then sells at 3x, a buyer loses 18.74% a year.
-    Recurring revenue in 5 years, $5.9m: Let it shrink 10% a year.  [$10m * (1 - 10%)^5 = $5.905m]
-    (3 more like those above)
-
-== startup/valuation.ownerRunBusiness
-
-  {"profit":0.1,"tax":0.02,"interest":0.01,"da":0.01,"ownerPay":0.05,"once":0.03,"manager":0.06,"multiple":2}
-    say: The business makes $220,000 a year for an owner who works in it, so at 2x it sells for $440,000. A buyer who hires a manager keeps $160,000, so for them the same price is 2.75x EBITDA.
-    label: Profit after tax
-    label: Depreciation and amortization
-    label: What the owner is paid
-    label: Costs that will not come back
-    label: Seller’s discretionary earnings
-    Seller’s discretionary earnings, $0.2m: Start with profit after tax and add back tax, interest, depreciation, what the owner is paid, and costs that will not come back. That is all the money the business makes for one owner who works in it.  [$0.1m + $0.02m + $0.01m + $0.01m + $0.05m + $0.03m = $0.22m]
-    EBITDA with a hired manager, $0.2m: Somebody has to do the owner’s job, and a buyer who will not do it has to pay for it.  [$0.22m - $0.06m = $0.16m]
-    Price, $0.4m: Multiply by what similar small businesses sell for.  [$0.22m * 2x = $0.44m]
-
-  {"profit":0.1,"ownerPay":0,"manager":0.06,"multiple":2}
-    Seller’s discretionary earnings, $0.1m: Nothing has to be added back to profit.
-    (5 more like those above)
-
-== startup/fund.fundPlan
-
-  {"size":200,"companies":1,"reserves":0}
-    say: Out of a $200m fund there is $160m to invest after $40m of fees. The one company gets $160m.
-    Fees, $40.0m: They pay for salaries and offices, and they come out of the fund.  [$200m * 2% * 10 = $40m]
-    Left to invest, $160.0m: Take the fees off the fund.  [$200m - $40m = $160m]
-    First check, $160.0m: Divide the rest by the number of companies.  [($160m - $0m) / 1 = $160m]
-
-== startup/fund.simulateFund
-
-  {"companies":1,"seed":1}
-    say: In this simulation, before fees and carry, the fund in the middle returns 0.42x with 1 company. 12% of the funds return three times or more.
-    title: One typical fund, company by company
-
-== startup/unit.marketplace
-
-  {"sales":50,"take":0.03,"costs":0.03}
-    say: Buyers spend $50m, and the company keeps $1.5m of it. After costs that follow those sales there is nothing for everything else. Put a multiple on what it keeps. The rest belongs to the sellers.
-    What it keeps, $1.5m: Most of what buyers pay belongs to the sellers. This part is its revenue.  [$50m * 3% = $1.5m]
-    After costs that follow the sales, $0.0m: Card fees are charged on everything buyers pay, so they take a big part of a small slice.  [$1.5m - $50m * 3% = $0m]
-
-== startup/runway.cutNowOrLater
-
-  {"cash":1,"burn":0.5,"less":0.5,"wait":[4]}
-    say: The money is gone before the cut comes in 4 months.
-    Cash after waiting 4 months, $0.0m: Every month of waiting costs a full month of burn.
-
-  {"cash":10,"burn":0.5,"less":0.5,"wait":[0,4]}
-    say: Cut $500,000 a month now and the company stops losing money. Wait 4 months and that costs $2m.
-    Cash now, $10.0m: Nothing is lost yet.
-    Cash after waiting 4 months, $8.0m: Every month of waiting costs a full month of burn.  [$10m - 4 * $0.5m = $8m]

@@ -123,7 +123,7 @@ export interface BridgeStep {
 export interface Bridge { equity: number; ev: number; steps: BridgeStep[] }
 
 /** Sums of odd numbers miss zero by a hair, and less than half a thousand dollars prints as nothing. */
-const nothing = (x: number): boolean => Math.abs(x) < 0.0005;
+export const nothing = (x: number): boolean => Math.abs(x) < 0.0005;
 const owes = (claims: Claims): boolean => ORDER.some((id) => claims[id] && CLAIMS[id].sign > 0);
 /** What shareholders own on top of the business: "its cash", "the stakes in other companies". */
 const onTop = (claims: Claims, the: 'the' | 'its'): string[] => [...(claims.cash ? [`${the} cash`] : []), ...(claims.investments ? [`${the} stakes in other companies`] : [])];

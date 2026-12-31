@@ -39,7 +39,9 @@ describe('one customer', () => {
     const at = (cost: number) => customerValue({ pays: 20, serve: 10, leaves: 0.1, cost }), last = (cost: number) => at(cost).steps.at(-1)!.say;
     expect(at(200).say).toMatch(/That is 0\.5x the \$200 it costs to win one\. It would take 20 months to earn that back, and the average customer does not stay that long, so winning them loses money\.$/); expect(last(200)).toMatch(/does not stay that long/);
     expect(at(100).say).toMatch(/one is worth \$100\. That is exactly what it costs to win one, so nothing is left over\.$/); expect(at(100).slowPayback).toBeNull();
-    expect(at(99).say).toMatch(/That is 1\.01x the \$99 it costs to win one, and the money is back after 9\.9 months\.$/); expect(last(99)).not.toMatch(/stay/); expect(at(99).slowPayback).toBeGreaterThan(9.9);
+    expect(at(99).say).toMatch(/That is 1\.01x the \$99 it costs to win one\. A customer who stays has paid it back after 9\.9 months\. Counting the ones who leave, it takes 43\.7 months\.$/); expect(last(99)).toMatch(/ That is for one who stays\. Counting the ones who leave, it takes 43\.7 months\.$/);
+    // 10 * (1 - 0.9^n) / 0.1 = 99, so 0.9^n = 0.01 and n = ln 0.01 / ln 0.9 = 4.60517 / 0.1053605 = 43.7.
+    near(at(99).slowPayback!, 43.709, 5e-4);
   });
   it('takes longer to earn back when some leave first', () => {
     // 40 * (1 - 0.96^n) / 0.04 = 300, so 0.96^n = 0.7 and n = ln 0.7 / ln 0.96 = 8.74. At a cost of $1,000 it never comes back.

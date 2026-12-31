@@ -120,6 +120,8 @@ describe('who gets what at a sale', () => {
     expect(many('break points', 120, (rng) => {
       const hs = company(rng, mixed), points = breakPoints(hs), out: string[] = [], sale = (v: number) => sellCompany({ value: v, holdings: hs }), choice = (v: number) => sale(v).payouts.map((p) => p.choice).join(), at = points.map((p) => p.at), ends = [0, ...at, Math.max(0, ...at) * 1.3 + 5];
       for (const p of points) if (choice(p.at * (1 - 1e-6)) === choice(p.at * (1 + 1e-6))) out.push(`nothing changes at ${p.at}`);
+      // Between two prices nothing changes, so one look at each stretch below a point says whether the options were worth using before.
+      for (const p of points) if (p.what === 'exercises' && / again\.$/.test(String(p.say)) !== ends.some((x, i) => i > 0 && x <= p.at && sale((x + ends[i - 1]!) / 2).payouts.some((y) => y.holder === p.holder && y.choice === 'exercises'))) out.push(`${p.say} That is not so.`);
       for (let i = 1; i < ends.length; i++) { const lo = ends[i - 1]! * (1 + 1e-6) + 1e-9, hi = ends[i]! * (1 - 1e-6); if (hi - lo < 1e-5) continue; const all = [0.0001, 0.5, 0.9999].map((w) => lo + (hi - lo) * w); if (new Set(all.map(choice)).size > 1) out.push(`somebody changes between ${lo} and ${hi}`); for (const v of all) { const paid = sale(v).payouts.reduce((t, p) => t + p.amount, 0); if (Math.abs(paid - v) > 1e-6 * Math.max(1, v)) out.push(`${paid} paid out of ${v}`); } }
       return out;
     })).toEqual([]);
@@ -129,7 +131,7 @@ describe('who gets what at a sale', () => {
 describe('how long the money lasts', () => {
   it('does not promise more than the months show', () => {
     // Losses of 0.2, 0.19, 0.179 and 0.1669 are 0.7359.
-    const a = forecast({ cash: 1, sales: 0.1, growth: 0.1, costs: 0.3, months: 4 }); expect(a.say).toBe('After 4 months it still loses money, and $264,100 is left.'); expect(step(a, 'Left after 4 months').say).toBe('The last month shown still has a loss, so nobody can say yet whether this is enough.'); expect(a.steps.map((s) => s.label)).not.toContain('To spare');
+    const a = forecast({ cash: 1, sales: 0.1, growth: 0.1, costs: 0.3, months: 4 }); expect(a.say).toBe('After 4 months it still loses money, and $264,100 is left.'); expect(step(a, 'Left after 4 months').say).toBe('The last month shown still has a loss. If it goes on like this, the money is gone in month 6.'); expect(a.steps.map((s) => s.label)).not.toContain('To spare');
     // 0.4 + 0.39 + 0.379 + 0.3669 = 1.5359. After two months 0.21 is left, and the third takes 0.379.
     const b = forecast({ cash: 1, sales: 0.1, growth: 0.1, costs: 0.5, months: 4 }); expect(b.say).toBe('The money runs out in month 3.'); expect(step(b, 'Losses in the months shown').say).toBe('It loses money in every one of the 4 months. Add them up.'); expect(step(b, 'Left after 4 months').say).toMatch(/^The money is gone in month 3, .* so at least this much is missing\.$/);
     // 36 * 0.05 = 1.8.
@@ -178,7 +180,7 @@ describe('what a customer is worth', () => {
     // February kept far less than January, so there is no trend.
     expect(say(['Jan', 100, 70], ['Feb', 100, 50], ['Mar', 100, 72])).toBe('In month 2, 70% of the first group were still paying, against 72% of the newest group. The newest one stays longer. If the next ones do too, the averages will get better.');
     expect(say(['Jan', 100, 60], ['Feb', 100, 70], ['Mar', 100, 80])).toBe('In month 2, 60% of the first group were still paying, against 80% of the newest group. Each group stays longer than the one before. If that goes on, the averages will get better.');
-    expect(say(['Jan', 100, 60], ['Feb', 100, 80], ['Mar', 100, 60])).toBe('In month 2, 60% of the newest group are left, about the same as in the first one. The groups in between did not do the same.'); expect(say(['Jan', 100, 60], ['Feb', 100, 60])).toMatch(/^The newer groups stay as long as the older ones\./);
+    expect(say(['Jan', 100, 60], ['Feb', 100, 80], ['Mar', 100, 60])).toBe('In month 2, 60% of the newest group are left, about the same as in the first one. The group in between did not do the same.'); expect(say(['Jan', 100, 60], ['Feb', 100, 60])).toMatch(/^The newer groups stay as long as the older ones\./);
     expect(say(['Jan', 100], ['Feb', 95])).toBe('No two groups have a second month yet, so there is nothing to compare.'); expect(say(['Jan', 100, 80])).toBe('There is only one group to look at so far.');
     expect(complaint(() => say(['Jan', 180, 200, 100]))).toBe('A group cannot get larger than it was at the start.');
   });

@@ -6,7 +6,7 @@ const even = (x: number, digits: number): boolean => Math.abs(x * 10 ** digits -
 /** Less than half a dollar, in millions. A sum that should come out at nothing can leave a crumb like that. */
 export const none = (x: number): boolean => Math.abs(x) < 5e-7;
 /** A solver stops a hair before the answer, and $1.375 has to be written the same whether it was found or divided. */
-const neat = (x: number): number => Number(x.toPrecision(10));
+export const neat = (x: number): number => Number(x.toPrecision(10));
 /** What a solver finds, without the hair: a price of 0.37499999999997 is 0.375. */
 export const clean = (x: number): number => Number(x.toPrecision(12));
 /** An amount given in millions: "$500,000", "$2.25m". */

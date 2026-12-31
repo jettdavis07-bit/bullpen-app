@@ -12,7 +12,7 @@ import { bisect, sum } from '~/core/num';
 import { $, pct } from '../events/words';
 import { need, plus, times, work, type Working } from '../tvm';
 import { total, vestedShares, type CapTable, type Preference, type Promised } from './captable';
-import { amounts, cash, clean, count, exact, inMath, many4, none, price as each } from './words';
+import { amounts, cash, clean, count, exact, inMath, many4, neat, none, price as each } from './words';
 
 export interface Holding {
   holder: string;
@@ -173,16 +173,26 @@ export function sellCompany(o: { value: number; debt?: number; /** Bankers, lawy
     ...(debt + costs > 0 ? [work('For the owners', toOwners, 'usdm', value >= debt + costs ? 'Lenders and advisers are paid before any owner.' : `${cap(before)} ${before === 'debt' ? 'takes' : 'take'} all of it.`, value >= debt + costs ? `${plus([value, ...[debt, costs].filter((x) => x > 0).map((x) => -x)], inMath)} = ${inMath(toOwners)}` : undefined)] : []),
     ...first.map(({ x, h, i }) => work(`${names[i]}, off the top`, x.choice === 'both' ? claim(h) : x.amount, 'usdm', x.why, x.choice === 'discount' ? (x.amount < uncapped(h) - 1e-9 ? undefined : `${inMath(h.money ?? 0)} / (1 - ${pct(h.discount!)}) = ${inMath(x.amount)}`) : !short && x.choice !== 'capped' && claim(h) > 0 ? `${times(h.multiple ?? 1)} * ${inMath(h.money ?? 0)} = ${inMath(claim(h))}` : undefined)),
     work('Left to share', nothing ? 0 : rest, 'usdm', toOwners === 0 ? (value > 0 ? `Nothing is left after ${before}.` : 'The price is zero, so there is nothing to share.') : nothing ? 'The investors take everything.' : first.length ? 'Take those amounts off what the owners share.' : 'Nobody takes a preference, so all of it is shared.', !nothing && first.length ? `${plus([toOwners, ...first.map(({ x, h }) => -(x.choice === 'both' ? claim(h) : x.amount))], inMath)} = ${inMath(rest)}` : undefined),
-    ...(p > 0 && n > 0 ? [work('For each share', p, 'ps', strikes > 0 ? 'Add what the option holders pay in, and divide by every share that takes part.' : 'Divide by every share that takes part.', `${strikes > 1e-4 ? `(${inMath(rest)} + ${inMath(strikes)})` : inMath(rest)} / ${many4(n)} = ${exact(p)}`)] : []),
+    ...(p > 0 && n > 0 ? [work('For each share', neat(p), 'ps', strikes > 0 ? 'Add what the option holders pay in, and divide by every share that takes part.' : 'Divide by every share that takes part.', `${strikes > 1e-4 ? `(${inMath(rest)} + ${inMath(strikes)})` : inMath(rest)} / ${many4(n)} = ${exact(p)}`)] : []),
   ];
   // An investor with two stakes can do one thing with the first and another with the second, and then the sentence names the stake.
-  const who = (does: (c: Choice) => boolean, one: string, more: string): string => {
-    const picked = hs.flatMap((h, i) => (investor(h) && does(payouts[i]!.choice) ? [i] : [])), all = [...new Set(picked.map((i) => (hs.every((h, j) => h.holder !== hs[i]!.holder || !investor(h) || picked.includes(j)) ? hs[i]!.holder : names[i]!)))];
-    return all.length ? ` ${list(all)} ${all.length > 1 ? more : one}.` : '';
-  };
-  // An investor who converts holds common stock too, so the rest of it needs a name of its own.
-  const options = payouts.some((x) => x.kind === 'options' && !none(x.amount)), more = payouts.some((x) => x.choice === 'converts'), gets = `${more ? 'The other common' : 'Common'} stock ${options ? `and ${more ? 'the ' : ''}options get` : 'gets'} ${none(common) ? 'nothing' : none(toOwners - common) ? 'all of it' : `${cash(common)}, or ${pct(common / toOwners)}`}.`;
-  const words: Rich = toOwners === 0 ? 'Nothing is left for the owners.' : `${debt + costs > 0 ? `After ${cash(debt + costs)} of ${before}, the` : 'The'} owners share ${cash(toOwners)}.${short ? ' That is less than the investors are owed, so common stock gets nothing.' : `${who((c) => c === 'preference' || c === 'both' || c === 'capped', 'takes its preference', 'take their preference')}${who((c) => c === 'discount', 'uses its discount', 'use their discount')}${who((c) => c === 'converts', 'does better as common stock', 'do better as common stock')}${hs.every(investor) ? '' : ` ${gets}`}`}`;
+  const those = (does: (x: Payout, i: number) => boolean): string[] => { const picked = hs.flatMap((h, i) => (investor(h) && does(payouts[i]!, i) ? [i] : [])); return [...new Set(picked.map((i) => (hs.every((h, j) => h.holder !== hs[i]!.holder || !investor(h) || picked.includes(j)) ? hs[i]!.holder : names[i]!)))]; };
+  const who = (does: (x: Payout, i: number) => boolean, one: string, more: string): string => { const all = those(does); return all.length ? ` ${list(all)} ${all.length > 1 ? more : one}.` : ''; };
+  // Participating stock takes part in the rest as well, if there is any. Where both ways pay the same, neither is better.
+  const paper = (i: number): boolean => isPaper(hs[i]!), joins = (x: Payout, i: number): boolean => x.choice === 'both' && p > 0 && now.shares[i]! > 0, limit = (x: Payout, i: number): string => (x.choice === 'capped' ? times(x.amount / hs[i]!.money!) : ''), even = (x: Payout): boolean => x.choice === 'converts' && x.otherwise !== null && none(x.amount - x.otherwise);
+  const same = (does: (i: number) => boolean, way: (their: string) => string): string => { const all = those((x, i) => even(x) && does(i)); return all.length ? ` For ${list(all)}, ${p > 0 ? 'turning into common stock' : 'the cap'} pays exactly as much as ${way(all.length > 1 ? 'their' : 'its')}.` : ''; };
+  const takesPart = [
+    who((x, i) => !paper(i) && !none(x.amount) && (x.choice === 'preference' || (x.choice === 'both' && !joins(x, i))), 'takes its preference', 'take their preference'),
+    who(joins, 'takes its preference and shares in the rest', 'take their preference and share in the rest'),
+    ...[...new Set(payouts.map(limit).filter(Boolean))].map((most) => who((x, i) => limit(x, i) === most, `takes its preference and shares in the rest, up to ${most} its money`, `take their preference and share in the rest, up to ${most} their money`)),
+    who((x, i) => paper(i) && !none(x.amount) && x.choice === 'preference', 'takes its money back', 'take their money back'),
+    who((x) => x.choice === 'discount', 'uses its discount', 'use their discount'),
+    who((x) => x.choice === 'converts' && !even(x), p > 0 ? 'does better as common stock' : 'does better at its cap', p > 0 ? 'do better as common stock' : 'do better at their caps'),
+    same((i) => !paper(i), (their) => `keeping ${their} preference`), same((i) => paper(i) && !hs[i]!.discount, (their) => `taking ${their} money back`), same((i) => paper(i) && !!hs[i]!.discount, (their) => `using ${their} discount`),
+  ].join('');
+  // An investor who converts holds common stock too, so the rest of it needs a name of its own. A cap can be worth something before a share is, and then nobody has any common stock worth the name.
+  const options = payouts.some((x) => x.kind === 'options' && !none(x.amount)), more = p > 0 && payouts.some((x) => x.choice === 'converts'), gets = `${more ? 'The other common' : 'Common'} stock ${options ? `and ${more ? 'the ' : ''}options get` : 'gets'} ${none(common) ? 'nothing' : none(toOwners - common) ? 'all of it' : `${cash(common)}, or ${pct(common / toOwners)}`}.`;
+  const words: Rich = toOwners === 0 ? 'Nothing is left for the owners.' : `${debt + costs > 0 ? `After ${cash(debt + costs)} of ${before}, the` : 'The'} owners share ${cash(toOwners)}.${short ? ' That is less than the investors are owed, so common stock gets nothing.' : `${takesPart}${hs.every(investor) ? '' : ` ${gets}`}`}`;
   return { value, toOwners, payouts, holders, perShare: p, preferences: owed, steps, say: words };
 }
 
@@ -222,10 +232,10 @@ export function breakPoints(hs: readonly Holding[]): BreakPoint[] {
     stretches(out).forEach(({ from: start, plain }, k, all) => {
       const lo = Math.max(from, start), hi = Math.min(next?.at ?? Infinity, all[k + 1]?.from ?? Infinity) * (1 - 1e-12);
       if (lo >= hi) return;
-      papers.filter((i) => !plain.has(i) && !turned.has(i)).forEach((i) => { turned.add(i); points.push({ at: lo, holder: hs[i]!.holder, what: 'converts', say: `Above ${$(lo)}, ${names[i]} does better as common stock, at its cap.` }); });
-      const add = (i: number, p: number, what: BreakPoint['what'], words: (at: string) => Rich): void => { const at = valueAt(p, out, plain); if (at >= lo * (1 - 1e-12) && at < hi) points.push({ at, holder: hs[i]!.holder, what, say: words($(at)) }); };
+      papers.filter((i) => !plain.has(i) && !turned.has(i)).forEach((i) => { turned.add(i); points.push({ at: lo, holder: hs[i]!.holder, what: 'converts', say: `Above ${$(lo)}, ${names[i]} does better ${lo < valueAt(LEAST, out, plain) * (1 - 1e-9) ? 'at its cap, before common stock gets anything' : 'as common stock, at its cap'}.` }); });
+      const add = (i: number, p: number, what: BreakPoint['what'], words: (at: string) => Rich): boolean => { const at = valueAt(p, out, plain), here = at >= lo * (1 - 1e-12) && at < hi; if (here) points.push({ at, holder: hs[i]!.holder, what, say: words($(at)) }); return here; };
       hs.forEach((h, i) => {
-        if (h.kind === 'options' && (h.strike ?? 0) > 0) { add(i, h.strike!, 'exercises', (at) => (used.has(i) ? `Above ${at} a share is back above ${each(h.strike!)}, so ${h.holder} will use the options again.` : `Above ${at} a share gets more than ${each(h.strike!)}, so ${h.holder} will use the options.`)); used.add(i); }
+        if (h.kind === 'options' && (h.strike ?? 0) > 0 && add(i, h.strike!, 'exercises', (at) => (used.has(i) ? `Above ${at} a share is back above ${each(h.strike!)}, so ${h.holder} will use the options again.` : `Above ${at} a share gets more than ${each(h.strike!)}, so ${h.holder} will use the options.`))) used.add(i);
         if (h.kind !== 'preferred' || h.shares <= 0 || claim(h) <= 0 || picks.includes(i) || (h.participating && h.cap === undefined)) return;
         const most = h.participating ? Math.max(h.cap! * h.money!, claim(h)) : claim(h);
         if (h.participating) add(i, (most - claim(h)) / h.shares, 'capped', (at) => `From ${at} on, ${names[i]} has all its cap allows, ${cash(most)}.`);
