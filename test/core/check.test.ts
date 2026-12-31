@@ -37,6 +37,10 @@ describe('numbers', () => {
     expect(type(number(27.68, { decimals: 1 }), '28').right).toBe(true);
     expect(type(number(55.45, { decimals: 1 }), '55').right).toBe(true);
     expect(type(number(27.68, { decimals: 1 }), '29').right).toBe(false);
+    // Negative .5 rounds away from zero symmetrically, and small answers (< $10m) stay strict.
+    expect(type(number(-27.5, { decimals: 1 }), '-28').right).toBe(true);
+    expect(type(number(-27.5, { decimals: 1 }), '-27').right).toBe(false);
+    expect(type(number(1.4, { decimals: 1 }), '1').right).toBe(false);
     // keys-24: trailing "x" is not accepted in a $m field
     expect(type(number(310), '3,10x').marks[0].note).toMatch(/could not read/);
   });
@@ -83,6 +87,10 @@ describe('the three-statement walk', () => {
     { id: 'dep', part: 'is', label: 'Depreciation', answer: 10, ask: true }, { id: 'ni', part: 'is', label: 'Net income', answer: -6, ask: true, note: 'Ten less, after 40% tax.' },
     { id: 'capex', part: 'cf', label: 'Capex', answer: 0, ask: true }, { id: 'cash', part: 'bs', label: 'Cash', answer: 4, ask: false }] };
   it('takes a blank as no change', () => { expect(check(t, { kind: 'flow', values: { dep: '10', ni: '-6' } }).right).toBe(true); });
+  it('does not loosen rounding to whole numbers on three-statement walks', () => {
+    const f: Draft = { kind: 'flow', prompt: '', solution, lines: [{ id: 'a', part: 'is', label: 'A', answer: 2.5, ask: true }, { id: 'b', part: 'is', label: 'B', answer: -7.5, ask: true }] };
+    expect(check(f, { kind: 'flow', values: { a: '3', b: '-7' } }).marks.map((m) => m.ok)).toEqual([false, false]);
+  });
   it('gives nothing for an empty page', () => { expect(check(t, { kind: 'flow', values: {} }).score).toBe(0); });
   describe('and a sum of lines', () => {
     // 50 / 7 = 7.142857 is used up, and there is $2m of interest. 40% of the 9.142857 saves 3.657143, so net income is down 5.485714. On paper that reads 7.1, 9.1, 3.7 and 5.4.
@@ -166,9 +174,10 @@ describe('the other kinds', () => {
     // phone-11: exact answer says "Exactly." rather than "Almost exactly."
     expect(check(t, { kind: 'estimate', value: '1000' }).headline).toBe('Exactly.');
     expect(check(t, { kind: 'estimate', value: '1050' }).headline).toBe('Almost exactly.');
-    // phone-6: million times too high in $m explains the m
+    // phone-6: million times too high in $m explains the m only when dropping 6 zeros passes
     const m: Draft = { kind: 'estimate', prompt: '', solution, label: '', unit: 'usdm', answer: 2.4, factor: 1.1 };
     expect(check(m, { kind: 'estimate', value: '2400000' }).headline).toMatch(/already stands for millions/);
+    expect(check(m, { kind: 'estimate', value: '1200000' }).headline).toBe('You were 500,000 times too high.');
     // huge ratio in int uses commas
     expect(check(t, { kind: 'estimate', value: '10000000' }).headline).toBe('You were 10,000 times too high.');
   });

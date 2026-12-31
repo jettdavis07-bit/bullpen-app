@@ -17,9 +17,10 @@ import { Progress } from '~/progress/Progress';
 import { lookBack } from '~/progress/week';
 import { Today } from '~/today/Today';
 import { Welcome } from '~/today/Welcome';
+import { EstimateAnswer } from '~/ui/task/answers';
 import { keypad } from '~/ui/pad';
 import { ready } from '~/ui/task/types';
-import { answer, AT, CATALOG, HAS } from '../progress/made';
+import { answer, AT, HAS } from '../progress/made';
 import { think } from '~/core/mastery';
 import { readiness } from '~/core/mastery';
 import { all, button, press, words } from '../firms/page';
@@ -54,6 +55,11 @@ describe('H4 phone fixes', () => {
     const est = { kind: 'estimate' as const, prompt: '', solution: { answer: '', steps: [] }, label: 'E', unit: 'usdm' as const, answer: 10, factor: 1.1 };
     expect(ready(est, { kind: 'estimate', value: 'abc' })).toBe(false);
     expect(ready(est, { kind: 'estimate', value: '10' })).toBe(true);
+    render(<EstimateAnswer task={est} value={{ kind: 'estimate', value: '0' }} onChange={() => {}} verdict={null} onSubmit={() => {}} onLast={() => {}} seed={1} />);
+    expect(words(document.querySelector('.field-problem'))).toBe('Enter a positive number.');
+    cleanup();
+    render(<EstimateAnswer task={est} value={{ kind: 'estimate', value: '-5' }} onChange={() => {}} verdict={null} onSubmit={() => {}} onLast={() => {}} seed={1} />);
+    expect(words(document.querySelector('.field-problem'))).toBe('Enter a positive number.');
   });
 
   it('phone-4: puts the Next button before the decorative name plate on step 0 of Welcome', () => {

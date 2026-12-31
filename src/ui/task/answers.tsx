@@ -111,6 +111,7 @@ export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
 
 export function EstimateAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'estimate'>) {
   const m = verdict?.marks[0], touch = useTouch(), bad = !verdict && badTyped(value.value, task.unit);
+  const parsed = readNumber(value.value, task.unit), nonPos = !verdict && !!value.value.trim() && parsed != null && parsed <= 0;
   const stated = /within \d+%|within .* times|half to double/i.test(task.prompt);
   const rule = stated ? '' : `Anything within ${task.factor === 2 ? 'half to double' : `${task.factor} times either way`} counts.`;
   const note = [rule, touch ? '' : 'You can type sums, like 330 * 2.'].filter(Boolean).join(' ');
@@ -120,6 +121,7 @@ export function EstimateAnswer({ task, value, onChange, verdict, onLast }: Answe
         <span class="ans-label">{task.label}</span>
         <NumberCell size="big" label={task.label} unit={task.unit} value={value.value} onInput={(v) => onChange({ ...value, value: v })} mark={m} autoFocus={!verdict} onEnter={onLast} />
         {bad && <p class="field-problem" role="status">I cannot read that as a number.</p>}
+        {nonPos && <p class="field-problem" role="status">Enter a positive number.</p>}
         {!verdict && note && <p class="dim small">{note}</p>}
       </div>
     </div>
