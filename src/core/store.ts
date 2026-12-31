@@ -234,9 +234,10 @@ export class Store {
   /**
    * Writes some cells. Each is newer than the one it replaces and than the last "start over", even when one of those was written while the
    * clock of a computer was days ahead. A `guess` is written before anybody knows what the account holds, and gives way to anything that is there.
+   * `after` is the time of something kept elsewhere that these cells take the place of.
    */
-  write(name: string, patch: Record<string, Json | undefined>, guess = false): void {
-    const at = guess ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since), have = this.cells(name), next: Record<string, Cell> = { ...have };
+  write(name: string, patch: Record<string, Json | undefined>, guess = false, after = 0): void {
+    const at = guess ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since, after + 1), have = this.cells(name), next: Record<string, Cell> = { ...have };
     let any = false;
     for (const k in patch) {
       const v = patch[k] ?? null, was = have[k];
@@ -569,6 +570,8 @@ export class Store {
   private bigAt = new Map<string, number>();
   private bigFails = 0;
   private bigTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Kept on the disk already, and waiting for the changes after it before they go to the account. */
+  private bigWaits = new Map<string, ReturnType<typeof setTimeout>>();
 
   private bigPath(key: string): string { return `data/users/${this.ns}/lists/${key}`; }
   /** Until the account can be asked, or it is clear that there is none, or so much time has passed. */
@@ -600,13 +603,17 @@ export class Store {
     this.bigAt.set(key, Math.max(b.at, this.bigAt.get(key) ?? 0));
     void this.disk.bigPut(ns, key, { ...b, sent: true });
   }
-  /** Goes to the disk before anything else happens, because the page may be on its way out. */
-  async bigPut(key: string, value: Json, at?: number): Promise<void> {
+  /** The time of the newest version that this page has read or written. */
+  bigTime(key: string): number { return this.bigAt.get(key) ?? 0; }
+  /** Goes to the disk before anything else happens, because the page may be on its way out. With a `wait` the account gets it that much later, with the changes after it. */
+  async bigPut(key: string, value: Json, at?: number, wait = 0): Promise<void> {
     const b: Big = { at: at == null ? Math.max(this.tick(), this.since, (this.bigAt.get(key) ?? 0) + 1) : Math.max(at, this.since), value, sent: false };
     this.bigAt.set(key, b.at);
     if (this.account || this.looking) this.unsent.set(key, b);
     if (!(await this.disk.bigPut(this.ns, key, b))) this.noDisk();
     this.settle();
+    if (wait) { if (!this.bigWaits.has(key)) this.bigWaits.set(key, setTimeout(() => { this.bigWaits.delete(key); void this.pump(key); }, wait)); return; }
+    clearTimeout(this.bigWaits.get(key)); this.bigWaits.delete(key);
     await this.pump(key);
   }
   /** Deletes it here at once, and in the account as soon as that can be reached. */
@@ -666,6 +673,8 @@ export interface Rec<T extends object> extends Source<T> { set(patch: Partial<T>
 export interface Shelf<T extends object> extends Source<ReadonlyMap<string, T>> {
   all(): (T & { id: string })[];
   one(id: string): T | undefined;
+  /** When it was last written, here or elsewhere. 0 when it never was. */
+  time(id: string): number;
   put(id: string, x: T): void;
   patch(id: string, p: Partial<T>): void;
   /** Returns a way to put it back. */
@@ -673,7 +682,14 @@ export interface Shelf<T extends object> extends Source<ReadonlyMap<string, T>> 
 }
 export interface Journal<T> extends Source<readonly Entry<T>[]> { add(x: T, at?: number): string; /** Takes one entry back. */ undo(id: string, day: Day): void; days(): Day[] }
 export interface Entry<T> { id: string; at: number; x: T }
-export interface Drawer<T> { get(id: string): Promise<T | null>; put(id: string, x: T): Promise<void>; remove(id: string): Promise<void> }
+export interface Drawer<T> {
+  get(id: string): Promise<T | null>;
+  /** On this device at once. The account gets it `wait` milliseconds later, together with the changes after it. */
+  put(id: string, x: T, wait?: number): Promise<void>;
+  remove(id: string): Promise<void>;
+  /** The time of the newest version that this page has read or written. */
+  time(id: string): number;
+}
 
 export function kit(store: Store) {
   /** Caches what is built from a document's cells, so a redraw with nothing new costs nothing. */
@@ -690,6 +706,7 @@ export function kit(store: Store) {
       get, on: (f) => store.on(name, f),
       all: () => [...get()].map(([id, x]) => ({ ...x, id })),
       one: (id) => get().get(id),
+      time: (id) => store.cells(name)[id]?.[0] ?? 0,
       put: (id, x) => store.write(name, { [id]: x as Json }),
       patch: (id, p) => { const was = get().get(id); if (was) store.write(name, { [id]: { ...was, ...p } as Json }); },
       remove: (id) => { const was = get().get(id); store.write(name, { [id]: null }); return () => { if (was) store.write(name, { [id]: was as Json }); }; },
@@ -727,7 +744,7 @@ export function kit(store: Store) {
   }
 
   function drawer<T>(name: DrawerName): Drawer<T> {
-    return { get: (id) => store.bigGet(`${name}/${id}`) as Promise<T | null>, put: (id, x) => store.bigPut(`${name}/${id}`, x as Json), remove: (id) => store.bigDelete(`${name}/${id}`) };
+    return { get: (id) => store.bigGet(`${name}/${id}`) as Promise<T | null>, put: (id, x, wait) => store.bigPut(`${name}/${id}`, x as Json, undefined, wait), remove: (id) => store.bigDelete(`${name}/${id}`), time: (id) => store.bigTime(`${name}/${id}`) };
   }
   return { record, shelf, journal, drawer };
 }

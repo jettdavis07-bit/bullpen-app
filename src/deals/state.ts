@@ -4,7 +4,7 @@ import type { Draft } from '~/core/exercise';
 import { hash } from '~/core/rng';
 import { now } from '~/core/time';
 import { engine } from './open';
-import { allKept, keep, keptOf, standing, type Came, type Kept } from './shelf';
+import { allKept, keep, keptOf, savedAt, standing, type Came, type Kept } from './shelf';
 import type { Deal, Mandate, Move, Scene, StageId } from './types';
 
 // ------------------------------------------------------------------------------------------------ which deal
@@ -29,7 +29,9 @@ export function nextDeal(after?: string): { slug: string; mandate: Mandate; on: 
 
 // ------------------------------------------------------------------------------------------------ opening it
 
-export interface Open { slug: string; mandate: Mandate; deal: Deal; kept: Kept; /** The mandate has changed since, and this is as far as the old moves still go. */ cut: boolean }
+export interface Open { slug: string; mandate: Mandate; deal: Deal; kept: Kept; /** The mandate has changed since, and this is as far as the old moves still go. */ cut: boolean; /** When the copy that is open here was saved. */ stamp: number }
+/** Has it been saved since by somebody else than this page: on another device, or in another tab? */
+export const wentOn = (o: Open): boolean => savedAt(o.slug) !== o.stamp;
 /** Plays as many of these moves as still work. A mandate that has been rewritten may stop early, or trip over a move it no longer knows. */
 function playOn(m: Mandate, moves: readonly Move[]): Deal | null {
   for (let n = moves.length; n >= 0; n--) try { return engine.play(m, moves.slice(0, n)); } catch { /* one move fewer */ }
@@ -42,7 +44,7 @@ export function openDeal(slug: string): Open | null {
   if (!deal) return null;
   const fits = deal.past.map((p) => p.move), cut = !!was && was.moves.length > fits.length, blank: Kept = { moves: [], read: 0, seed: mandate.seed, at: 0, ms: 0, stage: 'call', day: deal.day };
   const kept: Kept = !was ? blank : cut ? { ...blank, moves: fits, read: fits.length, ms: was.ms, ...(was.top ? { top: was.top } : {}) } : { ...was, moves: fits };
-  return { slug, mandate, deal, kept: { ...kept, ...where(deal, kept.read) }, cut };
+  return { slug, mandate, deal, kept: { ...kept, ...where(deal, kept.read) }, cut, stamp: savedAt(slug) };
 }
 
 /** What is on the page: a decision that was just made with what it changed, the scene that is next, or the end. */
@@ -85,7 +87,7 @@ function settle(o: Open): Open {
   }
   if (came) delete k.branch;
   keep(o.slug, k);
-  return { ...o, kept: k };
+  return { ...o, kept: k, stamp: savedAt(o.slug) };
 }
 function record(o: Open, k: Kept, came: Came): void {
   const score = shareOf(came), key = `deal:${o.slug}`, was = done.one(key), toy = `deal:${o.slug}`;

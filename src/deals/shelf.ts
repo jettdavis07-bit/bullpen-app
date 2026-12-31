@@ -64,6 +64,8 @@ export function read(x: unknown): Kept | null {
 export const keptOf = (slug: string): Kept | null => read(shelf.one(slug));
 /** Fields that are not there must not be written as `undefined`: the account's storage refuses them. */
 export const keep = (slug: string, k: Kept): void => shelf.put(slug, JSON.parse(JSON.stringify(k)) as Kept & Json);
+/** When this deal was last saved, here or on another device. */
+export const savedAt = (slug: string): number => shelf.time(slug);
 export const forget = (slug: string): (() => void) => shelf.remove(slug);
 export const allKept = (): { slug: string; kept: Kept }[] => [...shelf.get()].flatMap(([slug, x]) => { const kept = read(x); return kept ? [{ slug, kept }] : []; });
 

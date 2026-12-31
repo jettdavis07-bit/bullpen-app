@@ -7,6 +7,7 @@ import { go } from '~/core/router';
 import { ear, speaker } from '~/core/voice';
 import { Button, LinkButton, IconButton, Waiting } from '~/ui/controls';
 import { Face } from '~/ui/Face';
+import { sayElsewhere, useElsewhere } from '~/ui/elsewhere';
 import { useEvent, useKeys, useLoad, usePhone, useSource, useTick, useTitle, useTouch } from '~/ui/hooks';
 import { hush, sayNext, talking, unhush } from './aloud';
 import { AnswerBox, useAnswer, type Answering } from './answer';
@@ -14,29 +15,42 @@ import { aFew, fair, withHints } from './fair';
 import { onScreen, splitAsk } from './flow';
 import { MANNER } from './lines';
 import { carryOn, Clock, saved, Sound } from './parts';
-import { openRoom, SLOW, worthFiling, type Room as Going } from './room';
+import { further, openRoom, SLOW, worthFiling, type Room as Going } from './room';
 import { gather, type Bank } from './script';
 import { aboutThem, loadBank, speaks } from './start';
 import { preparedFor } from './stories';
-import { file, live } from './tape';
+import { file, live, past } from './tape';
 import type { Tape } from './types';
 
 export function Room() {
-  const [start] = useState(() => live.get().tape), { value: bank } = useLoad(async () => (start ? loadBank(start.plan) : null), []);
+  const [{ start, turn }, sit] = useState(() => ({ start: live.get().tape, turn: 0 })), { value: bank } = useLoad(async () => (start ? loadBank(start.plan) : null), []);
   useEffect(() => { if (!start) go('interviews', undefined, { replace: true }); }, []);
   useTitle(start ? `Interview with ${CAST[start.plan.who].first}` : 'Interviews');
   if (!start) return null;
   if (!bank) return <div class="room room-soon"><Face who={start.plan.who} size={96} /><Waiting>{CAST[start.plan.who].first} is on the way</Waiting></div>;
-  return <Sitting start={start} bank={bank} />;
+  return <Sitting key={turn} start={start} bank={bank} onNewer={(t) => sit({ start: t, turn: turn + 1 })} />;
 }
 
 /** Opens the room once, and closes it properly however they leave. */
-function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
-  const [room, open] = useState<Going | null>(null), over = useRef(false), { who } = start.plan;
+function Sitting({ start, bank, onNewer }: { start: Tape; bank: Bank; /** It got further on another device. */ onNewer(t: Tape): void }) {
+  const [room, open] = useState<Going | null>(null), over = useRef(false), going = useRef<Going | null>(null), { who } = start.plan, tape = (): Tape => going.current?.get().tape ?? start;
+  /** Is what is kept no longer this interview, or further along than it is here? */
+  const elsewhere = (t: Tape): boolean => { const now = live.get().tape; return !now || now.id !== t.id || further(now, t); };
+  useElsewhere(live.on, () => !over.current && live.get().tape !== tape(), () => {
+    const now = live.get().tape, mine = tape();
+    if (!elsewhere(mine)) { if (further(mine, now!)) live.set({ tape: mine }); return; } // a page where only the clock ran does not take anything back
+    sayElsewhere();
+    if (now?.id === mine.id) { onNewer(now); return; }
+    // It is over, and its report was written there.
+    over.current = true;
+    hush(); void ear.stop();
+    if (mine.day) go('superday', undefined, { replace: true }); else if (past.one(mine.id) || worthFiling(mine)) go('debrief', mine.id, { replace: true }); else go('interviews', undefined, { replace: true });
+  });
   useEffect(() => {
     unhush();
     // Nothing is said into an open microphone: it would end up in the answer.
-    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape) => { if (!over.current) live.set({ tape }); }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
+    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape) => { if (!over.current && !elsewhere(tape)) live.set({ tape }); }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
+    going.current = r;
     if (carryOn.pressed) r.resume();
     carryOn.pressed = false;
     open(r);
@@ -45,7 +59,7 @@ function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
     return () => { document.removeEventListener('visibilitychange', away); hush(); if (!over.current) r.close(); };
   }, []);
   const finish = useEvent(async () => {
-    if (!room || over.current) return;
+    if (!room || over.current || elsewhere(room.get().tape)) return;
     over.current = true;
     hush();
     void ear.stop();

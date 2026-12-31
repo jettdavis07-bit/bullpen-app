@@ -57,6 +57,14 @@ export function toast(text: ComponentChildren, act?: Note['act'], ms = act ? 800
   setNote({ id, text, act });
   timer = window.setTimeout(() => { if (note?.id === id) setNote(null); }, ms);
 }
+const SIGNS = ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const;
+/** For something that happened while the page may have been open with nobody there. It goes a while after the first sign of somebody. */
+export function toastOnReturn(text: ComponentChildren, ms = 8000): void {
+  clearTimeout(timer);
+  const id = ++count, back = () => { for (const s of SIGNS) removeEventListener(s, back); if (note?.id === id) timer = window.setTimeout(() => { if (note?.id === id) setNote(null); }, ms); };
+  setNote({ id, text });
+  for (const s of SIGNS) addEventListener(s, back, { passive: true });
+}
 export function Toasts() {
   const n = useSource(noteSource), [seen, see] = useState<Note | null>(null);
   useEffect(() => { if (n) see(n); }, [n]);

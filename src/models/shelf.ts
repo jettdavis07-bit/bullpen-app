@@ -28,6 +28,10 @@ export interface Kept {
   /** A test: its clock is hidden, or stopped. */
   quiet?: boolean;
   paused?: boolean;
+  /** The time of the sheet that belongs to this. One that is older is not the newest yet: that one is still on its way from another device. */
+  sheet?: number;
+  /** It was started again then. A sheet from before that had other numbers in it. */
+  blank?: number;
   score?: number;
   doneAt?: number;
 }

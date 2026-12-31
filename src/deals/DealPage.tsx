@@ -1,16 +1,18 @@
 /** One deal, from the first call to the closing dinner: the track across the top, the conversation, and the desk beside it. */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { remember } from '~/core/app';
 import { go, router } from '~/core/router';
 import { Button, IconButton, Menu, Waiting } from '~/ui/controls';
 import { askFirst, toast } from '~/ui/dialogs';
+import { sayElsewhere, useElsewhere } from '~/ui/elsewhere';
 import { useEvent, useKeys, useLoad, useMedia, useSource, useTitle } from '~/ui/hooks';
 import type { Result } from '~/ui/task/TaskView';
 import { boardOpen, Desk, openBuyers, openFile } from './Desk';
 import { GO } from './Decide';
 import { Ending } from './Ending';
 import { SceneView } from './SceneView';
-import { backTo, goOn, isOver, lastTime, move, openDeal, shown, startOver, toTheEnd, type Open } from './state';
+import { deals } from './shelf';
+import { backTo, goOn, isOver, lastTime, move, openDeal, shown, startOver, toTheEnd, wentOn, type Open } from './state';
 import { STAGES, type Deal, type Move, type Scene } from './types';
 import { buyersIn, short, stageAt, stageName, starts } from './words';
 
@@ -25,7 +27,11 @@ export function DealPage() {
 }
 
 function Room({ first }: { first: Open }) {
-  const [o, set] = useState(first), [busy, wait] = useState(false), narrow = useMedia('(max-width: 999px)'), { slug, mandate, deal, kept } = o, over = isOver(o), now = shown(deal, kept.read), old = useMemo(() => lastTime(o), [kept.ended, over, slug]);
+  const [o, show] = useState(first), open = useRef(first), [busy, wait] = useState(false), narrow = useMedia('(max-width: 999px)'), { slug, mandate, deal, kept } = o, over = isOver(o), now = shown(deal, kept.read), old = useMemo(() => lastTime(o), [kept.ended, over, slug]);
+  const set = (x: Open) => { open.current = x; show(x); }, newer = () => wentOn(open.current);
+  /** Is this still the deal that the press was about? Going on from an older one would write over what was done since. */
+  const same = () => open.current === o && !newer();
+  useElsewhere(deals.on, newer, () => { const x = openDeal(slug); if (x) { set(x); scrollTo(0, 0); sayElsewhere(); } });
   useTitle(mandate.title);
   useEffect(() => { if (first.cut) toast(first.kept.moves.length ? 'This deal has been improved since you were here. You go on from the last thing that is still the same.' : 'This deal has been improved since you were here, so it begins again.'); }, []);
 
@@ -34,7 +40,7 @@ function Room({ first }: { first: Open }) {
     if (busy) return;
     wait(true);
     setTimeout(() => {
-      try { const next = f(); if (next) set(next); else toast('That did not go through. Try something else here.'); } catch (e) { console.error(e); toast('Something went wrong there. What you decided so far is kept.'); }
+      if (same()) try { const next = f(); if (next) set(next); else toast('That did not go through. Try something else here.'); } catch (e) { console.error(e); toast('Something went wrong there. What you decided so far is kept.'); }
       wait(false);
     }, 30);
   };
@@ -44,12 +50,13 @@ function Room({ first }: { first: Open }) {
     if (a.kind !== 'task') return;
     // The first time through is the one that says something about them.
     if (typeof old(s)?.move.score !== 'number') remember({ ex: { item: `deal:${slug.startsWith('new-') ? 'new' : slug}/${s.id}`, skills: a.skills, level: a.level }, verdict: r.verdict, ms: r.ms, hints: r.hints, where: 'deal' });
+    if (!same()) return;
     let next: Open | null = null;
     try { next = move(o, { scene: s.id, score: r.verdict.score }); } catch (e) { console.error(e); }
     if (next) set(next); else toast('That did not go through. Leave the deal and open it again.');
   });
-  const back = useEvent((scene: string) => { set(backTo(o, scene)); scrollTo(0, 0); });
-  const again = useEvent(async () => { if (await askFirst({ title: 'Start this deal over?', text: kept.ended ? 'It begins again with the first call. How it ended last time stays on the folder.' : 'It begins again with the first call, and what you decided so far is dropped.', yes: 'Start over', no: 'Keep going' })) { set(startOver(o)); scrollTo(0, 0); } });
+  const back = useEvent((scene: string) => { if (!same()) return; set(backTo(o, scene)); scrollTo(0, 0); });
+  const again = useEvent(async () => { if (await askFirst({ title: 'Start this deal over?', text: kept.ended ? 'It begins again with the first call. How it ended last time stays on the folder.' : 'It begins again with the first call, and what you decided so far is dropped.', yes: 'Start over', no: 'Keep going' }) && same()) { set(startOver(o)); scrollTo(0, 0); } });
   useKeys((k, e) => {
     if (k === 'Escape') { go('deals'); return true; }
     if (k !== 'Enter' || (e.target as Element).closest?.('button, a, summary, textarea, select, input:not([type=range]):not([type=radio]):not([type=checkbox])')) return;

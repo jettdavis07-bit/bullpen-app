@@ -175,5 +175,9 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
   return room;
 }
 
+const lines = (t: Tape): string[] => t.turns.flatMap((x) => x.lines.map((l) => l.text));
+/** Has `a` got further than `b`, or somewhere else? The clock does not count: it runs on a page that nobody is at. */
+export function further(a: Tape, b: Tape): boolean { const x = lines(a), y = lines(b); return x.length > y.length || (x.length === y.length && x.some((l, i) => l !== y[i])); }
+
 /** Is this enough for a report? An answer or two is not an interview. */
 export const worthFiling = (t: Tape): boolean => t.turns.some((x) => x.lines.some((l) => l.by === 'you' && (countWords(l.text) > 0 || !!l.ms)));
