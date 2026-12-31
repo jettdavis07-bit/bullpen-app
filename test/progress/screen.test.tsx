@@ -132,8 +132,8 @@ describe('a press away', () => {
   it('asks the same one again with its old numbers, and another like it with new ones', () => {
     const m = open(PEOPLE['a week']), first = misses(m.attempts, CATALOG, m.at).open[0], row = all('.miss')[0];
     expect(words(row)).toContain(first.item.name);
-    press(button(/^The same one again$/, row)); expect(lines()).toMatchObject([{ item: first.item.item, seed: first.seed }]); expect(running.get()!.back).toBe('progress');
-    press(button(/^Another like it$/, row)); expect(lines()).toHaveLength(1); expect([lines()[0].item, lines()[0].seed]).not.toEqual([first.item.item, first.seed]); expect([...skillsOf()]).toEqual([first.item.skills[0]]);
+    press(button(/^The same one again: /, row)); expect(lines()).toMatchObject([{ item: first.item.item, seed: first.seed }]); expect(running.get()!.back).toBe('progress');
+    press(button(/^Another like it: /, row)); expect(lines()).toHaveLength(1); expect([lines()[0].item, lines()[0].seed]).not.toEqual([first.item.item, first.seed]); expect([...skillsOf()]).toEqual([first.item.skills[0]]);
   });
   it('goes over the ones they were sure of', () => {
     const xs = [...Array.from({ length: 12 }, (_, i) => answer('d:acct.bs/one:1', 9 - i / 10, i > 7, { sure: 2, seed: 100 + i })), answer('q:val.comps-01', 2, false, { sure: 2, seed: 5 }), answer('d:acct.cf/one:2', 1, false, { sure: 1, seed: 6 })];

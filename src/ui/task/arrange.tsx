@@ -119,18 +119,27 @@ export function MatchAnswer({ task, value, onChange, verdict, seed }: AnswerProp
 export function SortAnswer({ task, value, onChange, verdict, seed }: AnswerProps<'sort'>) {
   const order = useMemo(() => new Rng(`sort${seed}`).shuffle(task.cards.map((_, i) => i)), [task, seed]);
   const put = (i: number, bin: string) => onChange({ ...value, bins: value.bins.map((b, j) => (j === i ? bin : b)) });
+  const arrow = (e: KeyboardEvent, i: number, j: number) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const k = (j + step + task.bins.length) % task.bins.length;
+    put(i, task.bins[k].id);
+    const group = (e.currentTarget as HTMLElement).parentElement;
+    group?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[k]?.focus();
+  };
   /** Four that do not fit side by side on a phone go two by two. */
   const two = task.bins.length === 4 && task.bins.reduce((a, b) => a + b.label.length, 0) > 28;
   return (
     <ul class={`sort${two ? ' sort-two' : ''}`}>
       {order.map((i) => {
-        const c = task.cards[i], m = verdict?.marks.find((x) => x.at === String(i)), mine = value.bins[i];
+        const c = task.cards[i], m = verdict?.marks.find((x) => x.at === String(i)), mine = value.bins[i], picked = task.bins.findIndex((b) => b.id === mine);
         return (
           <li key={i} class="sort-row">
             <span class="sort-text" id={`sort-${seed}-${i}`}><Rich text={c.text} line /></span>
             <span class="sort-bins" role="radiogroup" aria-labelledby={`sort-${seed}-${i}`}>
-              {task.bins.map((b) => (
-                <button key={b.id} type="button" role="radio" aria-checked={mine === b.id} disabled={!!verdict} class={`sort-bin${mine === b.id ? ' on' : ''}${verdict && b.id === c.bin ? ' good' : ''}${verdict && mine === b.id && b.id !== c.bin ? ' bad' : ''}`} onClick={() => put(i, b.id)}>{verdict && b.id === c.bin && <><Icon name="check" size={14} /> </>}{b.label}{verdict && b.id === c.bin && <span class="vh"> (right answer)</span>}</button>
+              {task.bins.map((b, j) => (
+                <button key={b.id} type="button" role="radio" aria-checked={mine === b.id} tabIndex={verdict ? -1 : j === (picked >= 0 ? picked : 0) ? 0 : -1} disabled={!!verdict} class={`sort-bin${mine === b.id ? ' on' : ''}${verdict && b.id === c.bin ? ' good' : ''}${verdict && mine === b.id && b.id !== c.bin ? ' bad' : ''}`} onClick={() => put(i, b.id)} onKeyDown={(e) => arrow(e, i, j)}>{verdict && b.id === c.bin && <><Icon name="check" size={14} /> </>}{b.label}{verdict && b.id === c.bin && <span class="vh"> (right answer)</span>}</button>
               ))}
             </span>
             {m && <span class="sort-mark"><PenTick ok={m.ok} seed={i} /></span>}

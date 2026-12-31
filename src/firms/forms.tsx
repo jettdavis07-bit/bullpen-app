@@ -56,7 +56,7 @@ function DateForm({ f, d, start, people, close }: { f: Firm; d?: FirmDate; start
       {kind !== 'deadline' && <>
         {kind !== 'call' && <TextInput label="What they call it" value={title} max={80} placeholder={kind === 'interview' ? 'First round, superday' : untitled} onInput={setTitle} />}
         <fieldset><legend class="label">With whom</legend>{f.people.map((p) => <Check key={p.id} checked={who.includes(p.id)} onChange={(on) => setWho(on ? [...who, p.id] : who.filter((x) => x !== p.id))}>{p.name}{p.role && <span class="dim">, {p.role}</span>}</Check>)}
-          <input class="input" aria-label="Someone new" placeholder={f.people.length ? 'Someone new' : 'Their name'} value={newName} maxLength={80} onInput={(e) => setNew(e.currentTarget.value)} /></fieldset>
+          <input class="input" aria-label={f.people.length ? 'Add someone new' : 'With whom'} placeholder={f.people.length ? 'Someone new' : 'Their name'} value={newName} maxLength={80} onInput={(e) => setNew(e.currentTarget.value)} /></fieldset>
         <TextInput label="Where, or the link to the call" value={where} max={500} placeholder="Address, phone number or https://" onInput={setWhere} />
       </>}
       <div class="row dialog-actions"><Button kind="main" type="submit">Save</Button>{d ? <Button kind="danger" onClick={() => { const undo = removeDate(firm(f.id) ?? f, d.id); close(); toast('Date removed.', { label: 'Undo', run: undo }); }}>Remove</Button> : <Button onClick={close}>Cancel</Button>}</div>

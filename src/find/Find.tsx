@@ -55,7 +55,11 @@ function Find({ pick: choose }: { pick(e: Entry): void }) {
           </li>
         ))}
       </ul>
-      {!found.length && <p class="soft find-none">{wordsOf(query).length ? `Nothing is called “${query.trim()}”. Try one word of it, or a shorter one.` : 'Type a letter or a number.'}</p>}
+      <div role="status" aria-live="polite" class={found.length ? 'vh' : undefined}>
+        {found.length
+          ? `${found.length} ${found.length === 1 ? 'result' : 'results'}`
+          : <p class="soft find-none">{wordsOf(query).length ? `Nothing is called “${query.trim()}”. Try one word of it, or a shorter one.` : 'Type a letter or a number.'}</p>}
+      </div>
     </div>
   );
 }

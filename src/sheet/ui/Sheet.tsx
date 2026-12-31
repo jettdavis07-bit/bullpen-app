@@ -9,7 +9,7 @@
  * Call `control.current.settle()` before marking, so that what is still being typed counts. `~/ui/dialogs` has to be on the page, as it is in the app's frame.
  */
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { a1, hintAt, labelOf, nameTrouble, sameRef, type Book, type Hint, type Range, type Ref } from '~/sheet/engine';
 import { Icon } from '~/ui/Icon';
 import { useEvent, useSize, useTouch } from '~/ui/hooks';
@@ -198,7 +198,7 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
   useLayoutEffect(() => { setStrip(hold.current?.offsetHeight ?? 0); });
   useEffect(() => { if (touch && t) setKeyboard(typeof book.value(at) === 'string' || /^[a-z]/i.test(t.text) ? 'text' : 'decimal'); }, [touch, !!t]);
 
-  const leaveId = useMemo(() => `sh-leave-${Math.random().toString(36).slice(2, 8)}`, []);
+  const leaveId = `sh-leave-${useId()}`;
   const gridDescribedBy = [describedBy, !touch ? leaveId : ''].filter(Boolean).join(' ') || undefined;
   return (
     <div class={`sh${touch ? ' touch' : ''}${narrow ? ' narrow' : ''}${s.typing ? ' typing' : ''}`} ref={root} tabIndex={-1} role="group" aria-label={label} aria-description="F6 goes to the tools and Shift with F6 past the spreadsheet." onKeyDown={onKeyDown} onKeyUp={onKeyUp} onCopy={(e) => onCopy(e, false)} onCut={(e) => onCopy(e, true)} onPaste={onPaste}>

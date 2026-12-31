@@ -1,5 +1,5 @@
 /** "One of these numbers is wrong": a table to add up, and a cell to put right. */
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { plain } from '~/core/fmt';
 import { readNumber } from '~/core/parse';
 import { Button } from '~/ui/controls';
@@ -10,9 +10,12 @@ import type { ViewProps } from './Puzzle';
 import { afterFoot, makeFoot, missesFoot, replyFoot, scoreFoot } from './foot';
 
 export function FootView({ kept: k, change, finish }: ViewProps) {
-  const f = useMemo(() => makeFoot(k.seed), [k.seed]), over = !!k.doneAt, [r0, c0] = f.at, [off, missed] = useState(false), typed = k.typed.fix ?? '';
+  const f = useMemo(() => makeFoot(k.seed), [k.seed]), over = !!k.doneAt, [r0, c0] = f.at, [off, missed] = useState(false), typed = k.typed.fix ?? '', noteRef = useRef<HTMLDivElement>(null);
   const last = k.wrong[k.wrong.length - 1], spot = typeof last === 'string' ? (last.split(':').map(Number) as [number, number]) : null;
-  const pick = (r: number, c: number) => { if (r === r0 && c === c0) change({ found: true }); else change({ wrong: [...k.wrong, `${r}:${c}`] }); };
+  const pick = (r: number, c: number) => {
+    if (r === r0 && c === c0) change({ found: true });
+    else { change({ wrong: [...k.wrong, `${r}:${c}`] }); requestAnimationFrame(() => noteRef.current?.focus({ preventScroll: true })); }
+  };
   const fix = () => {
     const x = readNumber(typed);
     if (x == null) return;
@@ -44,7 +47,7 @@ export function FootView({ kept: k, change, finish }: ViewProps) {
           ))}
         </tbody>
       </table>
-      <div role="status" aria-live="polite">{!k.found && !over && (spot ? <PenNote text={replyFoot(f, spot)} /> : <p class="soft">Press the number that is wrong.</p>)}</div>
+      <div ref={noteRef} tabIndex={-1} role="status" aria-live="polite">{!k.found && !over && (spot ? <PenNote text={replyFoot(f, spot)} /> : <p class="soft">Press the number that is wrong.</p>)}</div>
       {k.found && !over && (
         <form class="foot-fix" onSubmit={(e) => { e.preventDefault(); fix(); }}>
           <p>That is the one. What should it say?</p>

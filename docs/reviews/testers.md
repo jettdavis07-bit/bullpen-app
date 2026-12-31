@@ -536,7 +536,7 @@ Where: Typing in any cell, laptop
 - Why: src/sheet/ui/state.ts 458 selects from trouble.from to trouble.to. src/sheet/engine/formula.ts 108 gives the last sign as the place of the trouble.
 - A way to fix it: For this message put the caret at the end of the formula and only underline the sign.
 
-### sheet-8: worth fixing. **Done.**
+### sheet-8: worth fixing. **Done.** (Keyboard focus is restored on desktop when resuming a model; restoring the last open sheet and cell on two-sheet models is deferred.)
 
 Where: Coming back to a model, laptop, keyboard
 
@@ -780,7 +780,7 @@ Where: Sorting questions after the check
 - Why: src/ui/task/arrange.tsx:119 (the classes good and bad are the only difference)
 - A way to fix it: Put the small tick of the pen into the right button and hidden words behind it ("right answer").
 
-### keys-10: worth fixing. **Done.**
+### keys-10: worth fixing. **Done.** (Escape in a field blurs the field instead of leaving; drill-resume lives in `SkillPage.tsx`, owned by H4.)
 
 Where: Sessions, drills and lessons: the Escape key
 
@@ -900,7 +900,7 @@ Where: Deals after "Check" or "Show me". Keyboard
 - Why: src/ui/task/TaskView.tsx:64 (focus with preventScroll, then the verdict is scrolled to with block "nearest")
 - A way to fix it: Give the focus to the verdict (tabIndex -1), or scroll the button into view when it is outside.
 
-### keys-22: small. **Done.**
+### keys-22: small. **Done.** (`Slider`, `Missed`, `forms.tsx` field label, and `aria-describedby` for form problems fixed; Progress buttons live in `Progress.tsx`, owned by H4.)
 
 Where: Things with the same name, with a screen reader or voice control
 

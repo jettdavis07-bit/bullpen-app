@@ -93,12 +93,12 @@ export function Check({ children, checked, onChange, disabled }: { children: Com
 }
 
 /** Label above, note below, problem in red. */
-export function Field({ label, note, problem, children, id }: { label: ComponentChildren; note?: ComponentChildren; problem?: string; children: ComponentChildren; id?: string }) {
+export function Field({ label, note, problem, children, id, errId }: { label: ComponentChildren; note?: ComponentChildren; problem?: string; children: ComponentChildren; id?: string; errId?: string }) {
   return (
     <div class="field">
       <label class="label" for={id}>{label}</label>
       {children}
-      {problem ? <p class="field-problem" role="alert">{problem}</p> : note ? <p class="dim small">{note}</p> : null}
+      {problem ? <p id={errId} class="field-problem" role="alert">{problem}</p> : note ? <p class="dim small">{note}</p> : null}
     </div>
   );
 }
@@ -109,11 +109,11 @@ function useFocusFirst(ref: { current: HTMLElement | null }, on: boolean | undef
   useEffect(() => { if (on) ref.current?.focus({ preventScroll: true }); }, []);
 }
 export function TextInput({ label, value, onInput, note, problem, max = 200, onEnter, type = 'text', complete = 'off', autoFocus, ...rest }: TextProps & { type?: 'text' | 'date' | 'time' | 'url' | 'search'; complete?: string }) {
-  const id = useId(), ref = useRef<HTMLInputElement>(null);
+  const id = useId(), errId = `${id}-err`, ref = useRef<HTMLInputElement>(null);
   useFocusFirst(ref, autoFocus);
   return (
-    <Field label={label} note={note} problem={problem} id={id}>
-      <input id={id} ref={ref} class="input" type={type} value={value} maxLength={max} autocomplete={complete as 'off'} spellcheck={type === 'text'} aria-invalid={!!problem} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); onEnter(); } }} {...rest} />
+    <Field label={label} note={note} problem={problem} id={id} errId={errId}>
+      <input id={id} ref={ref} class="input" type={type} value={value} maxLength={max} autocomplete={complete as 'off'} spellcheck={type === 'text'} aria-invalid={!!problem} aria-describedby={problem ? errId : undefined} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); onEnter(); } }} {...rest} />
     </Field>
   );
 }
@@ -131,14 +131,14 @@ export function readTyped(v: string, unfinished: boolean, t: Day = today()): Day
 }
 /** A day. The box keeps what is typed until somebody leaves it, and only whole days go out: null says that this is not one yet. */
 export function DateInput({ label, value, onChange, note, problem }: { label: ComponentChildren; value: Day | ''; onChange(day: Day | '' | null): void; note?: ComponentChildren; problem?: string }) {
-  const id = useId(), [typed, type] = useState<string>(value), [left, leave] = useState(false), sent = useRef<Day | '' | null>(value);
+  const id = useId(), errId = `${id}-err`, [typed, type] = useState<string>(value), [left, leave] = useState(false), sent = useRef<Day | '' | null>(value);
   // Changed from outside, by an undo or by another device.
   useEffect(() => { if (value !== (sent.current ?? '')) { sent.current = value; type(value); leave(false); } }, [value]);
   const read = (box: HTMLInputElement) => readTyped(box.value, !!box.validity?.badInput);
   const wrong = left && sent.current === null ? 'Check the year.' : undefined;
   return (
-    <Field label={label} note={note} problem={problem ?? wrong} id={id}>
-      <input id={id} class="input" type="date" value={typed} autocomplete="off" aria-invalid={!!(problem ?? wrong)}
+    <Field label={label} note={note} problem={problem ?? wrong} id={id} errId={errId}>
+      <input id={id} class="input" type="date" value={typed} autocomplete="off" aria-invalid={!!(problem ?? wrong)} aria-describedby={problem ?? wrong ? errId : undefined}
         onInput={(e) => { const day = read(e.currentTarget); type(e.currentTarget.value); leave(false); if (day !== sent.current) { sent.current = day; onChange(day); } }}
         onBlur={(e) => { const day = read(e.currentTarget); if (day) type(day); leave(!!e.currentTarget.value || !!e.currentTarget.validity?.badInput); }} />
     </Field>
