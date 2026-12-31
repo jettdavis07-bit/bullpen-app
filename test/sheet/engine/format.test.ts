@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatTrouble, generalText, show } from '~/sheet/engine';
+import { FORMATS, QUICK } from '~/sheet/ui/formats';
 import { problems } from '../../helpers/text';
 
 /** What a cell shows, as opposed to what TEXT gives, which answers.ts compares with LibreOffice: the width of the column, colors, and where an accounting format stretches. */
@@ -49,4 +50,43 @@ it('shows words, TRUE, errors and empty cells whatever the number format is', ()
 it('says in words why a number format cannot be used', () => {
   expect([BANKER, ACCOUNTING, 'General', '0.0"x"', 'mmm-yy', '# ?/?', '[Red]0;[Blue]0'].map(formatTrouble)).toEqual([null, null, null, null, null, null, null]);
   for (const bad of ['0.0"x', '0;0;0;0;0']) { const say = formatTrouble(bad); expect(say, bad).toMatch(/\.$/); expect(problems(say!), bad).toEqual([]); }
+});
+
+describe('square brackets in a number format', () => {
+  const unknown = (bracket: string) => `Excel does not know ${bracket}. Square brackets in a number format hold a color such as [Red], a test such as [>=1000], or hours that run past 24 as in [h]:mm.`;
+
+  it('takes every color, test, running time, currency and digit shape that Excel does, in any mix of capitals', () => {
+    const colors = ['Black', 'Blue', 'Cyan', 'Green', 'Magenta', 'Red', 'White', 'Yellow', 'Color1', 'Color9', 'Color10', 'Color49', 'Color50', 'Color56', 'Color 3', 'Color 56', 'rED', 'COLOR 12'];
+    const tests = ['<100', '<=100', '>100', '>=1000', '=0', '<>0', '<-5', '>=-2.5', '>0.001'];
+    const codes = [
+      ...[...colors, ...tests, 'DBNum1', 'DBNum2', 'DBNum3', 'dbnum4'].map((inside) => `[${inside}]0`),
+      '[h]:mm', '[HH]:mm:ss', '[hhh]:mm', '[m]:ss', '[Mm]:ss', '[s]', '[SS].00',
+      '[$$-409]#,##0.00', '[$-409]d-mmm-yy', '[$EUR] 0', '[$]0',
+    ];
+    expect(codes.filter((code) => formatTrouble(code) !== null)).toEqual([]);
+  });
+
+  it('says so about anything else, showing the bracket as it was typed', () => {
+    const brackets = ['[Weird]', '[]', '[Color0]', '[Color57]', '[Color01]', '[Color  3]', '[Red ]', '[=<5]', '[>1.2.3]', '[>]', '[>-]', '[>abc]', '[DBNum0]', '[DBNum5]', '[d]', '[hm]', '[y]'];
+    for (const bracket of brackets) expect(formatTrouble(`${bracket}0`), bracket).toBe(unknown(bracket));
+    expect(formatTrouble('0;[Weird]0')).toBe(unknown('[Weird]'));
+    expect(problems(unknown('[Weird]'))).toEqual([]);
+  });
+
+  it('leaves a bracket in quotes or after a backslash alone, as text', () => {
+    expect(['"[Weird]"0', '\\[0'].map(formatTrouble)).toEqual([null, null]);
+  });
+
+  it('still shows the number of a saved book that has such a format', () => {
+    expect(show(5, '[Weird]0').text).toBe('5');
+  });
+
+  it('keeps its own sentence for a bracket that is never closed', () => {
+    expect(formatTrouble('[Red 0')).toBe('There is a square bracket missing in this number format.');
+  });
+
+  it('accepts every format the app itself puts on a cell', () => {
+    const shipped = [...FORMATS.flatMap((f) => f.num ?? []), ...Object.values(QUICK)];
+    expect(shipped.filter((code) => formatTrouble(code) !== null)).toEqual([]);
+  });
 });

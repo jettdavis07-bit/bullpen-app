@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 /** The door: what other parts of the app hand to the spreadsheet and what they get back. How it looks was checked in a browser. */
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { a1, Book, ref, type Range } from '~/sheet/engine';
-import { Sheet, type SheetControl, type SheetProps } from '~/sheet/ui/Sheet';
+import { command } from '~/sheet/ui/commands';
+import { Sheet, type CommandId, type SheetControl, type SheetProps } from '~/sheet/ui/Sheet';
 import { sheetOf } from './hands';
 
 const MODEL = { A1: 'Year', B1: 2026, C1: 2027, A2: 'Revenue', B2: 100, C2: '=B2*1.1', A3: 'Costs', B3: 60 };
@@ -151,5 +152,143 @@ describe('what a task hangs on it', () => {
     put('sales'); expect(book.names()).toEqual({ sales: 'Model!$B$2' });
     expect(name()).toBe('sales');
     put('2 words'); expect(screen.getByRole('alert').textContent).toMatch(/no cell of this sheet/);
+  });
+});
+
+describe('the menu on the right mouse button', () => {
+  const NAME = 'What to do with the cells', menu = () => screen.queryByRole('menu', { name: NAME }), items = () => [...menu()!.querySelectorAll('[role=menuitem] > span')].map((e) => e.firstChild!.textContent);
+  const names = (ids: string) => ids.split(' ').map((id) => command(id as CommandId).name);
+  /** Without a page that is laid out the grid starts at 0, 0, so the pointer can be put anywhere on it. Column B begins after the row numbers and column A. */
+  const over = (at: string) => { const el = document.querySelector<HTMLElement>(`.sh-grid ${at}`)!, clip = document.querySelector<HTMLElement>('.sh-main')!, px = (v: string) => parseFloat(v) || 0; return { el, clientX: px(clip.style.left) + px(el.style.left) + 4, clientY: px(clip.style.top) + px(el.style.top) + 4 }; };
+  /** Brings back whether the browser would still open its own menu. */
+  const right = (at: string, more: PointerEventInit = {}) => { const { el, ...where } = over(at); fireEvent.pointerDown(el, { button: 2, pointerType: 'mouse', ...where, ...more }); return fireEvent.contextMenu(el, { button: 2, ...where }); };
+  const at = (address: string) => `[data-at=${address}]`, col = (i: number) => `[data-do=col][data-i="${i}"]`, row = (i: number) => `[data-do=row][data-i="${i}"]`;
+
+  it('selects the cell under the pointer first, and leaves a selection alone when the pointer is inside it', () => {
+    const { control, act, name } = open();
+    expect(right(at('C2'))).toBe(false);
+    expect([name(), !!menu()]).toEqual(['C2', true]);
+    act(() => control.current!.select({ sheet: 'Model', top: 0, left: 1, bottom: 2, right: 2 }));
+    right(at('C2')); expect(name()).toBe('B1:C3');
+    right(at('A2')); expect(name()).toBe('A2');
+  });
+  it('selects a column or a row the same way', () => {
+    const told: string[] = [], { name, key } = open({ onCommand: (c) => told.push(`${c.id} ${c.by}`) });
+    right(col(1)); expect(name()).toBe('B:B');
+    key('ArrowRight', { shiftKey: true }); expect(name()).toBe('B:C');
+    told.length = 0;
+    right(col(2)); expect([name(), told]).toEqual(['B:C', []]);
+    right(at('B2')); expect(name()).toBe('B:C');
+    right(row(1)); expect([name(), told]).toEqual(['2:2', ['select-row pointer']]);
+    right(col(0)); expect(name()).toBe('A:A');
+  });
+  it('offers what fits the selection, each with its key', () => {
+    open();
+    right(at('B2')); expect(items()).toEqual(names('copy cut paste paste-special insert-row insert-column delete-row delete-column clear note format-cells'));
+    expect(screen.getByRole('menuitem', { name: /^Copy/ }).querySelector('small')?.textContent).toBe('Ctrl+C');
+    right(col(1)); expect(items()).toEqual(names('copy cut paste paste-special insert-column delete-column clear format-cells column-width fit-column'));
+    right(row(1)); expect(items()).toEqual(names('copy cut paste paste-special insert-row delete-row clear format-cells'));
+    right('[data-do=all]'); expect(items()).toEqual(names('copy paste clear format-cells'));
+    right(at('B2')); expect(items()).toEqual(names('copy paste clear format-cells'));
+  });
+  it('offers only looking on a sheet that is still, whatever is selected', () => {
+    open({ still: true });
+    for (const where of [at('B2'), col(1), row(1), '[data-do=all]']) { right(where); expect(items()).toEqual(names('copy steps trace-sources trace-readers')); }
+  });
+  it('gives the command that is chosen, closes, and hands the focus back', () => {
+    const told: string[] = [], { book, cell } = open({ onCommand: (c) => told.push(`${c.id} ${c.by} ${a1(c.range)}`) });
+    right(at('B2'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Empty the cells/ }));
+    expect([book.typed(ref('B2', 'Model')), told, menu()]).toEqual(['', ['clear menu B2'], null]);
+    expect(document.activeElement).toBe(cell());
+  });
+  it('closes with Escape, and the arrow keys move the cell again', async () => {
+    const { cell, key, name } = open();
+    right(at('B2'));
+    await waitFor(() => expect(menu()!.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect([menu(), document.activeElement === cell()]).toEqual([null, true]);
+    key('ArrowDown'); expect(name()).toBe('B3');
+  });
+  it('leaves the click to the browser while something is being typed', () => {
+    const { type, cell, book, name } = open();
+    type('75');
+    expect([right(at('B2')), fireEvent.contextMenu(cell())]).toEqual([true, true]);
+    expect([menu(), name(), cell().value, book.typed(ref('A1', 'Model'))]).toEqual([null, 'A1', '75', 'Year']);
+  });
+  it('stays shut for a finger that is held down', () => {
+    const { name } = open();
+    expect([right(at('B2'), { button: 0, pointerType: 'touch' }), menu(), name()]).toEqual([true, null, 'A1']);
+  });
+  it('opens from the keyboard at the active cell, and the selection stays', () => {
+    const { control, act, name, cell } = open();
+    act(() => control.current!.select({ sheet: 'Model', top: 1, left: 1, bottom: 2, right: 2 }));
+    expect(fireEvent.contextMenu(cell())).toBe(false);
+    expect([name(), items().length]).toEqual(['B2:C3', 11]);
+  });
+  it('keeps the selection when a Mac is clicked with Ctrl, which is its right click', () => {
+    const was = navigator.platform;
+    Object.defineProperty(navigator, 'platform', { value: 'MacIntel', configurable: true });
+    try {
+      const { control, act, name } = open();
+      act(() => control.current!.select({ sheet: 'Model', top: 0, left: 1, bottom: 2, right: 2 }));
+      right(at('C2'), { button: 0, ctrlKey: true });
+      expect([name(), !!menu()]).toEqual(['B1:C3', true]);
+    } finally { Object.defineProperty(navigator, 'platform', { value: was, configurable: true }); }
+  });
+  it('opens from the keyboard after the browser has scrolled the cell back into view', async () => {
+    const { cell, container } = open(), scroller = container.querySelector<HTMLElement>('.sh-scroll')!;
+    // The place changes at once, and the message about it comes with the next frame.
+    scroller.scrollTop = 48;
+    fireEvent.contextMenu(cell());
+    expect(menu()).toBeNull();
+    fireEvent.scroll(scroller);
+    await waitFor(() => expect(menu()).not.toBeNull());
+  });
+  it('leaves a scroll bar of the grid to the browser', () => {
+    const { container, name } = open();
+    expect([fireEvent.contextMenu(container.querySelector('.sh-scroll')!, { button: 2, clientX: 300, clientY: 60 }), menu(), name()]).toEqual([true, null, 'A1']);
+  });
+  it('takes keys and no mouse while something lies over the grid, as the shield of the keyboard trainer does', () => {
+    const { cell, book, container } = open(), shield = document.createElement('div'), typed = () => book.typed(ref('A1', 'Model')), item = () => screen.getByRole('menuitem', { name: /^Empty the cells/ }), lies = (over: Element) => { document.elementFromPoint = () => over; };
+    document.body.append(shield);
+    try {
+      lies(shield);
+      fireEvent.contextMenu(cell());
+      // A mouse counts its clicks in `detail`. A click made by Enter or Space has none.
+      expect(fireEvent.mouseDown(item())).toBe(false);
+      fireEvent.click(item(), { detail: 1 });
+      expect([typed(), !!menu()]).toEqual(['Year', true]);
+      fireEvent.click(item(), { detail: 0 });
+      expect([typed(), menu()]).toEqual(['', null]);
+      act(() => { book.undo(); });
+      lies(container.querySelector('.sh-main')!);
+      fireEvent.contextMenu(cell());
+      fireEvent.click(item(), { detail: 1 });
+      expect([typed(), menu()]).toEqual(['', null]);
+    } finally { shield.remove(); Reflect.deleteProperty(document, 'elementFromPoint'); }
+  });
+  it('shows a cell that was cut off once the menu has closed, but not after a press elsewhere or scrolling', async () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(900), high = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(500);
+    onTestFinished(() => { wide.mockRestore(); high.mockRestore(); });
+    const { container, name } = open(), scroller = container.querySelector<HTMLElement>('.sh-scroll')!, main = container.querySelector('.sh-main')!, press = (clientY: number) => fireEvent.contextMenu(main, { button: 2, clientX: 100, clientY });
+    // Rows of 24 under a heading of 23 in a grid of 500: row 20 is the last one, and its foot is cut off.
+    press(484);
+    expect([name(), !!menu(), scroller.scrollTop]).toEqual(['A20', true, 0]);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+    scroller.scrollTop = 0; fireEvent.scroll(scroller);
+    // A press elsewhere closes it too, and has to land on the cell that was under the pointer.
+    press(30); fireEvent.keyDown(document.body, { key: 'Escape' }); press(484);
+    await waitFor(() => expect(menu()!.contains(document.activeElement)).toBe(true));
+    fireEvent.pointerDown(document.body, { button: 2 });
+    await waitFor(() => expect(menu()).toBeNull());
+    expect([name(), scroller.scrollTop]).toEqual(['A20', 0]);
+    press(30); expect(name()).toBe('A1');
+    await waitFor(() => expect(menu()!.contains(document.activeElement)).toBe(true));
+    scroller.scrollTop = 200; fireEvent.scroll(scroller);
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(scroller.scrollTop).toBe(200);
   });
 });

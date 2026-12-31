@@ -293,6 +293,12 @@
   inset: calc(100% + 1px) auto auto 92px;
 }
 
+/* Where the menu on the right mouse button opens: the pointer or the active cell. */
+.sh-spot {
+  position: fixed;
+  pointer-events: none;
+}
+
 /* The grid */
 .sh-grid {
   position: relative;

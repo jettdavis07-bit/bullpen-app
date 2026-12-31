@@ -48,7 +48,7 @@ export function pasteText(e: Editor, text: string, at: Ref): Range {
   rows.forEach((cells, i) => {
     for (let j = 0; j < wide; j++) {
       const to = { sheet: at.sheet, row: at.row + i, col: at.col + j };
-      if (e.type(to, cells[j] ?? '')) e.set(to, `'${cells[j]}`);
+      if (e.type(to, cells[j] ?? '', { borrow: false })) e.set(to, `'${cells[j]}`);
     }
   });
   return { sheet: at.sheet, top: at.row, left: at.col, bottom: at.row + rows.length - 1, right: at.col + wide - 1 };

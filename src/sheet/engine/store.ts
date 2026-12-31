@@ -102,7 +102,12 @@ export class Sheet {
   }
   /** The cells that are there in part of the sheet, column by column. */
   *inside(top: number, left: number, bottom: number, right: number): Generator<Cell> {
-    for (let col = left; col <= Math.min(right, this.columns.length - 1); col++) for (const cell of filled(this.columns[col] ?? [])) if (cell.row >= top && cell.row <= bottom) yield cell;
+    for (let col = left; col <= Math.min(right, this.columns.length - 1); col++) {
+      const column = this.columns[col] ?? [], end = Math.min(bottom, column.length - 1);
+      // A short span is read place by place. Going through the whole column for one cell, once for each formula of a long block, froze the screen.
+      if (end - top < 5000) for (let row = top; row <= end; row++) { const cell = column[row]; if (cell) yield cell; }
+      else for (const cell of filled(column)) if (cell.row >= top && cell.row <= bottom) yield cell;
+    }
   }
 
   /** How far down anything sits in these columns. Whole-column ranges stop here instead of at row 1,048,576. */

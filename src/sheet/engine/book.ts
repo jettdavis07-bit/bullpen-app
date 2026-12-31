@@ -180,7 +180,7 @@ export class Book {
   edit(label: string, work: (e: Editor) => void, o: { force?: boolean } = {}): Change {
     // An edit inside an edit is part of it.
     if (this.draft) { work(this.draft.editor); return { cells: [], layout: false, label }; }
-    const draft = new Draft(this.world, this.calc), editor = new Editor(this.world, draft, o.force ?? false), moved = new Map<Cell, Value>();
+    const draft = new Draft(this.world, this.calc), editor = new Editor(this.world, draft, o.force ?? false, () => this.settle()), moved = new Map<Cell, Value>();
     this.draft = { draft, editor, moved };
     try {
       work(editor);
