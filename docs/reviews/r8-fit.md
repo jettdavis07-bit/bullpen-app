@@ -1,0 +1,64 @@
+# R8: lessons and drills about yourself (topic `fit`)
+
+Seven lessons and the 35 drills of `fit.story`, `fit.why`, `fit.behav`, `fit.curve`, `fit.ask`, `fit.deals` and `fit.markets`, answered first and compared afterward. Every answer key agrees with mine. What is wrong sits in the words around the answers: a pitch that defends itself with today's price, a story told backward, two worries that fit one question, and a sentence about leases that gives up something that was right.
+
+"Certain" means that I have a sum, a rule, or another page of ours that says the opposite. "Likely" means that I would change it and a careful person could disagree. The replacement texts are in `.tmp/review/r8-fit/fixes.json`.
+
+## Wrong, or it would hurt in the room
+
+1. **Lesson `fit.story`, step 7, "Walk me through your resume" (certain).** We say: "Nearly. Go in the order of the page, and say why you went from each thing to the next." A resume lists the newest thing first, so a student who follows this tells their life backward. Our question `fit.story-02` wants it "in order, from the earliest thing to now", and the drill `fit.story/order` has "Zoe's answer goes from the first year of college to today". It should say: start with the earliest thing that matters and come forward to today.
+
+2. **`fit.markets/say` level 2, "Where do you get 8 times from?" (certain).** The student pitches a share that costs $22 and is asked about the multiple. The model answer ends: "At 7 times it would still be worth $22." That is what it costs today. The sentence is meant to show that there is room for a mistake, and it shows that there is none. It happens whenever the fair multiple is one above today's: 48 of the 150 draws that had this question. Half a step down in place of a whole one gives a price above today's for every set of numbers that the drill can draw.
+
+3. **`fit.markets/say` level 2, "And if you're wrong?" (certain).** The student has just said "I'd buy it", and the model answer ends, for example: "So I'd be risking $16 to make $8." In 42 of 150 draws there is more to lose than to make. For the same numbers our own `fit.markets/pitch` level 2 says "Put like that, I'd wait for a lower price", and the lesson looks for a price at which you can win twice what you can lose. The spoken pitch should only draw stocks with at least as much to make as to lose. This needs one condition in the code, and the fix describes it.
+
+4. **`fit.curve/say` level 2, "So where does it break?" (certain).** "The chain rents all of its stores, and I first treated the rent like any other cost. Then I compared my debt with theirs, and mine was far too low." Under US GAAP the rent on store leases is a cost like any other. The liability for it stands on the balance sheet apart from debt, and only finance leases count as debt. So the student takes back something that was right, and finds a gap that would not be there. Our handbook says the same: rent sits inside EBITDA, and the operating lease liability stays out of enterprise value. What is really missing in such a model is the lease on both sides of the balance sheet, and the new text says that. Source: [Deloitte on how a lessee shows leases](https://dart.deloitte.com/USDART/home/codification/broad-transactions/asc842-10/roadmap-leasing/chapter-14-presentation/14-2-lessee), where a finance lease liability counts as debt and may not share a line with an operating one.
+
+5. **Lesson `fit.markets`, steps 3 and 6, the bad case (certain).** A hotel chain leaves, EBITDA is $40m where it would have been $50m, and net debt after two years is $190m where it would have been $150m. EBITDA is $10m a year lower, so in two years at most $20m less can go to the lenders, about $15m after tax. The table has $40m less, and nothing on the page says where the rest went. The follow-up builds on it: "If a chain leaves, it can hardly pay back any debt." With $10m less EBITDA it could still pay back about $17.5m a year. Whoever pitches this company will be asked about that. Our prices of $25 and $13 can stay if the bad case names a cost that explains the rest. With $25m after tax for closing the depots that served the chain, the table is right to the dollar: net debt is $200m today, and $200m less ($50m less $15m less $25m) is $190m.
+
+## Can be read two ways
+
+6. **`fit.why/worry` level 2 (certain).** Two of the worries fit questions that they do not belong to, and each time it is our own interview question that says so.
+   - "Why investment banking?" belongs to "You will find out in the third month what the work is". `fit.why-01` says that the worry is "that you are here for the pay or the name" as well. When "You are only here for the pay, and you won't say so" is the card left over, both fit.
+   - "You've heard about the hours. Why do this to yourself?" belongs to "You will be worn out by spring". `fit.why-07` says that the people asking "have watched someone who said it quit in the third month". When the card about the third month is left over, both fit.
+
+   In 240 draws the first happened 8 times and the second 13 times, so about one question in eleven. The fix gives the card other words, "Nobody has told you how dull most of the work is", and asks "Have you talked to anybody who does this job?" in place of "Why investment banking?". The test finds this pair by its old words and has to change with it.
+
+7. **`fit.why/needs`, the notes about what is missing (certain, and small).** At level 1, when the fact about the bank is missing, the note says "Put another name in, and it still works". The answer that it is about has a sentence like "One of your analysts told me that she called a client in her second month" in it, and `fit.why/swap` teaches that this very sentence works only for this bank. At level 2, when the person is missing, the note says "It could all come from the website", also right after "Everybody I've met here has been great", which only a visitor can say. Both notes are true without their first sentence, and the page has said by then what is missing.
+
+8. **`fit.ask/who` level 2, the card "Which deal taught you the most, and did it close?" (likely).** We take only the managing director, because "An MD has many years of deals to choose from". A first-year analyst has worked on three deals and can say at once which one taught the most, and many would enjoy the question more. "Which deal taught you the most in all these years?" settles it.
+
+9. **`fit.curve/weakness` levels 1 and 2, "I interrupt people. My roommate taps the table when I do it" (likely).** The rule of the drill has four tests, and one is that "you do something about it". On this card only the roommate does something. At level 2, next to "The job", a careful student can leave it out for that reason. "I interrupt people, so I asked my roommate to tap the table when I do it" passes all four.
+
+## Right, and it can still go wrong for the student
+
+10. **`fit.curve/gpa` level 2, how it sounds (likely).** "It's a 2.91, and there's a C in it. I'd rather say so before you find it." The student was asked for a number and hands over a weak spot that nobody had mentioned. The lesson `fit.curve` answers the question that was asked and then stops, and `fit.story-06` answers "What's your GPA?" with the number and which way it went. The transcript shows the C, and there is time to talk about it when they ask.
+
+11. **`fit.ask/thin` levels 1 and 2, "When did you last cancel a plan because of work?" (likely).** It is a good question for an analyst. In front of the person who runs a small firm it is a question about hours, and `fit.ask-02` says to save pay, hours and vacation for other people. The drill does not say whom to ask. One sentence in the note does.
+
+12. **Lesson `fit.ask`, step 8, "We'd like to offer you the summer. What do you need to know?" (certain, and small).** The answer asks about the people, the dates and the deadline, and leaves out the pay. One step earlier the lesson says "Once there is an offer, you can ask about everything that is in it." Now there is one. Our question `fit.ask-06` has the pay among the things that an answer must have, and the rule of the drill `fit.ask/offer` begins with it: "Before you say yes, ask four things: the pay, whether overtime is paid, the usual hours, and how many interns came back."
+
+## Does not happen like that
+
+13. **`fit.markets`, two of the made-up companies (certain, and small).** One "runs 400 laundromats", and its EBITDA can be $200m. That is $500,000 a year from one laundromat. The [Coin Laundry Association](https://laundryassociation.org/for-investors/industry-overview/) gives $15,000 to $300,000 of cash flow for one store, and nearly $5bn of sales for about 29,500 stores, so 400 average ones have sales of about $68m a year together. In nine of ten sets of numbers our company earns more than that. The other one "takes the class photos at 9,000 schools". A real one with more than 50,000 schools had [EBITDA of $111m](https://shutterflyinc.com/shutterfly-inc-announces-definitive-agreement-to-acquire-privately-held-lifetouch/) in the year to June 2017, about $2,200 a school. With 9,000 schools that makes about $20m, and ours can have ten times as much. Without the two numbers nothing can clash.
+
+14. **`fit.behav`, the story of the tutoring hour (certain, and small).** "Twelve students came in the first week", and at the end "fourteen of them came every week". There were only twelve, and this is the number that the story ends on. "There were fourteen of them every week" says what is meant.
+
+15. **`fit.ask/who` level 2, a bank with nine people (likely).** "Felix will meet three people at a bank with 9 people: a first-year analyst, a managing director (MD) and somebody from HR." The number runs from 8 to 20. Companies usually hire their first HR person at [about 40 to 50 people](https://yourerc.com/blog/when-should-an-organization-make-its-first-hr-hire/), so a student who prepares for a small bank will look for somebody who is probably not there. With "a mid-sized bank" in place of the number, the drill works as it is. A prompt changes, and one test reads it.
+
+16. **`fit.markets/risk` level 2, the wedding halls (likely).** "Nobody books a wedding that ends at ten." Plenty of people do, because the hall or the town has such a rule. In [one thread](https://www.weddingwire.com/wedding-forums/what-time-does-your-venue-require-you-to-shut-it-down/a7f92fcde89935b3.html) 17 people name the hour at which their hall closes, and for four of them it is ten. The card stays right, and only its reason is too strong.
+
+17. **`fit.ask/say` level 1, the second-year analyst (likely, and small).** "Was an intern here two summers ago." Somebody in the second year now started in July 2025 and was an intern in the summer of 2024. From January on that is three summers ago, and an intern of two summers ago is in the first year. In the fall one can count it either way. "Before starting full time" is right all year. It stands in the note and in the answer.
+
+18. **`fit.behav/whose` level 2, "I was responsible for a team of five" (likely, and small).** The question draws a project with 4 to 9 people. With four, nobody in it had a team of five. "A team of volunteers" fits every draw.
+
+19. **`fit.behav`, the story of the choir (likely, and small).** Thirty-eight people have to get to a concert, "three hands went up", and three family vans take all of them. Three vans hold about twenty. Bankers do that sum while you talk. Six hands are enough.
+
+## Counts
+
+- Answered before looking: all seven lessons, one question for each of the 53 levels of the 35 drills, and every card, pair and option in `cards.txt`. Then I read the seven lessons and the seven drill files to the end, and compared them with the interview questions of the same skills.
+- Worked out again from the printed page, with a program of my own: 1,920 questions with a number (16 levels, 120 draws each), and 720 draws of the deal and pitch drills in which the numbers sit in cards, options or spoken answers. All of them agree with our keys.
+- Drawn again to count how often something happens: 240 questions of `fit.why/worry`, 300 of `fit.markets/say` and 40 of `fit.why/needs`. For findings 2, 3 and 13 I also went through all 11,686 sets of numbers that the stock drills can draw.
+- 26 fixes, 15 certain and 11 likely. 25 are ready to put in, and one describes a condition for the code. I put all 26 into a copy of the sources and printed the changed lessons and drills from it. They build, and in 300 pitches the faults of findings 2 and 3 did not come up again.
+- Three lines of `test/drills/fit.test.ts` hold an old text and have to change with it: 119 (the worry), 383 (the bank with nine people) and 595 (the choir).
+- Not done: I did not run the tests, and I did not look at the pages on a phone.
