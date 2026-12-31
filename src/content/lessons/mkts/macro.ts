@@ -64,7 +64,7 @@ export const lesson: Lesson = {
       ['dana', 'And not every buyer needs a lender. A company that pays with its own cash can still pay. It has fewer people bidding against it.'],
     ),
     ask((rng) => {
-      const [interest, from, to] = rng.pick([[24, 0.06, 0.08], [48, 0.06, 0.08], [24, 0.08, 0.12], [48, 0.08, 0.12], [36, 0.06, 0.09], [40, 0.08, 0.1], [80, 0.08, 0.1], [40, 0.05, 0.08]]), cover = rng.pick([2, 2.5]), ebitda = interest * cover, [a, b] = buyerPrice({ ebitda, coverage: cover, equity: 0, rates: [from, to] }).rows;
+      const [interest, from, to] = rng.pick([[24, 0.06, 0.08], [48, 0.06, 0.08], [24, 0.08, 0.12], [48, 0.08, 0.12], [36, 0.06, 0.09], [40, 0.08, 0.1], [80, 0.08, 0.1], [42, 0.07, 0.1]]), cover = rng.pick([2.5, 3]), ebitda = interest * cover, [a, b] = buyerPrice({ ebitda, coverage: cover, equity: 0, rates: [from, to] }).rows;
       return {
         kind: 'number', seconds: 60,
         prompt: `Another buyout. The company has EBITDA of ${$(ebitda)}, and lenders want it to cover the interest ${times(cover)}. The rate on the loan goes from ${pct(from)} to ${pct(to)}. How much can the buyer borrow before and after?`,
@@ -81,7 +81,7 @@ export const lesson: Lesson = {
         ]),
       };
     }),
-    text('Which rate did the Fed raise, though? Only one. It sets a range for what banks charge each other for one night, the [[federal funds rate]]. Loans with a [[floating rate]] follow it within months.\n\nA ten-year government bond is different. Its yield is close to the average of the short rates that investors expect over those ten years, plus a little extra for waiting so long. Draw the yields from the shortest loan to the longest, and you have the [[yield curve]].'),
+    text('Which rate did the Fed raise, though? Only the one for a single night. It sets a range for what banks charge each other for one night, the [[federal funds rate]]. Loans with a [[floating rate]] follow it within months.\n\nA ten-year government bond is different. Its yield is close to the average of the short rates that investors expect over those ten years, plus a little extra for waiting so long. Draw the yields from the shortest loan to the longest, and you have the [[yield curve]].'),
     play({
       title: 'Move the Fed, then move the future',
       text: 'Invented numbers. The Fed’s rate is 5%, and investors expect it to be 3% from next year on. So lending for ten years pays less than lending for three months, and people say that the curve is upside down.',
@@ -139,7 +139,7 @@ export const lesson: Lesson = {
       solution: solution(`There are fewer of them, at lower prices. Many buyers pay with borrowed money, and the same earnings carry less debt when the rate goes up. If a company can pay ${$(spring.interest)} of interest, that is ${$(spring.debt)} of debt at 8% and only ${$(autumn.debt)} at 10%. The buyer has to find the rest or offer less. Sellers remember the old price, so many of them wait, and deals stall until both sides get used to the new one. Buyers with their own cash suffer less.`, [step('Say what happens, then why, then the sum. Then who waits and who does not.')]),
       follow: [
         { ask: 'The Fed cut last week. Will mortgages get cheaper?', answer: 'Not always. The Fed sets the rate for one night. Mortgages follow the ten-year yield, and that depends on what investors expect for years ahead. It can go up while the Fed cuts.' },
-        { ask: 'Why do people worry when the curve is upside down?', answer: 'It means investors expect the Fed to cut, and it mostly cuts when the economy is weak. It came before every US recession since 1960. But the wait can be a year or two, and it has been wrong, so it is a warning with no date on it.' },
+        { ask: 'Why do people worry when the curve is upside down?', answer: 'It means investors expect the Fed to cut, and it mostly cuts when the economy is weak. It came before every US recession since 1969. But the wait can be a year or two, and it has been wrong, so it is a warning with no date on it.' },
         { ask: 'Is inflation good or bad for a company?', answer: 'Usually bad, and it depends on whether the company can raise its prices. Say it sells $50m and spends $40m, so it makes $10m. If costs go up by 10% and prices stay, it makes $6m. If both go up by 10%, it makes $11m. Interest rates tend to rise with inflation, and then each dollar of profit is worth less.' },
       ],
     }),

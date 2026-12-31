@@ -5,7 +5,7 @@ import { companyName, companyNames, drill, fact, facts, pct, solution, step, tra
 import { ask, blank, cardSteps, deal, draw, TAX, usd, whole, type Card } from './_kit';
 
 const KEEP = 1 - TAX;
-const LEFT_OVER = 'Goodwill is the price less everything the buyer can name, at what it is worth, less everything the target owes. Deferred tax on the write-ups is one of the things it owes.';
+const LEFT_OVER = 'Goodwill is the price less what the buyer gets for it: everything it can name, at what it is worth, after taking off everything the target owes. Deferred tax on the write-ups is one of the things it owes.';
 /** The usual case: shares are bought, the tax return keeps the old values, and tax is 25%. */
 const shares = (input: PurchaseInput) => runPurchase({ taxRate: TAX, ...input });
 
@@ -117,13 +117,13 @@ export const drills: Drill[] = [
         fields: [
           blank('dtl', 'Deferred tax liability', after.deferredTax, 'usdm', { decimals: 1, traps: [trap(-after.deferredTax, 'The company will pay more tax later than its books suggest, so it owes more.')] }),
           blank('goodwill', 'Goodwill', after.goodwill - before.goodwill, 'usdm', { decimals: 1, traps: [trap(-v.found, 'The deferred tax is new too, and it pushes goodwill back up by a quarter of that.'), trap(v.found * KEEP, 'More of the price has a name now, so less is left over.'), trap(-v.found * (1 + TAX), 'Deferred tax is something the company owes. It makes what the buyer got smaller, so it adds to goodwill.')] }),
-          blank('profit', 'Net income in each of the years', y.netIncome, 'usdm', { decimals: 2, traps: [trap(-y.amortization, 'That is before tax. The books show less tax too.'), trap(-y.netIncome, 'The write-off is a cost, so net income goes down.'), trap(0, 'Goodwill is never written off year by year, but this is. It is a cost now.')] }),
+          blank('profit', 'Net income in each of the years', y.netIncome, 'usdm', { decimals: 2, traps: [trap(-y.amortization, 'That is before tax. The books show less tax too.'), trap(-y.netIncome, 'The write-off is a cost, so net income goes down.'), trap(0, 'A public company does not write off goodwill year by year, but it does write this off. It is a cost now.')] }),
         ],
         hints: ['The price does not change. Something gets a name, and what is left over gets smaller.', `A quarter of ${usd(v.found)} goes down as deferred tax. The rest comes out of goodwill.`],
         solution: solution(`Deferred tax goes up by ${usd(after.deferredTax)}, goodwill goes down by ${usd(before.goodwill - after.goodwill)}, and net income is ${usd(-y.netIncome)} lower in each of the ${v.years} years.`, [
           step('The tax return ignores it, so there is a new deferred tax liability.', `${usd(v.found)} * 25% = ${usd(after.deferredTax)}`), step('The buyer got that much more, less the tax. Goodwill shrinks by the difference.', `${usd(v.found)} - ${usd(after.deferredTax)} = ${usd(before.goodwill - after.goodwill)}`),
           step('What is written off each year.', `${usd(v.found)} // ${v.years} = ${usd(y.amortization)}`), step('After tax.', `${usd(y.amortization)} * (1 - 25%) = ${usd(-y.netIncome)}`),
-        ], 'A dollar that moves from goodwill to a name takes 75 cents out of goodwill and puts 25 cents into deferred tax. It also becomes a cost.', `Goodwill falls by ${usd(before.goodwill - after.goodwill)} and not by all ${usd(v.found)}, because ${usd(after.deferredTax)} of deferred tax comes with it. And it hurts earnings: goodwill just sits there, but this is written off, which is ${usd(-y.netIncome)} a year after tax.`),
+        ], 'A dollar that moves from goodwill to a name takes 75 cents out of goodwill and puts 25 cents into deferred tax. It also becomes a cost.', `Goodwill falls by ${usd(before.goodwill - after.goodwill)} and not by all ${usd(v.found)}, because ${usd(after.deferredTax)} of deferred tax comes with it. And it hurts earnings: goodwill is only tested for a fall in value, but this is written off, which is ${usd(-y.netIncome)} a year after tax.`),
         seconds: 90,
       };
     }
@@ -140,12 +140,12 @@ export const drills: Drill[] = [
         { label: 'Change in net income, each year', cells: [ask(A.years[0].netIncome, 'usdm', { decimals: 1, traps: [trap(-A.years[0].amortization, 'That is before tax.'), trap(-A.years[0].netIncome, 'It is a cost, so net income goes down.')] }), ask(B.years[0].netIncome, 'usdm', { decimals: 1, traps: [trap(-B.years[0].amortization, 'That is before tax.')] })] },
       ],
       hints: ['The price is the same in both. What has a name is written off, and what is left over is not.', `Appraiser: ${usd(v.listA)} over ${v.yearsA} years is ${usd(A.years[0].amortization)} a year before tax.`],
-      solution: solution(`The finance team’s version shows ${usd(diff)} more net income each year, and ${usd(B.goodwill - A.goodwill)} more goodwill.`, [
+      solution: solution(`The finance team’s version shows ${usd(diff)} more net income in each of the first ${v.yearsA} years, and ${usd(B.goodwill - A.goodwill)} more goodwill.`, [
         step('Deferred tax in both.', `${usd(v.listA)} * 25% = ${usd(A.deferredTax)}, ${usd(v.listB)} * 25% = ${usd(B.deferredTax)}`),
         step('Goodwill is the price, less the net assets, less the list, plus the deferred tax.', `${usd(v.price)} - ${usd(v.equity)} - ${usd(v.listA)} + ${usd(A.deferredTax)} = ${usd(A.goodwill)}, ${usd(v.price)} - ${usd(v.equity)} - ${usd(v.listB)} + ${usd(B.deferredTax)} = ${usd(B.goodwill)}`),
         step('What each version writes off in a year, after tax.', `${usd(v.listA)} // ${v.yearsA} * (1 - 25%) = ${usd(-A.years[0].netIncome)}, ${usd(v.listB)} // ${v.yearsB} * (1 - 25%) = ${usd(-B.years[0].netIncome)}`),
         step('Cash is the same in both, because the tax return ignores the list.'),
-      ], 'How the price is split changes reported earnings for years, and it changes no cash when shares were bought.', `It is the same company, the same price and the same cash. But with less in the list and more in goodwill, net income is ${usd(diff)} a year higher. That is why the auditors look at the split, and why I would compare deals on cash.`),
+      ], 'How the price is split changes reported earnings for years, and it changes no cash when shares were bought.', `It is the same company, the same price and the same cash. But with less in the list and more in goodwill, net income is ${usd(diff)} a year higher for the first ${v.yearsA} years, and lower after that. That is why the auditors look at the split, and why I would compare deals on cash.`),
       seconds: 170,
     };
   }),
@@ -277,7 +277,7 @@ export const drills: Drill[] = [
         { label: 'Total assets', total: true, cells: [bA.assets + bB.assets, ask(s.assets, 'usdm', { decimals: 0 })] },
         { label: 'Debt', cells: [bA.debt + bB.debt, ask(s.debt, 'usdm', { decimals: 0, traps: [trap(bA.debt + bB.debt + v.loan, `${B}’s old debt was paid back.`)] })] },
         { label: 'Deferred tax liability', cells: [0, ask(s.dtl, 'usdm', { decimals: 0 })] },
-        { label: 'Equity', cells: [bA.equity + bB.equity, ask(s.equity, 'usdm', { decimals: 0, traps: [trap(bA.equity + v.stock, `The ${usd(v.advice)} for advice is a cost right away, so it comes off equity.`), trap(bA.equity - v.advice, `The new shares are missing. They add ${usd(v.stock)}.`), trap(bA.equity + bB.equity + v.stock - v.advice, `${B}’s old equity is gone.`)] })] },
+        { label: 'Equity', cells: [bA.equity + bB.equity, ask(s.equity, 'usdm', { decimals: 0, within: { abs: 0.5 }, traps: [trap(bA.equity + v.stock, `The ${usd(v.advice)} for advice is a cost right away, so it comes off equity.`), trap(bA.equity - v.advice, `The new shares are missing. They add ${usd(v.stock)}.`), trap(bA.equity + bB.equity + v.stock - v.advice, `${B}’s old equity is gone.`)] })] },
       ],
       hints: ['Add up what has to be paid in cash: the price without the new shares, the old debt, the advice. Then take off the loan.', `Deferred tax is 25% of the list, ${usd(dtl)}. ${B} brings ${usd(bB.equity - v.old)} without its old goodwill.`],
       solution: solution(`Goodwill of ${usd(s.goodwill)}, and ${usd(s.assets)} on both sides.`, [

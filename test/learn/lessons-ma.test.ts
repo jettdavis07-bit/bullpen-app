@@ -317,7 +317,7 @@ describe('structure: driving schools, and a price in shares', () => {
       expect(t.fields[0].answer).toBeCloseTo(offer / stock, 6); expect(t.fields[1].answer).toBeCloseTo((offer / stock) * then, 6);
       expect(t.solution.steps!.at(-1)!.say).toMatch(new RegExp(`${then > stock ? 'up' : 'down'} by ${Math.round(Math.abs(then / stock - 1) * 100)}%`));
     }
-    for (const t of drawn(structure, 'recall')) { const [wants, pays] = amounts(t.prompt); expect(wants).toBeGreaterThan(pays); expect(amounts(t.solution.answer)).toEqual([pays, wants - pays, wants - pays]); expect(amounts(t.points[0].text)).toEqual([pays]); }
+    for (const t of drawn(structure, 'recall')) { const [wants, pays] = amounts(t.prompt); expect(wants).toBeGreaterThan(pays); expect(amounts(t.solution.answer)).toEqual([pays, wants - pays]); expect(amounts(t.points[0].text)).toEqual([pays]); }
   });
 });
 

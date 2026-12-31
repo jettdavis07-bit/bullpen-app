@@ -63,7 +63,7 @@ export const lesson: Lesson = {
       const saved = rng.step(12, 40, 4), cost = rng.pick([10, 20, 30, 40].filter((c) => c !== saved * 2.5)), value = worth(saved) - cost, gain = rng.pick([-50, -30, -20, 20, 30, 50].filter((g) => value - g >= 40)), premium = value - gain;
       return {
         kind: 'number', seconds: 70,
-        prompt: 'Another deal, with one thing added. Closing depots and paying people who leave costs money first.',
+        prompt: 'Another deal, with one thing added. Closing depots and paying people who leave costs money first. Write a loss with a minus.',
         show: [facts([fact('Premium', premium, 'usdm', 0), fact('Savings a year, before tax', saved, 'usdm', 0), fact('One-time cost of getting them, after tax', cost, 'usdm', 0), fact('Tax rate', 0.25, 'pct', 0), fact('Return the owners want', RETURN, 'pct', 0)])],
         fields: [
           field('value', 'What the savings are worth, less that cost', value, 'usdm', { decimals: 0, traps: [trap(worth(saved), 'The savings are worth that before what it takes to get them. Take the one-time cost off.'), trap(saved / RETURN - cost, 'Savings are profit, so they are taxed. Take off 25% before you multiply.')] }),

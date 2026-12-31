@@ -153,7 +153,7 @@ export const drills: Drill[] = [
         (v) => whole(v.price, v.cost, v.cost * v.part, v.earns, v.save * KEEP, v.cost * v.part * v.rate * KEEP) && cents(v.eps * (1 + v.change)) && v.earns > 5 && v.save < 0.6 * v.earns && v.cost / v.earns > 8 && v.cost / v.earns < 30 && v.fresh / v.shares < 0.5);
       const loan = v.cost * v.part, r = run({ buyer: side(v), target: { netIncome: v.earns, shares: 10 }, offer: { total: v.cost }, mix: { debt: v.part, stock: 1 - v.part }, debtRate: v.rate, synergies: { yearly: v.save } }), saved = r.cost('synergies'), paid = -r.cost('debt'), { eps, alone, percent, netIncome } = r.y;
       return {
-        kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${a} buys ${b} for ${usd(v.cost)}: ${pct(v.part)} with a loan at ${pct(v.rate)} and the rest in new shares. Its stock trades at ${ps(v.price)}. The two should save ${usd(v.save)} a year before tax, and the tax rate is 25%. Fill in the first year.`,
+        kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${a} buys ${b} for ${usd(v.cost)}: ${pct(v.part)} with a loan at ${pct(v.rate)} and the rest in new shares. Its stock trades at ${ps(v.price)}. The two should save ${usd(v.save)} a year before tax, and the tax rate is 25%. Fill in the first year. Write a fall in EPS with a minus.`,
         head: ['$ in millions', 'Year 1'],
         rows: [
           { label: 'Buyer’s net income', cells: [v.income] }, { label: 'Target’s net income', cells: [v.earns] },
@@ -178,7 +178,7 @@ export const drills: Drill[] = [
       (v) => v.cost >= 200 && v.cost <= 3000 && whole(v.price, v.fresh, v.cost / 10, v.cost * v.cash, v.cost * v.debt, v.earns, (v.save * KEEP), v.cost * v.cash * v.low * KEEP * 2, v.cost * v.debt * v.high * KEEP * 2, (v.list / v.life) * KEEP * 2) && cents(v.eps * (1 + v.change), (v.eps * (1 + v.change) * (v.shares + v.fresh) + (v.list / v.life) * KEEP) / (v.shares + v.fresh)) && v.fresh >= 2 && v.earns > 5 && v.save < 0.6 * v.earns && v.cost / v.earns > 8 && v.cost / v.earns < 30 && v.fresh / v.shares < 0.5 && v.list < 0.35 * v.cost && v.list > 0.05 * v.cost);
     const r = run({ buyer: side(v), target: { netIncome: v.earns, shares: 10 }, offer: { total: v.cost }, mix: { cash: v.cash, debt: v.debt, stock: 1 - v.cash - v.debt }, cashRate: v.low, debtRate: v.high, synergies: { yearly: v.save }, writeUps: { intangibles: v.list, years: v.life } }), saved = r.cost('synergies'), lost = -r.cost('cash'), paid = -r.cost('debt'), off = -r.cost('amortization'), { eps, alone, percent, netIncome, cashEps } = r.y, own = v.cost * v.cash, loan = v.cost * v.debt, stock = v.cost - own - loan;
     return {
-      kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${a} buys ${b} for ${usd(v.cost)}: ${pct(v.cash)} from its own cash, which was earning ${pct(v.low)}, ${pct(v.debt)} with a loan at ${pct(v.high)}, and the rest in new shares at ${ps(v.price)}. It expects savings of ${usd(v.save)} a year before tax. A customer list worth ${usd(v.list)} goes on the books and is written off over ${v.life} years. The tax rate is 25%. You may need a calculator.`,
+      kind: 'grid', unit: 'usdm', decimals: 1, prompt: `${a} buys ${b} for ${usd(v.cost)}: ${pct(v.cash)} from its own cash, which was earning ${pct(v.low)}, ${pct(v.debt)} with a loan at ${pct(v.high)}, and the rest in new shares at ${ps(v.price)}. It expects savings of ${usd(v.save)} a year before tax. A customer list worth ${usd(v.list)} goes on the books and is written off over ${v.life} years. The tax rate is 25%. Write the costs as a plus, and a fall in EPS with a minus. You may need a calculator.`,
       head: ['$ in millions', 'Year 1'],
       rows: [
         { label: 'Buyer’s net income', cells: [v.income] }, { label: 'Target’s net income', cells: [v.earns] },
@@ -313,7 +313,7 @@ export const drills: Drill[] = [
         kind: 'order', prompt: `${rng.pick([`${a} is thinking about buying ${b}.`, `You build the first model of ${a} buying ${b}.`])} The interviewer says: “Walk me through a merger model.” Put the steps in the order in which you can do them.`,
         items: kept.map(([text]) => text), first: 'First', last: 'Last',
         hints: ['Ask of each step which numbers it needs. They have to come from a step above it.', 'It starts with the price and ends with a comparison.'],
-        solution: solution('Price, how it is paid, what that costs, net income together, all the shares, compare.', kept.map(([text, why]) => step(`**${text}** ${why}`)), RULE, 'First the price, and how it is paid. Then what the money costs: interest after tax, and new shares. I add the two net incomes, the savings and those costs, divide by all the shares, and compare with the buyer’s own EPS.'),
+        solution: solution('Price, how it is paid, what that costs, net income together, all the shares, compare.', kept.map(([text, why]) => step(`**${text}** ${why}`)), RULE, 'First the price, and how it is paid. Then what the money costs: interest after tax, and new shares. I add the two net incomes and the savings, and take off the interest and the yearly write-off of new intangibles. Then I divide by all the shares, and compare with the buyer’s own EPS.'),
         seconds: 60,
       };
     }

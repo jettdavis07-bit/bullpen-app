@@ -41,7 +41,7 @@ const ROAD: [step: Rich, why: Rich][] = [
   ['The target’s bank tells the board that the price is fair', 'The board wants that letter in hand when it votes.'],
   ['Both boards say yes, and the contract is signed at night', 'It is signed while the market is closed, so that nobody trades on half of the news.'],
   ['The deal is announced before the market opens', 'The news has to reach everybody at the same time.'],
-  ['The papers go to the regulators and to the shareholders', 'They describe a deal that is signed. There is nothing to file before that.'],
+  ['The papers go to the regulators and to the shareholders', 'They describe a deal that is signed, so they usually go out after that.'],
   ['The shareholders say yes', 'They need the papers and some weeks to read them.'],
   ['The money is paid, and the stock stops trading', 'That is the last day. Every approval has to be in.'],
 ];

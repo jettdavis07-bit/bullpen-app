@@ -45,7 +45,7 @@ export const drills: Drill[] = [
         kind: 'sort', prompt: `${buyer} earns ${each(v.eps)} a share and trades at ${ps(v.own * v.eps)}. It looks at ${v.deals.length === 5 ? 'five' : 'four'} companies and would pay for each one in new shares. What would each deal do to its earnings per share?`,
         bins: [{ id: 'up', label: 'EPS goes up' }, { id: 'same', label: 'EPS stays the same' }, { id: 'down', label: 'EPS goes down' }], cards,
         hints: ['Work out the buyer’s P/E, and then the P/E that it would pay for each company.', `The buyer trades at ${mx(v.own)} earnings. Which of the companies cost more than that?`],
-        solution: solution(`The line is at ${mx(v.own)} earnings, which is the buyer’s own P/E.`, [step('The buyer’s P/E.', `${ps(v.own * v.eps)} // ${each(v.eps)} = ${mx(v.own)}`), ...cardSteps(cards)], 'A deal paid in new shares adds to EPS when the buyer’s P/E is higher than the P/E it pays.', `We trade at ${mx(v.own)} earnings. Anything we can buy with stock for less than that adds to earnings per share, and anything above it takes away.`),
+        solution: solution(`The line is at ${mx(v.own)} earnings, which is the buyer’s own P/E.`, [step('The buyer’s P/E.', `${ps(v.own * v.eps)} // ${each(v.eps)} = ${mx(v.own)}`), ...cardSteps(cards)], 'A deal paid in new shares adds to EPS when the buyer’s P/E is higher than the P/E it pays.', `We trade at ${mx(v.own)} earnings. Before savings and write-offs, anything we can buy with stock for less than that adds to earnings per share, and anything above it takes away.`),
         seconds: 60,
       };
     }

@@ -305,7 +305,7 @@ describe('rates and the economy', () => {
     figures('mkts.macro-02', '2%');
   });
   it('03: the curve upside down', () => {
-    figures('mkts.macro-03', '5% 4% 3 2 10 3.0% 3.4% 4.0% 5.0% 4.4% 3% 1960 1967 2022');
+    figures('mkts.macro-03', '5% 4% 3 2 10 3.0% 3.4% 4.0% 5.0% 4.4% 3% 1969 1967 2022');
   });
   it('04: a cut, and a higher ten-year yield', () => {
     // The ten-year yield on September 17, 2024 and January 13, 2025, and the Federal Reserve’s estimate of the term premium in it. What is left is the short rates people expect.

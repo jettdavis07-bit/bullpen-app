@@ -24,17 +24,17 @@ export const lesson: Lesson = {
   blurb: 'Four ways to borrow $200m: what each one costs, and what each one forbids.',
   minutes: 7,
   steps: [
-    text(`A family that makes ice cream needs ${$(DEBT)} for a second plant. The company has EBITDA of ${$(EBITDA)} and no debt yet, so it would owe 4 times its EBITDA. The rating agencies say that would make it a BB.\n\nFour offers are on the kitchen table. The two loans have a first claim on the plant, and a [[floating rate]] that follows the market. The two bonds have no asset behind them, and a [[fixed rate]].`),
+    text(`A family that makes ice cream needs ${$(DEBT)} for a second plant. The company has EBITDA of ${$(EBITDA)} and no debt yet, so it would owe 4 times its EBITDA. The rating agencies say that would make it a B plus, because it is a small company.\n\nFour offers are on the kitchen table. The two loans have a first claim on the plant, and a [[floating rate]] that follows the market. The two bonds have no asset behind them, and a [[fixed rate]].`),
     ask({
       kind: 'choice', seconds: 40,
       prompt: 'The family points at the last line. “That is the cheapest, and it cannot move for ten years. We take that one.” Why can they not have it?',
-      show: [{ type: 'table', head: ['Offer', 'Rate', 'Years', 'Its rules'], rows: [['Bank loan', '6.5%, moves', '5', 'Checked every quarter'], ['Loan sold to funds', '7%, moves', '7', 'Checked if it borrows more'], ['High-yield bond', '8%, fixed', '8', 'Checked if it borrows more'], ['Investment-grade bond', '5.5%, fixed', '10', 'Very few']] }],
-      options: options('Its buyers want a rating of BBB minus or better.', 'That is the line for [[investment grade]]. Many insurers and funds may own little or nothing below it, and this company is a BB.', [
+      show: [{ type: 'table', head: ['Offer', 'Rate', 'Years', 'Its rules'], rows: [['Bank loan', '6.5%, moves', '5', 'Checked every quarter'], ['Loan sold to funds', '7%, moves', '7', 'Checked if it borrows more'], ['High-yield bond', '8%, fixed', '8', 'Checked if it borrows more'], ['Investment-grade bond', '6%, fixed', '10', 'Very few']] }],
+      options: options('Its buyers want a rating of BBB minus or better.', 'That is the line for [[investment grade]]. Many insurers and funds may own little or nothing below it, and this company is a B plus.', [
         ['It is only for companies that are listed.', 'Private companies sell bonds as well. What counts is how sure the buyers are of being paid.'],
         ['It pays too little for anyone to buy it.', 'Plenty of investors take a low rate from a borrower that is almost certain to pay.'],
         ['It runs too long for a new plant.', 'A plant lasts longer than ten years. Money for a plant should be long.'],
       ]),
-      solution: solution('The company is a BB, and that is below the line.', [step('Below BBB minus a bond is called [[high yield]]. Fewer investors may own it, and they want more for the risk. So the family is left with the first three lines.')]),
+      solution: solution('The company is a B plus, and that is below the line.', [step('Below BBB minus a bond is called [[high yield]]. Fewer investors may own it, and they want more for the risk. So the family is left with the first three lines.')]),
     }),
     play({
       title: 'What does each one cost?',

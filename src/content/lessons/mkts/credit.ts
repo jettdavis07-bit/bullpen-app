@@ -25,7 +25,7 @@ export const lesson: Lesson = {
         'Each dollar of sales that goes away takes 80 cents of EBITDA with it, and hardly anything else gets cheaper.',
         'That is the part of sales that is EBITDA today. When a dollar of sales goes away, much more than a quarter of it is lost.',
         'That is how far EBITDA can fall. Sales have to fall much less than that to do it.',
-        'Then EBITDA would be $9m, which is just the interest. The lanes have to be paid for first.',
+        'That is how far EBITDA can fall until it only just pays the interest. A much smaller fall in sales does that, and the new lanes cost money too.',
       ]),
       solution: solution('About 10%.', [
         step('These two have to be paid in any year.', `${$(normal.interest)} + ${$(LANES)} = ${$(normal.interest + LANES)}`),
@@ -87,7 +87,7 @@ export const lesson: Lesson = {
         { text: 'One customer brings in half of its sales.', bin: 'less', why: 'If that customer leaves, the ratios of last year mean nothing.' },
         { text: 'All of its debt is due in eight months.', bin: 'less', why: 'It needs somebody to lend again on a certain day, whatever the mood is by then.' },
         { text: 'You would be paid before everyone else.', bin: 'more', why: 'If it goes wrong, the first money that comes in is yours.' },
-        { text: 'Its machines wear out every four years.', bin: 'less', why: 'New ones have to be paid for before the interest is.' },
+        { text: 'Its machines wear out every four years.', bin: 'less', why: 'Each new one takes cash that could have paid your interest.' },
         { text: 'In the last recession its sales fell by 2%.', bin: 'more', why: 'Its bad year looks a lot like its normal one, so it can carry more debt.' },
       ],
       solution: solution('Steady sales and a place at the front of the line let you lend more.', [step('Ask of each one: does it make a bad year worse, or does it decide what you get back?')]),

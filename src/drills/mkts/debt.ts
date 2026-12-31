@@ -17,19 +17,19 @@ const TERMS: Card[] = [
   ['All of it falls due on one day, eight years from now', 'bond', 'Nothing has to be repaid before that.'],
   ['Hundreds of funds, insurers and pension plans own a small piece each', 'bond', 'It was cut into pieces of $1,000 and sold to many investors.'],
   ['It has no claim on any building or machine', 'bond', 'Many bonds are unsecured, so they stand behind the loans. That is one reason why they pay more.'],
-  ['Its price is quoted every day, and anybody at a large fund can buy some', 'bond', 'Bonds are made to be traded.'],
+  ['Its price is quoted every day, and anybody at a large fund can buy some', 'bond', 'Bonds are made to be traded. Loans that banks have sold to funds trade as well, but a loan that the banks keep does not.'],
 ];
 
 /** Somebody needs money, and one product fits. */
 interface Need { product: string; easy: string; hard: string; why: string }
 const NEEDS: Need[] = [
-  { product: 'Credit line', easy: 'A toy store needs cash from August to December, every year', hard: 'It buys its stock in summer, sells it in December, and owes nothing in January', why: 'It is drawn when the cash is needed and repaid when it comes back, so the store pays interest for five months.' },
+  { product: 'Credit line', easy: 'A toy store needs cash from August to December, every year', hard: 'It buys its goods in summer, sells them in December, and owes nothing in January', why: 'It is drawn when the cash is needed and repaid when it comes back, so the store pays interest for five months.' },
   { product: 'Term loan', easy: 'A fund buys a company and wants to repay debt every year as cash comes in', hard: 'The owners expect a lot of spare cash and want to be nearly free of debt in five years', why: 'It can be repaid early without a premium, or with a small one.' },
   { product: 'High-yield bond', easy: 'A company below investment grade wants the same interest rate for eight years', hard: 'Earnings are steady but not growing, and the finance chief never wants to think about rates before 2034', why: 'The rate is fixed, and only interest has to be paid until the end.' },
   { product: 'Mezzanine loan', easy: 'A buyout needs more debt than the banks will lend, and accepts a high rate for the last part', hard: 'The banks stop at 4x EBITDA, and the fund is still $30m short and does not want to put in more of its own money', why: 'It stands behind the banks and is paid for that with a high rate, and often a small part of the company.' },
   { product: 'Convertible bond', easy: 'A young listed company wants to pay little interest, and offers its shares if the stock does well', hard: 'It burns cash, has a stock that swings a lot, and can hardly pay 2% a year', why: 'Investors accept a low coupon in return for the right to shares.' },
   { product: 'Bridge loan', easy: 'A buyer has to pay for a company next month and will sell a bond later', hard: 'The contract is signed, the seller wants proof of the money, and the bond market is closed until September', why: 'It is there on the day and is replaced as soon as the real financing is done.' },
-  { product: 'Commercial paper', easy: 'A very strong company needs $200m for sixty days', hard: 'Rated A, it pays its suppliers this week and is paid by its customers in two months', why: 'Only strong companies can borrow for weeks without a bank, and it is cheap for them.' },
+  { product: 'Commercial paper', easy: 'A very strong company needs $200m for sixty days', hard: 'Rated A, it pays its suppliers two months before its customers pay, and wants to borrow from investors without asking a bank', why: 'Only strong companies can borrow for weeks without a bank, and it is cheap for them.' },
   { product: 'Sale and leaseback', easy: 'A chain of clinics owns its buildings, needs cash, and wants to stay in them', hard: 'Its land is worth more than its business, and it does not want to move', why: 'It sells the buildings and rents them back, so it has the cash and keeps the rooms.' },
   { product: 'Project finance', easy: 'A solar farm will sell its power under a twenty-year contract, and that income alone repays the loan', hard: 'The parent does not want to be liable if this one plant fails', why: 'Lenders look to the project and its contract, and have no claim on the parent.' },
   { product: 'Equipment loan', easy: 'A trucking company buys forty new trucks', hard: 'If the borrower stops paying, the lender picks up forty trucks and sells them', why: 'Each truck can be taken back and sold, so the rate is low.' },

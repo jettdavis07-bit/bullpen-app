@@ -63,7 +63,7 @@ export const lesson: Lesson = {
     }),
     scene(
       ['renata', 'Our stove board said no. Is that the end of it?'],
-      ['dana', 'The buyer can go around the board and ask the shareholders directly. That is a [[tender offer]]: anybody who likes $50 hands in their shares. It normally has to stay open for at least 20 business days.'],
+      ['dana', 'The buyer can go around the board and ask the shareholders directly. That is a [[tender offer]]: anybody who likes $50 hands in their shares. Friendly buyers use one too, because it is quick. It normally has to stay open for at least 20 business days.'],
       ['hollis', 'And the board can answer that with a [[poison pill]]. I have never seen one go off. I have seen plenty of them do their job.'],
     ),
     play({
@@ -81,7 +81,7 @@ export const lesson: Lesson = {
         text: 'Find the stake at which the pill goes off.',
         done: (v) => same(v.stake, COMPANY.line),
         hint: 'Go up slowly, and watch the number of shares.',
-        after: 'One more percent of the shares, and the buyer is down $138m. The other holders gained what it lost. No buyer does that on purpose, so it stops below the line and talks to the board. The board can cancel the pill for a buyer it likes.',
+        after: 'One more percent of the shares, and the buyer is down $138m. The other holders gained what it lost. Hardly any buyer does that on purpose. They stop below the line and talk to the board. The board can cancel the pill for a buyer it likes.',
       },
     }),
     ask({
@@ -107,6 +107,6 @@ export const lesson: Lesson = {
       solution: solution('I can take the offer to the shareholders with a tender offer. The board can adopt a poison pill, so that everybody but me could buy cheap shares once I pass a set stake. Then I would ask shareholders to elect directors who will cancel it. The board can look for another buyer meanwhile. In the end we talk about the price.', [step('Neither side can finish this alone. The board can slow a buyer down, and the shareholders choose the board.')]),
       follow: [{ ask: 'The offer is $50 and the stock trades at $44. What does that say?', answer: 'It depends on the price before the offer. If that was $30, the stock has gained $14 of the $20, so investors see a chance of about 70%.' }],
     }),
-    keep('After an offer, a stock trades between its price with the deal and its price without it, and that shows the odds. A board can slow a buyer down, and shareholders choose the board.'),
+    keep('After an offer, a stock usually trades between its price with the deal and its price without it, and that shows the odds. A board can slow a buyer down, and shareholders choose the board.'),
   ],
 };

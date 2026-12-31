@@ -111,7 +111,7 @@ export const lesson: Lesson = {
           { id: 'less', must: true, text: 'Says that the later part is worth less than its full amount today.' },
           { id: 'other', text: 'Names another way, such as the seller keeping a stake or lending the buyer a part of the price.' },
         ],
-        solution: solution(`With an earnout, if what they disagree about is the future. The buyer pays about ${$(pays)} now and up to ${$(gap)} more if the business does what the seller says. The seller should count that part at less than ${$(gap)}, because it may never come. And the buyer runs the business afterward, so the contract has to say exactly what counts.`, [step('Ask what they disagree about. If it is the future, let the future decide the last part.')]),
+        solution: solution(`With an earnout, if what they disagree about is the future. The buyer pays ${$(pays)} now, or a bit less, and ${$(gap)} or more later if the business does what the seller says. The seller should count the later part at less than its full amount, because it may never come. And the buyer runs the business afterward, so the contract has to say exactly what counts.`, [step('Ask what they disagree about. If it is the future, let the future decide the last part.')]),
         follow: [{ ask: 'As the seller, would you want the goal in sales or in EBITDA?', answer: 'Sales. The buyer can add costs to the business and bring EBITDA down. The buyer will ask for EBITDA, because sales can be bought with low prices.' }],
       };
     }),

@@ -42,7 +42,7 @@ const FOUND: Found[] = [
   { text: (x) => `Taxes of ${x} from two years ago were never paid`, kind: 'once', why: 'It is paid once, like a loan that nobody mentioned.' },
   { text: (x) => `The roof of the plant has to be replaced, for ${x}`, kind: 'once', why: 'Somebody has to pay for it once.' },
   { text: (x) => `A customer’s lawsuit was settled, and ${x} is still to be paid`, kind: 'once', why: 'It is a bill from before the sale, and it is paid once.' },
-  { text: (x) => `Bonuses of ${x} for last year have been promised and not paid`, kind: 'once', why: 'They belong to last year, and the new owner would pay them.' },
+  { text: (x) => `Bonuses of ${x} for last year are in the costs already, and they are still to be paid`, kind: 'once', why: 'Last year’s profit has the cost in it. What is left is a bill, and the new owner would pay it.' },
   { text: (x) => `Moving the warehouse cost ${x}, and it was booked as a normal cost`, kind: 'up', why: 'It will not happen again, so a normal year is that much higher.' },
   { text: (x) => `A legal bill of ${x} for a finished case was booked as a normal cost`, kind: 'up', why: 'The case is over, so a normal year is that much higher.' },
 ];
@@ -191,7 +191,7 @@ export const drills: Drill[] = [
       show: [{ type: 'table', title: 'What they found', rows: v.lines.map((l) => [l.text(usd(l.x))]) }],
       fields: [
         blank('ebitda', 'EBITDA of a normal year', v.ebitda - net, 'usdm', { decimals: 2, traps: [trap(v.ebitda - every, 'One of the lines makes a normal year better.'), trap(v.ebitda - every - up, 'A cost that will not come back raises a normal year. Add it.'), trap(v.ebitda - net - once, 'A bill that is paid once does not change a normal year.')] }),
-        blank('price', 'The fair price', price - fair, 'usdm', { decimals: 2, traps: [trap(price - part, `You left out the ${usd(once)} that is paid once.`), trap(price - roundTo(wanted, 2), 'That is what the buyer wants.'), trap(price - (net + once) * v.multiple, 'What is paid once comes off once. Do not multiply it.')] }),
+        blank('price', 'The fair price', price - fair, 'usdm', { decimals: 2, within: { abs: 0.06 }, traps: [trap(price - part, `You left out the ${usd(once)} that is paid once.`), trap(price - roundTo(wanted, 2), 'That is what the buyer wants.'), trap(price - (net + once) * v.multiple, 'What is paid once comes off once. Do not multiply it.')] }),
       ],
       hints: ['Sort the lines into three: lowers every year, raises every year, and paid once.', `A normal year changes by ${usd(every)} down and ${usd(up)} up.`],
       solution: solution(`EBITDA of ${usd(v.ebitda - net)}, and a price of ${usd(price - fair)}.`, [
@@ -212,9 +212,9 @@ export const drills: Drill[] = [
   }),
 
   drill('ma.process/claim', 'A promise was false. Who pays?', [2, 3], (rng, level) => {
-    const name = companyName(rng), loss = rng.pick([`a tax bill from before the sale`, `a lawsuit that nobody had mentioned`, `machines that were sold as working and are not`, `a customer contract that had already been cancelled`]);
+    const name = companyName(rng), loss = rng.pick([`a permit that had run out before the sale`, `a lawsuit that nobody had mentioned`, `machines that were sold as working and are not`, `a customer contract that had already been cancelled`]);
     if (level === 2) {
-      const v = draw(rng, (r) => ({ price: r.step(50, 400, 10), basket: r.pick([0.005, 0.01]), cap: r.pick([0.05, 0.08, 0.1]), size: r.pick([0.003, 0.02, 0.03, 0.04, 0.06, 0.09, 0.12, 0.15]) }), (v) => whole(v.price * v.basket * 10, v.price * v.cap * 10, v.price * v.size * 10));
+      const v = draw(rng, (r) => ({ price: r.step(50, 400, 10), basket: r.pick([0.005, 0.01]), cap: r.pick([0.05, 0.08, 0.1]), size: r.pick([0.003, 0.02, 0.03, 0.04, 0.06, 0.09, 0.12, 0.15]) }), (v) => whole(v.price * v.basket * 10, v.price * v.cap * 10, v.price * v.size * 10) && Math.abs(v.size - v.basket - v.cap) > 1e-6);
       const [basket, cap, size] = [v.price * v.basket, v.price * v.cap, v.price * v.size].map((x) => roundTo(x, 2)), c = claim(size, { basket, cap });
       return {
         kind: 'number', prompt: `${name} was sold for ${usd(v.price)}. Eight months later the buyer finds ${loss}, and it costs ${usd(size)}. The contract says that the seller pays for false statements, with two limits: only for the part of a loss above ${usd(basket)}, and never more than ${usd(cap)}. Who pays what?`,
@@ -226,11 +226,11 @@ export const drills: Drill[] = [
         hints: ['First take off what stays with the buyer. Then check whether the rest is above the most the seller owes.', `${usd(size)} less ${usd(basket)}, and never more than ${usd(cap)}.`],
         solution: solution(c.counts === 0 ? `The loss is below ${usd(basket)}, so the buyer carries all of it.` : `The seller pays ${usd(c.seller)} and the buyer carries ${usd(c.buyer)}.`, [
           step(c.counts === 0 ? `The loss is smaller than ${usd(basket)}, so nothing of it counts.` : `The first ${usd(basket)} stays with the buyer.`, c.counts === 0 ? undefined : `${usd(size)} - ${usd(basket)} = ${usd(c.counts)}`), step(c.capped ? `That is more than ${usd(cap)}, so the seller pays ${usd(cap)}.` : c.counts === 0 ? 'The seller pays nothing.' : `That is below ${usd(cap)}, so the seller pays all of it.`), step('The rest stays with the buyer.', `${usd(size)} - ${usd(c.seller)} = ${usd(c.buyer)}`),
-        ], 'Small losses stay with the buyer, and there is a most that the seller can owe. Between the two, the seller pays.', `The seller promised that this was not there, so it pays, inside the limits. ${c.counts === 0 ? `The loss is under the ${usd(basket)} that the buyer carries, so the seller owes nothing.` : `Above the first ${usd(basket)} that is ${usd(c.counts)}${c.capped ? `, but the cap is ${usd(cap)}` : ''}. So the seller pays ${usd(c.seller)}, usually out of money that was held back from the price.`}`),
+        ], 'Small losses stay with the buyer, and there is a most that the seller can owe. Between the two, the seller pays.', `The seller promised that this was not there, so it pays whatever is inside the limits. ${c.counts === 0 ? `The loss is under the ${usd(basket)} that the buyer carries, so the seller owes nothing.` : `Above the first ${usd(basket)} that is ${usd(c.counts)}${c.capped ? `, but the cap is ${usd(cap)}` : ''}. So the seller pays ${usd(c.seller)}, usually out of money that was held back from the price.`}`),
         seconds: 80,
       };
     }
-    const v = draw(rng, (r) => ({ price: r.step(60, 400, 20), basket: r.pick([0.005, 0.01]), cap: r.pick([0.05, 0.08, 0.1]), size: r.pick([0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.09, 0.12]) }), (v) => whole(v.price * v.basket * 10, v.price * v.cap * 10, v.price * v.size * 10) && v.size > v.basket);
+    const v = draw(rng, (r) => ({ price: r.step(60, 400, 20), basket: r.pick([0.005, 0.01]), cap: r.pick([0.05, 0.08, 0.1]), size: r.pick([0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.09, 0.12]) }), (v) => whole(v.price * v.basket * 10, v.price * v.cap * 10, v.price * v.size * 10) && v.size > v.basket && Math.abs(v.size - v.basket - v.cap) > 1e-6 && Math.abs(v.size - v.cap) > 1e-6);
     const [basket, cap, size] = [v.price * v.basket, v.price * v.cap, v.price * v.size].map((x) => roundTo(x, 2)), d = claim(size, { basket, cap }), t = claim(size, { basket, cap, tipping: true }), cells = (x: number, traps: ReturnType<typeof trap>[] = []) => ask(x, 'usdm', { decimals: 2, traps });
     return {
       kind: 'grid', unit: 'usdm', decimals: 2, prompt: `${name} was sold for ${usd(v.price)}. The two sides still argue about one line of the contract. In both versions nothing is paid for losses up to ${usd(basket)}, and the seller never pays more than ${usd(cap)}. In version one the seller pays only what is above ${usd(basket)}. In version two, a loss above ${usd(basket)} counts from the first dollar. A year later the buyer finds ${loss}, which costs ${usd(size)}. What does each version mean?`,
@@ -266,7 +266,7 @@ export const drills: Drill[] = [
       const v = draw(rng, (r) => { const base = r.step(10, 40, 1), months = Array.from({ length: 6 }, () => base + r.int(-5, 6)); return { headline: r.step(80, 400, 10), months, cash: r.step(2, 20, 1), debt: r.step(10, 90, 5), day: base + r.int(-6, 7) }; }, (v) => whole(v.months.reduce((a, b) => a + b, 0) / 6) && new Set(v.months).size >= 5 && Math.abs(v.day - v.months.reduce((a, b) => a + b, 0) / 6) >= 2 && v.debt < 0.4 * v.headline);
       const c = closingPrice({ headline: v.headline, cash: v.cash, debt: v.debt, peg: v.months, workingCapital: v.day }), more = c.adjustment > 0, names = ['July', 'August', 'September', 'October', 'November', 'December'];
       return {
-        kind: 'number', prompt: `${name} is sold for ${usd(v.headline)}, without cash or debt, and with a normal amount of working capital. Normal is the average of the last six months. On the day of the closing it has ${usd(v.cash)} of cash, ${usd(v.debt)} of debt and ${usd(v.day)} of working capital. What does the seller get?`,
+        kind: 'number', prompt: `${name} is sold for ${usd(v.headline)}, without cash or debt, and with a normal amount of working capital. Normal is the average of the last six months. On the day of the closing it has ${usd(v.cash)} of cash, ${usd(v.debt)} of debt and ${usd(v.day)} of working capital. What does the seller get? Write a change that lowers the price with a minus.`,
         show: [{ type: 'table', title: 'Working capital, end of month', rows: v.months.map((m, i) => [names[i], usd(m)]) }],
         fields: [
           blank('peg', 'Normal working capital', c.peg, 'usdm', { decimals: 0, traps: [trap(v.months[5], 'That is the last month alone. The contract takes the average of all six.')] }),
@@ -286,15 +286,15 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `${name} sells ${rng.pick(['toys', 'garden furniture', 'snow shovels', 'school supplies'])} and closes its sale for ${usd(v.headline)} at the end of the month in which its shelves are fullest. Working capital averages ${usd(v.usual)} over a year, but in that month it is usually ${usd(v.high)}. On the day it is ${usd(v.day)}. Differences up to ${usd(v.band)} are ignored, and beyond that all of the difference counts. What is paid if the peg is the yearly average, and what if it is the usual amount for that month?`,
       fields: [
-        blank('year', 'Peg from the whole year', year.paid, 'usdm', { decimals: 0, traps: [trap(v.headline - year.adjustment, 'There is more than the peg, so the price goes up.'), trap(v.headline, `The difference is more than ${usd(v.band)}, so it counts.`), trap(year.paid - v.band, 'Once it is beyond the band, all of the difference counts.')] }),
-        blank('month', 'Peg from the same month', month.paid, 'usdm', { decimals: 0, traps: [trap(v.headline + v.day - v.high, inside ? `That difference is inside the ${usd(v.band)} that both sides ignore.` : 'Check the band.'), trap(v.headline - month.adjustment, 'It goes the other way.')] }),
+        blank('year', 'Peg from the whole year', year.paid, 'usdm', { decimals: 0, within: { abs: 0.5 }, traps: [trap(v.headline - year.adjustment, 'There is more than the peg, so the price goes up.'), trap(v.headline, `The difference is more than ${usd(v.band)}, so it counts.`), trap(year.paid - v.band, 'Once it is beyond the band, all of the difference counts.')] }),
+        blank('month', 'Peg from the same month', month.paid, 'usdm', { decimals: 0, within: { abs: 0.5 }, traps: [trap(v.headline + v.day - v.high, inside ? `That difference is inside the ${usd(v.band)} that both sides ignore.` : 'Check the band.'), trap(v.headline - month.adjustment, 'It goes the other way.')] }),
         blank('gap', 'What the choice is worth to the seller', year.paid - month.paid, 'usdm', { decimals: 0, traps: [trap(month.paid - year.paid, 'The seller does better with the lower peg.')] }),
       ],
       hints: ['Compare the day with each peg. Then ask whether the difference is outside the band.', `Against the year the difference is ${usd(v.day - v.usual)}, and against the month it is ${usd(v.day - v.high)}.`],
       solution: solution(`${usd(year.paid)} with the yearly average and ${usd(month.paid)} with the usual amount for the month.`, [
         step('Against the yearly average.', `${usd(v.day)} - ${usd(v.usual)} = ${usd(v.day - v.usual)}`), step('That is outside the band, so the buyer pays for all of it.', `${usd(v.headline)} + ${usd(v.day - v.usual)} = ${usd(year.paid)}`), step('Against the same month.', `${usd(v.day)} - ${usd(v.high)} = ${usd(v.day - v.high)}`),
         step(inside ? `That is inside the band of ${usd(v.band)}, so the price stays at ${usd(v.headline)}.` : 'That is outside the band too, so all of it counts.', inside ? undefined : `${usd(v.headline)} ${month.adjustment > 0 ? '+' : '-'} ${usd(Math.abs(month.adjustment))} = ${usd(month.paid)}`), step('The choice of the peg is worth this much.', `${usd(year.paid)} - ${usd(month.paid)} = ${usd(year.paid - month.paid)}`),
-      ], 'Take the peg from the season in which the sale closes. An average of the year is wrong on almost any day for a business with seasons.', `Nothing about the business is unusual. The shelves are full because it is that month. With a yearly peg the buyer would pay ${usd(year.adjustment)} extra for that. So for a business with seasons I would use the same month in earlier years. The seller will argue for the lower peg and the buyer for the higher one.`),
+      ], 'Take the peg from the season in which the sale closes. For a business with seasons the yearly average is rarely near what is usual in the month of the closing. Expect the seller to answer that its own cash went into the full shelves.', `Nothing about the business is unusual. The shelves are full because it is that month. With a yearly peg the buyer would pay ${usd(year.adjustment)} extra for that. So for a business with seasons I would use the same month in earlier years. The seller will argue for the lower peg and the buyer for the higher one.`),
       seconds: 130,
     };
   }),

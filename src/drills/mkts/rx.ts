@@ -4,7 +4,7 @@ import { many } from '~/core/fmt';
 import { a as an, companyName, drill, list, options, pct, plain, roundTo, solution, step, trap, type Drill, type Rng } from '~/drills/kit';
 import { ask, blank, cardSteps, deal, draw, maker, mx, usd, whole, type Card } from './_kit';
 
-const LINE = 'Costs first, then loans with a claim on the assets, then bonds, then junior bonds, then the owners. Each one is paid in full before the next gets anything.';
+const LINE = 'Costs first, because the lenders agree to it, then loans with a claim on the assets, then bonds, then junior bonds, then the owners. Each one is paid in full before the next gets anything.';
 /** "53 cents", for a part of each dollar owed. */
 const cents = (x: number): string => many(roundTo(x * 100, 1), 'cent');
 const paid = (claims: Claim[], value: number) => { const w = waterfall(claims, value); return { of: (id: string) => w.rows.find((r) => r.id === id)?.paid ?? 0, rest: w.common }; };
@@ -24,7 +24,7 @@ const WAYS: { name: string; easy: string; hard: string; why: string }[] = [
 const CHAPTERS: Card[] = [
   ['A trustee sells the trucks, the desks and the brand', 'seven', 'In Chapter 7 a trustee turns everything into cash.'],
   ['When it is over, the business is gone', 'seven', 'Chapter 7 closes it and sells what it owned.'],
-  ['Creditors are paid from selling the assets, and nobody gets shares', 'seven', 'Nothing is left that shares could be a part of.'],
+  ['Creditors can only be paid by selling the assets, and nobody gets shares', 'seven', 'Nothing is left that shares could be a part of.'],
   ['It suits a business that has no cash to go on and that nobody wants to buy', 'seven', 'Keeping it open would only use up what is left for creditors.'],
   ['The managers hand over the keys to somebody whom the court’s system picks', 'seven', 'That person is the trustee, whose job is to sell what there is.'],
   ['The same managers usually keep running the company', 'eleven', 'That is why it is called the debtor in possession.'],
@@ -311,7 +311,7 @@ export const drills: Drill[] = [
       kind: 'sort', prompt: `The creditors of ${name} have voted on the plan that would take it out of Chapter 11. They vote in groups. Which groups have accepted it?`,
       bins: [{ id: 'yes', label: 'Accepted' }, { id: 'no', label: 'Did not accept' }], cards: done,
       hints: ['There are two tests, and a group has to pass both. One is about money and the other about people.', 'At least two-thirds of the money that voted, and more than half of the people who voted. Whoever stayed away does not count.'],
-      solution: solution(`${yes === 2 ? 'Two' : 'Three'} of the five groups accepted.`, cardSteps(done), 'At least two-thirds of the money, and more than half of the voters. Only those who vote count.', 'A group has accepted if the people who say yes hold at least two-thirds of the money that voted, and are more than half of those who voted. One large holder cannot push a plan through alone, and many small ones cannot either. But whoever holds more than a third of the money can block it. If one group says no, the judge can still approve the plan, but then nobody behind that group may get anything until it is paid in full.'),
+      solution: solution(`${yes === 2 ? 'Two' : 'Three'} of the five groups accepted.`, cardSteps(done), 'At least two-thirds of the money, and more than half of the voters. Only those who vote count.', 'A group has accepted if the people who say yes hold at least two-thirds of the money that voted, and are more than half of those who voted. One large holder cannot push a plan through alone, and many small ones cannot either. But whoever holds more than a third of the money can block it. If one group says no, the judge can still approve the plan, as long as another group that gives something up has said yes. Then nobody behind the group that said no may get anything until it is paid in full. Bankers call that a cramdown.'),
       seconds: 110,
     };
   }),

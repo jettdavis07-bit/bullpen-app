@@ -38,6 +38,8 @@ const TRICKY: Length[] = [
 ];
 /** How far the price falls when yields go from 5% to 6%. A loan that follows the market does not. */
 const fall = (b: Length): number => (b.coupon < 0 ? 0 : moveOf(b, 0.05, 0.01).real);
+/** What $1 a year is worth today, with as many decimals as the sum on the page needs to come out to the cent. Empty when three are too few. */
+const factor = ({ c, y, years }: { c: number; y: number; years: number }): string => { const gap = Math.round(Math.abs(c - y) * 100), worth = annuity(1, y, years); return [2, 3].map((d) => worth.toFixed(d)).find((s) => (gap * Number(s)).toFixed(2) === (gap * worth).toFixed(2)) ?? ''; };
 
 /** Coupon and yield for bonds above $100, at it and below it. No two cards say the same. */
 function offers(rng: Rng): Card[] {
@@ -134,7 +136,7 @@ export const drills: Drill[] = [
       };
     }
     if (level === 2) {
-      const v = draw(rng, (r) => ({ c: r.int(3, 10) / 100, y: r.int(3, 11) / 100, years: r.pick([3, 4, 5, 6, 7, 8, 10, 12, 15, 20]) }), (v) => Math.abs(v.c - v.y) >= 0.01 && Math.abs(v.c - v.y) <= 0.03), worth = annuity(1, v.y, v.years), price = priceAt({ coupon: v.c, years: v.years }, v.y), low = price < 100, gap = Math.abs(v.c - v.y) * 100, off = Math.abs(price - 100);
+      const v = draw(rng, (r) => ({ c: r.int(3, 10) / 100, y: r.int(3, 11) / 100, years: r.pick([3, 4, 5, 6, 7, 8, 10, 12, 15, 20]) }), (v) => Math.abs(v.c - v.y) >= 0.01 && Math.abs(v.c - v.y) <= 0.03 && factor(v) !== ''), worth = annuity(1, v.y, v.years), price = priceAt({ coupon: v.c, years: v.years }, v.y), low = price < 100, gap = Math.abs(v.c - v.y) * 100, off = Math.abs(price - 100);
       return {
         kind: 'number', prompt: `A bond of ${name} pays ${ps(v.c * 100)} a year for each $100 and has ${v.years} years left. New bonds like it pay ${ps(v.y * 100)}. At that yield, $1 a year for ${v.years} years is worth ${ps(worth, 2)} today. What is the bond worth?`,
         fields: [
@@ -142,7 +144,7 @@ export const drills: Drill[] = [
           blank('price', 'Price', price, 'ps', { decimals: 2, within: { abs: 0.04 }, traps: [trap(low ? 100 - gap * v.years : 100 + gap * v.years, 'Those dollars come one year at a time. Use what they are worth today.'), trap(low ? 100 + off : 100 - off, low ? 'It pays less than a new one, so it has to be cheaper than $100.' : 'It pays more than a new one, so it is worth more than $100.'), trap(100 * v.c * worth, 'Those are only the coupons. The owner also gets $100 at the end.')] }),
         ],
         hints: ['Compare it with a new bond, which is worth $100. How much less or more does this one pay each year?', `The difference is ${ps(gap)} a year for ${v.years} years. Every dollar a year is worth ${ps(worth, 2)} today.`],
-        solution: solution(`${ps(price, 2)}.`, [step(low ? 'What a buyer misses each year against a new bond.' : 'What a buyer gets on top each year.', low ? `${ps(v.y * 100)} - ${ps(v.c * 100)} = ${ps(gap)}` : `${ps(v.c * 100)} - ${ps(v.y * 100)} = ${ps(gap)}`), step(`What that is worth today, for all ${v.years} years.`, `${ps(gap)} * ${worth.toFixed(2)} = ${ps(off, 2)}`), step(low ? 'It comes off the price of a new bond.' : 'It goes on top of the price of a new bond.', `$100 ${low ? '-' : '+'} ${ps(off, 2)} = ${ps(price, 2)}`)],
+        solution: solution(`${ps(price, 2)}.`, [step(low ? 'What a buyer misses each year against a new bond.' : 'What a buyer gets on top each year.', low ? `${ps(v.y * 100)} - ${ps(v.c * 100)} = ${ps(gap)}` : `${ps(v.c * 100)} - ${ps(v.y * 100)} = ${ps(gap)}`), step(`What that is worth today, for all ${v.years} years.`, `${ps(gap)} * ${factor(v)} = ${ps(off, 2)}`), step(low ? 'It comes off the price of a new bond.' : 'It goes on top of the price of a new bond.', `$100 ${low ? '-' : '+'} ${ps(off, 2)} = ${ps(price, 2)}`)],
           'A bond is worth $100, plus or minus the yearly difference in interest, valued today.', `A new bond pays ${ps(v.y * 100)} and mine pays ${ps(v.c * 100)}, so a buyer ${low ? 'misses' : 'gets'} ${ps(gap)} ${low ? '' : 'more '}a year for ${v.years} years. Today that is worth ${ps(off, 2)}, so the bond is worth ${ps(price, 2)}.`),
         seconds: 70,
       };
@@ -248,7 +250,7 @@ export const drills: Drill[] = [
       ],
       hints: [`Each 1% of companies that default costs the fund ${fine(0.01 * lose)}.`, `The spread is ${fine(v.spread)}. How many times does ${pct(lose)} go into that?`],
       solution: solution(`${pct(even)} can default. In a year like the last recession the fund earns ${fine(earned)}, ${ahead > 0 ? 'still more than' : 'less than'} the ${fine(v.treasury)} on Treasury bonds.`, [step('What the fund earns on top.', `${fine(y)} - ${fine(v.treasury)} = ${fine(v.spread)}`), step('Lenders lose this part each time.', `1 - ${pct(v.back)} = ${pct(lose)}`), step('Defaults that use up the spread.', `${fine(v.spread)} // ${pct(lose)} = ${pct(even)}`), step('In a year like the last recession.', `${fine(y)} - ${fine(v.bad)} * ${pct(lose)} = ${fine(earned)}`)],
-        'Divide the spread by the part that is lost. That is how many defaults a year the spread can pay for.', `The spread is ${fine(v.spread)}, and a default costs ${pct(lose)} of the money. So about ${pct(even)} a year can fail before I would rather have owned Treasuries. In the last recession it was ${fine(v.bad)}, which would leave ${fine(earned)}. ${ahead > 0 ? 'I would still be ahead, but prices would have dropped a lot on the way.' : 'So one bad year costs more than the spread, and I need several good ones to make up for it.'}`),
+        'Divide the spread by the part that is lost. That is how many defaults a year the spread can pay for.', `The spread is ${fine(v.spread)}, and a default costs ${pct(lose)} of the money. So about ${pct(even)} a year can fail before I would rather have owned Treasuries. In the last recession it was ${fine(v.bad)}, which would leave ${fine(earned)}. ${ahead > 0 ? 'I would still be ahead, but prices would have dropped a lot on the way.' : 'So one bad year costs more than the spread, and the good years have to make up for it.'}`),
       seconds: 130,
     };
   }),
@@ -287,8 +289,8 @@ export const drills: Drill[] = [
         blank('even', 'Rise that uses up the whole coupon', even, 'pct', { decimals: 2, within: { abs: 0.0002 }, traps: [trap(v.dur / v.c / 100, 'You divided the wrong way around. Ask how often the duration goes into the coupon.'), trap(v.c / 100, 'If yields rose that much, the price would fall by that times the duration.')] }),
       ],
       hints: ['Each point that yields rise takes the duration, in percent, off the price.', `The coupon is ${v.c}%, and one point costs ${v.dur}%.`],
-      solution: solution(`The client ${ok ? 'earns' : 'loses'} ${fine(Math.abs(all))}. A rise of ${fine(even)} uses up the whole coupon.`, [step('What the price loses.', `${v.dur} * ${fine(v.change)} = ${fine(-shift)}`), step('The coupon less that.', `${v.c}% - ${fine(-shift)} = ${fine(all)}`), step('How far yields can rise until the two are the same.', `${v.c}% // ${v.dur} = ${fine(even)}`)],
-        'Coupon divided by duration is how far yields can rise before a year ends in a loss.', `The coupon is ${v.c}%, and with a duration of ${v.dur} each point costs ${v.dur}%. So yields can rise by ${fine(even)} before the client loses money in the first year. ${even >= 0.01 ? 'That is a decent cushion.' : 'That is a thin cushion, because yields can move that far in a few weeks.'} After ${move(v.change)} the year ends at ${ok ? 'plus' : 'minus'} ${fine(Math.abs(all))}.`),
+      solution: solution(`The client ${ok ? 'earns' : 'loses'} ${fine(Math.abs(all))}. A rise of ${move(even)} uses up the whole coupon.`, [step('What the price loses.', `${v.dur} * ${fine(v.change)} = ${fine(-shift)}`), step('The coupon less that.', `${v.c}% - ${fine(-shift)} = ${fine(all)}`), step('How far yields can rise until the two are the same.', `${v.c}% // ${v.dur} = ${fine(even)}`)],
+        'Coupon divided by duration is how far yields can rise before a year ends in a loss.', `The coupon is ${v.c}%, and with a duration of ${v.dur} each point costs ${v.dur}%. So yields can rise by ${move(even)} before the client loses money in the first year. ${even >= 0.01 ? 'That is a decent cushion.' : 'That is a thin cushion, because yields can move that far in a few weeks.'} After ${move(v.change)} the year ends at ${ok ? 'plus' : 'minus'} ${fine(Math.abs(all))}.`),
       seconds: 90,
     };
   }),

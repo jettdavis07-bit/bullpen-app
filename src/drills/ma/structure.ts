@@ -35,9 +35,9 @@ const TOOLS: [problem: string, tool: string, why: Rich][] = [
   ['The seller expects growth that the buyer does not believe in', 'Earnout', 'A part of the price is paid later, and only if the growth comes. Whoever is right gets paid.'],
   ['The buyer wants two of the three plants and none of the old lawsuits', 'Asset deal', 'The buyer picks what it takes. Most of the past stays with the seller.'],
   ['There are 400 contracts, and each customer would have to agree before one could be moved', 'Stock deal', 'The company keeps its contracts, and only its owner changes. A few contracts have a clause for that, so somebody still has to read them.'],
-  ['The sellers are paid in shares and fear a fall before the closing', 'Collar', 'The value stays set as long as the buyer’s stock stays between two prices.'],
+  ['The sellers are paid in shares and fear a fall before the closing', 'Collar', 'It can hold the value where it is as long as the buyer’s stock stays between two prices.'],
   ['The buyer fears that something bad turns up in the first year', 'Escrow', 'A part of the price waits in an account, and a claim is paid out of it.'],
-  ['Regulators may take a year and then say no', 'Reverse break-up fee', 'The buyer pays the seller if the deal fails for a reason on the buyer’s side.'],
+  ['Regulators may take a year and then say no', 'Reverse break-up fee', 'The buyer pays the seller if the regulators stop the deal, or if its own money does not come.'],
   ['The buyer wants the founder to stay, and to share the risk', 'Rollover', 'The founder keeps a stake in the new company, and it is worth something only if things go well.'],
   ['The banks lend too little, and the seller trusts the business', 'Seller note', 'The seller lends the buyer a part of the price and is paid back with interest.'],
   ['A company taxed as an S corporation is sold, and the buyer wants the tax deductions without moving every permit', '338(h)(10) election', 'Shares are sold, and tax treats it like a sale of the assets. Both sides have to agree to it.'],
@@ -53,7 +53,7 @@ export const drills: Drill[] = [
       return {
         kind: 'number', prompt: `${a} offers ${ratio(v.k)} of its own shares for each share of ${b}. ${A} trades at ${ps(v.price)} and ${B} at ${ps(v.was)}, and ${B} has ${sh(v.shares)} shares. What is the offer worth, and how many new shares does it take?`,
         fields: [
-          blank('worth', 'Offer for each share', at.perShare, 'ps', { traps: [trap(v.price / v.k, `You divided. Each share gets ${ratio(v.k)} of a ${A} share, so multiply.`), trap(v.price, `That is one whole ${A} share. They get ${ratio(v.k)} of one.`)] }),
+          blank('worth', 'Offer for each share', at.perShare, 'ps', { traps: [trap(v.price / v.k, `You divided. Each share gets ${ratio(v.k)} of ${A}’s own shares, so multiply.`), trap(v.price, `That is one whole ${A} share. They get ${ratio(v.k)} of one.`)] }),
           blank('premium', 'Premium', at.perShare / v.was - 1, 'pct', { decimals: 0, traps: [trap(1 - v.was / at.perShare, 'You divided by the offer. A premium is measured on the price before it.'), trap(v.k - 1, 'The ratio says nothing about the premium by itself. Compare values.')] }),
           blank('issued', 'New shares', at.newShares, 'num', { decimals: 1, traps: [trap(v.shares, `That would be one for one. Each share gets ${ratio(v.k)}.`), trap(v.shares / v.k, 'You divided. Multiply the shares by the ratio.')] }),
         ],
@@ -98,7 +98,7 @@ export const drills: Drill[] = [
       solution: solution(`${ps(inside.perShare)}, ${ps(under.perShare)} and ${ps(over.perShare)}.`, [
         step(`${ps(v.inside)} is between the two prices, so they get the full ${ps(worth)}.`), step(`Below ${ps(v.low)} the ratio stays where it was at ${ps(v.low)}.`, `${ps(worth)} // ${ps(v.low)} = ${ratio(under.ratio)}, ${ratio(under.ratio)} * ${ps(v.under)} = ${ps(under.perShare)}`),
         step(`Above ${ps(v.high)} it stays where it was at ${ps(v.high)}.`, `${ps(worth)} // ${ps(v.high)} = ${ratio(over.ratio)}, ${ratio(over.ratio)} * ${ps(v.over)} = ${ps(over.perShare)}`),
-      ], 'A collar splits the risk. Inside it the value is fixed, and outside it the number of shares is.', `Between ${ps(v.low)} and ${ps(v.high)} they always get ${ps(worth)}. Below that the ratio is stuck at ${ratio(under.ratio)}, so at ${ps(v.under)} they get ${ps(under.perShare)}. Above, it is stuck at ${ratio(over.ratio)}, and at ${ps(v.over)} they get ${ps(over.perShare)}. So the buyer covers a small fall, and the sellers carry the rest of a large one.`),
+      ], 'A collar splits the risk. In this kind the value is fixed inside it and the number of shares outside it. Another kind does it the other way around.', `Between ${ps(v.low)} and ${ps(v.high)} they always get ${ps(worth)}. Below that the ratio is stuck at ${ratio(under.ratio)}, so at ${ps(v.under)} they get ${ps(under.perShare)}. Above, it is stuck at ${ratio(over.ratio)}, and at ${ps(v.over)} they get ${ps(over.perShare)}. So the buyer covers a small fall, and the sellers carry the rest of a large one.`),
       seconds: 130,
     };
   }),
@@ -237,8 +237,8 @@ export const drills: Drill[] = [
       solution: solution(`${usd(t.stock.net)} with the shares, ${usd(t.asset.net)} with the assets. The assets would have to bring ${usd(t.sellerLeast)}.`, [
         step('Shares: only the owners pay.', `${usd(v.price)} - 20% * ${above(v.price)} = ${usd(t.stock.net)}`), step('Assets: first the company pays.', `${usd(v.price)} - 25% * ${v.assets ? `(${usd(v.price)} - ${usd(v.assets)})` : usd(v.price)} = ${usd(once)}`), step('Then the owners do.', `${usd(once)} - 20% * ${above(once)} = ${usd(t.asset.net)}`),
         step(`The owners are as well off when ${usd(v.price)} is left after the company’s tax. Which price leaves that?`, `${v.assets ? `(${usd(v.price)} - 25% * ${usd(v.assets)})` : usd(v.price)} // (1 - 25%) = ${usd(t.sellerLeast)}`),
-        step(`The buyer would get deductions for the extra price. At 10% they are worth about ${usd(roundTo(t.perDollar * (t.sellerLeast - v.assets), 0))} today, ${t.room > 0 ? 'more' : 'less'} than the ${usd(roundTo(extra, 1))} it would have to add.`),
-      ], 'When a corporation sells its assets, the gain is taxed twice: in the company, and again when the owners get the money.', `With the shares there is one tax, and the owners keep ${usd(t.stock.net)}. With the assets the company pays first and the owners pay again, so they keep ${usd(t.asset.net)}. To make up for that, the assets would have to bring ${usd(t.sellerLeast)}. That is why corporations usually sell shares.`),
+        step(`The buyer would get deductions, over 15 years, for everything it pays above the old tax values. At 10% they are worth about ${usd(roundTo(t.perDollar * (t.sellerLeast - v.assets), 0))} today, ${t.room > 0 ? 'more' : 'less'} than the ${usd(roundTo(extra, 1))} it would have to add.`),
+      ], 'When a corporation sells its assets, the gain is taxed twice: in the company, and again when the owners get the money.', `With the shares there is one tax, and the owners keep ${usd(t.stock.net)}. With the assets the company pays first and the owners pay again, so they keep ${usd(t.asset.net)}. To make up for that, the assets would have to bring ${usd(t.sellerLeast)}. That is why the owners of a corporation usually want to sell the shares.`),
       seconds: 170,
     };
   }),

@@ -53,7 +53,7 @@ export const drills: Drill[] = [
         fields: [
           blank('after', 'Savings a year, after tax', after, 'usdm', { traps: [trap(v.save * TAX, 'That is the tax. What is left is the other 75%.')] }),
           blank('gross', 'What they are worth', gross, 'usdm', { decimals: 0, traps: [trap(v.save / v.rate, 'Take the tax off first. Savings are extra profit, and profit is taxed.'), trap(after * 10, 'You multiplied by ten. That is only right for a return of 10%.')] }),
-          blank('net', 'Less the cost of getting them', net, 'usdm', { decimals: 0, traps: [trap(gross + v.once, 'It is a cost, so it comes off.'), trap(gross - v.once * KEEP, `The ${usd(v.once)} is after tax already.`)] }),
+          blank('net', 'What is left after the cost of getting them', net, 'usdm', { decimals: 0, traps: [trap(gross + v.once, 'It is a cost, so it comes off.'), trap(gross - v.once * KEEP, `The ${usd(v.once)} is after tax already.`)] }),
         ],
         hints: ['Turn a yearly amount that goes on for good into one value: divide by the return.', `${usd(after)} a year is left after tax. Divide by ${pct(v.rate)}.`],
         solution: solution(`${usd(net)}.`, [step('A quarter goes to tax.', `${usd(v.save)} * (1 - 25%) = ${usd(after)}`), step('A yearly amount that lasts is worth itself divided by the return.', `${usd(after)} // ${pct(v.rate)} = ${usd(gross)}`), step('Moving, severance and new systems have to be paid for once.', `${usd(gross)} - ${usd(v.once)} = ${usd(net)}`)],
@@ -193,19 +193,19 @@ export const drills: Drill[] = [
     const c = split('cash', v.worth), s = split('stock', v.worth), c0 = split('cash', 0), s0 = split('stock', 0), premium = v.price - v.theirs, fresh = v.price / v.share, all = v.mine / v.share + fresh, both = v.mine + v.theirs + v.worth, money = (x: number, traps: Parameters<typeof ask>[2] = {}) => ask(x, 'usdm', { decimals: 0, ...traps });
     const intro = `${a} is worth ${usd(v.mine)}, which is ${sh(v.mine / v.share)} shares at ${ps(v.share)}. It pays ${usd(v.price)} for ${b}, which was worth ${usd(v.theirs)}. Together they would be worth ${usd(v.worth)} more than apart.`;
     if (level === 2) return {
-      kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${intro} Who gets that gain if it pays in cash, and who if it pays in new shares?`,
+      kind: 'grid', unit: 'usdm', decimals: 0, prompt: `${intro} Who gets that gain if it pays in cash, and who if it pays in new shares? Write a loss with a minus.`,
       head: ['$ in millions', 'In cash', 'In shares'],
       rows: [
         { label: 'What the target’s holders get', cells: [v.price, money(v.price + s.target - premium, { traps: [trap(v.price, 'That is what the shares are worth on the first day. Once the gain is there, their part of the company is worth more.'), trap(v.own * (v.mine + v.price + v.worth), 'Add up what the two are really worth: the target counts at its own value, and not at the price.')] })] },
         { label: 'Their gain', cells: [money(c.target), money(s.target, { traps: [trap(premium, 'That is the gain in cash. With shares they also own a part of what comes later.')] })] },
-        { label: 'Gain of the buyer’s holders', cells: [money(c.buyer, { traps: [trap(v.worth, 'The sellers got a part of that as the premium.')] }), money(s.buyer, { traps: [trap(v.worth, 'The target’s holders own a part of the company now.'), trap(c.buyer, 'That is the gain in cash. In shares they have to give a part of the rest away.')] })] },
+        { label: 'Gain of the buyer’s holders', cells: [money(c.buyer, { traps: [trap(v.worth, 'The sellers got the premium, so take that off.')] }), money(s.buyer, { traps: [trap(v.worth, 'The target’s holders own a part of the company now.'), trap(c.buyer, 'That is in cash. In shares the target’s holders own a part of the result, good or bad.')] })] },
         { label: 'Both together', total: true, cells: [v.worth, v.worth] },
       ],
       hints: ['In cash the sellers take their money and leave. In shares they own a part of the new company.', `It takes ${sh(fresh)} new shares, so the sellers own ${pct(v.own)} of a company worth ${usd(both)}.`],
       solution: solution(`In cash the sellers gain ${usd(c.target)} and the buyer’s holders ${usd(c.buyer)}. In shares it is ${usd(s.target)} and ${usd(s.buyer)}.`, [
-        step('In cash, the sellers gain the premium.', `${usd(v.price)} - ${usd(v.theirs)} = ${usd(premium)}`), step('The rest of the gain stays with the buyer.', `${usd(v.worth)} - ${usd(premium)} = ${usd(c.buyer)}`), step('In shares, the sellers own a part of the company.', `${usd(v.price)} // ${ps(v.share)} = ${sh(fresh)}, ${sh(fresh)} // ${sh(all)} = ${pct(v.own)}`),
+        step('In cash, the sellers gain the premium.', `${usd(v.price)} - ${usd(v.theirs)} = ${usd(premium)}`), step(c.buyer > 0 ? 'The rest of the gain stays with the buyer.' : 'The premium is larger than the whole gain, so the buyer loses the difference.', `${usd(v.worth)} - ${usd(premium)} = ${usd(c.buyer)}`), step('In shares, the sellers own a part of the company.', `${usd(v.price)} // ${ps(v.share)} = ${sh(fresh)}, ${sh(fresh)} // ${sh(all)} = ${pct(v.own)}`),
         step('What that part is worth once the gain is there.', `${usd(v.mine)} + ${usd(v.theirs)} + ${usd(v.worth)} = ${usd(both)}, ${pct(v.own)} * ${usd(both)} = ${usd(v.own * both)}`), step('Their gain, and what is left for the buyer’s holders.', `${usd(v.own * both)} - ${usd(v.theirs)} = ${usd(s.target)}, ${usd(v.worth)} - ${usd(s.target)} = ${usd(s.buyer)}`),
-      ], 'Cash pays the sellers a fixed amount. Shares give them a part of whatever happens next, good or bad.', `In cash the sellers take ${usd(c.target)} and the buyer keeps ${usd(c.buyer)}, if it arrives. In shares the sellers own ${pct(v.own)} of everything, so they gain ${usd(s.target)} and the buyer’s side ${usd(s.buyer)}. The more sure the buyer is of the gain, the more it should pay in cash.`),
+      ], 'Cash pays the sellers a fixed amount. Shares give them a part of whatever happens next, good or bad.', `In cash the sellers take ${usd(c.target)} ${c.buyer > 0 ? `and the buyer keeps ${usd(c.buyer)}, if it arrives. In shares the sellers own ${pct(v.own)} of everything, so they gain ${usd(s.target)} and the buyer’s side ${usd(s.buyer)}. The more sure the buyer is of the gain, the more it should pay in cash.` : `and the whole gain is only ${usd(v.worth)}, so the buyer’s side loses ${usd(-c.buyer)} even if all of it arrives. In shares the sellers own ${pct(v.own)} of everything, so they gain ${usd(s.target)} and the buyer’s side loses ${usd(-s.buyer)}. Paying in shares only splits the loss. The premium is too high.`}`),
       seconds: 150,
     };
     return {
@@ -220,9 +220,9 @@ export const drills: Drill[] = [
       ],
       hints: ['In cash the sellers have their money whatever happens. In shares they are owners, so they gain and lose with everybody else.', `The sellers own ${pct(v.own)}. That is ${pct(v.own)} of ${usd(both)} if it works, and of ${usd(both - v.worth)} if it does not.`],
       solution: solution(`If nothing arrives, the buyer’s holders lose ${usd(-c0.buyer)} in cash and ${usd(-s0.buyer)} in shares.`, [
-        step('It works, in cash: the sellers gain the premium and the buyer the rest.', `${usd(v.price)} - ${usd(v.theirs)} = ${usd(premium)}, ${usd(v.worth)} - ${usd(premium)} = ${usd(c.buyer)}`), step(`It works, in shares: the sellers own ${pct(v.own)} of everything.`, `${pct(v.own)} * ${usd(both)} - ${usd(v.theirs)} = ${usd(s.target)}, ${usd(v.worth)} - ${usd(s.target)} = ${usd(s.buyer)}`),
+        step('It works, in cash: the sellers gain the premium, and the buyer gets the whole gain less that premium.', `${usd(v.price)} - ${usd(v.theirs)} = ${usd(premium)}, ${usd(v.worth)} - ${usd(premium)} = ${usd(c.buyer)}`), step(`It works, in shares: the sellers own ${pct(v.own)} of everything.`, `${pct(v.own)} * ${usd(both)} - ${usd(v.theirs)} = ${usd(s.target)}, ${usd(v.worth)} - ${usd(s.target)} = ${usd(s.buyer)}`),
         step(`Nothing arrives, in cash: the sellers keep their premium of ${usd(premium)}, and the buyer’s holders have lost it.`), step('Nothing arrives, in shares: the sellers own a part of less. What they still gain, the buyer’s holders lose.', `${pct(v.own)} * ${usd(both - v.worth)} - ${usd(v.theirs)} = ${usd(s0.target)}`),
-      ], 'Cash pays the sellers a fixed amount. Shares give them a part of whatever happens next, good or bad.', `In cash the buyer’s side carries all of the risk: ${usd(c.buyer)} if it works, and a loss of ${usd(-c0.buyer)} if it does not. In shares the sellers carry ${pct(v.own)} of it. So when a buyer insists on paying in stock, sellers ask how sure it is of its plan.`),
+      ], 'Cash pays the sellers a fixed amount. Shares give them a part of whatever happens next, good or bad.', `In cash the buyer’s side carries all of the risk: ${c.buyer > 0 ? usd(c.buyer) : `a loss of ${usd(-c.buyer)} even`} if it works, and a loss of ${usd(-c0.buyer)} if it does not. In shares the sellers carry ${pct(v.own)} of it. So when a buyer insists on paying in stock, sellers ask how sure it is of its plan.`),
       seconds: 190,
     };
   }),
@@ -232,7 +232,7 @@ export const drills: Drill[] = [
     const lines = places.map((p, i) => { const spend = rng.pick(p.spend), part = i === odd ? rng.pick(p.bad) : rng.pick(p.part), save = roundTo(spend * part, 1), real = save / spend; return { p, spend, save, why: i === odd ? p.why(usd(save), pct(roundTo(real, 2)), usd(spend)) : p.fine(usd(save), pct(roundTo(real, 3))) }; });
     const order = [...lines].sort((x, y) => y.spend - x.spend), total = lines.reduce((s, l) => s + l.save, 0), bad = lines[odd];
     return {
-      kind: 'choice', prompt: `${a} wants to buy ${b} and has written down what it will save there every year. One line cannot be right. Which one would you ask about first?`,
+      kind: 'choice', prompt: `${a} wants to buy ${b} and has written down what it will save there every year. One line is hard to believe. Which one would you ask about first?`,
       show: [{ type: 'table', head: ['', 'Spent today', 'To be saved'], rows: [...order.map((l) => [l.p.name, usd(l.spend), usd(l.save)]), ['Together', usd(order.reduce((s, l) => s + l.spend, 0)), usd(total)]], totals: [order.length] }],
       options: options(bad.p.name, bad.why, order.filter((l) => l !== bad).map((l) => [l.p.name, l.why])),
       hints: ['Divide each saving by what is spent there today.', 'Then ask who would do the work, or where the goods would come from, if that much were gone.'],

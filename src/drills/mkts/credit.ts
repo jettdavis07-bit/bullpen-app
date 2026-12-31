@@ -24,7 +24,7 @@ const SIDES: Card[] = [
   ['It promises its lenders that it will not borrow any more', 'lenders', 'Nobody can crowd in next to them. The owners give up a choice.'],
   ['It fixes the price of its oil for three years and gives up the gain if oil goes up', 'lenders', 'Lenders get the same interest at any oil price, so all they want is a steady income. The owners give up the good years.'],
   ['It stops paying dividends until its debt is down to three times EBITDA', 'lenders', 'The cash goes to them first, and the owners wait.'],
-  ['Its owners put in $30m so that it can keep its promise to the bank', 'lenders', 'Somebody else’s money now takes the first loss.'],
+  ['Its owners put in $30m so that it can keep its promise to the bank', 'lenders', 'Somebody else’s money now takes the first loss. The owners paid $30m to keep what they already had.'],
   ['It borrows $80m more and pays it out to its owners', 'owners', 'The owners have cash in hand, and the lenders have the same company with more debt on it.'],
   ['It puts all of its cash into one new drug, which will fail or make a fortune', 'owners', 'If it works, lenders still get only their interest. If it fails, they lose together with the owners.'],
   ['It moves its best brand into a new company that its lenders have no claim on', 'owners', 'The lenders counted on that brand if things went wrong. The owners can now borrow against it again.'],
@@ -54,8 +54,8 @@ export const drills: Drill[] = [
         hints: ['The first ratio asks how large the debt is. The other two ask whether the interest gets paid.', `All of the debt is ${usd(v.debt)}. After equipment, ${usd(v.ebitda - v.capex)} of EBITDA is left for the interest.`],
         solution: solution(`${mx(r.leverage!)} EBITDA. The interest is covered ${mx(r.coverage!)}, and ${mx(r.afterCapex!)} after equipment.`, [
           step('Count everything the company borrowed.', `${usd(v.bank)} + ${usd(bonds)} = ${usd(v.debt)}`), step('Compare it with a year of EBITDA.', `${usd(v.debt)} // ${usd(v.ebitda)} = ${mx(r.leverage!)}`), step('How many times EBITDA pays the interest.', `${usd(v.ebitda)} // ${usd(v.interest)} = ${mx(r.coverage!)}`),
-          step('Equipment has to be bought before a lender sees any money.', `(${usd(v.ebitda)} - ${usd(v.capex)}) // ${usd(v.interest)} = ${mx(r.afterCapex!)}`),
-        ], 'Debt to EBITDA says how much. EBITDA to interest says whether it can be paid.', `It owes ${usd(v.debt)}, which is ${mx(r.leverage!)} EBITDA. EBITDA covers the interest ${mx(r.coverage!)}. I look harder at the number after equipment, ${mx(r.afterCapex!)}, because machines have to be replaced before anybody is paid.`),
+          step('Worn equipment has to be replaced, and that money cannot pay interest as well.', `(${usd(v.ebitda)} - ${usd(v.capex)}) // ${usd(v.interest)} = ${mx(r.afterCapex!)}`),
+        ], 'Debt to EBITDA says how much. EBITDA to interest says whether it can be paid.', `It owes ${usd(v.debt)}, which is ${mx(r.leverage!)} EBITDA. EBITDA covers the interest ${mx(r.coverage!)}. I look harder at the number after equipment, ${mx(r.afterCapex!)}, because machines wear out, and what a new one costs cannot pay interest.`),
         seconds: 70,
       };
     }
@@ -211,7 +211,7 @@ export const drills: Drill[] = [
         kind: 'sort', prompt: `The pension plan of ${name} may only buy bonds that are investment grade. Which of these six may it buy?`,
         bins: [{ id: 'may', label: 'It may buy this' }, { id: 'may not', label: 'It may not' }], cards,
         hints: ['Two agencies use the same letters. Moody’s has its own way of writing the same steps.', 'The line runs under BBB- at S&P and Fitch, which Moody’s writes as Baa3.'],
-        solution: solution('Down to BBB- or Baa3 is investment grade. Everything below is high yield.', cardSteps(cards), 'BBB- and Baa3 are the last steps of investment grade. BB+ and Ba1 are the first steps of high yield.', 'Investment grade ends at BBB minus, or Baa3 at Moody’s. Below that it is called high yield, or junk. The line matters because many funds and insurers may not own anything below it, so a company that falls through it loses a lot of buyers at once.'),
+        solution: solution('Down to BBB- or Baa3 is investment grade. Everything below is high yield.', cardSteps(cards), 'BBB- and Baa3 are the last steps of investment grade. BB+ and Ba1 are the first steps of high yield.', 'Investment grade ends at BBB minus, or Baa3 at Moody’s. Below that it is called high yield, or junk. The line matters because many funds and insurers may own little or nothing below it, so a company that falls through it loses a lot of buyers at once.'),
         seconds: 45,
       };
     }
@@ -221,7 +221,7 @@ export const drills: Drill[] = [
       kind: 'order', prompt: `A fund that lends to companies like ${name} holds five bonds, and two agencies have rated them in their own way. Put them in order, from the safest to the riskiest.`,
       items: items.map((x) => x.text), first: 'Safest', last: 'Riskiest',
       hints: ['Put them all on one scale. At Moody’s, 1 is the best of a letter and 3 the worst. At S&P and Fitch, plus is the best and minus the worst.', 'Baa is BBB, Ba is BB, and Caa is CCC. BBB- is the same as Baa3.'],
-      solution: solution('Translate Moody’s into the letters of the other two, then read down the scale.', items.map((x) => step(`**${x.text}.** ${placeOf(x.x, x.moodys)}`)), 'Moody’s 1, 2 and 3 are plus, plain and minus. Baa3 is BBB-, and Ba1 is BB+.', 'I put them on one scale. Moody’s writes Baa where the others write BBB, and Ba for BB. Its 1, 2 and 3 stand for plus, plain and minus. The step between Baa3 and Ba1 costs the most, because that is where investment grade ends.'),
+      solution: solution('Translate Moody’s into the letters of the other two, then read down the scale.', items.map((x) => step(`**${x.text}.** ${placeOf(x.x, x.moodys)}`)), 'Moody’s 1, 2 and 3 are plus, plain and minus. Baa3 is BBB-, and Ba1 is BB+.', 'I put them on one scale. Moody’s writes Baa where the others write BBB, and Ba for BB. Its 1, 2 and 3 stand for plus, plain and minus. The step between Baa3 and Ba1 matters the most, because that is where investment grade ends and many buyers have to stop.'),
       seconds: 65,
     };
   }),
@@ -232,7 +232,7 @@ export const drills: Drill[] = [
       kind: 'sort', prompt: `A fund has lent money to ${name} and to five other companies. This is what each of the six has just done. Who is better off: the people who lent to it, the people who own it, or both?`,
       bins: [{ id: 'lenders', label: 'Its lenders' }, { id: 'owners', label: 'Its owners' }, { id: 'both', label: 'Both' }], cards,
       hints: ['A lender gets its interest and no more, however well things go. So it cares about what could go wrong.', 'Ask two things: does it make being paid back more certain, and who gets the gain if it works?'],
-      solution: solution('Lenders want certainty. Owners want the upside.', cardSteps(cards), 'A lender has all of the loss and none of the gain, so it likes whatever makes the company steadier and owe less.', 'An owner asks how good it can get, and a lender asks how bad it can get. The best a lender can do is be paid on time. So more debt, more risk and cash that leaves the company help owners at the lender’s expense, and that is what the promises in a loan contract are for.'),
+      solution: solution('Lenders want certainty. Owners want the upside.', cardSteps(cards), 'A lender can lose its money and never gets more than its interest, so it likes whatever makes the company steadier and owe less.', 'An owner asks how good it can get, and a lender asks how bad it can get. The best a lender can do is be paid on time. So more debt, more risk and cash that leaves the company help owners at the lender’s expense, and that is what the promises in a loan contract are for.'),
       seconds: 70,
     };
   }),

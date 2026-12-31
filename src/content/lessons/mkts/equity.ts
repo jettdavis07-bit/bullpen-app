@@ -26,7 +26,7 @@ export const lesson: Lesson = {
         ['The banks, because they were selling the shares.', 'They are paid a fee, which is a part of what was raised at $20.'],
         ['Nobody, because it is only a gain on paper.', 'Anyone who bought last night can sell for cash today, and some of them do.'],
       ]),
-      solution: solution('The investors who bought last night.', [step('The company was paid before trading began. Each share it sold for $20 is worth $26 to the person who bought it.', `${DEAL.primary}m * ($${DEAL.close} - $${DEAL.price}) = ${$(real.leftOnTable!)}`)]),
+      solution: solution('The investors who bought last night.', [step('The company sold its shares before trading began, at a price that no longer moves. The cash arrives about a day after the first trades, and it is still $20 a share. Each share it sold for $20 is worth $26 to the person who bought it.', `${DEAL.primary}m * ($${DEAL.close} - $${DEAL.price}) = ${$(real.leftOnTable!)}`)]),
     }),
     play({
       title: 'You set the price',
@@ -135,6 +135,6 @@ export const lesson: Lesson = {
         { ask: 'Why would a good company choose to stay private?', answer: 'Being listed costs money every year, for audits, lawyers and reports. The company has to publish its results, and its competitors read them. Shareholders may want profit sooner than the business can give it. If it earns enough to grow, or private funds will invest, it may not need the market.' },
       ],
     }),
-    keep('The company is paid the evening before trading starts. What the stock gains on the first day goes to the people who got shares, and the company could have raised it.'),
+    keep('The company sells its shares the evening before trading starts, at one fixed price. What the stock gains on the first day goes to the people who got shares, and the company could have raised it.'),
   ],
 };

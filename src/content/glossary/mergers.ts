@@ -148,7 +148,7 @@ export const mergers: Entry[] = [
   {
     name: 'Indemnification', aka: ['indemnity'], skill: 'ma.process', see: ['representations-and-warranties', 'escrow', 'definitive-agreement'],
     def: 'The seller’s promise to pay the buyer back if something it stated in the contract turns out to be wrong.',
-    example: 'A $2m tax bill from before the sale turns up. The seller covers losses above $0.5m, so the buyer gets $1.5m.',
+    example: 'A lawsuit that the seller never mentioned costs the buyer $2m. The seller covers losses above $0.5m, so the buyer gets $1.5m.',
     watch: 'Three limits matter: how big a loss has to be, the most the seller pays, and how long the promise lasts.',
   },
   {
@@ -288,7 +288,7 @@ export const mergers: Entry[] = [
   {
     name: 'Break-up fee', aka: ['termination fee', 'breakup fee'], skill: 'ma.public', see: ['reverse-break-up-fee', 'go-shop', 'definitive-agreement'],
     def: 'What the target pays the buyer if it leaves a signed deal, usually for a better offer.',
-    example: 'On a $1bn deal the fee is 3%, or $30m. A rival has to beat the price by more than that, because it ends up bearing the fee.',
+    example: 'On a $1bn deal the fee is 3%, or $30m. A rival ends up bearing the fee, so the company costs it $30m more than what it offers the shareholders.',
     watch: 'It is often close to 3% of the price, because a court may refuse one so large that it scares off other buyers.',
   },
   {
@@ -331,7 +331,7 @@ export const mergers: Entry[] = [
     name: 'White knight', skill: 'ma.public', see: ['hostile-takeover', 'poison-pill', 'tender-offer'],
     def: 'A friendlier buyer that a company brings in to get away from a hostile one.',
     example: 'A rival bids $50 a share against the board’s wishes. The board finds another buyer that pays $53 and keeps the managers.',
-    watch: 'The company still gets sold, so it changes who the new owner is and nothing more.',
+    watch: 'The company still gets sold, so a board that wants to stay independent needs another defense.',
   },
   // ---------------------------------------------------------------- selling a part
   {

@@ -42,7 +42,7 @@ const WHO: Card[] = [
   ['A retired couple with their savings in a money market fund', 'gains', 'The fund pays them more within weeks.'],
   ['An insurer that puts new premiums into bonds every month', 'gains', 'Each new bond it buys pays more. The old ones are worth less, and it holds them to the end.'],
   ['A software company with $3 billion in the bank and no debt', 'gains', 'Its cash earns more. Its stock may fall all the same, because profits that are far away are worth less today.'],
-  ['A bank whose customers leave their money in accounts that pay nothing', 'gains', 'It earns more on new loans, and its own money still costs it next to nothing.'],
+  ['A bank whose customers leave their money in accounts that pay nothing', 'gains', 'It earns more on new loans, and what its customers leave with it still costs next to nothing. The bonds it already owns are worth less, and that hurts when many customers leave at once.'],
   ['A banker who helps companies that cannot pay their debts', 'gains', 'More companies struggle with the interest, so there is more to do.'],
   ['A company whose $400m bond pays a fixed 4% and runs for eight more years', 'gains', 'Everybody else now borrows for more, and it has eight years of cheap money.'],
   ['A buyout fund that wants to buy its next company this year', 'loses', 'The same earnings carry less debt, so it needs more of its own money or has to pay less.'],
@@ -95,7 +95,7 @@ export const drills: Drill[] = [
         solution: solution(s.reads + '.', [
           step('Compare the ten-year yield with the one for three months.', `${fine(ten)} - ${fine(short)} = ${fine(roundTo(ten - short, 4))}`), step('The ten-year yield is close to the average of the short rates that people expect over ten years, plus a bit for waiting.'), step(s.why),
         ], 'Up is normal. Very steep: higher rates ahead. Upside down: cuts ahead, and often a weak economy.', shape === 'upside down'
-          ? `The curve is upside down. Three months pays ${pct(short)} and ten years only ${pct(ten)}, so investors expect the Fed to cut a lot, and it mostly does that when the economy is weak. Every US recession since 1960 came after a curve like this. But it can take a year or two, and it has been wrong.`
+          ? `The curve is upside down. Three months pays ${pct(short)} and ten years only ${pct(ten)}, so investors expect the Fed to cut a lot, and it mostly does that when the economy is weak. Every US recession since 1969 came after a curve like this. But it can take a year or two, and it has been wrong.`
           : shape === 'steep' ? `The curve is steep. Three months pays ${pct(short)} and ten years ${pct(ten)}, so investors expect higher rates later. That is common early in a recovery. For the client it means that borrowing long costs a lot more than borrowing short.`
           : shape === 'flat' ? `The curve is flat. Three months pays ${pct(short)} and ten years ${pct(ten)}. Lenders usually want more for waiting, so a flat curve says that people see rates drifting down. For the client, borrowing long costs hardly more than borrowing short.`
           : `The curve is normal. Three months pays ${pct(short)} and ten years ${pct(ten)}, and the difference is about what lenders want for waiting. It does not warn of anything.`),
@@ -171,7 +171,7 @@ export const drills: Drill[] = [
         solution: solution(`${usd(p!.price)} at ${fine(v.low)}, and ${usd(q!.price)} at ${fine(v.high)}.`, [
           step('The most interest a year. It is the same in both cases.', `${usd(v.ebitda)} // ${v.covers} = ${usd(p!.interest)}`), step(`The debt it pays for at ${fine(v.low)}.`, `${usd(p!.interest)} // ${fine(v.low)} = ${usd(p!.debt)}`), step(`And at ${fine(v.high)}.`, `${usd(q!.interest)} // ${fine(v.high)} = ${usd(q!.debt)}`),
           step('Add the fund’s own money.', `${usd(p!.debt)} + ${usd(v.own)} = ${usd(p!.price)}, ${usd(q!.debt)} + ${usd(v.own)} = ${usd(q!.price)}`), step('Compared with EBITDA.', `${usd(p!.price)} // ${usd(v.ebitda)} = ${mx(p!.multiple)}, ${usd(q!.price)} // ${usd(v.ebitda)} = ${mx(q!.multiple)}`),
-        ], 'The interest a company can carry stays the same, so higher rates mean less debt, and a lower price.', `Lenders accept ${usd(p!.interest)} of interest either way. At ${fine(v.low)} that is ${usd(p!.debt)} of debt, and at ${fine(v.high)} it is ${usd(q!.debt)}. With ${usd(v.own)} of its own money, the fund goes from ${usd(p!.price)} to ${usd(q!.price)}, or from ${mx(roundTo(p!.multiple, 1))} to ${mx(roundTo(q!.multiple, 1))} EBITDA. The company has not changed at all.`),
+        ], 'The interest a company can carry stays the same, so higher rates mean less debt, and a lower price.', `Lenders accept ${usd(p!.interest)} of interest either way. At ${fine(v.low)} that is ${usd(p!.debt)} of debt, and at ${fine(v.high)} it is ${usd(q!.debt)}. With ${usd(v.own)} of its own money, the fund goes from ${usd(p!.price)} to ${usd(q!.price)}, or from ${mx(roundTo(p!.multiple, 1))} to ${mx(roundTo(q!.multiple, 1))} EBITDA. The company has not changed at all. Lenders also stop at a number of times EBITDA, often 4 to 6, and when rates are low that limit comes first.`),
         seconds: 110,
       };
     }
@@ -190,7 +190,7 @@ export const drills: Drill[] = [
       solution: solution(`${usd(cash)} of its own money, or ${pct(cash / price)} of the price. To stay at ${pct(v.part)} it can pay ${usd(same)}.`, [
         step('The most interest a year.', `${usd(v.ebitda)} // ${v.covers} = ${usd(interest)}`), step('The debt that costs that much now.', `${usd(interest)} // ${fine(v.high)} = ${usd(now)}`), step('The rest of the old price comes from the fund.', `${usd(price)} - ${usd(now)} = ${usd(cash)}`),
         step('As a part of the price.', `${usd(cash)} // ${usd(price)} = ${pct(cash / price)}`), step(`If the debt is to be ${pct(1 - v.part)} of the price again.`, `${usd(now)} // (1 - ${pct(v.part)}) = ${usd(same)}`),
-      ], 'When rates go up, the buyer needs more of its own money or a lower price. Its return falls with the first, and the seller has to agree to the second.', `The same ${usd(interest)} of interest now pays for ${usd(now)} of debt instead of ${usd(before)}. At the old price the fund would put in ${usd(cash)}, which is ${pct(cash / price)}, and its return would be much lower. To be where it was, it can pay ${usd(same)}. That gap between buyer and seller is why deals stall when rates rise.`),
+      ], 'When rates go up, the buyer needs more of its own money or a lower price. Its return falls with the first, and the seller has to agree to the second.', `The same ${usd(interest)} of interest now pays for ${usd(now)} of debt instead of ${usd(before)}. At the old price the fund would put in ${usd(cash)}, which is ${pct(cash / price)}, and its return would be much lower. To be where it was, it can pay ${usd(same)}. That gap between buyer and seller is why deals stall when rates rise. Lenders also stop at a number of times EBITDA, often 4 to 6, and when rates are low that limit comes first.`),
       seconds: 170,
     };
   }),

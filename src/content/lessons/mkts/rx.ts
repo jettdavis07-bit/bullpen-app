@@ -101,7 +101,7 @@ export const lesson: Lesson = {
         text: 'Find the month in which the bondholders have nothing left.',
         done: ({ months }) => months === (WORTH - LOAN) / MONTH,
         hint: `On the first day they get ${$(TODAY.bonds)}, and every month costs ${$(MONTH)}.`,
-        after: 'Twenty months, and until then the lenders did not lose a dollar. The costs come out of the layer where the money runs out, so the bondholders are the ones in a hurry. That is also why the junior bondholders, who would get nothing at this value, are often given a few shares to agree quickly.',
+        after: 'Twenty months, and until then the lenders did not lose a dollar. The costs come out of the layer where the money runs out, so the bondholders are the ones in a hurry. That is also why the junior bondholders, who would get nothing at this value, are often given a few shares to agree quickly. The bondholders may give away a part of what is theirs, if their group votes for it.',
       },
     }),
     ask({
@@ -135,7 +135,7 @@ export const lesson: Lesson = {
         solution: solution(`${$(paid.paid)}, or ${cents(paid.recovery!)} on the dollar.`, [
           step('Pay the costs and the loan first.', `${$(value)} - ${$(costs)} - ${$(loan)} = ${$(paid.paid)}`),
           step(`The bonds are owed ${$(bonds)}, so the money runs out here.`, `${$(paid.paid)} / ${$(bonds)} = ${Math.round(paid.recovery! * 100)}%`),
-          step('The junior bonds and the owners get nothing. The bondholders get the shares.'),
+          step('The junior bonds and the owners get nothing. The bondholders get the shares. By law a lender with a claim on everything comes even before the costs. In practice it lets a set amount go first, because the case cannot run without it.'),
         ]),
       };
     }),
