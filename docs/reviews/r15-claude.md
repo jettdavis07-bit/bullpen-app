@@ -25,6 +25,25 @@ December 31. Eight readers, all of them Claude, none of whom had written the eng
 - **The start.** The lowest point of a year can be the day before it begins.
 - **What the reader does next.** "Waiting leaves only 9 months" is true and sounds like six months lost. Counted from today it is two.
 
-**While the corrections went in,** one more mistake turned up. With a discount on one early investment and a cap on another, a very low sale paid out a little more than came in. It is fixed, and no page could show it.
+**A second reading.** Later the same day five new readers, Claude again, went through the 730 or so sentences that had changed, and tried hundreds of thousands of other inputs. No sum in an answer was wrong this time either. They found 168 more sentences to correct: discounted cash flow, multiples and accounting 26, oil and gas, power and mergers 54, buyouts 31, credit 33, startups and other industries 24. Only one of them stood on a page, a question about unused gift cards that could be read the wrong way around.
 
-**Tests.** The hand-worked cases are in `test/finance/credit/rare.test.ts`, `energy/rare.test.ts`, `startup/rare.test.ts` and `deals/short.test.ts`, and among the older tests of the other areas. The lists themselves fail when an engine says something new.
+| What was wrong with it | How many |
+|---|---|
+| Not true for the numbers beside it | 63 |
+| It disagreed with another line of the same answer | 38 |
+| True, and not how finance looks at it | 28 |
+| Clumsy, or easy to take the wrong way | 26 |
+| The input made no sense, and the engine took it all the same | 8 |
+| A sum in a sentence that did not come out as written | 5 |
+
+What they saw that the first readers had not:
+
+- **A tie.** Two choices that pay exactly the same, a promise met to the dollar, a month that breaks even, two things that move a score by the same amount. The engine has to say so, and a computer often finds a hair more or less on one side.
+- **What comes after the last row.** "Nobody can say yet" was said of money that is gone the month after. Now the engine looks further and names the month.
+- **A deal that has gone wrong.** Interest that nobody pays, a dividend out of an empty bank, tax on a loss. Each sentence was written for a company that does well.
+- **A rule for a group, said of one of them.** Costs of a court case have no vote, a lender has no preference, and participating stock takes its money back and shares in the rest as well.
+- **Walking away.** A drug that costs more than it can bring in is worth nothing and not less than nothing, because the company can stop. The value of a whole pipeline works that way now.
+
+**While the first corrections went in,** one more mistake turned up. With a discount on one early investment and a cap on another, a very low sale paid out a little more than came in. It is fixed, and no page could show it.
+
+**Tests.** The hand-worked cases are in the files `rare.test.ts`, `edges.test.ts` and `short.test.ts` under `test/finance/`, and among the older tests of the other areas. The lists themselves fail when an engine says something new.

@@ -25,7 +25,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R12** | The same for buyouts, mergers and purchase accounting | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and two of Claude’s |
 | **R13** | The same for oil and gas, credit and startups | `docs/briefs/r10-review-engines.md` | **Open**, the same: Gemini, and four of Claude’s |
 | **R14** | Check the spreadsheet against Excel: the files it writes, its functions at the edges, and the keys the trainer teaches | `docs/briefs/r14-review-sheet.md` | **Open**, and first. Nobody has opened a file in Excel itself yet |
-| **R15** | Read one example of every kind of sentence the engines can say, and check it against the numbers beside it. It takes no code | `docs/briefs/r15-review-sentences.md` | **Open**, only Claude has read them. Eight readers found 233 sentences to correct and no wrong sum, and those are in |
+| **R15** | Read one example of every kind of sentence the engines can say, and check it against the numbers beside it. It takes no code | `docs/briefs/r15-review-sentences.md` | **Open**, only Claude has read them. Eight readers found 233 sentences to correct and no wrong sum. Five more read what had changed and found 168. All of them are in |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
