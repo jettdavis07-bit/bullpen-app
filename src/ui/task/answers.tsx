@@ -4,7 +4,7 @@ import { gridKey } from '~/core/check';
 import type { Cell } from '~/core/exercise';
 import { fmt } from '~/core/fmt';
 import { Rng } from '~/core/rng';
-import { useKeys } from '../hooks';
+import { useKeys, useTouch } from '../hooks';
 import { NumberCell, nextCell } from '../NumberCell';
 import { PenMark, PenNote, PenTick, Struck } from '../Pen';
 import { Rich } from '../Rich';
@@ -99,13 +99,13 @@ export function GridAnswer({ task, value, onChange, verdict, onLast }: AnswerPro
 }
 
 export function EstimateAnswer({ task, value, onChange, verdict, onLast }: AnswerProps<'estimate'>) {
-  const m = verdict?.marks[0];
+  const m = verdict?.marks[0], touch = useTouch();
   return (
     <div class="ans-one">
       <div class="ans-row">
         <span class="ans-label">{task.label}</span>
         <NumberCell size="big" label={task.label} unit={task.unit} value={value.value} onInput={(v) => onChange({ ...value, value: v })} mark={m} autoFocus={!verdict} onEnter={onLast} />
-        {!verdict && <p class="dim small">Anything within {task.factor === 2 ? 'half to double' : `${task.factor} times either way`} counts. You can type sums, like 330 * 2.</p>}
+        {!verdict && <p class="dim small">Anything within {task.factor === 2 ? 'half to double' : `${task.factor} times either way`} counts.{touch ? '' : ' You can type sums, like 330 * 2.'}</p>}
       </div>
     </div>
   );

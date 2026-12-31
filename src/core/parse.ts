@@ -38,7 +38,7 @@ export function typedTo(text: string, unit: Unit = 'num'): number {
  * The result is in the unit's own scale: with 'pct' both "12.5" and "12.5%" give 0.125, with 'usdm' both "$450m" and "0.45bn" give 450.
  */
 export function readNumber(text: string, unit: Unit = 'num'): number | null {
-  let s = text.trim().toLowerCase().replace(/[,\s$]|usd|dollars?/g, '').replace(/[−–—]/g, '-');
+  let s = text.trim().toLowerCase().replace(/(\d)\s+(\d\d?)\s*\/\s*(\d\d?)(?!\d)/, (all, last: string, top: string, bottom: string) => (+top < +bottom ? last + String(+top / +bottom).slice(1) : all)).replace(/[,\s$]|usd|dollars?/g, '').replace(/[−–—]/g, '-');
   if (!s) return null;
   let sign = 1;
   if (/^\(.*\)$/.test(s) && !/[*/^+]/.test(s) && !/\).*\(/.test(s)) { sign = -1; s = s.slice(1, -1); }

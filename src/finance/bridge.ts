@@ -390,7 +390,7 @@ const BORROWING: MoveSpec[] = [
     },
   },
   {
-    id: 'convert-debt', name: 'Convertible debt turns into stock', level: 2, financing: true, inputs: [amount('Convertible debt')],
+    id: 'convert-debt', name: 'Convertible debt, counted as debt so far, turns into stock', level: 2, financing: true, inputs: [amount('Convertible debt')],
     ask: (v) => `A company has ${$(v.amount)} of convertible debt that you have been counting as debt. The stock reaches the conversion price and the holders take shares instead.`,
     tell: ({ amount: n }) => {
       const x = $(n);
@@ -640,7 +640,7 @@ const SPENDING: MoveSpec[] = [
     },
   },
   {
-    id: 'inventory-cash', name: 'Stocks up on goods', level: 2, inputs: [amount('Goods bought', 50, 10, 300, 10)],
+    id: 'inventory-cash', name: 'Stocks up on goods and pays cash', level: 2, inputs: [amount('Goods bought', 50, 10, 300, 10)],
     ask: (v) => `A company spends ${$(v.amount)} of its cash on extra inventory before its busy season.`,
     tell: ({ amount: n }) => {
       const x = $(n);
@@ -908,7 +908,7 @@ const DEALS: MoveSpec[] = [
 
 const OWNERS: MoveSpec[] = [
   {
-    id: 'buy-stake', name: 'Buys a small stake in another company', level: 2, skill: 'ev.other', inputs: [amount('Price of the stake', 50, 10, 300, 10)],
+    id: 'buy-stake', name: 'Buys a small stake in another company with cash', level: 2, skill: 'ev.other', inputs: [amount('Price of the stake', 50, 10, 300, 10)],
     ask: (v) => `A company buys 20% of another company for ${$(v.amount)} in cash.`,
     tell: ({ amount: n }) => {
       const x = $(n);
@@ -956,7 +956,7 @@ const OWNERS: MoveSpec[] = [
     },
   },
   {
-    id: 'buy-out-owners', name: 'Buys out the other owners of a subsidiary', level: 3, skill: 'ev.other', inputs: [amount('Price for the last 20%', 50, 10, 300, 10)],
+    id: 'buy-out-owners', name: 'Buys out the other owners of a subsidiary with cash', level: 3, skill: 'ev.other', inputs: [amount('Price for the last 20%', 50, 10, 300, 10)],
     ask: (v) => `A company owns 80% of a subsidiary. It buys the other 20% for ${$(v.amount)} in cash, which is what that part is worth.`,
     tell: ({ amount: n }) => {
       const x = $(n);
@@ -972,7 +972,7 @@ const OWNERS: MoveSpec[] = [
     },
   },
   {
-    id: 'sell-part', name: 'Sells part of a subsidiary', level: 3, skill: 'ev.other', inputs: [amount('Price for 20%', 50, 10, 300, 10)],
+    id: 'sell-part', name: 'Sells part of a subsidiary and keeps control', level: 3, skill: 'ev.other', inputs: [amount('Price for 20%', 50, 10, 300, 10)],
     ask: (v) => `A company sells 20% of a subsidiary to the public for ${$(v.amount)}. It keeps the cash, and it keeps control.`,
     tell: ({ amount: n }) => {
       const x = $(n);

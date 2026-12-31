@@ -86,7 +86,9 @@ function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit'
   if (close(got, f.answer, f.unit, f.within, f.decimals)) { const note = slip(typed!, got, f); return note ? { at, ok: false, want: show(f), note } : { at, ok: true }; }
   // "0.25" for 25% is the right answer in the way a spreadsheet writes it.
   if (f.unit === 'pct' && f.answer !== 0 && !/%|percent|pct|bps?/i.test(typed!) && close(got * 100, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true, want: show(f) };
-  return { at, ok: false, want: show(f), note: diagnose(got, f) };
+  // A slip can be typed as a part of one as well, so "0.5" is looked up as 50% first.
+  const part = f.unit === 'pct' && Math.abs(got) < 0.01 && Math.abs(f.answer) > 0.01 && !/%|percent|pct|bps?/i.test(typed!);
+  return { at, ok: false, want: show(f), note: part ? diagnose(got * 100, f) ?? diagnose(got, { ...f, answer: 0 }) : diagnose(got, f) };
 }
 const share = (marks: Mark[]): number => (marks.length ? marks.filter((m) => m.ok).length / marks.length : 0);
 
@@ -164,7 +166,7 @@ function estimate(t: EstimateTask, typed: string): Verdict {
   const off = Math.max(got / t.answer, t.answer / got), right = off <= t.factor * 1.0001;
   const score = right ? 1 : Math.max(0, 1 - Math.log(off / t.factor) / Math.log(10));
   const by = off < 1.15 ? 'Almost exactly.' : `You were ${off < 9.95 ? (Math.round(off * 10) / 10).toString() : Math.round(off).toString()} times too ${got > t.answer ? 'high' : 'low'}.`;
-  return { score, right, headline: right ? (off < 1.15 ? by : `Close enough. ${by}`) : by, marks: [{ at: 'value', ok: right, want: right ? undefined : show(t) }] };
+  return { score, right, headline: right ? (off < 1.15 ? by : `Close enough. ${by}`) : by, marks: [{ at: 'value', ok: right, want: right ? undefined : show({ ...t, decimals: Math.abs(t.answer) < 1 ? 2 : undefined }) }] };
 }
 
 function rapid(t: RapidTask, values: string[]): Verdict {

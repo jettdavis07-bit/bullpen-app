@@ -25,7 +25,7 @@ function quick(rng: Rng) {
     { ask: `It pays a dividend of ${$(c)}. Enterprise value?`, answer: does('dividend-cash', { amount: c }).ev, why: 'The ferries are the same.' },
     { ask: `It sells an old dock for ${$(d)}, a fair price. Enterprise value?`, answer: does('sell-division', { amount: d }).ev, why: 'The dock was part of the business. The cash it got for it is not.' },
     { ask: `It pays off ${$(e)} of debt with cash. Equity value?`, answer: does('repay-debt', { amount: e }).equity, why: 'It owes less and it has less, by the same amount.' },
-    { ask: `After a busy summer its shares are worth ${$(summer.equity)} more in all. Enterprise value?`, answer: summer.ev, why: 'This time the business itself is doing better. The bank is owed what it was owed before, so all of the gain is the shareholders’.' },
+    { ask: `A rival line shuts down, and shares of our ferry company are worth ${$(summer.equity)} more in all. Enterprise value?`, answer: summer.ev, why: 'This time the business itself is doing better. The bank is owed what it was owed before, so all of the gain is the shareholders’.' },
   ];
 }
 

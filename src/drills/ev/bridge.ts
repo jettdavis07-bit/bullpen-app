@@ -20,15 +20,15 @@ export const drills: Drill[] = [
           trap(equity - D + C, 'You took debt off and added cash. That is the way back, from enterprise value to equity value. Going up, debt is added.'),
           trap(equity + D + P + N + C, 'You added the cash. A buyer gets the cash along with the company, so it comes off the price.'),
           trap(equity + D + P + N, 'You stopped one step early. The cash still has to come off.'),
-          trap(equity + D - C, 'You left out the preferred stock and the noncontrolling interest. Both have a claim on the business ahead of the common shareholders.'),
+          trap(equity + D - C, 'You left out the preferred stock and the noncontrolling interest. Preferred holders are paid before the common shareholders, and outside owners hold a part of a subsidiary whose results are counted in full.'),
         ] }),
       ],
-      hints: ['Start from what the shares are worth. Then ask who else has a claim on this business.', 'Everyone who has to be paid is added. Cash the buyer gets back is taken away.'],
+      hints: ['Start from what the shares are worth. Then ask who else has a claim on this business.', 'Everyone else with a claim is added. Cash the buyer gets back is taken away.'],
       solution: solution(
         `Enterprise value is ${$(ev)}.`,
         [
           ...(level === 1 ? [] : [step('Price times diluted shares gives what the shareholders own.', `${ps(price)} * ${shares}m = ${$(equity)}`)]),
-          step(P ? 'Add everyone with a claim ahead of the common shareholders: lenders, preferred holders, and the outside owners of any subsidiary that is counted in full.' : 'Add the debt, because a buyer of the whole company takes it on or pays it off.', chain([['Equity value', equity], ['Debt', D], ['Preferred', P], ['NCI', N]]) + ` = ${$(equity + D + P + N)}`),
+          step(P ? 'Add everyone else with a claim: lenders, preferred holders, and the outside owners of any subsidiary that is counted in full.' : 'Add the debt, because a buyer of the whole company takes it on or pays it off.', chain([['Equity value', equity], ['Debt', D], ['Preferred', P], ['NCI', N]]) + ` = ${$(equity + D + P + N)}`),
           step('Take off the cash, because the buyer gets it.', `${$(equity + D + P + N)} - ${$(C)} = ${$(ev)}`),
         ],
         'Enterprise value = equity value + debt + preferred + noncontrolling interest - cash.',
@@ -73,7 +73,7 @@ export const drills: Drill[] = [
       bins: [{ id: 'add', label: 'Add it' }, { id: 'off', label: 'Take it off' }, { id: 'none', label: 'Leave it out' }],
       cards: cards.map(([[text, why], bin]) => ({ text, bin, why })),
       hints: ['Ask two questions of each one. Does somebody other than the common shareholders have a claim here? Would a buyer get cash for it?'],
-      solution: solution('Claims ahead of the common shareholders are added. Cash and things like it come off. Everyday operating items stay out.', cards.map(([[text, why]]) => step(`**${text}.** ${why}`)), 'Add other people’s claims, take off cash, and leave working capital alone.'),
+      solution: solution('Other people’s claims are added. Cash and things like it come off. Everyday operating items stay out.', cards.map(([[text, why]]) => step(`**${text}.** ${why}`)), 'Add other people’s claims, take off cash, and leave working capital alone.'),
     };
   }),
 

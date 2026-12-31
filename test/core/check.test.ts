@@ -57,6 +57,10 @@ describe('numbers', () => {
     expect(type(share(0.25), '0.25').marks[0].want).toBe('25%');
     expect(type(share(0.25), '25').marks[0].want).toBeUndefined();
     expect(type(share(0.0025), '0.25').marks[0]).toEqual({ at: 'a', ok: true });
+    // A slip typed that way keeps its note, and a near miss is not called a hundred times too small.
+    const slip = share(0.36, { traps: [{ value: 0.4, note: 'A.' }] });
+    for (const typed of ['0.4', '.40', '2/5', '40', '40%']) expect(type(slip, typed).marks[0].note, typed).toBe('A.');
+    expect([type(slip, '0.35').marks[0].note, type(slip, '0.36%').marks[0].note]).toEqual([undefined, 'That is a hundred times too small.']);
   });
 });
 

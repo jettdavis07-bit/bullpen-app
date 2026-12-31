@@ -145,11 +145,11 @@ function change(text: string): Required<Change> & { ev: number } {
 }
 /** Which bin every card belongs in, by hand. */
 const WHERE: Record<string, 'equity' | 'ev' | 'both' | 'neither'> = {
-  'Borrows and keeps the cash': 'neither', 'Pays down debt with cash': 'neither', 'Issues preferred stock and keeps the cash': 'neither', 'Sells new stock to pay a dividend': 'neither', 'Signs an operating lease': 'neither', 'Buys a small stake in another company': 'neither',
-  'Buys out the other owners of a subsidiary': 'neither', 'Sells part of a subsidiary': 'neither', 'Writes down goodwill': 'neither', 'Depreciates its equipment faster in its accounts': 'neither',
-  'Borrows to buy back stock': 'equity', 'Borrows to pay a dividend': 'equity', 'Convertible debt turns into stock': 'equity', 'Sells new stock and keeps the cash': 'equity', 'Sells new stock to pay down debt': 'equity', 'Buys back stock with cash': 'equity', 'Pays a dividend': 'equity',
+  'Borrows and keeps the cash': 'neither', 'Pays down debt with cash': 'neither', 'Issues preferred stock and keeps the cash': 'neither', 'Sells new stock to pay a dividend': 'neither', 'Signs an operating lease': 'neither', 'Buys a small stake in another company with cash': 'neither',
+  'Buys out the other owners of a subsidiary with cash': 'neither', 'Sells part of a subsidiary and keeps control': 'neither', 'Writes down goodwill': 'neither', 'Depreciates its equipment faster in its accounts': 'neither',
+  'Borrows to buy back stock': 'equity', 'Borrows to pay a dividend': 'equity', 'Convertible debt, counted as debt so far, turns into stock': 'equity', 'Sells new stock and keeps the cash': 'equity', 'Sells new stock to pay down debt': 'equity', 'Buys back stock with cash': 'equity', 'Pays a dividend': 'equity',
   'Issues preferred stock to buy back common': 'equity', 'A stake in another company gains value': 'equity', 'Agrees to a fine it will pay later': 'equity', 'The gap in its pension plan grows': 'equity',
-  'Borrows to build a factory': 'ev', 'Buys a factory with cash': 'ev', 'Draws on its credit line to pay suppliers': 'ev', 'Stocks up on goods': 'ev', 'Collects what customers owe': 'ev', 'Customers pay a year ahead': 'ev', 'Sells its headquarters and rents it back': 'ev', 'Takes trucks on a finance lease': 'ev',
+  'Borrows to build a factory': 'ev', 'Buys a factory with cash': 'ev', 'Draws on its credit line to pay suppliers': 'ev', 'Stocks up on goods and pays cash': 'ev', 'Collects what customers owe': 'ev', 'Customers pay a year ahead': 'ev', 'Sells its headquarters and rents it back': 'ev', 'Takes trucks on a finance lease': 'ev',
   'Buys a competitor with cash': 'ev', 'Buys a competitor with debt': 'ev', 'Sells a division for cash': 'ev',
   'Sells new stock to build a factory': 'both', 'Buys a competitor with stock': 'both', 'Sells a division and pays out the money': 'both', 'Spins off a division to its shareholders': 'both', 'Loses an uninsured building in a fire': 'both',
 };
@@ -393,7 +393,7 @@ describe('diluted shares', () => {
 
 /** What a bill or a balance does to a price for a company with no debt and no cash, by hand. */
 const PRICE: Record<string, 'off' | 'on' | 'stay'> = {
-  'A bank loan': 'off', 'Interest it already owes the bank': 'off', 'A lawsuit it settled and has not paid yet': 'off', 'Taxes that are overdue from last year': 'off', 'The last payment for a company it bought': 'off', 'Bonuses for last year, left out of working capital': 'off',
+  'A bank loan': 'off', 'Interest it already owes the bank': 'off', 'A lawsuit it settled and has not paid yet': 'off', 'Taxes that are overdue from last year': 'off', 'The last payment for a company it bought, still owed': 'off', 'Bonuses for last year, left out of working capital': 'off',
   'Cash in its bank account': 'on', 'Treasury bills that it holds': 'on',
   'Bonuses for last year, counted in working capital': 'stay', 'Bills from suppliers, due next month': 'stay', 'Goods in its warehouse': 'stay', 'A credit line that it has not used': 'stay', 'Wages for this week': 'stay',
 };
@@ -548,7 +548,7 @@ const HAND: [string, Level, string, (number | string)[]][] = [
   ['moves/both-values', 1, '$220m dividend', [-220, 0]],
   ['moves/both-values', 2, 'competitor for $430m and pays with its own stock', [430, 430]],
   ['moves/both-values', 3, 'headquarters for $110m', [0, -110]],
-  ['moves/sort', 3, 'Each is for $50m', ['Sells new stock to build a factory: both', 'The gap in its pension plan grows: equity', 'Customers pay a year ahead: ev', 'Signs an operating lease: neither', 'Stocks up on goods: ev', 'Writes down goodwill: neither', 'Issues preferred stock to buy back common: equity', 'Sells new stock to pay a dividend: neither']],
+  ['moves/sort', 3, 'Each is for $50m', ['Sells new stock to build a factory: both', 'The gap in its pension plan grows: equity', 'Customers pay a year ahead: ev', 'Signs an operating lease: neither', 'Stocks up on goods and pays cash: ev', 'Writes down goodwill: neither', 'Issues preferred stock to buy back common: equity', 'Sells new stock to pay a dividend: neither']],
   ['moves/before-and-after', 1, 'spends $150m of its cash on a new factory', [850, 550, 90, 1310]],
   ['moves/before-and-after', 2, 'uses $50m of its cash to pay down debt. Then it buys a competitor for $180m', [1300, 1480, 250, 250, 150, 150, 1400, 1580]],
   ['moves/before-and-after', 3, 'spends $20m of its cash on extra inventory', [1600, 2030, 550, 690, 20, 20, 2130, 2700]],

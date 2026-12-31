@@ -58,7 +58,7 @@ export const lesson: Lesson = {
       lines: [
         { say: `**The shares.** A listed chain has ${SHARES} million [[diluted shares]]: the ones that exist and the ones already promised to people. They trade at ${ps(LISTED.price)}. Multiply, and you have its equity value.`, math: `${ps(LISTED.price)} * ${SHARES}m = ${$(START.equity)}` },
         { say: `**Add the debt.** Lenders come first, so the shares are only worth what is left after the ${$(LISTED.debt)} they are owed. Put it back.`, math: `${$(START.equity)} + ${$(LISTED.debt)} = ${$(START.equity + LISTED.debt)}` },
-        { say: '**Add anybody else who put money in and is not a common shareholder.** That is [[preferred stock]], and [[noncontrolling interest]], the part of a subsidiary that other people own. This chain has neither. Unpaid bills for soap stay out, because nobody lent that money.' },
+        { say: '**Add anybody else who put money in and is not a common shareholder.** That is [[preferred stock]], and [[noncontrolling interest]], the part of a subsidiary that other people own. This chain has neither. Unpaid bills for soap stay out, because they are part of running the business every day.' },
         { say: `**Take off the cash.** Part of what the shares are worth is the ${$(CASH)} in the bank, and that is separate from washing cars.`, math: `${$(START.equity + LISTED.debt)} - ${$(CASH)} = ${$(START.ev)}` },
       ],
     },

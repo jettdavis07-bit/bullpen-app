@@ -45,7 +45,7 @@ export const COUNTED: Counted[] = [
 ];
 /** The range the pieces give for so many people. */
 export const spread = (c: Counted, people: number): [low: number, high: number] => [c.pieces.reduce((x, p) => (p.over ? x / p.high : x * p.low), people), c.pieces.reduce((x, p) => (p.over ? x / p.low : x * p.high), people)];
-const PLACES: [name: string, people: number][] = [['a town of 60,000 people', 6e4], ['a city of 150,000 people', 1.5e5], ['a county of 400,000 people', 4e5], ['a city of 900,000 people', 9e5], ['a metro area of 2.4 million people', 2.4e6], ['a state of 3 million people', 3e6], ['a metro area of 5 million people', 5e6], ['a metro area of 7.5 million people', 7.5e6], ['a state of 12 million people', 1.2e7], ['a state of 30 million people', 3e7], ['the whole US, with about 342 million people', PEOPLE]];
+const PLACES: [name: string, people: number][] = [['a town of 60,000 people', 6e4], ['a city of 150,000 people', 1.5e5], ['a county of 400,000 people', 4e5], ['a city of 900,000 people', 9e5], ['a metro area of 2.4 million people', 2.4e6], ['a state of 3 million people', 3e6], ['a metro area of 5 million people', 5e6], ['a metro area of 7.5 million people', 7.5e6], ['a state of 12 million people', 1.2e7], ['a state of 30 million people', 3e7], ['the whole US (about 342 million people)', PEOPLE]];
 const shown = (p: Piece, x: number): string => (p.unit === 'pct' ? pct(x) : n(x, 2));
 
 // ------------------------------------------------------------------------------------------------ one site

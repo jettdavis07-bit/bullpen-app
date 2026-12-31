@@ -18,8 +18,8 @@ const known = (multiple: number) => SHORTCUTS.filter((s) => s.multiple === multi
 
 const ROUNDS: Record<1 | 2, Maker[]> = {
   1: [
-    ['doublings', (r) => { const s = r.pick(known(2)); return point(per(`Money ${TIMES[2]} in ${s.years} years. Growth a year`, s.exact, `72 over ${s.years} is ${n(72 / s.years)}. Say ${p0(s.about)}.`)); }],
-    ['triplings', (r) => { const s = r.pick(known(3)); return point(per(`Money ${TIMES[3]} in ${s.years} years. Growth a year`, s.exact, `One to know: ${p0(s.about)}. The rule of 114 gives ${n(114 / s.years)}, a little low.`)); }],
+    ['doublings', (r) => { const s = r.pick(known(2)); return point(per(`Money ${TIMES[2]} in ${s.years} years. Growth a year`, s.exact, `72 over ${s.years} is ${n(72 / s.years)}.${s.years < 4 ? ' That is fast, so add two.' : ''} Say ${p0(s.about)}.`)); }],
+    ['triplings', (r) => { const s = r.pick(known(3)); return point(per(`Money ${TIMES[3]} in ${s.years} years. Growth a year`, s.exact, `One to know: ${p0(s.about)}. The rule of 114 gives ${n(114 / s.years)}, and it runs low when growth is fast.`)); }],
     ['years to double', (r) => { const g = r.pick([0.03, 0.04, 0.06, 0.08, 0.09, 0.1, 0.12]); return years(`At ${pct(g)} a year, years to double`, yearsToDouble(g).exact, `72 over ${n(g * 100)} is ${n(72 / (g * 100))}.`); }],
     ['two years of growth', (r) => { const g = r.pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.05]); return per(`${pct(g)} a year for two years, in all`, (1 + g) ** 2 - 1, `Twice ${pct(g)}, and ${pct(g)} of ${pct(g)} on top, which is ${pct(g * g, 2)}.`); }],
     ['growth worked back from two years', (r) => { const g = r.pick([0.1, 0.2, 0.3, 0.4, 0.5]); return per(`Up ${pct((1 + g) ** 2 - 1)} over two years. Growth a year`, g, `${n(1 + g, 1)} times ${n(1 + g, 1)} is ${n((1 + g) ** 2, 2)}.`); }],
@@ -41,7 +41,7 @@ export const drills: Drill[] = [
     const r = round(rng, ROUNDS[level === 1 ? 1 : 2], level === 1 ? 7 : 8);
     return {
       kind: 'rapid', prompt: `In your head. This round: ${r.about}. A return within one point counts, and so does a time within 5%.`, items: asked(r),
-      hints: ['72 over the years is the growth that doubles money. 72 over the growth is the years.'],
+      hints: ['72 over the years is the growth that doubles money. When growth is fast the rule runs low, so add a point or two. 72 over the growth is the years.'],
       solution: solution('Here is a short way for each one.', tricks(r), level === 1 ? 'Doubling: 72 over the years, or 72 over the growth.' : 'Know 2x, 3x and 4x by heart for three and five years. The rest lie in between.'),
       seconds: level === 1 ? 70 : 90,
     };
@@ -87,7 +87,7 @@ export const drills: Drill[] = [
         kind: 'number', prompt: `${t.what} ${name} went from ${$(v.from)} to ${$(v.from * m)} in ${y} years. ${t.ask} Within one point counts.`,
         fields: [blank('g', 'A year', exact, 'pct', { within: POINT, traps: [evenTrap(m, y), trap(m - 1, 'That is all the years together.')] })],
         hints: ['How many times the start is the end?', `It is ${times(m)}. That pair, ${times(m)} in ${y} years, is one to know.`],
-        solution: solution(`About ${p0(about)} a year.`, [step('The end over the start.', `${$(v.from * m)} / ${$(v.from)} = ${times(m)}`), step(`${times(m)} in ${y} years is one to know.${m === 2 ? ` The rule of 72 gives ${n(72 / y)}%.` : m === 3 ? ` The rule of 114 gives ${n(114 / y)}%, a little low.` : ''} With a calculator:`, `${n(m)}^(1/${y}) - 1 = ${pct(exact)}`)], 'Turn two numbers into a multiple first. Then use the pairs you know.', `That is ${times(m)} in ${y} years, so about ${p0(about)} a year.`),
+        solution: solution(`About ${p0(about)} a year.`, [step('The end over the start.', `${$(v.from * m)} / ${$(v.from)} = ${times(m)}`), step(`${times(m)} in ${y} years is one to know.${m === 2 ? ` The rule of 72 gives ${n(72 / y)}%.` : m === 3 ? ` The rule of 114 gives ${n(114 / y)}%, and it runs low when growth is fast.` : ''} With a calculator:`, `${n(m)}^(1/${y}) - 1 = ${pct(exact)}`)], 'Turn two numbers into a multiple first. Then use the pairs you know.', `That is ${times(m)} in ${y} years, so about ${p0(about)} a year.`),
         seconds: 30,
       };
     }

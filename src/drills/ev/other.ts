@@ -15,7 +15,7 @@ const OFF: Card[] = [
   ['Interest it already owes the bank', 'off', 'It goes with the loan. The buyer would be the one paying it.'],
   ['A lawsuit it settled and has not paid yet', 'off', 'This is a fixed bill from before the sale, and it has nothing to do with running the business.'],
   ['Taxes that are overdue from last year', 'off', 'The profit was made before the sale, so the old owner should bear the tax on it.'],
-  ['The last payment for a company it bought', 'off', 'That is an old purchase paid for late. It works like a loan.'],
+  ['The last payment for a company it bought, still owed', 'off', 'That is an old purchase paid for late. It works like a loan.'],
   ['Bonuses for last year, left out of working capital', 'off', 'The work was done before the sale, and the buyer has not been given credit for the bill anywhere else.'],
 ];
 const ON: Card[] = [
@@ -176,7 +176,7 @@ export const drills: Drill[] = [
     const name = companyName(rng), c = draw(rng, closing, (x) => x.loan <= 0.35 * x.price && x.cash < x.loan && x.taxes !== x.bonuses && x.settlement !== x.bonuses && x.suppliers !== x.bonuses), items = c.loan + c.settlement + c.taxes, move = level === 3 ? c.working - c.target : 0, { equity } = bridgeBack(c.price, { debt: c.loan, owed: c.settlement + c.taxes, cash: c.cash }), paid = equity + move;
     const again = (what: string): string => `You took off the ${what}. They are in working capital already, so the owner would be charged twice.`;
     return {
-      kind: 'number', prompt: `A buyer offers ${$(c.price)} for ${name}, as if it had no debt and no cash. This is what it has and owes on the day of the sale. ${level === 3 ? 'The price also changes with working capital, dollar for dollar. ' : ''}What does the owner get?`,
+      kind: 'number', prompt: `A buyer offers ${$(c.price)} for ${name}, as if it had no debt and no cash. This is what it has and owes on the day of the sale. ${level === 3 ? 'The price also changes with working capital, dollar for dollar. Use a minus if that lowers it. ' : ''}What does the owner get?`,
       show: [facts([fact('Cash', c.cash, 'usdm', 0), fact('Bank loan', c.loan, 'usdm', 0), fact('Lawsuit settled, not yet paid', c.settlement, 'usdm', 0), fact('Overdue taxes', c.taxes, 'usdm', 0), fact('Last year’s bonuses, in working capital', c.bonuses, 'usdm', 0), fact('Supplier bills, in working capital', c.suppliers, 'usdm', 0)]), ...(level === 3 ? [facts([fact('Working capital they agreed on', c.target, 'usdm', 0), fact('Working capital on the day', c.working, 'usdm', 0)])] : [])],
       fields: [
         blank('items', 'Debt and debt-like items', items, 'usdm', { ...money, traps: [trap(c.loan, 'The settlement and the overdue taxes are bills from before the sale. The buyer will have to pay them, so they work like debt.'), trap(items + c.bonuses, again('bonuses')), trap(items + c.bonuses + c.suppliers, again('bonuses and the supplier bills')), trap(items + c.suppliers, again('supplier bills')), trap(items - c.cash, 'Leave the cash for the next line. It is paid for on top.'), trap(c.loan + c.settlement, 'The overdue taxes belong here too.'), trap(c.loan + c.taxes, 'The settlement belongs here too.')] }),
@@ -200,7 +200,7 @@ export const drills: Drill[] = [
     const always = [claim('debt', 'Debt', size(200, 900, 50)), claim('cash', 'Cash', size(50, 190))], leases = size(60, 300), gap = size(40, 300, 20), afterTax = gap * (1 - tax);
     const odd: Item[] = level === 1 ? [rng.pick([outside, stake])(), rng.pick([preferred, finance])(), rng.pick(idle)()]
       : level === 2 ? [outside(), stake(), rng.pick([preferred, finance, settled])(), stays('Operating leases', 'Operating leases', leases), rng.pick(idle)()]
-        : [rng.pick([outside, stake])(), settled(), ifrs ? { label: 'Leases on its offices', amount: leases, adds: leases, why: 'Under IFRS the rent is not in EBITDA, so the lease counts as debt.' } : { ...stays('Leases on its offices', 'Operating leases', leases), why: 'Under US rules the rent is already a cost in EBITDA, so adding the lease as well would count it twice.' },
+        : [rng.pick([outside, stake])(), settled(), ifrs ? { label: 'Leases on its offices', amount: leases, adds: leases, why: 'Under IFRS the rent is not in EBITDA, so the lease counts as debt.' } : { ...stays('Operating leases', 'Operating leases', leases), why: 'Under US rules the rent is already a cost in EBITDA, so adding the lease as well would count it twice.' },
           { label: 'Pension gap before tax', amount: gap, adds: afterTax, why: `The company owes this money, and paying it in saves ${pct(tax)} in tax. So ${$(afterTax)} counts like debt.`, traps: [trap(gap, `That is before tax. At ${pct(tax)} tax, the gap really costs ${$(afterTax)}.`), trap(gap * tax, 'That is the tax it saves. Add what is left.')] }, rng.pick(idle)()];
     const items = [...always, ...rng.shuffle(odd)], sum = (f: (x: Item) => number) => items.reduce((t, x) => t + f(x), 0), ev = bridge({ equity, debt: sum((x) => Math.max(0, x.adds)), cash: -sum((x) => Math.min(0, x.adds)) }).ev, counted = items.filter((x) => x.adds);
     return {
