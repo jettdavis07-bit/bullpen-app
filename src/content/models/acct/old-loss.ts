@@ -69,7 +69,7 @@ export const models: ModelTask[] = [{
         after: `Osprey reports ${$('book_tax', 2027)} of tax and pays ${$('paid', 2027)}. It pays something even with losses left over, because of the 80% limit.`,
       },
       {
-        say: 'Copy the five lines of the tax return across to 2030. Select them together with the three columns to their right and press Ctrl+R. The loss takes care of itself: MIN stops when there is nothing left.',
+        say: 'Copy the five lines of the tax return across to 2030. Select them together with the three columns to their right and press Ctrl+R (on a phone, open the menu and tap Copy right from the first column). The loss takes care of itself: MIN stops when there is nothing left.',
         fill: [2028, 2029, 2030].flatMap((y) => ['income', 'used', 'taxable', 'paid', 'loss'].map((key) => [key, y] as const)),
         hints: ['If the copies look wrong, check the $ signs on the limit and on the tax rate. Both are single cells.'],
         after: gone ? `The loss is gone by the end of ${gone}, and by 2030 the company pays ${$('paid', 2030)}. A buyer who looks only at the first two years would think this company hardly pays tax.` : `Some of the loss is still left in 2030. By then the company pays ${$('paid', 2030)} a year.`,

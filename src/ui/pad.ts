@@ -22,6 +22,12 @@ export const keypad = {
     if (key === 'back') { if (from !== to) { next = v.slice(0, from) + v.slice(to); } else if (from > 0) { next = v.slice(0, from - 1) + v.slice(from); at = from - 1; } }
     else if (key === 'clear') { next = ''; at = 0; }
     else if (key === '-') { const neg = v.startsWith('-'); next = neg ? v.slice(1) : '-' + v; at = Math.max(0, from + (neg ? -1 : 1)); } // flips the sign, wherever the cursor is
+    else if (key === '.') {
+      const kept = v.slice(0, from) + v.slice(to);
+      if (kept.includes('.')) return;
+      next = v.slice(0, from) + '.' + v.slice(to);
+      at = from + 1;
+    }
     else { next = v.slice(0, from) + key + v.slice(to); at = from + key.length; }
     if (next.length > 40) return;
     input.value = next;

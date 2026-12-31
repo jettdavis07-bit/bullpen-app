@@ -16,6 +16,7 @@ const clear = (...xs: number[]): boolean => xs.every((x) => Math.abs((Math.abs(x
 const f3 = (x: number): string => num(roundTo(x, 3), 3);
 const presentTraps = (flow: number, rate: number, t: number): (Trap | false)[] => [
   trap(flow, 'That is the cash itself. It has to come back to today.'), trap(flow * growthFactor(rate, t), 'You multiplied by 1 plus the rate. That takes money forward. To bring it back, divide.'),
+  t === 1 && trap(flow * (1 - rate), `You took ${pct(rate)} off. Dividing by ${num(1 + rate)} is not the same: ask what grows to ${$(flow)} at ${pct(rate)}.`),
   t > 1 && trap(flow / (1 + rate), `You went back one year. This cash is ${num(t)} years away.`), t > 1 && trap(flow * (1 - rate * t), `You took ${pct(rate)} off once for each year. Each year’s cut comes off what is left, so divide by 1 plus the rate once a year.`),
 ];
 const factorTraps = (rate: number, t: number): (Trap | false)[] => [
@@ -140,7 +141,7 @@ export const drills: Drill[] = [
         solution: solution(`${level === 1 ? '' : `An IRR of ${pct(roundTo(rate, 4))} and an `}NPV of ${cents(value)}. ${yes ? 'Do it.' : 'Leave it.'}`.replace(/^NPV/, 'An NPV'), [
           ...(level === 1 ? [] : [step(`IRR is the yearly return that turns one into the other over ${span(c.t)}.`, `(${$(gets)} / ${$(c.cost)})^(1/${c.t}) - 1 = ${pct(roundTo(rate, 4))}`)]), step(`Bring what comes back to today at ${pct(c.want)}.`, `${$(gets)} / ${num(1 + c.want)}${c.t > 1 ? `^${c.t}` : ''} = ${cents(back)}`), step('Take off the cost.', `${cents(back)} - ${$(c.cost)} = ${cents(value)}`),
           step(yes ? `The project is worth more than it costs. It earns ${pct(roundTo(rate, 4))} a year, and ${pct(c.want)} would have been enough.` : `The project is worth less than it costs. It earns ${pct(roundTo(rate, 4))} a year, and the same money can earn ${pct(c.want)} elsewhere.`),
-        ], 'When money goes out first and comes back later, NPV is above zero exactly when the IRR is above the rate you want.', `At ${pct(c.want)}, ${$(gets)} in ${span(c.t)} is worth ${cents(back)} today. It costs ${$(c.cost)}, so the NPV is ${cents(value)}. ${yes ? `I would do it. The project itself earns ${pct(roundTo(rate, 4))} a year.` : `I would leave it. The project earns only ${pct(roundTo(rate, 4))} a year.`}`),
+        ], 'When money goes out first and comes back later, [[net present value]] (NPV) is above zero exactly when the [[IRR]] is above the rate you want.', `At ${pct(c.want)}, ${$(gets)} in ${span(c.t)} is worth ${cents(back)} today. It costs ${$(c.cost)}, so the NPV is ${cents(value)}. ${yes ? `I would do it. The project itself earns ${pct(roundTo(rate, 4))} a year.` : `I would leave it. The project earns only ${pct(roundTo(rate, 4))} a year.`}`),
         seconds: level === 1 ? 50 : 75,
       };
     }

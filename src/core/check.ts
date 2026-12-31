@@ -63,11 +63,17 @@ export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | '
   const hits = (f.traps ?? []).filter((t) => near(t.value, t.within)).map((t) => ({ note: t.note, gap: Math.abs(got - t.value) })).sort((a, b) => a.gap - b.gap);
   const notes = [...new Set(hits.filter((h) => h.gap - hits[0].gap <= 1e-9 * Math.max(1, Math.abs(got))).map((h) => h.note))];
   if (notes.length) return notes.length === 1 ? notes[0] : `Two different slips lead to that number. One: ${notes[0]} The other: ${notes[1]}`;
-  if (f.answer === 0) return undefined;
+  if (f.answer === 0 || got === 0) return undefined;
   if (near(-f.answer)) return 'Right size, wrong direction. Check the sign.';
   const units: [number, Rich][] = f.unit === 'pct'
     ? [[100, 'That is a hundred times too big. Is it a percent of a percent?'], [0.01, 'That is a hundred times too small.']]
-    : [[1000, 'Right digits, a thousand times too big. Check millions against thousands.'], [0.001, 'Right digits, a thousand times too small. Check millions against thousands.'], [10, 'Right digits, ten times too big. A decimal point slipped.'], [0.1, 'Right digits, ten times too small. A decimal point slipped.']];
+    : [
+        ...(f.unit === 'usdm' ? [[1e6, 'Right digits. The m already stands for millions, so leave the zeros off.'] as [number, Rich]] : []),
+        [1000, 'Right digits, a thousand times too big. Check millions against thousands.'],
+        [0.001, 'Right digits, a thousand times too small. Check millions against thousands.'],
+        [10, 'Right digits, ten times too big. A decimal point slipped.'],
+        [0.1, 'Right digits, ten times too small. A decimal point slipped.'],
+      ];
   for (const [k, note] of units) if (near(f.answer * k)) return note;
   return undefined;
 }
@@ -76,15 +82,20 @@ const show = (f: Pick<NumberField, 'answer' | 'unit' | 'decimals'>): string => f
 
 function verdict(marks: Mark[], score: number, right = score >= 0.999, note?: Rich): Verdict {
   const wrong = marks.filter((m) => !m.ok).length;
-  const headline = right ? 'Right.' : score <= 0 ? 'Not this time.' : wrong === 1 ? 'Close. One thing to fix.' : score >= 0.5 ? `Mostly there. ${wrong} things to fix.` : `${wrong} things to fix.`;
+  const headline = right ? 'Right.' : score <= 0 ? 'Not this time.' : wrong === 1 ? 'Close. One thing to fix.' : score > 0.5 ? `Mostly there. ${wrong} things to fix.` : `${wrong} things to fix.`;
   return { score, right, headline, marks, note };
 }
+
+/** A whole-number rounding of a one-decimal $m answer counts when no known mistake sits on the same number. */
+const wholeRounding = (typed: string, got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): boolean =>
+  !f.within && f.unit === 'usdm' && (f.decimals ?? DECIMALS[f.unit]) === 1 && Math.abs(f.answer) >= 1 && Number.isInteger(got) && !typed.includes('.') && Math.abs(got - Math.round(f.answer)) < 1e-9 && !(f.traps ?? []).some((t) => close(got, t.value, f.unit, t.within, f.decimals));
 
 function field(typed: string | undefined, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'> & { also?: number[] }, at: string, blank: Rich = 'Left blank.'): Mark {
   const got = readNumber(typed ?? '', f.unit);
   if (got == null) return { at, ok: false, want: show(f), note: typed?.trim() ? 'I could not read that as a number.' : blank };
   if (f.also?.some((a) => close(got, a, f.unit, f.within, f.decimals))) return { at, ok: true };
   if (close(got, f.answer, f.unit, f.within, f.decimals)) { const note = slip(typed!, got, f); return note ? { at, ok: false, want: show(f), note } : { at, ok: true }; }
+  if (wholeRounding(typed!, got, f)) return { at, ok: true };
   // "0.25" for 25% is the right answer in the way a spreadsheet writes it.
   if (f.unit === 'pct' && f.answer !== 0 && !/%|percent|pct|bps?/i.test(typed!) && close(got * 100, f.answer, f.unit, f.within, f.decimals)) return { at, ok: true, want: show(f) };
   // A slip can be typed as a part of one as well, so "0.5" is looked up as 50% first.
@@ -181,7 +192,9 @@ function estimate(t: EstimateTask, typed: string): Verdict {
   if (got == null || got <= 0) return { score: 0, right: false, headline: 'I could not read that as a number.', marks: [{ at: 'value', ok: false, want: show(t) }] };
   const off = Math.max(got / t.answer, t.answer / got), right = off <= t.factor * 1.0001;
   const score = right ? 1 : Math.max(0, 1 - Math.log(off / t.factor) / Math.log(10));
-  const by = off < 1.15 ? 'Almost exactly.' : `You were ${off < 9.95 ? (Math.round(off * 10) / 10).toString() : Math.round(off).toString()} times too ${got > t.answer ? 'high' : 'low'}.`;
+  const ratio = off < 9.95 ? (Math.round(off * 10) / 10).toString() : fmt(Math.round(off), 'int');
+  const million = t.unit === 'usdm' && got > t.answer && off >= 5e5 && off <= 2e6;
+  const by = off < 1.005 ? 'Exactly.' : off < 1.15 ? 'Almost exactly.' : million ? 'Right digits. The m already stands for millions, so leave the zeros off.' : `You were ${ratio} times too ${got > t.answer ? 'high' : 'low'}.`;
   return { score, right, headline: right ? (off < 1.15 ? by : `Close enough. ${by}`) : by, marks: [{ at: 'value', ok: right, want: right ? undefined : show({ ...t, decimals: Math.abs(t.answer) < 1 ? 2 : undefined }) }] };
 }
 

@@ -137,7 +137,7 @@
   padding: var(--s7) var(--gutter);
 }
 .welcome h1 {
-  font-size: clamp(2.125rem, 1.35rem + 3.2vw, 3.75rem);
+  font-size: clamp(min(2.125rem, 8.5vw), 1.35rem + 3.2vw, 3.75rem);
   font-weight: 680;
   font-stretch: 118%;
   line-height: 1.05;

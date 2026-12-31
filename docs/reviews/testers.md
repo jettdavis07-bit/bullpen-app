@@ -920,7 +920,7 @@ Where: Edges and colors that are too weak
 - Why: src/ui/tokens.css:16 and 85, 121 (--rule-2); src/today/today.css (.welcome .input is white in the dark too, its placeholder is not made for that); src/practice/practice.css:31-36; src/practice/Session.tsx:45
 - A way to fix it: A darker edge for .input only, about #868c9c on white. A gap or a lower bar for wrong ones, and hidden words "right" and "wrong".
 
-### keys-24: small
+### keys-24: small. **Done.** (H4: `src/core/parse.ts`, `src/ui/task/types.ts`, `src/ui/task/answers.tsx`: rejected `x`/`times` suffix on non-multiple/non-plain units, kept Check disabled while any filled number/grid/flow/estimate field cannot be read, and showed `I cannot read that as a number.` under unreadable fields.)
 
 Where: Number fields: something that is not a number
 
@@ -954,7 +954,7 @@ Where: Deals: the trust of the owner
 
 What already worked well: Nothing is lost when the app is closed in the middle. 'Carry on, 3 left' opens exactly the question where I stopped, and what I missed comes back the next day with new numbers. The red pen often names the exact mistake: 'You added the cash…', 'You stopped before tax…', 'Right size, wrong direction. Check the sign.', 'You took 6% off once for each year.'. Nearly every way of writing a number is read correctly: 1,200, $1,200, 1.2bn, (45), −45, 12 %, .5, 1 200, even 640+320-20, and 0.076 for 7.6%. In portrait the app's own number pad never covers the field, has +/−, and its Next goes from field to field and then to the buttons. The income statement lesson. It starts from a question I could follow with no finance at all, and it was the first moment in the week when I understood instead of guessing.
 
-### phone-1: serious
+### phone-1: serious. **Done.** (Added `scroll-padding-block-end: 250px;` to `.pad-up` in `src/ui/rich.css`.)
 
 Where: Any question with a number field, phone held sideways (844x390, 667x375, 932x430)
 
@@ -964,7 +964,7 @@ Where: Any question with a number field, phone held sideways (844x390, 667x375, 
 - Why: src/ui/Keypad.tsx:13 scrolls the field to the center of the whole window, and .pad-up in src/ui/rich.css:483 does not say that the lower 250 px are taken.
 - A way to fix it: Add scroll-padding-block-end: 250px to .pad-up in src/ui/rich.css. I tried this line in the open page only: the field then sits at 83 to 128 with the pad at 163 (844x390), 76 to 121 with the pad at 148 (667x375), and portrait still works.
 
-### phone-2: worth fixing
+### phone-2: worth fixing. **Done.** (`wholeRounding()` in `src/core/check.ts` accepts a whole-number rounding of a one-decimal `$m` answer of at least `$1m` when no decimal point was typed and no trap sits near it.)
 
 Where: Drill 'NPV and IRR of a project', first session, phone (the same on any device)
 
@@ -974,7 +974,7 @@ Where: Drill 'NPV and IRR of a project', first session, phone (the same on any d
 - Why: src/core/check.ts:38-43, close(): allowed is the larger of 0.05 and 0.5% of the answer. For 27.68 that is 0.14, and rounding to a whole number is off by 0.32.
 - A way to fix it: Say it under the field when it matters ('To one decimal'), or take a whole number when it is the correct rounding of the answer and no named mistake lies on the same number.
 
-### phone-3: worth fixing
+### phone-3: worth fixing. **Not changed.** (Owned by H2: `src/core/planner.ts`.)
 
 Where: First question of the daily warm-up
 
@@ -984,7 +984,7 @@ Where: First question of the daily warm-up
 - Why: src/core/planner.ts:101. When nothing counts as easy, it takes the best item from [...weak, ...brandNew] and still gives it the reason 'warm', which reads 'An easy one first' (line 16).
 - A way to fix it: Leave out the last argument ('warm') of the second take(), so that the item keeps its own reason.
 
-### phone-4: worth fixing
+### phone-4: worth fixing. **Done.** (Moved the `Next` button above the name plate in `src/today/Welcome.tsx` step 0.)
 
 Where: Welcome page, iPhone with the browser's bars showing (390x664) and small iPhones (375x667)
 
@@ -994,7 +994,7 @@ Where: Welcome page, iPhone with the browser's bars showing (390x664) and small 
 - Why: The name plate stands between the field and the button (src/today/Welcome.tsx:34-35), and .welcome-in has large spaces (src/today/today.css:130).
 - A way to fix it: On phones put the button above the name plate, or make the plate about 60 px lower when the window is under 720 px high.
 
-### phone-5: worth fixing
+### phone-5: worth fixing. **Done.** (Added `[[...]]` glossary links to rules in `src/drills/dcf/discount.ts` with "net present value (NPV)" spelled out, `src/drills/ev/bridge.ts`, `src/drills/acct/wc.ts`, and `src/drills/acct/cf.ts`.)
 
 Where: Explanations of number and sorting questions, first sessions
 
@@ -1004,7 +1004,7 @@ Where: Explanations of number and sorting questions, first sessions
 - Why: Word links written as [[…]]: 754 in src/content/questions, 273 in src/content/lessons, 23 in src/drills, all of those in the startup drills and val/sectors.ts. None in the accounting, enterprise value and discounting drills.
 - A way to fix it: Link the first use of a glossary word in the 'How it works' and 'Remember' texts of drills, by hand for the first-session drills or automatically when the text is shown. Write 'net present value (NPV)' once in the NPV drill.
 
-### phone-6: worth fixing
+### phone-6: worth fixing. **Done.** (Added `1e6` unit hint for `$m` in `diagnose()` and `estimate()` in `src/core/check.ts`, and formatted large ratios with commas.)
 
 Where: Fields that show '$ … m'
 
@@ -1014,7 +1014,7 @@ Where: Fields that show '$ … m'
 - Why: src/core/check.ts:67-69, the list 'units' in diagnose() stops at 1000. src/core/check.ts:184 writes the factor without commas and without a reason.
 - A way to fix it: Add [1e6, 'Right digits. The m already stands for millions, so leave the zeros off.'] to the list, and use the same sentence in estimate() when the answer is a million times too high.
 
-### phone-7: worth fixing
+### phone-7: worth fixing. **Done.** (Ignored a second `.` in `src/ui/pad.ts` `press()`, disabled Check on unreadable filled fields in `src/ui/task/types.ts` `ready()`, and showed `I cannot read that as a number.` in `src/ui/task/answers.tsx`.)
 
 Where: Number questions, app's own number pad
 
@@ -1024,7 +1024,7 @@ Where: Number questions, app's own number pad
 - Why: src/ui/pad.ts, press(): the last else adds any key, also a second point. src/core/check.ts:85: what cannot be read is marked as wrong.
 - A way to fix it: In press(), do nothing when the key is '.' and the number at the cursor already has one. Better as well: do not submit while a filled field cannot be read, show the sentence under it instead.
 
-### phone-8: worth fixing
+### phone-8: worth fixing. **Not changed.** (`src/ui/task/task.css` is owned by `work/H3`; folded into `work/H3` by `@h3-sheets`.)
 
 Where: Every question with a hint, below the answer
 
@@ -1034,7 +1034,7 @@ Where: Every question with a hint, below the answer
 - Why: src/ui/task/TaskView.tsx, .task-help: LinkButton 'Show me' calls submit(0). src/ui/task/task.css:624, gap: var(--s4).
 - A way to fix it: On phones give both links at least 44 x 44 px and push 'Show me' to the right edge.
 
-### phone-9: worth fixing
+### phone-9: worth fixing. **Done.** (`src/practice/SkillPage.tsx` shows the check icon only when the latest attempt on a drill was right, and marks other tried drills `(tried)`.)
 
 Where: Topic page, for example #skill-acct-cf
 
@@ -1044,7 +1044,7 @@ Where: Topic page, for example #skill-acct-cf
 - Why: src/practice/SkillPage.tsx:63-64: before = mind.cards.has(d.item), true after any answer.
 - A way to fix it: Show the tick only when the last answer to it was right, and for the others the word 'tried' or a dot.
 
-### phone-10: worth fixing
+### phone-10: worth fixing. **Done.** (Added `Lessons` to `PAGES` in `src/find/entries.ts` and a `See the lessons` link in `src/practice/Practice.tsx`.)
 
 Where: Bar, menu, Practice, Find
 
@@ -1054,7 +1054,7 @@ Where: Bar, menu, Practice, Find
 - Why: PAGES in src/find/entries.ts has no entry for the screen 'lesson'. src/practice/Practice.tsx:28 links only to the words.
 - A way to fix it: Add ['Lessons', 'Every lesson, in the order to take them', ['learn', 'course', 'teach me'], 'lesson'] to PAGES, and a link in the lead of Practice.
 
-### phone-11: small
+### phone-11: small. **Done.** (`estimate()` in `src/core/check.ts` says `Exactly.` when `off < 1.005`, and `EstimateAnswer` in `src/ui/task/answers.tsx` avoids repeating the tolerance when the prompt already states it.)
 
 Where: Quick multiplication ('Within 10% counts')
 
@@ -1064,7 +1064,7 @@ Where: Quick multiplication ('Within 10% counts')
 - Why: src/core/check.ts:184: everything closer than 1.15 times gets 'Almost exactly.'
 - A way to fix it: 'Exactly.' when off < 1.005. On the same screen the rule is given twice, 'Within 10% counts.' and 'Anything within 1.1 times either way counts.': keep the first.
 
-### phone-12: small
+### phone-12: small. **Done.** (`src/today/Today.tsx` now counts down remaining answers until `FIRST` (20), matching Progress.)
 
 Where: Today, top of the page
 
@@ -1074,7 +1074,7 @@ Where: Today, top of the page
 - Why: Fixed text in src/today/Today.tsx:41. The limit is 20 answers (FIRST in src/progress/over.ts:13).
 - A way to fix it: Use the sentence of Progress: 'Thirteen more answers and this page can tell you how an interview would go.'
 
-### phone-13: small
+### phone-13: small. **Done.** (`src/progress/Progress.tsx` shows `Carry on, N left` and goes to `#session` when a session is open.)
 
 Where: Progress, button 'Warm up, 5 min'
 
@@ -1084,7 +1084,7 @@ Where: Progress, button 'Warm up, 5 min'
 - Why: src/progress/Progress.tsx:53 and 63: warmUp() always calls startSession().
 - A way to fix it: When a session is open, show 'Carry on, N left' there and go to #session.
 
-### phone-14: small
+### phone-14: small. **Done.** (`src/today/Today.tsx` hides `.hero-plan` while an open session is shown.)
 
 Where: Today, with an open session
 
@@ -1094,7 +1094,7 @@ Where: Today, with an open session
 - Why: src/today/Today.tsx, .hero-plan is shown in both cases.
 - A way to fix it: Leave the line out while a session is open.
 
-### phone-15: small
+### phone-15: small. **Done.** (`src/practice/Practice.tsx` uses the top readiness gain when readiness is known, matching Today and Progress, falling back to `nextSkill()`.)
 
 Where: Today, Practice, Progress
 
@@ -1104,7 +1104,7 @@ Where: Today, Practice, Progress
 - Why: Today.tsx:42 uses readiness().gains[0], Practice.tsx:28 uses nextSkill().
 - A way to fix it: Use the same source on Practice and Today.
 
-### phone-16: small
+### phone-16: small. **Done.** (`src/progress/week.ts` says `not fully right` instead of `missed` when at least half of the non-right attempts on the hardest skill scored 0.5 or more.)
 
 Where: Progress, the week in words
 
@@ -1114,7 +1114,7 @@ Where: Progress, the week in words
 - Why: src/progress/week.ts:22 and 28: missed = tries - right, and an answer that is partly right does not count as right.
 - A way to fix it: Say 'not fully right' when most of them had half the points or more, or leave lesson steps out of this sentence.
 
-### phone-17: small
+### phone-17: small. **Done.** (Added the phone menu hint next to `Ctrl+R` in `src/content/models/{acct/days.ts,acct/sweep.ts,acct/old-loss.ts,lbo/two-loans.ts,energy/pipeline.ts}`. `src/models/Lab.tsx` folded into `work/H3` by `@h3-sheets`.)
 
 Where: Models on a phone, for example #model-acct-days
 
@@ -1124,7 +1124,7 @@ Where: Models on a phone, for example #model-acct-days
 - Why: src/content/models/acct/days.ts:48, acct/sweep.ts:85, acct/old-loss.ts:72, lbo/two-loans.ts:88, energy/pipeline.ts:103, src/models/Lab.tsx:44.
 - A way to fix it: On touch screens show 'Ctrl+R (on a phone: ⋯, Copy right)'.
 
-### phone-18: small
+### phone-18: small. **Done.** (Added the one-year simple-discount trap in `src/drills/dcf/discount.ts`.)
 
 Where: Drill 'NPV and IRR of a project', one year
 
@@ -1134,7 +1134,7 @@ Where: Drill 'NPV and IRR of a project', one year
 - Why: src/drills/dcf/discount.ts:19: that trap is only there for t > 1.
 - A way to fix it: Add for one year: 'You took 8% off. Dividing by 1.08 is not the same: ask what grows to $552m at 8%.'
 
-### phone-19: small
+### phone-19: small. **Not changed.** (Owned by H2: `src/today/Hallway.tsx`.)
 
 Where: Today, the question in the hall
 
@@ -1144,7 +1144,7 @@ Where: Today, the question in the hall
 - Why: src/today/Hallway.tsx:19-23: 'The same question all day', but the list to draw from depends on the answers so far (p(c) > 0.3).
 - A way to fix it: Keep the question of the day in the 'hallway' record when it is first shown.
 
-### phone-20: small
+### phone-20: small. **Done.** (Added `.skill-row.lesson-row { grid-template-columns: minmax(0, 1fr) auto auto; }` under 640px in `src/practice/practice.css`.)
 
 Where: List of lessons (#lesson), phone
 
@@ -1154,7 +1154,7 @@ Where: List of lessons (#lesson), phone
 - Why: src/practice/practice.css:246-249 gives .skill-row two columns under 640 px, but a lesson row has three parts.
 - A way to fix it: In that block: .skill-row.lesson-row { grid-template-columns: minmax(0, 1fr) auto auto; }
 
-### phone-21: small
+### phone-21: small. **Done.** (Reduced `.tab` horizontal padding to `12px` under 640px in `src/ui/shell.css` so the fifth tab peeks in on narrow phones.)
 
 Where: Bar at the bottom, 390 px wide
 
@@ -1164,7 +1164,7 @@ Where: Bar at the bottom, 390 px wide
 - Why: The widths of the first four tabs happen to add up to the screen. The chips on the Words page are cut at the edge in the same way.
 - A way to fix it: A little less space inside the tabs on phones, so that 'Inter…' shows, or a stronger fade with an arrow.
 
-### phone-22: small
+### phone-22: small. **Done.** (Changed `.welcome h1` font-size minimum to `min(2.125rem, 8.5vw)` in `src/today/today.css`.)
 
 Where: Welcome page, 360 px wide phone
 
@@ -1174,7 +1174,7 @@ Where: Welcome page, 360 px wide phone
 - Why: src/today/today.css:140: the title is never smaller than 2.125rem.
 - A way to fix it: clamp(min(2.125rem, 9vw), …)
 
-### phone-23: small
+### phone-23: small. **Not changed.** (`src/ui/controls.css` is owned by `work/H3`; folded into `work/H3` by `@h3-sheets`.)
 
 Where: Welcome page, last step, 'I am interviewing with energy groups. Add oil and gas.'
 
@@ -1184,7 +1184,7 @@ Where: Welcome page, last step, 'I am interviewing with energy groups. Add oil a
 - Why: src/ui/controls.css:394-407: border var(--ink-3) and fill var(--blue-fill) are meant for a white page.
 - A way to fix it: .welcome .check-box { border-color: #fff } and ticked: white with a blue check mark.
 
-### phone-24: small
+### phone-24: small. **Done.** (Set `rows={2}` and shortened the placeholder in `src/practice/flags.tsx`.)
 
 Where: 'Something looks wrong', phone
 
@@ -1194,7 +1194,7 @@ Where: 'Something looks wrong', phone
 - Why: src/practice/flags.tsx:39: the text box is one line high and the example needs two.
 - A way to fix it: Two lines high, or a shorter example ('The answer uses the wrong tax rate').
 
-### phone-25: small
+### phone-25: small. **Done.** (a, c, d, e done in `SkillPage.tsx`, `src/core/check.ts`, `src/puzzle/FillView.tsx`, and `src/core/ai.ts`; b in `src/content/questions/acct/is.ts:28` handed to `@h5-deals` on `work/H5`.)
 
 Where: Wording, five places
 
@@ -1501,7 +1501,7 @@ Where: #interview, sums, laptop
 - Why: src/interview/script.ts:62 puts the facts of the drill in front of its prompt.
 - A way to fix it: Leave out a fact that the prompt has already, round what is spoken, and begin with "Say a company has".
 
-### asked-32: small
+### asked-32: small. **Done.** (H4: `diagnose()` in `src/core/check.ts` returns `undefined` when `got === 0`.)
 
 Where: number boxes everywhere (seen in the deals), laptop
 

@@ -482,6 +482,7 @@ code {
 }
 .pad-up {
   --dock: 0px;
+  scroll-padding-block-end: 250px;
 }
 .pad-up body {
   padding-block-end: 250px;

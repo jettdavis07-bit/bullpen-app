@@ -10,6 +10,7 @@ import { now } from '~/core/time';
 import { dealsOn, standing as dealt } from '~/deals/shelf';
 import { lessonList } from '~/generated/catalog';
 import { KINDS, modelsOn, slugOf, standing as built } from '~/models/shelf';
+import { timesInTen } from '~/progress/say';
 import { Button, Empty, LinkButton } from '~/ui/controls';
 import { useLoad, useSource, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
@@ -36,6 +37,8 @@ export function SkillPage() {
   const { value: questions } = useLoad(async () => (id ? (await topicQuestions(skill(id).topic)).filter((q) => q.skills[0] === id) : []), [id]);
   if (!id) return <div class="page read"><Empty page title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
   const s = skill(id), state = mind.skills.get(id)!, lesson = lessonList.find((l) => l.id === id), drills = items.filter((i) => i.type === 'drill'), tried = items.filter((i) => mind.cards.has(i.item)), due = tried.filter((i) => dueAt(mind.cards.get(i.item)!) <= now()).length, before = s.after.map((a) => skill(a as SkillId)).filter((a) => standing(mind.skills.get(a.id as SkillId)!) === 'untried' || standing(mind.skills.get(a.id as SkillId)!) === 'shaky');
+  const last = new Map<string, boolean>();
+  for (const a of mind.attempts) if (a.skills[0] === id) last.set(a.item, a.right);
   const go2 = () => startSession({ only: { skill: id }, title: s.name, back: `skill-${slug(id)}` });
   return (
     <div class="page">
@@ -43,7 +46,7 @@ export function SkillPage() {
       <header class="skill-head">
         <h1>{s.name}</h1>
         <p class="lead">{s.can}</p>
-        <p class="soft">{STANDING[standing(state)]}.{state.tries ? ` You would get an interview-level question right about ${Math.round(chance(state, 2) * 10)} times in 10.` : ''}{due ? ` ${many(due, 'question')} due again.` : ''} {s.asks >= 5 ? 'Asked in almost every interview.' : s.asks >= 4 ? 'Asked often.' : s.asks >= 3 ? 'Comes up regularly.' : 'Comes up now and then.'}</p>
+        <p class="soft">{STANDING[standing(state)]}.{state.tries ? ` You would get an interview-level question right about ${timesInTen(chance(state, 2))}.` : ''}{due ? ` ${many(due, 'question')} due again.` : ''} {s.asks >= 5 ? 'Asked in almost every interview.' : s.asks >= 4 ? 'Asked often.' : s.asks >= 3 ? 'Comes up regularly.' : 'Comes up now and then.'}</p>
         {before.length > 0 && !state.tries && <p class="soft">Feels steep? Start with {before.map((b, i) => <span key={b.id}>{i > 0 && ' or '}<button type="button" class="link" onClick={() => go('skill', slug(b.id))}>{uncap(b.name)}</button></span>)}.</p>}
         <div class="row">
           <Button kind="main" size="l" disabled={!items.length} onClick={go2}>Practice this</Button>
@@ -60,8 +63,8 @@ export function SkillPage() {
                 <strong>{levels[0].name}</strong>
                 <span class="drill-levels">
                   {levels.map((d) => {
-                    const before = mind.cards.has(d.item);
-                    return <Button key={d.item} size="s" icon={before ? 'check' : undefined} aria-label={`${d.name}, ${LEVEL[d.level].toLowerCase()}${before ? ', done before' : ''}`} onClick={() => begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>{LEVEL[d.level]}</Button>;
+                    const seen = last.has(d.item), won = last.get(d.item) === true;
+                    return <Button key={d.item} size="s" icon={won ? 'check' : undefined} aria-label={`${d.name}, ${LEVEL[d.level].toLowerCase()}${won ? ', done before' : seen ? ', tried before' : ''}`} onClick={() => begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>{LEVEL[d.level]}{seen && !won ? ' (tried)' : ''}</Button>;
                   })}
                 </span>
               </li>

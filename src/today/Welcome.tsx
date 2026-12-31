@@ -33,8 +33,8 @@ export function Welcome() {
           <h1>Get ready for banking interviews, five minutes at a time.</h1>
           <p>Bullpen works out what to ask you next, checks your answer line by line, and shows you where it went wrong.</p>
           <TextInput label="What should the name plate say?" value={name} onInput={setName} max={24} placeholder="Your first name" autoFocus complete="given-name" />
-          <Glass field="#1f33ff" width={340} height={200} toy={{ shape: 'plate', title: name.trim() || 'Your name', line: 'Summer analyst', tint: 0, seed: 1 }} />
           <div class="row"><Button kind="main" size="l" type="submit">Next</Button></div>
+          <Glass field="#1f33ff" width={340} height={200} toy={{ shape: 'plate', title: name.trim() || 'Your name', line: 'Summer analyst', tint: 0, seed: 1 }} />
           {home && <p class="welcome-note">Free, with no account. What you do here stays in this browser. The code is <OutLink href={home}>open to everyone</OutLink>.</p>}
         </form>
       ) : step === 1 ? (

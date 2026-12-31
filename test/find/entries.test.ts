@@ -7,6 +7,7 @@ import { screens as dealScreens } from '~/deals/screens';
 import { dealList, lessonList, modelList, rows } from '~/generated/catalog';
 import { screens as interviews } from '~/interview/screens';
 import { screens as keys } from '~/keys/screens';
+import { screens as lessonScreens } from '~/learn/screens';
 import { screens as models } from '~/models/screens';
 import { screens as progress } from '~/progress/screens';
 import { screens as puzzle } from '~/puzzle/screens';
@@ -23,7 +24,7 @@ describe('find anything', () => {
     expect(['net debt', 'Net Debt', 'nwc', 'ebitda', 'goodwill', 'wacc', 'accretion', 'covenant'].map(first)).toEqual(['word:net-debt', 'word:net-debt', 'word:net-working-capital', 'word:ebitda', 'word:goodwill', 'word:wacc', expect.stringMatching(/^word:accreti/), 'word:covenant']);
   });
   it('knows a page by what people call it', () => {
-    expect(['mock interview', 'settings', 'dark mode', 'behavioral questions', 'glossary', 'mistakes', 'networking', 'puzzle', 'camera', 'excel', 'modeling test', 'shortcuts', 'keyboard'].map(first)).toEqual(['page:interviews', 'page:preferences', 'page:preferences', 'page:stories', 'page:words', 'page:missed', 'page:firms', 'page:puzzle', 'page:interviews', 'page:models', 'page:models', 'page:keys', 'page:keys']);
+    expect(['mock interview', 'settings', 'dark mode', 'behavioral questions', 'glossary', 'mistakes', 'networking', 'puzzle', 'camera', 'excel', 'modeling test', 'shortcuts', 'keyboard', 'lessons'].map(first)).toEqual(['page:interviews', 'page:preferences', 'page:preferences', 'page:stories', 'page:words', 'page:missed', 'page:firms', 'page:puzzle', 'page:interviews', 'page:models', 'page:models', 'page:keys', 'page:keys', 'page:lesson']);
     expect(ids('modeling test')).toContain('model:acct.five-years'); expect(ids('balance sheet does not balance')[0]).toBe('model:acct.unbalanced');
   });
   it('knows a deal by its title and by its company', () => { expect(['deals', 'simulation', 'larch ridge', 'the name on the box'].map(first)).toEqual(['page:deals', 'page:deals', 'deal:studio', 'deal:name']); });
@@ -46,7 +47,7 @@ describe('find anything', () => {
   });
   it('lists everything once, and every page leads somewhere', () => {
     expect(new Set(all.map((e) => e.id)).size).toBe(all.length);
-    const there = new Set(['today', 'practice', 'preferences', ...[dealScreens, firms, interviews, keys, models, progress, puzzle, wordScreens].flatMap(Object.keys)]);
+    const there = new Set(['today', 'practice', 'preferences', ...[dealScreens, firms, interviews, keys, lessonScreens, models, progress, puzzle, wordScreens].flatMap(Object.keys)]);
     for (const p of pages) { expect(there.has(placeOf(`#${p.id.slice(5)}`).screen), p.id).toBe(true); expect(problems(`${p.note}`)).toEqual([]); }
   });
   it('starts the drill or the question that was picked', () => {
