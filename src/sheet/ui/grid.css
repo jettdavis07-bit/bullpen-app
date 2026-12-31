@@ -265,11 +265,20 @@
 }
 
 /* What there is to say about the cell */
+.sh-leave {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+.sh:focus-within .sh-leave {
+  color: var(--ink-2);
+}
 .sh-line {
   flex: none;
   display: flex;
   align-items: center;
-  min-block-size: 32px;
+  block-size: 46px;
+  overflow-y: auto;
   padding: 3px 10px;
   border-block-end: 1px solid var(--rule);
   font-size: var(--t-s);
@@ -683,6 +692,11 @@
   display: block;
   color: var(--red);
   font: 700 17px / 1 var(--pen);
+}
+.sh-carried {
+  display: block;
+  color: var(--ink-3);
+  font: 700 16px / 1 var(--ui);
 }
 .sh-arrows {
   max-inline-size: none;

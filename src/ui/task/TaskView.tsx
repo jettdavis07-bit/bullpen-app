@@ -56,19 +56,32 @@ export function TaskView({ task, id, onResult, onNext, nextLabel = 'Next', askSu
     if (exam) onNext?.();
   });
   const can = ready(task, response), toLast = () => { if (askSure && !exam) last.current?.focus(); else if (can) submit(); };
-  useKeys((k) => {
-    if (verdict && onNext && k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { onNext(); return true; }
-    if (!verdict && can && !own) { if (askSure && !exam && '123'.includes(k) && task.kind !== 'number') { submit((+k - 1) as Sure); return true; } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { toLast(); return true; } }
+  useKeys((k, e) => {
+    const busyEl = (e.target as Element | null)?.closest?.('button, a, summary, textarea, select') ?? document.activeElement?.closest?.('button, a, summary, textarea, select');
+    if (verdict && onNext && k === 'Enter' && !busyEl) { onNext(); return true; }
+    if (!verdict && can && !own) { if (askSure && !exam && '123'.includes(k) && task.kind !== 'number') { submit((+k - 1) as Sure); return true; } if (k === 'Enter' && !busyEl) { toLast(); return true; } }
   });
   // Bring the verdict into view, and put the keyboard on the way forward.
-  useEffect(() => { if (!verdict || exam) return; const t = setTimeout(() => { foot.current?.querySelector<HTMLElement>('#next')?.focus({ preventScroll: true }); document.getElementById(`v-${seed}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); return () => clearTimeout(t); }, [verdict]);
+  const hintList = useRef<HTMLOListElement>(null);
+  useEffect(() => { if (hints > 0) (hintList.current?.lastElementChild as HTMLElement | null)?.focus({ preventScroll: true }); }, [hints]);
+  useEffect(() => {
+    if (!verdict || exam) return;
+    const t = setTimeout(() => {
+      const nxt = foot.current?.querySelector<HTMLElement>('#next');
+      nxt?.focus({ preventScroll: true });
+      const v = document.getElementById(`v-${seed}`);
+      v?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (nxt) { const b = nxt.getBoundingClientRect(); if (b.bottom > innerHeight || b.top < 0) nxt.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }, 60);
+    return () => clearTimeout(t);
+  }, [verdict]);
   const p = { value: response, onChange: change, verdict: exam ? null : verdict, onSubmit: () => submit(), onLast: toLast, seed };
   return (
     <article class={`task task-${task.kind}${verdict ? ' task-done' : ''}`}>
-      {!quietPrompt && <div class="task-prompt"><Rich text={task.prompt} /></div>}
+      {!quietPrompt && <div class="task-prompt" role="heading" aria-level={2} id={`p-${seed}`} tabIndex={-1}><Rich text={task.prompt} /></div>}
       {task.show && <div class="task-show"><Blocks of={task.show} /></div>}
       <div class="task-answer"><Area task={task} {...p} /></div>
-      {!verdict && hints > 0 && <ol class="hints">{task.hints!.slice(0, hints).map((h, i) => <li key={i}><Rich text={h} /></li>)}</ol>}
+      {!verdict && hints > 0 && <ol class="hints" ref={hintList} role="status" aria-live="polite">{task.hints!.slice(0, hints).map((h, i) => <li key={i} tabIndex={-1}><Rich text={h} /></li>)}</ol>}
       {!verdict && !own && (
         <div class="task-foot" ref={foot}>
           {askSure && !exam ? (
@@ -89,7 +102,7 @@ export function TaskView({ task, id, onResult, onNext, nextLabel = 'Next', askSu
             <PenNote text={verdict.headline} color={verdict.right ? 'green' : 'red'} />
             {verdict.note && task.kind !== 'recall' && <Rich text={verdict.note} />}
           </div>
-          {onNext && <div class="row task-next"><Button kind="main" id="next" after="right" onClick={onNext}>{nextLabel}</Button></div>}
+          {onNext && <div class="row task-next"><Button kind="main" id="next" aria-describedby={`v-${seed}`} after="right" onClick={onNext}>{nextLabel}</Button></div>}
           <div class="task-more">
             {!bare && <Solution of={task.solution} open={!verdict.right || task.kind === 'recall'} name={task.kind === 'recall' ? 'A good answer' : undefined} fold={task.kind === 'flow' && !verdict.right} />}
             {task.kind === 'recall' && task.follow && <Follow of={task.follow} />}

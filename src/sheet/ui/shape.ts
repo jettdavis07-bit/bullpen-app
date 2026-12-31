@@ -48,13 +48,13 @@ export class Shape {
   readonly frozen: { row: number; col: number };
 
   constructor(book: Book, sheet: string, readonly sizes: Sizes, wide = false, measure: (text: string, bold: boolean) => number = (text) => text.length) {
-    const { widths = {}, groups, freeze } = book.layout(sheet), px = (chars: number): number => Math.min(sizes.most, Math.round(chars * sizes.digit * (wide ? 2 : 1)) + sizes.pad * 2);
+    const { widths = {}, groups, freeze } = book.layout(sheet), px = (chars: number, keep = false): number => Math.min(sizes.most, Math.round(chars * sizes.digit * (wide && !keep ? 2 : 1)) + sizes.pad * 2);
     this.shutRows = runs(groups?.rows);
     this.shutCols = runs(groups?.cols);
     this.plain = px(STANDARD_WIDTH);
-    const last = Math.max(book.used(sheet)?.right ?? 0, ...Object.keys(widths).map((k) => cellAt(`${k}1`)?.col ?? 0), ...this.shutCols.map((r) => r[1]), 0);
-    for (let col = 0; col <= last; col++) { const chars = widths[colName(col)]; this.edges.push(this.edges[col] + (this.isShut('cols', col) || chars === 0 ? 0 : px(chars ?? STANDARD_WIDTH))); }
     this.frozen = (freeze && cellAt(freeze)) || { row: 0, col: 0 };
+    const last = Math.max(book.used(sheet)?.right ?? 0, ...Object.keys(widths).map((k) => cellAt(`${k}1`)?.col ?? 0), ...this.shutCols.map((r) => r[1]), 0);
+    for (let col = 0; col <= last; col++) { const chars = widths[colName(col)], keep = col < this.frozen.col; this.edges.push(this.edges[col] + (this.isShut('cols', col) || chars === 0 ? 0 : px(chars ?? STANDARD_WIDTH, keep))); }
     const used = book.used(sheet), lines = new Map<number, number>();
     if (used) for (const c of book.view(used)) {
       if (!c.look.wrap || typeof c.value !== 'string' || !this.colW(c.col) || this.isShut('rows', c.row)) continue;

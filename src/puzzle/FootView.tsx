@@ -44,12 +44,12 @@ export function FootView({ kept: k, change, finish }: ViewProps) {
           ))}
         </tbody>
       </table>
-      {!k.found && !over && (spot ? <PenNote text={replyFoot(f, spot)} /> : <p class="soft">Press the number that is wrong.</p>)}
+      <div role="status" aria-live="polite">{!k.found && !over && (spot ? <PenNote text={replyFoot(f, spot)} /> : <p class="soft">Press the number that is wrong.</p>)}</div>
       {k.found && !over && (
         <form class="foot-fix" onSubmit={(e) => { e.preventDefault(); fix(); }}>
           <p>That is the one. What should it say?</p>
           <div class="row"><NumberCell label="The right number" unit="num" size="mid" value={typed} autoFocus onInput={(v) => { missed(false); change({ typed: { fix: v } }); }} onEnter={fix} /><Button kind="main" type="submit" disabled={readNumber(typed) == null}>Put it right</Button></div>
-          {off && <PenNote text="With that number, the line still does not reach its total. Take everything else in the line away from the total." />}
+          <div role="status" aria-live="polite">{off && <PenNote text="With that number, the line still does not reach its total. Take everything else in the line away from the total." />}</div>
         </form>
       )}
       {after && (

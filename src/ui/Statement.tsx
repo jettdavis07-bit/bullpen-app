@@ -37,7 +37,7 @@ export function Statement({ lines, unit = 'usdm', values, onInput, marks, onLast
                   <li key={l.id} class={`sl${l.total ? ' sl-total' : ''}${quiet ? ' sl-quiet' : ''}${m && !m.ok ? ' sl-wrong' : ''}`}>
                     <span class="sl-name">{l.label}</span>
                     <span class="sl-value">
-                      {l.ask && !open ? <NumberCell size="line" label={`${name}, ${l.label}`} unit={unit} bare value={values?.[l.id] ?? ''} onInput={(v) => onInput?.(l.id, v)} mark={m} placeholder="0" onEnter={() => { if (!nextCell(root.current)) onLast?.(); }} /> : checked || open ? <span class={l.answer === 0 ? 'dim' : undefined}>{l.answer === 0 ? '0' : fmt(l.answer, unit, { bare: true, decimals: Number.isInteger(l.answer) ? 0 : l.answer * 10 === Math.round(l.answer * 10) ? 1 : 2 })}</span> : null}
+                      {l.ask && !open ? <NumberCell size="line" label={`${name}, ${l.label}`} unit={unit} bare value={values?.[l.id] ?? ''} onInput={(v) => onInput?.(l.id, v)} mark={m} placeholder="0" onEnter={() => { if (!nextCell(root.current, document.activeElement, { wrap: false })) onLast?.(); }} /> : checked || open ? <span class={l.answer === 0 ? 'dim' : undefined}>{l.answer === 0 ? '0' : fmt(l.answer, unit, { bare: true, decimals: Number.isInteger(l.answer) ? 0 : l.answer * 10 === Math.round(l.answer * 10) ? 1 : 2 })}</span> : null}
                     </span>
                     {m && !m.ok && m.note ? <div class="sl-note"><PenNote text={m.note} /></div> : open && l.note ? <div class="sl-note soft small">{l.note}</div> : null}
                   </li>

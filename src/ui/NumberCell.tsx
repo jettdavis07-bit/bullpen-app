@@ -66,8 +66,8 @@ export function NumberCell({ label, unit, value, onInput, mark, decimals, autoFo
 }
 
 /** Moves to the next empty cell inside `root`, or to the next one at all. Returns false when there is none. */
-export function nextCell(root: ParentNode | null, from: Element | null = document.activeElement): boolean {
-  const all = [...(root?.querySelectorAll<HTMLInputElement>('.cell input:not(:disabled)') ?? [])], i = all.indexOf(from as HTMLInputElement), after = [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))], to = after.find((x) => !x.value) ?? null;
+export function nextCell(root: ParentNode | null, from: Element | null = document.activeElement, { wrap = true }: { wrap?: boolean } = {}): boolean {
+  const all = [...(root?.querySelectorAll<HTMLInputElement>('.cell input:not(:disabled)') ?? [])], i = all.indexOf(from as HTMLInputElement), after = wrap ? [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))] : all.slice(i + 1), to = after.find((x) => !x.value) ?? null;
   if (!to) return false;
   to.focus();
   return true;

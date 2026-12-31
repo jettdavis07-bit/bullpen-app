@@ -19,7 +19,10 @@ export function reading(book: Book, at: Ref): Reading | null {
   const f = book.formula(at);
   if (!f) return null;
   const own = labelOf(book, at), parts: Said[] = [], names = book.names();
-  const cell = (r: Ref): Said => ({ kind: 'ref', words: short(labelOf(book, r), own), number: amount(book.text(r)), at: r });
+  const cell = (r: Ref): Said => {
+    const empty = book.value(r) === null && !book.formula(r);
+    return { kind: 'ref', words: empty ? `${a1(r, { sheet: r.sheet !== at.sheet })}, which is empty` : short(labelOf(book, r), own), number: amount(book.text(r)), at: r };
+  };
   const say = (p: Piece): Said | null => {
     if (p.kind === 'space') return null;
     if (p.kind === 'ref' && p.points) {

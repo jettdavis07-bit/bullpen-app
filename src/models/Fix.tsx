@@ -3,13 +3,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { many } from '~/core/fmt';
 import { labelOf, type Ref } from '~/sheet/engine';
 import { Button, LinkButton } from '~/ui/controls';
+import { useTouch } from '~/ui/hooks';
 import { Rich } from '~/ui/Rich';
 import { CellList, Frame, Note, type Desk } from './Desk';
 import { Ending } from './Ending';
 import { fixScore, repaired, showCell, strays, type Drawn } from './work';
 
 export function Fix({ desk }: { desk: Desk }) {
-  const { work: { run, key, book }, kept: k, control, turn } = desk, planted = run.planted ?? [], over = !!k.doneAt, [ended, setEnded] = useState(false);
+  const { work: { run, key, book }, kept: k, control, turn } = desk, planted = run.planted ?? [], over = !!k.doneAt, [ended, setEnded] = useState(false), touch = useTouch();
+  useEffect(() => { if (k.begun && !over && !touch) requestAnimationFrame(() => control.current?.focus()); }, []);
   const good = useMemo(() => repaired(book, key, planted), [book, turn]), odd = useMemo(() => (turn || k.begun ? strays(book, key, planted) : []), [book, turn, k.begun]);
   const found = good.filter(Boolean).length, left = planted.length - found, open = planted.findIndex((_, i) => !good[i]), hinted = k.hints[open] ?? 0;
   const marks: Drawn[] = planted.flatMap((p, i) => (good[i] ? [{ at: p.at, look: 'right' as const, say: p.say }] : []));

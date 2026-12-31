@@ -145,27 +145,28 @@ export function DateInput({ label, value, onChange, note, problem }: { label: Co
   );
 }
 
-/** Grows with what is typed. Command or Control with Enter sends. */
-export const TextArea = forwardRef(function TextArea({ label, value, onInput, note, problem, max = 6000, onEnter, rows = 3, hideLabel, autoFocus, ...rest }: TextProps & { rows?: number; hideLabel?: boolean }, outer: Ref<HTMLTextAreaElement>) {
+/** Grows with what is typed. Command or Control with Enter sends, or Enter alone when `enterSends` is set. */
+export const TextArea = forwardRef(function TextArea({ label, value, onInput, note, problem, max = 6000, onEnter, enterSends, rows = 3, hideLabel, autoFocus, ...rest }: TextProps & { rows?: number; hideLabel?: boolean; enterSends?: boolean }, outer: Ref<HTMLTextAreaElement>) {
   const id = useId(), ref = useRef<HTMLTextAreaElement>(null);
   useFocusFirst(ref, autoFocus);
   useLayoutEffect(() => { const t = ref.current; if (!t) return; t.style.blockSize = 'auto'; t.style.blockSize = `${Math.min(t.scrollHeight + 2, Math.max(240, innerHeight * 0.5))}px`; }, [value]);
   return (
     <div class="field">
       <label class={hideLabel ? 'vh' : 'label'} for={id}>{label}</label>
-      <textarea id={id} class="input" rows={rows} value={value} maxLength={max} aria-invalid={!!problem} ref={(el) => { ref.current = el; if (typeof outer === 'function') outer(el); else if (outer) (outer as { current: HTMLTextAreaElement | null }).current = el; }} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && onEnter) { e.preventDefault(); onEnter(); } }} {...rest} />
+      <textarea id={id} class="input" rows={rows} value={value} maxLength={max} aria-invalid={!!problem} ref={(el) => { ref.current = el; if (typeof outer === 'function') outer(el); else if (outer) (outer as { current: HTMLTextAreaElement | null }).current = el; }} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && onEnter && (enterSends ? !e.shiftKey : e.metaKey || e.ctrlKey)) { e.preventDefault(); onEnter(); } }} {...rest} />
       {problem ? <p class="field-problem" role="alert">{problem}</p> : note ? <p class="dim small">{note}</p> : null}
     </div>
   );
 });
 
-export function Select<T extends string>({ label, value, options, onChange, hideLabel }: { label: string; value: T; options: { value: T; label: string }[]; onChange(v: T): void; hideLabel?: boolean }) {
-  const id = useId();
+export function Select<T extends string>({ label, value, options, onChange, hideLabel, autoFocus }: { label: string; value: T; options: { value: T; label: string }[]; onChange(v: T): void; hideLabel?: boolean; autoFocus?: boolean }) {
+  const id = useId(), ref = useRef<HTMLSelectElement>(null);
+  useFocusFirst(ref, autoFocus);
   return (
     <div class="field">
       <label class={hideLabel ? 'vh' : 'label'} for={id}>{label}</label>
       <span class="select">
-        <select id={id} value={value} onChange={(e) => onChange(e.currentTarget.value as T)}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <select id={id} ref={ref} value={value} onChange={(e) => onChange(e.currentTarget.value as T)}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         <Icon name="down" size={16} />
       </span>
     </div>
@@ -184,7 +185,7 @@ export function Slider({ label, unit = 'num', value, min, max, step, decimals, o
     <div class="slider">
       <div class="slider-top">
         <label for={id} class="slider-label">{label}</label>
-        <input class="slider-value" type="text" inputMode="decimal" aria-label="Type a value" value={typed ?? fmt(value, unit, { decimals: places })} onFocus={(e) => { type(unit === 'pct' ? plain(value * 100, places, true) : plain(value, places, true).replace(/,/g, '')); const t = e.currentTarget; requestAnimationFrame(() => t.select()); }} onInput={(e) => type(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { type(null); requestAnimationFrame(() => (e.target as HTMLElement).blur()); } }} />
+        <input class="slider-value" type="text" inputMode="decimal" aria-label={typeof label === 'string' ? `${label}, type a value` : 'Type a value'} value={typed ?? fmt(value, unit, { decimals: places })} onFocus={(e) => { type(unit === 'pct' ? plain(value * 100, places, true) : plain(value, places, true).replace(/,/g, '')); const t = e.currentTarget; requestAnimationFrame(() => t.select()); }} onInput={(e) => type(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); type(null); requestAnimationFrame(() => (e.target as HTMLElement).blur()); } }} />
       </div>
       <div class="slider-track" style={{ '--at': at(value) } as JSX.CSSProperties}>
         {mark != null && mark >= min && mark <= max && <span class="slider-mark" style={{ insetInlineStart: at(mark) }} aria-hidden="true" />}

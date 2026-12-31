@@ -72,5 +72,5 @@ export function Glass({ toy, width = 220, height = 240, field }: { toy: Pick<Toy
   }, [sheet, look, works, still]);
   const scale = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), alt = `${toy.title}. ${toy.line}`;
   if (!works) return <div class={`glass-plain glass-${toy.shape}`} style={{ inlineSize: `${width * 0.8}px` }} role="img" aria-label={alt}><strong>{toy.title}</strong><span>{toy.line}</span></div>;
-  return <canvas ref={ref} class="glass" width={Math.round(width * scale)} height={Math.round(height * scale)} style={{ inlineSize: `${width}px`, blockSize: `${height}px` }} role="img" aria-label={alt} />;
+  return <canvas ref={ref} class="glass" width={Math.round(width * scale)} height={Math.round(height * scale)} style={{ inlineSize: `${width}px`, maxInlineSize: '100%', blockSize: 'auto', aspectRatio: `${width} / ${height}` }} role="img" aria-label={alt} />;
 }

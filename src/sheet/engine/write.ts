@@ -313,7 +313,7 @@ class Writer {
       }
       at++;
     }
-    data.widths = { A: Math.min(46, longest), B: 8 };
+    data.widths = { A: Math.min(46, Math.max(12, Math.ceil(longest * 0.85))), B: 8 };
     for (let c = FIRST; c < widest; c++) data.widths[colName(c)] = Math.max(11, data.widths[colName(c)] ?? 0);
     for (const l of plan.lines) if (l.t === 'table') l.columns.forEach((c, i) => { const name = colName(FIRST + i); data.widths![name] = Math.max(data.widths![name], ...c.label.split(' ').map((w) => w.length + 2)); });
     Object.assign(data.widths, plan.widths);

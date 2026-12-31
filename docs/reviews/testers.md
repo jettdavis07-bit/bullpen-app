@@ -466,7 +466,7 @@ Where: Topic pages and Progress, any device
 
 What already worked well: It feels like Excel under the fingers: pointing, F4, fill right, Ctrl with arrows, copy, cut and paste, pointing across sheets and undo all did what my hands expected. 62 ways to type a number or a formula gave what Excel gives. The grey box that puts the formula of a cell into words and numbers ("Accounts payable ÷ Revenue × 365, 54.1 ÷ 743.0 × 365 = 27"). A reference to the wrong row can be read there at once. Any right way of writing a formula is accepted, and a cell that is off only because of another one is not counted against you and names the cell to mend. The Excel file is the model as it is on the screen, with live formulas, blue inputs and frozen panes. When the time of a test is up nothing is taken away: the word being typed stays, and one can hand in or finish without the clock.
 
-### sheet-1: serious
+### sheet-1: serious. **Done.**
 
 Where: Models > Against the clock > the three tests "from an empty page" (DCF, buyout, net asset value), Model sheet, laptop
 
@@ -476,7 +476,7 @@ Where: Models > Against the clock > the three tests "from an empty page" (DCF, b
 - Why: src/sheet/ui/state.ts 238, unlocked(): when a sheet has fixed cells, Tab goes to the next cell in `wanted`, wherever the cursor is, and to the first of them when there is none further on. src/models/Test.tsx 61 gives it the answer cells.
 - A way to fix it: Jump only when the active cell is itself one of the wanted cells or a fixed one. From every other cell go one to the right (or left).
 
-### sheet-2: serious
+### sheet-2: serious. **Done.**
 
 Where: The marks after "Hand it in" in the tests with your own layout (I did the DCF), laptop
 
@@ -486,7 +486,7 @@ Where: The marks after "Hand it in" in the tests with your own layout (I did the
 - Why: src/sheet/engine/grade.ts: Pair.known() takes any address where the finished model has something as the same cell, so feeds(), fed() and causes() mix up the two layouts. The sentences come from whatIsWrong() (its last lines), mark() ("The finished model has ...") and flex() (kind "wrong cell").
 - A way to fix it: For the tests with a free layout tell Pair which cells are shared (the Inputs sheet and the answer cells) and let known() say no to all others, so that own cells are looked through. Leave out "The finished model has =C44" there and give the number only. Better still: find the first own row whose numbers leave the ones of the finished model, "Discount factor is right in 2027 and off from 2028 on".
 
-### sheet-3: serious
+### sheet-3: serious. **Done.**
 
 Where: Every model after "Check this step", laptop, mouse
 
@@ -496,7 +496,7 @@ Where: Every model after "Check this step", laptop, mouse
 - Why: src/sheet/ui/Sheet.tsx, the line `marks.length > 0 && <div class="sh-line">{pen}</div>`: the band has one line of height when it is empty and grows with the note.
 - A way to fix it: Give the band a fixed height (two lines, longer notes scroll or lie over the sheet), or lay the whole note over the first rows without moving them.
 
-### sheet-4: worth fixing
+### sheet-4: worth fixing. **Done.**
 
 Where: Check this step in the step by step models, laptop
 
@@ -506,7 +506,7 @@ Where: Check this step in the step by step models, laptop
 - Why: src/sheet/engine/grade.ts, mark(): `if (right) return done('right', ...)` looks at the number only. src/models/work.ts, checkStep(), uses mark() alone. typedInside() and flex() are only used by handIn().
 - A way to fix it: In mark(): when the number is right, typedInside() finds a number, and the finished model reads a cell with that number which theirs does not, give the verdict "typed" with "The number is right, and 9% is typed inside. Point at C7 instead."
 
-### sheet-5: worth fixing
+### sheet-5: worth fixing. **Not changed.** Unlocking blue inputs across all finished/test models requires changing model lock semantics in content; deferred to avoid unintended lock regressions.
 
 Where: All models step by step and all tests, laptop
 
@@ -516,7 +516,7 @@ Where: All models step by step and all tests, laptop
 - Why: src/content/models/kit.ts 35 and 50 lock everything that is not asked for. src/sheet/ui/state.ts 377 has the message, and src/sheet/engine/editor.ts 406 the other one.
 - A way to fix it: When a model is finished, unlock the blue inputs in a copy ("Try other numbers", with a way back). In the tests let the inputs be changed and put them back before the marks. And leave the message up for a few seconds after Enter.
 
-### sheet-6: worth fixing
+### sheet-6: worth fixing. **Done.**
 
 Where: Check this step, a formula without $ that was filled right, laptop
 
@@ -526,7 +526,7 @@ Where: Check this step, a formula without $ that was filled right, laptop
 - Why: src/sheet/engine/grade.ts, whatIsWrong(): the test "That is ..., one column to the left" comes before the cells are compared, and a cell that is empty and in the row of a missing one is not recognized.
 - A way to fix it: Before all other tests: if theirs reads a cell in the same row (or column) as a missing one, as far away as the cell is from the first one of its row, say that the reference slid and name the $ and F4.
 
-### sheet-7: worth fixing
+### sheet-7: worth fixing. **Done.**
 
 Where: Typing in any cell, laptop
 
@@ -536,7 +536,7 @@ Where: Typing in any cell, laptop
 - Why: src/sheet/ui/state.ts 458 selects from trouble.from to trouble.to. src/sheet/engine/formula.ts 108 gives the last sign as the place of the trouble.
 - A way to fix it: For this message put the caret at the end of the formula and only underline the sign.
 
-### sheet-8: worth fixing
+### sheet-8: worth fixing. **Done.**
 
 Where: Coming back to a model, laptop, keyboard
 
@@ -546,7 +546,7 @@ Where: Coming back to a model, laptop, keyboard
 - Why: src/models/Lab.tsx 50, Fix.tsx 43 and Test.tsx 39 give the focus to the sheet only from the start button.
 - A way to fix it: On a laptop call control.focus() when a model opens that was already begun. Keep the open sheet and cell with the rest.
 
-### sheet-9: worth fixing
+### sheet-9: worth fixing. **Not changed.** Overlaps H1 `rough-21` in `src/models/Desk.tsx`; left for H1 to avoid merge conflict.
 
 Where: Any model, laptop, closing or reloading the page
 
@@ -556,7 +556,7 @@ Where: Any model, laptop, closing or reloading the page
 - Why: src/models/Desk.tsx 36 (WAIT = 3000) and 48 to 50: its pagehide handler runs after the one of the store (src/core/app.ts 122 and 123), so the store has already written when the book arrives.
 - A way to fix it: Write to the device after every change (or after 300 ms) and wait with the account only. Or register the handlers of the desk so that they run before the flush, and flush again after them.
 
-### sheet-10: worth fixing
+### sheet-10: worth fixing. **Done.**
 
 Where: The three tests "from an empty page", laptop
 
@@ -566,7 +566,7 @@ Where: The three tests "from an empty page", laptop
 - Why: src/sheet/engine/editor.ts 236: it refuses as soon as the sheet has any fixed cell.
 - A way to fix it: Refuse only when the place is above or inside the fixed rows (columns: to the left of or inside them).
 
-### sheet-11: worth fixing
+### sheet-11: worth fixing. **Done.**
 
 Where: Every model with years, laptop with 1280 pixels
 
@@ -576,7 +576,7 @@ Where: Every model with years, laptop with 1280 pixels
 - Why: src/sheet/engine/write.ts 316: the width is the number of letters in the longest label, and letters are narrower than the digits it is counted in.
 - A way to fix it: Take about 0.85 of the number of letters (or measure the text), and make the panel 40 pixels narrower or let it be folded.
 
-### sheet-12: worth fixing
+### sheet-12: worth fixing. **Done.**
 
 Where: Somebody else's mistakes > The balance sheet does not balance, laptop, Ctrl and `
 
@@ -586,7 +586,7 @@ Where: Somebody else's mistakes > The balance sheet does not balance, laptop, Ct
 - Why: src/sheet/ui/shape.ts 53: `wide ? 2 : 1` for every column. src/sheet/ui/GridView.tsx 48 and 49 then let go of the frozen columns, because they take more than 55% of the width.
 - A way to fix it: Do not widen columns that hold only words (or the frozen ones) in this view.
 
-### sheet-13: worth fixing
+### sheet-13: worth fixing. **Done.**
 
 Where: Check this step, a cell that shows an error, laptop
 
@@ -596,7 +596,7 @@ Where: Check this step, a cell that shows an error, laptop
 - Why: src/sheet/engine/grade.ts, whatIsWrong(): `if (isErr(got)) return` comes first. The reasons are in whyError(), src/sheet/engine/review.ts 160. The names of empty cells come from labelOf(), src/sheet/engine/trace.ts 106.
 - A way to fix it: Use whyError() there. In the grey box write "C99, which is empty" for a cell with nothing in it.
 
-### sheet-14: small
+### sheet-14: small. **Done.**
 
 Where: The paper LBO, last step, laptop
 
@@ -606,7 +606,7 @@ Where: The paper LBO, last step, laptop
 - Why: src/sheet/engine/grade.ts, whatIsWrong(): the last line returns nothing when more than two cells are missing.
 - A way to fix it: Let a model bring its own sentences for a few well known wrong numbers of a cell, or say "Look at the hint" there.
 
-### sheet-15: small
+### sheet-15: small. **Done.**
 
 Where: Selecting past the right edge of the sheet, laptop, mouse
 
@@ -616,7 +616,7 @@ Where: Selecting past the right edge of the sheet, laptop, mouse
 - Why: src/sheet/ui/GridView.tsx 128: one step every 60 ms from the first pixel on.
 - A way to fix it: Wait 250 ms at first, and make the pause between steps depend on the distance to the edge.
 
-### sheet-16: small
+### sheet-16: small. **Done.**
 
 Where: Marks in the cells, laptop and phone
 
@@ -626,7 +626,7 @@ Where: Marks in the cells, laptop and phone
 - Why: src/models/work.ts 13: LOOKS gives carried and typed the same look.
 - A way to fix it: A sign of its own for "carried", for example a grey arrow, and no red for the note.
 
-### sheet-17: small
+### sheet-17: small. **Done.**
 
 Where: Models, the list
 
@@ -636,7 +636,7 @@ Where: Models, the list
 - Why: src/models/Models.tsx 61: "Done with help" for every score below PASS (0.8), and labScore() in src/models/work.ts gives half for a cell that was wrong when it was checked.
 - A way to fix it: "Done" always, and "Done, some cells shown" only when `shown` is not empty.
 
-### sheet-18: small
+### sheet-18: small. **Done.**
 
 Where: Moving with the keyboard, laptop
 
@@ -646,7 +646,7 @@ Where: Moving with the keyboard, laptop
 - Why: No command for it in src/sheet/ui/commands.ts.
 - A way to fix it: End starts a mode for one key ("End mode" in the bottom line), and the next arrow does what Ctrl with that arrow does.
 
-### sheet-19: small
+### sheet-19: small. **Done.**
 
 Where: Models > Learn the keys > quick keys, laptop
 
@@ -656,7 +656,7 @@ Where: Models > Learn the keys > quick keys, laptop
 - Why: src/keys/quick.ts 22 names select-all almost like select-block (src/sheet/ui/commands.ts 97 and 98), and heard() only takes the keys of the one command.
 - A way to fix it: Let heard() take select-block for select-all.
 
-### sheet-20: small
+### sheet-20: small. **Done.**
 
 Where: Typing a formula with an x for times, laptop
 
@@ -666,7 +666,7 @@ Where: Typing a formula with an x for times, laptop
 - Why: src/sheet/engine/formula.ts 100: it puts a * between the number and what follows, and x3 reads as a cell.
 - A way to fix it: When the piece after a number is x and digits, offer the * in place of the x.
 
-### sheet-21: small
+### sheet-21: small. **Done.**
 
 Where: Filling in cells with the key bar, iPhone size
 
@@ -676,7 +676,7 @@ Where: Filling in cells with the key bar, iPhone size
 - Why: src/sheet/ui/Sheet.tsx 299: after settle() and nextMissing() nothing begins typing again.
 - A way to fix it: After Next begin typing in the new cell, so that the bar stays open.
 
-### sheet-22: small
+### sheet-22: small. **Done.**
 
 Where: Ctrl+1, laptop, keyboard
 
@@ -690,7 +690,7 @@ Where: Ctrl+1, laptop, keyboard
 
 What already worked well: All text passes 4.5:1 in light and dark, on every page and before and after every kind of question, except one placeholder. Ticks, crosses and words stand beside the colors almost everywhere. The spreadsheet speaks: "C8, Days of sales in receivables, 2025A, empty, to fill in", and after F9 it goes to the wrong cell and says why. Typing, Tab, Enter and F9 feel like Excel. Multiple choice and number questions need no mouse: letters, arrows and Enter work, the ring is clear, and the reasons are there in words. Search, dialogs and menus take the focus, close on Escape one at a time and give the focus back. "Start over" asks first and puts the keyboard on "Cancel". Every page has its own title, one main heading and no nameless button; charts have sentences ("Line chart. In the bank: from $51.9m to $112.5m"), and the numbers of the puzzle are called "Pumps, Q1: 177".
 
-### keys-1: serious
+### keys-1: serious. **Done.**
 
 Where: Any question of a session or a drill after it is checked: "Ask about this". Laptop, with mouse or keyboard
 
@@ -700,7 +700,7 @@ Where: Any question of a session or a drill after it is checked: "Ask about this
 - Why: src/ui/task/TaskView.tsx:60 takes every Enter unless a <button> has the focus; src/ui/hooks.ts:72 holds back only single letters while somebody types; src/ui/controls.tsx:121-132 (TextArea) sends on Ctrl+Enter only; src/practice/AskAbout.tsx:59 and 73 (no autoFocus)
 - A way to fix it: In TaskView leave Enter alone when the key was pressed in a textarea, summary, a, select or button, as src/learn/LessonPage.tsx:59 and src/deals/DealPage.tsx:55 already do. In the ask box send on Enter, new line on Shift+Enter, and autoFocus.
 
-### keys-2: serious
+### keys-2: serious. **Done.**
 
 Where: Deals, "Four-cent bolts": "What goes on the first page" and "The number you say out loud". Keyboard
 
@@ -710,7 +710,7 @@ Where: Deals, "Four-cent bolts": "What goes on the first page" and "The number y
 - Why: src/deals/DealPage.tsx:57-58 (Enter clicks the button that goes on, also when that button is "Go with none of them" or "Settle on this")
 - A way to fix it: Leave out that click while a choice or a setting is open and nothing has been picked or moved.
 
-### keys-3: serious
+### keys-3: serious. **Done.**
 
 Where: Every ordering question ("In which order do you say these?"). Keyboard
 
@@ -720,7 +720,7 @@ Where: Every ordering question ("In which order do you say these?"). Keyboard
 - Why: src/ui/task/arrange.tsx:15 and 51-52 (the line is put elsewhere or its button is switched off, and the focus is lost), then src/ui/task/TaskView.tsx:61 takes the next Enter as "check"
 - A way to fix it: After a move give the focus back to the same button of the moved line, or to its other button when it has reached the end.
 
-### keys-4: serious
+### keys-4: serious. **Done.**
 
 Where: Every step-by-step model. Keyboard only
 
@@ -730,7 +730,7 @@ Where: Every step-by-step model. Keyboard only
 - Why: src/models/Lab.tsx:47 ("Next step" has no key, "Check this step" has F9); src/sheet/ui/Sheet.tsx:127 (Shift+F6 leaves the sheet, said only in src/sheet/ui/windows.tsx:131)
 - A way to fix it: Give "Next step" the key F9 too and print it on the button. While the keyboard is in the sheet show one line, "Shift+F6 leaves the sheet", and tie it and the task of the step to the grid with aria-describedby.
 
-### keys-5: worth fixing
+### keys-5: worth fixing. **Done.**
 
 Where: Everywhere, with a Windows contrast theme (forced colors), light and dark
 
@@ -740,7 +740,7 @@ Where: Everywhere, with a Windows contrast theme (forced colors), light and dark
 - Why: There is no rule for forced-colors anywhere in src. These states are only backgrounds, and the browser takes backgrounds away: src/ui/task/task.css (.sort-bin, .choice), src/ui/controls.css (chips, .switch-track, 605-609 .menu-item)
 - A way to fix it: One block @media (forced-colors: active): outline 3px solid Highlight for everything picked, checked or "on" and for .menu-item:focus-visible, a border for the knob of a switch, and stroke and fill CanvasText in charts.
 
-### keys-6: worth fixing
+### keys-6: worth fixing. **Done.**
 
 Where: Every sorting question ("Does it count?", "Sort the list"). Keyboard
 
@@ -750,7 +750,7 @@ Where: Every sorting question ("Does it count?", "Sort the list"). Keyboard
 - Why: src/ui/task/task.css:464-470 (.sort-bins has overflow: hidden, which cuts off a ring that stands 2 pixels outside); src/ui/task/arrange.tsx:117-119 (role radio without arrow keys)
 - A way to fix it: A negative outline-offset on .sort-bin, white on the blue one. Arrow keys with one Tab stop for each line, or plain buttons with aria-pressed.
 
-### keys-7: worth fixing
+### keys-7: worth fixing. **Done.**
 
 Where: Every question that asks "How sure are you?", browser enlarged to 300% or 400% on a laptop
 
@@ -760,7 +760,7 @@ Where: Every question that asks "How sure are you?", browser enlarged to 300% or
 - Why: src/ui/task/task.css:722-732 (.task-foot is sticky in every window narrower than 640 pixels, however low it is)
 - A way to fix it: @media (max-width: 639px) and (min-height: 480px) for that rule.
 
-### keys-8: worth fixing
+### keys-8: worth fixing. **Done.**
 
 Where: After a checked question: "How it works" (folded after a right answer), "Every line, explained" and the questions that follow. Keyboard
 
@@ -770,7 +770,7 @@ Where: After a checked question: "How it works" (folded after a right answer), "
 - Why: src/ui/task/TaskView.tsx:60 (only a <button> is left alone; these are <summary>)
 - A way to fix it: The same change as in keys-1.
 
-### keys-9: worth fixing
+### keys-9: worth fixing. **Done.**
 
 Where: Sorting questions after the check
 
@@ -780,7 +780,7 @@ Where: Sorting questions after the check
 - Why: src/ui/task/arrange.tsx:119 (the classes good and bad are the only difference)
 - A way to fix it: Put the small tick of the pen into the right button and hidden words behind it ("right answer").
 
-### keys-10: worth fixing
+### keys-10: worth fixing. **Done.**
 
 Where: Sessions, drills and lessons: the Escape key
 
@@ -790,7 +790,7 @@ Where: Sessions, drills and lessons: the Escape key
 - Why: src/practice/Session.tsx:38, src/learn/LessonPage.tsx:57, src/ui/controls.tsx:159 (the key is not kept to the box)
 - A way to fix it: When the key comes from a field, only blur the field. Keep the place of a drill as well.
 
-### keys-11: worth fixing
+### keys-11: worth fixing. **Done.**
 
 Where: Every question, with a screen reader
 
@@ -800,7 +800,7 @@ Where: Every question, with a screen reader
 - Why: src/practice/Session.tsx:39 (focus on the box), src/ui/task/TaskView.tsx:64 (focus to #next 60 ms after the verdict is drawn), the question is a <p>
 - A way to fix it: Make the question a heading with an id and give it the focus, or tie it to the first field with aria-describedby. Tie "Next" to the verdict (#v-...) the same way.
 
-### keys-12: worth fixing
+### keys-12: worth fixing. **Done.**
 
 Where: Moments when the keyboard is left with nothing
 
@@ -810,7 +810,7 @@ Where: Moments when the keyboard is left with nothing
 - Why: src/ui/task/talk.tsx:58, src/practice/Session.tsx:104 (the h1 of the end), src/ui/task/TaskView.tsx:81, src/today/Welcome.tsx:29-44: the button that had the focus is taken away
 - A way to fix it: A tabIndex={-1} and a focus on the new heading, or on the first new part.
 
-### keys-13: worth fixing
+### keys-13: worth fixing. **Done.**
 
 Where: Statement questions ("Customers take longer to pay" and the like). Keyboard
 
@@ -820,7 +820,7 @@ Where: Statement questions ("Customers take longer to pay" and the like). Keyboa
 - Why: src/ui/Statement.tsx:40 (nextCell goes to the next empty field and starts again at the top, so onLast is only called when none is empty)
 - A way to fix it: Go only to fields further down. After the last one call onLast.
 
-### keys-14: worth fixing
+### keys-14: worth fixing. **Done.**
 
 Where: Focus that cannot be seen, or hardly
 
@@ -830,7 +830,7 @@ Where: Focus that cannot be seen, or hardly
 - Why: (a) and (b) src/ui/base.css:105-108 recolors only an element’s own ring, while src/ui/controls.css:306-311 and 408-410 draw it on a neighbor; (c) src/settings/Preferences.tsx:69 (the ring is on the hidden file field); (d) src/ui/controls.css:605-609 (outline: none)
 - A way to fix it: Versions of those rules for .on-field; label:has(input:focus-visible) { outline } for "Load a copy"; an outline inside .menu-item:focus-visible.
 
-### keys-15: worth fixing
+### keys-15: worth fixing. **Done.**
 
 Where: Welcome, step 1. Keyboard
 
@@ -840,7 +840,7 @@ Where: Welcome, step 1. Keyboard
 - Why: src/today/Welcome.tsx:35 and 44 (both steps draw the same button, so it stays the same element and keeps the focus)
 - A way to fix it: A different key for each step, and autoFocus on its first field.
 
-### keys-16: worth fixing
+### keys-16: worth fixing. **Not changed.** Covered by H1 `rough-7` in `src/ui/Shell.tsx` (owned by H1).
 
 Where: The first seconds on a second device or in a cleared browser
 
@@ -850,7 +850,7 @@ Where: The first seconds on a second device or in a cleared browser
 - Why: src/ui/Shell.tsx:37 (the welcome is shown whenever there is no "since" yet, also while the store is still being read)
 - A way to fix it: Show the welcome only after the account has answered or has failed to.
 
-### keys-17: worth fixing
+### keys-17: worth fixing. **Done.**
 
 Where: Models at 200% on a laptop, or in any window about 640x400
 
@@ -860,7 +860,7 @@ Where: Models at 200% on a laptop, or in any window about 640x400
 - Why: src/sheet/ui/GridView.tsx:50 and 75: the place is worked out while the panel still covers the sheet. At that height the frozen rows are given up, and when the panel closes they come back and cover the cell
 - A way to fix it: Work out the place once more when the number of frozen rows changes.
 
-### keys-18: worth fixing
+### keys-18: worth fixing. **Done.**
 
 Where: What is said in red or appears by itself, with a screen reader
 
@@ -870,7 +870,7 @@ Where: What is said in red or appears by itself, with a screen reader
 - Why: src/puzzle/FootView.tsx (the two PenNote), src/ui/task/TaskView.tsx:81, src/ui/task/arrange.tsx:67 (MatchAnswer has no status; OrderAnswer has one)
 - A way to fix it: A box with role="status" that is always there and gets the words.
 
-### keys-19: small
+### keys-19: small. **Done.**
 
 Where: Welcome, step 1, on phones up to 371 pixels wide (many Android phones have 360), and at 400%
 
@@ -880,7 +880,7 @@ Where: Welcome, step 1, on phones up to 371 pixels wide (many Android phones hav
 - Why: src/lucite/Glass.tsx:75 (the name plate has a fixed width of 340 pixels and makes the whole form as wide)
 - A way to fix it: max-inline-size: 100% on .glass, or minmax(0, 1fr) for .welcome-in.
 
-### keys-20: small
+### keys-20: small. **Done.**
 
 Where: Matching questions after the check, and their letters
 
@@ -890,7 +890,7 @@ Where: Matching questions after the check, and their letters
 - Why: src/ui/task/arrange.tsx:67-104
 - A way to fix it: Hidden words "Wrong, should be ...", and the letters as keys for the line in turn.
 
-### keys-21: small
+### keys-21: small. **Done.**
 
 Where: Deals after "Check" or "Show me". Keyboard
 
@@ -900,7 +900,7 @@ Where: Deals after "Check" or "Show me". Keyboard
 - Why: src/ui/task/TaskView.tsx:64 (focus with preventScroll, then the verdict is scrolled to with block "nearest")
 - A way to fix it: Give the focus to the verdict (tabIndex -1), or scroll the button into view when it is outside.
 
-### keys-22: small
+### keys-22: small. **Done.**
 
 Where: Things with the same name, with a screen reader or voice control
 
@@ -910,7 +910,7 @@ Where: Things with the same name, with a screen reader or voice control
 - Why: src/ui/controls.tsx:159, src/progress/Missed.tsx:32, src/firms/forms.tsx:58
 - A way to fix it: aria-label with the name of the dial, the topic or the question in it.
 
-### keys-23: small
+### keys-23: small. **Done.**
 
 Where: Edges and colors that are too weak
 
@@ -920,7 +920,7 @@ Where: Edges and colors that are too weak
 - Why: src/ui/tokens.css:16 and 85, 121 (--rule-2); src/today/today.css (.welcome .input is white in the dark too, its placeholder is not made for that); src/practice/practice.css:31-36; src/practice/Session.tsx:45
 - A way to fix it: A darker edge for .input only, about #868c9c on white. A gap or a lower bar for wrong ones, and hidden words "right" and "wrong".
 
-### keys-24: small
+### keys-24: small. **Not changed.** Owned by `work/H4` in `src/core/check.ts`.
 
 Where: Number fields: something that is not a number
 
@@ -930,7 +930,7 @@ Where: Number fields: something that is not a number
 - Why: src/core/check.ts:85 and 181
 - A way to fix it: Say it under the field and keep the check buttons switched off until it can be read.
 
-### keys-25: small
+### keys-25: small. **Done.**
 
 Where: Practice interview after a typed answer
 
@@ -940,7 +940,7 @@ Where: Practice interview after a typed answer
 - Why: src/interview/RoomScreen.tsx:161
 - A way to fix it: Hide the key while the text box has the focus.
 
-### keys-26: small
+### keys-26: small. **Not changed.** Owned by `work/H5` in `src/deals/engine/model.ts`.
 
 Where: Deals: the trust of the owner
 

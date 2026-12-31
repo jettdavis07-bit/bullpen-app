@@ -85,6 +85,8 @@ export interface View {
   more?: (MenuItem | false | null | undefined)[];
   /** During a test: no reading of formulas, and the note is on the page already. */
   silent?: boolean;
+  /** Element id(s) that describe the sheet task for screen readers. */
+  describedBy?: string;
 }
 const NONE: readonly Drawn[] = [], NOWHERE: readonly Ref[] = [];
 
@@ -110,7 +112,7 @@ export function Frame({ desk, view }: { desk: Desk; view: View }) {
       </header>
       <div class="model-body">
         <div class="model-sheet">
-          <Sheet key={view.other ? 'other' : 'own'} book={table} label={view.other ? `${task.title}, finished` : task.title} marks={view.marks ?? NONE} wanted={view.wanted ?? NOWHERE} still={view.still || !!view.other} control={desk.control} onSelect={(r) => select({ sheet: r.sheet, row: r.top, col: r.left })} onCommand={(c) => { if (c.id === 'recalculate') view.onCheck?.(); }} />
+          <Sheet key={view.other ? 'other' : 'own'} book={table} label={view.other ? `${task.title}, finished` : task.title} marks={view.marks ?? NONE} wanted={view.wanted ?? NOWHERE} still={view.still || !!view.other} control={desk.control} describedBy={view.describedBy} onSelect={(r) => select({ sheet: r.sheet, row: r.top, col: r.left })} onCommand={(c) => { if (c.id === 'recalculate') view.onCheck?.(); }} />
           {view.cover}
         </div>
         <aside class="model-side" ref={side} aria-label="What to do">

@@ -81,7 +81,7 @@ describe('mark', () => {
     expect(say(statementsModel(), ['net_income', 2029, '=E18-E19'])).toMatch(/That is Net income, 2028E \(`E20`\), one column to the left\./);
     expect(say(statementsModel(), ['cff', 2028, '=E56+E57'])).toMatch(/The finished model reads Dividends paid, 2028E \(`E58`\) here, and yours does not\./);
     expect(say(statementsModel(), ['ebit', 2028, '=E12-E13+E14'])).toMatch(/It reads the right cells, so check the signs and the brackets\./);
-    expect(say(dcfModel(), ['price', undefined, '=C40/0'])).toMatch(/It shows #DIV\/0!\./);
+    expect(say(dcfModel(), ['price', undefined, '=C40/0'])).toMatch(/divided by zero/);
     expect(say(dcfModel(), ['ev', undefined, '=C34+C35'])).toMatch(/reads Present value of the terminal value \(`C36`\) here, and yours reads Terminal value \(`C35`\)\./);
   });
 

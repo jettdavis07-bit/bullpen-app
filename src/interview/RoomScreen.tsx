@@ -66,7 +66,7 @@ function useDraft(): (t: string) => void {
 
 function Across({ room, onEnd }: { room: Going; onEnd(): void }) {
   const now = useSource(room), voice = useSource(speaker), touch = useTouch(), phone = usePhone(), { tape, phase, paused } = now, { plan } = tape, them = CAST[plan.who], turn = tape.turns[tape.turns.length - 1];
-  const a = useAnswer(live.get().draft, useDraft()), box = useRef<HTMLTextAreaElement>(null), go1 = useRef<HTMLButtonElement>(null), calm = useRef(performance.now()), sending = useRef(false), [unheard, missed] = useState(false), typed = useRef(!a.can);
+  const a = useAnswer(live.get().draft, useDraft()), box = useRef<HTMLTextAreaElement>(null), go1 = useRef<HTMLButtonElement>(null), calm = useRef(performance.now()), sending = useRef(false), [unheard, missed] = useState(false), [inBox, setInBox] = useState(false), typed = useRef(!a.can);
   const heard = useRef({ saying: '', at: 0 }), [stuck, stick] = useState(false); // a reply can also stop halfway
   const seen = onScreen(tape.turns), theirs = turn?.item.slot === 'ask', said = tape.turns.some((t) => t.lines.some((l) => l.by === 'you')), yours = phase === 'yours' && !paused, talks = voice.state === 'speaking' || voice.state === 'starting';
 
@@ -132,10 +132,10 @@ function Across({ room, onEnd }: { room: Going; onEnd(): void }) {
           {waits && !stream && <p class="room-busy" role="status">{busyLine(plan.seed, tape.turns.length, plan.who)}<span class="btn-dots" aria-hidden="true"><i /><i /><i /></span></p>}
           {waits && (now.slow || stuck) && <div class="room-slow"><p>This is taking longer than usual.</p><Button size="s" onClick={() => room.goOn()}>Go on without it</Button></div>}
           {yours && (
-            <section class="room-you" aria-label={theirs ? 'Your question' : 'Your answer'}>
+            <section class="room-you" aria-label={theirs ? 'Your question' : 'Your answer'} onFocusIn={(e) => { if ((e.target as Element).closest?.('textarea, input')) setInBox(true); }} onFocusOut={(e) => { if ((e.target as Element).closest?.('textarea, input')) setInBox(false); }}>
               <AnswerBox a={a} label={theirs ? `Your question for ${them.first}` : 'Your answer'} onSend={() => void send()} box={box} rows={phone ? 2 : 3} />
               {unheard && !a.words && <p class="soft" role="status">Nothing was heard. Say it again, or type it.</p>}
-              <Buttons a={a} go={go1} theirs={theirs} onSend={() => void send()} onListen={listen} onAloud={() => put('', Math.max(1000, performance.now() - calm.current))} />
+              <Buttons a={a} go={go1} theirs={theirs} inBox={inBox} onSend={() => void send()} onListen={listen} onAloud={() => put('', Math.max(1000, performance.now() - calm.current))} />
               {!a.words && !a.live && (
                 <p class="room-help">
                   {voice.can && speaks() && <LinkButton onClick={() => { unhush(); room.repeat(); }}>Say it again</LinkButton>}
@@ -154,11 +154,11 @@ function Across({ room, onEnd }: { room: Going; onEnd(): void }) {
 const busyLine = (seed: number, turn: number, who: Tape['plan']['who']): string => new Rng(seed).fork(`busy${turn}`).pick(MANNER[who].busy);
 
 /** One thing to press at a time: start talking, then say that you are done. */
-function Buttons({ a, go: ref, theirs, onSend, onListen, onAloud }: { a: Answering; go: { current: HTMLButtonElement | null }; theirs: boolean; onSend(): void; onListen(): void; onAloud(): void }) {
+function Buttons({ a, go: ref, theirs, inBox, onSend, onListen, onAloud }: { a: Answering; go: { current: HTMLButtonElement | null }; theirs: boolean; inBox: boolean; onSend(): void; onListen(): void; onAloud(): void }) {
   const done = theirs ? 'Ask it' : 'That is my answer';
-  if (a.live) return <div class="room-do"><Button ref={ref} kind="main" size="l" hot="Space" onClick={onSend}>{done}</Button><Button size="l" icon="stop" onClick={onListen}>Stop listening</Button></div>;
+  if (a.live) return <div class="room-do"><Button ref={ref} kind="main" size="l" hot={inBox ? undefined : 'Space'} onClick={onSend}>{done}</Button><Button size="l" icon="stop" onClick={onListen}>Stop listening</Button></div>;
   if (a.words) return <div class="room-do"><Button ref={ref} kind="main" size="l" hot="Ctrl Enter" onClick={onSend}>{done}</Button>{a.can && <Button size="l" icon="mic" onClick={onListen}>Say more</Button>}</div>;
-  if (a.can) return <div class="room-do"><Button ref={ref} kind="main" size="l" icon="mic" hot="Space" onClick={onListen}>{theirs ? 'Ask out loud' : 'Answer out loud'}</Button></div>;
+  if (a.can) return <div class="room-do"><Button ref={ref} kind="main" size="l" icon="mic" hot={inBox ? undefined : 'Space'} onClick={onListen}>{theirs ? 'Ask out loud' : 'Answer out loud'}</Button></div>;
   return <div class="room-do"><Button ref={ref} size="l" onClick={onAloud}>I said it out loud</Button></div>;
 }
 

@@ -53,10 +53,11 @@ function Room({ first }: { first: Open }) {
   useKeys((k, e) => {
     if (k === 'Escape') { go('deals'); return true; }
     if (k !== 'Enter' || (e.target as Element).closest?.('button, a, summary, textarea, select, input:not([type=range]):not([type=radio]):not([type=checkbox])')) return;
-    // While people talk, Enter brings the next line. After that it is the button that goes on.
+    // While people talk, Enter brings the next line. After that it is the button that goes on, unless a choice or dial is open and untouched.
     const b = document.querySelector<HTMLElement>('.deal-live') ?? document.getElementById(GO);
-    b?.click();
-    return !!b;
+    if (!b || b.dataset.idle === '1') return;
+    b.click();
+    return true;
   });
   if (over || !now) return <Ending key={kept.ended?.at} o={o} onBack={back} onAgain={() => void again()} />;
 

@@ -29,7 +29,7 @@ export function MissRow({ x, m, back, named }: { x: Miss; m: Mind; back: string;
   return (
     <li class="miss">
       <div><strong>{x.item.name}</strong><p class="soft">{named && `${skill(x.item.skills[0]).name}. `}{story(x)}</p></div>
-      <div class="row"><Button size="s" onClick={() => begin({ title: 'The same one again', lines: [same(x)], back })}>The same one again</Button><Button size="s" onClick={other}>Another like it</Button></div>
+      <div class="row"><Button size="s" aria-label={`The same one again: ${x.item.name}`} onClick={() => begin({ title: 'The same one again', lines: [same(x)], back })}>The same one again</Button><Button size="s" aria-label={`Another like it: ${x.item.name}`} onClick={other}>Another like it</Button></div>
     </li>
   );
 }

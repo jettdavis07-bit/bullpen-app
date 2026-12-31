@@ -62,10 +62,12 @@ export function RecallAnswer({ task, value, onChange, verdict, onSubmit }: Answe
 }
 
 function Tick({ points, answer, said, hit, onHit, onDone, problem }: { points: KeyPoint[]; answer: string; said: string; hit: string[]; onHit(h: string[]): void; onDone(): void; problem: string }) {
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
   return (
     <div class="stack">
       {problem && <p class="soft">{problem} Mark it yourself this time.</p>}
-      <div class="model-answer"><span class="dim small">A good answer</span><Rich text={answer} /></div>
+      <div class="model-answer" ref={head} tabIndex={-1}><span class="dim small">A good answer</span><Rich text={answer} /></div>
       {said.trim() && <details class="said"><summary class="small">What you said</summary><p>{said}</p></details>}
       <fieldset class="points-tick">
         <legend class="label">What did you cover? Be strict. Nobody else sees this.</legend>

@@ -496,6 +496,13 @@
   background: var(--green-soft);
   color: var(--green);
 }
+.sort-bin:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+}
+.sort-bin.on:focus-visible {
+  outline-color: #fff;
+}
 .sort-why {
   grid-column: 1 / -1;
 }
@@ -720,15 +727,19 @@
 }
 
 @media (max-width: 639px) {
-  .task-foot {
-    position: sticky;
-    inset-block-end: 0;
-    /* Above the labels of a table and a card that is being moved. Both pass under it. */
-    z-index: 3;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
-    background: var(--paper);
-    border-block-start: 1px solid var(--rule);
+  .task-help {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+  .task-help .link {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .task-help .link:last-child {
+    margin-inline-start: auto;
   }
   .sure {
     inline-size: 100%;
@@ -741,7 +752,32 @@
     flex: 1;
     padding-inline: 6px;
   }
+}
+@media (max-width: 639px) and (min-height: 480px) {
+  .task-foot {
+    position: sticky;
+    inset-block-end: 0;
+    /* Above the labels of a table and a card that is being moved. Both pass under it. */
+    z-index: 3;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    border-block-start: 1px solid var(--rule);
+  }
   .pad-up .task-foot {
     position: static;
+  }
+}
+@media (forced-colors: active) {
+  .sort-bin.on,
+  .choice.on,
+  .sort-bin.good,
+  .sort-bin.bad {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .sort-bin.bad {
+    outline-color: Mark;
+    outline-style: dashed;
   }
 }

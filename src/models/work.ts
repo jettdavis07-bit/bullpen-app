@@ -6,11 +6,11 @@ import type { ModelRun, ModelStep, Planted } from '~/core/model';
 import { a1, Book, flex, isErr, mark, review, sameRef, score, type Check, type Finding, type Flexed, type Mark, type Ref } from '~/sheet/engine';
 
 /** What the red pen draws on a cell. The same shape the grid takes. */
-export interface Drawn { at: Ref; look: 'right' | 'wrong' | 'half' | 'circle'; say: string }
+export interface Drawn { at: Ref; look: 'right' | 'wrong' | 'half' | 'carried' | 'circle'; say: string }
 export const place = (at: Ref): string => a1(at, { sheet: true });
 /** Right, or right in itself while something above it is not. */
 export const holds = (m: Mark): boolean => m.verdict === 'right' || m.verdict === 'carried';
-const LOOKS = { right: 'right', carried: 'half', typed: 'half', wrong: 'wrong', blank: 'wrong' } as const;
+const LOOKS = { right: 'right', carried: 'carried', typed: 'half', wrong: 'wrong', blank: 'wrong' } as const;
 export const drawn = (m: Mark): Drawn => ({ at: m.at, look: LOOKS[m.verdict], say: m.say });
 
 // ------------------------------------------------------------------------------------------------ a lab
@@ -61,13 +61,20 @@ export interface Result {
   moved: Flexed | null;
 }
 /** Everything there is to say about a finished test. */
-export function handIn(book: Book, key: Book, checks: readonly Check[]): Result {
-  const marks = mark(book, key, checks), { earned, worth } = score(marks), marked = new Set(checks.map((c) => place(c.at)));
+export function handIn(book: Book, key: Book, checks: readonly Check[], o: { free?: boolean; start?: Book } = {}): Result {
+  const shared = o.free
+    ? [
+        ...checks.map((c) => c.at),
+        ...(o.start ? o.start.sheets().flatMap((s) => o.start!.cells(s).filter((c) => o.start!.isLocked(c.at)).map((c) => c.at)) : []),
+      ]
+    : undefined;
+  const opts = o.free ? { free: true, shared } : undefined;
+  const marks = mark(book, key, checks, opts), { earned, worth } = score(marks), marked = new Set(checks.map((c) => place(c.at)));
   const anything = marks.some((m) => m.verdict !== 'blank');
   return {
     marks, score: worth ? earned / worth : 0,
     circled: anything ? review(book).filter((f) => f.kind !== 'empty' && !f.cells.every((c) => marked.has(place(c)))) : [],
-    moved: marks.some((m) => m.verdict === 'right') ? flex(book, key)[0] : null,
+    moved: marks.some((m) => m.verdict === 'right') ? flex(book, key, undefined, o.free ? { free: true, shared, checks: checks.map((c) => c.at) } : undefined)[0] : null,
   };
 }
 /** Cells of a test that still have nothing in them. */

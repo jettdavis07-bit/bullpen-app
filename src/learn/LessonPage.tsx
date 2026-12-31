@@ -54,7 +54,12 @@ function Reader({ lesson }: { lesson: Lesson }) {
     el?.scrollIntoView({ block: 'start', behavior: again && !still ? 'smooth' : 'auto' });
   }, [at]);
   useKeys((k, e) => {
-    if (k === 'Escape') { back('lesson'); return true; }
+    if (k === 'Escape') {
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { el.blur(); return true; }
+      back('lesson');
+      return true;
+    }
     // While an earlier question is open again, Enter belongs to it.
     if (k !== 'Enter' || retry !== null || (e.target as Element).closest?.('button, a, summary, textarea, select, input:not([type=range])')) return;
     const b = document.getElementById(GO_ON);
