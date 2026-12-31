@@ -11,15 +11,15 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is | Brief | Status |
 |---|---|---|---|
-| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s pass and one by Codex are in, with their fixes) |
+| **R1** | Check the accounting engine for wrong finance | `docs/briefs/r1-review-statements.md` | **Open** (Claude’s pass and one by Codex are in, with their fixes). New since then: lease books hold the amounts the question prints, see `src/finance/events/leases.ts` |
 | **R2** | Answer the accounting questions blind, then compare | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R3** | The same for enterprise value and valuation | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R4** | The same for discounted cash flow and buyouts | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers `val`, `dcf`, `lbo`, `ma` and `mkts`, and goes on) |
-| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (the same topics are done) |
+| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers all twelve topics, the eight deals and the 43 models) |
+| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (all twelve topics) |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done
@@ -57,4 +57,4 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is |
 |---|---|
-| Checks | A pass through the whole app on a phone and a laptop, and whatever the reviews find |
+| R8 and R9, what they found | About 550 suggestions. Those for `acct`, `ev`, `val`, `dcf`, `lbo`, `ma`, `mkts` and `math` are in. Next are `energy`, `founder`, `fit`, `desk`, the models (`src/content/models`) and the deals (`src/deals`): please leave these files for now, or say in your report what you would change |

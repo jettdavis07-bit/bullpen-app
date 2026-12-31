@@ -51,7 +51,7 @@ You will repeat them in a real interview, so this is what most of the work went 
 
 - The answers are computed. The engine in `src/finance` that writes a question is the one that checks your answer and draws the statements.
 - About 9,800 tests run on every change. They compare the engines with cases worked out by hand, and they check what must always hold: a balance sheet balances, and sources equal uses. Every number in the written questions is worked out again by code.
-- AI reviewers that had not seen the answers worked through all of the questions from scratch, and through the drills and lessons on five of the twelve topics so far. What they found is in [docs/reviews](docs/reviews), and what is left to check is in [docs/WORK.md](docs/WORK.md).
+- AI reviewers that had not seen the answers worked through all of the questions from scratch, and then through the drills, the lessons, the models and the deals. What they found is in [docs/reviews](docs/reviews), and what is left to check is in [docs/WORK.md](docs/WORK.md).
 - No banker has gone through it yet. If you are one, an hour of your time would help a lot of students.
 
 Mistakes will still be in there. **If you find one, [please say so](https://github.com/jettdavis07-bit/bullpen-app/issues/new/choose).** Nothing helps the next student more.
