@@ -120,6 +120,15 @@ code {
   .table .r {
     padding-inline-start: 6px;
   }
+  .table.many {
+    font-size: 0.75rem;
+  }
+  .table.many thead th {
+    font-size: 0.6875rem;
+  }
+  .table.many .r {
+    padding-inline-start: 4px;
+  }
 }
 
 /* Glossary words */

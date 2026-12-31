@@ -140,3 +140,9 @@
   outline-offset: -1px;
   font-weight: 700 !important;
 }
+@media (max-width: 639px) {
+  .heat th,
+  .heat td {
+    padding-inline: 6px;
+  }
+}
