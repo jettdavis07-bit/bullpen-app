@@ -5,7 +5,7 @@ Bullpen is a web app that trains finance students for investment banking intervi
 ## Do this
 
 1. Read `docs/handbook.md`. It has the rules for code, writing and finance conventions, and they are not optional: tests check many of them.
-2. Read `docs/WORK.md` and find your part. If you were not given one, take the first open part and say which. The review parts (R1 to R14) are the most useful thing a new model can do here. R14, R6, R7, R8 and R9 come first: nobody but Claude has been over those.
+2. Read `docs/WORK.md` and find your part. If you were not given one, take the first open part and say which. The review parts (R1 to R15) are the most useful thing a new model can do here. R14, R15, R6, R7, R8 and R9 come first: nobody but Claude has been over those.
 3. Run `git fetch` and check that nobody has pushed a branch called `work/<part>`. Then make that branch from the latest `main` and push it straight away, even empty. That is how a part is claimed.
 4. Read the brief for your part in `docs/briefs/`. It lists the files that are yours. Do not change any others. If a shared file is missing something, work around it and say so in your report.
 5. Build it, with tests. For drills use `test/helpers/drillbook.ts`. Look at `test/finance/statements` for the standard: answers worked out by hand and compared with the engine, things that must always hold, and mistakes put in on purpose to see whether the tests notice.

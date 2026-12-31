@@ -15,13 +15,15 @@ import { anyMove, byId, MANDATES, through } from './play';
 
 const specs: readonly Spec[] = [...(MANDATES as readonly Spec[]), ...[1, 2, 3, 6, 7, 9].map((n) => engine.fresh(n) as Spec)];
 const words = (s: Scene): string[] => [...s.lines.map((l) => plain(l.text)), ...(s.ask.kind === 'choose' ? [s.ask.prompt, ...s.ask.options.flatMap((o) => [o.label, o.note ?? ''])] : s.ask.kind === 'task' ? [s.ask.task.prompt] : [])].map((t) => plain(t));
+/** One test for each deal: together they take longer than one test may. */
+const each: [string, Spec][] = specs.map((s) => [s.id, s]);
 const real = (s: State): string[] => s.suits.filter((x) => x.limit > 0).map((x) => x.id);
 
 describe('with one or two buyers left', () => {
-  it('nobody speaks of several letters, bids or lenders when there is one', () => {
+  it.each(each)('nobody speaks of several letters, bids or lenders when there is one: %s', (_, spec) => {
     // Words that only fit when there are two or more.
     const several = /\b(both of them|all of them|each of them|every letter|the letters|their letters|one of the buyers|every buyer|two of them|three of them|the others|highest one|which one|one of these|them all)\b/i, fine = /which one stays|One of them talks|Both of them, with Dana|before all the others|opinions here|do not discuss|Ask the best two/, found = new Set<string>();
-    for (const spec of specs) for (let i = 0; i < 12; i++) through(spec, 50 + i, { 'buyers.list': (s) => new Rng(i).shuffle(real(s)).slice(0, 2), 'bids.invite': (s) => [inState(s, 'bidding')[0].id] }, (scene, s) => {
+    for (let i = 0; i < 12; i++) through(spec, 50 + i, { 'buyers.list': (s) => new Rng(i).shuffle(real(s)).slice(0, 2), 'bids.invite': (s) => [inState(s, 'bidding')[0].id] }, (scene, s) => {
       const left = scene.id === 'final.pick' ? onTable(s).length : { bids: inState(s, 'bidding').length, meetings: inState(s, 'visiting').length, final: inState(s, 'final').length }[scene.stage as 'bids' | 'meetings' | 'final'];
       if (left === 1 && scene.id !== 'final.kitchen') for (const t of words(scene)) if (several.test(t) && !fine.test(t)) found.add(`${spec.id} ${scene.id}: ${t}`);
     });
@@ -58,23 +60,21 @@ describe('with one or two buyers left', () => {
 });
 
 describe('what nobody can know yet', () => {
-  it('stays unsaid when the bank said nothing, until somebody finds it', () => {
-    const found = new Set<string>(); let looked = 0;
-    for (const spec of specs) {
-      const { snag } = spec, bare = snag.name.toLowerCase().replace(/^the /, ''), until = snag.shows === 'close' ? 'close.retrade' : 'meet.found', order = ['bids', 'meetings', 'final', 'close'];
-      for (let i = 0; i < 8; i++) {
-        let out = false;
-        through(spec, 200 + i, { 'papers.snag': ['never'] }, (scene, s) => {
-          if (scene.id === until || (snag.shows === 'meetings' && s.notes.over !== undefined)) out = true;
-          if (out || !order.includes(scene.stage)) return;
-          looked++;
-          // The old plant is on the owner’s own list too, for the severance.
-          for (const t of words(scene)) if (t.toLowerCase().replace('severance from the old plant', '').includes(bare)) found.add(`${spec.id} ${scene.id}: ${t}`);
-          if (scene.id === 'meet.price' && scene.ask.kind === 'task' && JSON.stringify(scene.ask.task).toLowerCase().includes(bare)) found.add(`${spec.id} ${scene.id} task`);
-        });
-      }
+  it.each(each)('stays unsaid when the bank said nothing, until somebody finds it: %s', (_, spec) => {
+    const found = new Set<string>(), { snag } = spec, bare = snag.name.toLowerCase().replace(/^the /, ''), until = snag.shows === 'close' ? 'close.retrade' : 'meet.found', order = ['bids', 'meetings', 'final', 'close']; let looked = 0;
+    for (let i = 0; i < 8; i++) {
+      let out = false;
+      through(spec, 200 + i, { 'papers.snag': ['never'] }, (scene, s) => {
+        if (scene.id === until || (snag.shows === 'meetings' && s.notes.over !== undefined)) out = true;
+        if (out || !order.includes(scene.stage)) return;
+        looked++;
+        // The old plant is on the owner’s own list too, for the severance.
+        for (const t of words(scene)) if (t.toLowerCase().replace('severance from the old plant', '').includes(bare)) found.add(`${scene.id}: ${t}`);
+        if (scene.id === 'meet.price' && scene.ask.kind === 'task' && JSON.stringify(scene.ask.task).toLowerCase().includes(bare)) found.add(`${scene.id} task`);
+      });
     }
-    expect([...found]).toEqual([]); expect(looked).toBeGreaterThan(200);
+    // Two scenes at the very least, each time it is played.
+    expect([...found]).toEqual([]); expect(looked).toBeGreaterThanOrEqual(16);
   });
   it('the findings are what buyers know, and only what lowers EBITDA for good is multiplied', () => {
     const at = (id: string, spoke: State['spoke'], conceded: number): State => { const s = begin(byId(id) as Spec, true); s.spoke = spoke; s.conceded = conceded; return s; };
