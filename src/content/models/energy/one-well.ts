@@ -63,7 +63,7 @@ export function build(w: Well): Written {
       row('pv', 'Present value', '=cash*factor', { past: '=cash*factor' }),
       cell('tail', 'Years after 2031, counted in years like 2031', '=(1-later)/(rate+later)', { style: 'number', unit: '' }),
       cell('after', 'Present value of the years after 2031', '=last(pv)*tail'),
-      cell('npv', 'What the well is worth to you today, less what it cost', '=SUM(all(pv))+after', 'total'),
+      cell('npv', 'What the well is worth to you today, less its cost', '=SUM(all(pv))+after', 'total'),
       section('How low can oil go?'),
       cell('dollar', 'What $1 more on every barrel is worth', '=(SUMPRODUCT(ahead(yours),ahead(factor))+last(yours)*last(factor)*tail)*(1-ptax)/1000', { style: 'number', num: '#,##0.000_)' }),
       cell('even', 'Oil price at which the well only just pays', '=oil-npv/dollar', 'total price'),

@@ -101,6 +101,16 @@ code {
   .table .r + :not(.r) {
     padding-inline-start: var(--s3);
   }
+  /* Six columns or more: a little smaller and closer together, so that the last one is on the page too. */
+  .table.many {
+    font-size: var(--t-xs);
+  }
+  .table.many thead th {
+    font-size: 0.75rem;
+  }
+  .table.many .r {
+    padding-inline-start: 6px;
+  }
 }
 
 /* Glossary words */

@@ -52,7 +52,7 @@ export function build(o: Offer): Written {
       cell('eps', 'Earnings per share after the deal', '=together/shares', eps),
       cell('change', 'Higher or lower than without it', '=eps/at(alone,buyer)-1', { style: 'total percent', num: '0.0%_);(0.0%)' }),
       section('What it takes, and who owns it'),
-      cell('needed', 'Synergies before tax that keep earnings per share where they were', '=(at(alone,buyer)*shares-together)/(1-tax)+synergies'),
+      cell('needed', 'Synergies before tax that keep EPS where it was', '=(at(alone,buyer)*shares-together)/(1-tax)+synergies'),
       cell('owned', 'Share of the company the target’s owners get', '=issued/shares', 'percent'),
       sensitivity('grid', 'Change in earnings per share: premium down, paid in shares across', { of: 'change', across: ['in_stock', [0, 0.2, 0.4, 0.6, 0.8]], down: ['premium', [0.2, 0.3, 0.4]] }),
     ], { title: 'Kestrelwood buys Pinch & Fold', subtitle: '$ and shares in millions, except per share' })],

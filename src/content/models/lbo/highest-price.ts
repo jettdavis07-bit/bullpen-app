@@ -25,7 +25,7 @@ export function build(b: Bid): Written {
       row('ebitda', 'EBITDA', b.ebitda.slice(1), { past: [b.ebitda[0]] }),
       row('spare', 'Cash that pays back debt, after interest and tax', b.spare),
       cell('turns', 'What lenders give us, times EBITDA of 2026', b.turns, { style: 'multiple', num: '0.00"x"_)' }),
-      cell('min_cash', 'Cash the company needs, on the first day and the last', b.cash),
+      cell('min_cash', 'Cash the company needs, first day and last', b.cash),
       cell('fee', 'Fees, share of the price', b.fee, 'percent'),
       cell('exit', 'Multiple when we sell in 2031', b.exit, 'multiple'),
       cell('target', 'Return a year our investors want', b.target, 'percent'),

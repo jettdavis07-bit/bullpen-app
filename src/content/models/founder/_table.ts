@@ -21,7 +21,7 @@ export function build(c: Company, name: string): Written {
       cell('cap', 'Its cap, after the money', c.cap),
       cell('raise', 'The new investor brings', c.raise),
       cell('pre', 'The company is worth, before that money', c.pre),
-      cell('target', 'Pool the new investor wants, part of the company after the round', c.target, 'percent'),
+      cell('target', 'Pool the new investor wants after the round', c.target, 'percent'),
       section('What that means in parts'),
       cell('safe_part', 'The SAFE turns into this part, before the round', '=amount/cap', 'percent'),
       cell('post', 'The company is worth, after the money', '=pre+raise', 'total'),

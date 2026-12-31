@@ -6,6 +6,9 @@ import type { Shape } from './shape';
 /** The rows and columns to draw, and which corner of the sheet the pane starts at. */
 export interface Pane { rows: readonly number[]; left: number; right: number }
 
+/** Rows are this high where fingers do the pointing. Words that would be cut off get a second line there, because a phone has no room for a wider column. */
+const TWO_LINES = 36;
+
 const side = (c: Drawn): 'left' | 'center' | 'right' => c.look.align ?? (typeof c.value === 'number' ? 'right' : typeof c.value === 'boolean' || isErr(c.value) ? 'center' : 'left');
 
 /** A number format leaves room for a closing bracket after a positive number, so that the digits line up. A real bracket nobody sees is exactly as wide. */
@@ -25,12 +28,13 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
   return rows.map((row) => {
     const cells = byRow.get(row), y = shape.rowY(row), full = shape.rowH(row);
     if (!cells) return <div key={row} />;
-    const out: JSX.Element[] = [];
+    const out: JSX.Element[] = [], roomy = high >= TWO_LINES;
     let real = false; // a row is one for whoever listens only when it has a cell of its own here
     for (const [col, c] of cells) {
       let x = shape.colX(col), w = shape.colW(col);
       if (!w) continue;
       const { look } = c, text = formulas ? book.typed({ sheet, row, col }) : c.text, where = formulas ? (look.align ?? 'left') : side(c), inside = col >= left && col <= right, wraps = !!look.wrap && full > high;
+      let two = false;
       if (!wraps && (typeof c.value === 'string' || formulas)) {
         // Words run on over the empty cells next to them, as in Excel.
         const need = measure(text, !!look.bold) * digit + pad * 2 + (look.indent ?? 0) * 10;
@@ -38,14 +42,15 @@ export function drawCells(book: Book, sheet: string, shape: Shape, pane: Pane, m
         if (where !== 'right') while (w < need && b - col < 24 && free(cells, b + 1)) { b++; w += shape.colW(b); }
         if (where !== 'left') while (w < need && a > 0 && col - a < 24 && free(cells, a - 1)) { a--; x -= shape.colW(a); w += shape.colW(a); }
         if (!inside && (b < left || a > right || !text)) continue;
+        two = roomy && need > w && !formulas;
       } else if (!inside) continue;
       const ink = c.ink ?? look.ink;
       real ||= inside;
       out.push(
         <div key={col} role={inside ? 'gridcell' : undefined} aria-colindex={inside ? col + 1 : undefined} aria-hidden={inside ? undefined : true} data-at={inside ? `${colName(col)}${row + 1}` : undefined}
-          class={`sh-c sh-${where}${ink ? ` ink-${ink}` : ''}${look.bold ? ' is-bold' : ''}${look.italic ? ' is-italic' : ''}${look.underline ? ' is-under' : ''}${c.split !== undefined && !formulas ? ' is-split' : ''}${text.startsWith('##') ? ' is-tight' : ''}${w > shape.colW(col) ? ' is-over' : ''}${wraps ? ' is-wrap' : ''}`}
+          class={`sh-c sh-${where}${ink ? ` ink-${ink}` : ''}${look.bold ? ' is-bold' : ''}${look.italic ? ' is-italic' : ''}${look.underline ? ' is-under' : ''}${c.split !== undefined && !formulas ? ' is-split' : ''}${text.startsWith('##') ? ' is-tight' : ''}${w > shape.colW(col) ? ' is-over' : ''}${wraps ? ' is-wrap' : ''}${two ? ' is-two' : ''}`}
           style={{ left: `${x}px`, top: `${wraps ? y : y + full - high}px`, inlineSize: `${w}px`, blockSize: `${wraps ? full : high}px`, ...(wraps && { lineHeight: `${shape.line}px` }), ...(look.indent && { [where === 'right' ? 'paddingRight' : 'paddingLeft']: `${pad + look.indent * 10}px` }) }}>
-          {formulas ? text : words(c)}
+          {two ? <span>{text}</span> : formulas ? text : words(c)}
         </div>,
       );
       if (inside && (look.fill || look.top || look.bottom || look.box)) {

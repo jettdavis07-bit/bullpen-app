@@ -47,6 +47,21 @@ export function holds(models: readonly ModelTask[]): void {
       }
     });
 
+    it('has room for every label', () => {
+      const cut: string[] = [];
+      for (const { seed, run } of runs.slice(0, 2)) {
+        const key = new Book(run.key), room = (s: string, col: number) => key.layout(s).widths?.[a1({ sheet: s, row: 0, col }).replace(/\d+/, '')] ?? 8.43, filled = (at: Ref) => { const v = key.value(at); return v !== null && v !== ''; };
+        for (const s of key.sheets()) for (const c of key.cells(s)) {
+          if (typeof c.value !== 'string' || key.look(c.at).wrap) continue;
+          // Words run on over empty cells to the right, as in Excel. A letter is on average a little narrower than a digit, which is what widths count.
+          let has = room(s, c.at.col);
+          for (let col = c.at.col + 1; col < c.at.col + 12 && !filled({ ...c.at, col }); col++) has += room(s, col);
+          if (c.value.length * 0.83 + (key.look(c.at).indent ?? 0) * 1.4 > has) cut.push(`${seed}: ${at(c.at)} "${c.value}" has room for about ${Math.floor(has / 0.83)} letters`);
+        }
+      }
+      expect(cut).toEqual([]);
+    });
+
     it('starts with the same page, less what is to be done', () => {
       for (const { seed, run } of runs) {
         const key = typed(run.key), start = typed(run.start), planted = new Map((run.planted ?? []).map((p) => [at(p.at), p])), blank = new Set(run.checks.map((c) => at(c.at)));

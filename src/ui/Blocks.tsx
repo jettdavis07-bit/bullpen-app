@@ -49,14 +49,17 @@ export function onTheRight(b: Extract<Block, { type: 'table' }>): boolean[] {
   });
 }
 
+/** A heading such as “EV/EBITDA” may go on after its slash on the next line. Without that the last column of a wide table is off a phone. */
+const heading = (text: string) => text.split('/').flatMap((part, i, all) => [part + (i < all.length - 1 ? '/' : ''), ...(i < all.length - 1 ? [<wbr key={i} />] : [])]);
+
 export function Table({ b }: { b: Extract<Block, { type: 'table' }> }) {
   const right = onTheRight(b);
   return (
     <figure class="stack" style={{ '--gap': '6px' }}>
       {b.title && <figcaption class="facts-title">{b.title}</figcaption>}
       <div class="table-scroll" tabIndex={0} role="group" aria-label={b.title ?? 'Table'}>
-        <table class="table">
-          {b.head && <thead><tr>{b.head.map((h, i) => <th key={i} scope="col" class={right[i] ? 'r' : undefined}>{h}</th>)}</tr></thead>}
+        <table class={`table${right.length > 5 ? ' many' : ''}`}>
+          {b.head && <thead><tr>{b.head.map((h, i) => <th key={i} scope="col" class={right[i] ? 'r' : undefined}>{heading(h)}</th>)}</tr></thead>}
           <tbody>
             {b.rows.map((r, i) => (
               <tr key={i} class={b.totals?.includes(i) ? 'total' : undefined}>

@@ -48,7 +48,7 @@ export function build(s: Shop): Written {
       row('so_far', 'So far, after what it cost', ['=brings-cost', ...MONTHS.slice(1).map(() => '=prev(so_far)+brings')], usd),
       section('What growing costs'),
       cell('slow', 'Months to earn the cost back, counting those who leave', '=LN(1-cost*leaves/each)/LN(1-leaves)', { style: 'number', unit: '' }),
-      cell('deepest', 'Cash one month’s new customers cost before they bring any', '=won*cost', { style: 'whole', unit: '$' }),
+      cell('deepest', 'What one month’s new customers cost up front', '=won*cost', { style: 'whole', unit: '$' }),
       cell('after_eight', 'What they have brought after eight months, less that', '=won*last(so_far)', { style: 'whole', unit: '$' }),
     ], { title: 'Coil & Cove: does a customer pay back?', subtitle: 'In dollars, for a hair care box that people get every month' })],
   });

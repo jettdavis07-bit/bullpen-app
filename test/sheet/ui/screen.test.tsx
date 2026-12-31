@@ -29,6 +29,16 @@ describe('the spreadsheet on a page', () => {
     expect(grid.querySelector('[data-at=C2]')?.getAttribute('aria-colindex')).toBe('3');
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Model');
   });
+  it('gives a label that would be cut off a second line where fingers do the pointing, and only there', () => {
+    const long = { A1: 'Production and property tax', B1: 7, A2: 'Costs', B2: 60, A3: 'Words that run on over the empty cell next to them' }, make = () => new Book({ v: 1, sheets: [sheetOf('Model', long)] });
+    const two = (c: Element) => [...c.querySelectorAll('.is-two')].map((e) => e.textContent);
+    expect(two(open({ book: make() }).container)).toEqual([]);
+    cleanup();
+    const real = window.matchMedia;
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('coarse'), media: q, addEventListener: () => {}, removeEventListener: () => {} }));
+    onTestFinished(() => { vi.stubGlobal('matchMedia', real); });
+    expect(two(open({ book: make() }).container)).toEqual([long.A1]);
+  });
   it('has one place that Tab can reach in the grid', () => { const { container } = open(); expect([...container.querySelectorAll<HTMLElement>('.sh-grid [tabindex], .sh-grid textarea, .sh-grid button')].filter((e) => e.tabIndex >= 0).map((e) => e.tagName)).toEqual(['TEXTAREA']); });
   it('types into the active cell and tells what was done', () => {
     const told: string[] = [], chosen: string[] = [], { type, key, book, name } = open({ onCommand: (c) => told.push(`${c.id} ${c.by} ${a1(c.range)}`), onSelect: (r) => chosen.push(a1(r)) });

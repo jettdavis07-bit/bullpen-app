@@ -25,7 +25,7 @@ export function build(p: Purchase): Written {
       section('What the buyer pays, and what it finds'),
       cell('price', 'Price for all the shares', p.price),
       cell('borrowed', 'Part of it that is borrowed, and the rest is cash', p.borrowed),
-      cell('names', 'Customer lists and technology that stood on nobody’s books', p.names),
+      cell('names', 'Customer lists and technology, on nobody’s books yet', p.names),
       cell('life', 'Years they are written off over', p.life, { style: 'switch', unit: '' }),
       cell('up', 'Buildings and machines, above their book value', p.up),
       cell('up_years', 'Years that part is written off over', p.years, { style: 'switch', unit: '' }),
