@@ -4,6 +4,8 @@ Bullpen is a web app that trains finance students for investment banking intervi
 
 ## Do this
 
+If you were asked to carry on with the project, read `docs/HANDOFF.md` first: it has the plan.
+
 1. Read `docs/handbook.md`. It has the rules for code, writing and finance conventions, and they are not optional: tests check many of them.
 2. Read `docs/WORK.md` and find your part. If you were not given one, take the first open part and say which. The review parts (R1 to R15) are the most useful thing a new model can do here. R14, R15, R6, R7, R8 and R9 come first: nobody but Claude has been over those.
 3. Run `git fetch` and check that nobody has pushed a branch called `work/<part>`. Then make that branch from the latest `main` and push it straight away, even empty. That is how a part is claimed.

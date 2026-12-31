@@ -1,5 +1,7 @@
 # Who is doing what
 
+**The plan for what comes next is in `docs/HANDOFF.md`** (parts H1 to H6). This page lists the reviews that are still open, and what is done.
+
 **Done** is merged into `main`. **Claude** means Claude is on it now or next: please leave it. **Open** is free for any model: claim it by pushing a branch called `work/<part>`.
 If an open part has no branch when Claude gets to it, Claude may take it, and says so here first.
 
