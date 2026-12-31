@@ -40,6 +40,18 @@ describe('by hand', () => {
     wellWritten(c.steps);
     wellWritten(A.ceilingTest({ book: 2000, value: 2400, unproved: 100 }).steps);
   });
+  it('a pool whose reserves are worth less than the tax basis', () => {
+    // On paper: 3,000 - 25% * 500 = 2,875 against a ceiling of 500, a gap of 2,375. Only $125m of deferred tax can come off, so 2,500 is written off and 500 is left, which is what the barrels are worth.
+    const low = A.ceilingTest({ book: 3000, value: 500, basis: 2500 });
+    expect(low).toMatchObject({ netBook: 2875, ceiling: 500, excess: 2375, writeDown: 2500, deferredTax: 125, netIncome: -2375 });
+    // 2,850 against 2,000 is 850, and 850 / 0.75 = 1,133 would need $283m of deferred tax. There is 150.
+    hand('with some deferred tax', A.ceilingTest({ book: 3000, value: 2000, basis: 2400 }).writeDown, 1000);
+    // The return can deduct more than the books show, so there is no deferred tax on either side.
+    expect(A.ceilingTest({ book: 3000, value: 2400, basis: 3500 })).toMatchObject({ writeDown: 600, deferredTax: 0 });
+    // Whatever goes in, what is left on the books is the value of the barrels.
+    expect(many('left', 100, (rng) => { const book = rng.float(500, 4000), value = rng.float(0, 4000), basis = rng.float(0, 5000), c = A.ceilingTest({ book, value, basis, tax: rng.float(0, 0.4) }); return near(c.writeDown, Math.max(0, book - value), 1e-9) ? [] : [`${book} ${value} ${basis}: ${c.writeDown}`]; })).toEqual([]);
+    for (const x of [low, A.ceilingTest({ book: 3000, value: 2400, basis: 3500 }), A.ceilingTest({ book: 3000, value: 2400, tax: 0 }), A.ceilingTest({ book: 3000, value: 3000, unproved: 10, basis: 3200 })]) wellWritten(x.steps);
+  });
   it('the SEC staff’s own example (Staff Accounting Bulletin topic 12)', () => {
     const c = A.ceilingTest({ book: 400_000, bookTax: 47_600, value: 272_000, unproved: 55_000 + 49_000, ceilingTax: 30_960, tax: 0.46 });
     hand('book after deferred tax', c.netBook, 352_400);
@@ -100,5 +112,12 @@ describe('what always holds', () => {
     expect(many('ceiling', 60, (rng) => { const b = rng.float(100, 2000), v = rng.float(100, 2000), t = rng.float(0, 0.4), c = A.ceilingTest({ book: b, value: v, tax: t }); return [...(near(c.writeDown, Math.max(0, b - v), 1e-9) ? [] : ['write-down']), ...(near(c.netIncome, c.deferredTax - c.writeDown) ? [] : ['net income'])]; })).toEqual([]);
   });
   it('the words about each method are whole sentences', () => wellWritten(Object.values(A.METHODS).flatMap((m) => [m.dry, m.spread, m.test].map((say) => ({ label: m.name, value: 1, unit: 'num' as const, say })))));
+  it('money that is still to be spent is not charged before it is on the books', () => {
+    // $500m over 100m boe is $5 each, so 30m boe would carry $150m. The books hold $100m.
+    const d = A.depletion({ book: 100, future: 400, reserves: 100, produced: 30 });
+    expect(d).toMatchObject({ perBoe: 5, expense: 100, left: 0 });
+    wellWritten(d.steps);
+    expect(A.depletion({ book: 100, reserves: 100, produced: 100 })).toMatchObject({ expense: 100, left: 0 });
+  });
   it('inputs that make no sense get a sentence', () => { for (const f of [() => A.depletion({ book: 1, reserves: 0, produced: 0 }), () => A.depletion({ book: 1, reserves: 1, produced: 2 }), () => A.sideBySide({ wells: 1, each: 1, dry: 2, produced: [1], cash: [1] }), () => A.sideBySide({ wells: 1, each: 1, dry: 0, produced: [0.5], cash: [1] }), () => A.writeDownEffects(0), () => A.dryHoleEffects(-1), () => A.ceilingTest({ book: -1, value: 1 })]) expect(complaint(f)).not.toBe(''); });
 });

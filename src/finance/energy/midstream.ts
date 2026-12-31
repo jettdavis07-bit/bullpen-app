@@ -28,7 +28,7 @@ export function promisedVolume({ promised, shipped, fee }: Commitment): { fees: 
   return { fees, shortfall, total, steps: [
     work('Fees on what it shipped', fees, 'usd', `The customer sent ${whole(shipped)} a day.`, `${whole(shipped)} * ${ps(fee)} = ${usd(fees)}`),
     work('Paid for what it did not ship', shortfall, 'usd', missing > 0 ? `It promised ${whole(promised)} a day, so it owes the fee on the other ${whole(missing)} as well. Some contracts settle this every month and others once a year.` : 'It sent at least what it promised, so there is nothing to make up.', missing > 0 ? `(${whole(promised)} - ${whole(shipped)}) * ${ps(fee)} = ${usd(shortfall)}` : undefined),
-    work('Paid in all, each day', total, 'usd', 'Add the two. This is what the pipe can count on as long as the customer can pay.', missing > 0 ? `${usd(fees)} + ${usd(shortfall)} = ${usd(total)}` : undefined),
+    work('Paid in all, each day', total, 'usd', missing > 0 ? 'Add the two. This is what the pipe can count on as long as the customer can pay.' : shipped === promised ? 'This is what the pipe can count on as long as the customer can pay.' : promised > 0 ? `The pipe can count on ${usd(promised * fee)} of this, for the volume that was promised. The rest comes only on days when the customer sends more.` : 'Nothing was promised, so the pipe can count on none of it.', missing > 0 ? `${usd(fees)} + ${usd(shortfall)} = ${usd(total)}` : undefined),
   ] };
 }
 
@@ -37,7 +37,7 @@ export function promisedVolume({ promised, shipped, fee }: Commitment): { fees: 
 export type ContractKind = 'fee' | 'proceeds' | 'keepWhole';
 export const CONTRACTS: Record<ContractKind, { name: string; what: string; risk: string }> = {
   fee: { name: 'Fixed fee', what: 'The plant gets so much for each mcf that comes in.', risk: 'It needs the volumes and does not mind the price.' },
-  proceeds: { name: 'Percent of proceeds', what: 'The plant sells the clean gas and the liquids for the producer and keeps a share of the money.', risk: 'It moves with both prices, and it cannot fall below zero before running costs.' },
+  proceeds: { name: 'Percent of proceeds', what: 'The plant sells the clean gas and the liquids for the producer and keeps a share of the money.', risk: 'It moves with both prices. While both are above zero, it cannot lose money before its running costs.' },
   keepWhole: { name: 'Keep-whole', what: 'The plant keeps the liquids and hands the producer as much gas as came in, so it has to buy gas for what the liquids took out.', risk: 'It earns the gap between liquids and gas, and it loses money when gas costs more than the liquids bring in.' },
 };
 export interface Plant {
@@ -47,25 +47,27 @@ export interface Plant {
   gallons: number;
   /** The part of the gas, by energy, that is gone once the liquids are out. A gallon of liquids takes about 0.09 MMBtu with it. */
   shrink: number;
-  /** Dollars for each mcf of gas and for each gallon of liquids. */
+  /** Dollars for each mcf of gas and for each gallon of liquids. Gas can sell below zero where there is no room left in the pipes. */
   gas: number; liquids: number;
 }
 export interface PlantValues { /** Millions. */ inlet: number; /** Clean gas that is left, liquids, and the gas to buy back under keep-whole, all in millions of dollars. */ gas: number; liquids: number; replaced: number }
 export function plantValues(p: Plant): PlantValues {
   positive('A plant needs gas coming in.', p.inlet);
-  notBelow('Liquids and prices are zero or more.', p.gallons, p.gas, p.liquids);
+  notBelow('Liquids and their price are zero or more.', p.gallons, p.liquids);
+  need(allFinite(p.gas), 'The gas price has to be a number.');
   share('What the liquids take out of the gas is a share between 0% and 100%.', p.shrink);
   return { inlet: p.inlet, gas: p.inlet * (1 - p.shrink) * p.gas, liquids: p.inlet * p.gallons * p.liquids, replaced: p.inlet * p.shrink * p.gas };
 }
 export interface Terms { /** Dollars for each mcf. */ fee: number; /** The plant’s share of proceeds. */ keeps: number }
 /** What the plant earns under each kind of contract, before its running costs. */
 export function plantMargins(v: PlantValues, { fee, keeps }: Terms): { margins: Record<ContractKind, number>; steps: Working[] } {
-  notBelow('Gas, liquids, volume and the fee are zero or more.', v.inlet, v.gas, v.liquids, v.replaced, fee);
+  notBelow('Liquids, volume and the fee are zero or more.', v.inlet, v.liquids, fee);
+  need(allFinite(v.gas, v.replaced), 'What the gas is worth has to be a number.');
   share('What the plant keeps is a share between 0% and 100%.', keeps);
   const margins = { fee: v.inlet * fee, proceeds: keeps * (v.gas + v.liquids), keepWhole: v.liquids - v.replaced };
   return { margins, steps: [
     work('Fixed fee', margins.fee, 'usdm', CONTRACTS.fee.what, `${num(v.inlet)} * ${ps(fee)} = ${$(margins.fee)}`),
-    work('Percent of proceeds', margins.proceeds, 'usdm', CONTRACTS.proceeds.what, `${pct(keeps)} * (${$(v.gas)} + ${$(v.liquids)}) = ${$(margins.proceeds)}`),
+    work('Percent of proceeds', margins.proceeds, 'usdm', CONTRACTS.proceeds.what, `${pct(keeps)} * (${plus([v.gas, v.liquids])}) = ${$(margins.proceeds)}`),
     work('Keep-whole', margins.keepWhole, 'usdm', CONTRACTS.keepWhole.what, `${plus([v.liquids, -v.replaced])} = ${$(margins.keepWhole)}`),
   ] };
 }
@@ -80,16 +82,16 @@ export function plantMove(v: PlantValues, terms: Terms, move: { /** As fractions
 // ------------------------------------------------------------------------------------------------ from EBITDA to the owners
 
 export interface OwnersInput { ebitda: number; /** Paid in cash. */ interest: number; /** Spending that only keeps the pipes running. */ upkeep: number; /** Preferred payouts, cash tax and anything else ahead of the owners. */ ahead?: number; paidOut: number; /** Spending on new projects. */ projects?: number; debt?: number }
-/** Distributable cash flow, how many times it covers the payout, and what has to be raised for new projects. */
+/** Distributable cash flow, how many times it covers the payout, and what has to come from somewhere else: for new projects, and for a payout that is larger than the cash. */
 export function cashToOwners({ ebitda, interest, upkeep, ahead = 0, paidOut, projects = 0, debt }: OwnersInput): { distributable: number; coverage: number; retained: number; toRaise: number; leverage: number | null; table: Block; steps: Working[] } {
   positive('This needs EBITDA and a payout above zero.', ebitda, paidOut);
   notBelow('Interest, upkeep, projects and debt are zero or more.', interest, upkeep, ahead, projects, debt ?? 0);
-  const distributable = ebitda - interest - upkeep - ahead, coverage = distributable / paidOut, retained = distributable - paidOut, toRaise = Math.max(0, projects - Math.max(0, retained)), leverage = debt === undefined ? null : debt / ebitda;
+  const distributable = ebitda - interest - upkeep - ahead, coverage = distributable / paidOut, retained = distributable - paidOut, toRaise = Math.max(0, projects - retained), leverage = debt === undefined ? null : debt / ebitda;
   return { distributable, coverage, retained, toRaise, leverage, table: { type: 'table', unit: 'usdm', rows: [['EBITDA', ebitda], ['Interest', -interest], ['Upkeep', -upkeep], ...(ahead ? [['Paid ahead of the owners', -ahead] as [string, number]] : []), ['Distributable cash flow', distributable], ['Paid out', -paidOut], ['Kept', retained]], totals: [ahead ? 4 : 3, ahead ? 6 : 5] }, steps: [
     work('Distributable cash flow', distributable, 'usdm', 'Start from EBITDA and take off interest and the spending that keeps the pipes running. New projects are not in here, and that is worth saying out loud.', `${plus([ebitda, -interest, -upkeep, ...(ahead ? [-ahead] : [])])} = ${$(distributable)}`),
-    work('Coverage', coverage, 'x', coverage >= 1 ? `The payout is covered ${times(coverage)}. This cash can fall ${about(1 - 1 / coverage)}, or EBITDA ${about(retained / ebitda)}, before it is not.` : 'The company pays out more than it brings in. It has to borrow the difference, and a cut usually comes next.', `${$(distributable)} / ${$(paidOut)} = ${times(coverage)}`),
-    work(retained >= 0 ? 'Kept in the company' : 'Paid out beyond what came in', Math.abs(retained), 'usdm', retained >= 0 ? `This is ${about(retained / ebitda)} of EBITDA, and it can pay for projects or debt.` : 'This has to come from lenders or from cash on hand.', retained >= 0 ? `${plus([distributable, -paidOut])} = ${$(retained)}` : `${plus([paidOut, -distributable])} = ${$(-retained)}`),
-    ...(projects ? [work('Still to raise', toRaise, 'usdm', toRaise > 0 ? 'What it keeps does not pay for the new projects, so the rest comes from new debt or new shares.' : 'What it keeps pays for the new projects.', toRaise > 0 ? `${plus([projects, -Math.max(0, retained)])} = ${$(toRaise)}` : undefined)] : []),
+    work('Coverage', coverage, 'x', coverage > 1 ? `The payout is covered ${times(coverage)}. This cash can fall ${about(1 - 1 / coverage)}, or EBITDA ${about(retained / ebitda)}, before it is not.` : coverage === 1 ? 'The payout is covered exactly, so any bad news means that it is not.' : 'The company pays out more than it brings in. It has to borrow the difference or use up cash, and a cut usually comes next.', `${$(distributable)} / ${$(paidOut)} = ${times(coverage)}`),
+    work(retained >= 0 ? 'Kept in the company' : 'Paid out beyond what came in', Math.abs(retained), 'usdm', retained > 0 ? `This is ${about(retained / ebitda)} of EBITDA, and it can pay for projects or debt.` : retained === 0 ? 'The payout takes all of it, so nothing is left for projects or debt.' : 'This has to come from lenders or from cash on hand.', retained >= 0 ? `${plus([distributable, -paidOut])} = ${$(retained)}` : `${plus([paidOut, -distributable])} = ${$(-retained)}`),
+    ...(projects ? [work('Still to raise', toRaise, 'usdm', retained < 0 ? 'The payout already takes more than came in. That gap and the new projects both need new debt, new shares or cash on hand.' : retained === 0 ? 'It keeps nothing, so new debt or new shares pay for all of the new projects.' : toRaise > 0 ? 'What it keeps does not pay for the new projects, so the rest comes from new debt or new shares.' : 'What it keeps pays for the new projects.', toRaise > 0 && retained ? `${plus([projects, -retained])} = ${$(toRaise)}` : undefined)] : []),
     ...(leverage !== null ? [work('Debt to EBITDA', leverage, 'x', 'Lenders to pipelines watch this one first. It rises when a customer leaves, even though the debt does not move.', `${$(debt!)} / ${$(ebitda)} = ${times(leverage)}`)] : []),
   ] };
 }
@@ -105,7 +107,7 @@ export function valuePipeline({ ebitda, multiple, netDebt, paidOut, wanted }: { 
   const pays = paidOut / equity, byYield = paidOut / wanted;
   return { ev, equity, yield: pays, byYield, steps: [
     work('Enterprise value', ev, 'usdm', `Companies like it trade at ${times(multiple)} EBITDA.`, `${num(multiple)} * ${$(ebitda)} = ${$(ev)}`),
-    work('Worth to shareholders', equity, 'usdm', 'Take off net debt.', `${plus([ev, -netDebt])} = ${$(equity)}`),
+    work('Worth to shareholders', equity, 'usdm', netDebt < 0 ? 'Add the cash it holds beyond its debt.' : 'Take off net debt.', `${plus([ev, -netDebt])} = ${$(equity)}`),
     work('Payout yield', pays, 'pct', `The payout is ${about(pays)} of that value. Companies like it pay ${pct(wanted)}, so ${Math.abs(pays - wanted) < 0.0005 ? 'the two agree' : pays > wanted ? 'either the multiple is low or investors expect a cut' : 'the multiple asks investors to accept less than they get elsewhere'}.`, `${$(paidOut)} / ${$(equity)} = ${about(pays)}`),
     work('Worth on its payout', byYield, 'usdm', `Turn it around: at ${a(pct(wanted))} yield, this is what the shares would be worth together.`, `${$(paidOut)} / ${pct(wanted)} = ${$(byYield)}`),
   ] };
@@ -113,11 +115,11 @@ export function valuePipeline({ ebitda, multiple, netDebt, paidOut, wanted }: { 
 /** What a new line costs for each dollar it will earn, against what the market pays for a dollar the company earns already. */
 export function buildMultiple({ cost, ebitda, multiple }: { cost: number; /** In a full year, once it is running. */ ebitda: number; /** What the company trades at. */ multiple: number }): { built: number; worth: number; created: number; steps: Working[] } {
   positive('This needs a cost, EBITDA and a multiple above zero.', cost, ebitda, multiple);
-  const built = cost / ebitda, worth = ebitda * multiple, created = worth - cost;
+  const built = cost / ebitda, worth = ebitda * multiple, gap = worth - cost, created = Math.abs(gap) < 1e-9 ? 0 : gap;
   return { built, worth, created, steps: [
     work('Build multiple', built, 'x', 'Divide the cost by a full year of the EBITDA it will earn.', `${$(cost)} / ${$(ebitda)} = ${times(built)}`),
     work('Worth once it runs', worth, 'usdm', `The market pays ${times(multiple)} for what the company earns already.`, `${num(multiple)} * ${$(ebitda)} = ${$(worth)}`),
-    work(created >= 0 ? 'Value created' : 'Value lost', Math.abs(created), 'usdm', created >= 0 ? 'It is worth more than it costs, if the volumes show up. Ask whether customers have signed for them.' : 'It costs more than it will be worth, so the company should not build it.', created >= 0 ? `${plus([worth, -cost])} = ${$(created)}` : `${plus([cost, -worth])} = ${$(-created)}`),
+    work(created >= 0 ? 'Value created' : 'Value lost', Math.abs(created), 'usdm', created > 0 ? 'It is worth more than it costs, if the volumes show up. Ask whether customers have signed for them.' : created === 0 ? 'It is worth exactly what it costs, so building it gains nothing even if the volumes show up.' : 'It costs more than it will be worth, so the company should not build it.', created >= 0 ? `${plus([worth, -cost])} = ${$(created)}` : `${plus([cost, -worth])} = ${$(-created)}`),
   ] };
 }
 

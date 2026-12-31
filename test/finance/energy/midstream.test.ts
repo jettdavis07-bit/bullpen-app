@@ -30,6 +30,15 @@ describe('by hand', () => {
     hand('more than promised', P.promisedVolume({ promised: 100_000, shipped: 120_000, fee: 1 }).total, 120_000);
     wellWritten([...p.steps, ...P.promisedVolume({ promised: 100_000, shipped: 120_000, fee: 1 }).steps]);
   });
+  it('gas below zero, where the pipes are full', () => {
+    // The same plant as below with gas at -$1: 8m mcf of clean gas cost $8m to get rid of, and the 2m it owes under keep-whole now bring in $2m.
+    const v = P.plantValues({ inlet: 10, gallons: 5, shrink: 0.2, gas: -1, liquids: 0.8 }), m = P.plantMargins(v, { fee: 0.5, keeps: 0.1 });
+    expect(v).toEqual({ inlet: 10, gas: -8, liquids: 40, replaced: -2 });
+    hand('fee', m.margins.fee, 5);
+    hand('proceeds', m.margins.proceeds, 3.2, 1e-12); // 10% * (40 - 8)
+    hand('keep-whole', m.margins.keepWhole, 42); // 40 + 2
+    wellWritten(m.steps);
+  });
   it('a plant from its gallons', () => {
     // 10m mcf in, 5 gallons in each at $0.80, 20% shrink, gas at $4: liquids 50m gallons * 0.80 = 40, gas left 8m * 4 = 32, gas to buy back 2m * 4 = 8.
     const v = P.plantValues({ inlet: 10, gallons: 5, shrink: 0.2, gas: 4, liquids: 0.8 });
@@ -49,7 +58,9 @@ describe('by hand', () => {
     expect(c.steps[2].say).toContain('14% of EBITDA');
     const thin = P.cashToOwners({ ebitda: 300, interest: 90, upkeep: 40, ahead: 20, paidOut: 180, projects: 100 });
     hand('not covered', thin.coverage, 150 / 180, 1e-12);
-    hand('a payout that is not covered keeps nothing for projects', thin.toRaise, 100);
+    hand('a payout that is not covered leaves a hole, and the projects come on top', thin.toRaise, 130); // it pays out 180 and has 150, so 30 + 100
+    hand('a hole and no projects', P.cashToOwners({ ebitda: 300, interest: 90, upkeep: 40, ahead: 20, paidOut: 180 }).toRaise, 30);
+    hand('a large hole', P.cashToOwners({ ebitda: 500, interest: 450, upkeep: 90, paidOut: 200, projects: 90 }).toRaise, 330); // 500 - 450 - 90 is -40, less 200, less 90
     wellWritten([...c.steps, ...worn.steps, ...thin.steps, ...P.cashToOwners({ ebitda: 500, interest: 50, upkeep: 50, paidOut: 200, projects: 100 }).steps]);
   });
   it('energy.midstream-05: by a multiple, by its payout, and a new line', () => {

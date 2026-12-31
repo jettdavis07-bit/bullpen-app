@@ -5,7 +5,8 @@
  * obvious formula: a pool of cost that empties as the barrels come out, two bank accounts, cash paid out in small coins, a pipe day by day,
  * a gas plant hour by hour, and searches for the loan, the price or the revenue that makes a yearly model come out.
  *
- * What is wrong in an engine is at the end, as `it.fails`, with what is right beside it. docs/reviews/r13-claude-energy.md has the reasons.
+ * The cases at the end were mistakes when this was written. The engines have been corrected since, and the cases stay to keep it that way.
+ * The comments say what the engine said before. docs/reviews/r13-claude-energy.md has the reasons and what came of each one.
  */
 import { describe, expect, it } from 'vitest';
 import { build } from '~/core/exercise';
@@ -256,11 +257,13 @@ function myLevelized({ cost, running, output, rate, years, fuel = 0 }: { cost: n
   return search(-1e4, 1e6, (price) => worth(price) >= 0);
 }
 
-/** Year by year. The loan is sized on the first year, as the engine says it is. */
+/** Year by year, twice: once to find the year of the loan that brings in the least, and once with the loan that this year can carry. */
 function myProject(p: Renewable) {
-  let price = p.price, output = 0;
+  let price = p.price, output = 0, least = Infinity;
   for (let h = 0; h < 8760; h++) output += (p.capacity * p.factor) / 1e6;
-  const loan = p.loan ? myLoan({ cash: output * price - p.running, coverage: p.loan.coverage, rate: p.loan.rate, years: p.loan.years }) : { payment: 0, debt: 0 }, first = output;
+  for (let i = 0, made = output, paid = price; i < (p.loan?.years ?? 0); i++) { least = Math.min(least, made * paid - p.running); made -= made * (p.fades ?? 0); paid += paid * (p.rises ?? 0); }
+  if (least <= 0) return null; // no loan fits, and the engine says so
+  const loan = p.loan ? myLoan({ cash: least, coverage: p.loan.coverage, rate: p.loan.rate, years: p.loan.years }) : { payment: 0, debt: 0 }, first = output;
   const rows = Array.from({ length: p.years }, (_, i) => {
     const sales = output * price, cash = sales - p.running, credit = p.credit?.kind === 'production' && i < p.credit.years ? output * p.credit.perMwh : 0, payment = p.loan && i < p.loan.years ? loan.payment : 0;
     const row = { year: i + 1, output, sales, running: p.running, cash, credit, payment, owner: cash + credit - payment };
@@ -488,8 +491,9 @@ describe('power', () => {
   compare('renewable, every year, when the loan is smaller than the project', 200, (r) => {
     const years = r.int(1, 35), capacity = r.float(20, 500), cost = capacity * r.float(0.7, 2.2), credit = r.pick<Credit | undefined>([undefined, { kind: 'none' }, { kind: 'production', perMwh: r.float(5, 32), years: r.int(1, 12) }, { kind: 'investment', share: r.float(0, 0.5) }]);
     const x: Renewable = { capacity, factor: r.float(0.15, 0.55), price: r.float(18, 90), rises: maybe(r, 0.5, () => r.float(0, 0.03)), fades: maybe(r, 0.5, () => r.float(0, 0.01)), running: cost * r.float(0.003, 0.02), cost, years, credit, loan: maybe(r, 0.6, () => ({ rate: r.float(0.03, 0.09), years: r.int(1, years), coverage: r.float(1.1, 1.8) })) };
-    const mine = myProject(x), { levered, ...rest } = mine.says;
-    if (mine.says.equity <= 0) return null;
+    const mine = myProject(x);
+    if (!mine || mine.says.equity <= 0) return null;
+    const { levered, ...rest } = mine.says;
     const e = renewable(x);
     return [...differs(e, rest, x, 1e-5), ...(x.loan ? differs(e, { levered }, x, 1e-5) : []), ...mine.rows.flatMap((row, k) => differs(e.rows[k], row, { k, x }))];
   });
@@ -525,84 +529,86 @@ describe('the edges, by hand', () => {
 
 const said = (steps: readonly { label: string; say?: string }[], label: string): string => {
   const s = steps.find((x) => x.label === label);
-  if (!s?.say) return 'NO SUCH STEP'; // then the sentence is gone, the check passes, and `it.fails` says so
+  if (!s?.say) throw new Error(`there is no step called ${label}`);
   return s.say;
 };
 
 describe('wrong numbers', () => {
   // The tax in the ceiling stops at zero and the tax that comes off the books does not. Only $125m of deferred tax is there.
   // Treat both sides alike, either way, and the write-down is book less value: 3,000 - 500 = 2,500. The engine writes 3,166.7 off a pool of 3,000.
-  it.fails('ceilingTest writes off more than there is when reserves are worth less than the tax basis', () => expect(ceilingTest({ book: 3000, value: 500, basis: 2500 }).writeDown).toBeCloseTo(2500, 6));
-  it.fails('ceilingTest: 1,000 and not 1,133.3', () => expect(ceilingTest({ book: 3000, value: 2000, basis: 2400 }).writeDown).toBeCloseTo(1000, 6));
-  it.fails('ceilingTest: 600 and not 966.7 when the tax basis is above the books', () => expect(ceilingTest({ book: 3000, value: 2400, basis: 3500 }).writeDown).toBeCloseTo(600, 6));
+  it('ceilingTest writes off more than there is when reserves are worth less than the tax basis', () => expect(ceilingTest({ book: 3000, value: 500, basis: 2500 }).writeDown).toBeCloseTo(2500, 6));
+  it('ceilingTest: 1,000 and not 1,133.3', () => expect(ceilingTest({ book: 3000, value: 2000, basis: 2400 }).writeDown).toBeCloseTo(1000, 6));
+  it('ceilingTest: 600 and not 966.7 when the tax basis is above the books', () => expect(ceilingTest({ book: 3000, value: 2400, basis: 3500 }).writeDown).toBeCloseTo(600, 6));
 
   // The example project at $55 borrows $78.8m when $73.5m is left to pay after the credit. A lender does not put in more than there is to pay for.
-  it.fails('renewable lends more than the project costs', () => expect(renewable({ ...EXAMPLE_PROJECT, price: 55 }).equity).toBeGreaterThanOrEqual(0));
+  it('renewable lends more than the project costs', () => expect(renewable({ ...EXAMPLE_PROJECT, price: 55 }).equity).toBeGreaterThanOrEqual(0));
   // `coverage` promises "at least" 1.3x, and the loan is sized on the first year only. Output fades, and the cover ends at 1.19x.
-  it.fails('renewable does not keep the cover it promises when output fades', () => {
+  it('renewable does not keep the cover it promises when output fades', () => {
     const r = renewable(EXAMPLE_PROJECT), loan = EXAMPLE_PROJECT.loan;
-    if (!loan) return; // then there is nothing to check, and `it.fails` says so
+    if (!loan) throw new Error('the example project has a loan');
     expect(Math.min(...r.rows.slice(0, loan.years).map((y) => y.cash / y.payment))).toBeGreaterThanOrEqual(loan.coverage - 1e-9);
   });
 
   // It pays out $40m more than came in and spends $100m on projects, so $140m has to come from somewhere else. The engine says 100.
-  it.fails('cashToOwners leaves the hole in the payout out of what has to be raised', () => {
+  it('cashToOwners leaves the hole in the payout out of what has to be raised', () => {
     const x = { ebitda: 500, interest: 100, upkeep: 90, paidOut: 350, projects: 100 };
     expect(myOwners(x).outside).toBeCloseTo(140, 9);
     expect(cashToOwners(x).toRaise).toBeCloseTo(140, 9);
   });
 
   // The table shows a spread of $37.00 for 1,200 hours of 500 MW, and that is $22.2m. It says $21.0m, because $2 of other costs is taken off and shown nowhere.
-  it.fails('plantYear: gap times hours times megawatts is not what the table says it makes', () => {
+  it('plantYear: gap times hours times megawatts is not what the table says it makes', () => {
+    // Fixed with one more column, `left`, for what is there once the $2 is off as well.
     const evening = plantYear({ plant: EXAMPLE_PLANT, gas: 3, blocks: EXAMPLE_YEAR }).rows[2];
-    expect(evening.made).toBeCloseTo((evening.spread * evening.hours * EXAMPLE_PLANT.capacity) / 1e6, 6);
+    expect(evening.left).toBeCloseTo(35, 9);
+    expect(evening.made).toBeCloseTo((evening.left * evening.hours * EXAMPLE_PLANT.capacity) / 1e6, 6);
   });
 });
 
 describe('sentences that are false', () => {
   // This one can be met in the app today. Plants in several US markets are paid for being available whether or not they make power.
-  it.fails('the drill on a year of a gas plant says that it earns nothing while it is off', () => {
+  it('the drill on a year of a gas plant says that it earns nothing while it is off', () => {
     const drill = powerDrills.find((d) => d.id === 'energy.power/year');
     expect(drill && build(drill, 1).solution.rule).not.toMatch(/earns nothing in the hours it stays off/);
   });
 
   // It can count on the 100,000 that was promised. The other 30,000 comes only when the customer ships it.
-  it.fails('promisedVolume: it cannot count on volume above the promise', () => expect(said(promisedVolume({ promised: 100_000, shipped: 130_000, fee: 1 }).steps, 'Paid in all, each day')).not.toMatch(/can count on/));
+  it('promisedVolume: it cannot count on volume above the promise', () => expect(said(promisedVolume({ promised: 100_000, shipped: 130_000, fee: 1 }).steps, 'Paid in all, each day')).toMatch(/^The pipe can count on \$100,000 of this/));
 
   // The investor earns exactly 15% here, and it keeps no share afterwards.
-  it.fails('drillCo: exactly the hurdle is not above the hurdle', () => {
+  it('drillCo: exactly the hurdle is not above the hurdle', () => {
     const r = drillCo({ wells: 10, each: 10, pays: 0.8, before: 0.8, after: 0, hurdle: 0.15, cash: [60, 60, 60, 60], perYear: 1 });
     expect(r.investor.irr).toBeCloseTo(0.15, 9);
     expect(said(r.steps, 'What the investor earns')).not.toMatch(/above 15%/);
   });
   // Its share is 80% in every period, so it is 80% of the value too.
-  it.fails('drillCo: the share of the value is not higher when the share never drops', () => expect(said(drillCo({ wells: 20, each: 9, pays: 0.9, before: 0.8, after: 0.1, hurdle: 0.15, cash: [10, 10, 10], perYear: 1 }).steps, 'Share of the cash that goes to the investor')).not.toMatch(/higher than this/));
+  it('drillCo: the share of the value is not higher when the share never drops', () => expect(said(drillCo({ wells: 20, each: 9, pays: 0.9, before: 0.8, after: 0.1, hurdle: 0.15, cash: [10, 10, 10], perYear: 1 }).steps, 'Share of the cash that goes to the investor')).not.toMatch(/higher than this/));
 
   // Without dry wells and seismic work the two methods are the same in every year. With one year they are the same too.
-  it.fails('sideBySide: full cost does not show more profit early when nothing was expensed', () => expect(said(sideBySide({ wells: 10, each: 10, dry: 0, produced: [0.5, 0.3, 0.2], cash: [80, 50, 30] }).steps, 'Over the whole life')).not.toMatch(/more profit early/));
+  it('sideBySide: full cost does not show more profit early when nothing was expensed', () => expect(said(sideBySide({ wells: 10, each: 10, dry: 0, produced: [0.5, 0.3, 0.2], cash: [80, 50, 30] }).steps, 'Over the whole life')).not.toMatch(/more profit early/));
 
   // $21 of power pays for exactly $21 of gas.
-  it.fails('sparkSpread: at a tie, power does cover the fuel', () => expect(said(sparkSpread({ power: 21, gas: 3, heatRate: 7 }).steps, 'Spark spread')).not.toMatch(/does not cover the fuel/));
-  it.fails('buildMultiple: worth $900m and costing $900m is not worth more than it costs', () => expect(said(buildMultiple({ cost: 900, ebitda: 100, multiple: 9 }).steps, 'Value created')).not.toMatch(/worth more than it costs/));
-  it.fails('impairmentTest: a write-down of nothing does not cost a lot', () => expect(said(impairmentTest({ book: 1000, undiscounted: 950, fair: 1200 }).steps, 'Write-down before tax')).not.toMatch(/costs a lot/));
-  it.fails('closing: there is something to settle when the seller spent money', () => {
+  it('sparkSpread: at a tie, power does cover the fuel', () => expect(said(sparkSpread({ power: 21, gas: 3, heatRate: 7 }).steps, 'Spark spread')).not.toMatch(/does not cover the fuel/));
+  it('buildMultiple: worth $900m and costing $900m is not worth more than it costs', () => expect(said(buildMultiple({ cost: 900, ebitda: 100, multiple: 9 }).steps, 'Value created')).not.toMatch(/worth more than it costs/));
+  it('impairmentTest: a write-down of nothing does not cost a lot', () => expect(said(impairmentTest({ book: 1000, undiscounted: 950, fair: 1200 }).steps, 'Write-down before tax')).not.toMatch(/costs a lot/));
+  it('closing: there is something to settle when the seller spent money', () => {
     const r = closing({ price: 500, collected: [], spent: 8 });
     expect(r.due).toBe(508);
     expect(said(r.steps, 'Collected by the seller')).not.toMatch(/nothing to settle/);
   });
   // $87.5m a year for 0.8 years is $70.0m. The page shows $65.6m, which is nine months.
-  it.fails('regulatoryLag: nine months are not 0.8 years', () => expect(said(regulatoryLag({ rateBase: 4000, equityShare: 0.5, allowedReturn: 0.1, debtCost: 0.05, spent: 1000, life: 40, months: 9 }).steps, 'Missed while it waits')).not.toMatch(/0\.8 years/));
-  it.fails('ceilingTest: books exactly at the ceiling are not below it', () => expect(said(ceilingTest({ book: 3000, value: 3000, tax: 0 }).steps, 'Room under the ceiling')).not.toMatch(/are below the ceiling/));
-  it.fails('crossCheck: with no wells flowing there is no mistake to avoid', () => expect(said(crossCheck({ price: 450, production: 0, perFlowing: 35_000, acres: 10_000 }).steps, 'For each acre')).not.toMatch(/the mistake to avoid/));
+  it('regulatoryLag: nine months are not 0.8 years', () => expect(said(regulatoryLag({ rateBase: 4000, equityShare: 0.5, allowedReturn: 0.1, debtCost: 0.05, spent: 1000, life: 40, months: 9 }).steps, 'Missed while it waits')).not.toMatch(/0\.8 years/));
+  it('ceilingTest: books exactly at the ceiling are not below it', () => expect(said(ceilingTest({ book: 3000, value: 3000, tax: 0 }).steps, 'Room under the ceiling')).not.toMatch(/are below the ceiling/));
+  it('crossCheck: with no wells flowing there is no mistake to avoid', () => expect(said(crossCheck({ price: 450, production: 0, perFlowing: 35_000, acres: 10_000 }).steps, 'For each acre')).not.toMatch(/the mistake to avoid/));
 });
 
 describe('refused, and accepted', () => {
   // Gas in West Texas sold below zero on 42% of trading days in 2024 (EIA). A power price below zero is accepted.
-  it.fails('a gas price below zero is refused', () => expect(() => sparkSpread({ power: 20, gas: -1, heatRate: 7 })).not.toThrow());
+  it('a gas price below zero is refused', () => expect(() => sparkSpread({ power: 20, gas: -1, heatRate: 7 })).not.toThrow());
   // The payment is $11.1m a year and the cash is $10m.
-  it.fails('debtFor lends against cash that does not cover the payment', () => expect(() => debtFor({ cash: 10, coverage: 0.9, rate: 0.05, years: 10 })).toThrow());
+  it('debtFor lends against cash that does not cover the payment', () => expect(() => debtFor({ cash: 10, coverage: 0.9, rate: 0.05, years: 10 })).toThrow());
   // It pays nothing and gets 15% of the cash.
-  it.fails('drillCo takes an investor who pays nothing', () => expect(() => drillCo({ wells: 10, each: 10, pays: 0, before: 0.8, after: 0.15, hurdle: 0.12, cash: [40, 30, 30], perYear: 1 })).toThrow());
+  it('drillCo takes an investor who pays nothing', () => expect(() => drillCo({ wells: 10, each: 10, pays: 0, before: 0.8, after: 0.15, hurdle: 0.12, cash: [40, 30, 30], perYear: 1 })).toThrow());
   // $150m is charged against $100m on the books. The other $400m has not been spent.
-  it.fails('depletion takes the books below zero', () => expect(depletion({ book: 100, future: 400, reserves: 100, produced: 30 }).left).toBeGreaterThanOrEqual(0));
+  it('depletion takes the books below zero', () => expect(depletion({ book: 100, future: 400, reserves: 100, produced: 30 }).left).toBeGreaterThanOrEqual(0));
 });

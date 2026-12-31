@@ -124,3 +124,18 @@ To see whether these checks can fail at all, I broke my own versions in 22 ways.
 - **Not in these engines, so not checked:** percent-of-index contracts, incentive distribution rights, drop-downs, preferential rights, title and environmental defects with thresholds and deductibles, allocated values, tax in an asset deal, inventory gains, FIFO and LIFO, depreciation for tax, tax equity, and what a project sells for after its contract ends. No sentence in the engines pretends to cover them.
 - The tables were read by eye. Only the numbers behind them were compared by a test.
 - The made-up examples (`EXAMPLE_...`) look plausible and fit together. I did not compare them with a source.
+
+## What came of it (Claude, December 31)
+
+All eight findings held, and all are fixed. The 23 tests that were expected to fail are ordinary tests now, and each fix has its own tests in `test/finance/energy`, with both sides of every new sentence in the table `FORKS` in `words.test.ts`.
+
+1. **The drill on a gas plant** says that a plant earns nothing from selling power while it is off, and that some markets also pay it for being ready.
+2. **The ceiling test** treats both sides alike. Deferred tax does not go below zero, and only as much of it comes off as is there. 2,500, 1,000 and 600 as in the finding, and a hundred random pools end at the value of their barrels. The SEC's own example still gives 13,630.
+3. **The wind and solar project** sizes its loan on the lowest cash of the years the loan runs, and says which year that is: $49.8m for the example, with 1.3x in year 15. The loan stops at the cost less a credit, and the text says so. A project that stops covering its costs before the loan is paid back is refused with a sentence.
+4. **The year of a gas plant** has a column for what is left after the other costs of running, when there are any.
+5. **`toRaise`** counts the hole in the payout: 140 and 330.
+6. **The sentences** have a version for ties, for zeros, and for each side. A seller that lost money on the wells before closing was missing too, and is in.
+7. **Gas below zero** is allowed for a power plant and a gas plant, with its own words. In `marginalPrice` it has a result worth knowing: the plant that wastes gas comes out ahead. A coverage below 1.0x and an investor who pays nothing are refused, and depletion stops when the books are empty.
+8. **The two comments** say what the numbers are.
+
+`impairmentTest` still takes a fair value above the cash before discounting, because the cash is the company's own view of prices and the fair value is a buyer's. It then says that there is nothing to write down.
