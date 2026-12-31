@@ -1,0 +1,33 @@
+name: An answer is wrong
+description: A drill, question, lesson, model or deal says something that is not right.
+title: "Wrong answer: "
+labels: [wrong answer]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. Nothing helps the next student more. Please leave out names of real people, and anything a bank asked you to keep to yourself.
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: Copy it with its numbers. They are different every time.
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What Bullpen says
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What you think is right, and why
+      description: Your own calculation, an accounting rule or a filing all count. If you are not sure, say so and send it anyway.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it is
+      description: The topic and the name on the page, for example "Working capital, Days".

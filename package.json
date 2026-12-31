@@ -2,6 +2,8 @@
   "name": "bullpen",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/jettdavis07-bit/bullpen.git" },
   "type": "module",
   "description": "Interview training for investment banking recruits, five minutes at a time.",
   "scripts": {
@@ -11,7 +13,6 @@
     "dev": "node scripts/serve.mjs",
     "check": "node scripts/index.mjs --quiet && tsc --noEmit",
     "test": "node scripts/index.mjs --quiet && vitest run",
-    "e2e": "node test/e2e/run.mjs",
     "size": "node scripts/size.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"test/**/*.{ts,tsx,mjs}\" \"scripts/*.mjs\"",
     "verify": "node scripts/index.mjs --quiet && tsc --noEmit && vitest run"

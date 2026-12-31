@@ -22,10 +22,10 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 /** 9:05 on a Tuesday morning in New York. */
 export const NOW = Date.parse('2027-01-12T14:05:00Z');
 
-export async function open({ phone = false, dark = false, seed = {}, fake = {}, width, height, at = NOW, dist = `${root}dist`, out = `${root}.tmp/look`, extra, args = [], permissions = [] } = {}) {
+export async function open({ phone = false, dark = false, seed = {}, fake = {}, width, height, at = NOW, dist = `${root}dist`, out = `${root}.tmp/look`, extra, args = [], permissions = [], scale = 1 } = {}) {
   mkdirSync(out, { recursive: true });
   const s = await serve(0, dist), b = await chromium.launch({ args });
-  const ctx = await b.newContext({ viewport: { width: width ?? (phone ? 390 : 1280), height: height ?? (phone ? 844 : 800) }, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, timezoneId: 'America/New_York', permissions: ['clipboard-read', 'clipboard-write', ...permissions] });
+  const ctx = await b.newContext({ viewport: { width: width ?? (phone ? 390 : 1280), height: height ?? (phone ? 844 : 800) }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, timezoneId: 'America/New_York', permissions: ['clipboard-read', 'clipboard-write', ...permissions] });
   const page = await ctx.newPage(), problems = [], tag = (dark ? 'd' : 'l') + (phone ? 'p' : 'w');
   const trouble = (kind, words) => { problems.push(words); console.log(`[${kind}]`, words.slice(0, 400)); };
   await page.clock.install({ time: at });

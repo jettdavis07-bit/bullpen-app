@@ -18,8 +18,8 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude: next) |
-| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude: next) |
+| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers `val`, `dcf`, `lbo`, `ma` and `mkts`, and goes on) |
+| **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (the same topics are done) |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done

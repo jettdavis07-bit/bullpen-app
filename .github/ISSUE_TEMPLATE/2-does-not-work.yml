@@ -1,0 +1,31 @@
+name: Something does not work
+description: A button does nothing, a page looks wrong, or the app stops.
+title: "Does not work: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: One step after the other, so that somebody else can do the same. A picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: device
+    attributes:
+      label: Your browser and device
+      placeholder: Chrome on Windows 11, Safari on an iPhone
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you run Bullpen?
+      options:
+        - On my own computer, with npm run dev
+        - As a page in Claude
+        - Another way

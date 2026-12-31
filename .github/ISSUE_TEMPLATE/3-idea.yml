@@ -1,0 +1,16 @@
+name: An idea
+description: Something Bullpen should teach or do.
+title: "Idea: "
+labels: [idea]
+body:
+  - type: textarea
+    id: trouble
+    attributes:
+      label: What are you trying to do, and what is in the way?
+      description: This helps more than the solution, because there may be several.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
