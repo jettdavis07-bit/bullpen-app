@@ -1,5 +1,5 @@
 /** What every question the app can ask is checked for. */
-import { check, perfect, type Response } from '~/core/check';
+import { apart, check, perfect, type Response } from '~/core/check';
 import type { Block, Draft } from '~/core/exercise';
 import { fmt } from '~/core/fmt';
 import { text } from '~/core/rich';
@@ -61,7 +61,7 @@ export function taskProblems(t: Draft, at = 'task'): string[] {
       if (!t.fields.length || new Set(t.fields.map((f) => f.id)).size !== t.fields.length) out.push(`${at}: fields missing or repeated`);
       for (const f of t.fields) {
         if (!finite(f.answer)) out.push(`${at}: ${f.id} has no finite answer`);
-        for (const tr of f.traps ?? []) { out.push(...problems(tr.note, `${at} trap`)); if ([fmt(tr.value, f.unit, { decimals: f.decimals }), f.unit === 'pct' ? `${tr.value * 100}%` : String(tr.value)].every((typed) => check({ ...t, fields: [f] }, { kind: 'number', values: { [f.id]: typed } }).right)) out.push(`${at}: trap ${tr.value} on ${f.id} is close enough to be right (${f.answer})`); }
+        for (const tr of f.traps ?? []) { out.push(...problems(tr.note, `${at} trap`)); if (!apart(tr.value, f.answer, f.unit, f.within, f.decimals) || [fmt(tr.value, f.unit, { decimals: f.decimals }), f.unit === 'pct' ? `${tr.value * 100}%` : String(tr.value)].every((typed) => check({ ...t, fields: [f] }, { kind: 'number', values: { [f.id]: typed } }).right)) out.push(`${at}: trap ${tr.value} on ${f.id} is close enough to be right (${f.answer})`); }
       }
       break;
     case 'choice': {
