@@ -24,7 +24,9 @@ export interface Borrower {
   workingCapital?: number;
   /** Tax paid in cash. Left out: `taxRate` on EBITDA less depreciation and interest, and never below zero. */
   tax?: number;
+  /** The same as `capex` unless you say, as if things wore out as fast as they are bought. */
   depreciation?: number;
+  /** 25% unless you say. */
   taxRate?: number;
   /** What has to be repaid this year. */
   repayments?: number;

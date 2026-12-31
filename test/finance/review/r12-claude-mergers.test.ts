@@ -1,7 +1,8 @@
 /**
  * A blind check of `merger`, `ppa`, `takeover` and `field`. Everything is worked out again here from the rules, by another road than the engines take: both companies’
  * income statements before and after a deal, a set of books next to a tax return, journal entries for the opening balance sheet, and a walk along the line for the football field.
- * Mistakes are in the last block as `it.fails`, each with what is right. `docs/reviews/r12-claude-mergers.md` has them in full.
+ * The last block has the mistakes that were found, each with what is right. They were `it.fails` until the engines were put right. `docs/reviews/r12-claude-mergers.md` has them in full.
+ * This file’s own purchase model was wrong in the same place as the engine: it left out the deductions behind old deferred tax. They were added to both.
  */
 import { describe, expect, it } from 'vitest';
 import { footballField, type Method } from '~/finance/field';
@@ -207,7 +208,7 @@ describe('mergers: both income statements before and after', () => {
         c.same(`share of ${row.metric}`, row.share, share, d);
         if (d.target.price === undefined) { c.same('no market value, no fair share', row.fair, levered ? share : null, d); continue; }
         const theirs = d.target.price * d.target.shares, owes = (s: MergerInput['target']): number => (s.debt ?? 0) - (s.cash ?? 0), fair = levered ? share : (share * (mine + theirs + owes(d.buyer) + owes(d.target)) - owes(d.target)) / (mine + theirs);
-        if (fair >= 0 && fair <= 1) c.same(`fair part by ${row.metric}`, row.fair, fair, d); // outside that see the last block
+        c.same(`fair part by ${row.metric}`, row.fair, Math.min(1, Math.max(0, fair)), d); // nobody gets less than nothing
       }
     }
     expect(c.wrong).toEqual([]);
@@ -250,11 +251,13 @@ function kept(p: PurchaseInput) {
   let low = -1e6, high = 1e6;
   for (let i = 0; i < 90; i++) { const guess = (low + high) / 2; if (named - deferred + guess > paid) high = guess; else low = guess; }
   let books = up, onReturn = up - missing, goodwillGone = 0;
+  // What the old tax return had used up already, or still had: the deductions behind old deferred tax that goes
+  const again = shares || !t ? 0 : (p.oldDeferredTax ?? 0) / t;
   const after = Array.from({ length: 60 }, (_, i) => {
     const y = i + 1, cogs = offInYear(inventory, 1, y), depreciation = offInYear(ppe, ppeYears, y), amortization = offInYear(intangibles, years, y);
     const things = shares ? 0 : offInYear(tax.inventory, 1, y) + offInYear(tax.ppe, p.ppeTaxYears ?? ppeYears, y) + offInYear(tax.intangibles, 15, y), goodwill = shares ? 0 : offInYear(tax.goodwill, 15, y);
     books -= cogs + depreciation + amortization; onReturn -= things; goodwillGone += goodwill;
-    return { cogs, depreciation, amortization, deducted: things + goodwill, netIncome: -(cogs + depreciation + amortization) * (1 - t), deferredTax: t * (books - onReturn + goodwillGone), left: books };
+    return { cogs, depreciation, amortization, deducted: things + goodwill + offInYear(again, p.ppeTaxYears ?? ppeYears, y), netIncome: -(cogs + depreciation + amortization) * (1 - t), deferredTax: t * (books - onReturn + goodwillGone), left: books };
   });
   return { paid, up, deferred, named, net: named - deferred, over: (low + high) / 2, tax, after };
 }
@@ -310,7 +313,7 @@ describe('purchase accounting: books and tax return side by side', () => {
 
   it('gives the same goodwill, charges, deductions and deferred tax for 900 purchases over 60 years', () => {
     const { next, pick } = dice(99), c = comparing();
-    let left = 0;
+    let corners = 0;
     for (let i = 0; i < 900; i++) {
       const equity = pick([100, 400, 900]) * (0.5 + next()) * pick([1, 1, 1, 1, -0.3]);
       const p = written<PurchaseInput>({
@@ -319,20 +322,19 @@ describe('purchase accounting: books and tax return side by side', () => {
       });
       const e = runPurchase(p), w = kept(p), starts = (p.kind ?? 'stock') !== 'stock';
       c.same('paid', e.paid, w.paid, p); c.same('write-ups', e.writeUps, w.up, p); c.same('deferred tax', e.deferredTax, w.deferred, p); c.same('net assets', e.netAssets, w.net, p); c.same('goodwill or gain', e.goodwill - e.bargain, w.over, p, 1e-6); c.holds('never both', e.goodwill === 0 || e.bargain === 0, p);
-      // Two corners are wrong, and the last block has them: old deferred tax when the tax return starts again, and an earnout on top of a price below what the buyer gets
-      const corner = starts && ((p.oldDeferredTax ?? 0) !== 0 || ((p.earnout ?? 0) > 0 && p.price < w.named));
-      if (corner) left++;
-      else for (const id of ['inventory', 'ppe', 'intangibles', 'goodwill'] as const) c.same(`${id} for tax`, e.deductible[id], w.tax[id], p, 1e-6);
+      // Two corners were wrong at first, and the last block has them: old deferred tax when the tax return starts again, and an earnout on top of a price below what the buyer gets
+      if (starts && ((p.oldDeferredTax ?? 0) !== 0 || ((p.earnout ?? 0) > 0 && p.price < w.named))) corners++;
+      for (const id of ['inventory', 'ppe', 'intangibles', 'goodwill'] as const) c.same(`${id} for tax`, e.deductible[id], w.tax[id], p, 1e-6);
       w.after.forEach((x, k) => {
         const y = e.years[k];
-        if (!y) { c.same('nothing after the last year', 0, Math.abs(x.cogs) + Math.abs(x.depreciation) + Math.abs(x.amortization) + (corner ? 0 : Math.abs(x.deducted)), p); return; }
+        if (!y) { c.same('nothing after the last year', 0, Math.abs(x.cogs) + Math.abs(x.depreciation) + Math.abs(x.amortization) + Math.abs(x.deducted), p); return; }
         c.same(`goods in year ${k + 1}`, y.cogs, x.cogs, p); c.same('depreciation', y.depreciation, x.depreciation, p); c.same('amortization', y.amortization, x.amortization, p); c.same('net income', y.netIncome, x.netIncome, p); c.same('left', y.left, x.left, p, 1e-6);
-        if (!corner) { c.same('deducted', y.deducted, x.deducted, p, 1e-6); c.same('deferred tax', y.deferredTax, x.deferredTax, p, 1e-6); }
+        c.same('deducted', y.deducted, x.deducted, p, 1e-6); c.same('deferred tax', y.deferredTax, x.deferredTax, p, 1e-6);
       });
     }
     expect(c.wrong).toEqual([]);
     expect(c.pairs()).toBeGreaterThan(60000);
-    expect(left).toBeLessThan(300);
+    expect(corners).toBeGreaterThan(100);
   });
 
   it('puts two balance sheets together the way the journal entries do, 900 times, and it always balances', () => {
@@ -384,6 +386,13 @@ describe('takeovers', () => {
   });
 });
 
+it('a poison pill needs a company and a stake in it', () => {
+  const usual = { shares: 100, price: 40, stake: 0.2, line: 0.15 };
+  for (const less of [{ shares: 0 }, { price: 0 }, { price: NaN }, { shares: Infinity }]) expect(() => pill({ ...usual, ...less })).toThrow('The company needs shares and a share price.');
+  for (const odd of [{ stake: 1 }, { stake: -0.1 }, { line: 0 }, { line: 1 }, { stake: 20 }]) expect(() => pill({ ...usual, ...odd })).toThrow('The stake and the line are parts of the company, so each is between 0% and 100%.');
+  expect(pill({ ...usual, stake: 0 }).set).toBe(false);
+});
+
 describe('the football field', () => {
   it('finds what a walk along the line finds, for 1,500 sets of bars', () => {
     const { next, pick } = dice(31), c = comparing();
@@ -422,11 +431,11 @@ describe('mistakes, each with what is right', () => {
   const inAll = (p: PurchaseInput, of: 'deducted' | 'saved'): number => runPurchase(p).years.reduce((s, y) => s + y[of], 0);
 
   // The assets are worth 100, and the old return had 100 - 10 / 25% = 60 left to deduct. The buyer’s return starts at 100, so it deducts 40 more and saves 10, which is the old deferred tax that went away. The engine says nothing changes
-  it.fails('an asset deal deducts what the old tax return was behind', () => { expect(inAll({ price: 100, bookEquity: 90, oldDeferredTax: 10, kind: 'asset' }, 'saved')).toBeCloseTo(10, 6); });
+  it('an asset deal deducts what the old tax return was behind', () => { expect(inAll({ price: 100, bookEquity: 90, oldDeferredTax: 10, kind: 'asset' }, 'saved')).toBeCloseTo(10, 6); });
   // 570 for the write-ups and new goodwill, and another 20 / 25% = 80 that the old return no longer had. The engine stops at 570
-  it.fails('and it does so on top of write-ups and goodwill', () => { expect(inAll({ price: 990, bookEquity: 400, oldDeferredTax: 20, writeUps: { intangibles: 200, years: 10, ppe: 100, ppeYears: 5, inventory: 20 }, kind: 'asset' }, 'deducted')).toBeCloseTo(650, 6); });
+  it('and it does so on top of write-ups and goodwill', () => { expect(inAll({ price: 990, bookEquity: 400, oldDeferredTax: 20, writeUps: { intangibles: 200, years: 10, ppe: 100, ppeYears: 5, inventory: 20 }, kind: 'asset' }, 'deducted')).toBeCloseTo(650, 6); });
   // The other way round: the old return could deduct 120 more than the books, and the buyer’s cannot
-  it.fails('an old deferred tax asset is a deduction that is lost', () => { expect(inAll({ price: 100, bookEquity: 130, oldDeferredTax: -30, kind: 'election' }, 'saved')).toBeCloseTo(-30, 6); });
+  it('an old deferred tax asset is a deduction that is lost', () => { expect(inAll({ price: 100, bookEquity: 130, oldDeferredTax: -30, kind: 'election' }, 'saved')).toBeCloseTo(-30, 6); });
   it('the deferred tax liability of the day is right in those cases, and so is goodwill', () => {
     const r = runPurchase({ price: 990, bookEquity: 400, oldDeferredTax: 20, writeUps: { intangibles: 200, years: 10, ppe: 100, ppeYears: 5, inventory: 20 }, kind: 'asset' });
     expect([r.netAssets, r.goodwill, r.deferredTax]).toEqual([740, 250, 0]);
@@ -434,9 +443,9 @@ describe('mistakes, each with what is right', () => {
 
   const target = sheet({ cash: 20, receivables: 60, inventory: 40, ppe: 200, goodwill: 30, payables: 40, debt: 100, dtl: 10, preferred: 15, commonStock: 50, retained: 135 }), words = (d: OpeningInput, id: string): string => openingBalance(d).rows.find((x) => x.id === id)?.say ?? '';
   // The fund pays for those shares in cash, and the sellers get cash
-  it.fails('a fund that buys a company does not pay the sellers with shares', () => { expect(words({ buyer: sheet({}), target, price: 500, debt: 300, stock: 420, refinance: true }, 'commonStock')).not.toMatch(/sellers get new buyer shares/); });
+  it('a fund that buys a company does not pay the sellers with shares', () => { expect(words({ buyer: sheet({}), target, price: 500, debt: 300, stock: 420, refinance: true }, 'commonStock')).not.toMatch(/sellers get new buyer shares/); });
   // The sellers keep the old company, its shares and its past. The buyer never holds them
-  it.fails('in an asset deal the buyer does not end up with the target’s stock', () => { expect(words({ buyer: sheet({ cash: 600, commonStock: 600 }), target, price: 500, kind: 'asset' }, 'commonStock')).not.toMatch(/the buyer holds all of it/); });
+  it('in an asset deal the buyer does not end up with the target’s stock', () => { expect(words({ buyer: sheet({ cash: 600, commonStock: 600 }), target, price: 500, kind: 'asset' }, 'commonStock')).not.toMatch(/the buyer holds all of it/); });
 
   const breaks = (id: RuleId, d: MergerInput): boolean => ruleOf(id).test(d).accretive !== change(d) > 0;
   it('a rule of thumb can be wrong when something else changes', () => {
@@ -445,44 +454,44 @@ describe('mistakes, each with what is right', () => {
     expect(breaks('blend', usual({ mix: { debt: 1 }, debtRate: 0.06, refinance: { rate: 0.03 } }, { debt: 400 }))).toBe(true);
   });
   // One kind of money is used in the first two deals above, so by its own words the rule should settle them. It has to add that nothing else changes
-  it.fails('the yield rule says that nothing else may change', () => { expect(ruleOf('yield').when).toMatch(/nothing else|no synergies/); });
+  it('the yield rule says that nothing else may change', () => { expect(ruleOf('yield').when).toMatch(/nothing else|no synergies/); });
   // The third deal has no synergies, write-ups or fees. It has to add that the target’s debt stays as it is
-  it.fails('the blend rule says that the target’s debt may not change either', () => { expect(ruleOf('blend').when).toMatch(/nothing else|debt/); });
+  it('the blend rule says that the target’s debt may not change either', () => { expect(ruleOf('blend').when).toMatch(/nothing else|debt/); });
 
   // Paying $9.2m less than the market value does not make the buyer worse off. The $25m of fees do, and the sentence does not name them
-  it.fails('who gains names the fees', () => { expect(valueSplit(runMerger(usual({ offer: { total: 390.8 }, mix: { cash: 1 }, cashRate: 0.04, fees: { deal: 25 } })), 0.1).say).toMatch(/fee/); });
+  it('who gains names the fees', () => { expect(valueSplit(runMerger(usual({ offer: { total: 390.8 }, mix: { cash: 1 }, cashRate: 0.04, fees: { deal: 25 } })), 0.1).say).toMatch(/fee/); });
 
   // `runMerger` refuses this deal, because lost interest is what using cash costs. The rule calls it accretive at a cost of 0%
-  it.fails('a rule does not take a rate that was left out for zero', () => { expect(() => ruleOf('yield').test(usual({ mix: { cash: 1 } }))).toThrow(); });
+  it('a rule does not take a rate that was left out for zero', () => { expect(() => ruleOf('yield').test(usual({ mix: { cash: 1 } }))).toThrow(); });
   it('but a rule needs only the rates of the money that is used', () => {
     expect(yields(usual({ mix: { debt: 1 }, debtRate: 0.06 })).debt).toBeCloseTo(0.045, 9);
     expect(ruleOf('yield').test(usual()).accretive).toBe(true);
   });
   // The fee is paid from cash too: 4% accretive without a rate, 2.8% at 5%
-  it.fails('a fee paid from cash needs the rate as well', () => { expect(() => runMerger(usual({ fees: { deal: 40 } }))).toThrow(); });
+  it('a fee paid from cash needs the rate as well', () => { expect(() => runMerger(usual({ fees: { deal: 40 } }))).toThrow(); });
 
   // $43.75m in year 15, then down to $25m
-  it.fails('a deferred tax liability that peaks does not build up to its last value', () => { expect(yearsAfter(runPurchase({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 20 } }))).not.toMatch(/builds up, to \$25m by year 20/); });
+  it('a deferred tax liability that peaks does not build up to its last value', () => { expect(yearsAfter(runPurchase({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 20 } }))).not.toMatch(/builds up, to \$25m by year 20/); });
   // An asset for eleven years, $41.7m at its highest, and a liability only from year 12
-  it.fails('nor does one that starts as an asset', () => { expect(yearsAfter(runPurchase({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 5 } }))).not.toMatch(/a deferred tax liability builds up, to \$25m by year 15/); });
+  it('nor does one that starts as an asset', () => { expect(yearsAfter(runPurchase({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 5 } }))).not.toMatch(/a deferred tax liability builds up, to \$25m by year 15/); });
   // It is gone during year 4, and an asset from then until year 10
-  it.fails('a liability is gone when it first reaches zero', () => { expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { intangibles: 40, years: 5, ppe: -20, ppeYears: 10 } }))).not.toMatch(/liability shrinks .* gone after 10 years/); });
+  it('a liability is gone when it first reaches zero', () => { expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { intangibles: 40, years: 5, ppe: -20, ppeYears: 10 } }))).toMatch(/liability shrinks by \$1\.5m in year 1\. In year 4 it turns into an asset, \$2\.5m at its largest, and that is gone after 10 years\.$/); });
 
   // Without the amortization the deal is 3% accretive, and without the depreciation it is too
-  it.fails('amortization is not the only reason when depreciation does as much', () => { expect(mergerNotes(runMerger(usual({ mix: { debt: 1 }, debtRate: 0.06, writeUps: { intangibles: 60, years: 10, ppe: 60, ppeYears: 10 } }))).find((n) => n.id === 'amortization')?.say ?? '').not.toMatch(/^Only amortization/); });
+  it('amortization is not the only reason when depreciation does as much', () => { expect(mergerNotes(runMerger(usual({ mix: { debt: 1 }, debtRate: 0.06, writeUps: { intangibles: 60, years: 10, ppe: 60, ppeYears: 10 } }))).find((n) => n.id === 'amortization')?.say ?? '').not.toMatch(/^Only amortization/); });
 
   // Only the 380 that was paid can be handed out until the earnout is, and everything but the intangibles is worth 400
-  it.fails('an earnout is not deducted before it is paid, through the intangibles either', () => { expect(runPurchase({ price: 380, bookEquity: 400, earnout: 100, kind: 'asset', writeUps: { intangibles: 50 } }).deductible.intangibles).toBe(0); });
+  it('an earnout is not deducted before it is paid, through the intangibles either', () => { expect(runPurchase({ price: 380, bookEquity: 400, earnout: 100, kind: 'asset', writeUps: { intangibles: 50 } }).deductible.intangibles).toBe(0); });
 
   // -15%. Owners cannot have less than nothing
-  it.fails('a fair part of the company is between nothing and all of it', () => {
+  it('a fair part of the company is between nothing and all of it', () => {
     const rows = contribution(runMerger({ ...usual({}, { debt: 1200, revenue: 300 }), buyer: { netIncome: 100, shares: 50, price: 40, revenue: 1000 } }));
     expect(rows.every((x) => x.fair === null || (x.fair >= 0 && x.fair <= 1))).toBe(true);
   });
 
   // Goods are sold in year 1
-  it.fails('an inventory write-up is not written off over the years', () => { expect(purchaseSteps(runPurchase({ price: 300, bookEquity: 200, writeUps: { inventory: 20 } })).map((s) => s.say).join(' ')).not.toMatch(/over the years/); });
+  it('an inventory write-up is not written off over the years', () => { expect(purchaseSteps(runPurchase({ price: 300, bookEquity: 200, writeUps: { inventory: 20 } })).map((s) => s.say).join(' ')).not.toMatch(/over the years/); });
 
   // It shows premiums of 0% and 10%, and the offer is 10% below the market price
-  it.fails('a table around a deal has the deal in it', () => { expect(accretionTable(usual({ offer: { premium: -0.1 }, debtRate: 0.06 })).at).toBeDefined(); });
+  it('a table around a deal has the deal in it', () => { expect(accretionTable(usual({ offer: { premium: -0.1 }, debtRate: 0.06 })).at).toBeDefined(); });
 });

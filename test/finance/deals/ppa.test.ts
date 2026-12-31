@@ -161,14 +161,18 @@ describe('has to hold, over 600 random deals', () => {
   it('has sources that equal uses', () => done.forEach(({ sources, uses, sheet, short }, i) => { near(sum(sources.map((x) => x.amount)), sum(uses.map((x) => x.amount)), 1e-9); near(short, Math.max(0, -sheet.cash), 1e-9); expect([...sources, ...uses].every((x) => x.amount > 0), `deal ${i}`).toBe(true); }));
   it('writes off every write-up, and settles the deferred tax once the tax return has caught up', () => done.forEach(({ purchase: p }) => {
     const { years, writeUps, deductible: d, taxRate, input } = p, total = (f: (y: (typeof years)[number]) => number) => sum(years.map(f));
-    near(total((y) => y.cogs + y.depreciation + y.amortization), writeUps, 1e-6); near(total((y) => y.deducted), d.inventory + d.ppe + d.intangibles + d.goodwill, 1e-6); if (years.length) { near(years.at(-1)!.left, 0, 1e-6); near(years.at(-1)!.deferredTax, taxRate * d.goodwill, 1e-6); }
-    if (p.kind !== 'stock') near(d.inventory + d.ppe + d.intangibles + d.goodwill, writeUps + p.goodwill - Math.min(p.goodwill, input.earnout ?? 0) - p.gap, 1e-6);
+    near(total((y) => y.cogs + y.depreciation + y.amortization), writeUps, 1e-6); near(total((y) => y.deducted), d.inventory + d.ppe + d.intangibles + d.goodwill + p.regained, 1e-6); near(p.regained * taxRate, p.oldTaxGone, 1e-6); if (years.length) near(years.at(-1)!.left, 0, 1e-6);
+    if (p.kind === 'stock') { expect(p.regained).toBe(0); if (years.length) near(years.at(-1)!.deferredTax, 0, 1e-6); return; }
+    // Everything but goodwill is worth this much. The tax return hands out the price, without an earnout, so it can write off this much more than the target’s books had. Accountants count the earnout as if it had been paid, and what the tax return still misses because of that is tax saved later
+    const worth = p.netAssets + p.deferredTax, handed = writeUps + input.price - worth; near(d.inventory + d.ppe + d.intangibles + d.goodwill, handed, 1e-6); if (years.length) near(years.at(-1)!.deferredTax, taxRate * (input.price - worth + p.gap), 1e-6);
   }));
   it('follows each year through the accounting engine', () => done.slice(0, 200).forEach(({ purchase: p }) => {
     let owed = p.deferredTax;
     for (const y of p.years) {
       const m = settle({ postings: [dr('cogs', y.cogs), cr('inventory', y.cogs), dr('depreciation', y.depreciation), cr('ppe', y.depreciation, 'da'), dr('amortization', y.amortization), cr('intangibles', y.amortization, 'da')], tax: { rate: p.taxRate, taxable: -y.deducted, gap: 'dtl' } }).moves;
-      near(m['is.netIncome'] ?? 0, y.netIncome, 1e-6); near(m['bs.cash'] ?? 0, y.saved, 1e-6); near(m['bs.dtl'] ?? 0, y.deferredTax - owed, 1e-6); owed = y.deferredTax;
+      near(m['is.netIncome'] ?? 0, y.netIncome, 1e-6); near(m['bs.cash'] ?? 0, y.saved, 1e-6); 
+      // The target alone would have paid off its old deferred tax at the pace at which that is deducted again
+      const again = (p.regained / (p.input.ppeTaxYears ?? p.input.writeUps?.ppeYears ?? 10)) * (y.year <= (p.input.ppeTaxYears ?? p.input.writeUps?.ppeYears ?? 10) ? 1 : 0); near(m['bs.dtl'] ?? 0, y.deferredTax - owed + p.taxRate * again, 1e-6); owed = y.deferredTax;
     }
   }));
 });
@@ -219,6 +223,7 @@ describe('what it says', () => {
     // An asset deal that loses more depreciation than goodwill brings in: -200 over 10 years and 150 over 15
     expect(yearsAfter(runPurchase({ price: 350, bookEquity: 400, writeUps: { ppe: -200 }, kind: 'asset' }))).toBe('In year 1 the books write off $20m less than the target would have, so net income is $15m higher after tax at 25%. The tax return deducts $10m less, which costs $2.5m of cash tax. It writes goodwill off over 15 years while the books keep it, so a deferred tax liability builds up, to $37.5m by year 15.');
   });
+  it('says when a write-up is gone: in one year, or over many', () => { const tax = (writeUps: PurchaseInput['writeUps']) => purchaseSteps(runPurchase({ price: 300, bookEquity: 200, writeUps })).find((s) => s.label === 'Deferred tax')!.say; expect(tax({ inventory: 20 })).toBe('The books will write this off in year 1, and the tax return will not. Tax at 25% on $20m is $5m, and it goes on as a liability now.'); expect(tax({ inventory: 20, ppe: 40 })).toBe('The books will write these off over the years, and the tax return will not. Tax at 25% on $60m is $15m, and it goes on as a liability now.'); });
   it('finds words for the days when things come out even', () => {
     const at = (d: PurchaseInput) => purchaseSteps(runPurchase(d));
     expect(at({ price: 200, bookEquity: 200 }).at(-1)).toMatchObject({ label: 'Goodwill', value: 0, say: 'The buyer pays exactly what the net assets are worth, so there is no goodwill.' }); expect([{ ppe: 50 }, { ppe: 50, intangibles: 20 }, { ppe: 50, intangibles: 20, inventory: -5 }].map((writeUps) => at({ price: 300, bookEquity: 200, writeUps }).find((x) => x.label === 'Write-ups')!.math)).toEqual([undefined, '$50m + $20m = $70m', '$50m + $20m - $5m = $65m']);
@@ -226,7 +231,7 @@ describe('what it says', () => {
     expect([0.5, 0].map((price) => at({ price, bookEquity: -10 }).at(-1)!.say)).toEqual(['The buyer pays $0.5m for a company that owes $10m more than everything it has is worth. Both amounts end up in goodwill, $10.5m in all.', 'The buyer pays nothing for a company that owes $10m more than everything it has is worth. All of that is goodwill.']);
     // Worth 80 for 60: all of the write-up is lost for tax, so the tax return has nothing to deduct
     expect(yearsAfter(runPurchase({ price: 60, bookEquity: 60, writeUps: { ppe: 20 }, kind: 'asset' }))).toBe('In year 1 the books write off $2m more than the target would have, so net income is $1.5m lower after tax at 25%. The tax return deducts the same as before, so no cash moves.');
-    const cancel = 'Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was. The tax return does not change, so no cash moves.'; expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 20, intangibles: -20 } }))).toBe(cancel); expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 20, ppeYears: 10, intangibles: -40, years: 20 } }))).toBe(cancel); expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 40, ppeYears: 20, intangibles: -20, years: 10 } }))).toBe(cancel); expect(badly(cancel)).toEqual([]);
+    const cancel = 'Some things were written up and others down, and in year 1 the two cancel out, so net income stays as it was. The tax return does not change, so no cash moves.'; expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 20, intangibles: -20 } }))).toBe(cancel); expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 20, ppeYears: 10, intangibles: -40, years: 20 } }))).toBe(`${cancel} The deferred tax asset stays at $5m in year 1 and is gone after 20 years.`); expect(yearsAfter(runPurchase({ price: 300, bookEquity: 200, writeUps: { ppe: 40, ppeYears: 20, intangibles: -20, years: 10 } }))).toBe(`${cancel} The deferred tax liability stays at $5m in year 1 and is gone after 20 years.`); expect(badly(cancel)).toEqual([]);
     expect(yearsAfter(runPurchase({ price: 275, bookEquity: 200, kind: 'asset' }))).toBe('Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $5m more, which saves $1.25m of cash tax. It writes goodwill off over 15 years while the books keep it, so a deferred tax liability builds up, to $18.75m by year 15.');
   });
   it('finds words for a company that is worth nothing without its goodwill, or less', () => {
@@ -244,8 +249,8 @@ describe('what it says', () => {
   it('says nothing about things the target never had', () => {
     // The buyer has some of everything: 852 of assets, 385 owed or paid in, and 467 of past profits. The target is equipment and stock
     const buyer = totalBs({ cash: 300, ppe: 500, goodwill: 40, dta: 12, accrued: 10, revolver: 30, debt: 200, dtl: 20, preferred: 25, commonStock: 100, retained: 467 }), said = (d: Partial<OpeningInput>) => Object.fromEntries(openingBalance({ buyer, target: totalBs({ ppe: 100, commonStock: 100 }), price: 150, kind: 'asset', refinance: true, ...d }).rows.filter((r) => r.say).map((r) => [r.id, r.say]));
-    const stock = { commonStock: 'The target’s own stock goes, because the buyer holds all of it.' }, goodwill = { goodwill: 'The buyer pays $50m more than the net assets are worth, and that is the new goodwill.' };
-    expect(said({})).toEqual({ ...stock, ...goodwill, cash: 'All $150m is paid in cash.' }); expect(said({ kind: 'stock' })).toEqual({ ...stock, ...goodwill, cash: 'All $150m is paid in cash.' }); expect(said({ price: 100 })).toEqual({ ...stock, cash: 'All $100m is paid in cash.' }); expect(said({ debt: 150 })).toEqual({ ...stock, ...goodwill, debt: 'The buyer borrows $150m.' });
+    const stock = { commonStock: 'The buyer takes over assets and debts. The sellers keep the old company, its shares included.' }, goodwill = { goodwill: 'The buyer pays $50m more than the net assets are worth, and that is the new goodwill.' };
+    expect(said({})).toEqual({ ...stock, ...goodwill, cash: 'All $150m is paid in cash.' }); for (const kind of ['stock', 'election'] as const) expect(said({ kind })).toEqual({ commonStock: 'The target’s own stock goes, because the buyer holds all of it.', ...goodwill, cash: 'All $150m is paid in cash.' }); expect(said({ price: 100 })).toEqual({ ...stock, cash: 'All $100m is paid in cash.' }); expect(said({ debt: 150 })).toEqual({ ...stock, ...goodwill, debt: 'The buyer borrows $150m.' });
   });
   it('says why each line of the balance sheet moves', () => {
     /** Preferred stock, a drawn revolver, past losses, and deferred tax on both sides: 92 of equity, 9 of it tax savings still to come. */
@@ -260,12 +265,54 @@ describe('what it says', () => {
     expect(said({ stock: 20 }).cash).toBe('New shares do not cover all of it, so $40m comes out of cash.'); expect(said({ debt: 45 }).cash).toBe('New debt does not cover all of it, so $15m comes out of cash.'); expect(said({ stock: 70 }).cash).toBe('New shares bring in $10m more than the deal costs, and that stays in cash.');
     // Equipment worth 20 less: 92 - 20 + 5 is 77, and 150 is 73 more than that
     expect(said({ price: 150, debt: 300, writeUps: { ppe: -20 } })).toEqual({ ...always, cash: 'New debt brings in $150m more than the deal costs, and that stays in cash.', ppe: 'The target’s buildings and equipment are worth $20m less than its books said.', goodwill: 'The buyer pays $73m more than the net assets are worth, and that is the new goodwill.', dta: 'The tax return can still deduct what the books wrote down, which will save $5m.', debt: 'The buyer borrows $300m.', retained: 'The target’s past losses go with the rest of its equity.' });
-    const { rows } = openingBalance(both({ fees: { deal: 8 } })), at = (id: string) => rows.find((r) => r.id === id)!.say; expect(at('cash')).toBe('New debt and new shares do not cover all of it, so $158m comes out of cash.'); expect(at('commonStock')).toBe('The target’s own stock goes, because the buyer holds all of it. The sellers get new buyer shares worth $100m.'); expect(at('retained')).toBe('The target’s past profits are part of what the buyer paid for, so they go. Fees of $8m for advice are an expense that day.'); expect(at('intangibles')).toBe('Customer lists, brands and the like are worth $80m, and now they go on the books.');
+    const { rows } = openingBalance(both({ fees: { deal: 8 } })), at = (id: string) => rows.find((r) => r.id === id)!.say; expect(at('cash')).toBe('New debt and new shares do not cover all of it, so $158m comes out of cash.'); expect(at('commonStock')).toBe('The target’s own stock goes, because the buyer holds all of it. The buyer issues new shares worth $100m to pay for the deal.');
+    // Assets and debts change hands, and the company that sold them keeps its owners and its past
+    const old = 'The buyer takes over assets and debts. The sellers keep the old company, its'; expect(said({ kind: 'asset', price: 90 })).toMatchObject({ preferred: `${old} preferred stock included.`, commonStock: `${old} shares included.`, retained: `${old} past losses included.` }); expect(openingBalance(both({ kind: 'asset', fees: { deal: 8 } })).rows.find((r) => r.id === 'retained')!.say).toBe(`${old} past profits included. Fees of $8m for advice are an expense that day.`);
+    // A fund pays cash for these shares, and the sellers get the cash
+    expect(openingBalance(both({ buyer: totalBs({}), price: 350, debt: 100, stock: 300, refinance: false })).rows.find((r) => r.id === 'commonStock')!.say).toMatch(/ The buyer issues new shares worth \$300m to pay for the deal\.$/);
+    expect(at('retained')).toBe('The target’s past profits are part of what the buyer paid for, so they go. Fees of $8m for advice are an expense that day.'); expect(at('intangibles')).toBe('Customer lists, brands and the like are worth $80m, and now they go on the books.');
   });
   it('says what happens afterwards', () => {
     expect(yearsAfter(runPurchase(deal()))).toBe('In year 1 the books write off $15m more than the target would have, so net income is $11.25m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability shrinks by $3.75m in year 1 and is gone after 10 years.');
     expect(yearsAfter(runPurchase(deal({ kind: 'asset' })))).toBe('In year 1 the books write off $15m more than the target would have, so net income is $11.25m lower after tax at 25%. The tax return deducts $25m more, which saves $6.25m of cash tax. It writes goodwill off over 15 years while the books keep it, so a deferred tax liability builds up, to $50m by year 15.');
     expect(yearsAfter(runPurchase({ price: 10, bookEquity: 5 }))).toMatch(/^Nothing was written up/);
+    expect(yearsAfter(runPurchase({ price: 100, bookEquity: 80, writeUps: { inventory: 10 } }))).toMatch(/ The deferred tax liability is gone by the end of year 1\.$/);
+  });
+  /** The part about deferred tax: what comes after the sentence about cash. */
+  const later = (d: PurchaseInput): string => { const s = yearsAfter(runPurchase(d)), at = /(cash moves|cash tax)\.( |$)/.exec(s)!; expect(badly(s)).toEqual([]); return s.slice(at.index + at[0].length); }, writes = 'It writes goodwill off over 15 years while the books keep it, so';
+  it('follows deferred tax that turns around on the way: a deal for the shares', () => {
+    // 40 over 5 years up and 20 over 10 down: 20 at first, then 14, 8, 2, -4, -10, and 2 less each year from there. Tax on 6 is 1.5, and on 10 it is 2.5
+    expect(later({ price: 300, bookEquity: 200, writeUps: { intangibles: 40, years: 5, ppe: -20, ppeYears: 10 } })).toBe('The deferred tax liability shrinks by $1.5m in year 1. In year 4 it turns into an asset, $2.5m at its largest, and that is gone after 10 years.');
+    // Goods 25 up, equipment 20 down: 5 at first, and 18 the other way once the goods are sold
+    expect(later({ price: 300, bookEquity: 200, writeUps: { inventory: 25, ppe: -20, ppeYears: 10 } })).toBe('The deferred tax liability turns into an asset in year 1, $4.5m at its largest, and that is gone after 10 years.');
+    expect(later({ price: 300, bookEquity: 200, writeUps: { inventory: -25, ppe: 20, ppeYears: 10 } })).toBe('The deferred tax asset turns into a liability in year 1, $4.5m at its largest, and that is gone after 10 years.');
+    // 30 of goods, 20 less over 3 years, 10 more over 10: 20, then -4.3, then 1.3
+    expect(later({ price: 300, bookEquity: 200, writeUps: { inventory: 30, ppe: -20, ppeYears: 3, intangibles: 10 } })).toBe('The deferred tax liability changes sides more than once on the way, and is gone after 10 years.');
+    // 10 less over 2 years and 40 more over 20: in year 1 the books write off 3 less than before
+    expect(later({ price: 300, bookEquity: 200, writeUps: { ppe: -10, ppeYears: 2, intangibles: 40, years: 20 } })).toBe('The deferred tax liability grows by $0.75m in year 1 and is gone after 20 years.');
+  });
+  it('and a deal for the assets', () => {
+    // 100 of goodwill. The tax return takes 400 / 15 a year and the books 15: 175 ahead after 15 years, then the books catch up by 75
+    expect(later({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 20 } })).toBe(`${writes} there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.`);
+    // The books take 60 a year for 5 years: 300 against 133.3 is 166.7 behind. In year 12 the tax return has taken 320
+    expect(later({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 5 } })).toBe('At first the books write off more than the tax return, so there is a deferred tax asset, $41.7m at its largest in year 5. But the tax return also writes goodwill off, over 15 years, and the books keep it. So from year 12 there is a deferred tax liability, $25m by year 15.');
+    // Equipment goes at once for tax, a list of customers in five years in the books, and 20 of goodwill: 51.3 ahead, 143.3 behind, and 20 ahead at the end
+    expect(later({ price: 520, bookEquity: 100, kind: 'asset', ppeTaxYears: 1, writeUps: { ppe: 100, intangibles: 300, years: 5 } })).toBe('The books and the tax return write things off at different speeds, so the deferred tax changes sides on the way. By year 15 it is a liability of $5m, because the tax return has written goodwill off and the books have not.');
+  });
+  it('deducts again what the old tax return had used up, and not what it still had', () => {
+    // Equity of 90 with 10 of deferred tax that goes: worth 100. The old tax return was 10 / 25% = 40 further along than the books, and the new one starts at 100
+    const up = runPurchase({ price: 100, bookEquity: 90, oldDeferredTax: 10, kind: 'asset' }), saved = (r: typeof up) => sum(r.years.map((y) => y.saved)); expect([up.regained, up.gap, up.deferredTax, up.goodwill]).toEqual([40, 0, 0, 0]); expect(up.years).toHaveLength(10); near(up.years[0].deducted, 4); near(saved(up), 10); expect(up.years.every((y) => y.deferredTax === 0 && y.netIncome === 0)).toBe(true);
+    expect(yearsAfter(up)).toBe('Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $4m more, which saves $1m of cash tax. The target’s old tax return had already used up $40m of deductions, and the new one gets them again.');
+    const down = runPurchase({ price: 100, bookEquity: 130, oldDeferredTax: -30, kind: 'election', ppeTaxYears: 5 }); expect([down.regained, down.goodwill]).toEqual([-120, 0]); near(saved(down), -30); expect(down.years).toHaveLength(5);
+    expect(yearsAfter(down)).toBe('Nothing was written up, and goodwill is not amortized, so net income stays as it was. The tax return deducts $24m less, which costs $6m of cash tax. The target’s old tax return still had $120m to deduct that was gone from its books. The new one does not get that.');
+    // In a stock deal the old tax return carries on, and with no tax there is nothing behind it
+    expect([runPurchase({ price: 100, bookEquity: 90, oldDeferredTax: 10 }).regained, runPurchase({ price: 100, bookEquity: 90, oldDeferredTax: 10, kind: 'asset', taxRate: 0 }).regained]).toEqual([0, 0]); expect(badly(yearsAfter(up))).toEqual([]); expect(badly(yearsAfter(down))).toEqual([]);
+  });
+  it('leaves an earnout out of the deductions until it is paid, and still has no deferred tax on the day', () => {
+    // Worth 450 for 380 now and 100 later, so 30 of goodwill. The tax return has 380 to hand out: nothing for goodwill, nothing for the list of 50, and 20 less for the equipment
+    const r = runPurchase({ price: 380, bookEquity: 400, earnout: 100, kind: 'asset', writeUps: { intangibles: 50 } }); expect([r.goodwill, r.gap, r.deferredTax]).toEqual([30, 0, 0]); expect(r.deductible).toEqual({ inventory: 0, ppe: -20, intangibles: 0, goodwill: 0 });
+    expect(purchaseSteps(r).find((s) => s.label === 'Deferred tax')!.say).toBe('The tax return starts again at the price, the same as the books. The later payment joins it once it is paid, and until then accountants treat it as if it had been, so there is no deferred tax.');
+    expect(later({ price: 380, bookEquity: 400, earnout: 100, kind: 'asset', writeUps: { intangibles: 50 } })).toBe('The later payment is not in these deductions. By year 10 there is a deferred tax asset of $17.5m, for what the tax return can write off once it is paid.');
   });
   it('draws bars that end at goodwill, and lines that end at zero', () => {
     for (const d of [deal(), deal({ kind: 'election', oldDeferredTax: 15 }), deal({ price: 100, earnout: 20 }), deal({ writeUps: { ppe: -20, inventory: 5 } })]) { const r = runPurchase(d), c = goodwillChart(r); near(sum(c.steps.slice(0, -1).map((s) => s.value)), c.steps.at(-1)!.value, 1e-9); near(c.steps.at(-1)!.value, r.goodwill - r.bargain); expect(blockProblems({ type: 'chart', chart: c }, 'bars')).toEqual([]); }

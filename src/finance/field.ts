@@ -55,7 +55,7 @@ export interface Field {
   say: Rich;
   chart: Extract<ChartSpec, { kind: 'football' }>;
 }
-export interface FieldOptions { /** What the rows are in. Share prices unless you say. */ of?: Terms; /** A price or a value to hold the bars against: today’s, or an offer. */ against?: { value: number; label?: string } }
+export interface FieldOptions { /** What the rows are in. Left out: what they are marked with, when all of them are marked the same, and share prices otherwise. */ of?: Terms; /** A price or a value to hold the bars against: today’s, or an offer. */ against?: { value: number; label?: string } }
 
 /** A row from a range of multiples or premiums. */
 export const fromRange = (r: Ranged<Valued>, of: Terms = 'price', more: Partial<Method> = {}): Method => {
@@ -85,7 +85,8 @@ function overlapOf(rows: readonly FieldRow[]): Overlap | null {
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** Puts the methods side by side, finds where they agree, and weighs them into one number. */
-export function footballField(methods: readonly Method[], { of = 'price', against }: FieldOptions = {}): Field {
+export function footballField(methods: readonly Method[], { of: said, against }: FieldOptions = {}): Field {
+  const mark = methods[0]?.of, of = said ?? (methods.every((m) => m.of === mark) ? mark : undefined) ?? 'price';
   need(methods.length > 0, 'Give at least one method.');
   need(methods.every((m) => (m.of ?? of) === of), 'Every method has to be in the same terms, such as dollars per share.');
   need(methods.every((m) => allFinite(m.low, m.high, m.mid ?? m.low) && m.low <= m.high && m.low <= (m.mid ?? m.low) && (m.mid ?? m.low) <= m.high), 'Every method runs from a low to a high, with its middle in between.');
@@ -105,7 +106,7 @@ export function footballField(methods: readonly Method[], { of = 'price', agains
     chart: { kind: 'football', unit: of === 'price' ? 'ps' : 'usdm', rows: rows.map((r) => ({ label: r.label, low: r.low, high: r.high, mark: r.mid })), ...(line === undefined ? {} : { line: { value: line, label } }) },
     steps: [
       ...counted.map((r) => { const half = Math.abs(r.mid - (r.low + r.high) / 2) < 1e-9; return work(r.label, r.mid, of === 'price' ? 'ps' : 'usdm', half ? 'Take the middle of the range.' : `The method points to this, inside a range of ${write(r.low)} to ${write(r.high)}.`, half ? `(${write(r.low)} + ${write(r.high)}) / 2 = ${write(r.mid)}` : undefined); }),
-      ...(one ? [] : [work('Weighted answer', point, of === 'price' ? 'ps' : 'usdm', `${even ? 'Every method counts the same here, so take the average.' : 'Give each method the weight it deserves for this company, and be ready to say why.'} The same weights on the lows and on the highs give ${write(low)} to ${write(high)}. Show that range too, because the weights are an opinion.${off ? ` The answer lands ${off > 0 ? 'above' : 'below'} the range where the methods overlap, so expect to be asked about it.` : ''}`, even ? `(${counted.map((r) => write(r.mid)).join(' + ')}) / ${counted.length} = ${write(point)}` : `${counted.map((r) => `${pct(r.share)} * ${write(r.mid)}`).join(' + ')} = ${write(point)}`)]),
+      ...(one ? [] : [work('Weighted answer', point, of === 'price' ? 'ps' : 'usdm', `${even ? `${counted.length < rows.length ? 'The methods that count' : 'All of the methods'} have the same weight here, so take their average.` : 'Give each method the weight it deserves for this company, and be ready to say why.'} The same weights on the lows and on the highs give ${write(low)} to ${write(high)}. Show that range too, because the weights are an opinion.${off ? ` The answer lands ${off > 0 ? 'above' : 'below'} the range where the methods overlap, so expect to be asked about it.` : ''}`, even ? `(${counted.map((r) => write(r.mid)).join(' + ')}) / ${counted.length} = ${write(point)}` : `${counted.map((r) => `${pct(r.share)} * ${write(r.mid)}`).join(' + ')} = ${write(point)}`)]),
       ...(premium === null ? [] : [work(`Against ${lower(label)}`, premium, 'pct', Math.abs(premium) < 0.0005 ? `That is the same as ${lower(label)}.` : `That is ${about(Math.abs(premium))} ${premium > 0 ? 'above' : 'below'} ${lower(label)} of ${write(line!)}.`, `${write(point)} / ${write(line!)} - 1 = ${pct(premium)}`)]),
     ],
   };

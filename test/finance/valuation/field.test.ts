@@ -31,6 +31,15 @@ describe('the football field', () => {
     expect([more.point, more.low, more.high, more.overlap]).toEqual([plain.point, plain.low, plain.high, plain.overlap]);
     expect(more.steps.filter((s) => s.label === '52-week range')).toEqual([]);
     expect(more.rows[3].sits).toBe('inside');
+    // The one that does not count is on the chart next to them, so not every method has the same weight
+    expect([plain, more].map((f) => f.steps[3].say.split(', so')[0])).toEqual(['All of the methods have the same weight here', 'The methods that count have the same weight here']);
+  });
+  it('takes the terms from the rows when all of them say the same, and refuses a mix', () => {
+    const ev = [comps, deals].map((m) => ({ ...m, of: 'ev' as const }));
+    expect(footballField(ev).say).toBe('Both methods overlap from $34m to $36m, so start there.');
+    expect(footballField(ev).chart.unit).toBe('usdm');
+    expect(footballField(ev).steps[2].unit).toBe('usdm');
+    for (const [rows, of] of [[[comps, ev[1]], undefined], [ev, 'price'], [[ev[0], { ...deals, of: 'equity' }], undefined]] as [Method[], 'price' | undefined][]) expect(() => footballField(rows, { of })).toThrow('Every method has to be in the same terms, such as dollars per share.');
   });
   it('names the method that stands apart, and says when the answer lands outside the agreement', () => {
     const f = footballField([comps, deals, { ...dcf, low: 50, high: 60, mid: 53 }]);

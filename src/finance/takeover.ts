@@ -35,6 +35,8 @@ export function readSpread({ offer, now, back, years = 1 }: Spread): SpreadRead 
  * `lost` is what the crossing costs whoever did it.
  */
 export function pill({ shares, price, stake, line }: { shares: number; price: number; stake: number; line: number }) {
+  need(shares > 0 && price > 0 && shares * price < Infinity, 'The company needs shares and a share price.');
+  need(stake >= 0 && stake < 1 && line > 0 && line < 1, 'The stake and the line are parts of the company, so each is between 0% and 100%.');
   const set = stake >= line - 1e-9, bought = set ? (1 - stake) * shares : 0, all = shares + bought, each = (shares * price + (bought * price) / 2) / all;
   return { set, bought, shares: all, each, stake: (stake * shares) / all, lost: stake * shares * (price - each) };
 }

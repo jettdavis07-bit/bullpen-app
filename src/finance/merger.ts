@@ -5,7 +5,7 @@
  */
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { list, say, type Unit } from '~/core/fmt';
-import { range, roundTo, same, sum } from '~/core/num';
+import { clamp, range, roundTo, same, sum } from '~/core/num';
 import { $, pct } from './events/words';
 import { apart, some, toMarket } from './lbo/apart';
 import { onlyNumbers, taxRates } from './lbo/sound';
@@ -87,6 +87,11 @@ const ratio = (top: number, bottom: number): number | null => (bottom > 0 ? top 
 /** An exchange ratio inside a sentence, to four decimals as they are quoted: "0.625 of a buyer share", "1.25 buyer shares". */
 export const buyerShares = (exchange: number): string => (roundTo(exchange, 4) === 1 ? 'one buyer share' : `${num(exchange, 4)} ${exchange < 1 ? 'of a buyer share' : 'buyer shares'}`);
 
+/** Money whose cost nobody gave would look free, so ask. Fees are paid from cash too. */
+function rated(input: MergerInput, cash: number, debt: number): void {
+  need(input.cashRate !== undefined || cash === 0, 'Say what the buyer’s cash was earning, because that is what using it costs.');
+  need(input.debtRate !== undefined || debt === 0, 'Say what the new debt costs.');
+}
 function offered({ target, offer }: MergerInput): number {
   if ('total' in offer) return offer.total / target.shares;
   if ('perShare' in offer) return offer.perShare;
@@ -102,14 +107,14 @@ export function runMerger(input: MergerInput): MergerResult {
   need(Number.isFinite(equity) && equity > 0, 'The price has to be above zero.');
   need([mix.cash, mix.debt, mix.stock].every(isPart) && same(mix.cash + mix.debt + mix.stock, 1), 'Cash, debt and stock have to add up to the whole price.');
   const cash = mix.cash * equity, debt = mix.debt * equity, stock = mix.stock * equity, refinanced = refinance ? target.debt ?? 0 : 0, until = input.years ?? 3;
-  need(input.cashRate !== undefined || cash === 0, 'Say what the buyer’s cash was earning, because that is what using it costs.');
-  need(input.debtRate !== undefined || debt + refinanced === 0, 'Say what the new debt costs.');
   need(Number.isInteger(until) && until >= 1 && until <= 30, 'A plan can run from 1 to 30 years.');
   taxRates(rateOf(buyer), rateOf(target));
   need([fees.deal, fees.financing, input.cashRate, input.debtRate, refinance?.rate].every((x) => (x ?? 0) >= 0), 'Fees and interest rates have to be zero or more.');
   need([buyer.cash, buyer.debt, target.cash, target.debt].every((x) => (x ?? 0) >= 0), 'Cash and debt have to be zero or more.');
   need([fees.term ?? 7, writeUps.years ?? 10, writeUps.ppeYears ?? 10].every((n) => n > 0), 'Say over how many years the fees and the write-ups are spread.');
-  const financing = (fees.financing ?? 0) * (debt + refinanced), paid = (fees.deal ?? 0) + financing, term = fees.term ?? 7, newShares = stock / buyer.price, shares = buyer.shares + newShares, tax = rateOf(buyer), own = rateOf(target);
+  const financing = (fees.financing ?? 0) * (debt + refinanced), paid = (fees.deal ?? 0) + financing;
+  rated(input, cash + paid, debt + refinanced);
+  const term = fees.term ?? 7, newShares = stock / buyer.price, shares = buyer.shares + newShares, tax = rateOf(buyer), own = rateOf(target);
   const cashRate = input.cashRate ?? 0, debtRate = input.debtRate ?? 0, { intangibles = 0, years: life = 10, ppe = 0, ppeYears = 10 } = writeUps, after = { cash: (buyer.cash ?? 0) + (target.cash ?? 0) - cash - paid, debt: (buyer.debt ?? 0) + (target.debt ?? 0) + debt };
   const spread = (amount: number, over: number, year: number): number => (amount / over) * Math.min(1, Math.max(0, over - year + 1));
 
@@ -189,9 +194,9 @@ export interface RuleAnswer {
 }
 export interface QuickRule { id: RuleId; name: string; rule: Rich; /** Why it is true. */ proof: Rich; /** When it holds. */ when: Rich; test(input: MergerInput): RuleAnswer }
 
-/** The target’s earnings for each dollar paid, and what a dollar of each kind of money costs in earnings, all after tax. */
+/** The target’s earnings for each dollar paid, and what a dollar of each kind of money costs in earnings, all after tax. A kind that the deal does not use costs nothing when nobody gave its rate. */
 export function yields(input: MergerInput): { target: number; cash: number; debt: number; stock: number; blend: number } {
-  onlyNumbers(input);
+  onlyNumbers(input); rated(input, portion(input.mix.cash), portion(input.mix.debt));
   const price = offered(input) * input.target.shares, keep = 1 - rateOf(input.buyer), { cash: wc = 0, debt: wd = 0, stock: ws = 0 } = input.mix;
   const cash = (input.cashRate ?? 0) * keep, debt = (input.debtRate ?? 0) * keep, stock = inYear(input.buyer.netIncome, 1) / input.buyer.shares / input.buyer.price;
   return { target: inYear(input.target.netIncome, 1) / price, cash, debt, stock, blend: wc * cash + wd * debt + ws * stock };
@@ -200,14 +205,16 @@ const KINDS = ['cash', 'debt', 'stock'] as const, usedIn = (input: MergerInput) 
 const call = (up: boolean): string => (up ? 'accretive' : 'dilutive'), compare = (a: number, b: number): boolean | null => (same(a, b, 1e-12) ? null : a > b);
 const fine = (x: number): string => pct(roundTo(x, 4));
 
-/** What people do in their heads. Each one is exact as long as nothing else changes: no synergies, no write-ups, no fees, and no loss at either company. */
+const NOTHING_ELSE = 'no synergies, no write-ups and no fees, and the target’s debt stays as it is';
+/** What people do in their heads. Each one is exact as long as nothing else changes: no synergies, no write-ups, no fees, the target’s debt left alone, and no loss at either company. */
 export const QUICK_RULES: readonly QuickRule[] = [
   {
     id: 'pe', name: 'Compare the P/Es', rule: 'An all-stock deal is accretive when the buyer’s P/E is higher than the P/E it pays.',
     proof: 'At a P/E of 20, each dollar of the buyer’s stock earns 5 cents, so new holders need 5 cents a dollar to get the same EPS as the old ones. A target bought at 10 times earnings brings in 10 cents for each dollar of stock issued. The other 5 cents are extra for everybody, so EPS goes up.',
-    when: 'All stock, both companies make money, and nothing else changes.',
+    when: `All stock, both companies make money, and nothing else changes: ${NOTHING_ELSE}.`,
     test: (input) => {
-      const { target, stock } = yields(input), paid = target > 0 ? 1 / target : null, mine = stock > 0 ? 1 / stock : null;
+      onlyNumbers(input);
+      const { target, stock } = yields({ ...input, mix: { stock: 1 } }), paid = target > 0 ? 1 / target : null, mine = stock > 0 ? 1 / stock : null;
       if (paid === null || mine === null) return { target: paid, against: mine, accretive: null, say: 'One of the companies makes no money, so its P/E means nothing. Compare earnings with the price in place of the P/Es.' };
       const accretive = compare(mine, paid), show = apart(mine, paid, (x) => times(roundTo(x, 2)), 'x');
       return { target: paid, against: mine, accretive, say: accretive === null ? `Both P/Es are ${show(paid)}, so EPS does not move.` : `The buyer trades at ${show(mine)} and pays ${show(paid)}, so an all-stock deal is ${call(accretive)}.` };
@@ -216,17 +223,18 @@ export const QUICK_RULES: readonly QuickRule[] = [
   {
     id: 'yield', name: 'Compare the yield with the cost', rule: 'A deal is accretive when the target earns more on its price than the money costs after tax.',
     proof: 'Turn the P/E paid upside down and you have what the target earns on each dollar of the price. Cash costs the interest it was earning, debt costs its interest, both after tax, and stock costs the buyer’s own earnings yield. If the target earns more than that, something is left over for the buyer’s shareholders.',
-    when: 'It settles the question when one kind of money is used, or when the target’s yield is above or below all of the kinds that are.',
+    when: `It settles the question when one kind of money is used, or when the target’s yield is not between the costs of the kinds that are. Nothing else may change: ${NOTHING_ELSE}.`,
     test: (input) => {
-      const y = yields(input), used = usedIn(input), costs = used.map((k) => y[k]), highest = Math.max(...costs), lowest = Math.min(...costs);
-      const one = used.length === 1, above = compare(y.target, highest), accretive = one || above ? above : compare(y.target, lowest) === false ? false : null, show = one ? apart(y.target, highest, fine, 'pct') : fine, each = list(used.map((k) => `${k} costs ${show(y[k])}`));
-      return { target: y.target, against: one ? highest : null, accretive, say: `The target earns ${show(y.target)} on its price, and ${each} after tax. ${accretive === null ? (one ? 'They are the same, so EPS does not move.' : 'The yield is between the two ends, so it takes the weighted average to tell.') : `So the deal is ${call(accretive)}.`}` };
+      const y = yields(input), used = usedIn(input), costs = used.map((k) => y[k]), highest = Math.max(...costs), lowest = Math.min(...costs), one = same(highest, lowest, 1e-12), top = compare(y.target, highest), bottom = compare(y.target, lowest);
+      // Kinds of money that cost different amounts have an average strictly between the two ends, so a yield at one end settles it as well
+      const accretive = one ? top : top !== false ? true : bottom !== true ? false : null, end = !one && (top === null || bottom === null), show = one ? apart(y.target, highest, fine, 'pct') : fine, each = list(used.map((k) => `${k} costs ${show(y[k])}`));
+      return { target: y.target, against: one ? highest : null, accretive, say: `The target earns ${show(y.target)} on its price, and ${each} after tax. ${accretive === null ? (one ? 'They are the same, so EPS does not move.' : 'The yield is between the two ends, so it takes the weighted average to tell.') : end ? `Their average is ${accretive ? 'lower' : 'higher'} than what it earns, so the deal is ${call(accretive)}.` : `So the deal is ${call(accretive)}.`}` };
     },
   },
   {
     id: 'blend', name: 'Blend the costs', rule: 'With more than one kind of money, compare the target’s yield with the weighted average of their costs after tax.',
     proof: 'The target’s earnings first have to pay for the money: interest lost on cash, interest on debt, and for each new share as much as an old share earns. The weighted average is exactly that bill for one dollar of the price. If the target earns that much, old shareholders are where they started. Anything above it is extra for everybody.',
-    when: 'Any mix, as long as there are no synergies, write-ups or fees.',
+    when: `Any mix, as long as nothing else changes: ${NOTHING_ELSE}.`,
     test: (input) => {
       const y = yields(input), accretive = compare(y.target, y.blend), used = usedIn(input), show = apart(y.target, y.blend, fine, 'pct');
       return { target: y.target, against: y.blend, accretive, say: `${used.length > 1 ? `${list(used.map((k) => `${pct(roundTo(input.mix[k]!, 3))} ${k} at ${fine(y[k])}`))} average ${show(y.blend)}` : `The money costs ${show(y.blend)}`}, and the target earns ${show(y.target)} on its price. ${accretive === null ? 'They are the same, so EPS does not move.' : `So the deal is ${call(accretive)}.`}` };
@@ -312,14 +320,14 @@ export const DIALS = {
 } satisfies Record<string, Dial>;
 export type DialId = keyof typeof DIALS;
 
-/** Accretion for every pair of two things, ready to draw: as a percentage, or in dollars a share when the buyer loses money. Five values around the deal unless you give them. */
+/** Accretion for every pair of two things, ready to draw: as a percentage, or in dollars a share when the buyer loses money. Up to five values around the deal unless you give them, and none below zero unless the deal is there itself. */
 export function accretionTable(input: MergerInput, { rows = { dial: 'premium' }, cols = { dial: 'stock' }, year = 1 }: { rows?: { dial: DialId; values?: readonly number[] }; cols?: { dial: DialId; values?: readonly number[] }; year?: number } = {}): Extract<ChartSpec, { kind: 'heat' }> {
   need(rows.dial !== cols.dial, 'A table needs two different things to change.');
   const loses = inYear(input.buyer.netIncome, year) <= 0;
   const [down, across] = [rows, cols].map(({ dial: id, values }) => {
     const dial: Dial = DIALS[id], now = dial.get(input);
     need(values !== undefined || Number.isFinite(now), `This deal has no ${dial.name.toLowerCase()} to start from, so say which values to try.`);
-    const all = values ?? (id === 'stock' ? [0, 0.25, 0.5, 0.75, 1] : range(5, -2).map((i) => roundTo(now + i * dial.step, 6)).filter((x) => x > 0 || (x === 0 && dial.unit !== 'ps')));
+    const all = values ?? (id === 'stock' ? [0, 0.25, 0.5, 0.75, 1] : range(5, -2).map((i) => roundTo(now + i * dial.step, 6)).filter((x) => x > 0 || (dial.unit !== 'ps' && x >= Math.min(0, roundTo(now, 6)))));
     return { dial, all: [...all], at: all.findIndex((x) => same(x, now)) };
   });
   return {
@@ -336,7 +344,7 @@ export interface ContributionRow {
   target: number;
   /** The target’s part of the two together. */
   share: number;
-  /** What part of the combined equity that would earn its owners, once each side carries its own net debt. The same as `share` for lines below interest. */
+  /** What part of the combined equity that would earn its owners, once each side carries its own net debt. The same as `share` for lines below interest. Never below 0 or above 1: a side that owes more than its business is worth leaves its owners nothing. */
   fair: number | null;
 }
 /** What each company brings, next to what its owners get. Used to argue about the exchange ratio when both sides are paid in stock. A line on which one of them loses money is left out: a part of it would mean nothing. */
@@ -346,7 +354,7 @@ export function contribution({ input: { buyer, target } }: MergerResult): Contri
     if (a === undefined || b === undefined || a < 0 || b < 0 || a + b === 0) return [];
     // Value both businesses at the multiple they have together, then let each pay its own lenders
     const together = mine === null || theirs === null ? null : mine + theirs, each = together === null ? null : (together + debt(buyer) + debt(target)) / (a + b);
-    return [{ metric, buyer: a, target: b, share: b / (a + b), fair: levered ? b / (a + b) : each === null ? null : (b * each - debt(target)) / together! }];
+    return [{ metric, buyer: a, target: b, share: b / (a + b), fair: levered ? b / (a + b) : each === null ? null : clamp((b * each - debt(target)) / together!, 0, 1) }];
   };
   const first = (x: ByYear | undefined): number | undefined => (x === undefined ? undefined : inYear(x, 1));
   return [...row('Revenue', first(buyer.revenue), first(target.revenue), false), ...row('EBITDA', first(buyer.ebitda), first(target.ebitda), false), ...row('Net income', first(buyer.netIncome), first(target.netIncome), true), ...row('Market value', mine ?? undefined, theirs ?? undefined, true)];
@@ -363,8 +371,11 @@ export function valueSplit({ input, price, funding, ownership }: MergerResult, r
   need(target.price !== undefined, 'Without a market price for the target there is no premium to compare with the synergies.');
   const steps = synergies?.reached?.length ?? 1, yearly = (synergies?.yearly ?? 0) * (1 - rateOf(buyer)), worth = sum(range(steps, 1).map((y) => (yearly * inYear(synergies?.reached, y, 1)) / (1 + rate) ** y)) + (yearly * inYear(synergies?.reached, steps, 1)) / rate / (1 + rate) ** steps;
   const mine = buyer.price * buyer.shares, theirs = target.price * target.shares, paid = funding.cash + funding.debt, together = mine + theirs + worth - paid - funding.fees, gain = ownership.buyer * together - mine, premium = price.equity - theirs;
-  const show = apart(worth, premium, $, 'usdm'), against = Math.abs(premium) < 0.0005 ? 'there is no premium' : premium > 0 ? `the premium is ${show(premium)}` : `the price is ${$(-premium)} below the market value`, words = Math.abs(worth) < 0.0005 ? `There are no synergies, and ${against}.` : `At ${pct(rate)} the synergies are worth ${show(worth)} today, and ${against}.`;
-  return { synergies: worth, buyer: gain, target: paid + ownership.target * together - theirs, premium, say: `${words} The buyer’s shareholders ${Math.abs(gain) < 0.0005 ? 'end up where they were' : `end up ${$(Math.abs(gain))} ${gain > 0 ? 'better' : 'worse'} off`}.` };
+  const none = (x: number): boolean => Math.abs(x) < 0.0005, show = apart(worth, premium, $, 'usdm'), against = none(premium) ? 'there is no premium' : premium > 0 ? `the premium is ${show(premium)}` : `the price is ${$(-premium)} below the market value`;
+  const all = [none(worth) ? 'There are no synergies' : `At ${pct(rate)} the synergies are worth ${show(worth)} today`, against, ...(none(funding.fees) ? [] : [`the fees are ${$(funding.fees)}`])];
+  // Whoever holds shares afterwards takes part in what the synergies leave over the premium and the fees, the sellers too
+  const left = worth - premium - funding.fees, shared = none(left) || ownership.target < 0.0005 ? '' : ` The sellers own ${pct(roundTo(ownership.target, 3))} of the company afterwards, so ${left > 0 ? `that much of the ${$(left)} ${none(worth) ? 'gain' : 'that is left'} goes to them` : `they carry that much of the ${$(-left)} loss`}.`;
+  return { synergies: worth, buyer: gain, target: paid + ownership.target * together - theirs, premium, say: `${all.slice(0, -1).join(', ')}, and ${all[all.length - 1]}.${shared} The buyer’s shareholders ${none(gain) ? 'end up where they were' : `end up ${$(Math.abs(gain))} ${gain > 0 ? 'better' : 'worse'} off`}.` };
 }
 
 // ------------------------------------------------------------------------------------------------ what to bring up
@@ -372,14 +383,15 @@ export function valueSplit({ input, price, funding, ownership }: MergerResult, r
 export interface MergerNote { id: 'cash' | 'control' | 'vote' | 'leverage' | 'amortization' | 'one-year'; grave: boolean; say: Rich }
 /** What a careful person would bring up about a deal, gravest first. */
 export function mergerNotes(r: MergerResult): MergerNote[] {
-  const { input: { buyer }, funding, ownership, after, years } = r, out: MergerNote[] = [], first = years[0], last = years[years.length - 1], issued = funding.newShares / buyer.shares;
+  const { input: { buyer, target }, funding, ownership, after, years } = r, out: MergerNote[] = [], first = years[0], last = years[years.length - 1], issued = funding.newShares / buyer.shares;
   /** Up, down, or neither, with binary rounding out of the way. */
   const way = (x: number): number => (Math.abs(x) < 1e-9 ? 0 : Math.sign(x));
-  if (after.cash < -1e-9) out.push({ id: 'cash', grave: true, say: `The deal uses ${$(-after.cash)} more cash than the two companies have.` });
+  if (buyer.cash !== undefined && after.cash < -1e-9) out.push({ id: 'cash', grave: true, say: `The deal uses ${$(-after.cash)} more cash than ${target.cash === undefined ? 'the buyer has' : 'the two companies have'}.` });
   if (ownership.target > 0.5 + 1e-9) out.push({ id: 'control', grave: true, say: `The target’s shareholders own ${roundTo(ownership.target, 3) === 0.5 ? 'just over half' : pct(roundTo(ownership.target, 3))} of the company afterwards, so they are the ones in control.` });
+  // The exchanges count the shares outstanding before the issue. `shares` has options in it, so the real percentage is a little higher
   if (issued >= 0.2 - 1e-9) out.push({ id: 'vote', grave: false, say: `The buyer issues new shares equal to ${pct(roundTo(issued, 3))} of those it has now. At 20% or more, NYSE and Nasdaq rules make a listed buyer ask its own shareholders.` });
   if ((first.leverage ?? 0) > 4 + 1e-9) out.push({ id: 'leverage', grave: false, say: `Debt comes to ${times(roundTo(first.leverage!, 1))} EBITDA, more than most companies with a good credit rating carry.` });
-  if (way(first.accretion) < 0 && way(first.cashEps - first.alone) >= 0) out.push({ id: 'amortization', grave: false, say: `Only amortization makes this deal dilutive. Before it, EPS ${(first.cashPercent ?? 0) < 0.0005 ? 'does not fall' : `rises ${pct(roundTo(first.cashPercent!, 3))}`}, and amortization uses no cash.` });
+  if (way(first.accretion) < 0 && way(first.cashEps - first.alone) >= 0) out.push({ id: 'amortization', grave: false, say: `Without the amortization, EPS would ${(first.cashPercent ?? 0) < 0.0005 ? 'not fall' : `rise ${pct(roundTo(first.cashPercent!, 3))}`}. Amortization uses no cash, so many buyers quote EPS before it.` });
   if (way(first.accretion) * way(last.accretion) < 0) out.push({ id: 'one-year', grave: false, say: `The deal is ${call(first.accretion > 0)} in year 1 and ${call(last.accretion > 0)} by year ${last.year}, so say which year you mean.` });
   return out;
 }
