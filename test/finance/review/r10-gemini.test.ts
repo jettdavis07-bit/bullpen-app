@@ -778,7 +778,7 @@ describe('R10 multiples independent checks', () => {
       { name: 'Elm', ev: 1050, equity: 1050, metrics: { bookEquity: 450, revenue: 2000 } },
     ];
     const ct = compsTable(peers, ['bookEquity']);
-    expect(ct.columns[0]!.notes[0]!.say).not.toContain('thin profit');
+    expect(ct.columns[0]!.notes[0]!.say).not.toContain('smaller profit');
   });
 
   // Found in this review, and fixed since: applyPremium formatted negative premiums as "(1 + -20%)" instead of "(1 - 20%)".

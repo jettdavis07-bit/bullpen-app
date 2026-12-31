@@ -35,7 +35,7 @@ describe('words with a direction', () => {
         reads(at(atOffer({ basicShares: 10 }, 20, premium), 'Offer price'), premium > 0, 'above', 'below'),
         reads(at(M.controlPremium({ equity: 1000, claims, premium: 0.3, ebitda: 100 }), 'Premium on enterprise value'), debt > 0, 'a smaller percentage', 'a bigger percentage'),
         reads(why('da'), high.da < low.da, 'keeps more of', 'keeps less of'), reads(why('growth').split(', and')[0], g > 0, 'Alder Tool grows', 'Alder Tool shrinks'), reads(why('growth').split(', and')[1], g < 0, 'Birch Metal grows', 'Birch Metal shrinks'),
-        reads(at(staged, 'Fast years'), g > 0, 'profit grows', 'profit shrinks'), reads(at(staged, 'After that'), then.growth > 0, 'profit grows', 'profit shrinks'),
+        reads(at(staged, 'First years'), g > 0, 'profit grows', 'profit shrinks'), reads(at(staged, 'After that'), then.growth > 0, 'profit grows', 'profit shrinks'),
         reads(at(S.priceToBook({ returnOnBook: roe, growth: 0.02, costOfEquity: 0.1 }), 'Price to tangible book'), roe > 0.1, 'worth more than', 'worth less than'),
         reads(at(S.bankDividends({ capital: 1000, years: [{ netIncome: 150, assets: 10000 }], target: 0.1, costOfEquity: 0.1, growth }), 'Dividends after that'), growth > 0, 'because it grows', 'because it shrinks'),
         reads(at(insurer, 'Combined ratio'), losses < 700, 'makes money', 'loses money'), reads(at(insurer, 'Net income'), losses < 700, 'made on insurance', 'lost on insurance'),
@@ -64,6 +64,8 @@ describe('words with a number, a side or a reason in them', () => {
     expect([untaxed.say, untaxed.math]).toEqual(['Debt is 30% of the value, and new lenders would charge 6%. No tax is counted here, so that is what it costs.', '30% * 6% = 1.8%']);
     const save = (shieldRate?: number, debtGrowth?: number) => at(apv({ forecast: [100], tax: 0.25, debt: [400], interestRate: 0.05, growth: 0.02, unleveredCost: 0.1, shieldRate, debtGrowth }), 'Tax savings');
     expect(save()).toMatch(/at 5%, because they are about as safe as the debt\.$/);
+    // Interest at 10% is as high as what the business is discounted at. Nobody said that the debt moves with it, so the reason stays the same.
+    expect(at(apv({ forecast: [100], tax: 0.25, debt: [200], interestRate: 0.1, growth: 0, unleveredCost: 0.1 }), 'Tax savings')).toMatch(/at 10%, because they are about as safe as the debt\.$/);
     // The debt only moves with the business when it grows as fast as the business does.
     expect(save(0.1, 0.02)).toMatch(/After the forecast the debt grows 2% a year\. Discount those savings at 10%, because the debt moves with the business\.$/);
     expect(save(0.1)).toMatch(/After the forecast the debt stays level\. Discount those savings at 10%, as if they were as risky as the business\.$/);
@@ -78,6 +80,8 @@ describe('words with a number, a side or a reason in them', () => {
     expect(year({ taxes: 0, workingCapital: -5 })).toEqual(['No tax is charged here, so all of it is kept.', 'Put D&A back, because it used no cash. Take off capital spending. Add the $5m that came out of working capital.']);
     expect(year({ ebitda: 10, ebit: -10, taxes: 0, capex: 0 })).toEqual(['There is no profit to tax.', 'Put D&A back, because it used no cash. Take off the $5m that went into working capital.']);
     expect(year({ ebitda: 80, da: 0, capex: 0, workingCapital: 0 })[1]).toBe('Nothing else moves, so that is the cash flow too.');
+    // 80 + 20 - 30 + 5 is 75, and 90 - 5 is 85. A year that says something else is refused.
+    for (const [ebitda, flow] of [[100, 80], [90, 75]]) expect(() => flowSteps({ revenue: 500, ebitda, da: 20, ebit: 80, taxes: 0, capex: 30, workingCapital: -5, flow })).toThrow('The lines of this year do not add up to its EBIT and its free cash flow.');
   });
   it('in a DCF that starts part of the way through a year, or never grows', () => {
     const run = (more: Partial<DcfInput>, growth = 0.02) => runDcf({ forecast: drivers, rate: 0.1, ...more, terminal: { growth } });
@@ -85,6 +89,21 @@ describe('words with a number, a side or a reason in them', () => {
     expect(at(run({}), 'Forecast years')).toBe('Discount each year’s free cash flow at 10% and add up the results.');
     expect([0.02, 0, -0.02].map((g) => at(run({}, g), 'Terminal value, by growth').split(',')[1])).toEqual([' cash flow grows 2% a year forever', ' cash flow stays level forever', ' cash flow shrinks 2% a year forever']);
     const owners = (debt: number, growth: number) => at(leveredDcf({ forecast: [100], tax: 0.25, costOfEquity: 0.12, debt: [debt], interestRate: 0.05, growth }), 'Terminal value').split('shareholders, ')[1];
+    // A loss that goes on is money that shareholders put in, and it cannot make the shares worth something.
+    const flat = { revenue: 100, years: 2, growth: [0], ebitMargin: [0.1], da: [0], capex: [0], workingCapital: [0], tax: 0.25 }, pays = (growth: number) => at(leveredDcf({ forecast: flat, debt: [200], interestRate: 0.1, growth, costOfEquity: 0.2 }), 'Terminal value');
+    expect(pays(0)).toBe('The year after, shareholders have to put in $10m, and that stays level from there. Debt moves with it. A loss that goes on forever cannot give the shares a value, so forecast further out.');
+    expect(at(leveredDcf({ forecast: [5], tax: 0.25, costOfEquity: 0.1, debt: [0], interestRate: 0.05, growth: 0 }), 'Cash to shareholders')).toBe('There is no debt, so all of the free cash flow is for shareholders. Discount it at the 10% cost of equity.');
+    expect(at(leveredDcf({ forecast: [0], tax: 0.25, costOfEquity: 0.1, debt: [0], interestRate: 0.05, growth: 0 }), 'Terminal value')).toBe('The year after, nothing reaches shareholders, and it stays that way.');
+    const adds = (debt: number, claims = {}) => at(leveredDcf({ forecast: [100], tax: 0.25, costOfEquity: 0.1, debt: [debt], interestRate: 0.05, growth: 0, claims }), 'Equity value');
+    expect([adds(0), adds(200), adds(0, { cash: 20 }), adds(200, { cash: 20 })]).toEqual(['Add the two parts. There is no debt, so nothing comes off.', 'Add the two parts. Lenders have already been paid out of the cash flows, so no debt comes off.', 'Add the two parts, then the items that never went through the cash flows.', 'Add the two parts, then the items that never went through the cash flows. Lenders have already been paid, so no debt comes off.']);
+    const burns = (growth: number) => at(runDcf({ forecast: [-10, -20], rate: 0.1, terminal: { growth } }), 'Terminal value, by growth');
+    expect([burns(0.02), burns(0)]).toEqual(['After year 2 the company uses up cash every year. That starts at $20.4m and grows 2% a year forever. Divide it by the discount rate less the growth.', 'After year 2 the company uses up cash every year. That starts at $20m and stays level forever. Divide it by the discount rate.']);
+    // Shares cannot be worth less than nothing, and lenders cannot lose more than they are owed.
+    const short = (forecast: number[], claims = {}) => at(runDcf({ forecast, rate: 0.1, terminal: { growth: 0 }, claims, stack: { basicShares: 10 } }), 'Equity value');
+    expect([short([100], { debt: 1200, cash: 50 }), short([-10], { debt: 300, cash: 50 }), short([-10], { cash: 50 }), short([100], { debt: 300 })].map((s) => s.split('.').slice(1).join('.').trim())).toEqual(['That is below zero, so the shares are worth nothing, and those ahead of them are $150m short.', 'That is below zero, so the shares are worth nothing, and those ahead of them are $300m short.', 'That is below zero, so the shares are worth nothing.', '']);
+    const parts = (debt: number) => at(S.sumOfParts({ parts: [{ name: 'Tools', ebitda: 10, multiple: 8 }, { name: 'Pipes', ebitda: 10, multiple: 6 }], claims: { debt } }), 'Equity value');
+    expect([parts(100), parts(200)]).toEqual(['Take off what is owed to everyone who is paid before shareholders. Do it once, for the whole company.', 'Take off what is owed to everyone who is paid before shareholders. Do it once, for the whole company. That is below zero, so the shares are worth nothing, and those ahead of them are $60m short.']);
+    expect(at(S.pipeline({ drugs: [{ name: 'Drug A', stages: [], profits: [110] }], rate: 0.1, claims: { debt: 130 } }), 'Equity value')).toBe('Take off what is owed to everyone who is paid before shareholders. That is below zero, so the shares are worth nothing, and those ahead of them are $30m short.');
     expect([owners(200, 0.02), owners(200, -0.02), owners(0, 0)]).toEqual(['and it grows 2% a year from there. Debt moves with it.', 'and it shrinks 2% a year from there. Debt moves with it.', 'and it stays level from there.']);
     const gap = (rate: number, growth: number) => runDcf({ forecast: [100, 102], rate, terminal: { growth } }).warnings.find((w) => w.id === 'thin-gap')!.say;
     expect([gap(0.05, 0.03), gap(0.05, 0.04)]).toEqual(['The discount rate is only 2 points above the growth rate. A small change in either one moves the value a lot.', 'The discount rate is only 1 point above the growth rate. A small change in either one moves the value a lot.']);
@@ -120,6 +139,9 @@ describe('words with a number, a side or a reason in them', () => {
     expect(say(5, 6, 10, 11, 12).columns[0].say).toBe('Use the median, 10x. The mean is 8.8x, because a few low numbers pull it down.');
     expect(say(8).columns[0].say).toBe('Only one company has a number, so there is no group to compare with.');
     expect(say(8, 9).columns[0].say).toBe('Only 2 companies have a number, so look at each one. A middle of so few says little.');
+    // 8, 9 and 10 have the same mean and median, so 14 did it alone. 10, 11 and 12 the same, so 5 did.
+    expect(say(8, 9, 10, 14).columns[0].say).toBe('Use the median, 9.5x. The mean is 10.3x, because one high number, 14x, pulls it up.');
+    expect(say(5, 10, 11, 12).columns[0].say).toBe('Use the median, 10.5x. The mean is 9.5x, because one low number, 5x, pulls it down.');
     // Three stick out, and the high one cannot be why the mean is low.
     expect(say(4, 4.2, 9.8, 10, 10, 10.1, 10.2, 14).columns[0].say).toBe('Use the median, 10x. The mean is 9.04x, because Peer A and Peer B pull it down.');
     const { table } = say(8, 9, 10, 14, 15);
@@ -141,20 +163,37 @@ describe('words with a number, a side or a reason in them', () => {
     expect(at(M.driveMultiple({ growth: 0, returns: 0.12, rate: 0.1 }), 'Put back into the business')).toBe('It does not grow, so nothing has to go back in.');
     expect(at(M.drivePe({ growth: 0, roe: 0.12, costOfEquity: 0.1 }), 'Paid out')).toBe('It does not grow, so it can pay out everything it earns.');
     const fast = (returns: number) => M.twoStage({ first: { growth: 0.2, returns }, years: 5, then: { growth: 0.03, returns: 0.12 }, rate: 0.1 }).steps[0];
+    const slow = (growth: number, years: number, later = 0.03) => M.twoStage({ first: { growth, returns: 0.3 }, years, then: { growth: later, returns: 0.12 }, rate: 0.1 }).steps.slice(0, 2).map((s) => s.say);
+    expect(slow(-0.01, 5)).toEqual(['For 5 years profit shrinks 1% a year, which frees some money on top. All of it, discounted, is worth this many times next year’s EBIT.', 'Then profit grows 3% a year forever, starting from 0.95 times what it was.']);
+    expect(slow(0.2, 1)).toEqual(['For one year profit grows 20%, and 66.7% of it goes back in to pay for that. What is left, discounted, is worth this many times next year’s EBIT.', 'Then profit grows 3% a year forever, starting from 1.2 times what it was.']);
+    expect(slow(0, 3, 0)).toEqual(['For 3 years profit stays level. All of it, discounted, is worth this many times next year’s EBIT.', 'Then profit stays level forever, starting from where it is now.']);
+    expect([1, 5].map((years) => M.growthChart({ growths: [0.1], returns: [0.2], years, then: { growth: 0.03, returns: 0.12 }, rate: 0.1 }).xLabel)).toEqual(['Growth for 1 year', 'Growth for 5 years']);
+    const free = M.controlPremium({ equity: 600, claims: { debt: 200 }, premium: 0, ebitda: 80 });
+    expect(free.steps.slice(1).map((s) => s.say)).toEqual(['There is no premium, so there is nothing to compare.', 'The company traded at 10x EBITDA, and without a premium the buyer pays the same.', 'There is no premium to earn back.']);
     expect([fast(0.4).value > 0, fast(0.4).say]).toEqual([true, 'For 5 years profit grows 20% a year, and 50% of it goes back in to pay for that. What is left, discounted, is worth this many times next year’s EBIT.']);
     expect([fast(0.16).value < 0, fast(0.16).say]).toEqual([true, 'For 5 years profit grows 20% a year, and 125% of it goes back in to pay for that. That is more than it makes, so these years cost investors money.']);
   });
   it('in the prices around an offer', () => {
     const say = (offer: number, day: number, month: number) => M.dealPremiums({ offer, day, week: day, month }).say;
     expect(say(26, 20, 19.5)).toBe('The stock hardly moved in the month before the news, so the one-day premium is a fair one to quote.');
-    expect(say(26, 20, 16)).toBe('The stock rose 25% in the month before the news. The whole market may have risen, or word may have got out. The one-month premium of 62.5% then says more about what the buyer paid.');
+    expect(say(26, 20, 16)).toBe('The stock rose 25% in the month before the news. If word got out, the one-month premium of 62.5% says more about what the buyer paid. If the whole market rose, the one-day premium of 30% does. Compare the stock with the market to find out.');
     expect(say(26, 20, 25)).toBe('The stock fell 20% in the month before the news. The one-day premium of 30% looks generous, and against the price a month earlier it is 4%.');
+    expect(say(45, 40, 50)).toBe('The stock fell 20% in the month before the news, so the one-day premium of 12.5% is measured from a low price. Against the price a month earlier it is -10%.');
+    expect(say(70, 54.9, 50)).toMatch(/^The stock rose 9\.8% in the month before the news\./);
+    // The first and the last price are close, and the one in between is not.
+    const week = (offer: number, day: number, middle: number, month: number) => M.dealPremiums({ offer, day, week: middle, month }).say;
+    expect([week(50, 35, 40, 35), week(50, 36, 40, 35)]).toEqual(['The stock went from $35.00 to $40.00 and back to $35.00 in the month before the news. Show all three premiums, and find out what moved it.', 'The stock went from $35.00 to $40.00 and then to $36.00 in the month before the news. Show all three premiums, and find out what moved it.']);
+    expect(week(50, 35, 36, 35)).toMatch(/hardly moved/);
     expect(say(18, 20, 15)).toBe('The offer is 10% below the last price before the news. Owners rarely accept that unless the company is in trouble or the price had already jumped on rumors of a deal.');
     const offer = (premium: number) => at(M.applyPremium(20, { low: premium, high: premium }, { stack: { basicShares: 10 } }), 'Offer per share');
     expect([offer(0.3), offer(-0.1)]).toEqual(['Put a 30% premium on top of today’s price.', 'Take 10% off today’s price.']);
   });
   it('in a year put together from two', () => {
     expect(at(M.ntm({ passed: 3, thisYear: 100, nextYear: 120 }), 'Rest of this year')).toBe('3 months of this year are over, so 9 of its 12 months are still ahead.');
+    expect(at(M.ntm({ passed: 11, thisYear: 100, nextYear: 120 }), 'Rest of this year')).toBe('11 months of this year are over, so 1 of its 12 months is still ahead.');
+    const together = 'Add the two. This treats every month of a year as equal, so a seasonal business needs its quarters instead.', whole = 'One full year covers it, so there is nothing to blend.';
+    expect([0, 3, 12].map((passed) => at(M.ntm({ passed, thisYear: 100, nextYear: 120 }), 'Together'))).toEqual([whole, together, whole]);
+    expect([9, 12].map((yearEnd) => at(M.calendarize({ yearEnd, first: 80, second: 100 }), 'Together'))).toEqual([together, whole]);
     expect(at(M.calendarize({ yearEnd: 9, first: 80, second: 100 }), 'From the year that ends first')).toBe('The fiscal year ends in September, 3 months before December. So 9 months of it fall inside the twelve we want.');
   });
   it('in an IRR, where there may be more than one', () => {

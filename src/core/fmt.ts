@@ -103,8 +103,8 @@ export const many = (n: number, one: string, more = one + 's'): string => {
 };
 export const ordinal = (n: number): string => { const t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'); };
 export const list = (xs: readonly string[], and = 'and'): string => (xs.length < 2 ? xs.join('') : xs.length === 2 ? `${xs[0]} ${and} ${xs[1]}` : `${xs.slice(0, -1).join(', ')}, ${and} ${xs[xs.length - 1]}`);
-/** A name in the middle of a sentence: "free cash flow", but "EBITDAX and producer multiples". */
-export const uncap = (s: string): string => (/^\p{Lu}(?!\p{Lu})/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+/** A name in the middle of a sentence: "free cash flow", but "EBITDAX and producer multiples", "P/E" and "D&A". */
+export const uncap = (s: string): string => (/^\p{Lu}(?!\p{Lu}|[/&])/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 export const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** 95 as "1:35", 3725 as "1:02:05". */
 export function clock(seconds: number): string {

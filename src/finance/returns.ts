@@ -117,6 +117,6 @@ export function judgeGuess(guess: number, multiple: number, years: number): { ex
   if (grade === 'spot on') return { exact, off, grade, say: `Spot on. ${truth}` };
   if (grade === 'close') return { exact, off, grade, say: `Close enough to say out loud. ${truth}` };
   const split = `You split the ${multiple < 1 ? 'loss' : 'gain'} evenly over ${say(years, 'years')}, which is ${rate(even)} a year.`;
-  if (roundTo(Math.abs(guess - even), 9) <= 0.005) return { exact, off, grade, say: multiple < 1 ? `${split} The same percent takes less away every year as the money shrinks, so it has to be ${rate(exact)}.` : `${split} Each year’s gain earns more in the years after it, so ${rate(exact)} is enough.` };
+  if (roundTo(Math.abs(guess - even), 9) <= 0.005) return { exact, off, grade, say: years < 1 ? `${split} But what you ${multiple < 1 ? 'lose' : 'earn'} in part of a year ${multiple < 1 ? 'leaves less to lose' : 'earns more'} in the rest of it, so over a whole year it comes to ${rate(exact)}.` : multiple < 1 ? `${split} The same percent takes less away every year as the money shrinks, so it has to be ${rate(exact)}.` : `${split} Each year’s gain earns more in the years after it, so ${rate(exact)} is enough.` };
   return { exact, off, grade, say: `You are ${say(points, 'num')} ${points === 1 ? 'point' : 'points'} too ${off > 0 ? 'high' : 'low'}. ${truth}` };
 }

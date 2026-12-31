@@ -16,7 +16,7 @@ export type Terms = 'price' | 'equity' | 'ev';
 export interface Method {
   /** On the chart. */
   label: string;
-  /** In a sentence. The label up to its first comma unless you say. */
+  /** In a sentence. The label up to its first comma unless you say, and "the last 52 weeks" for a 52-week range. */
   name?: string;
   low: number;
   high: number;
@@ -94,11 +94,11 @@ export function footballField(methods: readonly Method[], { of: said, against }:
   need(!against || (allFinite(against.value) && against.value > 0), 'The price to hold this against has to be above zero.');
   const total = sum(methods.map((m) => m.weight ?? 1)), write = of === 'price' ? ps : $, line = against?.value;
   need(total > 0, 'At least one method has to count.');
-  const rows = methods.map((m): FieldRow => ({ label: m.label, name: m.name ?? m.label.split(',')[0], low: m.low, mid: m.mid ?? (m.low + m.high) / 2, high: m.high, share: (m.weight ?? 1) / total, sits: line === undefined ? null : line < m.low ? 'below' : line > m.high ? 'above' : 'inside' }));
+  const rows = methods.map((m): FieldRow => ({ label: m.label, name: m.name ?? (/^52[- ]week\b/i.test(m.label) ? 'the last 52 weeks' : m.label.split(',')[0]), low: m.low, mid: m.mid ?? (m.low + m.high) / 2, high: m.high, share: (m.weight ?? 1) / total, sits: line === undefined ? null : line < m.low ? 'below' : line > m.high ? 'above' : 'inside' }));
   const counted = rows.filter((r) => r.share > 0), weigh = (end: 'low' | 'mid' | 'high') => sum(counted.map((r) => r.share * r[end])), [low, point, high] = [weigh('low'), weigh('mid'), weigh('high')], even = counted.every((r) => Math.abs(r.share - counted[0].share) < 1e-12);
-  const overlap = overlapOf(counted), label = against?.label ?? (of === 'price' ? 'Today’s price' : 'Today’s value'), premium = line === undefined ? null : point / line - 1, one = counted.length === 1;
-  const agree = one ? 'Only one method counts here, so there is nothing to check it against.' : !overlap ? 'No two methods agree on any number. Find out why before you show this to anyone.'
-    : `${overlap.apart.length ? upper(list(overlap.by)) : counted.length === 2 ? 'Both methods' : `All ${counted.length} methods`} ${overlap.low === overlap.high ? `meet at ${write(overlap.low)}` : `overlap from ${write(overlap.low)} to ${write(overlap.high)}`}, so start there.${overlap.apart.length ? ` Find out why ${list(overlap.apart)} ${overlap.apart.length === 1 ? 'lands' : 'land'} somewhere else.` : ''}`;
+  const overlap = overlapOf(counted), label = against?.label ?? (of === 'price' ? 'Today’s price' : 'Today’s value'), premium = line === undefined ? null : point / line - 1, one = counted.length === 1, that = counted.length < rows.length ? ' that count' : '';
+  const agree = one ? 'Only one method counts here, so no other method backs it up.' : !overlap ? `No two ${that ? 'of the methods that count' : 'methods'} agree on any number. Find out why before you show this to anyone.`
+    : `${overlap.apart.length ? upper(list(overlap.by)) : `${counted.length === 2 ? 'Both' : `All ${counted.length}`} methods${that}`} ${overlap.low === overlap.high ? `meet at ${write(overlap.low)}` : `overlap from ${write(overlap.low)} to ${write(overlap.high)}`}, so start there.${overlap.apart.length ? ` Find out why the ${overlap.apart.length === 1 ? 'range' : 'ranges'} for ${list(overlap.apart)} ${overlap.apart.length === 1 ? 'is' : 'are'} somewhere else.` : ''}`;
   const off = !overlap ? 0 : point > overlap.high + 1e-9 ? 1 : point < overlap.low - 1e-9 ? -1 : 0;
   const where = (['inside', 'below', 'above'] as const).flatMap((s) => { const names = rows.filter((r) => r.sits === s).map((r) => r.name); return names.length ? [`${s} the ${names.length === 1 ? 'range' : 'ranges'} for ${list(names)}`] : []; });
   return {

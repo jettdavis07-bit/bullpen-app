@@ -630,7 +630,7 @@
 
   {"rate":0.1,"claims":{"debt":200,"cash":10},"drugs":[{"name":"Drug Alder","stages":[],"profits":[200]}]}
     The pipeline, $181.8m: Add the drugs up.  [$181.8m = $181.8m]
-    Equity value, ($8.2m): Take off what is owed to everyone who is paid before shareholders, and add the cash.  [$181.8m - $200m + $10m = -$8.2m]
+    Equity value, ($8.2m): Take off what is owed to everyone who is paid before shareholders, and add the cash. That is below zero, so the shares are worth nothing, and those ahead of them are $8.2m short.  [$181.8m - $200m + $10m = -$8.2m]
     (4 more like those above)
 
   {"rate":0.06,"drugs":[{"name":"Drug Alder","stages":[{"years":2,"cost":60,"chance":0.3}],"profits":[80]}]}
@@ -646,7 +646,7 @@
     (7 more like those above)
 
   {"rate":0.1,"claims":{"debt":600},"stack":{"basicShares":40},"drugs":[{"name":"Drug Alder","stages":[],"profits":[100]}]}
-    Equity value, ($509.1m): Take off what is owed to everyone who is paid before shareholders.  [$90.9m - $600m = -$509.1m]
+    Equity value, ($509.1m): Take off what is owed to everyone who is paid before shareholders. That is below zero, so the shares are worth nothing, and those ahead of them are $509.1m short.  [$90.9m - $600m = -$509.1m]
     Price per share, $0.00: Nothing is left for the shares.
     (5 more like those above)
 
@@ -776,7 +776,7 @@
     (4 more like those above)
 
   {"parts":[{"ebitda":30,"multiple":4},{"ebitda":30,"multiple":10}],"claims":{"debt":800},"stack":{"basicShares":100}}
-    Equity value, ($380.0m): Take off what is owed to everyone who is paid before shareholders. Do it once, for the whole company.  [$420m - $800m = -$380m]
+    Equity value, ($380.0m): Take off what is owed to everyone who is paid before shareholders. Do it once, for the whole company. That is below zero, so the shares are worth nothing, and those ahead of them are $380m short.  [$420m - $800m = -$380m]
     Price per share, $0.00: Nothing is left for the shares.
     (4 more like those above)
 

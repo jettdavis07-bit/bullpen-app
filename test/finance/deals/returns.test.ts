@@ -117,6 +117,9 @@ describe('explaining and estimating', () => {
   it('counts a guess that is exactly on a line as good enough', () => {
     for (let m = 105; m <= 200; m += 5) for (const side of [1, -1]) expect([5, 10, 30].map((off) => judgeGuess(((m - 100) * 10 + side * off) / 1000, m / 100, 1).grade), `${m / 100}x`).toEqual(['spot on', 'close', 'near']);
     // 2x in 4 years is 25% a year split evenly, and 18.9% in truth. Half a point from the 25% still shows how the guess was made
+    // Twice the money in half a year is four times in a year, so it is 300%. Half of it in half a year leaves a quarter.
+    expect(judgeGuess(2, 2, 0.5).say).toBe('You split the gain evenly over 0.5 years, which is 200% a year. But what you earn in part of a year earns more in the rest of it, so over a whole year it comes to 300%.');
+    expect(judgeGuess(-1, 0.5, 0.5).say).toBe('You split the loss evenly over 0.5 years, which is -100% a year. But what you lose in part of a year leaves less to lose in the rest of it, so over a whole year it comes to -75%.');
     for (const guess of [0.245, 0.255]) expect(judgeGuess(guess, 2, 4).say).toMatch(/^You split the gain evenly over 4 years, which is 25% a year\./); for (const guess of [0.244, 0.256]) expect(judgeGuess(guess, 2, 4).say).toMatch(/^You are \d\.\d points too high\./);
   });
   it('writes whole, clean sentences for any pair', () => {

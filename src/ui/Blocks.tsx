@@ -38,7 +38,7 @@ export function Facts({ b }: { b: Extract<Block, { type: 'facts' }> }) {
 }
 
 /** An amount that is already written out: "$159m", "(12.4x)", "$8.1m to $9m". */
-const AMOUNT = /^\(?[−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?\)?( to [−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?)?$/, NOTHING = /^(n\/[am])?$/i;
+const AMOUNT = /^\(?[−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?\)?( to [−-]?\$?\d[\d,.]*(%|x|m|bn|bps)?)?$/, NOTHING = /^(n\/[am]|nm)?$/i;
 /** Columns of amounts line up on the right, whether they come as numbers or in words. The first column never does. */
 export function onTheRight(b: Extract<Block, { type: 'table' }>): boolean[] {
   const width = Math.max(...b.rows.map((r) => r.length), b.head?.length ?? 0);

@@ -269,7 +269,7 @@ describe('warnings', () => {
     expect(say({ ...BASE, terminal: { multiple: 3 } }, 'multiple-means-shrinking')).toMatch(/shrinks/);
     expect(say({ ...BASE, terminal: { growth: 0.03, multiple: 12 } }, 'methods-apart')).toContain('is like selling at 7.7x, and you used 12x');
     expect(say({ ...BASE, rate: 0.055 }, 'thin-gap')).toContain('only 2.5 points above');
-    expect(say(BASE, 'still-growing-fast')).toContain('still grows 10% in the last year and then drops to 3%');
+    expect(say(BASE, 'still-growing-fast')).toBe('Revenue still grows 10% in the last year, and that growth then drops to 3% forever. A longer forecast would let it slow down on the way.');
     expect(say({ ...BASE, forecast: { ...DRIVERS, ebitMargin: [0.1, 0.2] } }, 'margin-climbs')).toContain('from 10% to 20%');
     expect(ids({ forecast: [-50, -20], rate: 0.1, terminal: { growth: 0.03 } })).toContain('last-flow');
     expect(say({ forecast: [-100, 80], rate: 0.1, terminal: { growth: 0.03 } }, 'terminal-everything')).toContain('because the forecast years lose cash');
@@ -280,6 +280,13 @@ describe('warnings', () => {
     expect(plain([-10])).toEqual(['On these numbers the business itself is worth less than nothing, before anybody with a claim on it is paid', 'Free cash flow is still below zero when the forecast ends, so a growth rate cannot give it a value']);
     expect(plain([0])).toEqual(['On these numbers the business itself is worth nothing, before anybody with a claim on it is paid', 'The last year of the forecast brings in no cash, so a growth rate cannot give it a value']);
     expect(plain([100], 1000)).toEqual(['The claims ahead of the shareholders take all that the business is worth']);
+    expect(plain([100], 1001)).toEqual(['The claims ahead of the shareholders come to more than the business is worth']);
+    expect(say({ forecast: [100], rate: 0.1, terminal: { growth: 0 }, claims: { debt: 1200, cash: 50 } }, 'no-equity')).toBe('The claims ahead of the shareholders come to more than the business and its cash are worth. On these numbers the shares are worth nothing.');
+    // -50 / 1.1 + 5 / 1.21 + 50 / 1.21 is nothing, and so is 50 / 1.1 - 5 / 1.21 - 50 / 1.21. A computer lands a hair below zero with the first and a hair above with the second.
+    for (const forecast of [[-50, 5], [50, -5]]) { expect(plain(forecast)[0]).toBe('On these numbers the business itself is worth nothing, before anybody with a claim on it is paid'); expect(Math.abs(valueDcf({ forecast, rate: 0.1, terminal: { growth: 0 } }).ev)).toBeLessThan(1e-9); }
+    // Cash flow that was above zero before is not "still" below it.
+    expect(plain([50, -5])[1]).toBe('Free cash flow is below zero when the forecast ends, so a growth rate cannot give it a value');
+    expect(plain([-50, -5])[1]).toMatch(/^Free cash flow is still below zero/);
     // A normal year can lose money after a last year that does not.
     const odd = runDcf({ ...BASE, terminal: { growth: 0.02, normal: { margin: 0 } } });
     expect(odd.warnings.find((w) => w.id === 'last-flow')?.say).toBe('The normal year after the forecast loses cash, so a growth rate cannot give it a value. Look again at what a normal year is.');
@@ -337,7 +344,7 @@ describe('the tax savings on their own', () => {
     const flat: DcfDrivers = { revenue: 100, years: 2, growth: [0], ebitMargin: [0.1], da: [0], capex: [0], workingCapital: [0], tax: 0.25 }, heavy = { debt: [200], interestRate: 0.1, growth: 0 };
     const r = apv({ forecast: flat, ...heavy, unleveredCost: 0.1 });
     expect([r.unlevered.ev, r.shieldValue, r.ev].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([75, 25, 100]);
-    expect(r.steps[1].say).toBe('Interest is deductible, so it saves 25% of itself in tax every year. In a year when profit is smaller than interest, the interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because the debt moves with the business.');
+    expect(r.steps[1].say).toBe('Interest is deductible, but in every year here it is larger than the profit. So it saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because they are about as safe as the debt.');
     // Shareholders pay 20 and get 2.5 back out of 7.5, forever: -10 at 20%.
     expect(leveredDcf({ forecast: flat, ...heavy, costOfEquity: 0.2 }).equity).toBeCloseTo(-50, 9);
     // The same business grows 10% a year after its one forecast year, and its debt with it. EBIT is 11 by then, so interest of 20 saves 2.75: 7.5 * 1.1 - 20 + 2.75 + 20 borrowed = 11, and 11 / (20% - 10%) = 110.
@@ -347,6 +354,7 @@ describe('the tax savings on their own', () => {
     const turns = apv({ forecast: { ...flat, ebitMargin: [-0.1, 0.1] }, debt: [40], interestRate: 0.1, growth: 0, unleveredCost: 0.1 });
     expect(turns.shields.map((s) => s.shield)).toEqual([0, 1]);
     expect(turns.shieldValue).toBeCloseTo(1 / 0.1 / 1.1, 9);
+    expect(turns.steps[1].say).toMatch(/^Interest is deductible, so it saves 25% of itself in tax every year\. In a year when profit is smaller than interest, the interest saves only the tax there was to pay\. /);
     // Plain cash flows do not say what EBIT is, so there all of the interest counts.
     expect(apv({ forecast: [7.5, 7.5], tax: 0.25, ...heavy, unleveredCost: 0.1 }).shieldValue).toBeCloseTo(50, 9);
   });

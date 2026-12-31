@@ -127,6 +127,11 @@ const nothing = (x: number): boolean => Math.abs(x) < 0.0005;
 const owes = (claims: Claims): boolean => ORDER.some((id) => claims[id] && CLAIMS[id].sign > 0);
 /** What shareholders own on top of the business: "its cash", "the stakes in other companies". */
 const onTop = (claims: Claims, the: 'the' | 'its'): string[] => [...(claims.cash ? [`${the} cash`] : []), ...(claims.investments ? [`${the} stakes in other companies`] : [])];
+/** What the claims are paid from, with its verb: "the business is", "the business and its cash are". */
+export function wholeOf(claims: Claims): string {
+  const own = onTop(claims, 'its');
+  return own.length ? `${list(['the business', ...own])} are` : 'the business is';
+}
 /** The end of the way up. */
 function business(ev: number, claims: Claims): Rich {
   if (nothing(ev)) return 'The market puts no value on the business itself.';
@@ -137,7 +142,7 @@ function business(ev: number, claims: Claims): Rich {
 /** The end of the way down. */
 function leftFor(ev: number, claims: Claims, left: number): Rich {
   if (left > 0 && !nothing(left)) return `What is left for the common shares is ${$(left)}.`;
-  const own = onTop(claims, 'its'), all = own.length ? `${list(['the business', ...own])} are` : 'the business is';
+  const own = onTop(claims, 'its'), all = wholeOf(claims);
   if (nothing(ev) && !own.length && !owes(claims)) return 'The business itself is worth nothing, so the common shares have nothing.';
   if (ev < 0 && !nothing(ev)) return `The business itself is worth less than nothing, so the common shares have nothing${own.length ? `, even with ${list(own)}` : ''}.`;
   return nothing(left) ? `The claims take all that ${all} worth, so nothing is left for the common shares.` : `The claims come to ${$(-left)} more than ${all} worth, so the common shares have nothing.`;
@@ -210,6 +215,12 @@ export function claimSay(claims: Claims, stack?: Stack, price?: number | null): 
   const own = onTop(claims, 'the'), owed = owes(claims) || (!!stack && countShares(stack, price ?? 0).convertibleDebt > 0);
   if (owed) return `Take off what is owed to everyone who is paid before shareholders${own.length ? `, and add ${list(own)}` : ''}.`;
   return own.length ? `Nobody is paid before the shareholders, so just add ${list(own)}.` : 'Nobody is paid before the shareholders, so all of it is theirs.';
+}
+/** What an equity value below zero means: holders of shares can walk away, so nobody ends up with less than nothing. Said after `claimSay`. */
+export function belowZero(equity: number, claims: Claims = {}, stack?: Stack, price?: number | null): string {
+  if (equity >= 0 || nothing(equity)) return '';
+  const owed = sum(ORDER.map((id) => (CLAIMS[id].sign > 0 ? claims[id] ?? 0 : 0))) + (stack ? countShares(stack, price ?? 0).convertibleDebt : 0);
+  return ` That is below zero, so the shares are worth nothing${owed ? `, and those ahead of them are ${$(Math.min(owed, -equity))} short` : ''}.`;
 }
 /** The last step of any valuation, from equity value to one share. `more` is said after it. */
 export function shareStep(equity: number, price: number, stack: Stack, more: Rich = '', label = 'Price per share'): Working {

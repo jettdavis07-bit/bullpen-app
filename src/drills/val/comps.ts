@@ -171,10 +171,10 @@ const STORIES: Story[] = [
     const v = draw(rng, (r) => ({ loss: r.step(10, 40, 5), m: r.int(8, 30) }), (v) => v.loss * v.m >= 200), ev = v.loss * v.m, med = middle(others), withIt = middle([...others, -v.m]);
     return {
       fact: 'It lost a large customer in the spring and has not replaced it.', ev, ebitda: -v.loss,
-      right: [`Write “n/m” for it, and take the median of the other four, ${times(med)}`, 'The letters stand for “not meaningful”. The company stays on the page, and its multiple is not counted.'],
+      right: [`Write “NM” for it, and take the median of the other four, ${times(med)}`, 'The letters stand for “not meaningful”. The company stays on the page, and its multiple is not counted.'],
       wrong: [[`Count it as ${times(-v.m)}, which makes the median ${times(withIt)}`, 'A negative multiple says nothing about price. It would only drag the middle down.'], ['Count it as 0.0x, because it earns nothing', 'Zero would say that the company is free. It costs ' + $(ev) + '.'], [`Leave the minus sign off and count it as ${times(v.m)}`, 'The number comes from a loss. Without the sign it looks like an expensive company that makes money.']],
       steps: [{ say: 'A multiple asks how many years of EBITDA you pay for. With a loss there is no answer to that.' }, { say: `Take the middle of the other four: ${row(sorted(others))}.`, math: `(${times(sorted(others)[1])} + ${times(sorted(others)[2])}) / 2 = ${times(med)}` }],
-      rule: 'A multiple of a loss means nothing. Write n/m and leave it out of the median.', say: `I write n/m for ${name} and use the other four, which gives ${times(med)}. If the loss is only for this year, I could use next year’s EBITDA for all five.`,
+      rule: 'A multiple of a loss means nothing. Write NM and leave it out of the median.', say: `I write NM for ${name} and use the other four, which gives ${times(med)}. If the loss is only for this year, I could use next year’s EBITDA for all five.`,
     };
   },
 ];

@@ -6,7 +6,7 @@
 import type { ChartSpec, Rich } from '~/core/exercise';
 import { list, say } from '~/core/fmt';
 import { last, sum } from '~/core/num';
-import { claimSay, claimWords, land, netClaims, shareStep, type Claims } from './bridge';
+import { belowZero, claimSay, claimWords, land, netClaims, shareStep, type Claims } from './bridge';
 import { countShares, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, growthFactor, need, num, plus, ps, times, work, type Working } from './tvm';
@@ -316,7 +316,7 @@ export function pipeline({ drugs, rate, overhead = 0, claims = {}, stack }: { dr
   return { drugs: each, ev, equity, price, steps: [
     ...each.map((d, i) => work(drugs[i].name, d.value, 'usdm', drugs[i].stages.length ? `It has ${a(about(d.chance))} chance of reaching the market.` : 'It is approved already.')),
     work('The pipeline', ev, 'usdm', overhead ? 'Add the drugs up and take off what head office will cost.' : 'Add the drugs up.', `${plus([...each.map((d) => d.value), ...(overhead ? [-overhead] : [])])} = ${$(ev)}`),
-    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)}${claims.cash && drugs.every((d) => d.stages.length) ? ' For a company with nothing to sell yet, cash is often a large part of the value.' : ''}`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)}${claims.cash && drugs.every((d) => d.stages.length) ? ' For a company with nothing to sell yet, cash is often a large part of the value.' : ''}${belowZero(equity, claims, stack, price)}`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
     ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }
@@ -336,7 +336,7 @@ export function sumOfParts({ parts, overhead, claims = {}, stack, marketEv }: Pa
     ...parts.map((p, i) => work(p.name, rows[i].value, 'usdm', `Use the multiple of companies like it${p.owned !== undefined && p.owned < 1 ? `, and count only the ${pct(p.owned)} the company owns` : ''}.${p.ebitda < 0 ? ' It loses money, so this takes value away. If it is meant to grow into a profit, value it on revenue instead.' : ''}`, `${$(p.ebitda)} * ${times(p.multiple)}${p.owned !== undefined && p.owned < 1 ? ` * ${pct(p.owned)}` : ''} = ${$(rows[i].value)}`)),
     ...(drag ? [work('Head office', -drag, 'usdm', 'Somebody has to pay for head office, and none of the parts does. Take it off at a multiple too, because the cost comes back every year.', `${$(-overhead!.cost)} * ${times(factor)} = ${$(-drag)}`)] : []),
     work('Enterprise value', ev, 'usdm', `Add them up.${gap === null ? '' : Math.abs(gap) < 0.005 ? ' The company trades at about that.' : ` The company trades ${about(Math.abs(gap))} ${gap < 0 ? 'below that, which people call a conglomerate discount' : 'above that'}.`}`, `${plus([...rows.map((r) => r.value), ...(drag ? [-drag] : [])])} = ${$(ev)}`),
-    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)} Do it once, for the whole company.`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
+    ...(walk ? [work('Equity value', equity, 'usdm', `${claimSay(claims, stack, price)} Do it once, for the whole company.${belowZero(equity, claims, stack, price)}`, `${$(ev)} ${walk} = ${$(equity)}`)] : []),
     ...(stack ? [shareStep(equity, price!, stack)] : []),
   ] };
 }

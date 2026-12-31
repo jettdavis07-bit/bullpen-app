@@ -75,7 +75,7 @@ describe('repeatable chance', () => {
 
 describe('names in the middle of a sentence', () => {
   it('lose their capital, unless the first word is made of capitals', () => {
-    expect(['Free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'A quick look', '', 'already small'].map(uncap)).toEqual(['free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'a quick look', '', 'already small']);
+    expect(['Free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'A quick look', '', 'already small', 'P/E', 'D&A', 'Price/FFO'].map(uncap)).toEqual(['free cash flow', 'EBITDAX and producer multiples', 'WACC', 'IRR and MOIC', 'SAFEs and notes', 'a quick look', '', 'already small', 'P/E', 'D&A', 'price/FFO']);
   });
 });
 

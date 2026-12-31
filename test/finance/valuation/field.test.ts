@@ -45,7 +45,7 @@ describe('the football field', () => {
     const f = footballField([comps, deals, { ...dcf, low: 50, high: 60, mid: 53 }]);
     expect(f.overlap).toEqual({ low: 34, high: 36, by: ['Comps', 'Past deals'], apart: ['DCF'] });
     expect(f.point).toBeCloseTo((32 + 38 + 53) / 3, 12);
-    expect(f.say).toBe('Comps and Past deals overlap from $34.00 to $36.00, so start there. Find out why DCF lands somewhere else.');
+    expect(f.say).toBe('Comps and Past deals overlap from $34.00 to $36.00, so start there. Find out why the range for DCF is somewhere else.');
     expect(f.steps[3].say).toContain('above the range where the methods overlap');
   });
   it('says so when nothing agrees, and when two only touch', () => {
@@ -56,6 +56,15 @@ describe('the football field', () => {
     expect(touch.overlap).toMatchObject({ low: 20, high: 20 });
     expect(touch.say).toBe('Both methods meet at $20.00, so start there.');
     expect(footballField([comps]).overlap).toBeNull();
+    expect(footballField([comps], { against: { value: 20 } }).say).toBe('Only one method counts here, so no other method backs it up. Today’s price of $20.00 is below the range for Comps.');
+  });
+  it('speaks of the methods that count when one on the chart does not', () => {
+    // B lies across A and does not count, so the sentence cannot be about all of the methods.
+    const range = (label: string, low: number, high: number, weight = 1): Method => ({ label, low, high, weight });
+    expect(footballField([range('A', 40, 50), range('B', 30, 60, 0), range('C', 0, 5)]).say).toBe('No two of the methods that count agree on any number. Find out why before you show this to anyone.');
+    expect(footballField([range('A', 90, 100), range('B', 50, 80, 0), range('C', 70, 90), range('D', 90, 100)]).say).toBe('All 3 methods that count meet at $90.00, so start there.');
+    expect(footballField([range('A', 30, 40), range('B', 35, 50), range('52-week range', 10, 20, 0)], { against: { value: 15 } }).say).toBe('Both methods that count overlap from $35.00 to $40.00, so start there. Today’s price of $15.00 is inside the range for the last 52 weeks, and below the ranges for A and B.');
+    expect(footballField([range('A', 30, 40), range('B', 35, 50), range('C', 60, 70), range('D', 80, 90)]).say).toBe('A and B overlap from $35.00 to $40.00, so start there. Find out why the ranges for C and D are somewhere else.');
   });
   it('when two ranges tie, weight decides, and then width', () => {
     const pairs: Method[] = [{ label: 'A', low: 10, high: 20 }, { label: 'B', low: 15, high: 25 }, { label: 'C', low: 40, high: 60 }, { label: 'D', low: 45, high: 65 }];

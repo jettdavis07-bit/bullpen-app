@@ -91,7 +91,7 @@ describe('a peer group', () => {
   it('works out the likely reason', () => {
     const others = ['Birch', 'Cedar', 'Dogwood', 'Elm'].map((n, i) => peer(n, 900 + 50 * i, 100, { metrics: { ebitda: 100, revenue: 500 }, growth: 0.05 }));
     const why = (p: Partial<Peer>, ev = 3000) => compsTable([peer('Alder', ev, 100, p), ...others], ['ebitda']).columns[0].notes[0].say;
-    expect(why({ metrics: { ebitda: 100, revenue: 2000 } })).toContain('Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by such a thin profit makes the multiple look big.');
+    expect(why({ metrics: { ebitda: 100, revenue: 2000 } })).toContain('Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by a smaller profit makes the multiple look big.');
     expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: 0.3 })).toContain('Its revenue grows 30% a year and the group’s grows 5%, so investors pay more for each dollar.');
     expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: -0.1 }, 300)).toContain('Its revenue shrinks 10% a year and the group’s grows 5%, so investors pay less for each dollar.');
     expect(why({ metrics: { ebitda: 100, revenue: 200 } }, 300)).toContain('If this was an unusually good year, that alone makes the multiple look low.');
@@ -113,19 +113,54 @@ describe('a peer group', () => {
     // With no profit to go by, the size of the books against revenue. Books are not a year’s profit, so nothing is said about one.
     expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 5% of revenue, and for the group that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.');
     expect(why('investedCapital', 3000, { investedCapital: 100, revenue: 2000 }, { investedCapital: 400, revenue: 2000 })).toContain('Old write-offs or a business that needs few assets can leave a small number like that');
-    expect(why('bookEquity', 300, { bookEquity: 400, revenue: 500 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for it.');
+    expect(why('bookEquity', 300, { bookEquity: 400, revenue: 500 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.');
     // With nothing to go by at all.
     expect(why('bookEquity', 3000, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a takeover offer in the share price or a brand that the books leave out.');
     expect(why('bookEquity', 300, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a lawsuit hanging over it or assets that are worth less than the books say.');
     expect(why('revenue', 3000, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a takeover offer in the share price or much better margins.');
     expect(why('revenue', 300, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a lawsuit hanging over it or much thinner margins.');
+    // The table knows the margins, or the return, and they are the same. Then those are not worth looking for.
+    expect(why('revenue', 3000, { revenue: 1000, ebitda: 100 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.');
+    expect(why('netIncome', 300, { revenue: 1000, netIncome: 90 }, { revenue: 1000, netIncome: 100 })).toContain('It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it or slower growth.');
+    expect(why('bookEquity', 3000, { bookEquity: 400, netIncome: 40 }, { bookEquity: 400, netIncome: 40 })).toContain('It earns about as much on its book equity as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.');
+    // Half as much again as the others is neither the same nor enough to be the reason.
+    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 70 }, { revenue: 1000, netIncome: 100 })).toContain('Look for a reason, such as a takeover offer in the share price or faster growth.');
+    // 15% on the books against 10% is half as much again, and the multiple is 30x against 2.4x: 1.5 is a small part of 12.3.
+    expect(why('bookEquity', 3000, { bookEquity: 100, netIncome: 15 }, { bookEquity: 400, netIncome: 40 })).toContain('It makes 15% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
+    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 10 }, { revenue: 1000, netIncome: 20 })).toContain('Its net income is 1% of revenue, and for the group that is 2%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
   });
-  it('writes n/m where a multiple means nothing, and says why', () => {
+  it('compares only with the peers that have the multiple, and gives the reason that explains the most', () => {
+    // Price to book of 2x, 1.8x, 2x and 20x. D has no value, so its 30% on the books is not in the group’s middle, which is 10%.
+    const book = (name: string, equity: number | undefined, bookEquity: number, netIncome: number, revenue = 500): Peer => ({ name, equity, metrics: { bookEquity, netIncome, revenue } });
+    const c = compsTable([book('A', 800, 400, 40), book('B', 900, 500, 45), book('C', 200, 100, 20), book('D', undefined, 100, 30), book('E', 4000, 200, 40)], ['bookEquity']).columns[0];
+    expect(c.notes.map((n) => n.say)).toEqual(['There is no figure for the equity value of D.', 'E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.']);
+    // The return is 1.5 times the group’s, and the books are a tenth of theirs against sales. The second explains 10 of the 15.
+    const two = compsTable([book('A', 800, 400, 40, 400), book('B', 800, 400, 40, 400), book('C', 800, 400, 40, 400), book('D', 800, 400, 40, 400), book('E', 3000, 100, 15, 1000)], ['bookEquity']).columns[0];
+    expect(two.notes[0].say).toContain('Its book equity is 10% of revenue, and for the group that is 100%. Buybacks, old write-offs');
+  });
+  it('speaks of past deals as deals', () => {
+    const deal = (name: string, ev: number, ebitda: number, more: Partial<Peer> = {}) => peer(name, ev, ebitda, more), four = [deal('Alder', 400, 50), deal('Birch', 600, 80), deal('Cedar', 1000, 200)], of = (...ds: Peer[]) => precedents(ds, ['ebitda']).comps.columns[0];
+    expect(of(...four, deal('Dogwood', 1200, 90)).notes[0].say).toBe('Dogwood was bought for 13.3x, and the middle half of the deals runs from 6.88x to 9.33x. Look for a reason, such as two buyers bidding against each other or a bad year for profit.');
+    expect(of(deal('Alder', 900, 100), deal('Birch', 1000, 100), deal('Cedar', 1000, 100), deal('Dogwood', 200, 100)).notes[0].say).toContain('Look for a reason, such as an owner who had to sell or a one-off gain in its profit.');
+    expect(of(...four).say).toBe('Only 3 deals have a number, so look at each one. A middle of so few says little.');
+    expect(of(four[0]).say).toBe('Only one deal has a number, so there is nothing to compare it with.');
+    expect(of(deal('Alder', 400, -5)).say).toBe('No deal on the page has a number for EV/EBITDA that means anything.');
+    expect(of(...[8, 9, 10, 11].map((x) => deal(`P${x}`, x * 100, 100))).say).toBe('The median is 9.5x and the mean is 9.5x. They are close, so either one describes the deals.');
+    const fast = [900, 950, 1000, 1050].map((ev, i) => deal('BCDE'[i], ev, 100, { metrics: { ebitda: 100, revenue: 500 }, growth: 0.05 })), revenue = (ev: number, ebitda: number) => precedents([deal('Alder', ev, ebitda, { metrics: { ebitda, revenue: 500 } }), ...fast], ['revenue']).comps.columns[0].notes[0].say;
+    expect(of(deal('Alder', 3000, 100, { metrics: { ebitda: 100, revenue: 500 }, growth: 0.3 }), ...fast).notes[0].say).toContain('Its revenue grows 30% a year and that of the others grows 5%, so the buyer paid more for each dollar.');
+    expect([revenue(3000, 300), revenue(3000, 100)].map((s) => String(s).split('. ')[1])).toEqual(['It keeps 60% of its revenue as EBITDA, and the others keep 20%, so the buyer paid more for each dollar of it.', 'It keeps about as much of its revenue as the others do, so look for another reason, such as two buyers bidding against each other or faster growth.']);
+  });
+  it('writes NM where a multiple means nothing and n/a where there is no figure, and says why', () => {
     const c = compsTable([peer('Alder', 800, -10), peer('Birch', 900, 0), peer('Cedar', -50, 100), { name: 'Dogwood', ev: 900, equity: 900, metrics: {} }, peer('Elm', 900, 100)], ['ebitda', 'netIncome']);
     expect(c.columns[0].values).toEqual([null, null, null, null, 9]);
     expect(c.columns[0].notes.map((n) => n.say)).toEqual(['The EBITDA of Alder is below zero, so its EV/EBITDA means nothing.', 'The EBITDA of Birch is zero, so its EV/EBITDA means nothing.', 'The enterprise value of Cedar is not above zero, so its EV/EBITDA means nothing.', 'There is no figure for the EBITDA of Dogwood.']);
     expect(c.columns[1]).toMatchObject({ all: null, kept: null, say: 'No company in the group has a number for P/E that means anything.' });
-    expect(c.table.type === 'table' && c.table.rows.map((r) => r.slice(0, 2))).toEqual([['Alder', 'n/m'], ['Birch', 'n/m'], ['Cedar', 'n/m'], ['Dogwood', 'n/m'], ['Elm', '9.0x'], ['High', '9.0x'], ['75th percentile', '9.0x'], ['Mean', '9.0x'], ['Median', '9.0x'], ['25th percentile', '9.0x'], ['Low', '9.0x']]);
+    expect(c.table.type === 'table' && c.table.rows.map((r) => r.slice(0, 2))).toEqual([['Alder', 'NM'], ['Birch', 'NM'], ['Cedar', 'NM'], ['Dogwood', 'n/a'], ['Elm', '9.0x'], ['High', '9.0x'], ['75th percentile', '9.0x'], ['Mean', '9.0x'], ['Median', '9.0x'], ['25th percentile', '9.0x'], ['Low', '9.0x']]);
+    const note = (...ps: Peer[]) => { const t = compsTable(ps, ['ebitda']).table; return t.type === 'table' && t.note; }, [good, loss, gap] = [peer('Alder', 800, 100), peer('Birch', 800, -10), { name: 'Cedar', ev: 900, metrics: {} }];
+    expect([note(good), note(good, loss), note(good, gap), note(good, loss, gap)]).toEqual([undefined, 'NM means the number would not mean anything.', 'n/a means there is no figure.', 'NM means the number would not mean anything, and n/a means there is no figure.']);
+    const books = compsTable([{ name: 'Alder', metrics: { bookEquity: -10, ebitda: 50 } }], ['bookEquity', 'ebitda']);
+    expect(books.columns.map((x) => x.notes[0].say)).toEqual(['The book equity of Alder is below zero, so its price to book means nothing.', 'There is no figure for the enterprise value of Alder.']);
+    expect(books.table.type === 'table' && books.table.rows[0]).toEqual(['Alder', 'NM', 'n/a']);
     complaint(() => compsTable([], ['ebitda']));
   });
   it('uses equity value for P/E and enterprise value for EV/EBITDA', () => {
