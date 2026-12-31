@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { a1, cellAt, dependents, LAST_COL, LAST_ROW, rangeOf, type Range, type Ref } from '~/sheet/engine';
+import { clamp } from '~/core/num';
 import { useEvent, useSize } from '~/ui/hooks';
 import { CellMenu } from './CellMenu';
 import { ColumnHeads, drawCells, RowHeads, type Pane } from './Cells';
@@ -38,7 +39,7 @@ const span = (r: Omit<Range, 'sheet'>) => ({ cols: [r.left, r.right] as const, r
 
 export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, focus, give, under, floor, word }: Props) {
   const { book, sheet, version } = s, [ref, room] = useSize<HTMLDivElement>(), scroller = useRef<HTMLDivElement>(null), [scroll, setScroll] = useState({ x: 0, y: 0 });
-  const [filling, setFilling] = useState<Range | null>(null), [pull, setPull] = useState<{ col: number; w: number } | null>(null), kept = useRef(new Map<string, { x: number; y: number }>()), formulas = s.showsFormulas, [menu, setMenu] = useState<Rect | null>(null);
+  const [filling, setFilling] = useState<Range | null>(null), [pull, setPull] = useState<{ col: number; w: number } | null>(null), kept = useRef(new Map<string, { x: number; y: number }>()), formulas = s.showsFormulas, [menu, setMenu] = useState<(Rect & { covered?: boolean }) | null>(null), away = useRef(false);
   const shape = useMemo(() => new Shape(book, sheet, sizes, formulas, s.measure), [book, sheet, version, sizes, formulas, s.measure]), layout = book.layout(sheet), groups = layout.groups ?? {};
   const deepest = Math.max(book.used(sheet)?.bottom ?? 0, 99), head = { w: Math.round(String(deepest + 40).length * sizes.digit + 14 + (groups.rows?.length ? 16 : 0)), h: touch ? 28 : 23 };
   const wide = Math.max(0, room.w - head.w), high = Math.max(0, room.h - head.h);
@@ -64,11 +65,14 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
   useLayoutEffect(() => {
     const el = scroller.current, was = seen.current;
     if (!el || !room.w || !room.h) return;
+    // Under an open menu nothing moves: the cell would slide away from the pointer, and scrolling closes the menu. What was missed is made up for afterwards.
+    if (menu) return;
+    const left = away.current;
+    away.current = false;
     if (was.sheet !== sheet) { kept.current.set(was.sheet, { x: el.scrollLeft, y: el.scrollTop }); const back = kept.current.get(sheet) ?? { x: 0, y: 0 }; el.scrollTo(back.x, back.y); }
     const moved = !sameSpot(was.active, s.active) || was.shown !== s.shown || was.sheet !== sheet, to = point ? point.end : moved && s.block.span === 'cells' && !sameSpot(s.active, s.block.anchor) ? s.active : block.end;
     // When the grid gets smaller, because a sentence appears above it or a panel opens beside it, the cell in use must not end up outside.
-    // Under an open menu nothing moves: the cell would slide away from the pointer, and scrolling closes the menu.
-    if (!menu && (moved || !sameSpot(was.end, block.end) || was.floor !== floor || (was.near && (was.high !== high || was.wide !== wide)))) {
+    if (!left && (moved || !sameSpot(was.end, block.end) || was.floor !== floor || (was.near && (was.high !== high || was.wide !== wide)))) {
       const free = floor === Infinity ? high : Math.max(held.h + sizes.row, Math.min(high, floor - el.getBoundingClientRect().top - head.h)), box = shape.rect({ top: to.row, bottom: to.row, left: to.col, right: to.col });
       if (block.span === 'cells' || block.span === 'cols') { if (to.col >= fc) el.scrollLeft = reveal(el.scrollLeft, wide, held.w, box.x, box.x + Math.min(box.w, wide - held.w)); }
       if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h, sizes.row); }
@@ -77,6 +81,15 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
     seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor, wide, high, near };
     s.page = { rows: Math.max(2, Math.floor((high - held.h) / sizes.row)), cols: Math.max(2, shape.colAt(scroll.x + wide) - shape.colAt(scroll.x + held.w)) };
   });
+  // A press elsewhere or scrolling closes the menu. The grid stays where it is then, or the press would land on another cell and the scrolling be undone.
+  // This listens before Popover does, which draws the grid again before the press gets there.
+  useLayoutEffect(() => {
+    if (!menu) return;
+    const f = (e: Event) => { if (!(e.target instanceof Element && e.target.closest('[role=menu]'))) away.current = true; };
+    away.current = false;
+    window.addEventListener('pointerdown', f, true); window.addEventListener('scroll', f, true);
+    return () => { window.removeEventListener('pointerdown', f, true); window.removeEventListener('scroll', f, true); };
+  }, [menu]);
 
   // ------------------------------------------------------------------------------------------------ mouse and fingers
 
@@ -158,12 +171,24 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
     else if (!job && !s.typing && !(e.target as Element).closest('.sh-editor') && s.begin('edit')) s.told('edit', 'pointer');
     focus();
   };
+  /** Whether something that is no part of the spreadsheet lies over this cell, or over the edge of the grid nearest to it when the cell is out of sight. */
+  const isCovered = (cell: DOMRect): boolean => {
+    const g = scroller.current!.getBoundingClientRect(), x = clamp(cell.left + cell.width / 2, g.left + 1, Math.min(g.right, innerWidth) - 1), y = clamp(cell.top + cell.height / 2, g.top + 1, Math.min(g.bottom, innerHeight) - 1);
+    const hit = document.elementFromPoint?.(x, y);
+    return !!hit && !hit.closest('.sh')?.contains(scroller.current);
+  };
   const askMenu = (e: MouseEvent) => {
     const on = e.target as Element, editor = on.closest('.sh-editor');
     // Only a scroll bar has nothing of the sheet under the pointer.
     if (s.typing || on === e.currentTarget) return;
     // The menu key and Shift+F10 reach the box that has the focus. The mouse goes through that box, which only takes clicks while something is typed.
-    if (editor) { e.preventDefault(); const b = editor.getBoundingClientRect(); setMenu({ x: b.left, y: b.top, w: b.width, h: b.height }); return; }
+    if (editor) {
+      e.preventDefault();
+      const el = scroller.current!, open = () => { const b = editor.getBoundingClientRect(); setMenu({ x: b.left, y: b.top, w: b.width, h: b.height, covered: isCovered(b) }); };
+      // The browser has just scrolled a cell that was out of sight back in, and says so in the next frame. That would close a menu that is open by then.
+      if (el.scrollLeft === scroll.x && el.scrollTop === scroll.y) open(); else requestAnimationFrame(open);
+      return;
+    }
     if (((e as PointerEvent).pointerType || pointer.current.kind) === 'touch') return;
     e.preventDefault();
     // The left button is still down and drags.
@@ -234,7 +259,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
         </div>
       </div>
       {word && !t && <div class="sh-word">{word}</div>}
-      {menu && <CellMenu s={s} mac={mac} at={menu} onClose={() => { setMenu(null); focus(); }} give={give} />}
+      {menu && <CellMenu s={s} mac={mac} at={menu} covered={!!menu.covered} onClose={() => { setMenu(null); focus(); }} give={give} />}
     </div>
   );
 }
