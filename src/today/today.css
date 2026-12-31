@@ -158,6 +158,10 @@
   background: #fff;
   border-color: #fff;
 }
+.welcome .input::placeholder {
+  color: #5b6273;
+  opacity: 1;
+}
 .welcome .label {
   color: var(--on-field);
 }

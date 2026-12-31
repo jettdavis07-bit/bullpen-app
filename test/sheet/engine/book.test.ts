@@ -298,9 +298,13 @@ describe('locked cells', () => {
   const b = bookOf({ A1: 1, B1: 2, A2: '=A1' }, {}, { locked: ['A1:A3'] });
   it('refuses every edit that touches them, and does none of it', () => {
     const before = b.toData();
-    for (const work of [(e: Parameters<Parameters<Book['edit']>[1]>[0]) => { e.set(at('B1'), 9); e.type(at('A1'), '5'); }, (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.fill(block('B1'), block('A1:B1')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.move(block('A1'), at('D1')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.move(block('B1'), at('A2')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.style(block('A:A'), { bold: true }), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.insertRows(M, 9, 1), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.clear(block('A1:B2'))]) expect(b.edit('No', work).refused).toBeTruthy();
+    for (const work of [(e: Parameters<Parameters<Book['edit']>[1]>[0]) => { e.set(at('B1'), 9); e.type(at('A1'), '5'); }, (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.fill(block('B1'), block('A1:B1')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.move(block('A1'), at('D1')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.move(block('B1'), at('A2')), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.style(block('A:A'), { bold: true }), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.insertRows(M, 1, 1), (e: Parameters<Parameters<Book['edit']>[1]>[0]) => e.clear(block('A1:B2'))]) expect(b.edit('No', work).refused).toBeTruthy();
     expect(b.toData()).toEqual(before);
     expect([b.isLocked(at('A3')), b.isLocked(at('A4'))]).toEqual([true, false]);
+    // Inserting rows below the locked range is allowed (sheet-10).
+    expect(b.edit('Below', (e) => e.insertRows(M, 9, 1)).refused).toBeUndefined();
+    b.undo();
+    expect(b.toData()).toEqual(before);
   });
   it('lets code through that says so', () => {
     expect(b.edit('Flex', (e) => e.set(at('A1'), 50), { force: true }).refused).toBeUndefined();

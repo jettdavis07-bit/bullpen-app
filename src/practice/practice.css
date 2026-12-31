@@ -30,6 +30,8 @@
 }
 .session-steps .done {
   background: var(--ink-3);
+  block-size: 3px;
+  align-self: center;
 }
 .session-steps .ok {
   background: var(--green);

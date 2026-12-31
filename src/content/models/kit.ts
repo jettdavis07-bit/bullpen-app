@@ -58,7 +58,7 @@ export function emptyPage(w: Written, sheet: string, answers: readonly (readonly
   if (page.notes) page.notes = Object.fromEntries(Object.entries(page.notes).filter(([at]) => cellAt(at)!.row <= last));
   delete page.tables;
   delete page.groups;
-  return { key: w.data, start: data, checks, answer };
+  return { key: w.data, start: data, checks, free: true, answer };
 }
 
 export interface Mistake {

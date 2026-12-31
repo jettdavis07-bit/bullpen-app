@@ -16,6 +16,7 @@ import { colored } from './typing';
 interface Props {
   s: SheetState;
   label: string;
+  describedBy?: string;
   marks: readonly MarkOn[];
   touch: boolean;
   mac: boolean;
@@ -37,7 +38,7 @@ type Drag = { kind: 'cells' | 'cols' | 'rows' | 'fill' | 'grip'; from: Range } |
 const NONE: Spot = { row: -1, col: -1 };
 const span = (r: Omit<Range, 'sheet'>) => ({ cols: [r.left, r.right] as const, rows: [r.top, r.bottom] as const });
 
-export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, focus, give, under, floor, word }: Props) {
+export function GridView({ s, label, describedBy, marks, touch, mac, sizes, keyboard, input, focus, give, under, floor, word }: Props) {
   const { book, sheet, version } = s, [ref, room] = useSize<HTMLDivElement>(), scroller = useRef<HTMLDivElement>(null), [scroll, setScroll] = useState({ x: 0, y: 0 });
   const [filling, setFilling] = useState<Range | null>(null), [pull, setPull] = useState<{ col: number; w: number } | null>(null), kept = useRef(new Map<string, { x: number; y: number }>()), formulas = s.showsFormulas, [menu, setMenu] = useState<(Rect & { covered?: boolean }) | null>(null), away = useRef(false);
   const shape = useMemo(() => new Shape(book, sheet, sizes, formulas, s.measure), [book, sheet, version, sizes, formulas, s.measure]), layout = book.layout(sheet), groups = layout.groups ?? {};
@@ -61,7 +62,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
 
   // ------------------------------------------------------------------------------------------------ keeping the right part in view
 
-  const t = s.typing, point = t?.point && t.point.sheet === sheet ? t.point.block : null, block = point ?? s.block, seen = useRef({ sheet, active: NONE, end: NONE, shown: -1, floor, wide: 0, high: 0, near: false });
+  const t = s.typing, point = t?.point && t.point.sheet === sheet ? t.point.block : null, block = point ?? s.block, seen = useRef({ sheet, active: NONE, end: NONE, shown: -1, floor, wide: 0, high: 0, fr: -1, fc: -1, near: false });
   useLayoutEffect(() => {
     const el = scroller.current, was = seen.current;
     if (!el || !room.w || !room.h) return;
@@ -70,7 +71,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
     const left = away.current;
     away.current = false;
     if (was.sheet !== sheet) { kept.current.set(was.sheet, { x: el.scrollLeft, y: el.scrollTop }); const back = kept.current.get(sheet) ?? { x: 0, y: 0 }; el.scrollTo(back.x, back.y); }
-    const moved = !sameSpot(was.active, s.active) || was.shown !== s.shown || was.sheet !== sheet, to = point ? point.end : moved && s.block.span === 'cells' && !sameSpot(s.active, s.block.anchor) ? s.active : block.end;
+    const moved = !sameSpot(was.active, s.active) || was.shown !== s.shown || was.sheet !== sheet || was.fr !== fr || was.fc !== fc, to = point ? point.end : moved && s.block.span === 'cells' && !sameSpot(s.active, s.block.anchor) ? s.active : block.end;
     // When the grid gets smaller, because a sentence appears above it or a panel opens beside it, the cell in use must not end up outside.
     if (!left && (moved || !sameSpot(was.end, block.end) || was.floor !== floor || (was.near && (was.high !== high || was.wide !== wide)))) {
       const free = floor === Infinity ? high : Math.max(held.h + sizes.row, Math.min(high, floor - el.getBoundingClientRect().top - head.h)), box = shape.rect({ top: to.row, bottom: to.row, left: to.col, right: to.col });
@@ -78,7 +79,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
       if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h, sizes.row); }
     }
     const y = shape.rowY(to.row), x = shape.colX(to.col), near = (to.row < fr || (y >= el.scrollTop + held.h - sizes.row && y < el.scrollTop + high)) && (to.col < fc || (x >= el.scrollLeft && x < el.scrollLeft + wide));
-    seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor, wide, high, near };
+    seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor, wide, high, fr, fc, near };
     s.page = { rows: Math.max(2, Math.floor((high - held.h) / sizes.row)), cols: Math.max(2, shape.colAt(scroll.x + wide) - shape.colAt(scroll.x + held.w)) };
   });
   // A press elsewhere or scrolling closes the menu. The grid stays where it is then, or the press would land on another cell and the scrolling be undone.
@@ -110,7 +111,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
   });
   const release = useEvent((e: PointerEvent, done: boolean) => {
     const d = drag.current;
-    clearInterval(timer.current);
+    clearTimeout(timer.current);
     drag.current = null;
     if (!d) return;
     if (d.kind === 'fill') { setFilling(null); if (done && filling) { s.fillTo(filling, e.ctrlKey || e.metaKey); s.told('drag-fill', 'pointer'); } }
@@ -123,11 +124,18 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
   const start = (e: PointerEvent, d: Drag) => {
     drag.current = d;
     scroller.current?.setPointerCapture?.(e.pointerId);
-    clearInterval(timer.current);
-    // Holding still past the edge goes on scrolling.
-    timer.current = window.setInterval(() => { const b = scroller.current?.getBoundingClientRect(), p = pointer.current; if (b && (p.x > b.right - 4 || p.x < b.left + head.w || p.y > b.bottom - 4 || p.y < b.top + head.h)) follow(); }, 60);
+    clearTimeout(timer.current);
+    // Holding still past the edge starts slowly after a short pause, then speeds up the further out the pointer moves.
+    const tick = () => {
+      if (!drag.current) return;
+      const b = scroller.current?.getBoundingClientRect(), p = pointer.current;
+      const over = b ? Math.max(0, p.x - (b.right - 4), (b.left + head.w) - p.x, p.y - (b.bottom - 4), (b.top + head.h) - p.y) : 0;
+      if (over > 0) follow();
+      timer.current = window.setTimeout(tick, over > 0 ? clamp(Math.round(240 - over * 2), 35, 220) : 120);
+    };
+    timer.current = window.setTimeout(tick, 250);
   };
-  useEffect(() => () => clearInterval(timer.current), []);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const what = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-do]'), pressed = useRef<{ job?: string; i: number }>({ i: 0 });
   const down = (e: PointerEvent) => {
     pointer.current = { x: e.clientX, y: e.clientY, kind: e.pointerType };
@@ -231,7 +239,7 @@ export function GridView({ s, label, marks, touch, mac, sizes, keyboard, input, 
   const at = t?.at ?? s.at, onPage = at.sheet === sheet, x = head.w + shape.colX(at.col) + (at.col < fc ? scroll.x : 0), y = head.h + shape.rowY(at.row) + (at.row < fr ? scroll.y : 0), room2 = Math.max(shape.colW(at.col), room.w - (x - scroll.x) - 6), low = y - scroll.y + sizes.row + 250 > room.h && y - scroll.y > room.h / 2;
   const used = book.used(sheet);
   return (
-    <div class="sh-grid" ref={ref} role="grid" aria-label={label} aria-rowcount={Math.max((used?.bottom ?? 0) + 1, 100)} aria-colcount={Math.max((used?.right ?? 0) + 1, 26)} aria-multiselectable="true" aria-readonly={s.still || undefined}>
+    <div class="sh-grid" ref={ref} role="grid" aria-label={label} aria-describedby={describedBy} aria-rowcount={Math.max((used?.bottom ?? 0) + 1, 100)} aria-colcount={Math.max((used?.right ?? 0) + 1, 26)} aria-multiselectable="true" aria-readonly={s.still || undefined}>
       <div class="sh-scroll" ref={scroller} role="rowgroup" tabIndex={-1} onScroll={(e) => { const { scrollLeft, scrollTop } = e.currentTarget; setScroll((p) => (p.x === scrollLeft && p.y === scrollTop ? p : { x: scrollLeft, y: scrollTop })); }}
         onPointerDown={down} onPointerMove={(e) => { if (drag.current) { pointer.current = { x: e.clientX, y: e.clientY, kind: e.pointerType }; follow(); } }} onPointerUp={(e) => release(e, true)} onPointerCancel={(e) => release(e, false)} onClick={click} onDblClick={twice} onContextMenu={askMenu}
         onMouseDown={(e) => { if (!(e.target as Element).closest('.sh-editor')) e.preventDefault(); }}>

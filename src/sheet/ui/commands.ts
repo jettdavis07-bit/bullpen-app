@@ -63,6 +63,7 @@ export const COMMANDS = [
   make('row-start', 'Move', 'To the start of the row', ['Home'], ['Home'], (s) => s.rowStart(), { when: 'always' }),
   make('sheet-start', 'Move', 'To the first cell of the sheet', ['Ctrl+Home'], ['Ctrl+Home'], (s) => s.sheetStart(), { when: 'always' }),
   make('sheet-end', 'Move', 'To the last cell in use', ['Ctrl+End'], ['Ctrl+End'], (s) => s.sheetEnd(), { when: 'always' }),
+  make('end-mode', 'Move', 'End mode: the next arrow jumps to the edge', ['End'], ['End'], (s) => s.toggleEnd()),
   make('page-down', 'Move', 'Down one screen', ['PageDown'], ['PageDown'], (s) => s.screen('down'), { when: 'always' }),
   make('page-up', 'Move', 'Up one screen', ['PageUp'], ['PageUp'], (s) => s.screen('up'), { when: 'always' }),
   make('page-right', 'Move', 'Right one screen', ['Alt+PageDown'], ['Option+PageDown'], (s) => s.screen('right'), { when: 'always' }),

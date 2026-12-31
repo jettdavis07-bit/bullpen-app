@@ -1,9 +1,10 @@
 /** A model against the clock. The clock starts with the first change, nothing is checked before it is handed in, and then everything is. */
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { clock, many, minutes } from '~/core/fmt';
-import { a1, type Mark, type Ref } from '~/sheet/engine';
+import { a1, Book, type Mark, type Ref } from '~/sheet/engine';
 import { Button, IconButton, LinkButton } from '~/ui/controls';
 import { askFirst } from '~/ui/dialogs';
+import { useTouch } from '~/ui/hooks';
 import { Rich } from '~/ui/Rich';
 import { CellList, Frame, Note, type Desk } from './Desk';
 import { Ending } from './Ending';
@@ -14,10 +15,12 @@ import { drawn, handIn, holds, unfilled, type Result } from './work';
 const inWords = (min: number): string => (min === 60 ? 'an hour' : `${min} minutes`);
 
 export function Test({ desk }: { desk: Desk }) {
-  const { work: { run, key, book, task }, kept: k, control } = desk, over = !!k.doneAt, limit = task.minutes * 60;
+  const { work: { run, key, book, task }, kept: k, control } = desk, over = !!k.doneAt, limit = task.minutes * 60, touch = useTouch();
+  useEffect(() => { if (k.begun && !over && !touch) requestAnimationFrame(() => control.current?.focus()); }, []);
+  const start = useMemo(() => (run.free ? new Book(run.start) : undefined), [run.free, run.start]);
   const [ended, setEnded] = useState(false), [free, work] = useState(false), [finished, look] = useState(false), [round, again] = useState(0);
   // After it was handed in, the marks are about the sheet as it is now. They are worked out again when asked for and not with every key.
-  const result = useMemo<Result | null>(() => (over ? handIn(book, key, run.checks) : null), [over, round, book]);
+  const result = useMemo<Result | null>(() => (over ? handIn(book, key, run.checks, { free: run.free, start }) : null), [over, round, book]);
   const spent = Math.floor(desk.time() / 1000), left = limit - spent, empty = useMemo(() => unfilled(book, run.checks).length, [book, desk.turn]);
 
   const hand = async () => {
@@ -25,7 +28,7 @@ export function Test({ desk }: { desk: Desk }) {
     const blank = unfilled(book, run.checks).length;
     if (blank && !(await askFirst({ title: 'Hand it in now?', text: blank === run.checks.length ? 'None of the cells that count are filled in yet.' : `${many(blank, 'cell that counts is', 'cells that count are')} still empty.`, yes: 'Hand it in', no: 'Keep working' }))) return;
     setEnded(true);
-    desk.finish(handIn(book, key, run.checks).score);
+    desk.finish(handIn(book, key, run.checks, { free: run.free, start }).score);
   };
   const time = left >= 0 ? `${clock(left)} left` : `${clock(-left)} over`;
   const status = over ? <span class="session-count">Handed in</span> : (

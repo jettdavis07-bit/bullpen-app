@@ -29,7 +29,8 @@ export const asks = (id: CommandId): string => ASKS[id] ?? command(id).name;
 export type Said = 'right' | 'more' | 'wrong';
 /** What has been pressed so far, held against every way there is to give the command. */
 export function heard(id: CommandId, taps: readonly string[], mac: boolean): Said {
-  const c = command(id), ways = [...c.win, ...(mac ? c.mac : []), ...(c.here ?? [])].map((k) => tapsIn(k).map(tidyKey));
+  const ids: CommandId[] = id === 'select-all' ? [id, 'select-block'] : [id];
+  const ways = ids.flatMap((x) => { const c = command(x); return [...c.win, ...(mac ? c.mac : []), ...(c.here ?? [])].map((k) => tapsIn(k).map(tidyKey)); });
   if (ways.some((w) => w.length === taps.length && w.every((t, i) => t === taps[i]))) return 'right';
   return ways.some((w) => w.length > taps.length && taps.every((t, i) => t === w[i])) ? 'more' : 'wrong';
 }

@@ -93,6 +93,24 @@
   stroke: var(--field);
   stroke-width: 2;
 }
+@media (forced-colors: active) {
+  .over svg text {
+    fill: CanvasText;
+  }
+  .over-rule,
+  .over-pass,
+  .over-line {
+    stroke: CanvasText;
+  }
+  .over-band {
+    fill: CanvasText;
+    fill-opacity: 0.12;
+  }
+  .over-dot {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+}
 .over figcaption {
   color: var(--on-field-2);
   font-size: var(--t-xs);

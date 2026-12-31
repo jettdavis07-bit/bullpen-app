@@ -57,8 +57,8 @@ function Next({ m, first }: { m: Listed; first: boolean }) {
 
 function Row({ m }: { m: Listed }) {
   const s = standing(m), k = kept.one(m.id);
-  const best = s.best ?? 0, solid = s.state === 'done' && best >= PASS;
-  const says = s.state === 'started' ? (m.kind === 'lab' ? `On step ${(k?.step ?? 0) + 1}` : 'Started') : s.state === 'new' ? minutes(m.minutes) : m.kind === 'test' ? `${Math.round(best * 100)} points` : solid ? 'Done' : 'Done with help';
+  const best = s.best ?? 0, shown = (k?.shown?.length ?? 0) > 0, solid = s.state === 'done' && (m.kind === 'test' ? best >= PASS : !shown);
+  const says = s.state === 'started' ? (m.kind === 'lab' ? `On step ${(k?.step ?? 0) + 1}` : 'Started') : s.state === 'new' ? minutes(m.minutes) : m.kind === 'test' ? `${Math.round(best * 100)} points` : shown ? 'Done, some cells shown' : 'Done';
   return (
     <li>
       <button type="button" class="skill-row model-row" onClick={() => go('model', slugOf(m.id))}>

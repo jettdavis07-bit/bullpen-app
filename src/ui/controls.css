@@ -212,7 +212,7 @@ legend {
   inline-size: 100%;
   min-block-size: var(--tap);
   padding: 9px 12px;
-  border: 1px solid var(--rule-2);
+  border: 1px solid var(--ink-3);
   border-radius: var(--r);
   background: var(--paper);
   color: var(--blue);
@@ -408,6 +408,23 @@ textarea.input {
 .check input:focus-visible + .check-box {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
+}
+.on-field .check input:focus-visible + .check-box,
+.on-field .switch input:focus-visible + .switch-track {
+  outline-color: var(--mark);
+}
+.welcome .check-box {
+  border-color: #fff;
+}
+.welcome .check input:checked + .check-box {
+  background: #fff;
+  border-color: #fff;
+  color: var(--blue-fill);
+}
+label:has(> input[type='file']:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: var(--r);
 }
 
 /* A dial */
@@ -606,6 +623,22 @@ textarea.input {
 .menu-item:focus-visible {
   background: var(--blue-soft);
   outline: none;
+}
+.menu-item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .choice-chip input:checked + span,
+  .switch input:checked + .switch-track,
+  .check input:checked + .check-box,
+  .menu-item:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -2px;
+  }
+  .switch-track::after {
+    border: 1px solid ButtonText;
+  }
 }
 .menu-check {
   inline-size: 18px;

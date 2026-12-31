@@ -3,7 +3,7 @@ import type { Range, Ref } from '~/sheet/engine';
 import { PenMark } from '~/ui/Pen';
 import type { Rect, Shape } from './shape';
 
-export interface MarkOn { at: Ref; look: 'right' | 'wrong' | 'half' | 'circle'; say: string }
+export interface MarkOn { at: Ref; look: 'right' | 'wrong' | 'half' | 'carried' | 'circle'; say: string }
 export interface Layers {
   range: Range;
   active: { row: number; col: number };
@@ -47,7 +47,7 @@ export function Over({ shape, view, on }: { shape: Shape; view: Rect; on: Layers
         if (!r.w || !r.h) return null;
         if (m.look === 'circle') return <span key={key} class="sh-pen" style={css({ x: r.x + 3, y: r.y + 3, w: r.w - 7, h: r.h - 6 })}><PenMark kind="circle" seed={key} delay={i * pace} /></span>;
         const size = Math.min(16, r.h - 8), x = on.right(m.at) ? r.x + 4 : r.x + r.w - size - 5;
-        return <span key={key} class="sh-pen" style={css({ x, y: r.y + (r.h - size) / 2 - 1, w: size, h: size })}>{m.look === 'half' ? <b class="sh-half">½</b> : <PenMark kind={m.look === 'right' ? 'tick' : 'cross'} color={m.look === 'right' ? 'green' : 'red'} seed={key} delay={i * pace} />}</span>;
+        return <span key={key} class="sh-pen" style={css({ x, y: r.y + (r.h - size) / 2 - 1, w: size, h: size })}>{m.look === 'half' ? <b class="sh-half">½</b> : m.look === 'carried' ? <b class="sh-carried" aria-hidden="true">=</b> : <PenMark kind={m.look === 'right' ? 'tick' : 'cross'} color={m.look === 'right' ? 'green' : 'red'} seed={key} delay={i * pace} />}</span>;
       })}
       {/* They start and end at the left of the cells, where they cover the fewest digits. */}
       {on.arrows.length > 0 && (

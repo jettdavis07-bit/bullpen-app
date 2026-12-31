@@ -122,6 +122,9 @@
 .iv-top .choice-chip input:focus-visible + span {
   outline-color: var(--mark);
 }
+.iv-top .choice-chip input:checked:focus-visible + span {
+  outline-color: #1f33ff;
+}
 @media (hover: hover) {
   .iv-top .choice-chip:hover input:not(:checked) + span {
     background: rgb(255 255 255 / 0.12);

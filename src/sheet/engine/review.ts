@@ -157,7 +157,7 @@ const divisor = (book: Book, c: Filled): Ref | null => {
   }
   return null;
 };
-function whyError(book: Book, c: Filled, err: ErrCode): string {
+export function whyError(book: Book, c: Filled, err: ErrCode): string {
   const f = c.formula;
   if (!f) return 'Type the number that belongs there.';
   if (err === '#DIV/0!') {

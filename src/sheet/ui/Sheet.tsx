@@ -9,7 +9,7 @@
  * Call `control.current.settle()` before marking, so that what is still being typed counts. `~/ui/dialogs` has to be on the page, as it is in the app's frame.
  */
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { a1, hintAt, labelOf, nameTrouble, sameRef, type Book, type Hint, type Range, type Ref } from '~/sheet/engine';
 import { Icon } from '~/ui/Icon';
 import { useEvent, useSize, useTouch } from '~/ui/hooks';
@@ -34,7 +34,7 @@ export interface SheetProps {
   /** For screen readers: "Paying down a loan". */
   label: string;
   /** Where the red pen has been. Drawn on the cell; the sentence shows when the cell is selected. */
-  marks?: readonly { at: Ref; look: 'right' | 'wrong' | 'half' | 'circle'; say: string }[];
+  marks?: readonly { at: Ref; look: 'right' | 'wrong' | 'half' | 'carried' | 'circle'; say: string }[];
   /** Cells the task wants filled in: marked until something is in them. */
   wanted?: readonly Ref[];
   /** Can be looked at and selected, never changed. */
@@ -48,6 +48,8 @@ export interface SheetProps {
   control?: { current: SheetControl | null };
   /** The grid's own state, made by somebody who wants to look into it, as the keyboard trainer does. It has to be about the same book. */
   state?: SheetState;
+  /** Element id(s) describing what to do in this sheet, tied to the grid for screen readers. */
+  describedBy?: string;
 }
 export interface SheetControl {
   /** Goes to the sheet, scrolls there, selects. */
@@ -70,7 +72,7 @@ function ruler(px: number): { digit: number; measure(text: string, bold: boolean
   return { digit, measure: (text, bold) => { const key = (bold ? '!' : '') + text; let w = seen.get(key); if (w === undefined) { if (seen.size > 5000) seen.clear(); seen.set(key, (w = width(text, bold) / digit)); } return w; } };
 }
 
-export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still = false, onCommand, onSelect, tools, control, state }: SheetProps) {
+export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still = false, onCommand, onSelect, tools, control, state, describedBy }: SheetProps) {
   const s = useMemo(() => state ?? new SheetState(book), [book, state]), [, redraw] = useState(0), touch = useTouch(), mac = useMemo(onMac, []);
   const [root, size] = useSize<HTMLDivElement>(), input = useRef<HTMLTextAreaElement>(null), bar = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLSpanElement>(null), narrow = size.w > 0 && size.w < 640;
   s.still = still;
@@ -184,7 +186,7 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
   useEffect(() => { if (!live) return; const id = setTimeout(() => hear(live), 160); return () => clearTimeout(id); }, [live]);
 
   const under = t?.trouble ? <Trouble s={s} focus={focus} /> : offered ? <Offers s={s} focus={focus} /> : hint ? <Args hint={hint} /> : null;
-  const pen = mark && <PenNote text={mark.say} color={mark.look === 'right' ? 'green' : 'red'} />;
+  const pen = mark && (mark.look === 'carried' ? <p class="soft small">{mark.say}</p> : <PenNote text={mark.say} color={mark.look === 'right' ? 'green' : 'red'} />);
   const word = s.ribbon || s.ask ? null : s.say ? <p role="alert">{s.say}</p>
     : tight && !still ? <p>The column is too narrow for this number. <button type="button" class="link" onMouseDown={keep} onClick={() => give('fit-column')}>Fit the column</button></p>
     : note ? <p>{note}</p> : null;
@@ -196,6 +198,8 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
   useLayoutEffect(() => { setStrip(hold.current?.offsetHeight ?? 0); });
   useEffect(() => { if (touch && t) setKeyboard(typeof book.value(at) === 'string' || /^[a-z]/i.test(t.text) ? 'text' : 'decimal'); }, [touch, !!t]);
 
+  const leaveId = `sh-leave-${useId()}`;
+  const gridDescribedBy = [describedBy, !touch ? leaveId : ''].filter(Boolean).join(' ') || undefined;
   return (
     <div class={`sh${touch ? ' touch' : ''}${narrow ? ' narrow' : ''}${s.typing ? ' typing' : ''}`} ref={root} tabIndex={-1} role="group" aria-label={label} aria-description="F6 goes to the tools and Shift with F6 past the spreadsheet." onKeyDown={onKeyDown} onKeyUp={onKeyUp} onCopy={(e) => onCopy(e, false)} onCut={(e) => onCopy(e, true)} onPaste={onPaste}>
       <Tools s={s} mac={mac} touch={touch} narrow={narrow} tools={tools} give={give} again={focus} />
@@ -210,11 +214,11 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
         {t?.bar && !touch && under && <div class="sh-under">{under}</div>}
       </div>
       {marks.length > 0 && <div class="sh-line">{pen}</div>}
-      <GridView s={s} label={label} marks={marks} touch={touch} mac={mac} sizes={sizes} keyboard={keyboard} input={input} focus={focus} give={give} under={t?.bar ? null : under} floor={touch && t ? innerHeight - lift - strip : Infinity} word={word} />
+      <GridView s={s} label={label} describedBy={gridDescribedBy} marks={marks} touch={touch} mac={mac} sizes={sizes} keyboard={keyboard} input={input} focus={focus} give={give} under={t?.bar ? null : under} floor={touch && t ? innerHeight - lift - strip : Infinity} word={word} />
       {s.ribbon && <Ribbon path={s.ribbon} press={(k) => { press(s, k, {}); focus(); }} />}
       {s.ask?.kind === 'letters' && <Letters s={s} focus={focus} />}
       {touch && t && <Strip s={s} hold={hold} lift={lift} keyboard={keyboard} setKeyboard={setKeyboard} input={() => (t.bar ? bar.current : input.current)} focus={focus}>{under}</Strip>}
-      <Foot s={s} give={give} again={focus} />
+      <Foot s={s} give={give} again={focus} leaveId={!touch ? leaveId : undefined} />
       <p class="vh" aria-live="polite">{heard}</p>
       <span class="vh" ref={end} tabIndex={-1}>End of the spreadsheet</span>
     </div>
@@ -296,7 +300,7 @@ function Strip({ s, hold, lift, keyboard, setKeyboard, input, focus, children }:
         <button type="button" tabIndex={-1} class="word-key" aria-label={keyboard === 'text' ? 'Digits' : 'Letters'} onClick={swap}>{keyboard === 'text' ? '123' : 'abc'}</button>
         {signs(KEYS[1])}
         <button type="button" tabIndex={-1} aria-label="Hold the reference still" onClick={() => { const was = t.text; s.turn(); if (s.typing?.text === was) put('$'); else focus(); }}>$</button>
-        <button type="button" tabIndex={-1} class="go" aria-label={more ? 'Put it down and go to the next empty one' : 'Put it down'} onClick={() => { if (s.settle()) { s.told('enter', 'pointer'); if (more) s.nextMissing(); } focus(); }}><Icon name="check" size={20} />{more && <span>Next</span>}</button>
+        <button type="button" tabIndex={-1} class="go" aria-label={more ? 'Put it down and go to the next empty one' : 'Put it down'} onClick={() => { if (s.settle()) { s.told('enter', 'pointer'); if (more) { s.nextMissing(); s.begin('enter'); } } focus(); }}><Icon name="check" size={20} />{more && <span>Next</span>}</button>
       </div>
     </div>
   );

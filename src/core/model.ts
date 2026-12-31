@@ -44,6 +44,8 @@ export interface ModelRun {
   steps?: ModelStep[];
   /** For a fix. */
   planted?: Planted[];
+  /** A test where the person builds their own layout below the answers, so grading only compares shared cells. */
+  free?: boolean;
   /** The one number the model is there to find, in a sentence: "The buyer earns 21.4% a year." */
   answer: Rich;
 }

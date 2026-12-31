@@ -74,6 +74,8 @@ export class SheetState {
   traces: Trace[] = [];
   /** The letters pressed so far after Alt, or null. */
   ribbon: string[] | null = null;
+  /** End was pressed; the next arrow key jumps to the edge of the block. */
+  endMode = false;
   /** Where they came from, for going back with F5 and Enter. */
   back: Range | null = null;
   /** Goes up when the active cell has to be scrolled to even though it has not moved. */
@@ -136,14 +138,14 @@ export class SheetState {
   get at(): Ref { return { sheet: this.sheet, ...this.active }; }
   get range(): Range { return blockRange(this.sheet, this.block); }
   /** The word at the bottom left, the same four as in Excel. */
-  get mode(): 'Ready' | 'Enter' | 'Edit' | 'Point' {
+  get mode(): 'Ready' | 'Enter' | 'Edit' | 'Point' | 'End mode' {
     const t = this.typing;
-    return !t ? 'Ready' : t.point ? 'Point' : t.mode === 'edit' ? 'Edit' : 'Enter';
+    return !t ? (this.endMode ? 'End mode' : 'Ready') : t.point ? 'Point' : t.mode === 'edit' ? 'Edit' : 'Enter';
   }
   get showsFormulas(): boolean { return this.formulas.has(this.sheet); }
   get showsLines(): boolean { return !this.bare.has(this.sheet); }
   /** Whether an arrow key or a press on a cell writes an address now. */
-  get points(): boolean { const t = this.typing; return !!t && (!!t.point || takesRef(t)); }
+  get points(): boolean { const t = this.typing; return !!t && (!!t.point || (!t.trouble && takesRef(t))); }
   /** What the half-typed word could become, or null when nothing is offered. */
   get offered(): { from: number; to: number; list: Suggestion[] } | null { const t = this.typing; return !t || t.quiet || t.point || !isFormula(t.text) ? null : offers(this.book, t); }
   /** Cells that are still empty and have to be filled in, in the order the task gave them. */
@@ -186,14 +188,17 @@ export class SheetState {
   }
   /** One cell that way. `far` goes to the edge of the filled cells, `extend` stretches the selection. */
   arrow(way: Way, o: { extend?: boolean; far?: boolean } = {}): void {
+    const far = !!o.far || (!this.typing && this.endMode);
+    if (this.endMode) this.endMode = false;
     const upright = way === 'up' || way === 'down';
     this.travel(!!o.extend, ({ anchor, end }) => {
-      if (!o.extend) return o.far ? this.leap(anchor, way) : this.next(anchor, way);
+      if (!o.extend) return far ? this.leap(anchor, way) : this.next(anchor, way);
       // Stretching to the edge follows the row or column of the cell where it began.
-      const to = o.far ? this.leap(upright ? { row: end.row, col: anchor.col } : { row: anchor.row, col: end.col }, way) : this.next(end, way);
+      const to = far ? this.leap(upright ? { row: end.row, col: anchor.col } : { row: anchor.row, col: end.col }, way) : this.next(end, way);
       return upright ? { row: to.row, col: end.col } : { row: end.row, col: to.col };
     });
   }
+  toggleEnd(): void { this.endMode = !this.endMode; this.tell(); }
   screen(way: Way, extend = false): void {
     const by = way === 'up' || way === 'down' ? Math.max(1, this.page.rows - 1) : Math.max(1, this.page.cols - 1), sign = way === 'down' || way === 'right' ? 1 : -1;
     this.travel(extend, ({ anchor, end }) => { const { row, col } = extend ? end : anchor; return way === 'up' || way === 'down' ? { row: row + sign * by, col } : { row, col: col + sign * by }; });
@@ -238,6 +243,8 @@ export class SheetState {
   private unlocked(way: 'right' | 'left'): Spot | null {
     const open = this.wanted.filter((r) => r.sheet === this.sheet);
     if (!open.length || !this.book.layout(this.sheet).locked?.length) return null;
+    const onWanted = open.some((r) => r.row === this.active.row && r.col === this.active.col);
+    if (!onWanted && !this.book.isLocked(this.at)) return null;
     const order = [...open].sort((a, b) => a.row - b.row || a.col - b.col), { row, col } = this.active, sign = way === 'right' ? 1 : -1;
     if (way === 'left') order.reverse();
     const to = order.find((r) => ((r.row - row || r.col - col) * sign) > 0) ?? order[0];
@@ -380,6 +387,7 @@ export class SheetState {
     this.typing = { at, text: now, from: caret, to: caret, mode, point: null, trouble: null, was, pick: 0, quiet: text === undefined, bar: o.bar ?? false };
     this.say = null;
     this.ribbon = null;
+    this.endMode = false;
     this.ask = null;
     this.tell();
     return true;
@@ -455,7 +463,11 @@ export class SheetState {
     const text = closed(t.text);
     if (text !== t.was) {
       const trouble = this.put(t.at, text, 'Type');
-      if (trouble) { Object.assign(t, { trouble, mode: 'edit', point: null, quiet: true, from: trouble.from, to: Math.min(trouble.to, t.text.length) }); this.turnTo(t.at.sheet); this.tell(); return false; }
+      if (trouble) {
+        const atEnd = trouble.say.startsWith('The formula stops after the ');
+        Object.assign(t, { trouble, mode: 'edit', point: null, quiet: true, from: atEnd ? t.text.length : trouble.from, to: atEnd ? t.text.length : Math.min(trouble.to, t.text.length) });
+        this.turnTo(t.at.sheet); this.tell(); return false;
+      }
     }
     this.finish(t);
     return true;

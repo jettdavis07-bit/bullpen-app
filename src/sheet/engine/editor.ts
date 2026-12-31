@@ -233,7 +233,10 @@ export class Editor {
   private reshape(name: string, c: Change1D): void {
     const sheet = this.sheet(name), rows = c.axis === 'rows', last = rows ? LAST_ROW : LAST_COL, what = rows ? 'Rows' : 'Columns';
     if (!c.count || c.at < 0 || c.at > last) return;
-    if (sheet.locks.length && !this.force) throw new Refusal(`Part of this sheet is fixed for the test, so its rows and columns have to stay where they are.`);
+    if (sheet.locks.length && !this.force) {
+      const hit = sheet.locks.some((l) => (rows ? c.at <= l.bottom : c.at <= l.right));
+      if (hit) throw new Refusal(`Part of this sheet is fixed for the test, so ${rows ? 'rows' : 'columns'} inside or before it have to stay where they are.`);
+    }
     const used = sheet.used(), end = used ? (rows ? used.bottom : used.right) : -1;
     if (c.count > 0 && end + c.count > last) throw new Refusal(`There is no room for that many ${what.toLowerCase()}.`);
     for (const t of sheet.tables) {
