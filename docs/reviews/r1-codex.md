@@ -1,12 +1,28 @@
 # R1 accounting review
 
-**The statement arithmetic reconciles under the engine's assumptions. Two lease drills can mark a correct answer wrong.** The most important teaching fixes concern construction revenue, unpaid customer invoices, tax losses and the distinction between EBITDA and adjusted EBITDA.
+**The statement arithmetic reconciled under the engine's assumptions. Two lease drills marked correct answers wrong in the original review.** The most important teaching fixes concern construction revenue, unpaid customer invoices, tax losses and the distinction between EBITDA and adjusted EBITDA.
 
-I worked from the questions and input ranges first, then compared my figures with the engine, including the tax split, cash flow classifications and individual balance sheet lines. I read the questions, line explanations, spoken answers, explanations for unchanged lines and feedback on common mistakes. The full grid covers **87 events, 141 stages and 250,161 combinations of event, stage and inputs**. I reviewed the accounting code at `757ebcf`. No engine files changed in this review.
+I worked from the questions and input ranges first, then compared my figures with the engine, including the tax split, cash flow classifications and individual balance sheet lines. I read the questions, line explanations, spoken answers, explanations for unchanged lines and feedback on common mistakes. The full grid covers **87 events, 141 stages and 250,161 combinations of event, stage and inputs**. I reviewed the accounting code at `757ebcf` and left the engine unchanged.
 
-Stages start at 0 and can appear alone in a [drill](../../src/drills/walks.ts#L31). Findings are in order of likely harm to a student. **Tested** means the [R1 tests](../../test/finance/review/r1-codex.test.ts) reproduce the problem. A correct calculation can still depend on a missing fact.
+Stages start at 0 and can appear alone in a [drill](../../src/drills/walks.ts#L31). Findings are in order of likely harm to a student. **Tested** means the [R1 tests](../../test/finance/review/r1-codex.test.ts) reproduced the original problem. A correct calculation can still depend on a missing fact.
 
-## Fix first
+## Verification after the fixes
+
+The findings below describe [the original code at `757ebcf`](https://github.com/jettdavis07-bit/bullpen/tree/757ebcf0f5768cab64fb08857d351d637420f6d1/src/finance). A separate [follow-up commit](https://github.com/jettdavis07-bit/bullpen/commit/a6894c1c1707a2dd18ae188154e863deb55a78df) addressed the review. Both lease cases now accept the answer from the printed amounts as well as the full-precision answer. The standard tolerance is unchanged.
+
+- Before the fixes, 100 R1 tests passed and the 11 counterexamples failed as expected. I also reversed the sign of the tax payable adjustment in my own calculation. The test caught a $20m difference in operating cash flow. I restored the calculation.
+- At `22de898`, all 111 R1 tests passed, including those 11 as ordinary tests. The type check and build passed. The full run passed 9,802 tests in 193 files with two skips outside R1.
+- Each forecast calculates receipts and payments separately from the engine, then compares every expected or reported line. Text checks cover specific errors. Some findings about wording and missing facts require human judgment.
+
+To repeat the full calculation in PowerShell, run the following from the repository root. Without `R1_ALL`, the test uses the starting, minimum and maximum inputs.
+
+```powershell
+$env:R1_ALL = '1'
+npx vitest run test/finance/review/r1-codex.test.ts
+Remove-Item Env:R1_ALL
+```
+
+## Highest priority findings
 
 ### 1. Give lease students the precision the grader uses
 
@@ -49,7 +65,7 @@ If further performance is required to claim the $30m, it is a contract asset. If
 
 **High confidence.** [`goodwill-deductible`](../../src/finance/events/writedowns.ts#L40), stage 0 **(tested)**, says a $100m charge means the business is worth $100m less. The entries themselves make the distinction clear. Goodwill falls $100m, the deferred tax asset rises $25m and net assets fall **$75m**, with no immediate cash effect. For fully deductible goodwill, enough goodwill to absorb the loss and a realizable tax benefit, a $75m reporting-unit shortfall at 25% gives a $100m charge after solving for the tax effect.
 
-In [`goodwill-write-down`](../../src/finance/events/writedowns.ts#L14), stage 0, the test compares the reporting unit's carrying amount with its fair value. The loss is capped at allocated goodwill, so even a nondeductible charge need not measure the fall in the acquired company's value. Use the stated tax treatment. A qualifying stock acquisition can receive asset treatment for tax. [ASC 350-20-35-8 and 8B, example 2][goodwill] and [26 USC 338][election]
+In [`goodwill-write-down`](../../src/finance/events/writedowns.ts#L14), stage 0, the test compares the reporting unit's carrying amount with its fair value. The loss is capped at allocated goodwill, so even a nondeductible charge need not measure the fall in the acquired company's value. Use the stated tax treatment. A qualifying stock acquisition can receive asset treatment for tax. [ASC 350-20-35-8 and 8B, 55-23B][goodwill] and [26 USC 338][election]
 
 ### 8. Remeasure a liability earnout at fair value
 
@@ -69,7 +85,7 @@ In [`longer-life`](../../src/finance/events/capital.ts#L272), stage 0, a $12m fa
 
 ### 11. The cost difference gives the change in the LIFO reserve
 
-**High confidence.** [`lifo-instead`](../../src/finance/events/inventory.ts#L175), stage 0. A $20m excess of LIFO cost over FIFO cost widens the inventory difference by $20m, holding purchases fixed. If the opening FIFO inventory exceeded LIFO inventory by $30m, the closing difference is $50m. The $15m reduction in current net income and $5m cash tax saving are correct. Label the balance sheet numbers as current-period changes or give equal opening balances. [LIFO reserve reconciliation, example 3][lifo]
+**High confidence.** [`lifo-instead`](../../src/finance/events/inventory.ts#L175), stage 0. A $20m excess of LIFO cost over FIFO cost widens the inventory difference by $20m, holding purchases fixed. If the opening FIFO inventory exceeded LIFO inventory by $30m, the closing difference is $50m. The $15m reduction in current net income and $5m cash tax saving are correct. Label the balance sheet numbers as current-period changes or give equal opening balances. [LIFO reserve reconciliation][lifo]
 
 ### 12. A repurchase can make loss per share worse
 
@@ -123,3 +139,120 @@ Closing assets and claims are each $320m. Accruals rise $40m, retained earnings 
 - Payment-in-kind interest compounds on $110m in year two, so the $11m expense adds debt without a second financing inflow. Refinancing at carrying amount with new lenders gives separate $200m proceeds and repayment. An early repayment premium is a financing outflow. Ordinary interest and finance lease principal split between operations and financing. [ASC 230 and ASC 842 cash flow guidance][cashflows]
 - I used the stated current deductions and the handbook's cash tax convention. Stock pay is an EBITDA expense with a noncash add-back. The separate exercise raises $20m financing cash without a second compensation expense under the stated no-tax assumption. I found no reason to change these conventions.
 
+## Coverage
+
+Each row gives my independent change in net income and cash at the starting inputs, in millions, in stage order. Parentheses mean a decline. Each stage stands alone. See the numbered findings for exceptions. I found no issue with the other stages.
+
+| Event | Stages | Net income ($m) | Cash ($m) | Original result |
+| --- | --- | --- | --- | --- |
+| `cash-sale` | 0 | 7.5 | 7.5 | No issue found |
+| `credit-sale` | 0, 1 | 75, 0 | (25), 100 | No issue found |
+| `cash-cost` | 0 | (7.5) | (7.5) | See 25 |
+| `accrued-wages` | 0, 1 | (6), 0 | 2, (8) | No issue found |
+| `customers-pay-later` | 0 | 0 | (10) | See 22 |
+| `pays-suppliers-later` | 0 | 0 | 10 | See 22 |
+| `growth-uses-cash` | 0 | 7.5 | (17.5) | See 17 |
+| `factoring` | 0 | (2.25) | 97.75 | See 19 |
+| `interest-on-cash` | 0 | 6 | 6 | No issue found |
+| `restructuring` | 0 | (37.5) | (17.5) | See 5 |
+| `new-business` | 0, 1, 2, 3, 4 | 0, 0, 0, 6, (0.75) | 20, (10), 0, 10, (3.75) | No issue found |
+| `inventory-cash` | 0, 1 | 0, 60 | (100), 160 | No issue found |
+| `trading-cycle` | 0, 1, 2, 3 | 0, 0, 30, 0 | 0, (60), (10), 100 | See 6 (stage 3) |
+| `seasonal-build` | 0, 1 | 0, 43.5 | 0, 43.5 | No issue found |
+| `factory-wages` | 0, 1 | 0, 22.5 | (20), 32.5 | No issue found |
+| `lifo-instead` | 0 | (15) | 5 | See 11 |
+| `customer-returns` | 0 | (9) | (27) | No issue found |
+| `customer-prepays` | 0, 1 | 0, 60 | 120, (60) | No issue found |
+| `subscription` | 0, 1 | 9, 9 | 21, (3) | See 27 (stage 1) |
+| `gift-cards` | 0, 1, 2 | 0, 27, 7.5 | 100, (9), (2.5) | No issue found |
+| `customer-deposit` | 0, 1 | 0, 15 | 10, 35 | No issue found |
+| `contract-signed` | 0, 1 | 0, 15 | 0, 15 | See 3 (stage 0) |
+| `builder-contract` | 0 | 12 | (18) | See 2 |
+| `marketplace-net` | 0, 1 | 11.25, 0 | 96.25, (85) | See 19 (both stages) |
+| `prepaid-insurance` | 0, 1 | 0, (2.25) | (12), 0.75 | No issue found |
+| `warranty` | 0, 1 | (7.5), 0 | 0, (7.5) | No issue found |
+| `lawsuit` | 0, 1 | (15), (3.75) | 5, (23.75) | No issue found |
+| `depreciation-up` | 0 | (7.5) | 2.5 | No issue found |
+| `buys-factory` | 0, 1 | 0, (7.5) | (100), 2.5 | No issue found |
+| `capex-and-depreciation` | 0 | (9) | (27) | No issue found |
+| `factory-with-debt` | 0, 1, 2 | 0, (15), (67.5) | 0, (5), (77.5) | No issue found |
+| `equipment-unpaid` | 0, 1 | 0, 0 | 0, (30) | No issue found |
+| `capitalized-interest` | 0, 1 | 0, (31.5) | (20), (9.5) | See 23 (stage 0) |
+| `capitalized-software` | 0, 1 | 0, (7.5) | (30), 2.5 | See 20 (stage 0) |
+| `capitalize-instead` | 0 | 15 | (5) | See 20 |
+| `longer-life` | 0 | 9 | 0 | See 10 |
+| `goodwill-write-down` | 0 | (100) | 0 | See 7 |
+| `goodwill-deductible` | 0 | (75) | 0 | See 7 |
+| `ppe-write-down` | 0 | (30) | 10 | See 5 |
+| `intangible-write-down` | 0 | (45) | 0 | No issue found |
+| `inventory-write-down` | 0, 1 | (15), 3.75 | 5, 33.75 | See 14 (stage 0) |
+| `bad-debts` | 0, 1 | (6), 0 | 2, 0 | See 9 (stage 1) |
+| `sale-at-gain` | 0 | 30 | 90 | No issue found |
+| `sale-at-loss` | 0 | (15) | 45 | No issue found |
+| `sell-division` | 0 | 90 | 270 | See 16 |
+| `loan-life` | 0, 1, 2 | 0, (6), 0 | 100, (6), (100) | No issue found |
+| `loan-payment` | 0 | (7.5) | (27.5) | No issue found |
+| `floating-rate-up` | 0 | (1.5) | (1.5) | No issue found |
+| `revolver` | 0, 1 | 0, (3) | 50, (53) | No issue found |
+| `pik` | 0, 1 | (7.5), (8.25) | 2.5, 2.75 | No issue found |
+| `financing-fees` | 0, 1 | 0, (12.75) | 195, (11.75) | See 18 (stage 0) |
+| `refinance` | 0, 1 | 0, 4.5 | 0, 4.5 | See 26 (stage 1) |
+| `repay-at-premium` | 0 | (3.75) | (103.75) | No issue found |
+| `buy-debt-at-discount` | 0 | 15 | (85) | No issue found |
+| `debt-for-equity` | 0 | 80 | 0 | No issue found |
+| `convertible-converts` | 0, 1 | 0, 3 | 0, 3 | No issue found |
+| `dividend-recap` | 0, 1 | 0, (13.5) | 0, (13.5) | No issue found |
+| `operating-lease` | 0, 1 | 0, (7.5) | 0, (7.5) | See 1 (stage 1) |
+| `finance-lease` | 0, 1 | 0, (18.75) | 0, (16.8475) | See 1 (stage 1) |
+| `sale-leaseback` | 0 | 30 | 90 | No issue found |
+| `issue-stock` | 0 | 0 | 100 | No issue found |
+| `ipo` | 0 | 0 | 186 | No issue found |
+| `buyback` | 0 | 0 | (50) | See 12 |
+| `levered-buyback` | 0, 1 | 0, (9) | 0, (9) | No issue found |
+| `dividend-paid` | 0 | 0 | (20) | See 15 |
+| `dividend-declared` | 0, 1 | 0, 0 | 0, (20) | See 15 (wording, stage 0), 28 (combined stage 0) |
+| `stock-pay` | 0 | (7.5) | 2.5 | No issue found |
+| `option-exercise` | 0 | 0 | 20 | No issue found |
+| `preferred-stock` | 0, 1 | 0, 0 | 100, (8) | See 13 (both stages) |
+| `faster-tax-depreciation` | 0, 1 | (15), (15) | 25, 0 | See 10 (stage 0) |
+| `net-operating-loss` | 0, 1 | (30), 75 | (40), 85 | See 4 (both stages) |
+| `valuation-allowance` | 0 | (10) | 0 | See 4 |
+| `tax-rate-cut` | 0 | 28 | 0 | No issue found |
+| `taxes-owed` | 0, 1 | 30, 0 | 40, (10) | No issue found |
+| `fine-not-deductible` | 0 | (10) | (10) | No issue found |
+| `tax-credit` | 0 | 5 | 5 | See 24 |
+| `buy-company-cash` | 0 | 0 | (100) | No issue found |
+| `buy-company-stock` | 0 | 0 | 0 | No issue found |
+| `buy-company-debt` | 0, 1 | 0, 23.25 | 0, 38.25 | See 21 (stage 1) |
+| `buy-company-with-debt` | 0 | 0 | (100) | No issue found |
+| `buy-company-write-ups` | 0, 1 | 0, (7.5) | (500), 0 | No issue found |
+| `deal-fees` | 0 | (12) | (12) | No issue found |
+| `bargain-purchase` | 0 | 20 | (80) | No issue found |
+| `earnout` | 0, 1 | 0, (10) | (100), 0 | See 8 (stage 1), 28 (combined stage 0) |
+| `small-stake` | 0, 1, 2 | 0, 3.75, 0 | (20), 0, 23.75 | No issue found |
+| `equity-method` | 0, 1, 2 | 0, 12, 0 | (60), 0, 3 | No issue found |
+| `buys-80-percent` | 0, 1 | 0, 15 | (80), 15 | No issue found |
+
+[revenue]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2024/handbook-revenue-recognition-1224.pdf
+[taxes]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2025/accounting-for-income-taxes-frv.pdf
+[nol]: https://www.law.cornell.edu/uscode/text/26/172
+[ebitda]: https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations/non-gaap-financial-measures
+[goodwill]: https://storage.fasb.org/ASU2017-04.pdf#page=26
+[election]: https://www.law.cornell.edu/uscode/text/26/338
+[deals]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2025/accounting-for-business-combinations-and-noncontrolling-interests.pdf
+[credit]: https://storage.fasb.org/ASU%202016-13.pdf#page=115
+[lifo]: https://pages.stern.nyu.edu/~pzarowin/chapter5.htm
+[eps]: https://storage.fasb.org/fas128.pdf#page=6
+[excise]: https://www.law.cornell.edu/uscode/text/26/4501
+[debt]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2025/debt-and-equity-financing.pdf
+[inventory]: https://storage.fasb.org/ASU_2015-11.pdf
+[dividends]: https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf#page=254
+[disposal]: https://storage.fasb.org/ASU%202014-08.pdf#page=8
+[fees]: https://storage.fasb.org/ASU_2015-03.pdf
+[transfer]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2024/transfers-servicing-financial-assets-2024.pdf
+[software]: https://storage.fasb.org/ASU%202025-06.pdf
+[interest]: https://www.irs.gov/newsroom/questions-and-answers-about-the-limitation-on-the-deduction-for-business-interest-expense
+[construction]: https://storage.fasb.org/fas34.pdf#page=7
+[cashflows]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2026/statement-cash-flows.pdf
+[research]: https://www.irs.gov/instructions/i6765
+[ads]: https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2021/revenue-for-franchisors.pdf#page=9
