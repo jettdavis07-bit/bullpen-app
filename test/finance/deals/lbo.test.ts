@@ -161,8 +161,16 @@ describe('selling', () => {
     // The seller’s 400 pays for all the equity
     const r = runLbo(deal({ rollover: 400 })); expect(r.opening).toMatchObject({ sponsor: 0, sponsorShare: 0 }); near(held(r, 'management').proceeds, 550); expect(held(r, 'sponsor')).toMatchObject({ proceeds: 0, moic: null, irr: null });
   });
-  it('has nothing to sell when EBITDA is gone', () => { const r = runLbo(deal({ plan: { margin: -0.02 }, exit: { year: 1, fees: 0.02 } })); expect(r.exit).toMatchObject({ ebitda: -10, ev: 0, fees: 0, equity: 0 }); near(r.exit.lost, 600 + 70); expect(r.years[0].stats).toMatchObject({ leverage: null, senior: null, net: null }); near(r.years[0].stats.coverage, -1 / 6); });
+  it('has nothing to sell when EBITDA is gone', () => { const r = runLbo(deal({ plan: { margin: -0.02 }, exit: { year: 1, fees: 0.02 } })); expect(r.exit).toMatchObject({ ebitda: -10, ev: 0, fees: 0, equity: 0 }); near(r.exit.lost, 600); near(r.exit.unpaid, 70); expect(r.years[0].stats).toMatchObject({ leverage: null, senior: null, net: null }); near(r.years[0].stats.coverage, -1 / 6); });
   it('leaves lenders short when the business is worth too little', () => { const r = still({ exit: { multiple: 5 } }); expect(r).toMatchObject({ moic: 0, irr: -1 }); expect(r.exit).toMatchObject({ equity: 0, lost: 100 }); });
+  // 60 of cash after two years, and 600 owed with 12 on top for repaying it early. 545 pays the loan and 5 of the 12. The bills of a company that spends 95 a year too much are 190
+  it('pays the loan first, then the premium, then old bills, and the owners last', () => {
+    const early = runLbo(deal({ exit: { year: 2, multiple: 5.45 } }, { call: [0.03, 0.02, 0.01] })); near(early.exit.premium, 5); expect(early.exit).toMatchObject({ lost: 0, unpaid: 0, equity: 0 }); const [lender] = lenders(early); near(lender.back, 120 + 605); expect(lender.lost).toBe(0);
+    const broke = (multiple: number, debt?: Tranche[]) => runLbo(deal({ plan: { capex: 0.25 }, exit: { year: 2, multiple }, ...(debt ? { debt } : {}) })).exit, whole = broke(9); expect([whole.lost, whole.unpaid]).toEqual([0, 0]); near(whole.equity, 900 - 600 - 190);
+    const some = broke(6.5), none = broke(5), alone = broke(0.6, []); expect([some.lost, some.equity]).toEqual([0, 0]); near(some.unpaid, 140); near(none.lost, 100); near(none.unpaid, 190); expect([alone.debt, alone.lost]).toEqual([0, 0]); near(alone.unpaid, 40);
+    // Two loans of 300 with 6 on each. 605 repays both, and the 5 that is left goes to the senior one
+    const both = lenders(runLbo(deal({ exit: { year: 2, multiple: 5.45 }, debt: [plain({ turns: 3, call: [0, 0.02] }), plain({ id: 'sub', kind: 'subNotes', turns: 3, call: [0, 0.02] })] }))); near(both[0].back, 60 + 305); near(both[1].back, 60 + 300);
+  });
   it('takes fees at exit, and a premium when a loan is repaid early', () => { const r = still({ exit: { year: 2, fees: 0.02 }, debt: [plain({ call: [0.03, 0.02, 0.01] })] }); expect(r.exit).toMatchObject({ fees: 20, premium: 12, equity: 368 }); near(r.irr, Math.sqrt(0.92) - 1); });
   it('works out a sale in every year', () => { const r = still({ exit: { multiple: 12 } }); expect(r.exits).toHaveLength(7); r.exits.forEach((e, i) => near(e.irr, 1.5 ** (1 / (i + 1)) - 1)); expect(r.exit).toBe(r.exits[4]); });
   it('looks as many years ahead as the exit needs', () => expect(runLbo(deal({ exit: { year: 9 } })).years).toHaveLength(9));
@@ -263,14 +271,16 @@ describe('what each lender earns', () => {
   // 62.25 lent at 99 in year 2 comes back a year later with 10% of interest and 3% on top
   it('follows the lender in a recap', () => { const [old, fresh] = lenders(runLbo(deal({ recap: { year: 2, leverage: 6, loan: plain({ id: 'new', call: [0.03, 0.01], discount: 0.01 }) }, exit: { year: 3 } }, { sweep: true }))); near(old.irr, 0.1, 1e-9); near(fresh.lent, 62.25 * 0.99); near(fresh.back, 62.25 * 1.13); near(fresh.irr, 1.13 / 0.99 - 1, 1e-9); });
   // Without discounts, premiums and warrants a lender earns its rate, whatever is repaid, drawn or lent on the way
-  it('is exactly the rate for any plain loan, on 300 random deals', () => {
+  it('is exactly the rate for any plain loan that charges nothing for standing by, on 300 random deals', () => {
     let seen = 0, more = 0;
     for (let i = 0; i < 300; i++) {
-      const d = randomDeal(new Rng(`lender ${i}`)), bare = <T extends object>(t: T): T => ({ ...t, discount: 0, call: [], warrants: 0 }), base = 0.045, r = runLbo({ ...d, debt: d.debt!.map(bare), recap: d.recap && { ...d.recap, loan: bare(d.recap.loan) }, plan: { ...d.plan, baseRate: base, interestOn: 'opening' } }), tranches = [...r.input.debt!, ...(r.input.recap ? [r.input.recap.loan] : [])];
+      const d = randomDeal(new Rng(`lender ${i}`)), bare = <T extends object>(t: T): T => ({ ...t, discount: 0, call: [], warrants: 0, unusedFee: 0 }), base = 0.045, r = runLbo({ ...d, debt: d.debt!.map(bare), recap: d.recap && { ...d.recap, loan: bare(d.recap.loan) }, plan: { ...d.plan, baseRate: base, interestOn: 'opening' } }), tranches = [...r.input.debt!, ...(r.input.recap ? [r.input.recap.loan] : [])];
       for (const [k, l] of lenders(r).entries()) { if (l.irr === null || l.lost > 0) continue; const t = tranches[k]; near(l.irr, (typeof t.rate === 'number' ? t.rate : t.rate.spread + base) + (t.pik ?? 0), 1e-9); seen++; if (l.lent > r.loans[k].face + 1e-6) more++; }
     }
     expect(seen).toBeGreaterThan(400); expect(more).toBeGreaterThan(60);
   });
+  // 40 of 100 is drawn, at 8%, and the other 60 costs 0.5%: 3.2 and 0.3
+  it('gets the fee on what a revolver has not lent', () => { const r = runLbo(deal({ exit: { year: 1 }, debt: [plain({ id: 'line', kind: 'revolver', turns: 0.4, limit: 100, rate: 0.08, unusedFee: 0.005 })] })), [l] = lenders(r); near(r.years[0].loans[0].interest, 3.2); near(r.years[0].loans[0].unused, 0.3); near(r.years[0].interest, 3.5); near(l.back, 43.5); near(l.irr, 0.0875, 1e-9); });
   // 8 of cash a year on a balance that grows 4%, then 121.67 and 5% of the equity
   it('counts PIK interest and warrants for mezzanine', () => {
     const r = runLbo(deal({ debt: [plain({ kind: 'mezzanine', turns: 1, rate: 0.08, pik: 0.04, warrants: 0.05 })] })), [m] = lenders(r), cash = [0, 1, 2, 3, 4].map((i) => 8 * 1.04 ** i);
@@ -344,13 +354,13 @@ describe('every deal', () => {
     }
   });
   it('shares out the whole of the equity at exit, and nobody gets less than nothing', () => {
-    for (const { exits } of DEALS) for (const e of exits) { near(sum(e.holders.map((h) => h.proceeds)), e.equity, 1e-8); for (const h of e.holders) expect(h.proceeds).toBeGreaterThanOrEqual(-1e-9); near(e.equity - e.lost, e.ev - e.fees - e.debt - e.premium + e.cash, 1e-7); }
+    for (const { exits } of DEALS) for (const e of exits) { near(sum(e.holders.map((h) => h.proceeds)), e.equity, 1e-8); for (const h of e.holders) expect(h.proceeds).toBeGreaterThanOrEqual(-1e-9); near(e.equity - e.lost - e.unpaid, e.ev - e.fees - e.debt - e.premium + e.cash, 1e-7); expect(e.lost).toBeLessThanOrEqual(e.debt + 1e-9); expect(e.unpaid).toBeLessThanOrEqual(Math.max(0, -e.cash) + 1e-9); }
   });
   it('explains the whole gain, in every year', () => {
     for (const r of DEALS) for (const e of r.exits) { const b = valueBridge(r, e.year); near(sum(b.parts.map((p) => p.value)), b.gain, 1e-6); near(b.gain, e.holders[0].dividends + e.holders[0].proceeds - r.opening.sponsor, 1e-7); }
   });
   it('gives lenders everything the business does not give its owners', () => {
-    for (const r of DEALS) near(sum(lenders(r).map((l) => l.lost)), Math.min(r.exit.lost, r.exit.debt + r.exit.premium), 1e-7);
+    for (const r of DEALS) near(sum(lenders(r).map((l) => l.lost)), r.exit.lost, 1e-7);
   });
   it('gives each holder the return its flows have', () => {
     for (const { years, exits, opening } of DEALS.slice(0, 120)) for (const e of exits) {
@@ -425,23 +435,44 @@ describe('where the gain came from', () => {
   it('keeps growth and margin apart from what was bought, and says each in a sentence', () => {
     const r = runLbo(deal({ exit: { year: 1, multiple: 11 }, plan: { growth: 0.1, margin: 0.22 }, addOns: [{ year: 1, ebitda: 10, multiple: 6, revenue: 100, borrow: { loan: 'loan', turns: 4 } }] })), b = valueBridge(r);
     expect(b.parts.map((p) => [p.id, Math.round(p.value * 1e6) / 1e6, p.say])).toEqual([
-      ['revenue', 100, 'Revenue goes from $500m to $550m. At the old margin of 20% and the entry multiple of 10x, that is worth $100m.'], ['margin', 110, 'The EBITDA margin goes from 20% to 22%. On revenue of $550m, at the entry multiple, that is worth $110m.'],
+      ['revenue', 100, 'Without the add-ons, revenue goes from $500m to $550m. At the old margin of 20% and the entry multiple of 10x, that is worth $100m.'], ['margin', 110, 'Without the add-ons, the EBITDA margin goes from 20% to 22%. On revenue of $550m, at the entry multiple, that is worth $110m.'],
       ['addOns', 40, 'The add-ons cost $60m and bring in $10m of EBITDA. At the entry multiple of 10x it is worth $100m.'], ['multiple', 131, 'The business is bought at 10x and sold at 11x. On EBITDA of $131m, the difference is worth $131m.'],
-      ['cash', 50.25, 'After interest, tax and investment the business made $50.25m of cash. It repaid lenders, was paid out, or is still there, and all of it belongs to the owners.'],
+      ['cash', 50.25, 'After interest, tax and investment the business made $50.25m of cash. $60m paid for the add-ons and $30.25m is still in the bank. $40m more came from lenders.'],
     ]);
     near(b.gain, 431.25); near(b.parts[0].share, 100 / 431.25); near(sum(b.parts.map((p) => p.share!)), 1);
   });
   it('says so when something adds nothing, costs money or falls on somebody else', () => {
     const say = (d: LboInput) => Object.fromEntries(valueBridge(runLbo(d)).parts.map((p) => [p.id, p.say]));
     const flat = valueBridge(runLbo(deal({ plan: { capex: 0.06 } }))); expect(flat.parts.map((p) => p.share)).toEqual([null, null, null, null]); expect(flat.chart.steps.at(-1)).toMatchObject({ label: 'Got back', total: true });
-    expect(flat.parts.map((p) => p.say)).toEqual(['Revenue is $500m at the end, as it was at the start, so it adds nothing.', 'The EBITDA margin is still 20%, so it adds nothing.', 'The business is bought and sold at 10x, so the multiple adds nothing.', 'After interest, tax and investment the business made no cash, so it repaid nothing.']);
+    expect(flat.parts.map((p) => p.say)).toEqual(['Revenue is $500m at the end, as it was at the start, so it adds nothing.', 'The EBITDA margin is still 20%, so it adds nothing.', 'The business is bought and sold at 10x, so the multiple adds nothing.', 'After interest, tax and investment the business made no cash, so this adds nothing.']);
     // Revenue 450 at 18% is 81. Interest 60 and capital spending 45 leave 81 - 60 - 5.25 - 45 = -29.25
-    expect(say(deal({ exit: { year: 1, multiple: 9 }, plan: { growth: -0.1, margin: 0.18, capex: 0.1 } }))).toMatchObject({ revenue: 'Revenue goes from $500m to $450m. At the old margin of 20% and the entry multiple of 10x, that costs $100m.', margin: 'The EBITDA margin goes from 20% to 18%. On revenue of $450m, at the entry multiple, that costs $90m.', multiple: 'The business is bought at 10x and sold at 9x. On EBITDA of $81m, the difference costs $81m.', cash: 'After interest, tax and investment the business used up $29.25m of cash, so it owes that much more.' });
+    expect(say(deal({ exit: { year: 1, multiple: 9 }, plan: { growth: -0.1, margin: 0.18, capex: 0.1 } }))).toMatchObject({ revenue: 'Revenue goes from $500m to $450m. At the old margin of 20% and the entry multiple of 10x, that costs $100m.', margin: 'The EBITDA margin goes from 20% to 18%. On revenue of $450m, at the entry multiple, that costs $90m.', multiple: 'The business is bought at 10x and sold at 9x. On EBITDA of $81m, the difference costs $81m.', cash: 'After interest, tax and investment the business used up $29.25m of cash. $29.25m of bills went unpaid.' });
     // Sold for 500 with 600 owed and nothing in the bank. The managers’ 40 is gone too
     expect(say(deal({ plan: { capex: 0.06 }, exit: { multiple: 5 }, rollover: 40, dealFees: 0.02 }))).toMatchObject({ fees: 'Fees, discounts and early repayment premiums took $20m between the day of the deal and the sale.', lenders: 'The business owes $100m more than it brings in. Owners cannot lose more than they put in, so lenders bear that.', others: 'Management bears $40m of the loss.' });
     expect(say(deal({ management: { options: { share: 0.1 } } })).others).toBe('Management takes $15m of the gain.');
     // A margin of -2% is -10 of EBITDA, which 10x would make -100
     expect(say(deal({ exit: { year: 1 }, plan: { margin: -0.02 } })).multiple).toBe('The business has no EBITDA to sell at the end. A price cannot go below nothing, and that puts $100m back.'); expect(say(deal({ exit: { year: 1, multiple: 8 }, plan: { margin: 0 } })).multiple).toBe('The business has no EBITDA to sell at the end, so the multiple makes no difference.');
+  });
+  // Every road the cash can take: to lenders, to owners by way of a recap, into the bank and out of it, and interest that is added to a loan
+  it('says where the cash went, and calls it debt paid down nowhere', () => {
+    const part = (d: LboInput, id = 'cash') => valueBridge(runLbo(d)).parts.find((p) => p.id === id)!, start = 'After interest, tax and investment the business ';
+    // 30 a year, left in the bank or swept to the lenders: 30 and then 32.25
+    expect(part(deal({ exit: { year: 2 } }))).toMatchObject({ label: 'Cash made', say: `${start}made $60m of cash. All of it is still in the bank.` }); expect(part(deal({ exit: { year: 2 } }, { sweep: true })).say).toBe(`${start}made $62.25m of cash. All of it repaid lenders.`);
+    // 62.25 repaid, borrowed again and paid out in year 2, less a fee of 2% of it, and a little over 30 made and repaid in year 3
+    expect(part(deal({ recap: { year: 2, leverage: 6, loan: plain({ id: 'new', fee: 0.02 }) }, exit: { year: 3 } }, { sweep: true })).say).toBe(`${start}made $92.3m of cash. Of that, $30m repaid lenders, $61m went to the owners, and $1.2m covered fees.`);
+    // Interest of 6% in cash and 10% on top, so the loan grows by 60 and 66. 100 less 50 of equipment, 36 of interest and 1 of tax on what is left after all of it is 13. The year after, 39.6 of interest and no tax leave 10.4
+    expect(part(deal({ plan: { capex: 0.1 }, exit: { year: 2 } }, { rate: 0.06, pik: 0.1 }))).toMatchObject({ label: 'Cash used', say: `${start}made $23.4m of cash. All of it is still in the bank. Interest of $126m was added to its loans, which makes it $102.6m worse off.` });
+    // Capital spending of 85 with no debt, and tax of 25: 10 a year out of the 50 in the bank
+    expect(part(deal({ debt: [], minCash: 50, plan: { capex: 0.17 }, exit: { year: 2 } }))).toMatchObject({ label: 'Cash used', say: `${start}used up $20m of cash. $20m came out of the bank.` });
+    const broke = deal({ plan: { capex: 0.25 }, exit: { year: 2, multiple: 5 } }); expect(part(broke, 'bills')).toMatchObject({ value: 190, label: 'Bills nobody paid', say: 'The company ran out of cash, and the sale does not cover $190m of the bills it left behind. Owners cannot lose more than they put in, so somebody else bears that.' }); near(part(broke, 'lenders').value, 100);
+  });
+  // Warrants on 10% of the equity and options on 5% above what was paid. At 8x the sponsor’s 400 comes back as less, and only the warrants get something
+  it('says who took what, and out of which gain', () => {
+    const say = (multiple: number, more: Partial<LboInput> = {}) => valueBridge(runLbo(deal({ exit: { multiple }, ...more }, { warrants: 0.1 }))).parts.find((p) => p.id === 'others')!.say, options = { management: { options: { share: 0.05 } } };
+    expect(say(10)).toBe('Warrant holders take $55m of the gain.'); expect(say(10, options)).toBe('Management and warrant holders take $59.75m of the gain.'); expect(say(8, options)).toBe('Warrant holders get $35m, although the deal as a whole loses $50m. The sponsor pays for that.');
+    expect(say(8.9)).toBe('Warrant holders get $44m, although the deal as a whole only gains $40m. The sponsor pays for that.'); expect(say(8.5)).toBe('Warrant holders get $40m, although the deal as a whole gains nothing. The sponsor pays for that.');
+    // Half of the 400 is the managers’ own. 350 comes back, 35 goes to the warrants, and of the 200 the managers put in 157.5 is left
+    expect(say(8, { rollover: 200 })).toBe('Management loses $42.5m and warrant holders get $35m. The sponsor is spared the difference.'); expect(say(8.5, { rollover: 200 })).toBe('Management loses $20m and warrant holders get $40m. The sponsor pays for the difference.');
   });
   it('shows add-ons that add nothing, because they still cost something, however little', () => {
     const line = (ebitda: number) => valueBridge(runLbo(deal({ exit: { year: 1 }, addOns: [{ year: 1, ebitda, multiple: 10 }], debt: [plain({ id: 'line', kind: 'revolver', turns: 0, limit: 200 }), plain()] }))).parts.find((p) => p.id === 'addOns');
@@ -456,6 +487,11 @@ describe('where the gain came from', () => {
 describe('solving for a return', () => {
   it('finds the price by hand: 550 back in five years at 20% is worth 221.03 today', () => {
     const r = solveEntry(deal(), 0.2)!; near(r.multiple, (600 + 550 / 1.2 ** 5) / 100, 1e-8); near(r.result.irr, 0.2, 1e-9); near(r.result.exit.multiple, 10);
+  });
+  // 1% of 500 is 5 today and 20% is 100 from next year on. Five years of 75 and a sale at 10x bring 1,375, worth 683.62 at 15%: 136.7 times what it earns now. And 981.25 more than the 18.75 of five thin years, from a business that earns 5, is 196.25x
+  it('goes on looking when a business is worth a great many times what it earns', () => {
+    near(solveEntry(deal({ ebitda: 5, price: 30, debt: [], plan: { margin: 0.2 }, exit: { multiple: 10 } }), 0.15)!.multiple, 1375 / 1.15 ** 5 / 5, 1e-7); near(solveFor(deal({ debt: [], plan: { margin: 0.01 } }), 'exit', 0)!.value, 196.25, 1e-7);
+    expect(solveFor(deal({ debt: [], plan: { margin: -0.01 } }), 'exit', 0)).toBeNull(); expect(() => solveEntry(deal(), -1)).toThrow('Nobody can lose more than everything, so a return has to be above -100%.');
   });
   // A slider dragged to zero leaves loans of nothing behind, with no proportions to keep. 3x and 1x become 4 x 0x, and then half of the total each
   it('brings debt back after a slider has been at zero', () => {
@@ -534,12 +570,22 @@ describe('knobs and what they say', () => {
     const listed = deal({ ebitda: 145, price: { share: 50, premium: 0.3, shares: 20, debt: 200, cash: 50 } }); expect(solveEntry(listed, 0.15)!.say).toMatch(/^At \$55\.82 a share, a premium of 11\.6%, the sponsor makes 15% by selling at 10x in year 5\./); expect(solveEntry(listed, 0.4)!.say).toMatch(/^At \$43\.41 a share, 13\.2% below the market price, the sponsor makes 40% /); const now = deal({ price: { share: 50, premium: 0, shares: 20, debt: 0, cash: 0 } }); expect(solveEntry(now, runLbo(now).irr!)!.say).toBe('At $50.00 a share, the market price, the sponsor makes 6.58% by selling at 10x in year 5. Any more and the return falls below that.');
     // 1.375^0.2 is 1.0658. With capital spending of 50 a year the cash is 25, and 1.125^0.2 is 1.0238
     expect(solveLeverage(deal(), 0.05).say).toBe('The deal makes 6.6% with no debt at all, so it needs none to reach 5%.'); expect(solveLeverage(deal({ plan: { capex: 0.1 } }), 0.2).say).toBe('No amount of debt gets this deal to 20%. The best is about 2.4%, with no debt at all.');
+    // 100 is on the revolver whatever the other loans do. At 5% a loan of D costs 3.75% after tax, and so do the 100: the same 855.9 in all, 100 of it on the revolver
+    const line = deal({ debt: [plain({ id: 'line', kind: 'revolver', turns: 1, limit: 100, rate: 0.05 }), plain({ rate: 0.05 })], plan: { sweep: 0 } }), lone = solveLeverage(line, 0.05).say; expect(lone).toMatch(/^The deal makes \d\.\d% with nothing but the 1x EBITDA drawn on the revolver, so it needs no other debt to reach 5%\.$/); expect(solveLeverage(line, 0.2).say).toMatch(/^It takes debt of 8\.\d+x EBITDA, 1x of it on the revolver, to reach 20%\. The sponsor then puts in \$1\d\d\.\dm\.$/);
+    expect(solveLeverage(line, 4).say).toMatch(/^No amount of debt gets this deal to 400%\. The best is about [\d.]+%, with debt of 9\.99x EBITDA, 1x of it on the revolver\.$/); expect(solveFor(line, 'leverage', 0.2)!.say).toMatch(/^The sponsor makes 20% when debt to EBITDA is 7\.\d+x, on top of 1x drawn on the revolver\.$/);
     // 225 at 12% falls to 170.25, 110.57, 45.52 and then to nothing, with 100.4 of cash by year 5. 1,100.4 on 775 is 7.3% a year
     expect(solveLeverage(deal({}, { rate: 0.12, sweep: true }), 0.2)).toMatchObject({ reached: false, say: 'No amount of debt gets this deal to 20%. The best is about 7.3%, with debt of 2.25x EBITDA.' });
   });
 });
 
 describe('tables', () => {
+  // A price of nothing is no deal, and neither is one below what the lenders of a listed target are owed. Growth and margins can be below zero
+  it('goes below zero where that makes sense, and never to a deal that cannot be', () => {
+    expect(sensitivity(deal({ plan: { growth: -0.03 } }), { rows: { knob: 'growth' } })).toMatchObject({ rows: [-0.05, -0.04, -0.03, -0.02, -0.01], at: [2, 2] }); expect(sensitivity(deal({ price: 1, debt: [] }))).toMatchObject({ rows: [0.5, 1, 1.5, 2], cols: [0, 0.5, 1, 1.5, 2], at: [1, 2] });
+    expect(sensitivity(deal({ debt: [], plan: { margin: 0.01 } }), { rows: { knob: 'margin' } }).rows).toEqual([-0.01, 0, 0.01, 0.02, 0.03]); expect(sensitivity(deal({ plan: { baseRate: 0.005 } }), { rows: { knob: 'base' } }).rows).toEqual([0, 0.005, 0.01, 0.015]);
+    expect(sensitivity(deal({ debt: [], price: { share: 10, premium: 0, shares: 10, debt: 400, cash: 0 } })).rows).toEqual([4.5, 5, 5.5, 6]);
+  });
+  it('says when the revolver is left out', () => { const line = deal({ debt: [plain({ id: 'line', kind: 'revolver', turns: 1, limit: 150 }), plain({ turns: 4 })] }); expect(sensitivity(line, { rows: { knob: 'leverage' } })).toMatchObject({ rows: [3, 3.5, 4, 4.5, 5], rowLabel: 'Debt to EBITDA, without the revolver' }); });
   it('leaves out what cannot be: no year 0, no debt below nothing', () => {
     const t = sensitivity(deal({ exit: { year: 2 } }, { turns: 0.5 }), { rows: { knob: 'leverage' }, cols: { knob: 'year' } }); expect(t).toMatchObject({ title: 'IRR', rows: [0, 0.5, 1, 1.5], cols: [1, 2, 3, 4], at: [1, 1], rowLabel: 'Debt to EBITDA', colLabel: 'Exit year', rowUnit: 'x', colUnit: 'int' });
     const g = sensitivity(deal({ plan: { growth: 0.02 } }), { rows: { knob: 'growth' }, show: 'moic' }); expect(g).toMatchObject({ title: 'Multiple of money', unit: 'x', rows: [0, 0.01, 0.02, 0.03, 0.04], rowUnit: 'pct' }); near(g.values[0][2], 1.375);
@@ -609,6 +655,18 @@ describe('what it says', () => {
     expect(said(deal({ exit: { multiple: 4 } }))).toContain('A sale in year 5 does not bring in enough to repay the lenders. They end up $50m short, and the owners get nothing.');
     expect(said(deal({}, { turns: 8.5 }))).toContain('Equity pays for only 15% of the deal. Lenders usually want 20% to 30% at the very least.'); expect(said(deal({ price: 9 }, { turns: 7.8 }))).toContain('Equity pays for only 13% of the deal. Lenders usually want 20% to 30% at the very least.');
     expect(said(deal({ plan: { interestLimit: 'ebitda' } }))).toContain('In year 1, $30m of interest is over the tax limit. It cannot be deducted yet, so tax is higher.');
+    // With 60 of depreciation nothing is left to tax: 100 - 60 - 30 is 10, and with 75 it is a loss of 5. Without any tax the limit costs nobody anything
+    const limited = (depreciation: number, taxRate = 0.25) => said(deal({ plan: { interestLimit: 'ebitda', depreciation, taxRate } })).filter((s) => s.includes('tax limit')); expect(limited(0.12)[0]).toMatch(/so tax is higher\.$/); expect(limited(0.15)).toEqual(['In year 1, $30m of interest is over the tax limit. It has to wait for a later year. No tax is due in this one, so it costs nothing yet.']); expect(limited(0.12, 0)).toEqual([]);
+    // A recap loan of three years from year 1 on, and a revolver of three years that is needed in year 4
+    expect(said(deal({ recap: { year: 1, leverage: 6.5, loan: plain({ id: 'new', name: 'Recap loan', term: 3 }) }, exit: { year: 6 } }, { term: 10 }))).toContain('The $50m still owed on Recap loan falls due in year 4, before the sale. The plan counts on borrowing it again on the same terms.');
+    expect(said(deal({ debt: [plain({ id: 'line', kind: 'revolver', name: 'Revolver', turns: 0, limit: 50, term: 3 }), plain({ sweep: true })], plan: { margin: [0.2, 0.2, 0.2, 0.1, 0.2] } })).filter((s) => s.includes('ran out'))).toEqual(['In year 4 the plan borrows $0.308m on the revolver, which ran out in year 3. It counts on a new one on the same terms.']);
+    // Someone else can pay for all of it
+    expect(said(deal({ rollover: 400 }))[0]).toBe('Debt and the rollover pay for the whole deal, so the sponsor puts in nothing and there is no return to measure.'); expect(said(deal({ debt: [], rollover: 1000 }))[0]).toBe('The rollover pays for the whole deal, so the sponsor puts in nothing and there is no return to measure.'); expect(said(deal({}, { turns: 10 }))[0]).toBe('Debt pays for the whole deal, so the sponsor puts in nothing and there is no return to measure.');
+    // Bills and lenders, bills alone, and nothing at all
+    const broke = (multiple: number, more: Partial<LboInput> = {}) => said(deal({ plan: { capex: 0.25 }, exit: { year: 2, multiple }, ...more })).find((s) => s.startsWith('A sale')); expect(broke(6.5)).toBe('A sale in year 2 repays the lenders and still leaves $140m of the bills the company could not pay, so the owners get nothing.');
+    expect(broke(0.6, { debt: [] })).toBe('A sale in year 2 leaves $40m of the bills the company could not pay, so the owners get nothing.'); expect(broke(0, { debt: [], plan: { capex: 0.15 } })).toBe('A sale in year 2 brings in nothing, so the owners get nothing.');
+    // Nothing is owed and nothing has to be paid, so there is nothing to cover, however much goes into equipment
+    const free = runLbo(deal({ debt: [], plan: { capex: 0.25 }, covenants: [{ kind: 'fixedCharge', limit: 1.2 }] })); expect(free.years[0].tests[0]).toMatchObject({ ok: true, actual: null, headroom: 1 }); expect(warnings(free).map((w) => w.id)).not.toContain('covenant');
     expect(said(deal({ recap: { year: 5, leverage: 7, loan: plain({ id: 'new' }) } }))).toContain('The recap is planned for year 5, and the business is sold then, so it does not happen.');
     expect(said(deal())).toContain('An IRR of 6.6% is well short of the 20% that most buyout funds aim for.');
     expect(said(deal({}, { turns: 7.1 }))).toContain('Debt starts at 7.1x EBITDA, which is a lot for most businesses.');
@@ -657,8 +715,8 @@ describe('what it says', () => {
   it('gives a reader who multiplies the numbers in print the same answer', () => {
     const [cash, share, times] = [String.raw`\$([\d,.]+)m`, String.raw`(-?[\d.]+)%`, String.raw`([\d.]+)x`], ends = `(is worth|costs) ${cash}\\.$`, n = (s: string): number => Number(s.replaceAll(',', '')), off: string[] = []; let read = 0;
     const said: Partial<Record<string, [RegExp, (x: number[], r: LboResult) => number]>> = {
-      revenue: [new RegExp(`^Revenue goes from ${cash} to ${cash}\\. At the old margin of ${share} and the entry multiple of ${times}, that ${ends}`), ([from, to, margin, multiple]) => ((to - from) * margin * multiple) / 100],
-      margin: [new RegExp(`^The EBITDA margin goes from ${share} to ${share}\\. On revenue of ${cash}, at the entry multiple, that ${ends}`), ([from, to, revenue], r) => ((to - from) / 100) * revenue * r.opening.multiple],
+      revenue: [new RegExp(`^(?:Revenue|Without the add-ons, revenue) goes from ${cash} to ${cash}\\. At the old margin of ${share} and the entry multiple of ${times}, that ${ends}`), ([from, to, margin, multiple]) => ((to - from) * margin * multiple) / 100],
+      margin: [new RegExp(`^(?:The|Without the add-ons, the) EBITDA margin goes from ${share} to ${share}\\. On revenue of ${cash}, at the entry multiple, that ${ends}`), ([from, to, revenue], r) => ((to - from) / 100) * revenue * r.opening.multiple],
       multiple: [new RegExp(`^The business is bought at ${times} and sold at ${times}\\. On EBITDA of ${cash}, the difference ${ends}`), ([from, to, ebitda]) => (to - from) * ebitda],
     };
     for (const r of [...DEALS, runLbo(deal({ ebitda: 144.6, price: { share: 50, premium: 0.3, shares: 20, debt: 200, cash: 50 }, exit: { multiple: 10.05 } }))]) for (const p of valueBridge(r).parts) {

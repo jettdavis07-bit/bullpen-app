@@ -13,12 +13,14 @@ export function check(input: LboInput): void {
   const { price, debt = [], plan = {}, exit = {}, addOns = [], recap, management } = input, year = exit.year ?? 5;
   onlyNumbers(input);
   need(allFinite(input.revenue, input.ebitda) && input.revenue > 0 && input.ebitda > 0, 'A buyout needs a business with revenue and EBITDA above zero.');
+  need(input.ebitda <= input.revenue && each(plan.margin).every((x) => x <= 1), 'EBITDA is what is left of revenue, so it cannot be more than that.');
   if (typeof price === 'number') need(allFinite(price) && price > 0, 'The price has to be above zero times EBITDA.');
   else {
     need(allFinite(price.share, price.premium, price.shares, price.debt, price.cash) && price.share > 0 && price.premium > -1 && price.shares > 0 && price.debt >= 0 && price.cash >= 0, 'A listed target needs a share price, a number of shares, and debt and cash of zero or more.');
     need(entryMultiple(input) > 0, 'The target holds as much cash as it costs, or more, so there is no business to put a price on.');
   }
   need([input.minCash ?? 0, input.dealFees ?? 0, input.rollover ?? 0, exit.fees ?? 0].every((x) => Number.isFinite(x) && x >= 0), 'Minimum cash, fees and rollover have to be zero or more.');
+  need((input.dealFees ?? 0) < 1 && (exit.fees ?? 0) < 1, 'Fees have to be less than the price itself.');
   need(Number.isInteger(year) && year >= 1 && year <= 30, 'The exit has to be at the end of a year, from 1 to 30.');
   need(Number.isInteger(plan.years ?? 1) && (plan.years ?? 1) >= 1 && (plan.years ?? 1) <= 30, 'A plan can run from 1 to 30 years.');
   need(exit.multiple === undefined || (Number.isFinite(exit.multiple) && exit.multiple >= 0), 'The exit multiple cannot be below zero.');

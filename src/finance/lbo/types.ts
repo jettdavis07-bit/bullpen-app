@@ -20,7 +20,7 @@ export interface Tranche {
   amount?: number;
   /** Interest paid in cash every year: a fixed rate, or a spread over the base rate, which counts as at least `floor`. */
   rate: number | { spread: number; floor?: number };
-  /** Interest added to the loan at the end of every year, on what was owed when it began. It saves tax in that year. A rule that can delay this for long loans with a high yield (AHYDO) is left out. */
+  /** Interest added to the loan at the end of every year, on what was owed when it began. It saves tax in that year. A rule that can delay this for long loans with a high yield (AHYDO) is left out. A sweep can only repay it from the next year on. */
   pik?: number;
   /** What has to be repaid every year, as a share of the amount borrowed. */
   repay?: ByYear;
@@ -32,7 +32,7 @@ export interface Tranche {
   discount?: number;
   /** Paid to the banks that arrange it, as a share of the amount, or of the limit for a revolver. */
   fee?: number;
-  /** Years until it falls due. The fee and the discount are spread evenly over them. Seven unless you say. */
+  /** Years until it falls due. Seven unless you say. The fee and the discount are spread evenly over them, also when the loan is gone sooner. Under US GAAP what is left of them counts as a cost on the day a loan is repaid (ASC 470-50-40-2), and a model for an interview leaves that out. */
   term?: number;
   /** For a revolver: the most it can lend, and the yearly fee on what is not drawn. */
   limit?: number;
@@ -83,7 +83,7 @@ export interface Plan {
   /** Interest on what is owed as the year opens, or on the average over the year. The average is circular: see `YearRow.guesses`. */
   interestOn?: 'opening' | 'average';
   interestLimit?: InterestLimit;
-  /** The share of spare cash that repays debt. All of it unless you say. The revolver is always repaid in full first. */
+  /** The share of spare cash that repays debt. All of it unless you say, and then cash kept from earlier years goes too. A smaller part counts only what the year itself brings in. The revolver is always repaid in full first. */
   sweep?: number;
 }
 
@@ -184,8 +184,10 @@ export interface LoanYear {
   required: number;
   swept: number;
   closing: number;
-  /** Paid in cash. */
+  /** Paid in cash on what is owed. */
   interest: number;
+  /** Paid in cash for the part of a revolver that is not drawn. Zero for every other loan. */
+  unused: number;
   /** The extra for repaying early. */
   premium: number;
 }
@@ -288,13 +290,16 @@ export interface Exit {
   ev: number;
   fees: number;
   debt: number;
-  /** Paid to repay loans early. */
+  /** Paid to repay loans early. Less than the full amount, or nothing, when there is not enough to go round. */
   premium: number;
+  /** Below zero when the company spent more than it had in the years before. */
   cash: number;
   /** What the holders share. Never below zero. */
   equity: number;
-  /** What lenders do not get back. */
+  /** The part of the debt that lenders do not get back. A premium they miss is not in it. */
   lost: number;
+  /** Bills from years when the company ran out of cash, as far as the sale does not cover them either. They come behind the lenders and before the owners. */
+  unpaid: number;
   /** Everybody with a claim on the equity. Their proceeds add up to it. */
   holders: Holder[];
   /** What management’s proceeds are made of. */

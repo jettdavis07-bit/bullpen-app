@@ -16,7 +16,7 @@ export const LIMITS: Readonly<Record<InterestLimit, { name: string; say: Rich }>
 };
 const LIMIT_SHARE = 0.3;
 /** Losses from past years can wipe out at most this much of a year’s taxable income. */
-const LOSS_SHARE = 0.8;
+export const LOSS_SHARE = 0.8;
 /** Interest on average balances has settled when another pass moves it by less than a hundredth of a cent. */
 const SETTLED = 1e-10, PASSES = 200;
 
@@ -39,8 +39,9 @@ const spread = (r: Running, age: number): number => { const term = r.t.term ?? 7
 
 /** Every covenant is a statement about how much EBITDA it takes: to carry the debt, or to pay the bills that count. Headroom compares EBITDA with that. */
 function covenant({ kind, limit: by }: Covenant, year: number, ebitda: number, stats: Stats, now: { debt: number; senior: number; interest: number; required: number; before: number }): CovenantTest {
-  const limit = inYear(by, year);
-  const needed = kind === 'leverage' ? now.debt / limit : kind === 'senior' ? now.senior / limit : kind === 'coverage' ? limit * now.interest : limit * (now.interest + now.required) + now.before;
+  const limit = inYear(by, year), charges = now.interest + now.required;
+  // Without interest or repayments there is nothing to cover, whatever goes into equipment
+  const needed = kind === 'leverage' ? now.debt / limit : kind === 'senior' ? now.senior / limit : kind === 'coverage' ? limit * now.interest : charges > 1e-9 ? limit * charges + now.before : 0;
   return { kind, limit, actual: stats[kind], ok: needed <= 1e-9 || ebitda >= needed - 1e-9, headroom: ebitda > 0 ? 1 - needed / ebitda : null };
 }
 
@@ -81,10 +82,10 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
     // Interest decides how much cash there is to repay debt. On average balances the repayment also decides the interest, so go round until neither moves.
     const circular = average || running.some((r, i) => r.t.sweep && calls[i] > 0), guesses: number[] = [], swept: number[] = new Array(n).fill(0);
     let end = opening, endCash = cash, drawn = 0, short = 0, premium = 0, settling = { interest: Infinity, income: 0, premium: 0 };
-    let onLoans: number[], interest: number, income: number, subject = 0, deducted = 0, taxable = 0, usedLosses = 0, tax = 0, freeCash = 0;
+    let onLoans: number[], unused: number, interest: number, income: number, subject = 0, deducted = 0, taxable = 0, usedLosses = 0, tax = 0, freeCash = 0;
     for (;;) {
       onLoans = opening.map((x, i) => rates[i] * chargedOn(x, end[i]));
-      const unused = line < 0 ? 0 : (running[line].t.unusedFee ?? 0) * Math.max(0, lineLimit - chargedOn(opening[line], end[line]));
+      unused = line < 0 ? 0 : (running[line].t.unusedFee ?? 0) * Math.max(0, lineLimit - chargedOn(opening[line], end[line]));
       interest = sum(onLoans) + unused; income = cashRate * Math.max(0, chargedOn(cash, endCash));
       guesses.push(interest);
       if (Math.abs(interest - settling.interest) + Math.abs(income - settling.income) + Math.abs(premium - settling.premium) < SETTLED || guesses.length > PASSES) break;
@@ -117,7 +118,7 @@ export function project(input: LboInput): { loans: LoanInfo[]; years: YearRow[] 
     putOff += subject - deducted; losses += Math.max(0, -taxable) - usedLosses;
     const ebit = ebitda - managementFee - depreciation - amortization, feeCost = feePart + discountPart, preTax = ebit - interest - pikTotal - feeCost - premium + income, bookTax = taxRate * preTax;
     const rows: LoanYear[] = running.map((r, i) => {
-      const closing = end[i] + pik[i], row: LoanYear = { opening: r.balance, added: topUp[i] + (i === line ? drawn : 0), pik: pik[i], required: required[i], swept: swept[i], closing: closing < 1e-9 ? 0 : closing, interest: onLoans[i], premium: swept[i] * calls[i] };
+      const closing = end[i] + pik[i], row: LoanYear = { opening: r.balance, added: topUp[i] + (i === line ? drawn : 0), pik: pik[i], required: required[i], swept: swept[i], closing: closing < 1e-9 ? 0 : closing, interest: onLoans[i], unused: i === line ? unused : 0, premium: swept[i] * calls[i] };
       r.balance = row.closing;
       return row;
     });

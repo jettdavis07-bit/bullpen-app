@@ -960,7 +960,7 @@ describe('R12 oracle: lbo.ts & lbo/*', () => {
 
   // Confirmed bug 1 (lbo/exit.ts, lenders): Revolver unused commitment fees are paid in cash by the company
   // (included in YearRow.interest) but omitted from LoanYear.interest and therefore omitted from lenders().back/moic/irr.
-  it.fails('lenders() includes revolver unused commitment fees in lender cash flows', () => {
+  it('lenders() includes revolver unused commitment fees in lender cash flows', () => {
     const r = runLbo({
       revenue: 500,
       ebitda: 100,
@@ -979,7 +979,7 @@ describe('R12 oracle: lbo.ts & lbo/*', () => {
   // Confirmed bug 2 (lbo/exit.ts & lbo/explain.ts): When a company has an unfunded cash shortfall (cash < 0)
   // and exits for less than the cash deficit, sell() puts the deficit into exit.lost ("Lost by lenders") even when
   // there is zero debt (or exceeds total lender claims), causing lenders().lost !== exit.lost and misleading warnings.
-  it.fails('sell() caps exit.lost at total lender claims and does not blame lenders when there is no debt', () => {
+  it('sell() caps exit.lost at total lender claims and does not blame lenders when there is no debt', () => {
     const r = runLbo({
       revenue: 500,
       ebitda: 100,
@@ -997,7 +997,7 @@ describe('R12 oracle: lbo.ts & lbo/*', () => {
   // Confirmed bug 3 (lbo/run.ts & lbo/explain.ts): Fixed charge coverage covenant fails (ok = false) when
   // fixed charges (interest + required) are 0 and capex + tax > ebitda; warnings() then misreports
   // "because there is no EBITDA to test" even though EBITDA is positive.
-  it.fails('fixedCharge covenant does not fail or report missing EBITDA when fixed charges are zero and EBITDA is positive', () => {
+  it('fixedCharge covenant does not fail or report missing EBITDA when fixed charges are zero and EBITDA is positive', () => {
     const r = runLbo({
       revenue: 500,
       ebitda: 100,
@@ -1015,7 +1015,7 @@ describe('R12 oracle: lbo.ts & lbo/*', () => {
   // Confirmed bug 4 (lbo/paper.ts): paperLbo does not model NOL carryforwards, so the NOL tax difference lands in
   // gap.interest, causing paperLbo.say to blame "interest, which the pencil keeps the same while in the model it moves
   // with the debt" even in an all-equity deal with zero debt.
-  it.fails('paperLbo does not blame interest for NOL carryforward differences in a zero-debt deal', () => {
+  it('paperLbo does not blame interest for NOL carryforward differences in a zero-debt deal', () => {
     const p = paperLbo({
       revenue: 500,
       ebitda: 100,

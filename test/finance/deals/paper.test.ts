@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { sum } from '~/core/num';
 import { Rng } from '~/core/rng';
-import { loan, paperLbo, runLbo, type LboInput } from '~/finance/lbo';
+import { loan, paperLbo, runLbo, type LboInput, type Tranche } from '~/finance/lbo';
+import { irrFrom } from '~/finance/returns';
 import { deal, plain, randomDeal, roundDeal } from './buyouts';
 import { badly, badSteps, near } from './helpers';
 
@@ -124,7 +125,19 @@ describe('against the full model', () => {
     expect(paperLbo(deal({ minCash: 5, dealFees: 0.01, plan: { cashRate: [0, 0.02], managementFee: 1, interestLimit: 'ebitda', intangibles: { amount: 100, years: 10, deductible: true } }, management: { options: { share: 0.05 } }, recap: { year: 3, leverage: 6, loan: plain({ id: 'new' }) }, addOns: [{ year: 2, ebitda: 5, multiple: 5 }] })).leftOut)
       .toEqual(['fees', 'the cash left in the business', 'the sponsor’s yearly fee', 'interest earned on cash', 'the tax limit on interest', 'the tax saved on intangibles', 'what managers and warrant holders get', 'the recap', 'the add-ons']);
     expect(paperLbo(deal({ dealFees: 0, exit: { fees: 0 }, minCash: 0, plan: { cashRate: [0, 0], managementFee: 0, interestLimit: 'none', intangibles: { amount: 100, years: 10 } }, addOns: [] }, { fee: 0, discount: 0, unusedFee: 0, call: [0, 0], warrants: 0 })).leftOut).toEqual([]);
-    for (const t of [{ fee: 0.01 }, { discount: 0.01 }, { call: [0, 0.01] }]) expect(paperLbo(deal({}, t)).leftOut).toEqual(['fees']); expect(paperLbo(deal({ exit: { fees: 0.01 } })).leftOut).toEqual(['fees']); expect(paperLbo(deal({ debt: [plain(), plain({ id: 'line', kind: 'revolver', turns: 0, limit: 50, unusedFee: 0.005 })] })).leftOut).toEqual(['fees']); expect(paperLbo(deal({}, { warrants: 0.05 })).leftOut).toEqual(['what managers and warrant holders get']);
+    for (const t of [{ fee: 0.01 }, { discount: 0.01 }, { call: [0, 0, 0, 0, 0.01] }]) expect(paperLbo(deal({}, t)).leftOut).toEqual(['fees']); expect(paperLbo(deal({ exit: { fees: 0.01 } })).leftOut).toEqual(['fees']); expect(paperLbo(deal({ debt: [plain(), plain({ id: 'line', kind: 'revolver', turns: 0, limit: 50, unusedFee: 0.005 })] })).leftOut).toEqual(['fees']); expect(paperLbo(deal({}, { warrants: 0.05 })).leftOut).toEqual(['what managers and warrant holders get']);
+  });
+  // A premium that has run out by the sale, a recap and an add-on after it, interest on cash that is never there, options below their strike, a limit far away, and intangibles of a company that pays no tax
+  it('names nothing that changes nothing', () => {
+    const swept = { sweep: true, repay: 0 }; for (const [d, t] of [[{}, { call: [0, 0.01] }], [{ recap: { year: 7, leverage: 6, loan: plain({ id: 'new' }) } }, {}], [{ addOns: [{ year: 6, ebitda: 5, multiple: 5 }] }, {}], [{ plan: { cashRate: 0.03 } }, swept], [{ exit: { multiple: 8 }, management: { options: { share: 0.1 } } }, {}], [{ plan: { interestLimit: 'ebitda' } }, { turns: 2 }], [{ plan: { taxRate: 0, intangibles: { amount: 100, years: 10, deductible: true } } }, {}]] as [Partial<LboInput>, Partial<Tranche>][]) expect(paperLbo(deal(d, t)).leftOut, JSON.stringify(d)).toEqual([]);
+  });
+  // The loan stays at 600. In the first the base rate goes from 1% to 5%, and in the second the first two years lose 84 each
+  it('knows what moves the interest, and what is not about interest at all', () => {
+    const base = [0.01, 0.02, 0.03, 0.04, 0.05], floating = { rate: { spread: 0.05 } }; expect(paperLbo(deal({ plan: { baseRate: base } }, floating)).say).toMatch(/The biggest reason is interest, which the pencil keeps the same while the base rate moves\.$/);
+    expect(paperLbo(deal({ plan: { baseRate: [0.01, 0.05, 0.08, 0.1, 0.12] } }, { ...floating, sweep: true })).say).toMatch(/The biggest reason is interest, which the pencil keeps the same while in the model it moves with the debt and the base rate\.$/);
+    const lost = paperLbo(deal({ debt: [plain({ turns: 7, rate: 0.12 })], plan: { margin: [0, 0, 0.3, 0.3, 0.3] } })); expect(lost.gap!.interest).toBeCloseTo(0, 9); expect(lost.say).toMatch(/too low\. The biggest reason is the tax that early losses save later, which the pencil forgets\.$/);
+    // The other three earn 150 - 84 = 66 each, and old losses can wipe out 80% of that. Three times 52.8 at 25% is 39.6 less tax on top of the 780.5 the owners get on paper, for the 300 they put in
+    const back = 1500 - 700 - 2 * 84 + 3 * (66 - 16.5); near(back, 780.5); near(lost.gap!.losses, irrFrom(back / 300, 5) - irrFrom((back + 3 * 0.8 * 66 * 0.25) / 300, 5), 1e-9);
   });
   it('blames the biggest reason', () => {
     expect(paperLbo(deal({ plan: { growth: 0.08 }, dealFees: 0.03, debt: [loan('termB', { turns: 6, rate: 0.09 })] })).say).toMatch(/too high\. The biggest reason is what the pencil leaves out: fees\.$/);
@@ -139,8 +152,8 @@ describe('against the full model', () => {
       expect([...badSteps(p.steps, `deal ${i}`, input.ebitda >= 50 ? 0.5 : 0.05), ...badly(p.say, `deal ${i}`)]).toEqual([]);
       near(p.owed, p.debt - sum(p.years.map((y) => y.cash)), 1e-6); near(p.equity, p.price - p.debt, 1e-6);
       // The reason it gives has to push the same way as the whole difference, and harder than the others
-      const why = /reason is (rounding|interest|what the pencil leaves out)/.exec(p.say)?.[1]; if (!why || !p.gap) continue;
-      const part = p.gap[why === 'rounding' ? 'rounding' : why === 'interest' ? 'interest' : 'leftOut'] * Math.sign(p.off!); named++;
+      const why = /reason is (rounding|interest|what the pencil leaves out|the tax that early losses save)/.exec(p.say)?.[1]; if (!why || !p.gap) continue;
+      const part = p.gap[why === 'rounding' ? 'rounding' : why === 'interest' ? 'interest' : why.startsWith('the tax') ? 'losses' : 'leftOut'] * Math.sign(p.off!); named++;
       expect(part, p.say).toBeGreaterThan(0); expect(part).toBe(Math.max(...Object.values(p.gap).map((x) => x * Math.sign(p.off!))));
     }
     expect(seen).toBeGreaterThan(200); expect(named).toBeGreaterThan(150);

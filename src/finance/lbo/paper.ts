@@ -12,7 +12,8 @@ import { some } from './apart';
 import { runLbo } from './deal';
 import { amountOf, rateOf } from './debt';
 import { entryMultiple, marginIn } from './entry';
-import { inYear, type ByYear, type LboInput, type LboResult, type Listed } from './types';
+import { LOSS_SHARE } from './run';
+import { inYear, type LboInput, type LboResult, type Listed, type Tranche } from './types';
 
 export interface PaperYear { year: number; revenue: number; ebitda: number; depreciation: number; interest: number; tax: number; capex: number; workingCapital: number; /** Left to repay debt. */ cash: number }
 export interface PaperLbo {
@@ -28,25 +29,28 @@ export interface PaperLbo {
   moic: number;
   irr: number;
   full: LboResult;
-  /** The pencil’s IRR less the model’s: 0.01 is a point too high. Null when the model has none. The three parts add up to it. */
+  /** The pencil’s IRR less the model’s: 0.01 is a point too high. Null when the model has none. The four parts add up to it. */
   off: number | null;
-  gap: { /** Whole numbers, and an IRR from memory. */ rounding: number; /** Interest that stays the same while debt is really being repaid. */ interest: number; /** Fees and everything else in `leftOut`. */ leftOut: number } | null;
+  gap: { /** Whole numbers, and an IRR from memory. */ rounding: number; /** Losses that save tax in later years, which the pencil forgets. */ losses: number; /** Interest that stays the same while debt is really being repaid, or the base rate moves. */ interest: number; /** Fees and everything else in `leftOut`. */ leftOut: number } | null;
+  /** Only what makes a difference to the sponsor before the sale. */
   leftOut: string[];
   say: Rich;
 }
 
 /** A multiple with the decimals it is printed with. */
 const printed = (x: number): number => roundTo(x, x < 10 ? 2 : 1);
-/** Every number on the page, each made from the ones already written down, with amounts to so many decimals. Null rounds nothing. */
-function pencil(d: LboInput, digits: number | null): Omit<PaperLbo, 'steps' | 'full' | 'off' | 'gap' | 'leftOut' | 'say' | 'irr'> & { interest: number } {
+/** Every number on the page, each made from the ones already written down, with amounts to so many decimals. Null rounds nothing. With `carry`, losses save tax in later years as they do in the model. */
+function pencil(d: LboInput, digits: number | null, carry = false): Omit<PaperLbo, 'steps' | 'full' | 'off' | 'gap' | 'leftOut' | 'say' | 'irr'> & { interest: number } {
   const as = (rule: (x: number) => number) => (x: number): number => (digits === null ? x : rule(x)), round = as((x) => roundTo(x, digits!)), at = as(printed), rate = as((x) => roundTo(x, 4));
   const plan = d.plan ?? {}, until = d.exit?.year ?? 5, multiple = entryMultiple(d), base = inYear(plan.baseRate, 1, 0.04), t = plan.taxRate ?? 0.25;
   const price = round((typeof d.price === 'number' ? at(multiple) : multiple) * d.ebitda), loans = d.debt ?? [], debt = round(sum(loans.map((l) => amountOf(l, d.ebitda)))), equity = round(price - debt);
   need(equity > 0, 'On paper the debt has to be smaller than the price, or there is nothing for the sponsor to put in.');
   const interest = round(sum(loans.map((l) => round(amountOf(l, d.ebitda)) * rate(rateOf(l.rate, base) + (l.pik ?? 0))))), years: PaperYear[] = [];
-  for (let year = 1, before = d.revenue; year <= until; year++) {
+  for (let year = 1, before = d.revenue, losses = 0; year <= until; year++) {
     const revenue = round(before * (1 + inYear(plan.growth, year))), ebitda = round(revenue * rate(marginIn(d, year))), depreciation = round(revenue * inYear(plan.depreciation, year));
-    const capex = round(revenue * inYear(plan.capex, year)), workingCapital = round((revenue - before) * inYear(plan.workingCapital, year)), tax = round(Math.max(0, ebitda - depreciation - interest) * t);
+    const capex = round(revenue * inYear(plan.capex, year)), workingCapital = round((revenue - before) * inYear(plan.workingCapital, year));
+    const profit = ebitda - depreciation - interest, used = carry && profit > 0 ? Math.min(losses, LOSS_SHARE * profit) : 0, tax = round(Math.max(0, profit - used) * t);
+    if (carry) losses += Math.max(0, -profit) - used;
     years.push({ year, revenue, ebitda, depreciation, interest, tax, capex, workingCapital, cash: round(ebitda - interest - tax - capex - workingCapital) });
     before = revenue;
   }
@@ -59,13 +63,24 @@ const bare = (d: LboInput): LboInput => ({
   revenue: d.revenue, ebitda: d.ebitda, price: entryMultiple(d), debt: d.debt?.map((t) => ({ ...t, fee: 0, discount: 0, unusedFee: 0, warrants: 0, call: [] })), exit: { year: d.exit?.year, multiple: d.exit?.multiple },
   plan: { growth: d.plan?.growth, margin: d.plan?.margin, capex: d.plan?.capex, depreciation: d.plan?.depreciation, workingCapital: d.plan?.workingCapital, taxRate: d.plan?.taxRate, baseRate: d.plan?.baseRate, interestOn: d.plan?.interestOn, sweep: d.plan?.sweep },
 });
-function skipped({ dealFees, debt = [], minCash, plan = {}, exit, management, recap, addOns }: LboInput): string[] {
-  const used = (x: ByYear | undefined): boolean => (typeof x === 'number' ? x !== 0 : !!x?.some((y) => y !== 0));
-  return ([
-    [used(dealFees) || used(exit?.fees) || debt.some((t) => t.fee || t.discount || t.unusedFee || t.call?.some((x) => x)), 'fees'], [used(minCash), 'the cash left in the business'], [used(plan.managementFee), 'the sponsor’s yearly fee'],
-    [used(plan.cashRate), 'interest earned on cash'], [!!plan.interestLimit && plan.interestLimit !== 'none', 'the tax limit on interest'], [!!plan.intangibles?.deductible, 'the tax saved on intangibles'],
-    [!!management || debt.some((t) => t.warrants), 'what managers and warrant holders get'], [!!recap, 'the recap'], [!!addOns?.length, 'the add-ons'],
-  ] as [boolean, string][]).filter(([is]) => is).map(([, what]) => what);
+const free = <T extends Partial<Tranche>>(t: T): T => ({ ...t, fee: 0, discount: 0, unusedFee: 0, call: [] });
+/** Everything the pencil has no room for, and the same deal without it. */
+const LEFT_OUT: readonly [what: string, without: (d: LboInput) => LboInput][] = [
+  ['fees', (d) => ({ ...d, dealFees: 0, debt: d.debt?.map(free), exit: { ...d.exit, fees: 0 }, recap: d.recap && { ...d.recap, loan: free(d.recap.loan) }, addOns: d.addOns?.map((a) => ({ ...a, fees: 0 })) })],
+  ['the cash left in the business', (d) => ({ ...d, minCash: 0 })], ['the sponsor’s yearly fee', (d) => ({ ...d, plan: { ...d.plan, managementFee: 0 } })], ['interest earned on cash', (d) => ({ ...d, plan: { ...d.plan, cashRate: 0 } })],
+  ['the tax limit on interest', (d) => ({ ...d, plan: { ...d.plan, interestLimit: 'none' } })], ['the tax saved on intangibles', (d) => ({ ...d, plan: { ...d.plan, intangibles: undefined } })],
+  ['what managers and warrant holders get', (d) => ({ ...d, management: undefined, debt: d.debt?.map((t) => ({ ...t, warrants: 0 })) })], ['the recap', (d) => ({ ...d, recap: undefined })], ['the add-ons', (d) => ({ ...d, addOns: undefined })],
+];
+/** A recap after the sale, options that end up worthless or a tax limit that never bites change nothing, so they are no reason for anything. */
+function skipped(input: LboInput, full: LboResult): string[] {
+  const felt = ({ exit: { holders: [sponsor], irr } }: LboResult): number[] => [sponsor.invested, sponsor.dividends, sponsor.proceeds, irr ?? 0], is = felt(full);
+  return LEFT_OUT.filter(([, without]) => felt(runLbo(without(input))).some((x, i) => Math.abs(x - is[i]) > 1e-9 * Math.max(1, Math.abs(is[i])))).map(([what]) => what);
+}
+/** What moves the interest in the model from one year to the next. The pencil keeps it the same. */
+function moving(plain: LboResult, until: number): { debt: boolean; base: boolean; falls: boolean } {
+  const { input: { plan = {}, debt = [] }, opening, years } = plain, owed = [opening.debt, ...years.slice(0, until).map((y) => y.debt)], counts = plan.interestOn === 'average' ? owed : owed.slice(0, until);
+  const rates = (year: number): number[] => debt.map((t) => rateOf(t.rate, inYear(plan.baseRate, year, 0.04)));
+  return { debt: counts.some((x) => Math.abs(x - counts[0]) > 1e-6), base: years.slice(0, until).some((y) => rates(y.year).some((x, i) => Math.abs(x - rates(1)[i]) > 1e-12)), falls: years[until - 1].interest < years[0].interest };
 }
 
 export function paperLbo(input: LboInput): PaperLbo {
@@ -96,9 +111,9 @@ export function paperLbo(input: LboInput): PaperLbo {
     ...(guess ? [work('IRR', irr, 'pct', guess.steps.slice(0, -1).map((s) => s.say).join(' '))] : [work('IRR', irr, 'pct', moic === 0 ? 'Everything is lost, so the return is -100%.' : `${times(moic)} is outside the range of the shortcuts. A calculator says about ${say(irr, 'pct', 0)}.`)]),
   ];
 
-  const leftOut = skipped(input), exact = irrFrom(pencil(input, null).moic, until), simple = runLbo(bare(input)).irr, model = full.irr;
-  const gap = model === null || simple === null ? null : { rounding: irr - exact, interest: exact - simple, leftOut: simple - model }, off = model === null ? null : irr - model;
-  return { ...page, steps, moic, irr, full, off, gap, leftOut, say: verdict(irr, model, gap, leftOut, full.years[until - 1].interest < full.years[0].interest) };
+  const leftOut = skipped(input, full), exact = irrFrom(pencil(input, null).moic, until), carried = irrFrom(pencil(input, null, true).moic, until), plain = runLbo(bare(input)), simple = plain.irr, model = full.irr;
+  const gap = model === null || simple === null ? null : { rounding: irr - exact, losses: exact - carried, interest: carried - simple, leftOut: simple - model }, off = model === null ? null : irr - model;
+  return { ...page, steps, moic, irr, full, off, gap, leftOut, say: verdict(irr, model, gap, leftOut, moving(plain, until)) };
 }
 /** From the price of the shares to the price of the business. */
 const bridge = ({ debt, cash }: Listed): string => `${debt && cash ? `Add ${$(debt)} of debt and take off ${$(cash)} of cash` : debt ? `Add ${$(debt)} of debt` : `Take off ${$(cash)} of cash`} to get`;
@@ -107,7 +122,7 @@ const still = (debt: number, owed: number): string => (owed > debt ? `The compan
   : owed > 0 ? `All that cash goes to the debt, which ends at ${$(owed)}.` : !debt ? `The cash is still there, ${$(-owed)} of it.` : owed < 0 ? `The cash pays off all the debt, with ${$(-owed)} to spare.` : 'The cash pays off all the debt.');
 
 /** How the two compare, and the biggest reason they differ. */
-function verdict(irr: number, model: number | null, gap: PaperLbo['gap'], leftOut: readonly string[], falling: boolean): Rich {
+function verdict(irr: number, model: number | null, gap: PaperLbo['gap'], leftOut: readonly string[], moves: { debt: boolean; base: boolean; falls: boolean }): Rich {
   const paper = irr === -1 ? 'On paper the owners lose everything.' : irr === 0 ? 'On paper the owners only get their money back.' : `On paper the deal ${irr < 0 ? 'loses' : 'makes'} about ${say(Math.abs(irr), 'pct', 0)} a year.`;
   if (model === null || !gap) return `${paper} In the full model the sponsor puts nothing in, so there is no return to compare.`;
   if (irr === -1 && model === -1) return `${paper} The full model says the same.`;
@@ -115,6 +130,7 @@ function verdict(irr: number, model: number | null, gap: PaperLbo['gap'], leftOu
   if (points < 0.5) return `${both}, so the pencil is good enough.`;
   // The biggest reason that pushes the same way as the whole gap
   const [why] = (Object.entries(gap) as [keyof typeof gap, number][]).sort((a, b) => b[1] * Math.sign(off) - a[1] * Math.sign(off))[0];
-  const because = why === 'rounding' ? 'rounding' : why === 'leftOut' ? `what the pencil leaves out: ${list(leftOut)}` : `interest, which the pencil keeps the same while ${falling ? 'the model lets it fall as debt is repaid' : 'in the model it moves with the debt'}`;
+  const because = why === 'rounding' ? 'rounding' : why === 'losses' ? 'the tax that early losses save later, which the pencil forgets' : why === 'leftOut' ? `what the pencil leaves out${leftOut.length ? `: ${list(leftOut)}` : ''}`
+    : `interest, which the pencil keeps the same while ${!moves.base ? (moves.falls ? 'the model lets it fall as debt is repaid' : 'in the model it moves with the debt') : moves.debt ? 'in the model it moves with the debt and the base rate' : 'the base rate moves'}`;
   return `${both}, so the pencil is ${say(points, 'num')} ${points === 1 ? 'point' : 'points'} too ${off > 0 ? 'high' : 'low'}. The biggest reason is ${because}.`;
 }

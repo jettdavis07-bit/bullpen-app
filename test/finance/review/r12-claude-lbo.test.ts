@@ -1,8 +1,10 @@
 /**
  * A blind check of the buyout engine. The model in here was written from the comments on the types, before the source was opened. It keeps a
  * full balance sheet that has to balance every year, and it finds circular interest by halving, where the engine goes round and round.
- * What came out of it is in docs/reviews/r12-claude-lbo.md. Every `it.fails` at the end is a mistake that was there on the day of the check:
- * once it is put right the test says so, and the `.fails` can go.
+ * What came out of it is in docs/reviews/r12-claude-lbo.md. The tests at the end are the mistakes that were there on the day of the check. All
+ * of them have been put right. Three rules of the engine changed with that, and the model in here changed with them: who is paid when a sale
+ * brings in too little, the fee on an undrawn revolver as part of what its lender gets, and old losses as a reason of their own in the pencil
+ * version.
  */
 import { describe, expect, it } from 'vitest';
 import { KNOBS, lenders, paperLbo, runLbo, sensitivity, solveEntry, solveFor, solveLeverage, valueBridge, warnings } from '~/finance/lbo';
@@ -45,7 +47,7 @@ const lend = (kind: DebtKind, terms: Partial<Tranche> = {}): Tranche => ({ id: k
 // ------------------------------------------------------------------------------------------------ my own buyout
 
 interface Loan { t: Tranche; /** Everything ever lent on it, except what a revolver draws. */ face: number; owed: number; /** The year at whose end it was taken out. */ since: number; fee: number; oid: number }
-interface LoanRow { opening: number; added: number; pik: number; required: number; swept: number; closing: number; interest: number; premium: number; /** Drawn on a revolver, topped up for an add-on. */ drawn: number; topUp: number }
+interface LoanRow { opening: number; added: number; pik: number; required: number; swept: number; closing: number; interest: number; unused: number; premium: number; /** Drawn on a revolver, topped up for an add-on. */ drawn: number; topUp: number }
 const LINES = [
   'revenue', 'ebitda', 'managementFee', 'depreciation', 'amortization', 'ebit', 'interest', 'pik', 'feeCost', 'premium', 'interestIncome', 'preTax', 'tax', 'deferredTax', 'netIncome', 'capex', 'workingCapital', 'freeCash',
   'acquisitions', 'borrowed', 'required', 'swept', 'drawn', 'cash', 'short', 'debt', 'losses', 'putOff', 'deducted',
@@ -138,7 +140,7 @@ function live(d: LboInput, n: number, recapLast = true): { rows: Row[]; loans: L
     const row: Row = {
       year, revenue, ebitda, own: { revenue: own, ebitda: ownEbitda }, managementFee, depreciation, amortization, ebit, interest, pik: total(pik), feeCost, premium: f.premium, interestIncome: f.income, preTax, tax: f.tax, deferredTax, netIncome, capex, workingCapital,
       freeCash: ebitda - managementFee - interest + f.income - f.tax - capex - workingCapital, acquisitions: paid, borrowed, required: total(required), swept: total(f.swept), drawn: f.drawn, recap: null, cash: f.left, short: Math.max(0, day.min - f.left), debt: 0, losses, putOff, deducted: f.deducted, gap: 0,
-      loans: loans.map((l, i) => ({ opening: opening[i], added: topUp[i] + (i === line ? f.drawn : 0), pik: pik[i], required: required[i], swept: f.swept[i], closing: f.end[i] + pik[i], interest: f.interest[i], premium: f.swept[i] * callOf(l), drawn: i === line ? f.drawn : 0, topUp: topUp[i] })),
+      loans: loans.map((l, i) => ({ opening: opening[i], added: topUp[i] + (i === line ? f.drawn : 0), pik: pik[i], required: required[i], swept: f.swept[i], closing: f.end[i] + pik[i], interest: f.interest[i], unused: i === line ? f.unused : 0, premium: f.swept[i] * callOf(l), drawn: i === line ? f.drawn : 0, topUp: topUp[i] })),
     };
     loans.forEach((l, i) => { l.owed = row.loans[i].closing; });
     if (d.recap && d.recap.year === year && (recapLast || year < n)) {
@@ -158,12 +160,12 @@ function live(d: LboInput, n: number, recapLast = true): { rows: Row[]; loans: L
 /** A sale at the end of year `k`. */
 function leave(d: LboInput, k: number, multiple: number) {
   const day = begin(d), { rows, loans } = live(d, k, false), last = rows[k - 1], ev = Math.max(0, multiple * last.ebitda), fees = (d.exit?.fees ?? 0) * ev;
-  const due = loans.map((l) => l.owed * (1 + (l.t.kind === 'revolver' ? 0 : l.t.call?.[k - l.since - 1] ?? 0))), owed = total(loans.map((l) => l.owed)), premium = total(due) - owed;
-  const pot = ev - fees + last.cash, equity = Math.max(0, pot - total(due));
-  // Senior lenders are paid first, then the rest, each in the order of the list
-  let purse = Math.max(0, pot);
-  const got = loans.map(() => 0);
-  for (const senior of [true, false]) loans.forEach((l, i) => { if ((l.t.senior ?? SENIOR.includes(l.t.kind)) === senior) { got[i] = Math.min(due[i], purse); purse -= got[i]; } });
+  const due = loans.map((l) => l.owed), call = loans.map((l) => l.owed * (l.t.kind === 'revolver' ? 0 : l.t.call?.[k - l.since - 1] ?? 0)), owed = total(due);
+  // The loans are paid first, senior ones before the rest and each in the order of the list. The premiums come next in the same order, then the bills of years when cash ran out
+  let purse = ev - fees + Math.max(0, last.cash);
+  const got = loans.map(() => 0), early = loans.map(() => 0), bills = Math.max(0, -last.cash);
+  for (const [claims, paid] of [[due, got], [call, early]]) for (const senior of [true, false]) loans.forEach((l, i) => { if ((l.t.senior ?? SENIOR.includes(l.t.kind)) === senior) { paid[i] = Math.min(claims[i], purse); purse -= paid[i]; } });
+  const premium = total(early), settled = Math.min(bills, purse), equity = purse - settled;
   const warrantShare = total(loans.map((l) => l.t.warrants ?? 0)), warrants = warrantShare * equity, rest = equity - warrants, into = day.sponsor + day.rollover;
   const dividends = rows.map((y) => y.recap?.dividend ?? 0), paid = total(dividends), part = into === 0 ? 0 : day.sponsor / into;
   // Options by counting shares: a thousand for the owners, the options on top, and what their holders would pay buys shares back at the price of the sale
@@ -183,16 +185,16 @@ function leave(d: LboInput, k: number, multiple: number) {
   flows[k] += before - ratchet;
   const banks = loans.map((l, i) => {
     const f = new Array<number>(k + 1).fill(0);
-    let lent = l.since === 0 ? begin(d).loans[i].face - l.oid : l.face - l.oid, back = got[i] + (l.t.warrants ?? 0) * equity;
+    let lent = l.since === 0 ? begin(d).loans[i].face - l.oid : l.face - l.oid, back = got[i] + early[i] + (l.t.warrants ?? 0) * equity;
     f[l.since] -= lent; f[k] += back;
     for (const y of rows) {
       if (y.year <= l.since) continue;
-      const r = y.loans[i], home = r.interest + r.required + r.swept + r.premium;
+      const r = y.loans[i], home = r.interest + r.unused + r.required + r.swept + r.premium;
       f[y.year - 1] -= r.topUp; f[y.year] += home - r.drawn; lent += r.topUp + r.drawn; back += home;
     }
     return { id: l.t.id, lent, back, lost: due[i] - got[i], flows: f };
   });
-  return { ev, fees, owed, premium, cash: last.cash, equity, lost: total(due) - total(got), warrants, options, ratchet, rollover: owners * (1 - part), sponsor: before - ratchet, flows, back: total(flows) + day.sponsor, banks, rows, day };
+  return { ev, fees, owed, premium, cash: last.cash, equity, lost: owed - total(got), unpaid: bills - settled, warrants, options, ratchet, rollover: owners * (1 - part), sponsor: before - ratchet, flows, back: total(flows) + day.sponsor, banks, rows, day };
 }
 /** What flows are worth today at a rate. */
 const worthAt = (flows: readonly number[], rate: number): number => total(flows.map((x, i) => x / (1 + rate) ** i));
@@ -323,7 +325,7 @@ describe('the engine against a model of my own', () => {
         b.that(`${at} my own balance sheet is off by ${m.gap}`, Math.abs(m.gap) < 1e-6);
         for (const k of LINES) b.same(`${at} ${k}`, y[k], m[k]);
         for (const k of ['borrowed', 'fees', 'dividend'] as const) b.same(`${at} recap ${k}`, y.recap?.[k] ?? 0, m.recap?.[k] ?? 0);
-        m.loans.forEach((l, j) => { for (const k of ['opening', 'added', 'pik', 'required', 'swept', 'interest', 'premium'] as const) { const recapped = d.recap?.year === y.year && j === (d.debt ?? []).length; if (!recapped) b.same(`${at} ${e.loans[j].id} ${k}`, y.loans[j][k], l[k]); } });
+        m.loans.forEach((l, j) => { for (const k of ['opening', 'added', 'pik', 'required', 'swept', 'interest', 'unused', 'premium'] as const) { const recapped = d.recap?.year === y.year && j === (d.debt ?? []).length; if (!recapped) b.same(`${at} ${e.loans[j].id} ${k}`, y.loans[j][k], l[k]); } });
         y.loans.forEach((l, j) => b.same(`${at} ${e.loans[j].id} rolls forward`, l.closing, l.opening + l.added + l.pik - l.required - l.swept));
         b.same(`${at} loans add up`, total(y.loans.map((l) => l.closing)), y.debt); b.same(`${at} the last guess`, y.guesses[y.guesses.length - 1], y.interest);
       });
@@ -376,8 +378,7 @@ describe('the engine against a model of my own', () => {
         sales += 1; wiped += x.equity === 0 ? 1 : 0; optioned += m.options > 0 ? 1 : 0; cut += m.ratchet > 0 ? 1 : 0;
         for (const [k, a, c] of [['ev', x.ev, m.ev], ['fees', x.fees, m.fees], ['debt', x.debt, m.owed], ['premium', x.premium, m.premium], ['cash', x.cash, m.cash], ['equity', x.equity, m.equity], ['options', x.management.options, m.options], ['ratchet', x.management.ratchet, m.ratchet], ['rollover', x.management.rollover, m.rollover], ['warrants', pool?.proceeds ?? 0, m.warrants], ['sponsor', sponsor.proceeds, m.sponsor], ['multiple of money', x.moic, m.back / m.day.sponsor], ['IRR', x.irr, irrOf(m.flows)]] as const) b.same(`${at} ${k}`, a, c, 1e-5);
         b.same(`${at} holders add up`, total(x.holders.map((h) => h.proceeds)), x.equity);
-        if (m.cash < 0) continue;
-        b.same(`${at} lost`, x.lost, m.lost);
+        b.same(`${at} lost`, x.lost, m.lost); b.same(`${at} unpaid`, x.unpaid, m.unpaid);
         const all = lenders(e, x.year);
         for (const l of m.banks) {
           const h = all.find((q) => q.id === l.id);
@@ -402,7 +403,7 @@ describe('the engine against a model of my own', () => {
       const owners = m.equity + sum((y) => y.recap?.dividend ?? 0) - m.day.sponsor - m.day.rollover;
       const want: Record<BridgeId, number> = {
         revenue: (last.own.revenue - d.revenue) * old * entry, margin: (last.own.ebitda / last.own.revenue - old) * last.own.revenue * entry, addOns: (last.ebitda - last.own.ebitda) * entry - sum((y) => y.acquisitions), multiple: m.ev - last.ebitda * entry, cash: sum((y) => y.freeCash - y.pik),
-        fees: -(m.day.deal + m.day.fees + m.day.oid + m.fees + m.premium + sum((y) => y.premium + (y.recap?.fees ?? 0))), lenders: Math.max(0, m.owed + m.premium - (m.ev - m.fees + m.cash)), others: gain - owners,
+        fees: -(m.day.deal + m.day.fees + m.day.oid + m.fees + m.premium + sum((y) => y.premium + (y.recap?.fees ?? 0))), lenders: m.lost, bills: m.unpaid, others: gain - owners,
       };
       if (gain > 0) gains += 1; else falls += 1;
       for (const [id, value] of Object.entries(want) as [BridgeId, number][]) b.same(`deal ${n} ${id}`, v.parts.find((p) => p.id === id)?.value ?? 0, value, 1e-5);
@@ -540,7 +541,7 @@ describe('the pencil version', () => {
       }
       for (const y of p.years) { close(`cash in year ${y.year}`, y.cash, y.ebitda - y.interest - y.tax - y.capex - y.workingCapital); for (const x of [y.revenue, y.ebitda, y.tax, y.cash]) close('a number with more decimals than it shows', x, Math.round(x / to) * to); }
       close('equity', p.equity, p.price - p.debt); close('owed', p.owed, p.debt - total(p.years.map((y) => y.cash))); close('back', p.back, Math.max(0, p.sale - p.owed)); close('multiple', p.moic, p.back / p.equity >= 0 ? Math.round((p.back / p.equity) * 10) / 10 : 0);
-      if (p.off !== null && p.gap) { b.same(`${at} the three reasons`, p.gap.rounding + p.gap.interest + p.gap.leftOut, p.off); b.same(`${at} rounding`, p.gap.rounding, p.irr - (exactPencil(d) ** (1 / (d.exit?.year ?? 5)) - 1)); }
+      if (p.off !== null && p.gap) { b.same(`${at} the four reasons`, p.gap.rounding + p.gap.losses + p.gap.interest + p.gap.leftOut, p.off); b.same(`${at} rounding`, p.gap.rounding, p.irr - (exactPencil(d) ** (1 / (d.exit?.year ?? 5)) - 1)); }
     }
     expect(b.few()).toEqual([]);
     expect(pages).toBeGreaterThan(350);
@@ -558,7 +559,7 @@ describe('warnings', () => {
       const said = (id: WarningId): number | null => { const w = all.find((x) => x.id === id); if (w) seen.set(id, (seen.get(id) ?? 0) + 1); return w ? w.year : null; }, first = (f: (y: Row) => boolean): number | null => rows.find(f)?.year ?? null;
       b.same(`${at} cash-short`, said('cash-short'), first((y) => y.short > 1e-6));
       b.same(`${at} coverage`, said('coverage'), first((y) => y.interest > 1e-9 && y.ebitda < (2 - 1e-9) * y.interest));
-      b.same(`${at} interest-limit`, said('interest-limit'), first((y) => y.putOff > 1e-6));
+      b.same(`${at} interest-limit`, said('interest-limit'), d.plan?.taxRate === 0 ? null : first((y) => y.putOff > 1e-6));
       b.that(`${at} wiped-out`, (said('wiped-out') !== null) === (leave(d, until, e.exit.multiple).equity <= 0));
       b.that(`${at} higher-exit`, (said('higher-exit') !== null) === (e.exit.multiple > e.opening.multiple + 1e-9 && e.irr !== null && e.exit.equity > 0));
       const same = /the IRR would be (-?[\d.]+)%/.exec(told(e, 'higher-exit'));
@@ -584,11 +585,11 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect([usedUp.exit.debt, partOf(usedUp, 'cash').value]).toEqual([0, expect.closeTo(-25, 6)]);
   });
   // Right: a label such as "Cash made".
-  it.fails('1a. valueBridge calls it debt paid down when there never was any debt', () => { expect(partOf(noDebt, 'cash').label).not.toMatch(/debt/i); });
+  it('1a. valueBridge calls it debt paid down when there never was any debt', () => { expect(partOf(noDebt, 'cash').label).not.toMatch(/debt/i); });
   // Right: the same, since the debt went from 400 to 487.
-  it.fails('1b. valueBridge calls it debt paid down when debt has grown', () => { expect(partOf(notes, 'cash').label).not.toMatch(/paid down/i); });
+  it('1b. valueBridge calls it debt paid down when debt has grown', () => { expect(partOf(notes, 'cash').label).not.toMatch(/paid down/i); });
   // Right: the business has 25 less in the bank. It owes nothing.
-  it.fails('1c. valueBridge says it owes that much more when it owes nothing', () => { expect(String(partOf(usedUp, 'cash').say)).not.toMatch(/owes/); });
+  it('1c. valueBridge says it owes that much more when it owes nothing', () => { expect(String(partOf(usedUp, 'cash').say)).not.toMatch(/owes/); });
 
   // 2. A business that earns little today and recovers is worth many times today’s EBITDA. The search stops 60 turns above the lowest price.
   const recovering: LboInput = { ...g, ebitda: 10, price: 30, debt: [lend('termB', { turns: 4 })], plan: plan({ margin: [0.05, 0.1, 0.15, 0.2, 0.2] }), exit: { multiple: 10 } };
@@ -598,7 +599,7 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect(at(78)).toBeLessThan(0.15);
   });
   // Right: about 77x. Null means that no price is low enough, and here nearly every price is.
-  it.fails('2. solveEntry finds no price when the most to pay is above its range', () => { expect(solveEntry(recovering, 0.15)).not.toBeNull(); });
+  it('2. solveEntry finds no price when the most to pay is above its range', () => { expect(solveEntry(recovering, 0.15)).not.toBeNull(); });
 
   // 3. Lenders cannot lose more than they are owed. The cash the company was short in the years before is not theirs.
   const ruined = runLbo({ ...g, minCash: 5, debt: [lend('termB', { turns: 4 })], plan: { years: 5, growth: 0, margin: [-0.05, -0.05, 0.2], capex: 0.03, depreciation: 0.03 }, exit: { year: 2 } });
@@ -607,7 +608,7 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect(ruined.exit.cash).toBeLessThan(-100);
     expect(lenders(ruined)[0].lost).toBeCloseTo(392, 8);
   });
-  it.fails('3. the exit says lenders lose 539 on a loan of 392', () => { expect(ruined.exit.lost).toBeLessThanOrEqual(ruined.exit.debt + 1e-9); });
+  it('3. the exit says lenders lose 539 on a loan of 392', () => { expect(ruined.exit.lost).toBeLessThanOrEqual(ruined.exit.debt + 1e-9); });
 
   // 4. The pencil blames interest that moves with the debt, when the debt never moves.
   const floating = paperLbo({ ...g, debt: [lend('termB', { turns: 4, fee: 0, repay: 0, sweep: false })], plan: plan({ baseRate: [0.01, 0.03, 0.05, 0.07, 0.08] }) });
@@ -618,17 +619,17 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect(lossYears.full.years[2].losses).toBeLessThan(lossYears.full.years[1].losses);
   });
   // Right: the base rate rises from 1% to 8%, and the pencil keeps the first one.
-  it.fails('4a. paperLbo says interest moves with the debt when only the base rate moves', () => { expect(String(floating.say)).not.toMatch(/moves with the debt/); });
+  it('4a. paperLbo says interest moves with the debt when only the base rate moves', () => { expect(String(floating.say)).not.toMatch(/moves with the debt/); });
   // Right: losses of the first two years save tax in the later ones, and the pencil forgets them.
-  it.fails('4b. paperLbo blames interest for the tax that old losses save', () => { expect(String(lossYears.say)).not.toMatch(/reason is interest/); });
+  it('4b. paperLbo blames interest for the tax that old losses save', () => { expect(String(lossYears.say)).not.toMatch(/reason is interest/); });
 
   // 5. The list of what the pencil leaves out names things that did nothing. Where a scene could stop being true, the test returns, and `it.fails` then complains.
   const sweeping = { ...g, dealFees: 0.02, debt: [lend('termB', { turns: 4, fee: 0 })] };
-  it.fails('5a. paperLbo names a recap that comes after the sale', () => { expect(paperLbo({ ...sweeping, recap: { year: 7, leverage: 5, loan: { ...lend('termB'), id: 'recap', name: 'Recap loan' } } }).leftOut).toEqual(['fees']); });
-  it.fails('5b. paperLbo names an add-on that comes after the sale', () => { expect(paperLbo({ ...sweeping, addOns: [{ year: 7, ebitda: 10, multiple: 6 }] }).leftOut).toEqual(['fees']); });
-  it.fails('5c. paperLbo names interest on cash when there is no cash', () => { const p = paperLbo({ ...sweeping, plan: plan({ cashRate: 0.03 }) }); if (p.full.years.slice(0, 5).some((y) => y.interestIncome > 0)) return; expect(p.leftOut).toEqual(['fees']); });
-  it.fails('5d. paperLbo names options that are worth nothing', () => { const p = paperLbo({ ...sweeping, exit: { multiple: 5 }, management: { options: { share: 0.1 } } }); if (p.full.exit.management.options > 0) return; expect(p.leftOut).toEqual(['fees']); });
-  it.fails('5e. paperLbo names a tax limit that never bites', () => { const p = paperLbo({ ...sweeping, debt: [lend('termB', { turns: 2, fee: 0 })], plan: plan({ interestLimit: 'ebitda' }) }); if (p.full.years.some((y) => y.putOff > 0)) return; expect(p.leftOut).toEqual(['fees']); });
+  it('5a. paperLbo names a recap that comes after the sale', () => { expect(paperLbo({ ...sweeping, recap: { year: 7, leverage: 5, loan: { ...lend('termB'), id: 'recap', name: 'Recap loan' } } }).leftOut).toEqual(['fees']); });
+  it('5b. paperLbo names an add-on that comes after the sale', () => { expect(paperLbo({ ...sweeping, addOns: [{ year: 7, ebitda: 10, multiple: 6 }] }).leftOut).toEqual(['fees']); });
+  it('5c. paperLbo names interest on cash when there is no cash', () => { const p = paperLbo({ ...sweeping, plan: plan({ cashRate: 0.03 }) }); if (p.full.years.slice(0, 5).some((y) => y.interestIncome > 0)) return; expect(p.leftOut).toEqual(['fees']); });
+  it('5d. paperLbo names options that are worth nothing', () => { const p = paperLbo({ ...sweeping, exit: { multiple: 5 }, management: { options: { share: 0.1 } } }); if (p.full.exit.management.options > 0) return; expect(p.leftOut).toEqual(['fees']); });
+  it('5e. paperLbo names a tax limit that never bites', () => { const p = paperLbo({ ...sweeping, debt: [lend('termB', { turns: 2, fee: 0 })], plan: plan({ interestLimit: 'ebitda' }) }); if (p.full.years.some((y) => y.putOff > 0)) return; expect(p.leftOut).toEqual(['fees']); });
 
   // 6. There is no gain to take a part of.
   const falling = runLbo({ ...g, debt: [lend('mezzanine', { turns: 4, warrants: 0.1 })], management: { options: { share: 0.1 } }, plan: plan({ growth: 0 }), exit: { multiple: 8 } });
@@ -639,9 +640,9 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect(warrants.proceeds).toBeGreaterThan(10);
   });
   // Right: warrant holders get so much although the deal made nothing, so the sponsor loses that much more.
-  it.fails('6a. valueBridge says others take a part of the gain when there is no gain', () => { expect(String(partOf(falling, 'others').say)).not.toMatch(/of the gain/); });
+  it('6a. valueBridge says others take a part of the gain when there is no gain', () => { expect(String(partOf(falling, 'others').say)).not.toMatch(/of the gain/); });
   // Right: name only who got something, and "take" for two of them.
-  it.fails('6b. valueBridge says management takes a part when it gets nothing', () => { expect(String(partOf(falling, 'others').say)).not.toMatch(/Management/); });
+  it('6b. valueBridge says management takes a part when it gets nothing', () => { expect(String(partOf(falling, 'others').say)).not.toMatch(/Management/); });
 
   // 7. A limit on interest cannot raise the tax of a year in which there is no tax.
   const limited = { ...g, debt: [lend('termB', { turns: 6 })], plan: plan({ margin: [0.04, 0.2], interestLimit: 'ebitda' }) } satisfies LboInput;
@@ -651,33 +652,33 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
     expect(told(runLbo(limited), 'interest-limit')).toMatch(/^In year 1, /);
   });
   // Right: it waits for later years. Only when there is tax to pay does that make the tax higher.
-  it.fails('7. the warning says tax is higher in a year without tax', () => { expect(told(runLbo(limited), 'interest-limit')).not.toMatch(/so tax is higher/); });
+  it('7. the warning says tax is higher in a year without tax', () => { expect(told(runLbo(limited), 'interest-limit')).not.toMatch(/so tax is higher/); });
 
   // 8. Debt that is drawn on the revolver is debt.
   const drawn: LboInput = { ...g, debt: [lend('revolver', { turns: 1, limit: 150 }), lend('termB', { turns: 4 })], plan: plan({ growth: 0.06 }) };
   // Right: 7.78x, of which 1x on the revolver, or "on top of what the revolver lends".
-  it.fails('8a. solveLeverage says how much debt it takes and leaves out the revolver', () => { const a = solveLeverage(drawn, 0.25), x = /debt of ([\d.]+)x/.exec(String(a.say)); if (!x) return; expect(Number(x[1])).toBeCloseTo(a.result.opening.debt / 100, 1); });
-  it.fails('8b. solveLeverage says there is no debt at all when 100 is drawn', () => { const a = solveLeverage(drawn, 0.05); if (a.result.opening.debt !== 100) return; expect(String(a.say)).not.toMatch(/no debt at all/); });
+  it('8a. solveLeverage says how much debt it takes and leaves out the revolver', () => { const a = solveLeverage(drawn, 0.25), x = /debt of ([\d.]+)x/.exec(String(a.say)); if (!x) return; expect(Number(x[1])).toBeCloseTo(a.result.opening.debt / 100, 1); });
+  it('8b. solveLeverage says there is no debt at all when 100 is drawn', () => { const a = solveLeverage(drawn, 0.05); if (a.result.opening.debt !== 100) return; expect(String(a.say)).not.toMatch(/no debt at all/); });
 
   // 9. A covenant on fixed charges, in a year without any.
   const repaid = runLbo({ ...g, debt: [lend('termB', { turns: 0.5, fee: 0 })], covenants: [{ kind: 'fixedCharge', limit: 1.1 }], plan: plan({ capex: [0.03, 0.03, 0.25] }) });
   it('9. sets the scene: the loan is gone by year 2, and EBITDA is above 100 in every year', () => { expect(repaid.years.slice(1).every((y) => y.debt === 0 && y.required === 0 && y.ebitda > 100)).toBe(true); });
   // Right: nothing is owed and nothing has to be paid, so there is no promise left to break.
-  it.fails('9. the warning says a covenant is broken because there is no EBITDA', () => { expect(told(repaid, 'covenant')).toBe(''); });
+  it('9. the warning says a covenant is broken because there is no EBITDA', () => { expect(told(repaid, 'covenant')).toBe(''); });
 
   // 10. A shrinking business has a growth rate too.
   // Right: -5%, -4%, -3%, -2% and -1%, with the deal itself in the middle.
-  it.fails('10. sensitivity gives an empty table for a business that shrinks by 3% a year', () => { expect(sensitivity({ ...g, plan: plan({ growth: -0.03 }) }, { rows: { knob: 'growth' } }).rows).toHaveLength(5); });
+  it('10. sensitivity gives an empty table for a business that shrinks by 3% a year', () => { expect(sensitivity({ ...g, plan: plan({ growth: -0.03 }) }, { rows: { knob: 'growth' } }).rows).toHaveLength(5); });
 
   // 11. A loan that falls due before the sale has to be borrowed again. The warning looks only at the loans of the first day, and only at what is owed when they end.
   // Right: the recap loan of year 1 runs for three years, so 325 falls due in year 4.
-  it.fails('11a. nothing warns of a recap loan that falls due before the sale', () => {
+  it('11a. nothing warns of a recap loan that falls due before the sale', () => {
     const r = runLbo({ ...g, debt: [lend('seniorNotes', { turns: 2, term: 12, call: [] })], recap: { year: 1, leverage: 5, loan: { ...lend('termB', { term: 3, sweep: false, repay: 0 }), id: 'recap', name: 'Recap loan' } }, exit: { year: 7 } });
     if (r.years[4].loans[1].closing < 1) return;
     expect(told(r, 'refinance')).not.toBe('');
   });
   // Right: the revolver ran out in year 3, so the 41 that year 4 draws on it is not there.
-  it.fails('11b. nothing warns of a draw on a revolver that has run out', () => {
+  it('11b. nothing warns of a draw on a revolver that has run out', () => {
     const r = runLbo({ ...g, debt: [lend('revolver', { limit: 100, term: 3 }), lend('termB', { turns: 5 })], plan: plan({ margin: [0.2, 0.2, 0.2, 0.02, 0.2] }) });
     if (r.years[3].drawn < 1) return;
     expect(told(r, 'refinance') + told(r, 'cash-short')).not.toBe('');
@@ -686,12 +687,12 @@ describe('what is wrong, most serious first, with the numbers of the review', ()
   // 12. The cash that bought an add-on went to its seller.
   const bolted = runLbo({ ...g, debt: [lend('termB', { turns: 4 })], plan: plan({ growth: 0.03 }), addOns: [{ year: 2, ebitda: 10, multiple: 6, synergies: 2, fees: 0.03 }] });
   // Right: say that part of it paid for the add-on. This looks at the sentence only through its numbers, and only while the sentence is there.
-  it.fails('12. valueBridge says all the cash went to lenders and owners or is still there', () => {
+  it('12. valueBridge says all the cash went to lenders and owners or is still there', () => {
     const { opening, exit } = bolted, cash = partOf(bolted, 'cash');
     if (!/It repaid lenders, was paid out, or is still there/.test(String(cash.say))) return;
     expect(opening.debt - exit.debt + exit.cash - opening.cash + exit.holders[0].dividends).toBeCloseTo(cash.value, 6);
   });
 
   // 13. Right: the managers’ shares pay for it. There is no debt.
-  it.fails('13. the warning says debt pays for a deal that has none', () => { expect(told(runLbo({ ...g, rollover: 1000 }), 'no-equity')).not.toMatch(/^Debt pays for the whole deal/); });
+  it('13. the warning says debt pays for a deal that has none', () => { expect(told(runLbo({ ...g, rollover: 1000 }), 'no-equity')).not.toMatch(/^Debt pays for the whole deal/); });
 });
