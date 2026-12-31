@@ -51,7 +51,7 @@ export const pitch: Step[] = [
     arrive: (s) => { s.day += 5; },
     lines: (s) => wordsFor(s, 'pitch.peers', () => [
       line('theo', 'The database gave me eight listed companies. Two or three of them are in there because a computer thinks they are similar.'),
-      line('dana', 'Take out whatever trades on something other than its business. A takeover offer, debt of five times EBITDA or more, a different trade altogether.'),
+      line('dana', 'Take out whatever trades on something other than its business. A takeover offer, debt of five times EBITDA or more, eight times our sales or more, a different trade altogether.'),
     ]),
     papers: (s) => [{ id: 'peers', kind: 'page', title: 'Listed companies', blocks: [peerPage(s.base)] }],
     ask: (s) => {
@@ -62,7 +62,7 @@ export const pitch: Step[] = [
         task: {
           kind: 'choice', many: true, prompt: `Which of these belong next to ${s.base.company.name}? Pick every one that does.${maybe.length ? ` ${pencil} ${maybe.length === 1 ? 'is in the same industry and a different line of work, so Dana has already put it' : 'are in the same industry and in different lines of work, so Dana has already put them'} in pencil.` : ''}`, show: [peerPage(s.base)],
           options: peers.map((p) => ({ text: `**${p.company.name}** ${p.does}.`, correct: p.belongs || undefined, why: p.why })),
-          hints: ['Ask what each one sells and who pays for it. Then ask whether its price today is about its business.', 'A company that is being bought, one that is drowning in debt and one from another trade all have multiples that say something else.'],
+          hints: ['Ask what each one sells and who pays for it. Then ask whether its price today is about its business.', 'A company that is being bought, one that is drowning in debt, one that is many times larger and one from another trade all have multiples that say something else.'],
           solution: solution(`${inWords(yes.length, true)} of the ${inWords(peers.length)} ${yes.length === 1 ? 'belongs' : 'belong'}. ${maybe.length ? `With ${maybe.length === 1 ? 'the one' : `the ${inWords(maybe.length)}`} in pencil, the` : 'Their'} median is ${times(mid)} EBITDA.`, peers.map((p) => work(`**${p.company.name}**${p.belongs ? '' : ' does not belong'}. ${p.why}`)), 'A peer earns its money the same way, and its price today says something about that business.', 'I look for companies that sell similar things to similar customers, and I leave out any whose price is being set by something else, such as a takeover offer.'),
         },
       };

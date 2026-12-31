@@ -356,32 +356,32 @@ describe('made-up companies', () => {
 });
 
 describe('what is said about made-up companies', () => {
-  it.fails('counts the size of every peer the same way', () => { // Right: Loomgate Data Systems (16.6 times the revenue) cannot count when Backstay Data Protection (13.1 times) is left out for being too large.
+  it('counts the size of every peer the same way', () => { // Right: Loomgate Data Systems (16.6 times the revenue) cannot count when Backstay Data Protection (13.1 times) is left out for being too large.
     const c = small(525589), rev = last(c).is.revenue, peers = peersOf(c), out = peers.filter((p) => /Its revenue is/.test(String(p.why))).map((p) => p.revenue / rev);
     expect(out.length).toBe(1); for (const p of peers.filter((x) => x.belongs)) expect(p.revenue / rev, p.company.name).toBeLessThan(Math.min(...out));
   });
   for (const [name, c] of [['the rival deal', small(4)], ['a maker of pumps', small(543630)], ['a maker of legal software', small(232541)], ['a testing laboratory', small(328279)]] as const)
-    it.fails(`does not say of a buyer that it lacks what it sells: ${name}`, () => { // Right: compare with the buyer's own segments first. Evenrow Systems has $459m of subscriptions, Kestrel Bluff Process Fittings $79m of pumps, Ledgerwell Field Systems $230m of subscriptions, and Eastbrook Safety Labs $963m of tests.
+    it(`does not say of a buyer that it lacks what it sells: ${name}`, () => { // Right: compare with the buyer's own segments first. Evenrow Systems has $459m of subscriptions, Kestrel Bluff Process Fittings $79m of pumps, Ledgerwell Field Systems $230m of subscriptions, and Eastbrook Safety Labs $963m of tests.
       for (const b of buyersOf(c)) { const lacks = /has no (\w+) of its own/.exec(String(b.why))?.[1]; if (lacks && b.company) expect(segmentsOf(b.company).filter((s) => s.name.toLowerCase().includes(lacks)).map((s) => s.name), `${b.name}: ${String(b.why)}`).toEqual([]); }
     });
-  it.fails('calls a line of work similar only when it is', () => { // Right: the peers page asks `sharedBy`, which finds nothing in common between scented candles and mattresses, or between steel and fertilizer.
+  it('calls a line of work similar only when it is', () => { // Right: the peers page asks `sharedBy`, which finds nothing in common between scented candles and mattresses, or between steel and fertilizer.
     for (const c of [small(23), small(446646)]) for (const b of buyersOf(c)) if (b.company && /similar line of work/.test(String(b.why))) expect(sharedBy(c.industry, business(c), business(b.company)), `${c.name} and ${b.name}`).not.toBeNull();
   });
-  it.fails('holds another line of work against a past deal', () => { // Right: three dealers in solvents and acids say little about a company that cuts steel, and the page has to say so.
+  it('holds another line of work against a past deal', () => { // Right: three dealers in solvents and acids say little about a company that cuts steel, and the page has to say so.
     for (const d of pastDealsOf(small(446646))) if (/solvents|acids/.test(d.does)) expect(d.careful, `${d.target} ${d.does}`).not.toBeNull();
   });
-  it.fails('calls a cost one-time only when the years before had none', () => { // Right: this company had one-time costs of $1.8m the year before as well.
+  it('calls a cost one-time only when the years before had none', () => { // Right: this company had one-time costs of $1.8m the year before as well.
     const c = small(846572), before = workingsOf(c.id).past.happened.slice(0, -1).filter((h) => h.oneOff > 0);
     expect(before.length).toBeGreaterThan(0); for (const a of earningsOf(c).addBacks) expect(String(a.why), a.what).not.toMatch(/the years before had nothing like it/);
   });
-  it.fails('calls a multiple low only when it is below what the business earns', () => { // Right: 12.5x is not "on the low side" for a business that the next page puts at 11.2x.
+  it('calls a multiple low only when it is below what the business earns', () => { // Right: 12.5x is not "on the low side" for a business that the next page puts at 11.2x.
     const c = small(382715), w = worthOf(c); for (const p of peersOf(c)) if (/on the low side/.test(String(p.why))) expect(p.evEbitda, p.company.name).toBeLessThanOrEqual(w.multiple * 1.05);
   });
-  it.fails('says that a fund can pay more than the others only when it can', () => { // Right: Lantern Rock Capital can pay $92m, and the fund with these words $90m.
-    const funds = buyersOf(small(321285)).filter((b) => b.kind === 'financial'), first = funds.find((b) => /pay more than other funds/.test(String(b.why)))!;
-    expect(first.most.ev).toBeGreaterThanOrEqual(Math.max(...funds.map((b) => b.most.ev)));
+  it('says what a fund gains from the company it owns, and nothing about the other funds', () => { // Lantern Rock Capital can pay $92m, and the fund that joins two companies $90m.
+    const funds = buyersOf(small(321285)).filter((b) => b.kind === 'financial'), joins = funds.find((b) => b.owns)!;
+    expect(String(joins.why)).toMatch(/pay more than it could for this company alone/); expect(funds.some((b) => b.most.ev > joins.most.ev)).toBe(true); expect(funds.map((b) => String(b.why)).join(' ')).not.toMatch(/than other funds/);
   });
-  it.fails('keeps no peer whose debt is shown as 5x', () => { for (const p of peersOf(small(795738)).filter((x) => x.belongs)) expect(Math.round(p.debtToEbitda * 10) / 10, p.company.name).toBeLessThan(5); }); // Right: the page tells the student to leave out debt of five times EBITDA or more. Plover Harbor Concrete has 4.99x.
+  it('keeps no peer whose debt is shown as 5x', () => { for (const p of peersOf(small(795738)).filter((x) => x.belongs)) expect(Math.round(p.debtToEbitda * 10) / 10, p.company.name).toBeLessThan(5); }); // Right: the page tells the student to leave out debt of five times EBITDA or more. Plover Harbor Concrete has 4.99x.
   it.fails('says that sales stay flat only when they do', () => { // Right: "and falls again in the second".
     for (const industry of INDUSTRIES) for (let i = 1; i <= 4; i++) { const f = forecastOf(makeCompany(i * 57 + 3, { industry, health: 'troubled' }), 5, 'downside'); for (const d of f.differs) if (/stays flat in the second/.test(String(d.say))) expect(f.years[1].is.revenue / f.years[0].is.revenue).toBeGreaterThan(0.996); }
   });

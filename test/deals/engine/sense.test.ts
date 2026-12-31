@@ -92,8 +92,8 @@ describe('what a made-up deal is worth', () => {
   });
   it('comes with the past deals that count, and the ones that do not', () => {
     const asked = (id: string): string => { let text = ''; through(spec(id), 2, {}, (scene) => { if (scene.id === 'pitch.value' && scene.ask.kind === 'task' && 'prompt' in scene.ask.task) text = plain(scene.ask.task.prompt); }); return text; };
-    // Cantu: two were forced and the other four have nothing against them. Westmere: none was forced, and three of the six have a note.
-    expect(asked('bolts')).toMatch(/^Leave out the two sales that were forced, and the middle half/); expect(asked('candles')).toMatch(/^All of them stay in, notes and all, because six are few enough already\. The middle half/);
+    // Cantu: two were forced, and one of the other four is more than three years old. Westmere: none was forced, and four of the six have a note.
+    expect(asked('bolts')).toMatch(/^Leave out the two sales that were forced\. The others stay in, notes and all, because four are few enough already\. The middle half/); expect(asked('candles')).toMatch(/^All of them stay in, notes and all, because six are few enough already\. The middle half/);
     expect(asked('rival')).toMatch(/^Leave out the sale that was forced\. The others stay in, notes and all, because five are few enough already\. The middle half/);
   });
   it('is described in whole sentences', () => { for (let seed = 1; seed <= 25; seed++) { const m = engine.fresh(seed) as Spec; expect(m.hook.startsWith(`${m.title} `)).toBe(true); expect(m.hook[m.title.length + 1]).toMatch(/[a-z]/); } });

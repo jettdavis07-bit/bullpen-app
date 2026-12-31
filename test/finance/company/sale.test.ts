@@ -55,13 +55,31 @@ describe('peers', () => {
     expect(median(spread)).toBeGreaterThan(3);
   });
 
+  it('are held to the same limits of size and debt, all of them', () => {
+    for (const { c, peers } of sets) for (const p of peers.filter((x) => x.belongs)) { const r = p.revenue / last(c.history).is.revenue; expect(Math.max(r, 1 / r), `${c.id} ${p.company.name}`).toBeLessThan(8); expect(roundTo(p.debtToEbitda, 1), `${c.id} ${p.company.name}`).toBeLessThan(5); }
+    // Two that are near the top of their industry, where few others come close.
+    for (const [industry, health] of [['media', 'strong'], ['industrial', 'steady']] as const) for (let seed = 1; seed <= 12; seed++) { const c = makeCompany(seed * 7919, { industry, health, size: 'large' }); expect(peersOf(c).filter((p) => p.belongs).length, c.id).toBe(6); }
+  });
+
   it('come with a reason that the numbers bear out', () => {
     expect(wrong((c) => sets.find((s) => s.c === c)!.peers.flatMap((p) => reads(p.why, `${p.company.name} ${p.does}.`)))).toEqual([]);
-    // Better and worse are said of the ones that belong only when both growth and margin are.
+    // Better and worse are said of the ones that belong only when both growth and margin are, as the page shows them. What reads the same is the same.
+    const shown = (x: number): number => roundTo(x * 100, 1), ORDER = ['small', 'mid', 'large'], ends: Record<string, number> = {};
     for (const { c, peers } of sets) {
-      const growth = mean(c.drivers.growth.slice(0, 3)), margin = usualEbitda(c).ebitda / last(c.history).is.revenue;
-      for (const p of peers.filter((x) => x.belongs)) { const up = p.growth >= growth, better = p.margin >= margin; if (/are better than here/.test(p.why)) expect(up && better, p.why).toBe(true); else if (/are below what/.test(p.why)) expect(!(p.growth > growth) && !(p.margin > margin), p.why).toBe(true); else if (/grows faster/.test(p.why)) expect(up && !better, p.why).toBe(true); else if (/grows more slowly/.test(p.why)) expect(!up && better, p.why).toBe(true); else expect(Math.abs(p.margin - margin), p.why).toBeLessThan(0.01); }
+      const growth = shown(mean(c.drivers.growth.slice(0, 3))), margin = shown(usualEbitda(c).ebitda / last(c.history).is.revenue), mine = roundTo(worthOf(c).multiple, 1), plan = workingsOf(c.id).plan;
+      for (const p of peers.filter((x) => x.belongs)) {
+        const g = shown(p.growth), m = shown(p.margin), at = roundTo(p.evEbitda, 1), other = workingsOf(p.company.id).plan, end = /good place to start|usually trade below|on the low side|It trades at/.exec(p.why)![0]; ends[end] = (ends[end] ?? 0) + 1;
+        if (end === 'good place to start') { expect(Math.abs(g - growth), p.why).toBeLessThanOrEqual(0.6); expect(Math.abs(m - margin), p.why).toBeLessThanOrEqual(1.1); continue; }
+        if (/are better than here/.test(p.why)) expect(g > growth && m > margin, p.why).toBe(true);
+        else if (/are below what/.test(p.why)) expect(g < growth && m < margin, p.why).toBe(true);
+        else { const [, how, much] = /It grows (faster|more slowly|as fast) and keeps (more|less|as much) of each dollar/.exec(p.why)!; expect([Math.sign(g - growth), Math.sign(m - margin)], p.why).toEqual([{ faster: 1, 'more slowly': -1, 'as fast': 0 }[how], { more: 1, less: -1, 'as much': 0 }[much]]); }
+        // High and low are said against what the company itself is worth, which is on the next page.
+        if (end === 'on the low side') expect(at, p.why).toBeLessThan(mine); else if (end === 'usually trade below') expect(at, p.why).toBeGreaterThan(mine);
+        if (/It is larger, and size/.test(p.why)) expect(ORDER.indexOf(other.size), p.why).toBeGreaterThan(ORDER.indexOf(plan.size)); if (/It is smaller, and that/.test(p.why)) expect(ORDER.indexOf(other.size), p.why).toBeLessThan(ORDER.indexOf(plan.size));
+        if (/Buyers pay more for/.test(p.why)) expect(other.business.worth ?? 1, p.why).toBeGreaterThan(plan.business.worth ?? 1); if (/Buyers pay less for/.test(p.why)) expect(other.business.worth ?? 1, p.why).toBeLessThan(plan.business.worth ?? 1);
+      }
     }
+    expect(Object.keys(ends).length).toBe(4); for (const n of Object.values(ends)) expect(n).toBeGreaterThan(5);
     const odd = sets.flatMap(({ c, peers }) => peers.filter((p) => !p.belongs).map((p) => ({ c, p })));
     for (const { c, p } of odd) {
       if (/agreed to be bought/.test(p.why)) expect(p.price).toBeGreaterThan(p.company.capital.sharePrice! * 1.2);

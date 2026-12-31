@@ -6,6 +6,7 @@ import { Rng } from '~/core/rng';
 import { countShares } from '../dilution';
 import type { Company } from '../types';
 import { sharedBy } from './alike';
+import { multipleOf } from './capital';
 import { doesOf, makeCompany, workingsOf } from './make';
 import { band } from './plan';
 import { ratiosOf } from './reading';
@@ -57,6 +58,12 @@ export function tradingOf(c: Company, at = c.capital.sharePrice): Listing | null
   };
 }
 
+/** The multiple a business earns by its growth, margin, returns and size. For a listed one, with a little luck in it, this is what the market pays. */
+export function earnedMultiple(c: Company): number {
+  const { plan } = workingsOf(c.id), y = last(c.history), r = ratiosOf(y, c.history[c.history.length - 2]);
+  return multipleOf(plan, mean(c.drivers.growth.slice(0, 3)), usualEbitda(c).ebitda / y.is.revenue, r.returnOnCapital ?? 0);
+}
+
 export interface PeerCompany extends Listing {
   /** What it does, fitting after its name: "pours iron castings for tractors". */
   does: string;
@@ -68,6 +75,7 @@ export interface PeerCompany extends Listing {
 }
 
 const AROUND: Record<Size, readonly Size[]> = { small: ['small', 'mid', 'small', 'mid', 'small', 'large'], mid: ['mid', 'small', 'mid', 'large', 'mid', 'small'], large: ['large', 'mid', 'large', 'mid', 'large', 'small'] };
+const NEXT: Record<Size, Size> = { small: 'mid', mid: 'large', large: 'mid' };
 const FIT: readonly Health[] = ['strong', 'steady', 'steady', 'stretched', 'strong', 'steady'];
 
 /** Listed companies in the same industry, all with different names. */
@@ -83,16 +91,26 @@ export function listedLike(p: Plan, rng: Rng, taken: Set<string>, o: { size: Siz
   return null;
 }
 
-/** Why a peer is a fair one, and which way its multiple should differ. */
-function fair(p: Plan, q: Plan, t: Listing, own: { growth: number; margin: number }): { fit: NonNullable<PeerCompany['fit']>; why: Rich } {
+/** What the peers are held against: the company itself, with the multiple it trades at or would earn. */
+interface Own { growth: number; margin: number; multiple: number }
+const BANDS: readonly Size[] = ['small', 'mid', 'large'];
+
+/**
+ * Why a peer is a fair one, and which way its multiple should differ. Two numbers that read the same on the page count as the same.
+ * Growth and margin are said to make a multiple high or low only when the company's own multiple, which the student sees on the next page, bears that out.
+ */
+function fair(p: Plan, q: Plan, t: Listing, own: Own): { fit: NonNullable<PeerCompany['fit']>; why: Rich } {
   const twin = p.business.id === q.business.id, both = twin ? null : sharedBy(p.trade.id, p.business, q.business), fit = twin ? 'same' : both ? 'alike' : 'loose';
   const same = twin ? 'It is in the same business, so this is the closest match.' : both ? `It earns its money the same way. ${both}` : 'It is in the same industry and a different line of work, so give it less weight.';
-  const faster = t.growth - own.growth, better = t.margin - own.margin, line = `expected growth of ${pct(t.growth)} and EBITDA margin of ${pct(t.margin)}`, close = Math.abs(faster) < 0.005 && Math.abs(better) < 0.01;
-  return { fit, why: `${same} ${close ? `With ${line.replace('and EBITDA', 'and an EBITDA')}, it is much like this company, so ${times(t.evEbitda)} is a good place to start.`
-    : faster >= 0 && better >= 0 ? `Its ${line} are better than here, so shares of a company like this one would usually trade below ${times(t.evEbitda)}.`
-    : faster <= 0 && better <= 0 ? `Its ${line} are below what this company has, so ${times(t.evEbitda)} is on the low side.`
-    : faster > 0 ? `It grows faster and keeps less of each dollar: ${line.replace('and EBITDA', 'and an EBITDA')}. It trades at ${times(t.evEbitda)}.`
-    : `It grows more slowly and keeps more of each dollar: ${line.replace('and EBITDA', 'and an EBITDA')}. It trades at ${times(t.evEbitda)}.`}` };
+  const side = (a: number, b: number): number => (pct(a) === pct(b) ? 0 : Math.sign(a - b)), grows = side(t.growth, own.growth), keeps = side(t.margin, own.margin), way = grows * keeps < 0 ? 0 : Math.sign(grows + keeps), agree = grows * keeps > 0;
+  const line = `expected growth of ${pct(t.growth)} and EBITDA margin of ${pct(t.margin)}`, an = line.replace('and EBITDA', 'and an EBITDA'), at = times(t.evEbitda), close = Math.abs(t.growth - own.growth) < 0.005 && Math.abs(t.margin - own.margin) < 0.01;
+  if (close) return { fit, why: `${same} With ${an}, it is much like this company, so ${at} is a good place to start.` };
+  const seen = agree ? `Its ${line} are ${way > 0 ? 'better than here' : 'below what this company has'}` : `It grows ${grows > 0 ? 'faster' : grows < 0 ? 'more slowly' : 'as fast'} and keeps ${keeps > 0 ? 'more' : keeps < 0 ? 'less' : 'as much'} of each dollar: ${an}`;
+  if (way * (roundTo(t.evEbitda, 1) - roundTo(own.multiple, 1)) > 0) return { fit, why: `${same} ${seen}${agree ? ', so' : '. That is why'} ${way > 0 ? `shares of a company like this one would usually trade below ${at}` : `${at} is on the low side`}.` };
+  // Growth and margin say one thing and the price says another. Size and the line of work are what is left to explain it.
+  const larger = Math.sign(BANDS.indexOf(q.size) - BANDS.indexOf(p.size)), dearer = Math.sign(roundTo((q.business.worth ?? 1) - (p.business.worth ?? 1), 2)), more = way < 0;
+  const why = way ? [larger === -way && (more ? 'It is larger, and size pulls a multiple up.' : 'It is smaller, and that pulls a multiple down.'), dearer === -way && `Buyers pay ${more ? 'more' : 'less'} for its line of work.`].filter((x): x is string => !!x) : [];
+  return { fit, why: `${same} ${[`${seen}.`, ...why, `It trades at ${at}.`].join(' ')}` };
 }
 
 type Odd = (p: Plan, rng: Rng, taken: Set<string>, c: Company) => PeerCompany | null;
@@ -103,6 +121,9 @@ const GAS = ['gathering', 'processing'];
 
 /** From this much debt on, in years of EBITDA, a share price says more about the lenders than about the business. */
 const TOO_MUCH = 5;
+/** From this many times the sales on, in either direction, a multiple says more about the size of a company than about its business. It holds for every company on the list. */
+const TOO_FAR = 8;
+const apart = (a: Company, b: Company): number => { const r = last(a.history).is.revenue / last(b.history).is.revenue; return Math.max(r, 1 / r); };
 
 /** Companies that show up on a screen for the same industry code and do not belong. */
 const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
@@ -122,8 +143,8 @@ const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
   size: (p, rng, taken, c) => {
     const size: Size = p.size === 'large' ? 'small' : 'large', q = listedLike(p, rng, taken, { size, health: 'steady', businesses: p.trade.businesses }), mine = last(c.history).is.revenue;
     if (!q) return null;
-    const ratio = last(q.history).is.revenue / mine, apart = ratio > 1 ? ratio : 1 / ratio;
-    return apart < 8 ? null : listing(q, (t) => `Its revenue is ${millions(t.revenue)}, ${ratio > 1 ? `${say(apart, 'num', 0)} times what this company has` : `and this company has ${say(apart, 'num', 0)} times as much`}. Large companies trade at higher multiples because they are safer and their shares are easy to sell, so its multiple does not carry over.`);
+    const many = apart(q, c);
+    return many < TOO_FAR ? null : listing(q, (t) => `Its revenue is ${millions(t.revenue)}, ${t.revenue > mine ? `${say(many, 'num', 0)} times what this company has` : `and this company has ${say(many, 'num', 0)} times as much`}. Large companies trade at higher multiples because they are safer and their shares are easy to sell, so its multiple does not carry over.`);
   },
   bid: (p, rng, taken) => {
     const q = listedLike(p, rng, taken, { size: p.size === 'large' ? 'mid' : p.size, health: 'steady', businesses: p.trade.businesses }), premium = rng.step(0.25, 0.45, 0.01);
@@ -141,12 +162,18 @@ const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
  * faster growth and better margins come with higher multiples, because that is how `makeCompany` prices its shares.
  */
 export function peersOf(c: Company, n = 6): PeerCompany[] {
-  const { plan: p } = workingsOf(c.id), rng = new Rng(p.seed).fork('peers'), taken = new Set([c.name.split(' ')[0], c.ticker ?? '']), { businesses } = p.trade, own = { growth: mean(c.drivers.growth.slice(0, 3)), margin: usualEbitda(c).ebitda / last(c.history).is.revenue }, out: PeerCompany[] = [];
+  const { plan: p } = workingsOf(c.id), rng = new Rng(p.seed).fork('peers'), taken = new Set([c.name.split(' ')[0], c.ticker ?? '']), { businesses } = p.trade, out: PeerCompany[] = [];
+  const own: Own = { growth: mean(c.drivers.growth.slice(0, 3)), margin: usualEbitda(c).ebitda / last(c.history).is.revenue, multiple: tradingOf(c)?.evEbitda ?? earnedMultiple(c) };
   const same = businesses.filter((b) => b.id === p.business.id), kin = businesses.filter((b) => b.kind === p.business.kind && b.id !== p.business.id);
-  for (let i = 0, k = 0; i < n && k < n * 4; k++) {
-    const from = i === 0 ? same : i < Math.max(3, Math.ceil(n * 0.7)) && kin.length > 1 ? kin : businesses, q = listedLike(p, rng, taken, { size: AROUND[p.size][k % 6], health: FIT[(k + rng.int(0, 1)) % 6], businesses: from });
-    // A peer with a one-time cost in its last year would need explaining before it could be compared, and one with too much debt does not belong.
-    if (!q || ((last(workingsOf(q.id).past.happened).oneOff > 0 || tradingOf(q)!.debtToEbitda >= TOO_MUCH) && k < n * 2)) continue;
+  // A peer with a one-time cost in its last year would need explaining before it could be compared. One with too much debt, as the page shows it, and one that is far larger or smaller do not belong.
+  const costly = (q: Company): boolean => last(workingsOf(q.id).past.happened).oneOff > 0, wrong = (q: Company): boolean => costly(q) || roundTo(tradingOf(q)!.debtToEbitda, 1) >= TOO_MUCH || apart(q, c) >= TOO_FAR;
+  for (let i = 0, k = 0; i < n && k < n * 6; k++) {
+    const from = i === 0 ? same : i < Math.max(3, Math.ceil(n * 0.7)) && kin.length > 1 ? kin : businesses, health = FIT[(k + rng.int(0, 1)) % 6];
+    let q = listedLike(p, rng, taken, { size: AROUND[p.size][k % 6], health, businesses: from });
+    if (!q || ((costly(q) || tradingOf(q)!.debtToEbitda >= TOO_MUCH) && k < n * 2)) continue;
+    // Another one near the company's own size takes its place, from the whole industry when its own line of work has nobody. It is drawn apart, so the peers after it stay as they are.
+    for (let j = 1; wrong(q) && j <= 14; j++) q = listedLike(p, rng.fork(`nearer ${k}/${j}`), taken, { size: j % 3 ? p.size : NEXT[p.size], health, businesses: j > 8 ? businesses : from }) ?? q;
+    if (wrong(q)) continue;
     const t = tradingOf(q)!, w = workingsOf(q.id);
     out.push({ ...t, does: doesOf(w), belongs: true, ...fair(p, w.plan, t, own) });
     i++;

@@ -5,13 +5,14 @@ import { clamp, last, mean, roundStep, roundTo } from '~/core/num';
 import { Rng } from '~/core/rng';
 import { addDays, noon, type Day } from '~/core/time';
 import type { Company } from '../types';
-import { multipleOf } from './capital';
+import { sharedBy } from './alike';
 import { doesOf, makeCompany, workingsOf } from './make';
 import { fundFor } from './names';
 import { band } from './plan';
-import { bestPart, listedLike, peersOf, tradingOf, usualEbitda } from './peers';
-import { ratiosOf } from './reading';
+import { bestPart, earnedMultiple, listedLike, peersOf, tradingOf, usualEbitda } from './peers';
 import type { Health, Plan, Size } from './shape';
+
+export { earnedMultiple };
 
 const pct = (x: number, decimals?: number): string => say(x, 'pct', decimals);
 const times = (x: number): string => say(x, 'x');
@@ -40,12 +41,6 @@ export interface PastDeal {
   say: Rich;
   /** Why it may say little about this company: it is old, it was sold under pressure, or it is far larger or smaller. Null when there is nothing to hold against it. */
   careful: Rich | null;
-}
-
-/** The multiple a business earns by its growth, margin, returns and size. For a listed one, with a little luck in it, this is what the market pays. */
-export function earnedMultiple(c: Company): number {
-  const { plan } = workingsOf(c.id), y = last(c.history), r = ratiosOf(y, c.history[c.history.length - 2]);
-  return multipleOf(plan, mean(c.drivers.growth.slice(0, 3)), usualEbitda(c).ebitda / y.is.revenue, r.returnOnCapital ?? 0);
 }
 
 /** The day everything is told from when nobody gives one: a spring day after the last year has been reported. */
@@ -86,16 +81,16 @@ export function pastDealsOf(c: Company, n = 6, today?: Day): PastDeal[] {
     const whole = before == null ? ebitda * earnedMultiple(q) * (1 + extra) : tradingOf(q, perShare)!.ev, ev = roundStep(whole, whole > 400 ? 5 : whole > 60 ? 1 : 0.5), evEbitda = ev / ebitda, margin = ebitda / revenue, growth = mean(q.drivers.growth.slice(0, 3));
     const paidIn = !strategic || size === 'small' ? 'cash' : rng.pick(['cash', 'cash', 'cash and shares', 'shares'] as const);
 
-    const same = buyer && workingsOf(buyer.id).plan.business.id === b.id, lost = y.is.netIncome < 0, reasons = health === 'troubled'
+    const theirs = buyer && workingsOf(buyer.id).plan.business, same = theirs?.id === b.id, near = theirs && sharedBy(trade.id, theirs, b), lost = y.is.netIncome < 0, reasons = health === 'troubled'
       ? ['The target owed more than it could carry, and its lenders pushed for a sale.', ...(lost ? [`It was losing money, and the buyer ${strategic ? 'thought it could run the business from its own offices' : 'put in new managers'}.`] : [])]
       : strategic && trade.id === 'upstream' ? ['The land lay next to its own, so it could drill longer wells across both.', 'It was running out of good places to drill, and this gave it years more.', 'It could look after the wells with the crews it already had nearby.']
       : strategic && trade.id === 'midstream' ? ['The two systems met, so it could carry the same barrel or the same gas farther.', 'It would have taken years to get the permits to build this itself.', 'It wanted long contracts with customers it did not have yet.']
-      : strategic ? [`It wanted the ${bestPart(w.plan)} business, which earns more than the rest.`, same ? 'The two did the same work, so it could close one head office and buy its materials for less.' : `It sold to many of the same customers and had no ${b.goods} to offer them.`, 'It would have taken years to build this itself.', ...(!same || trade.premises === 'office' ? [] : MAKERS.has(trade.id) ? [`It needed another ${trade.premises}, and buying one was quicker than building it.`] : [`It wanted more ${trade.premises}s, and buying them was quicker than opening them one by one.`])]
+      : strategic ? [`It wanted the ${bestPart(w.plan)} business, which earns more than the rest.`, same ? 'The two did the same work, so it could close one head office and buy its materials for less.' : near ? 'It sold to many of the same customers and had nothing like this to offer them.' : 'It wanted a second line of work in the same industry.', 'It would have taken years to build this itself.', ...(!same || trade.premises === 'office' ? [] : MAKERS.has(trade.id) ? [`It needed another ${trade.premises}, and buying one was quicker than building it.`] : [`It wanted more ${trade.premises}s, and buying them was quicker than opening them one by one.`])]
       : [`It borrowed about ${times(roundStep(Math.min(evEbitda * 0.55, 6.2), 0.5))} EBITDA to pay for it and planned to buy smaller rivals next.`, 'It was the fund’s first company in the industry, bought to add others to.', `The old owners kept ${pct(rng.step(0.1, 0.3, 0.05), 0)} and stayed to run it.`, 'It liked the steady cash and thought the company had never tried hard to sell.'];
     const reason = rng.pick(reasons.filter((x) => !said.has(x.slice(0, 24))).length ? reasons.filter((x) => !said.has(x.slice(0, 24))) : reasons);
     said.add(reason.slice(0, 24));
     const price = before == null ? '' : ` The offer was ${fmt(perShare, 'ps')} a share, ${pct(perShare / before - 1, 0)} above the price before the news.`, days = noon(from).getTime() - noon(date).getTime(), age = days / (365.25 * 86_400_000), apart = revenue / mine;
-    const careful = health === 'troubled' ? 'It was a forced sale. A healthy company should get more.' : apart > 6 || apart < 1 / 6 ? `The target was ${apart > 1 ? 'many times larger' : 'much smaller'}, and ${apart > 1 ? 'larger' : 'smaller'} companies sell for ${apart > 1 ? 'higher' : 'lower'} multiples.` : b.kind !== p.business.kind ? 'It is a different line of work in the same industry.' : age > 3.5 ? `It is more than ${age > 4.5 ? 'four' : 'three'} years old, and loans and share prices have changed since.` : null;
+    const careful = health === 'troubled' ? 'It was a forced sale. A healthy company should get more.' : apart > 6 || apart < 1 / 6 ? `The target was ${apart > 1 ? 'many times larger' : 'much smaller'}, and ${apart > 1 ? 'larger' : 'smaller'} companies sell for ${apart > 1 ? 'higher' : 'lower'} multiples.` : b.id !== p.business.id && !sharedBy(trade.id, p.business, b) ? 'It is a different line of work in the same industry.' : age > 3 ? `It is more than ${age > 5 ? 'five' : age > 4 ? 'four' : 'three'} years old, and loans and share prices have changed since.` : null;
     out.push({
       date, target: q.name, does: doesOf(w), buyer: name, buyerKind: strategic ? 'strategic' : 'financial', revenue, ebitda, margin, growth, ev, evRevenue: ev / revenue, evEbitda,
       offer: before == null ? null : { before, perShare, premium: perShare / before - 1 }, paidIn, careful,

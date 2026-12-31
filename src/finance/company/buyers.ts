@@ -10,13 +10,14 @@ import type { Day } from '~/core/time';
 import { priceFor } from '../dilution';
 import { loan, solveEntry, type LboInput } from '../lbo';
 import type { Company } from '../types';
+import { sharedBy } from './alike';
 import { PLACE } from './counts';
-import { earnedMultiple, pastDealsOf } from './deals';
+import { pastDealsOf } from './deals';
 import { forecastOf } from './cases';
 import { doesOf, makeCompany, workingsOf } from './make';
 import { fundFor } from './names';
 import { band } from './plan';
-import { bestPart, listedLike, peersOf, tradingOf, usualEbitda } from './peers';
+import { bestPart, earnedMultiple, listedLike, peersOf, tradingOf, usualEbitda } from './peers';
 import { ratiosOf } from './reading';
 import type { Business, Health, Plan, Size } from './shape';
 import { midway } from './words';
@@ -156,12 +157,12 @@ function strategic(c: Company, p: Plan, rng: Rng, taken: Set<string>, sizes: rea
   const listed = c.capital.sharePrice != null, opens = tidy(Math.min(most, value * (listed ? 1 : 0.95) + (listed ? clamp(worth * 0.3, 0.17 * slice!, 0.4 * slice!) : worth * 0.25)), slice);
   // Oil and gas companies often merge for shares at a small premium. Elsewhere shareholders expect more before they listen.
   if (most < value * (!listed ? 0.85 : p.trade.id === 'upstream' || p.trade.id === 'midstream' ? 1.02 : 1.07)) return null;
-  const { goods, buyers, counts } = p.business, counted = counts?.[0], mine = last(c.history).is.revenue, away = same && !!p.business.through && !meet(p.area, q.plan.area), big = mine > 250 && same && !away;
+  const { buyers, counts } = p.business, counted = counts?.[0], mine = last(c.history).is.revenue, away = same && !!p.business.through && !meet(p.area, q.plan.area), big = mine > 250 && same && !away;
   return {
     kind: 'strategic', name: b.name, company: b, owns: null, synergies, opens: offerAt(c, opens), most: offerAt(c, most),
     what: `${b.name} ${doesOf(q)}. It has ${millions(t.revenue)} of revenue, and its shares trade at ${times(t.evEbitda)} EBITDA.`,
     why: same ? `It does the same work${away ? ' in other states, so it would gain ground it does not have, and it' : ', so it'} could run both from one head office${jointly(p)}. That should save about ${millions(synergies)} a year.`
-      : `${p.trade.id === 'upstream' ? 'Its own land is elsewhere, and it would like more places to drill.' : p.trade.id === 'midstream' ? 'Its own system is elsewhere, and this one would take it to customers it does not reach.' : `It is in a similar line of work and has no ${counted && counted[1][0] >= PLACE ? `${midway(counted[0])} like these` : `${goods} of its own`}. The ${bestPart(p)} business is the part it would like most.`} It could save about ${millions(synergies)} a year, mostly ${p.trade.id === 'upstream' ? 'in the field' : 'in the head office'}.`,
+      : `${p.trade.id === 'upstream' ? 'Its own land is elsewhere, and it would like more places to drill.' : p.trade.id === 'midstream' ? 'Its own system is elsewhere, and this one would take it to customers it does not reach.' : `${sharedBy(p.trade.id, p.business, q.plan.business) ? `It is in a similar line of work and has ${counted && counted[1][0] >= PLACE ? `no ${midway(counted[0])} like these` : 'nothing quite like this company'}.` : 'It is in the same industry and a different line of work, and it would like a second one.'} The ${bestPart(p)} business is the part it would like most.`} It could save about ${millions(synergies)} a year, mostly ${p.trade.id === 'upstream' ? 'in the field' : 'in the head office'}.`,
     worry: big ? `The two compete${p.business.through ? ' in some of the same places' : ` for customers such as ${rng.pick(buyers)}`}, so an [[antitrust review]] could take months and might force it to sell something.` : same ? (p.business.through ? 'Good people may leave when two teams become one.' : 'Customers who like to have two suppliers may move some of their orders to a third.') : 'It has never run a business quite like this one, so it would need the managers to stay.',
     how: `${inShares > 0.02 * most ? `It would have to pay about ${pct(inShares / most)} in its own shares, because its lenders would stop at ${times(BUYER_DEBT)} EBITDA.${inShares > VOTE * t.equity ? ' That is so many new shares that its own shareholders have to vote on it.' : ''}` : `It could pay in cash and owe ${times((owes + most) / together)} EBITDA afterwards.`} ${most < tidy(ceiling) ? 'What it can raise sets its limit, and the savings would justify more.' : 'Its limit is the value of the business plus everything it would save. At that price its own shareholders gain nothing.'}`,
   };
@@ -193,8 +194,8 @@ function financial(c: Company, p: Plan, rng: Rng, taken: Set<string>, type: 'pla
   return {
     kind: 'financial', name, company: null, owns: owned, synergies, opens: offerAt(c, opens), most: offerAt(c, most),
     what: owned ? `${name} is a private equity fund. It already owns ${owned.name}, which ${doesOf(workingsOf(owned.id))}.` : type === 'patient' ? `${name} invests the money of a few families. It borrows less than other funds and has no date by which it must sell.` : `${name} is a private equity fund that has not owned a company in this industry yet.`,
-    why: owned ? `It would join the two and save about ${millions(synergies)} a year, which lets it pay more than other funds.` : type === 'patient' ? 'It likes companies that will still be needed in twenty years, and it would keep the managers and the name.' : `It would build on this company by buying smaller ones, starting with ${adds[0]}.`,
-    worry: owned ? 'It has to run two companies through one change at the same time, and its lenders will want to see that they fit.' : type === 'patient' ? 'It moves slowly and rarely wins an auction on price.' : p.health === 'troubled' || p.health === 'stretched' ? 'Lenders will be careful after the last two years, so it may find less debt than it wants.' : 'It has no savings to pay with, so a competitor who wants the company can outbid it.',
+    why: owned ? `It would join the two and save about ${millions(synergies)} a year, which lets it pay more than it could for this company alone.` : type === 'patient' ? 'It likes companies that will still be needed in twenty years, and it would keep the managers and the name.' : `It would build on this company by buying smaller ones, starting with ${adds[0]}.`,
+    worry: owned ? 'It has to run two companies through one change at the same time, and its lenders will want to see that they fit.' : type === 'patient' ? 'It moves slowly, and it will not be hurried by an auction.' : p.health === 'troubled' || p.health === 'stretched' ? 'Lenders will be careful after the last two years, so it may find less debt than it wants.' : 'It has no savings to pay with, so a competitor who wants the company can outbid it.',
     how: `It would borrow ${times(turns)} EBITDA and put in the rest itself. ${limit}`,
   };
 }
