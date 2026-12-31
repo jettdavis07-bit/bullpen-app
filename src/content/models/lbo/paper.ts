@@ -9,7 +9,8 @@ export const YEARS = [1, 2, 3, 4, 5].map((n) => 2026 + n);
 export interface Paper { revenue: number; margin: number; growth: number; multiple: number; debt: number; rate: number; da: number; capex: number; nwc: number; tax: number }
 /** Round numbers, as they are given in an interview. */
 export function draw(rng: Rng): Paper {
-  return { revenue: rng.step(300, 800, 50), margin: rng.step(0.2, 0.25, 0.05), growth: rng.step(0.05, 0.1, 0.01), multiple: rng.step(8, 11, 1), debt: rng.step(0.5, 0.6, 0.05), rate: rng.step(0.07, 0.09, 0.01), da: rng.step(0.02, 0.03, 0.01), capex: rng.step(0.03, 0.04, 0.01), nwc: rng.step(0.05, 0.1, 0.05), tax: 0.25 };
+  const p = { revenue: rng.step(300, 800, 50), margin: rng.step(0.2, 0.25, 0.05), growth: rng.step(0.05, 0.1, 0.01), multiple: rng.step(8, 11, 1), debt: rng.step(0.5, 0.6, 0.05), rate: rng.step(0.07, 0.09, 0.01), da: rng.step(0.02, 0.03, 0.01), capex: rng.step(0.03, 0.04, 0.01), nwc: rng.step(0.05, 0.1, 0.05), tax: 0.25 };
+  return { ...p, debt: Math.min(p.debt, Math.floor((6 / p.multiple) * 20 + 1e-9) / 20) };
 }
 
 export function build(p: Paper): Written {
@@ -53,9 +54,9 @@ export function build(p: Paper): Written {
 const rule = (moic: number): string => (moic < 1.75 ? '1.5 times your money in five years is about 8%, and twice is about 15%' : moic < 2.25 ? 'twice your money in five years is about 15%' : moic < 2.75 ? '2.5 times your money in five years is about 20%' : moic < 3.5 ? 'three times your money in five years is about 25%' : 'three times your money in five years is about 25%, and four times is about 32%');
 
 export const models: ModelTask[] = [{
-  id: 'lbo.paper', kind: 'lab', title: 'The paper LBO on a sheet', blurb: 'The question every sponsor group asks, done in formulas: from the price to the IRR in twenty lines.',
+  id: 'lbo.paper', kind: 'lab', title: 'The paper LBO on a sheet', blurb: 'The question private equity funds and sponsor groups like to ask, done in formulas: from the price to the IRR in twenty lines.',
   skills: ['lbo.paper', 'lbo.returns'], level: 1, minutes: 12, from: 'dana',
-  note: 'In the interview you get a pencil and five minutes. Here you get a sheet, so that you can see what each line does to the answer. When you know the order by heart, do it on paper.\n\nTwo things are simpler than in life. Interest stays the same every year, although the debt could be repaid. And the cash piles up until the exit, where it pays off part of the debt in one go. Both save you time with a pencil, and they hardly change the answer.',
+  note: 'In the interview you get a pencil and five minutes. Here you get a sheet, so that you can see what each line does to the answer. When you know the order by heart, do it on paper.\n\nThree things are simpler than in life. Interest stays the same every year, although the debt could be repaid. And the cash piles up until the exit, where it pays off part of the debt in one go. Both save you time with a pencil, and they hardly change the answer. And there are no fees, which in life take another point or two off the return.',
   make(rng) {
     const p = draw(rng), w = build(p), { n, $, pct } = reading(w), m = n('moic');
     return lab(w, [
@@ -63,13 +64,13 @@ export const models: ModelTask[] = [{
         say: 'What does the sponsor pay, and who brings the money? Take the EBITDA of 2026 times the multiple, split the price into debt and equity, and grow revenue and EBITDA for five years.',
         fill: [...YEARS.map((y) => ['revenue', y] as const), 'ebitda', 'price', 'debt', 'equity'],
         hints: ['EBITDA is revenue times the margin, in every column. The margin stays still with $ signs.', 'The price is EBITDA of 2026 times the multiple. Debt is a share of it, and equity is the rest.'],
-        after: `A price of ${$('price')}, with ${$('equity')} of it from the sponsor. EBITDA grows from ${$('ebitda', 2026)} to ${$('ebitda', 2031)} by itself.`,
+        after: `A price of ${$('price')}, with ${$('equity')} of it from the sponsor.${p.debt > 0.5 ? ' At the end of 2026 many private lenders ask for at least half, so expect a question.' : ''} EBITDA grows from ${$('ebitda', 2026)} to ${$('ebitda', 2031)} by itself.`,
       },
       {
         say: 'Now the two lines that make profit before tax smaller than EBITDA, and the tax that follows from it.',
         fill: ['da', 'interest', 'taxes'],
         hints: ['Interest is the debt of the first day times the rate, and it is the same in every column.', 'Tax is on EBITDA less depreciation less interest. Put all of that in one pair of brackets.'],
-        after: `Interest takes ${$('interest', 2027)} a year. It is deducted before tax, so a quarter of it comes back.`,
+        after: `Interest takes ${$('interest', 2027)} a year. It is deducted before tax, so a quarter of it comes back.${n('interest', 2027) > 0.301 * n('ebitda', 2027) ? ' Interest is more than 30% of EBITDA here, and US law lets a large company deduct only about that much in a year. So the real tax bill would be higher.' : ''}`,
       },
       {
         say: 'Then the cash that is left. Depreciation is not in this line, because no money leaves for it. It has done its work in the tax.',
@@ -87,7 +88,7 @@ export const models: ModelTask[] = [{
         say: 'Finish with the two numbers everybody waits for: how many times the money came back, and what that is per year.',
         fill: ['moic', 'irr'],
         hints: ['What the sponsor gets over what it put in.', 'Money went in once and came back once, so there is a short way: the multiple to the power of one over the number of years, less one. COUNT can count the years for you.'],
-        after: `${m.toFixed(2)} times the money is ${pct('irr', undefined, 1)} a year. In your head: ${rule(m)}. In the table, more debt always helps, and so does growth. The table does not know what happens when growth fails.`,
+        after: `${m.toFixed(2)} times the money is ${pct('irr', undefined, 1)} a year. In your head: ${rule(m)}. In the table, growth always helps. More debt helps as long as the business earns more a year than the loan costs after tax, so it helps least where growth is low.`,
       },
     ], `The sponsor puts in ${$('equity')} and gets back ${$('back')}. That is ${m.toFixed(2)} times the money and an IRR of ${pct('irr', undefined, 1)}.`);
   },

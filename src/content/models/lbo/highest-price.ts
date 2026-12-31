@@ -50,7 +50,7 @@ export function build(b: Bid): Written {
 export const models: ModelTask[] = [{
   id: 'lbo.highest-price', kind: 'lab', title: 'The most a sponsor can pay', blurb: 'Start from the sale in five years and work back to a price for today. Then somebody bids more, and you find out what matching it costs.',
   skills: ['lbo.returns', 'lbo.basics'], level: 2, minutes: 12, from: 'renata',
-  note: 'Bids for Wicker & Vane are due on Friday. It makes lamps for hotels. The fund has asked us how high it can go, and that question runs the other way around: the return is given, and the price is what we are looking for.\n\nThe debt does not depend on the price, because lenders look at EBITDA. So the cash that pays it back is known too, and I have put it in. Begin with the day we sell, see what comes back to us, and ask what that is worth today to somebody who wants the return at the top of the page.',
+  note: 'Bids for Wicker & Vane are due on Friday. It makes lamps for hotels. The fund has asked us how high it can go, and that question runs the other way around: the return is given, and the price is what we are looking for.\n\nThe debt does not depend on the price here, because lenders look at EBITDA first. So the cash that pays it back is known too, and I have put it in. Begin with the day we sell, see what comes back to us, and ask what that is worth today to somebody who wants the return at the top of the page.',
   make(rng) {
     const b = draw(rng), w = build(b), { n, $, pct } = reading(w), x = n('most_x').toFixed(2), points = (n('target') - n('irr')) * 100;
     return lab(w, [
@@ -70,7 +70,7 @@ export const models: ModelTask[] = [{
         say: 'Now build the price. Our check and the loan together have to pay for the company, the fees, and the cash it needs on the first day. The fees are a share of the price.',
         fill: ['price', 'most_x'],
         hints: ['Take the cash off first. What is left is the price and the fees together.', 'Price and fees together are the price times one plus the fee. So divide.'],
-        after: `We can pay ${$('price')}, or ${x} times EBITDA. Dividing by one plus the fee matters. Taking ${pct('fee')} off instead gives a price that is a little too low.`,
+        after: `We can pay ${$('price')}, or ${x} times EBITDA.${b.exit > n('most_x') + 0.25 ? ` That counts on a buyer in 2031 who pays ${b.exit.toFixed(1)} times, more than we do, so say so before somebody asks.` : ''} Dividing by one plus the fee matters. Taking ${pct('fee')} off instead gives a price that is a little too low.`,
       },
       {
         say: `Another bidder is at ${b.rival.toFixed(1)} times. What would we have to put in to match that, and what would we make?`,

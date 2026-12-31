@@ -48,7 +48,7 @@ export function build(d: Deal): Written {
       ], [{ key: 'sources_total', label: 'Total sources', formula: '=SUM(column)', style: 'total', columns: ['money', 'money_x'] }]),
       section('What a lender asks first'),
       cell('leverage', 'New debt to EBITDA', '=(at(term,money)+at(notes,money))/ebitda', 'multiple'),
-      cell('cushion', 'Equity, share of the new money', '=(at(sponsor,money)+at(rolled,money))/(at(sources_total,money)-old_cash)', 'percent'),
+      cell('cushion', 'Sponsor and managers, share of debt and equity', '=(at(sponsor,money)+at(rolled,money))/(at(sources_total,money)-old_cash)', 'percent'),
       cell('owned', 'Part of the equity the sponsor owns', '=at(sponsor,money)/(at(sponsor,money)+at(rolled,money))', 'percent'),
     ], { title: 'Dunmere Ovens: sources and uses' })],
   });
@@ -90,7 +90,7 @@ export const models: ModelTask[] = [{
         say: 'Read the page the way a lender does. Show every line in turns of EBITDA, and work out how much of the new money is equity.',
         fill: ['cost_x', 'money_x', 'leverage', 'cushion', 'owned'],
         hints: ['The turns are each amount over EBITDA. Hold EBITDA still with $ signs and fill both tables.', 'For the share of equity, leave the company’s own cash out of the total. Nobody new is putting that in.', 'The sponsor and the managers own the equity together, in proportion to what they put in.'],
-        after: `Equity is ${pct('cushion', undefined, 0)} of the new money. If the business lost a third of its value, it would be worth ${say(n('ev') * 2 / 3, 'usdm', 0)} against ${say(owing, 'usdm', 0)} of new debt, so the lenders would still be covered.`,
+        after: `Equity is ${pct('cushion', undefined, 0)} of the new money.${n('cushion') < 0.5 ? ' At the end of 2026 many private lenders ask for at least half, so expect a question.' : ''} If the business lost a third of its value, it would be worth ${say(n('ev') * 2 / 3, 'usdm', 0)} against ${say(owing, 'usdm', 0)} of new debt, so the lenders would still be covered.`,
       },
     ], `It takes ${$('uses_total', 'cost')} to close. The new debt brings ${a('term')} and ${a('notes')}, and the sponsor puts in ${a('sponsor')} for ${pct('owned', undefined, 0)} of the equity.`);
   },

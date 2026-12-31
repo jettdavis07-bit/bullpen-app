@@ -11,7 +11,7 @@ export function draw(rng: Rng): Two {
   const term = Math.round((first * rng.step(3.5, 4, 0.25)) / 5) * 5, notes = Math.round((first * rng.step(1, 1.25, 0.25)) / 5) * 5, cash = rng.step(10, 20, 5);
   return {
     ebitda, da: ebitda.slice(1).map((x) => Math.round(x * 0.16)), capex: ebitda.slice(1).map((x) => Math.round(x * 0.19)), nwc: ebitda.slice(1).map((x, i) => Math.max(1, Math.round((x - ebitda[i]) * 0.4))), tax: 0.25,
-    term, termRate: rng.step(0.07, 0.08, 0.005), repay: Math.round(term * 0.01 * 2) / 2, notes, notesRate: rng.step(0.09, 0.1, 0.005), cash, multiple, put: Math.round(first * multiple * 1.03 + cash - term - notes),
+    term, termRate: rng.step(0.075, 0.085, 0.005), repay: Math.round(term * 0.01 * 2) / 2, notes, notesRate: rng.step(0.09, 0.1, 0.005), cash, multiple, put: Math.round(first * multiple * 1.03 + cash - term - notes),
   };
 }
 
@@ -49,14 +49,14 @@ export function build(d: Two): Written {
       row('moic', 'Money back for each dollar', '=owners/put', { only: 'ahead', style: 'multiple', num: '0.00"x"_)' }),
       row('t', 'Years since the deal', '=year-closing', { only: 'ahead', style: 'switch' }),
       row('irr', 'IRR', '=moic^(1/t)-1', { only: 'ahead', style: 'total percent' }),
-    ], { title: 'Sallow Creek Bottling: five years of debt' })],
+    ], { title: 'Sallow Creek Spices: five years of debt' })],
   });
 }
 
 export const models: ModelTask[] = [{
   id: 'lbo.two-loans', kind: 'lab', title: 'Two loans and a sale', blurb: 'One loan takes every spare dollar, the other waits for the end. Then sell the company in each of five years and see what waiting does.',
   skills: ['lbo.debt', 'lbo.returns', 'lbo.exit'], level: 2, minutes: 18, from: 'dana',
-  note: 'A fund bought Sallow Creek, which fills bottles for other brands. It borrowed twice. The term loan is cheaper, and it can be repaid early. The notes cost more, and repaying them early comes with a penalty, so everybody leaves them alone until the company is sold.\n\nEvery year the company earns cash, and all of it goes to the term loan. Build that, and then find out what the owners would have in their hands at the end of each year. Interest runs on what was owed as the year began. Everything is written as a plus here, so you decide what comes off.',
+  note: 'A fund bought Sallow Creek, which mixes spices for other brands. It borrowed twice. The term loan is cheaper, and it can be repaid early. The notes cost more, and repaying them early comes with a penalty, so everybody leaves them alone until the company is sold.\n\nEvery year the company earns cash, and all of it goes to the term loan. Build that, and then find out what the owners would have in their hands at the end of each year. Interest runs on what was owed as the year began. Everything is written as a plus here, so you decide what comes off.',
   make(rng) {
     const w = build(draw(rng)), { n, $, x, pct } = reading(w), best = YEARS.reduce((a, y) => (n('irr', y) > n('irr', a) ? y : a)), paid = n('term', 2026) - n('term', 2031);
     return lab(w, [
@@ -70,7 +70,7 @@ export const models: ModelTask[] = [{
         say: 'What is left after interest, tax and investment? Tax first: it is on EBITDA less depreciation less all the interest. Then take everything that costs cash off EBITDA.',
         fill: [['taxes', 2027], ['free', 2027]],
         hints: ['Four things go into the bracket for tax: EBITDA, depreciation and two lines of interest.', 'Free cash flow is EBITDA less interest, taxes, capital spending and working capital. Depreciation is no cash, so it stays out.'],
-        after: `${$('free', 2027)} is free in 2027. That is ${Math.round((n('free', 2027) / n('ebitda', 2027)) * 100)} cents of every dollar of EBITDA, and it belongs to the term loan.`,
+        after: `${$('free', 2027)} is free in 2027. That is ${Math.round((n('free', 2027) / n('ebitda', 2027)) * 100)} cents of every dollar of EBITDA, and it belongs to the term loan.${n('int_term', 2027) + n('int_notes', 2027) > 0.3 * n('ebitda', 2027) ? ' Interest is more than 30% of EBITDA here, and US law lets a large company deduct only about that much in a year. So the real tax bill would be higher.' : ''}`,
       },
       {
         say: 'The term loan takes the required payment or everything the company can spare, whichever is more. It never takes more than is owed. Spare is what the year began with, plus free cash flow, less the cash the company needs.',
@@ -88,10 +88,10 @@ export const models: ModelTask[] = [{
         say: 'Now copy 2027 across to 2031: select the cells you built together with the four columns to their right, and press Ctrl+R. Then put both loans over EBITDA, from 2026 on.',
         fill: [...YEARS.slice(1).flatMap((y) => ['int_term', 'int_notes', 'taxes', 'free', 'repaid', 'term', 'notes', 'cash'].map((key) => [key, y] as const)), 'leverage'],
         hints: ['There are two blocks to fill, one for the cash and one for the loans.', 'If a later year looks odd, look at what its formula points at. The rates, the payment and the minimum must not have moved to the right.'],
-        after: `The loan falls from ${$('term', 2026)} to ${$('term', 2031)}, and leverage from ${x('leverage', 2026)} to ${x('leverage', 2031)}. Less interest means more free cash, so each year pays back more than the one before.`,
+        after: `The loan falls from ${$('term', 2026)} to ${$('term', 2031)}, and leverage from ${x('leverage', 2026)} to ${x('leverage', 2031)}. EBITDA grows and interest falls, so there is more free cash and each year pays back more than the one before.`,
       },
       {
-        say: 'Suppose somebody buys the company at the end of each year, for the same multiple. What do the owners get once both loans are paid? The cash in the company is theirs as well.',
+        say: 'Suppose somebody buys the company at the end of each year, for the same multiple. What do the owners get once both loans are paid? Leave out the penalty on the notes, although a sale in the first years would cost it. The cash in the company is theirs as well.',
         fill: ['sale', 'owners'],
         hints: ['The price is EBITDA of that year times the multiple.', 'Both loans come off, and cash comes on top.'],
         after: `In 2031 the company is worth ${$('sale', 2031)}, and the owners get ${$('owners', 2031)} of it. They put in ${$('put')}.`,
@@ -100,7 +100,7 @@ export const models: ModelTask[] = [{
         say: 'Finish with the return in every year: how many times the money came back, and what that is per year. The number of years is already there.',
         fill: ['moic', 'irr'],
         hints: ['What the owners get over what they put in.', 'The multiple to the power of one over the number of years, less one.'],
-        after: `Waiting always brings more money, from ${n('moic', 2027).toFixed(2)} to ${n('moic', 2031).toFixed(2)} times. ${best === 2031 ? 'The IRR is best in the last year too, because the fees of the first day are spread over more years.' : `But the IRR is highest in ${best}, at ${pct('irr', best, 1)}, and in 2031 it is ${pct('irr', 2031, 1)}. With less debt in the company, the same growth adds less to the owners’ money each year.`}`,
+        after: `Waiting always brings more money, from ${n('moic', 2027).toFixed(2)} to ${n('moic', 2031).toFixed(2)} times. ${best === 2031 ? 'The IRR is best in the last year too, because the fees of the first day are spread over more years.' : `But the IRR is highest in ${best}, at ${pct('irr', best, 1)}, and in 2031 it is ${pct('irr', 2031, 1)}. With less debt in the company, the same growth adds a smaller percentage to the owners’ money each year.`}`,
       },
     ], `The company pays back $${paid.toFixed(0)}m of the term loan in five years. Sold in 2031, the owners get ${n('moic', 2031).toFixed(2)} times their money, which is ${pct('irr', 2031, 1)} a year.`);
   },

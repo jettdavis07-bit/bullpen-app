@@ -13,7 +13,7 @@ export function draw(rng: Rng): Rates {
     const equity = rng.step(600, 3200, 50), ratio = [0.05, 0.2, 0.35, 0.6, 0.9][i] * rng.float(0.85, 1.15, 2), debt = Math.round((equity * ratio) / 10) * 10;
     return { key, name, equity, debt, beta: Math.round((asset + off[i]) * (1 + (0.75 * debt) / equity) * 100) / 100 };
   });
-  return { peers: rng.shuffle(peers), tax: 0.25, weight: rng.step(0.25, 0.4, 0.05), riskFree: rng.step(0.041, 0.046, 0.001), premium: rng.step(0.045, 0.055, 0.005), size: rng.step(0.01, 0.02, 0.005), debtCost: rng.step(0.068, 0.078, 0.002) };
+  return { peers: rng.shuffle(peers), tax: 0.25, weight: rng.step(0.25, 0.4, 0.05), riskFree: rng.step(0.048, 0.053, 0.001), premium: rng.step(0.045, 0.055, 0.005), size: rng.step(0.01, 0.02, 0.005), debtCost: rng.step(0.068, 0.078, 0.002) };
 }
 
 export function build(r: Rates): Written {
@@ -55,7 +55,7 @@ export const models: ModelTask[] = [{
         say: 'For each peer, work out debt to equity at market value. Then take the debt out of its beta.',
         fill: ['ratio', ...r.peers.map((p) => [p.key, 'asset'] as const)],
         hints: ['Debt over equity value. Use the value of the shares and not what the balance sheet says.', 'Divide the traded beta by one plus debt to equity, where debt counts after tax: the ratio times one less the tax rate. Keep the tax rate still with $ signs.'],
-        after: `${most.name} has the most debt, and its beta falls from ${most.beta.toFixed(2)} to ${b(most.key, 'asset')}. Much of what looked like a risky business was a risky balance sheet.`,
+        after: `${most.name} has the most debt for its size, and its beta falls from ${most.beta.toFixed(2)} to ${b(most.key, 'asset')}. Much of what looked like a risky business was a risky balance sheet.`,
       },
       {
         say: 'Take the median of both columns, so that no single peer decides.',
@@ -73,15 +73,15 @@ export const models: ModelTask[] = [{
         say: 'Now the cost of equity: what a safe bond pays, plus beta times what stocks pay on top of that, plus the extra that investors ask of a small company.',
         fill: ['equity_cost'],
         hints: ['Three pieces added up. Only the middle one is multiplied by beta.'],
-        after: `Shareholders need ${pct('equity_cost', undefined, 1)} a year, and nobody sends them an invoice for it. That is why people forget it is a cost.`,
+        after: `Shareholders need ${pct('equity_cost', undefined, 1)} a year, and they never send the company an invoice for it. That is why people forget it is a cost.`,
       },
       {
-        say: 'Finish with the blend. Interest can be deducted from taxes, so debt costs less than its rate. Then weigh both by their share of the capital.',
+        say: 'Finish with the blend. Interest can be deducted before tax is worked out, so debt costs less than its rate. Then weigh both by their share of the capital.',
         fill: ['after_tax', 'wacc'],
         hints: ['The interest rate times one less the tax rate.', 'The share of equity times its cost, plus the share of debt times its cost after tax. The two shares add up to 100%.'],
         after: `${pct('wacc', undefined, 1)}. Go down the table from no debt to half debt: the cost of equity rises by ${points(5, 2)} points and the blend falls by only ${points(5, 3)}. Even that is too kind, because the table pretends that lenders never ask for more. At half debt they would.`,
       },
     ], `With ${pct('weight', undefined, 0)} debt, Stillwater’s equity costs ${pct('equity_cost', undefined, 1)} and its capital as a whole ${pct('wacc', undefined, 1)}.`);
   },
-  say: 'WACC is what lenders and shareholders want, weighed by market value. For the cost of equity I use CAPM: the Treasury yield plus beta times the equity risk premium. For a private company I take peers, unlever their betas, use the median, and relever it at our target debt. The cost of debt is what the company would pay today, after tax. I use the target mix and not today’s, and I check that the answer is sensible for the industry.',
+  say: 'WACC is what lenders and shareholders want, weighed by market value. For the cost of equity I use CAPM: the Treasury yield plus beta times the equity risk premium. I add a premium for size and say that it is disputed. For a private company I take peers, unlever their betas, use the median, and relever it at our target debt. The cost of debt is what the company would pay today, after tax. I use the target mix and not today’s, and I check that the answer is sensible for the industry.',
 }];

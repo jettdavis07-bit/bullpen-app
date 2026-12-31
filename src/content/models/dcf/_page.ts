@@ -23,10 +23,10 @@ export function draw(rng: Rng): Firm {
   const g = rng.step(0.08, 0.11, 0.01), m = rng.step(0.18, 0.24, 0.01), da = rng.step(0.03, 0.045, 0.005);
   const base = {
     revenue: rng.step(500, 1100, 50), growth: [g, g - 0.01, g - 0.02, g - 0.03, g - 0.04], margin: [m, m + 0.005, m + 0.01, m + 0.01, m + 0.015], da, capex: [da + 0.025, da + 0.02, da + 0.015, da + 0.01, da + 0.01],
-    nwc: rng.step(0.1, 0.16, 0.01), tax: 0.25, riskFree: rng.step(0.04, 0.046, 0.001), beta: rng.step(1.05, 1.35, 0.05), premium: rng.step(0.045, 0.055, 0.005), debtCost: rng.step(0.064, 0.076, 0.002), weight: rng.step(0.2, 0.35, 0.05), forever: rng.step(0.02, 0.03, 0.005),
+    nwc: rng.step(0.1, 0.16, 0.01), tax: 0.25, riskFree: rng.step(0.047, 0.053, 0.001), beta: rng.step(1.05, 1.35, 0.05), premium: rng.step(0.045, 0.055, 0.005), debtCost: rng.step(0.064, 0.076, 0.002), weight: rng.step(0.2, 0.35, 0.05), forever: rng.step(0.02, 0.03, 0.005),
   };
-  const { ev, ebitda, terminal } = rough(base), debt = Math.round((ev * rng.float(0.24, 0.36, 2)) / 10) * 10, cash = Math.round((ev * rng.float(0.04, 0.08, 2)) / 5) * 5, each = rng.int(24, 62), shares = Math.round((ev - debt + cash) / each);
-  return { ...base, debt, cash, shares, multiple: Math.round((terminal / ebitda + rng.pick([-1, 1]) * rng.float(0.7, 1.4, 1)) * 2) / 2, price: Math.round(each * rng.float(0.75, 0.92, 2)) };
+  const { ev, ebitda, terminal } = rough(base), cash = Math.round((ev * rng.float(0.04, 0.08, 2)) / 5) * 5, each = rng.int(24, 62), low = rng.float(0.75, 0.92, 2), k = (base.weight / (1 - base.weight)) * low, debt = Math.round((k * (ev + cash)) / (1 + k) / 10) * 10, shares = Math.round((ev - debt + cash) / each);
+  return { ...base, debt, cash, shares, multiple: Math.round((terminal / ebitda + rng.pick([-1, 1]) * rng.float(0.7, 1.4, 1)) * 2) / 2, price: Math.round(each * low) };
 }
 
 export function build(c: Firm, name: string): Written {

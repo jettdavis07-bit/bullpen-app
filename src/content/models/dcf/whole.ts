@@ -5,14 +5,14 @@ import { broken, cellIn, emptyPage, firstToShow, reading, type Mistake } from '.
 import { build, draw, YEARS } from './_page';
 
 function test(rng: Rng): ModelRun {
-  const w = build(draw(rng), 'Merriweather Ladder'), { n, pct, x } = reading(w), d = (key: string): string => `$${n(key).toFixed(2)}`;
+  const w = build(draw(rng), 'Merriweather Valve'), { n, pct, x } = reading(w), d = (key: string): string => `$${n(key).toFixed(2)}`;
   return emptyPage(w, 'Model', [['a_wacc', 2], ['a_near', 3], ['a_far', 2], ['a_ev', 3], ['a_after', 1], ['a_price', 3], ['a_upside', 1], ['a_sold', 2], ['a_bump', 3]],
     `At a WACC of ${pct('a_wacc', undefined, 1)} a share is worth ${d('a_price')} if the cash grows ${pct('g', undefined, 1)} forever, and ${d('a_sold')} if the company is sold at ${x('multiple')} EBITDA. One more point of WACC takes $${(n('a_price') - n('a_bump')).toFixed(2)} off the first number.`);
 }
 
 /** What people really do to a DCF. Each spoils one cell. */
 function careless(rng: Rng): ModelRun {
-  const c = draw(rng), w = build(c, 'Hobnail School Furniture'), { n } = reading(w), at = cellIn(w, 'Model'), before = (y: number): number => y - 1;
+  const c = draw(rng), w = build(c, 'Hobnail Safety Gear'), { n } = reading(w), at = cellIn(w, 'Model'), before = (y: number): number => y - 1;
   // One year of a row that no longer does what its neighbors do.
   const rows: ((y: number) => Mistake)[] = [
     (y) => ({
@@ -89,14 +89,14 @@ export const models: ModelTask[] = [
   {
     id: 'dcf.empty-page', kind: 'test', title: 'A DCF from an empty page', blurb: 'An input sheet, nine labels and nothing else. Build the whole valuation yourself.',
     skills: ['dcf.fcf', 'dcf.tv', 'dcf.wacc'], level: 3, minutes: 45, from: 'renata',
-    note: 'Merriweather makes ladders. Everything you need is on the Inputs sheet, and the Model sheet has nine labels. Build the model underneath them any way you like, and link the answers to it. I mark the answers, and then I change the inputs to see whether your model is alive.\n\n- We stand at the end of 2026, and cash counts at the end of each year.\n- The cost of equity is CAPM. Interest saves tax.\n- Tax is on EBIT, and EBITDA less depreciation is EBIT.\n- Working capital is a share of revenue, in 2026 as well.\n- After 2031 the cash grows forever at the rate given, starting from the cash of 2031. For the second price, somebody buys the company at the end of 2031 at the multiple.\n- For the last answer only the WACC moves.',
+    note: 'Merriweather makes valves and hydrants for city water pipes. Everything you need is on the Inputs sheet, and the Model sheet has nine labels. Build the model underneath them any way you like, and link the answers to it. I mark the answers, and then I change the inputs to see whether your model is alive.\n\n- We stand at the end of 2026, and cash counts at the end of each year.\n- The cost of equity is CAPM. Interest saves tax.\n- Tax is on EBIT, and EBITDA less depreciation is EBIT.\n- Working capital is a share of revenue, in 2026 as well.\n- After 2031 the cash grows forever at the rate given, starting from the cash of 2031. For the second price, somebody buys the company at the end of 2031 at the multiple.\n- For the last answer only the WACC moves.',
     make: test,
     say: 'I lay the page out before I type a formula: inputs in one place, then free cash flow, discounting, terminal value, and the bridge to a price. I build the first year, check it by hand, and copy it across. Every number that I might want to change sits in one cell with a label. At the end I move the WACC and the growth rate to see whether the price goes the right way, and I check how much of the value is in the terminal value.',
   },
   {
     id: 'dcf.careless', kind: 'fix', title: 'A DCF with five mistakes', blurb: 'Somebody left in a hurry. Find the five wrong cells before the price goes into a pitch.',
     skills: ['dcf.discount', 'dcf.fcf', 'dcf.wacc'], level: 3, minutes: 15, from: 'theo',
-    note: 'Somebody built this for Hobnail, which makes chairs and desks for schools, and then left for another bank. Dana asked me to sign off on it. I have found five mistakes, and I want to see whether you find the same five.\n\nThe Inputs sheet is right. I checked it against the filings. All five are on the Model sheet, and each one is a single cell. Two of them sit in a row where the other years are fine. The other three you find by asking what each line should do.',
+    note: 'Somebody built this for Hobnail, which makes helmets and harnesses for building sites, and then left for another bank. Dana asked me to sign off on it. I have found five mistakes, and I want to see whether you find the same five.\n\nThe Inputs sheet is right. I checked it against the filings. All five are on the Model sheet, and each one is a single cell. Two of them sit in a row where the other years are fine. The other three you find by asking what each line should do.',
     make: careless,
     say: 'I read a DCF from the top. For the discount rate I ask whether debt is after tax and whether the weights make sense. In the cash flow I read across each row for a formula that differs, and I check the signs of capital spending and working capital. Then the terminal value: does the cash grow once, and is it discounted from the last year? Last comes the bridge, with debt off and cash back on. A check with NPV catches slips in the discounting.',
   },

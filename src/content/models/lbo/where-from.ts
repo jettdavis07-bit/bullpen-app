@@ -18,7 +18,7 @@ export function draw(rng: Rng): Pair {
     const two: Side = { revenue: [s, s1], ebitda: [f0, f1], multiple: [y, y + rng.step(0.5, 1, 0.5)], debt: [round(f0 * 4.25, 5), 0], fees: round(f0 * y * 0.025, 1) };
     const [put, got] = money(one), left = round(f1 * two.multiple[1] - (got / put) * money(two)[0], 1);
     const pair: Pair = { one, two: { ...two, debt: [two.debt[0], left] } }, [a, b] = [pair.one, pair.two].map((side) => { const [p, g] = money(side); return (g / p).toFixed(1); });
-    if (left > f0 * 1.2 && left < f0 * 2.6 && a === b) return pair;
+    if (left > f0 * 1.9 && left < f0 * 2.6 && a === b) return pair;
   }
 }
 
@@ -30,7 +30,7 @@ export function build(p: Pair): Written {
   const at = (key: string, c: string): string => `at(${key},${c})`;
   return buildBook({
     sheets: [sheet('Model', [
-      table('facts', 'Bought in 2026, sold in 2031', SIDES.map((c) => ({ key: c, label: names[c] })), [
+      table('facts', 'Bought in 2021, sold in 2026', SIDES.map((c) => ({ key: c, label: names[c] })), [
         entry('sales0', 'Revenue when bought', facts((s) => s.revenue[0])),
         entry('sales1', 'Revenue when sold', facts((s) => s.revenue[1])),
         entry('ebitda0', 'EBITDA when bought', facts((s) => s.ebitda[0])),

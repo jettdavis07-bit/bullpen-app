@@ -12,13 +12,13 @@ export interface Buyout {
   term: number; sofr: readonly number[]; spread: number; repay: number; notes: number; notesRate: number; loanFee: number; feeYears: number; managers: number;
   exit: number; target: number;
 }
-/** Lenders stop at about 60% of the price, so a cheap business carries fewer turns. */
+/** At the end of 2026 lenders stop at half of the price, so a cheap business carries fewer turns. The notes are never smaller than half a turn. */
 export function draw(rng: Rng): Buyout {
-  const revenue = rng.step(500, 1000, 50), margin = rng.step(0.18, 0.24, 0.01), g = rng.step(0.06, 0.09, 0.01), better = rng.pick([0.0025, 0.005]), multiple = rng.step(9, 11, 0.5), term = rng.step(3.5, 4.25, 0.25), da = rng.step(0.03, 0.04, 0.005), sofr = rng.step(0.034, 0.038, 0.001);
+  const revenue = rng.step(500, 1000, 50), margin = rng.step(0.18, 0.24, 0.01), g = rng.step(0.06, 0.09, 0.01), better = rng.pick([0.0025, 0.005]), multiple = rng.step(9, 11, 0.5), term = Math.min(rng.step(3.5, 4.25, 0.25), multiple / 2 - 0.5), da = rng.step(0.03, 0.04, 0.005), sofr = rng.step(0.042, 0.046, 0.001);
   return {
     revenue, margin, growth: [g, g, g - 0.01, g - 0.01, g - 0.02], margins: [1, 2, 3, 4, 4].map((n) => margin + n * better), da, capex: da + 0.005, nwc: rng.step(0.08, 0.14, 0.02), tax: 0.25,
     multiple, dealFee: 0.02, minCash: Math.round((revenue * 0.02) / 5) * 5,
-    term, sofr: [0, 0.002, 0.003, 0.003, 0.002].map((d) => sofr - d), spread: rng.step(0.035, 0.0425, 0.0025), repay: rng.pick([0.01, 0.025, 0.05]), notes: Math.min(rng.step(1, 1.5, 0.25), Math.floor((multiple * 0.6 - term) * 4) / 4), notesRate: rng.step(0.085, 0.095, 0.005), loanFee: rng.step(0.02, 0.03, 0.005), feeYears: 7,
+    term, sofr: [0, 0.002, 0.001, 0, 0].map((d) => sofr + d), spread: rng.step(0.035, 0.0425, 0.0025), repay: rng.pick([0.01, 0.025, 0.05]), notes: Math.min(rng.step(1, 1.5, 0.25), Math.floor((multiple * 0.5 - term) * 4) / 4), notesRate: rng.step(0.09, 0.1, 0.005), loanFee: rng.step(0.02, 0.03, 0.005), feeYears: 7,
     managers: Math.round((revenue * margin * multiple * rng.float(0.02, 0.05, 3)) / 5) * 5, exit: multiple + rng.pick([-0.5, 0, 0, 0.5]), target: 0.2,
   };
 }

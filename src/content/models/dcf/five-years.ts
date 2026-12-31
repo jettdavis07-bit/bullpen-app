@@ -61,7 +61,7 @@ const both = (key: string) => (['forever', 'sold'] as const).map((c) => [key, c]
 export const models: ModelTask[] = [{
   id: 'dcf.five-years', kind: 'lab', title: 'A five-year DCF', blurb: 'Discount five years of cash, value the rest two ways, and find out how much the answer rests on two numbers.',
   skills: ['dcf.discount', 'dcf.tv', 'dcf.sens'], level: 2, minutes: 15, from: 'dana',
-  note: 'Marlow Bridge roasts coffee and has 300 shops. The forecast is done, and so is the discount rate. What is missing is the part that makes it a valuation.\n\nCash is counted at the end of each year. For everything after 2031 I want both methods side by side: growth forever, and a sale at a multiple. When they disagree, one of them is assuming something silly, and the two lines near the bottom tell you which. The table under them fills itself in once the rest works.',
+  note: 'Marlow Bridge roasts coffee and has 300 shops. The forecast is done, and so is the discount rate. What is missing is the part that makes it a valuation.\n\nCash is counted at the end of each year. For everything after 2031 I want both methods side by side: growth forever, and a sale at a multiple. When they disagree, they assume different things about the years after 2031, and the two lines near the bottom show how far apart they are. The table under them fills itself in once the rest works.',
   make(rng) {
     const c = draw(rng), w = build(c), { n, $, x, pct } = reading(w), dollars = (key: string, col?: string): string => `$${n(key, col).toFixed(2)}`, more = c.multiple > n('implied_multiple');
     const grid = w.tables.grid, at = (r: number, col: number): string => `$${(reading(w).book.value({ sheet: 'Model', row: r, col }) as number).toFixed(2)}`;
@@ -94,7 +94,7 @@ export const models: ModelTask[] = [{
         say: 'Let each method check the other. What multiple does growing forever stand for? And how fast would the cash have to grow to earn that multiple?',
         fill: ['implied_multiple', 'implied_growth'],
         hints: ['The first is simple: the terminal value over the EBITDA of 2031.', 'For the second, turn the growth formula around: take the terminal value times the WACC, less the cash of 2031, and divide by the terminal value plus the cash of 2031.'],
-        after: `${x('multiple')} is ${more ? 'more' : 'less'} than the ${x('implied_multiple')} that ${pct('g', undefined, 1)} growth stands for. It takes ${pct('implied_growth', undefined, 1)} forever to believe it. Now read the table: half a point more WACC takes the price from ${dollars('by_growth')} to ${at(grid.top + 3, grid.left + 2)}.`,
+        after: `${x('multiple')} is ${more ? 'more' : 'less'} than the ${x('implied_multiple')} that ${pct('g', undefined, 1)} growth stands for. It takes ${pct('implied_growth', undefined, 1)} forever to believe it. Now read the table: half a point more WACC takes the price from ${dollars('by_growth')} to ${at(grid.top + 4, grid.left + 3)}.`,
       },
     ], `At a WACC of ${pct('wacc', undefined, 1)}, Marlow Bridge is worth ${dollars('per_share', 'forever')} a share if it grows ${pct('g', undefined, 1)} forever and ${dollars('per_share', 'sold')} if it is sold at ${x('multiple')}. The stock is at $${c.price}.`);
   },

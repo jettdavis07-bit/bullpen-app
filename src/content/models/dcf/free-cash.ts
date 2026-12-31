@@ -9,10 +9,10 @@ export const YEARS = [2027, 2028, 2029, 2030, 2031] as const;
 export interface Linen { revenue: number; growth: readonly number[]; margin: readonly number[]; da: number; capex: readonly number[]; nwc: number; tax: number; interest: readonly number[] }
 /** Spending on trucks and washers is heavy while it grows and calms down later. */
 export function draw(rng: Rng): Linen {
-  const g = rng.step(0.09, 0.12, 0.01), m = rng.step(0.19, 0.23, 0.01), da = rng.step(0.05, 0.065, 0.005), owed = rng.step(14, 24, 2);
+  const g = rng.step(0.09, 0.12, 0.01), m = rng.step(0.19, 0.23, 0.01), da = rng.step(0.05, 0.065, 0.005), owed = rng.step(14, 24, 2), revenue = rng.step(280, 560, 20), start = Math.min(owed, Math.floor(0.3 * revenue * (1 + g) * m));
   return {
-    revenue: rng.step(280, 560, 20), growth: [g, g - 0.01, g - 0.02, g - 0.04, g - 0.05], margin: [m, m, m + 0.005, m + 0.01, m + 0.01], da,
-    capex: [da + 0.035, da + 0.03, da + 0.02, da + 0.01, da + 0.01], nwc: rng.step(0.08, 0.12, 0.01), tax: 0.25, interest: [owed, owed - 1, owed - 2, owed - 4, owed - 6],
+    revenue, growth: [g, g - 0.01, g - 0.02, g - 0.04, g - 0.05], margin: [m, m, m + 0.005, m + 0.01, m + 0.01], da,
+    capex: [da + 0.035, da + 0.03, da + 0.02, da + 0.01, da + 0.01], nwc: rng.step(0.08, 0.12, 0.01), tax: 0.25, interest: [start, start - 1, start - 2, start - 4, start - 6],
   };
 }
 
@@ -70,7 +70,7 @@ export const models: ModelTask[] = [{
         say: 'Take the taxes on EBIT, and put depreciation back. Write the taxes as a minus, because the lines below will be added up.',
         fill: ['taxes', 'back'],
         hints: ['Use EBIT as it is. Interest would make the real tax bill smaller, and that saving is counted in the discount rate later. Counting it here as well would be twice.', 'Depreciation has done its job once the tax is worked out, so all of it comes back.'],
-        after: `Taxes of ${say(-n('taxes', 2027), 'usdm')} on profit nobody has paid interest on. The company will pay a little less than that, and the discount rate takes care of the difference.`,
+        after: `Taxes of ${say(-n('taxes', 2027), 'usdm')} on profit nobody has paid interest on. The company will pay less than that, because interest comes off first, and the discount rate takes care of the difference.`,
       },
       {
         say: 'Then what the business needs to keep going and to grow: trucks and washers, and the money tied up between washing the sheets and being paid for it.',
@@ -86,5 +86,5 @@ export const models: ModelTask[] = [{
       },
     ], `Over five years Fennimore makes ${say(sum('ebitda'), 'usdm')} of EBITDA and ${say(sum('fcf'), 'usdm')} of free cash flow, which is ${Math.round((sum('fcf') / sum('ebitda')) * 100)} cents on the dollar.`);
   },
-  say: 'I start from EBITDA and take off depreciation to get EBIT, because that is what is taxed. I take taxes on EBIT, add the depreciation back, and then subtract capital spending and the increase in net working capital. That is unlevered free cash flow. Interest is not in it, because this cash belongs to lenders and shareholders together, and the tax saving from interest is already in the WACC. I would check it against EBITDA to see how much the business has to spend to stay where it is.',
+  say: 'I start from EBITDA and take off depreciation to get EBIT, because that is what is taxed. I take taxes on EBIT, add the depreciation back, and then subtract capital spending and the increase in net working capital. That is unlevered free cash flow. Interest is not in it, because this cash belongs to lenders and shareholders together, and the tax saving from interest is already in the WACC. I would check it against EBITDA to see how much taxes, equipment and growth take out of it.',
 }];
