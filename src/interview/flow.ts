@@ -19,7 +19,7 @@ const say = (as: Said, words: string, want?: string): Line => ({ by: 'them', as,
 
 export const helloLine = (p: Plan, name: string): Line => { const rng = new Rng(p.seed).fork('hello'); return say('hello', `${greet(p.who, name)} ${fill(rng.pick(MANNER[p.who].hello), { minutes: p.minutes })}`); };
 export const askLine = (item: Item): Line => say('ask', `${item.lead} ${item.ask}`);
-export const byeLine = (p: Plan): Line => say('bye', new Rng(p.seed).fork('bye').pick(MANNER[p.who].bye));
+export const byeLine = (p: Plan): Line => say('bye', new Rng(p.seed).fork('bye').pick(p.ground ? MANNER[p.who].byeDay : MANNER[p.who].bye));
 
 const opened = (item: Item, before: Line[] = []): Turn => ({ item, lines: [...before, askLine(item)], score: null, seconds: 0 });
 

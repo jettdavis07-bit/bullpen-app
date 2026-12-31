@@ -327,6 +327,13 @@ describe('rates and the economy', () => {
   it('06: five numbers', () => {
     figures('mkts.macro-06', '500 16', { full: [pct(16 / Math.sqrt(252) / 100)] });
   });
+  it('08: tariffs and strong dollar', () => {
+    const after = 100 * 0.9;
+    figures('mkts.macro-08', '$100m 10%', { short: [$(after)] });
+  });
+  it('rx 06: good company with too much debt vs bad company', () => {
+    figures('mkts.rx-06', '$40m 10% $50m $5m $15m 11 7', { full: [$(50 - 15), `(${$(15 - 5)})`] });
+  });
 });
 
 it('leaves no figure in these answers unchecked', () => {

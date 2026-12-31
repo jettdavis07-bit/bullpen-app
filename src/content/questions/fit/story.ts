@@ -87,4 +87,20 @@ export const questions: Question[] = [
     follow: [{ ask: 'Who got the price changed?', answer: 'My manager. I put the two prices side by side on one page, and she called the supplier.' }, { ask: 'How did you know it was the same filter?', answer: 'The part number matched on both invoices. I also called one of the shops and had someone read me the box.' }],
     options: [{ text: 'Mostly data entry, until I saw two shops overpaying for the same part', correct: true, why: 'The dull half makes the good half believable.' }, { text: 'I supported senior team members across a range of analytical workstreams', why: 'It is the same phrase again, only longer. They will ask a third time.' }, { text: 'I was responsible for the company’s financial analysis', why: 'It is a bigger claim than the one they already doubt.' }, { text: 'Honestly, it was data entry, so there isn’t much to talk about', why: 'It is true and it stops too soon. How much was there, and what did you notice while you did it?' }],
   },
+  {
+    id: 'fit.story-10', skills: ['fit.story', 'fit.markets'], level: 2, asks: 3,
+    ask: 'Tell me about a pitch you made in your student investment fund, and what happened to it.',
+    short: 'In our student fund I pitched a small commercial HVAC service company at $18 a share, with a target of $24. The idea in one sentence was that recurring maintenance contracts were growing faster than new installs, which should lift the multiple. We bought a small stake. Six months later it traded near $22 because two consecutive quarters showed stronger renewal rates. My mistake was underestimating parts inflation, which squeezed margins by a full point in the first quarter. I still track renewals each quarter.',
+    full: 'One student’s version. A student-fund pitch is judged on honesty and follow-through, not just whether the stock went up:\n\n1. **Price then** and **price now**.\n2. **The idea in one sentence.**\n3. **Why you were right or wrong**, backed by what actually happened in the business.\n\nA losing pitch you diagnosed clearly often impresses more than a lucky winner you cannot explain.',
+    points: [{ id: 'prices', text: 'Gives the entry price, idea, and current price.', must: true }, { id: 'thesis', text: 'States the idea cleanly in one sentence.', must: true }, { id: 'lesson', text: 'Explains honestly why it worked or did not.', must: true }],
+    trap: 'Picking a winner and crediting the thesis when the whole market simply rallied.',
+  },
+  {
+    id: 'fit.story-11', skills: ['fit.story'], level: 1, asks: 3,
+    ask: 'Is there anything else I should know about you?',
+    short: 'Never say “no, I am good.” Use it for one useful thing that has not come up yet, or two sentences on why this seat matters to you. For example: “Just one thing. Earlier we talked about modeling, and I did not mention that I built our club’s annual budget sheet from scratch and trained the next treasurer to run it. I enjoy being the person who leaves a clean file behind, and I would be glad to bring that habit to your team.”',
+    full: 'One student’s version. Two good ways to close when this arrives at the end:\n\n- **One missing fact:** a project, job, or skill that fits this firm and was skipped earlier.\n- **A two-sentence close:** thank them, name one specific reason you want this group, and stop.\n\nKeep it under thirty seconds. Repeating your whole resume wastes the last impression.',
+    points: [{ id: 'answer', text: 'Does not brush it off with “no, I am good.”', must: true }, { id: 'one', text: 'Adds one relevant new point or a crisp two-sentence close.', must: true }, { id: 'short', text: 'Keeps it brief.' }],
+    trap: 'Saying “no, we covered everything” or launching into a brand-new three-minute story.',
+  },
 ];

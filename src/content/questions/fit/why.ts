@@ -96,4 +96,20 @@ export const questions: Question[] = [
     trap: 'Denying it. The person asking took the same job.',
     follow: [{ ask: 'What if it paid half as much?', answer: 'I’d have to think harder about rent. I’d still want the first two years, because of what I’d learn in them.' }, { ask: 'What will you do with your first paycheck?', answer: 'Pay my brother back. He covered a month of my rent when my car died.' }],
   },
+  {
+    id: 'fit.why-11', skills: ['fit.why'], level: 1, asks: 4,
+    ask: 'Who at our bank have you talked to, and how did you prepare for today?',
+    short: 'If you spoke with someone, give the name, when you talked, and one thing they told you that is not on the website, then connect it to what you read afterward. Say, an analyst mentioned in October that every intern sits on buyer calls, so I read up on two recent sales and built a one-page model. If you spoke with nobody, say so plainly and list the two or three concrete things you prepared instead. Never invent a name, because people in the same office check.',
+    full: 'One student’s version. This tests honesty and effort:\n\n- **If you spoke to someone:** name, month, one specific takeaway, and what you did with it.\n- **If you did not:** say “I have not spoken with anyone on the team yet” and immediately name what you *did* prepare (recent deals, a sector report, accounting and valuation practice).\n- **Never bluff.** Bankers sit ten feet apart and verify names.',
+    points: [{ id: 'honest', text: 'States truthfully who they spoke with, without inventing names.', must: true }, { id: 'detail', text: 'Shares one concrete takeaway or piece of prep.', must: true }, { id: 'prep', text: 'Lists two or three specific ways they prepared for the interview.' }],
+    trap: 'Claiming you had a great chat with an analyst whose name you cannot recall, or misquoting someone on the team.',
+  },
+  {
+    id: 'fit.why-12', skills: ['fit.why'], level: 2, asks: 3,
+    ask: 'If you had an offer from us and from a bulge bracket, which would you take?',
+    short: 'Be honest about how you would decide. I would weigh three things: the work I would actually do as an analyst, who would train me closely, and which deals fit what I want to learn. At a smaller firm I am closer to the whole process and the client; at a bulge bracket I get broader name recognition and formal training. If this firm is my first choice, say why cleanly. Never promise something you would not actually do.',
+    full: 'One student’s version. They already know you are applying to multiple banks. A fake “I would decline everyone else instantly” sounds rehearsed.\n\n1. Acknowledge both sides fairly.\n2. Name the exact criterion that decides it for you (hands-on deal work, sector focus, team size, city).\n3. Keep your word: if you say you would call them before deciding, do it.',
+    points: [{ id: 'fair', text: 'Speaks fairly about both options.', must: true }, { id: 'criteria', text: 'Gives real criteria tied to the work, training, or clients.', must: true }, { id: 'honest', text: 'Stays honest rather than making an empty promise.' }],
+    trap: 'Bad-mouthing large banks or claiming you did not apply to any.',
+  },
 ];

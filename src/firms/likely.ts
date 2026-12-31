@@ -7,10 +7,12 @@ import type { Meeting } from './ask';
 import type { Kind } from './data';
 
 type Mix = Partial<Record<SkillId, number>>;
+/** The core technical skills most likely to come up in a first round, and their relative weights. */
+export const CLASSIC_WEIGHTS: Mix = { 'acct.link': 8, 'ev.bridge': 7, 'val.methods': 7, 'dcf.fcf': 6, 'acct.wc': 4, 'dcf.wacc': 4, 'ev.moves': 4, 'val.multiples': 3 };
 /** A call is about the person. An interview adds the technical questions that come up in nearly every first round. */
 const MIX: Record<Meeting, Mix> = {
   call: { 'fit.story': 10, 'fit.why': 9, 'fit.deals': 5, 'desk.role': 4, 'fit.markets': 2, 'mkts.macro': 2 },
-  interview: { 'fit.story': 10, 'fit.why': 9, 'fit.behav': 6, 'fit.deals': 4, 'acct.link': 8, 'ev.bridge': 7, 'val.methods': 7, 'dcf.fcf': 6, 'acct.wc': 4, 'dcf.wacc': 4, 'ev.moves': 4, 'val.multiples': 3 },
+  interview: { 'fit.story': 10, 'fit.why': 9, 'fit.behav': 6, 'fit.deals': 4, ...CLASSIC_WEIGHTS },
 };
 const EXTRA: Partial<Record<Kind, Mix>> = {
   energy: { 'energy.nav': 7, 'energy.basics': 6, 'energy.metrics': 5, 'energy.reserves': 4 }, credit: { 'mkts.rx': 7, 'mkts.credit': 6, 'acct.debt': 4 }, fund: { 'lbo.basics': 8, 'lbo.returns': 6, 'lbo.value': 4 },

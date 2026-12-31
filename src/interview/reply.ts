@@ -72,7 +72,7 @@ ${data(points, false, 'their question')}`;
   const check = a.figures?.length ? `\nOur own check of their numbers: ${a.figures.map((f, i) => { const want = item.figures?.[i]; return `${want?.label ?? 'the answer'} is ${want?.shown ?? 'known'}. ${f.right ? 'They got it right.' : f.got ? `They said ${f.got}, which is wrong.${f.note ? ` ${f.note}` : ''}` : 'They did not give it.'}`; }).join(' ')} Trust this check.` : '';
   const list = item.follow.filter((f) => !a.before.some((l) => l.by === 'them' && l.text.includes(f.ask)));
   const follow = a.more
-    ? `You may end with one short follow-up question if it is worth asking. ${list.length ? `Good ones:\n${list.map((f, i) => `${i + 1}. ${f.ask} (answer: ${f.answer})`).join('\n')}\nOr ask` : 'Ask'} about something they really just said. If the answer was complete, or clearly beyond them, do not ask anything.`
+    ? `You may end with one short follow-up question if it is worth asking. ${list.length ? `Good ones:\n${list.map((f, i) => `${i + 1}. ${f.ask} (answer: ${f.answer})`).join('\n')}\nOr ask` : 'Ask'} about something they really just said. If the answer was clearly beyond them, do not ask anything.${a.who !== 'theo' && a.item.slot === 'tech' ? ' If it was complete and right, you may once push back ("Are you sure?" or "That is the book answer. What do you think?") and mark whether they hold it.' : ' If the answer was complete, do not ask anything.'}`
     : 'Do not ask a question this time.';
   return `${head}
 

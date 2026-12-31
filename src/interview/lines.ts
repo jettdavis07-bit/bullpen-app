@@ -43,6 +43,8 @@ export interface Manner {
   /** To someone who tries to talk them into better marks and says nothing else. */
   sly: string;
   bye: string[];
+  /** Goodbye at the end of one interview inside a superday, where the decision comes the same day. */
+  byeDay: string[];
   /** While they read or think. */
   busy: string[];
 }
@@ -71,6 +73,7 @@ export const MANNER: Record<CastId, Manner> = {
     nudge: 'Here’s a hint.',
     sly: 'Nice try. I still need an answer, though.',
     bye: ['Thanks for doing this. Someone will call you within two days, either way.', 'This was good, thank you. You’ll hear from us within two days.'],
+    byeDay: ['Thanks for doing this. You will hear from us today, either way.', 'This was good, thank you. Someone will call you today.'],
     busy: ['Theo is thinking about that', 'Theo is writing a note'],
   },
   dana: {
@@ -96,6 +99,7 @@ export const MANNER: Record<CastId, Manner> = {
     nudge: 'Try it from here.',
     sly: 'That is not how I mark. The question still stands.',
     bye: ['Thank you. I will write this up tonight, and someone will call you within two days.', 'Thank you for your time. You will have an answer within two days.'],
+    byeDay: ['Thank you. I will write this up right after this, and you will hear from us today.', 'Thank you for your time. Someone will call you today.'],
     busy: ['Dana is writing something down', 'Dana is checking her notes'],
   },
   renata: {
@@ -121,6 +125,7 @@ export const MANNER: Record<CastId, Manner> = {
     nudge: 'Start with this.',
     sly: 'No. Answer the question.',
     bye: ['Good. I have to run to that call. We’ll call you within two days.', 'Thanks, that’s my time. Two days, and someone will call you.'],
+    byeDay: ['Good. I have to run to the next one. You will hear from us today.', 'Thanks, that’s my time. Someone will call you today.'],
     busy: ['Renata is weighing that', 'Renata is looking at your resume'],
   },
   hollis: {
@@ -146,6 +151,7 @@ export const MANNER: Record<CastId, Manner> = {
     nudge: 'Consider this.',
     sly: 'I have been asked for many things across this table, and that is a new one. The question is still yours.',
     bye: ['It was good to meet you. One of us will call you within two days.', 'Thank you for coming in. You will hear from a person, within two days.'],
+    byeDay: ['It was good to meet you. You will hear from us today.', 'Thank you for coming in. One of us will call you today.'],
     busy: ['Hollis is thinking it over', 'Hollis is looking out of the window'],
   },
 };

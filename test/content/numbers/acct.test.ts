@@ -275,6 +275,17 @@ describe('linking the statements', () => {
     prove('acct.link-10', [net, dep, ppe, debt, 20], [capex, net + dep, cash, debt + net, 20 + cash], { short: [`rose by ${$(ppe)} in a year with ${$(dep)} of depreciation`, `Take off the ${$(capex)} and the ${$(-debt)} of debt it repaid, and cash is down ${$(-cash)}`, `Equity is up ${$(net)} and debt is down ${$(-debt)}`, `PP&E is up ${$(ppe)}, so cash has to be down ${$(-cash)}`, `total assets are up ${$(debt + net)}`, `Cash fell by ${$(-cash)}`, `spent ${$(capex)} on equipment`, `brought in ${$(net + dep)}`], full: [`${ppe} + ${dep} = ${capex}`, `${net} + ${dep} - ${capex} - ${-debt} = ${cash}`], follow: [`operations would be ${$(20 - dep)} higher and capital spending ${$(20 - dep)} higher`, `It has ${$(20 + cash)} left`, `Equity up ${$(net)}, debt down ${$(-debt)}, PP&E up ${$(ppe)}, so cash is down ${$(-cash)}`, `the ${$(capex)} on equipment`] });
     expect([net + dep - ppe + debt, net + dep - capex, net - capex + debt]).toEqual([0, 15, -30]); // the three wrong options
   });
+  it('11: three statements summary', () => {
+    const ni = 20, dep = 5, capex = 10, cfo = ni + dep, cash = cfo - capex, ppe = capex - dep;
+    prove('acct.link-11', [ni, dep, capex], [cfo, cash, ppe], { full: [`Net income is ${$(ni)}`, `Cash from operations is ${$(cfo)}`, `investing is minus ${$(capex)}`, `cash rises ${$(cash)}`, `PP&E is up ${$(ppe)}`, `assets rise ${$(cash + ppe)}`] });
+  });
+  it('12: projecting a balance sheet', () => {
+    const ar1 = 365 / 365 * 30, perDay2 = 438 / 365, ar2 = perDay2 * 30, diff = ar2 - ar1;
+    prove('acct.link-12', [365, 30, 438, 4, 2], [1, ar1, perDay2, ar2, diff], { full: [`${$(1)} a day`, `receivables are ${$(ar1)}`, `(${$(perDay2)} a day)`, `receivables rise to ${$(ar2)}`, `using ${$(diff)} of cash`] });
+  });
+  it('13: debits and credits', () => {
+    prove('acct.link-13', ['$100', 100, 20, 50], [], { short: ['debit cash $100 and credit revenue $100', 'debit cash $100 and credit debt $100'], full: [`Debit cash ${$(100)}, credit debt ${$(100)}`, `Debit wage expense ${$(20)}`], follow: [`Debit inventory ${$(50)}`, `credit accounts payable ${$(50)}`] });
+  });
 });
 
 describe('depreciation and capital spending', () => {

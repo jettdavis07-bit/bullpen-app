@@ -445,6 +445,16 @@ describe('exports and data centers', () => {
     expect(30 * feet / 113, 'more than 4%').toBeGreaterThan(0.04);
     expect(30 * feet / 113).toBeLessThan(0.05);
   });
+  it('basics 09: OPEC and oil and gas transition', () => {
+    figures('energy.basics-09', '');
+  });
+  it('price 07: WTI vs Brent', () => {
+    figures('energy.price-07', '2010 $20');
+  });
+  it('finance 07: Permian acquisition template', () => {
+    const wells = 20_000 * 35_000, left = 1.2e9 - wells, perAcre = left / 15_000;
+    figures('energy.finance-07', '$1.2bn 20,000 15,000 $35,000', { full: [$(wells / 1e6), $(left / 1e6), `$${num(Math.round(perAcre))}`] });
+  });
 });
 
 it('checks the figures in every question', () => {

@@ -46,9 +46,9 @@ export function settle(s: State, how: string): { off: number; days: number } {
   if (s.chosen!.proud) return { off: ask, days: 25 };
   return warm(s) ? { off: just, days: 5 } : { off: just + roundTo((ask - just) * (s.notes.hidden ? 1 : CORNERED), 1), days: 12 };
 }
-function fallThrough(s: State, why: string, days: number): void {
+function fallThrough(s: State, why: string, days: number, reason: 'close' | 'proud' = 'close'): void {
   const x = s.chosen!, y = s.second, ready = warm(s);
-  x.state = 'out'; x.why = why; s.notes.fell = 1;
+  x.state = 'out'; x.why = why; s.notes.fell = reason === 'proud' ? 2 : 1;
   if (!y) { s.over = 'unsold'; s.end = `${x.name} was gone, and there was nobody else to call. ${why}`; return; }
   const { market } = s.spec, b = bidFrom(y, y.last!.worth * (ready ? SECOND_WARM : SECOND_COLD) * (market ? market(s.day) / market(s.notes.bidOn ?? s.day) : 1), true);
   s.notes.bidOn = s.day;
@@ -235,7 +235,7 @@ export const close: Step[] = [
     then: (s, m) => {
       const how = m.picks![0], { off, days } = settle(s, how), { just, ask } = demand(s), x = s.chosen!, ready = warm(s);
       s.notes.asked = ask; s.notes.just = just; s.notes.warm = ready ? 1 : 0;
-      if (x.proud && how === 'hold') { fallThrough(s, 'It had asked for what was true and nothing on top. The answer was no, so it left.', 25); after(s, 'close.retrade:gone', () => [line('renata', 'They said a number, and they meant it. They told us that they were like this. I wrote it down myself.')]); return; }
+      if (x.proud && how === 'hold') { fallThrough(s, 'It had asked for what was true and nothing on top. The answer was no, so it left.', 25, 'proud'); after(s, 'close.retrade:gone', () => [line('renata', 'They said a number, and they meant it. They told us that they were like this. I wrote it down myself.')]); return; }
       if (days) effect(s, 'days', days, () => how === 'hold' ? `${inWords(days, true)} days in which nobody called anybody.` : x.proud ? 'Three days to hear the same number again.' : 'Three days to find the middle.');
       takeOff(s, off);
       if (off) effect(s, 'money', -off, () => `${$(off)} came off the price.`);

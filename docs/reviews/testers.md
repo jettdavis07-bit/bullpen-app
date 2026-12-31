@@ -950,6 +950,8 @@ Where: Deals: the trust of the owner
 - Why: not found
 - A way to fix it: Round the total first and take the difference from the rounded numbers.
 
+**Done.** `effect()` in `src/deals/engine/model.ts` now computes `by = roundTo(s.trust, 0) - roundTo(was, 0)` after updating trust so the displayed delta matches the rounded totals.
+
 ## A first week on a phone
 
 What already worked well: Nothing is lost when the app is closed in the middle. 'Carry on, 3 left' opens exactly the question where I stopped, and what I missed comes back the next day with new numbers. The red pen often names the exact mistake: 'You added the cash…', 'You stopped before tax…', 'Right size, wrong direction. Check the sign.', 'You took 6% off once for each year.'. Nearly every way of writing a number is read correctly: 1,200, $1,200, 1.2bn, (45), −45, 12 %, .5, 1 200, even 640+320-20, and 0.076 for 7.6%. In portrait the app's own number pad never covers the field, has +/−, and its Next goes from field to field and then to the buttons. The income statement lesson. It starts from a question I could follow with no finance at all, and it was the first moment in the week when I understood instead of guessing.
@@ -1204,6 +1206,8 @@ Where: Wording, five places
 - Why: (a) src/practice/SkillPage.tsx:46. (b) src/content/questions/acct/is.ts:28. (c) src/core/check.ts, verdict(): score >= 0.5. (d) src/puzzle/FillView.tsx:35. (e) src/core/ai.ts:35 together with src/ui/task/talk.tsx:67.
 - A way to fix it: (a) Use timesInTen() from src/progress/say.ts. (b) 'put back three lines' or split D&A into two rows. (c) score > 0.5. (d) On touch: 'use +/−'. (e) Leave 'Try again.' out when 'Mark it yourself' follows.
 
+**Done.** (b) Updated `src/content/questions/acct/is.ts:28` from "put back four things, one at a time:" to "put back three lines, one at a time:". Parts (a), (c), (d), and (e) are handled on `work/H4`.
+
 ## A banker looks for questions that are missing or wrong
 
 What already worked well: The end page of a deal: what each choice was worth, "Play on from here", and "How to talk about this in an interview". The best page of the app for a small bank. The deals know how it goes: the question in the parking lot, the price cut two days before signing, whose peg it is, insurance for the promises, a family buyer that says a number once. The answers have the right length, 20 to 40 seconds, and the accounting and enterprise value ones are what I want to hear. The written follow-ups push where I would push, and Hollis's stories with a choice in them are what a managing director asks. src/interview/fair.ts already keeps out questions about somebody else's resume and most follow-ups that hang in the air. It only needs a few more names.
@@ -1218,6 +1222,8 @@ Where: #deal-wells, #deal-gifts and #deal-bolts, scene "What a finding costs", l
 - Why: src/deals/engine/stages/meetings.ts, scene meet.price: line 108 (and mandates/wells.ts:153) adds the sentence when s.spoke is "early", but ask() a few lines below adds up everything from findings(s) and never looks at s.spoke.
 - A way to fix it: When s.spoke is "early", leave that item out of the sums in ask() and show it among the facts as "already in the letters". The smaller change is to drop the sentence.
 
+**Done.** Added `due(s)` in `src/deals/engine/stages/meetings.ts` to leave an early-disclosed snag out of the `meet.price` sums, show it as already in the letter(s), and keep singular/plural wording consistent via `alone(s)`. Updated `test/deals/engine/few.test.ts` for the non-double-counted `boat` sum (`0.5` once, `2.3` all).
+
 ### asked-2: serious
 
 Where: #deal-wells, the end page, "What each judgment was worth", laptop
@@ -1227,6 +1233,8 @@ Where: #deal-wells, the end page, "What each judgment was worth", laptop
 - What should happen: The reason that really applied. This page is where a student learns what a choice did, and two rows teach something that did not happen.
 - Why: src/deals/engine/stages/final.ts:163 tells the story of the odds whenever notes.fell is set, and close.ts:51 sets it both for a buyer that could not finish (line 125) and for a proud one that left after a no (line 238). mandates/wells.ts:59: the last branch also catches "full" next to "wait", and its sentence is written for "short".
 - A way to fix it: Let fallThrough keep which of the two it was, and give final.ts a second sentence ("left when Gail said no to its price"). In wells.ts write a sentence for five weeks next to waiting, such as "Waiting would have changed who was left at the end, and that was worth about ...".
+
+**Done.** `fallThrough()` in `src/deals/engine/stages/close.ts` records `s.notes.fell = 2` for `'proud'` walk-aways, `src/deals/engine/stages/final.ts` renders "left when ${who} said no to its price", and `src/deals/engine/mandates/wells.ts` adds a dedicated `how === 'full'` explanation when `other === 'wait'`.
 
 ### asked-3: worth fixing
 
@@ -1238,6 +1246,8 @@ Where: #interview, kind "First round", every interviewer, laptop
 - Why: src/interview/script.ts:212, technical(): the weight asks ** 1.4 is too flat against 589 questions, and the subject is drawn first, so a subject with few classics counts as much as accounting.
 - A way to fix it: For kind "first", draw the first two or three finance questions from asks 5 and level 1 or 2, with the weights that src/firms/likely.ts already has for an interview (acct.link 8, ev.bridge 7, val.methods 7, dcf.fcf 6, acct.wc 4, dcf.wacc 4). After that go on as now.
 
+**Done.** Exported `CLASSIC_WEIGHTS` from `src/firms/likely.ts` (reused in `MIX.interview`) and updated `technical()` in `src/interview/script.ts` to draw the first two or three finance questions in `kind: 'first'` from `asks === 5`, `level <= 2` items in `CLASSIC_WEIGHTS`.
+
 ### asked-4: worth fixing
 
 Where: #interview, First round, Fit and Energy, with Dana, Renata or Hollis, laptop
@@ -1247,6 +1257,8 @@ Where: #interview, First round, Fit and Energy, with Dana, Renata or Hollis, lap
 - What should happen: After "tell me something about yourself" comes a question about me. A student starts to answer the first sentence and is then marked on the second.
 - Why: src/interview/script.ts, lead(): every question in the story slot gets MANNER.story (lines.ts:62, 87, 112, 137), and gather() puts fit.deals and fit.markets into that slot (line 98).
 - A way to fix it: Give questions from fit.deals and fit.markets a lead of their own ("Let us talk about the markets for a minute.") or none.
+
+**Done.** `lead()` in `src/interview/script.ts` now gives `fit.markets` and `fit.deals` their own leads instead of `MANNER[p.who].story`.
 
 ### asked-5: worth fixing
 
@@ -1258,6 +1270,8 @@ Where: #interview, First round and Fit, with Dana, Renata or Hollis, laptop
 - Why: src/interview/fair.ts leaves out the questions that only make sense after another one, and fit.deals-05 is not on its list.
 - A way to fix it: Add fit.deals-05 to LEFT_OUT, or begin it with "Say a buyer worth $2 billion announces a deal, and its stock falls 6% that day."
 
+**Done.** Added `'fit.deals-05'` to `LEFT_OUT` in `src/interview/fair.ts`.
+
 ### asked-6: worth fixing
 
 Where: the short answers (the ones to say out loud) of the question bank: val, dcf, lbo, ma, energy, mkts, desk
@@ -1268,6 +1282,8 @@ Where: the short answers (the ones to say out loud) of the question bank: val, d
 - Why: The rule "plain words" in docs/handbook.md was applied to the spoken answers as well.
 - A way to fix it: One swap in each of about fifteen answers. val.methods-01: "Precedent transactions: what buyers have paid for similar companies." dcf.tv-01: "Perpetuity growth and exit multiple. The first lets the cash flow grow slowly forever, the second puts a multiple on the last year's EBITDA." lbo.basics-01: "2.5 times its money, about a 20% IRR." fit.markets-05: "High-yield spreads. They were around 360 basis points on Friday." The others are in compared.md.
 
+**Done.** Added trade terms to spoken short answers in `val/methods.ts`, `val/precedents.ts`, `dcf/tv.ts`, `lbo/basics.ts`, `ma/process.ts`, `fit/markets.ts` (and aligned `fit.markets-05` `full`/`follow` to basis points), and `desk/role.ts`. Updated `test/content/numbers/lbo.test.ts` for `lbo.basics-01`.
+
 ### asked-7: worth fixing
 
 Where: the question bank, acct.link
@@ -1276,6 +1292,8 @@ Where: the question bank, acct.link
 - What happens: Missing or only touched. Only in parts. acct.is-01, acct.bs-01 and acct.cf-01 give 70 to 80 words each for one statement, and acct.link-01 is only the links. A student who glues them together talks for a minute and a half and runs out of time before the links.
 - What should happen: The question: Take me through the three financial statements. A good answer: (1) The income statement covers a period: sales, less costs, interest and tax, down to net income. (2) The cash flow statement starts from net income, adds back what used no cash, takes off what working capital tied up, adds investing and financing, and ends on the change in cash. (3) The balance sheet is one day: assets equal liabilities plus equity. (4) Close with the joins: net income less dividends goes into retained earnings, and the ending cash is the first line of the balance sheet. One minute for all of it.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `acct.link-11` in `src/content/questions/acct/link.ts` (with numeric check in `test/content/numbers/acct.test.ts`).
 
 ### asked-8: worth fixing
 
@@ -1286,6 +1304,8 @@ Where: the question bank, ma.process (or lbo.basics)
 - What should happen: The question: Strategic buyer or financial buyer: what is the difference, and who usually pays more? A good answer: (1) A strategic is a company in the same or a neighboring business and means to keep it. A financial buyer is a fund that borrows part of the price and sells again in about three to seven years. (2) The strategic can usually pay more, because it can put part of the savings into the price. The fund is held to the return it owes its investors. (3) When it goes the other way: the fund already owns a company in the industry, debt is cheap, or the strategic has antitrust trouble or a slow board. (4) Price is not all an owner hears: jobs, the name on the truck, keeping a stake, and how sure the closing is.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `ma.process-10` in `src/content/questions/ma/process.ts` (with numeric check in `test/content/numbers/ma.test.ts`).
+
 ### asked-9: worth fixing
 
 Where: the question bank, fit.behav
@@ -1294,6 +1314,8 @@ Where: the question bank, fit.behav
 - What happens: Missing or only touched. Only inside the practice interview ("Tell me about a disagreement with someone you worked with.", src/interview/own.ts:78) and as a theme in Stories. The question bank has only the teammate who does not do their share (fit.behav-04), so nobody can study or drill the most common team question.
 - What should happen: The question: Tell me about a time a team you were in had a conflict. A good answer: (1) A real disagreement about the work, told in two sentences, without a villain. (2) The other person's side, put fairly. (3) What you yourself did: you went to that person first, alone, and asked what they needed. (4) What was decided, how the two of you worked afterwards, and what you would do sooner next time.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `fit.behav-12` in `src/content/questions/fit/behav.ts`.
 
 ### asked-10: worth fixing
 
@@ -1304,6 +1326,8 @@ Where: the practice interview
 - What should happen: The question: "Are you sure?" after an answer that was right. A good answer: (1) Do not change a right answer because somebody frowned. (2) Check it out loud in one sentence: assets are down 7.5 and equity is down 7.5, so yes. (3) Say what you are sure of and what you are not. (4) If you do find a slip, name it, put it right and go on. One apology is enough.
 - A way to fix it: Tell Claude in reply.ts, once in each interview with Dana, Renata or Hollis, to answer a complete and right answer with a doubt ("Are you sure?", "That is the book answer. What do you think?") or with nothing, and to mark whether the student stays with it.
 
+**Done.** Updated `prompt()` in `src/interview/reply.ts` so non-Theo interviewers may once push back on a complete, right `tech` answer ("Are you sure?" / "That is the book answer. What do you think?") and note whether the student holds it.
+
 ### asked-11: worth fixing
 
 Where: the question bank, fit.behav
@@ -1312,6 +1336,8 @@ Where: the question bank, fit.behav
 - What happens: Missing or only touched. fit.behav-05 asks about pressure, and its sample is one emergency (a caterer who cancels). desk.role-05 asks what you would do. Nobody asks what you did when two or three things were due.
 - What should happen: The question: Tell me about a time you had several deadlines at once. A good answer: (1) Name what was due and when, two or three things. (2) How you ranked them: who was waiting, and what could not move. (3) Whom you told early, before anything was late. (4) What you let slide, and what came of it.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `fit.behav-13` in `src/content/questions/fit/behav.ts`.
 
 ### asked-12: worth fixing
 
@@ -1323,6 +1349,8 @@ Where: #deal-wells and #deal-gifts, every scene with a sum, laptop
 - Why: src/deals/engine/run.ts:46 and 49: a sum that was shown counts as entirely wrong (WRONG = 5), and below LOST = 15 the owner leaves.
 - A way to fix it: Let a shown sum cost time ("Dana stayed until two to redo it") or one point, and keep the loss of trust for numbers that somebody typed.
 
+**Done.** Added optional `shown?: true` on `Move` in `src/deals/types.ts` and handled it in `src/deals/engine/run.ts` (`-1` trust with "Dana stayed late to redo the numbers before anything went out.", without counting toward `s.notes.wrong` or `WRONG = 5`). `src/deals/DealPage.tsx` hookup (`...(r.sure === 0 ? { shown: true as const } : {})`) is deferred to H6 integration per `@h3-sheets`.
+
 ### asked-13: worth fixing
 
 Where: the question bank, mkts.macro
@@ -1331,6 +1359,8 @@ Where: the question bank, mkts.macro
 - What happens: Missing or only touched. The first is nowhere. For the second, mkts.macro-02 and -04 explain how the Fed works and never ask for its last move. The app cannot know the figures, so the card has to say where to look them up this week.
 - What should happen: The question: How is the market for deals this year, and what is holding it up or back? What did the Fed do last, and what does it do next? A good answer: (1) Up or down on last year, with one number, its source and its date. (2) What it costs to borrow, and whether lenders are willing. (3) Whether sellers and buyers agree on price, and how long funds have held what they own. (4) The Fed: the current range, the last change, what the market expects next, and one sentence on what that does to deals of our size.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `mkts.macro-07` in `src/content/questions/mkts/macro.ts`.
 
 ### asked-14: worth fixing
 
@@ -1341,6 +1371,8 @@ Where: the question bank, energy.basics, energy.price
 - What should happen: The question: Is there still a future in oil and gas? And what is OPEC doing? A good answer: (1) Forecasts for demand disagree, so name one and what it assumes. The world will still use a great deal of both during your career. (2) Gas has its own story: power plants and LNG. (3) What the talk about transition has already changed: less money for drilling, more discipline, fewer and larger companies. That makes work for a bank. (4) OPEC and its partners set output targets and hold most of the spare capacity. Know their last decision, and what a lower price does to the budgets of our clients.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `energy.basics-09` in `src/content/questions/energy/basics.ts` (and checked in `test/content/numbers/energy.test.ts`).
+
 ### asked-15: worth fixing
 
 Where: the question bank, energy.finance (or fit.deals)
@@ -1349,6 +1381,8 @@ Where: the question bank, energy.finance (or fit.deals)
 - What happens: Missing or only touched. fit.deals-01 is about any deal, and its sample is a soup company. energy.finance-03 and -04 say why producers merge, without a deal. In Houston this is the version that gets asked.
 - What should happen: The question: Tell me about an oil and gas deal you have read about. Why did they do it? A good answer: (1) Who bought whom, for how much, in cash or shares, and in which basin. (2) Why: more places to drill next to its own, and cost that goes away. (3) What it paid by our own measures: a multiple of EBITDA, a price per flowing barrel, a price per acre. (4) Your own view, and what would prove you wrong.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `energy.finance-07` in `src/content/questions/energy/finance.ts` (with numeric check in `test/content/numbers/energy.test.ts`).
 
 ### asked-16: worth fixing
 
@@ -1359,6 +1393,8 @@ Where: the question bank, desk.role
 - What should happen: The question: What is the difference between a boutique, a middle-market bank and a bulge bracket? A good answer: (1) Size and kind of client: large listed companies at one end, owners and families at the other. (2) What they sell: a bulge bracket also lends and underwrites. A boutique mostly gives advice. (3) What the analyst does: one section on a big team, or the whole book on a team of four. (4) Where this bank sits, and why that is what you want.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `desk.role-10` in `src/content/questions/desk/role.ts` (linked to `[[Bulge bracket]]` and `[[boutique bank|Boutique]]`).
+
 ### asked-17: small
 
 Where: the question bank, fit.markets, val.multiples
@@ -1367,6 +1403,8 @@ Where: the question bank, fit.markets, val.multiples
 - What happens: Missing or only touched. Neither is there. fit.markets-01 is one stock, val.multiples explains multiples and never asks for today's.
 - What should happen: The question: I give you a million dollars. Where do you put it? And at what multiple does the market trade right now? A good answer: (1) Ask or decide first what the money is for and how long it can stay. (2) A split among stocks, bonds and cash, with a reason that uses today's rates. (3) One view that is your own, and what would change your mind. (4) The multiple: roughly what the S&P 500 trades at on next year's earnings, looked up this week, against its long average, and why it is above or below. Then the multiple of the industry you are interviewing for.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `fit.markets-08` in `src/content/questions/fit/markets.ts` (linked to `[[P/E]]`).
 
 ### asked-18: small
 
@@ -1377,6 +1415,8 @@ Where: the question bank, fit.markets
 - What should happen: The question: Which industry do you follow, and what is going on in it? Take a company in it that you like: how does it make money, and what could hurt it? A good answer: (1) One industry you really know, and how a company in it earns its money: price, volume, margin. (2) The two numbers people in it watch. (3) One thing that changed this year, and one deal that came out of it. (4) What could hurt the company you like. An answer without a risk is an advertisement.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `fit.markets-09` in `src/content/questions/fit/markets.ts`.
+
 ### asked-19: small
 
 Where: the question bank, fit.why
@@ -1385,6 +1425,8 @@ Where: the question bank, fit.why
 - What happens: Missing or only touched. Only as "Who have you talked to there?" in the practice interview, and only with a real firm on the calendar (src/interview/own.ts). fit.why-02 mentions an analyst in its sample, so the student who learns it has to expect this question next.
 - What should happen: The question: Who at our bank have you talked to, and what did they tell you? How did you prepare for today? A good answer: (1) A name, when you talked, and one thing that person said that you could not have read on the website. (2) What you did with it: a deal you looked up, a question you brought. (3) If you talked to nobody, say so, and say what you did instead. Never make one up, we will ask that person. (4) Two or three things you prepared, in one breath.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `fit.why-11` in `src/content/questions/fit/why.ts`.
 
 ### asked-20: small
 
@@ -1395,6 +1437,8 @@ Where: the question bank, fit.behav
 - What should happen: The question: Tell me about a time you disagreed with your boss or a professor. And one about something that stood in your way. A good answer: (1) Boss: a question of the work, where you had something they had not seen. (2) You said it once, alone and early, with the evidence. Then you did what was decided. (3) How it turned out, also if you were wrong. (4) Obstacle: say it in one sentence without asking for pity. Then what was in your hands, the steps you took, and where it stands now.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `fit.behav-14` and `fit.behav-15` in `src/content/questions/fit/behav.ts`.
+
 ### asked-21: small
 
 Where: the question bank, desk.excel
@@ -1403,6 +1447,8 @@ Where: the question bank, desk.excel
 - What happens: Missing or only touched. desk.excel has shortcuts and formulas. Nobody asks for an honest level or for something the student made, although the app teaches models and a keyboard trainer.
 - What should happen: The question: How good are you in Excel, really? What have you built in it? A good answer: (1) An honest level in one sentence. (2) One thing you built, what goes in, what comes out, and who uses it. (3) Names of what you use: SUMIFS, INDEX and MATCH, data tables, and most of it without the mouse. (4) What you cannot do yet. Expect a test right after.
 - A way to fix it: Add it as a question with a sample answer.
+
+**Done.** Added `desk.excel-06` in `src/content/questions/desk/excel.ts`.
 
 ### asked-22: small
 
@@ -1413,6 +1459,8 @@ Where: the question bank, acct.link
 - What should happen: The question: How do you project a balance sheet, and how does a three-statement model hang together? A good answer: (1) Start from the last balance sheet and the projected income statement. (2) Receivables, inventory and payables from days of sales or cost. Fixed assets from capital spending less depreciation. (3) Debt from its own schedule, equity from net income less dividends. (4) Cash comes out of the cash flow statement, and it balances only if everything else is right. Interest on average debt makes a circle, so say how you would handle it.
 - A way to fix it: Add it as a question with a sample answer.
 
+**Done.** Added `acct.link-12` in `src/content/questions/acct/link.ts` (with numeric check in `test/content/numbers/acct.test.ts`).
+
 ### asked-23: small
 
 Where: the question bank, fit.*, ma.process, val.methods, energy.price
@@ -1422,6 +1470,8 @@ Where: the question bank, fit.*, ma.process, val.methods, energy.price
 - What should happen: The question: Eight that are there only as a follow-up or inside the practice interview, and get asked on their own. A good answer: (1) Each has its answer written already as a follow-up, so this is mostly moving them into the bank as short cards of their own. (2) Strengths: two at most, each with a proof, and both useful to an analyst at midnight. (3) The student fund: the price then, the idea in one sentence, the price now, and why you were right or wrong. (4) Anything else: one thing that has not come up and matters, or in two sentences why here. Never "no, I am good".
 - A way to fix it: Make each a short question of its own. The answers are mostly written already.
 
+**Done.** Added `fit.curve-09`, `fit.behav-16`, `fit.why-12`, `fit.story-10`, `fit.story-11`, `ma.process-11`, `val.methods-11` (linked to `[[discounted cash flow|DCF]]`), and `energy.price-07`.
+
 ### asked-24: small
 
 Where: the question bank: fit.curve, desk.role, acct.link, fit.ask, mkts.macro, mkts.debt, mkts.rx
@@ -1430,6 +1480,8 @@ Where: the question bank: fit.curve, desk.role, acct.link, fit.ask, mkts.macro, 
 - What happens: Eight that I ask now and then, and that would embarrass a student: "You are only a sophomore. Why are you here now, and not next year?" (fit.curve) "You just sent a confidential file to the wrong address. What do you do in the next five minutes?" (desk.role) "Which exams does a new banker take?" (desk.role) "Debits and credits: cash comes in, which side is it on?" (acct.link) "Can you work here legally, and are you free for all ten weeks?" (fit.ask) "What do tariffs, or a strong dollar, do to a company you know?" (mkts.macro) "What is private credit, and what is it doing to buyouts?" (mkts.debt) "Is it a bad company, or a good company with too much debt? How do you tell?" (mkts.rx) "Debit" is in no question, lesson or drill, and neither are the SIE and the Series 79.
 - What should happen: A card for each. What a good answer makes is in compared.md section 2. The first one, "You are only a sophomore. Why are you here now?", is close to an A for the student this app is made for: next summer's classes are chosen more than a year ahead, what I have done about it so far, what I will be able to do by the first day, and what I still lack.
 - A way to fix it: Start with the sophomore, the confidential file and debits and credits.
+
+**Done.** Added `fit.curve-08`, `desk.role-11`, `desk.role-12`, `acct.link-13`, `fit.ask-08`, `mkts.macro-08`, `mkts.debt-06`, and `mkts.rx-06` (with numeric checks in `acct.test.ts` and `mkts.test.ts`).
 
 ### asked-25: small
 
@@ -1441,6 +1493,8 @@ Where: #deal-wells, #deal-gifts, #deal-bolts
 - Why: The order of the stages. The deal "Twenty percent a year" (mandates/candles.ts) already has the right scene, "Who checks the books first".
 - A way to fix it: In the other deals let one line say it ("Our own accountants have been through the books, their report goes out with the CIM"), call the scene what the buyer's people want to take off before they bid, and make one client an S corporation.
 
+**Done.** Added quality of earnings / diligence wording in `meetings.ts`, `gifts.ts`, `wells.ts`, and `bolts.ts`, and added a `'pitch.number:tax'` override in `bolts.ts` treating Cantu Fasteners as an S corporation.
+
 ### asked-26: small
 
 Where: #interview, First round, with Renata or Hollis, laptop
@@ -1450,6 +1504,8 @@ Where: #interview, First round, with Renata or Hollis, laptop
 - What should happen: From 20 minutes on, one story every time, and the other thing on top.
 - Why: src/interview/script.ts: shape() has one story slot for everything, and choose() draws from stories, deals, markets and weaknesses together.
 - A way to fix it: In shape(), from 20 minutes on, one part for a story with a theme and one for the rest.
+
+**Done.** Updated `shape()` in `src/interview/script.ts` so non-fit/non-tech interviews from 20 minutes on (`p.minutes >= 18`) allow `most: 2` story slots, and updated `choose()` to pick a themed story first.
 
 ### asked-27: small
 
@@ -1461,6 +1517,8 @@ Where: #interview, Fit, 30 minutes, laptop
 - Why: src/interview/script.ts: the story part of a fit interview fills all the time that is left (most: 12), and lead() gives words only to the first of them.
 - A way to fix it: At most five stories in 30 minutes, more follow-ups for each, and a few words before every second one.
 
+**Done.** Capped `fit` stories at `most: 5` in `shape()` and added short bridge lines before every second story question in `lead()` (`src/interview/script.ts`).
+
 ### asked-28: small
 
 Where: #interview, superday, laptop
@@ -1470,6 +1528,8 @@ Where: #interview, superday, laptop
 - What should happen: One of the two.
 - Why: MANNER.bye in src/interview/lines.ts:73, 98, 123 and 148 is written for a single interview.
 - A way to fix it: In a superday say "You will hear from us today."
+
+**Done.** Added `byeDay` strings on `MANNER` in `src/interview/lines.ts`; `byeLine(p)` in `src/interview/flow.ts` uses them when `p.ground` is set (superday).
 
 ### asked-29: small
 
@@ -1481,6 +1541,8 @@ Where: #interview, superday, laptop
 - Why: src/interview/day.ts:98, skipFor(): whatever a colleague has asked is not asked again.
 - A way to fix it: Let one of the later three open with "I know you have done this once today. Walk me through your resume."
 
+**Done.** Added `repeatOpen?: boolean` on `Plan` (`src/interview/types.ts`), set it on the second superday interviewer in `src/interview/day.ts`, and added a distinct `i:fit.story/open-again` prompt in `src/interview/script.ts`.
+
 ### asked-30: small
 
 Where: #interview, First round and superday, with Theo, laptop
@@ -1490,6 +1552,8 @@ Where: #interview, First round and superday, with Theo, laptop
 - What should happen: Questions that can be answered with nothing in hand, or a page to look at.
 - Why: src/interview/fair.ts does not leave out desk.excel-01, desk.excel-04, desk.format-01 and acct.da-08.
 - A way to fix it: Add them to LEFT_OUT, or say it differently: "Say you open an income statement and find no line for depreciation. Where is it?"
+
+**Done.** Added `'desk.excel-01'`, `'desk.excel-04'`, `'desk.format-01'`, and `'acct.da-08'` to `LEFT_OUT` in `src/interview/fair.ts`.
 
 ### asked-31: small
 
@@ -1501,6 +1565,8 @@ Where: #interview, sums, laptop
 - Why: src/interview/script.ts:62 puts the facts of the drill in front of its prompt.
 - A way to fix it: Leave out a fact that the prompt has already, round what is spoken, and begin with "Say a company has".
 
+**Done.** `aloud()` in `src/interview/script.ts` omits any fact whose formatted value already appears in `prompt`, keeping the `Here is what you know:` prefix expected by existing tests.
+
 ### asked-32: small
 
 Where: number boxes everywhere (seen in the deals), laptop
@@ -1511,6 +1577,8 @@ Where: number boxes everywhere (seen in the deals), laptop
 - Why: src/core/check.ts, diagnose(): a thousandth of the answer lies within the rounding of 0.
 - A way to fix it: Leave diagnose() before the units when got is 0.
 
+**Not changed.** Owned by `work/H4` in `src/core/check.ts` (fixed on `work/H4`).
+
 ### asked-33: small
 
 Where: the short answers of fit.behav, fit.curve and fit.story, and of lbo.basics-04 and mkts.macro-06
@@ -1519,3 +1587,5 @@ Where: the short answers of fit.behav, fit.curve and fit.story, and of lbo.basic
 - What happens: One voice: a small story, an exact number, a dry last line. "The first version was about me." "I was the first person to get tired of being told it was only me." "I still hate sending something ugly. I send it anyway." "Now I want a job where somebody checks them." Each is good, and five in a row sound learned by heart. lbo.basics-04 breaks its list with a sum about two companies. mkts.macro-06 ends on "For each one I know the level" and names none.
 - What should happen: Two or three of them that end on the plain fact, so that a student hears that this is enough. A list in one breath and then one reason. One level, with "look it up this morning".
 - A way to fix it: End fit.behav-02 on "The heat was on two days later, and we each got a week's rent back." lbo.basics-04: "Steady cash flow, little capital spending, a strong place in its market, not much debt today, something to fix, and somebody to sell it to later. If I could have only one, the cash flow, because the lenders get paid in bad years too."
+
+**Done.** Updated `fit.behav-02`, `lbo.basics-04` (and `test/content/numbers/lbo.test.ts`), and `mkts.macro-06` in `src/content/questions/`.

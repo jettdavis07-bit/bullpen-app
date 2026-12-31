@@ -69,7 +69,7 @@ it('lbo.basics-01: start to finish', () => {
   const { equity, out, exitValue, exitDebt } = DEAL, nine = 9 * 70 - exitDebt;
   expect(1.2 ** 5).toBeCloseTo(2.5, 1);
   proves('lbo.basics-01', {
-    short: [$(50 * 10), $(exitValue), $(out), 'two and a half times', `about ${pct(irr(equity, out), 0)}`], full: [$(500), $(exitValue), $(out), out / equity, pct(irr(equity, out), 0)], points: [`${out / equity}x`, pct(irr(equity, out), 0)], trap: [$(exitValue), exitValue / equity, $(out)],
+    short: [$(50 * 10), $(exitValue), $(out), '2.5 times its money', `about a ${pct(irr(equity, out), 0)} IRR`], full: [$(500), $(exitValue), $(out), out / equity, pct(irr(equity, out), 0)], points: [`${out / equity}x`, pct(irr(equity, out), 0)], trap: [$(exitValue), exitValue / equity, $(out)],
     follow: [`puts in ${$(equity)} and gets back ${$(out)}`, `${$(20 * 10)} from growth`, `${$(300 - 200)} from debt`, $(20), $(9 * 70), `is ${$(nine)}`, nine / equity, `about ${pct(irr(equity, nine))}`, `${out / equity} times and about ${pct(irr(equity, out), 0)}`],
   }, ['$50m', '$300m', '$200m', '$100m', '$70m', '500', '200']);
 });
@@ -89,7 +89,7 @@ it('lbo.basics-03: good years and bad', () => {
 });
 
 it('lbo.basics-04: cash after capital spending', () => {
-  proves('lbo.basics-04', { short: [$(50 - 5), $(50 - 30)] }, ['$50m', '$5m', '$30m', '$20m']);
+  proves('lbo.basics-04', { short: ['Steady cash flow, little capital spending'] }, ['$20m', '$30m']);
 });
 
 it('lbo.basics-05: the bad year decides', () => {

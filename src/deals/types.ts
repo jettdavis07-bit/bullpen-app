@@ -77,6 +77,8 @@ export interface Move {
   values?: Record<string, number>;
   /** For a task: how much of it was right the first time, from 0 to 1. */
   score?: number;
+  /** For a task: asked to be shown without trying an answer. */
+  shown?: true;
 }
 
 export type EffectKind = 'trust' | 'days' | 'money' | 'secret' | 'buyer';
