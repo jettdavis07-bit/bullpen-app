@@ -3,7 +3,7 @@ import { kit } from '~/core/app';
 import type { Json } from '~/core/store';
 
 export interface Story { id: string; title: string; /** The first line or so. */ line: string; /** What it shows: "leadership", "a mistake". */ shows: string[] }
-const shelf = kit.shelf<Record<string, Json>>('stories');
+const shelf = kit.parts<Record<string, Json>>('stories');
 export const storiesSource = { get: shelf.get, on: shelf.on };
 const pitch = kit.record<{ story: string[] }>('pitch', { story: [] });
 export const pitchSource = { get: pitch.get, on: pitch.on };

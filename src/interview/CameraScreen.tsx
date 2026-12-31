@@ -63,6 +63,11 @@ function useEye(): Eye {
         // No microphone is no reason to go without a picture.
         const s = await media.getUserMedia({ video: true, audio: true }).catch((e: { name?: string }) => { if (e?.name === 'NotFoundError') return media.getUserMedia({ video: true }); throw e; });
         now.current = s; set(s);
+        for (const track of s.getTracks()) track.addEventListener('ended', () => {
+          if (now.current !== s) return;
+          off();
+          tell('Recording stopped. The camera or microphone disconnected. You can finish without the recording.');
+        }, { once: true });
         return true;
       } catch (e) { tell(TROUBLE[troubleOf(e)]); return false; } finally { wait(false); }
     },
@@ -167,6 +172,7 @@ function Ask({ run, eye }: { run: CameraRun; eye: Eye }) {
   return (
     <div class={`cam-in cam-ask${eye.stream ? '' : ' alone'}`}>
       <div class="cam-words">
+        {eye.problem && <p class="cam-note" role="alert">{eye.problem}</p>}
         <div class={`cam-count${!thinking && secs <= 10 ? ' soon' : ''}`}>
           <strong aria-hidden="true">{clock(secs)}</strong><span>{thinking ? 'to think' : 'to answer'}</span>
           <div class="cam-bar" aria-hidden="true"><i style={{ inlineSize: `${(secs / of) * 100}%` }} /></div>

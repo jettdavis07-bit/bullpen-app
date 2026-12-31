@@ -63,7 +63,7 @@ export const ear: Watch & { get(): MicState; start(onWords: (words: string) => v
     if (!dict) return Promise.resolve(false);
     speaker.stop();
     sink = onWords;
-    tell({ problem: '' });
+    tell({ problem: '', state: 'starting' });
     return dict.start().then(() => true, (e: { code?: string }) => {
       const code = e?.code;
       if (code === 'unavailable') { dict = null; tell({ can: false }); }
@@ -88,7 +88,11 @@ export function findVoice(): void {
     dict = d;
     d.onPartial(({ text: g }) => tell({ guess: g }));
     d.onFinal(({ text: w }) => { tell({ guess: '' }); sink?.(w); });
-    d.onState(({ state }) => tell({ state, ...(state === 'idle' ? { guess: '' } : {}) }));
+    d.onState(({ state }) => {
+      const unfinished = state === 'idle' && mic.guess.trim();
+      if (unfinished) sink?.(unfinished);
+      tell({ state, ...(state === 'idle' ? { guess: '' } : {}), ...(unfinished ? { problem: 'Listening stopped. Check the last few words.' } : {}) });
+    });
     tell({ can: true });
   });
 }

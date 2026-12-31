@@ -22,9 +22,10 @@ export function ModelPage() {
 
 /** Holds the sheet that is on the table, and swaps it for a new one when they start again. */
 function Table({ first }: { first: Work }) {
-  const [work, open] = useState(first);
+  const [{ work, version }, show] = useState({ work: first, version: 0 });
+  const open = (work: Work) => show(s => ({ work, version: s.version + 1 }));
   useEffect(() => { if (first.renewed) toast('This model has been improved since you started it, so it begins again with new numbers.'); }, []);
-  return <One key={work.kept.seed} work={work} open={open} />;
+  return <One key={version} work={work} open={open} />;
 }
 function One({ work, open }: { work: Work; open(w: Work): void }) {
   const desk = useDesk(work, open), { kind } = work.task;

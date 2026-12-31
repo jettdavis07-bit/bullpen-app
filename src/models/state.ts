@@ -1,5 +1,5 @@
 /** Somebody's work on the models: the sheets themselves, and what finishing one counts for. The list and how they stand with it are in `shelf.ts`. */
-import { award, finish, kit, remember } from '~/core/app';
+import { award, finish, kit, remember, store } from '~/core/app';
 import { plain } from '~/core/fmt';
 import type { ModelRun, ModelTask } from '~/core/model';
 import { hash, newSeed, Rng } from '~/core/rng';
@@ -12,7 +12,7 @@ export * from './shelf';
 const books = kit.drawer<BookData>('books');
 
 /** One model on the table: what it should become, what is in it now, and how it got there. */
-export interface Work { task: ModelTask; run: ModelRun; key: Book; book: Book; kept: Kept; /** The numbers or the layout have changed since it was started, so it begins again. */ renewed: boolean }
+export interface Work { revision?: ReturnType<typeof store.watchCell>; task: ModelTask; run: ModelRun; key: Book; book: Book; kept: Kept; /** The numbers or the layout have changed since it was started, so it begins again. */ renewed: boolean }
 
 const made = (task: ModelTask, seed: number): ModelRun => task.make(new Rng(`${task.id}|${seed}`));
 const printOf = (run: ModelRun): string => hash(JSON.stringify([run.key, run.start])).toString(36);
@@ -20,18 +20,18 @@ const fresh = (seed: number, print: string): Kept => ({ seed, print, at: now(), 
 
 /** Opens a model where it was left, or a new one. */
 export async function openWork(task: ModelTask): Promise<Work> {
+  const revision = store.watchCell('models', task.id);
   const was = kept.one(task.id), seed = was?.seed ?? newSeed(), run = made(task, seed), print = printOf(run), same = !!was && was.print === print;
   const saved = same ? await books.get(slugOf(task.id)) : null;
-  let book: Book;
-  try { book = new Book(saved ?? run.start); } catch { book = new Book(run.start); }
-  return { task, run, key: new Book(run.key), book, kept: same ? was : fresh(seed, print), renewed: !!was && !same };
+  const book = new Book(saved ?? run.start);
+  return { revision, task, run, key: new Book(run.key), book, kept: same ? was : fresh(seed, print), renewed: !!was && !same };
 }
 /** The same model with other numbers. What was in it before is gone. */
 export function startAgain(task: ModelTask): Work {
   const seed = newSeed(), run = made(task, seed), k = fresh(seed, printOf(run));
   kept.put(task.id, k);
   void books.remove(slugOf(task.id));
-  return { task, run, key: new Book(run.key), book: new Book(run.start), kept: k, renewed: false };
+  return { revision: store.watchCell('models', task.id), task, run, key: new Book(run.key), book: new Book(run.start), kept: k, renewed: false };
 }
 
 export function keep(id: string, k: Kept): void { kept.put(id, { ...k, at: now() }); }

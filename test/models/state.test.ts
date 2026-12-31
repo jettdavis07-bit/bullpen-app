@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelTask } from '~/core/model';
-import { done, mind, toys } from '~/core/app';
+import { done, mind, store, toys } from '~/core/app';
 import { modelList } from '~/generated/catalog';
 import { models as fiveYears } from '~/content/models/acct/five-years';
 import { models as oneYear } from '~/content/models/acct/one-year';
@@ -17,6 +17,14 @@ describe('work on a model', () => {
     for (const m of modelList) { expect(slugOf(m.id)).toMatch(/^[a-z0-9-]+$/); expect(listed(slugOf(m.id))).toBe(m); }
     expect(new Set(modelList.map((m) => slugOf(m.id))).size).toBe(modelList.length); expect(listed('nothing')).toBeUndefined();
     for (const k of Object.values(KINDS)) { expect(problems(k.about)).toEqual([]); expect(problems(k.name)).toEqual([]); }
+  });
+
+  it('never replaces an unreachable book with a blank model', async () => {
+    const w = await openWork(lab);
+    keep(lab.id, { ...w.kept, begun: true });
+    const read = vi.spyOn(store, 'bigGet').mockRejectedValueOnce(new Error('offline'));
+    try { await expect(openWork(lab)).rejects.toThrow('offline'); } finally { read.mockRestore(); }
+    expect(kept.one(lab.id)?.seed).toBe(w.kept.seed);
   });
 
   it('opens where it was left', async () => {

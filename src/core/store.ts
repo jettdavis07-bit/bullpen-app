@@ -57,7 +57,7 @@ export interface Disk {
   read(ns: string, name: string): Promise<Cells | null>;
   /**
    * Merges with what another tab has put there, without anything from before `since`, and gives back what is kept now. Null when it could not
-   * be kept. `last` writes without looking, because the page is about to go away.
+   * be kept. Even the final write merges inside the transaction, so closing a tab preserves edits in another tab.
    */
   save(ns: string, name: string, cells: Cells, since: number, last?: boolean): Promise<Cells | null>;
   wipe(ns: string): Promise<void>;
@@ -122,11 +122,10 @@ export async function deviceDisk(name = 'bullpen'): Promise<Disk> {
     setWho: async (id) => void (await run('meta', 'readwrite', (s) => s.put(id, 'who'))),
     load: async (ns) => Object.fromEntries(await pairs<Cells>('docs', ns)),
     read: async (ns, n) => ((await run('docs', 'readonly', (s) => s.get(`${ns}/${n}`))) as Cells | undefined) ?? null,
-    async save(ns, n, cells, since, last) {
+    async save(ns, n, cells, since) {
       const key = `${ns}/${n}`;
       let out = cells;
       const ok = await put('docs', (s) => {
-        if (last) { s.put(cells, key); return; }
         const r = s.get(key);
         r.onsuccess = () => { out = merge(merge({}, (r.result as Cells | undefined) ?? {}, since), cells); s.put(out, key); };
       });
@@ -228,6 +227,25 @@ export class Store {
 
   cells(name: string): Cells { return this.docs.get(name) ?? NONE; }
   names(prefix = ''): string[] { return [...this.docs.keys()].filter((n) => n.startsWith(prefix)).sort(); }
+  get draftOwner(): string { return this.ns + '/' + this.since; }
+
+  /** A screen can write only while the record it opened is still current. Check again inside delayed callbacks. */
+  watchCell(name: string, key: string) {
+    const read = () => this.cells(name)[key];
+    let seen = read();
+    const current = () => read() === seen;
+    return {
+      current,
+      wrote: () => { seen = read(); },
+      onChange: (changed: () => void) => {
+        const check = () => { if (!current()) changed(); };
+        const stop = this.on(name, check);
+        check();
+        return stop;
+      },
+    };
+  }
+
   /** A time later than anything seen, so an edit always beats what it was based on. */
   private tick(): number { return (this.clock = Math.max(Date.now(), this.clock + 1)); }
 
@@ -539,8 +557,17 @@ export class Store {
       for (const k in from) {
         const c = from[k], mine = have[k];
         if (!isCell(c) || c[1] === null) continue;
+        if (name === 'stories' && how === 'add' && k.startsWith('~') && have[k.slice(1, k.lastIndexOf(':'))]?.[1]) continue;
         if (mine && (DIARY.test(name) || (mine[1] !== null && (how === 'add' || same(mine[1], c[1]))))) continue;
         next[k] = c[1]; was[k] = mine?.[1] ?? null; changed++;
+      }
+      // A previous version kept all the fields in one cell. Remove overrides missing from that snapshot.
+      if (name === 'stories' && how === 'back') for (const key of Object.keys(have)) {
+        if (!key.startsWith('~') || have[key][1] === null) continue;
+        const base = from[key.slice(1, key.lastIndexOf(':'))], field = from[key];
+        if (isCell(base) && isBag(base[1]) && (!isCell(field) || field[1] === null)) {
+          next[key] = null; was[key] = have[key][1]; changed++;
+        }
       }
       // Written now, so that they also beat a "start over" that came after the copy was made.
       if (Object.keys(next).length) { this.write(name, next); undo.push(() => this.write(name, was)); }
@@ -696,6 +723,33 @@ export function kit(store: Store) {
     };
   }
 
+  /** Old versions saved a whole story under its id. Keep it as the base and merge edits field by field. */
+  function parts<T extends object>(name: string): Shelf<T> {
+    const get = derived(name, cells => {
+      const rows = new Map<string, T>();
+      for (const [id, [, value]] of Object.entries(cells)) if (!id.startsWith('~') && isBag(value)) rows.set(id, { ...value } as T);
+      for (const [key, [, value]] of Object.entries(cells)) {
+        if (!key.startsWith('~') || value === null) continue;
+        const cut = key.lastIndexOf(':'), id = key.slice(1, cut), row = rows.get(id), field = key.slice(cut + 1);
+        if (row && cut > 1 && field !== '__proto__') rows.set(id, { ...row, [field]: value });
+      }
+      return rows;
+    });
+    const replace = (id: string, value: T | null) => {
+      const patch: Record<string, Json> = { [id]: value as Json };
+      for (const k in store.cells(name)) if (k.startsWith('~' + id + ':')) patch[k] = null;
+      store.write(name, patch);
+    };
+    return {
+      get, on: f => store.on(name, f), all: () => [...get()].map(([id, x]) => ({ ...x, id })),
+      one: id => get().get(id), put: replace,
+      patch(id, p) {
+        if (get().has(id)) store.write(name, Object.fromEntries(Object.entries(p).map(([k, v]) => ['~' + id + ':' + k, v as Json])));
+      },
+      remove(id) { const was = get().get(id); replace(id, null); return () => { if (was) replace(id, was); }; },
+    };
+  }
+
   /** One document a day, more when a day is very full: a document can hold 256 KB. */
   function journal<T>(prefix: string, perDoc = 1200): Journal<T> {
     const caches = new Map<string, () => Entry<T>[]>();
@@ -729,6 +783,6 @@ export function kit(store: Store) {
   function drawer<T>(name: DrawerName): Drawer<T> {
     return { get: (id) => store.bigGet(`${name}/${id}`) as Promise<T | null>, put: (id, x) => store.bigPut(`${name}/${id}`, x as Json), remove: (id) => store.bigDelete(`${name}/${id}`) };
   }
-  return { record, shelf, journal, drawer };
+  return { record, shelf, parts, journal, drawer };
 }
 const dayFrom = (at: number): Day => { const d = new Date(at - 4 * 3_600_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

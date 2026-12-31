@@ -1,4 +1,5 @@
 /** Dialogs and short messages. The page cannot use the browser's own alert and confirm, so these stand in for them. */
+import { router } from '~/core/router';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button, IconButton } from './controls';
@@ -11,7 +12,12 @@ const source = { get: () => stack, on: (f: () => void) => { ears.add(f); return 
 
 /** Opens a dialog and resolves with what `close` was given, or undefined when it was dismissed. */
 export function openDialog<T = void>(label: string, draw: (close: (v?: T) => void) => ComponentChildren, o: { wide?: boolean; loose?: boolean } = {}): Promise<T | undefined> {
-  return new Promise((done) => set([...stack, { id: ++count, label, draw: draw as Shown['draw'], done: done as Shown['done'], wide: o.wide, loose: o.loose ?? true }]));
+  return new Promise(resolve => {
+    const id = ++count;
+    const off = router.on(() => { off(); set(stack.filter(s => s.id !== id)); resolve(undefined); });
+    const done = (v: unknown) => { off(); resolve(v as T | undefined); };
+    set([...stack, { id, label, draw: draw as Shown['draw'], done, wide: o.wide, loose: o.loose ?? true }]);
+  });
 }
 
 /** Asks before something that cannot be taken back. */

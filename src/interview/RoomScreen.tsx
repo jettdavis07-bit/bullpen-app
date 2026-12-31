@@ -1,6 +1,7 @@
 /** The interview itself: a person, a question, and your answer. What happens next is decided in room.ts; this shows it, says it and listens. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { me } from '~/core/app';
+import { toast } from '~/ui/dialogs';
+import { me, store } from '~/core/app';
 import { CAST } from '~/core/cast';
 import { Rng } from '~/core/rng';
 import { go } from '~/core/router';
@@ -18,25 +19,34 @@ import { openRoom, SLOW, worthFiling, type Room as Going } from './room';
 import { gather, type Bank } from './script';
 import { aboutThem, loadBank, speaks } from './start';
 import { preparedFor } from './stories';
-import { file, live } from './tape';
+import { file, live, past } from './tape';
 import type { Tape } from './types';
 
 export function Room() {
+  const [revision] = useState(() => store.watchCell('interview', 'tape'));
   const [start] = useState(() => live.get().tape), { value: bank } = useLoad(async () => (start ? loadBank(start.plan) : null), []);
   useEffect(() => { if (!start) go('interviews', undefined, { replace: true }); }, []);
   useTitle(start ? `Interview with ${CAST[start.plan.who].first}` : 'Interviews');
+  useEffect(() => revision.onChange(() => {
+    if (!start) return;
+    hush();
+    void ear.stop();
+    toast('This interview changed on another device.');
+    if (past.one(start.id)) go('debrief', start.id, { replace: true });
+    else go('interviews', undefined, { replace: true });
+  }), [revision]);
   if (!start) return null;
   if (!bank) return <div class="room room-soon"><Face who={start.plan.who} size={96} /><Waiting>{CAST[start.plan.who].first} is on the way</Waiting></div>;
-  return <Sitting start={start} bank={bank} />;
+  return <Sitting start={start} bank={bank} revision={revision} />;
 }
 
 /** Opens the room once, and closes it properly however they leave. */
-function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
+function Sitting({ start, bank, revision }: { start: Tape; bank: Bank; revision: ReturnType<typeof store.watchCell> }) {
   const [room, open] = useState<Going | null>(null), over = useRef(false), { who } = start.plan;
   useEffect(() => {
     unhush();
     // Nothing is said into an open microphone: it would end up in the answer.
-    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape) => { if (!over.current) live.set({ tape }); }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
+    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape) => { if (!over.current && revision.current()) { live.set({ tape }); revision.wrote(); } }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
     if (carryOn.pressed) r.resume();
     carryOn.pressed = false;
     open(r);
@@ -45,12 +55,12 @@ function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
     return () => { document.removeEventListener('visibilitychange', away); hush(); if (!over.current) r.close(); };
   }, []);
   const finish = useEvent(async () => {
-    if (!room || over.current) return;
+    if (!room || over.current || !revision.current()) return;
     over.current = true;
     hush();
     void ear.stop();
     const done = room.end(), kept = worthFiling(done);
-    live.set({ tape: null, draft: '' });
+    live.set({ tape: null, draft: '' }); revision.wrote();
     if (kept) await saved(file(done));
     if (done.day) go('superday', undefined, { replace: true }); else if (kept) go('debrief', done.id, { replace: true }); else go('interviews', undefined, { replace: true });
   });
@@ -59,7 +69,8 @@ function Sitting({ start, bank }: { start: Tape; bank: Bank }) {
 
 /** Saves what is being typed, a moment after the last letter. */
 function useDraft(): (t: string) => void {
-  const timer = useRef(0), last = useRef<string | null>(null), save = () => { clearTimeout(timer.current); if (last.current != null && live.get().tape) live.set({ draft: last.current }); last.current = null; };
+  const [draft] = useState(() => store.watchCell('interview', 'draft')), id = useRef(live.get().tape?.id);
+  const timer = useRef(0), last = useRef<string | null>(null), save = () => { clearTimeout(timer.current); if (last.current != null && draft.current() && id.current && live.get().tape?.id === id.current) { live.set({ draft: last.current }); draft.wrote(); } last.current = null; };
   useEffect(() => save, []);
   return (t) => { last.current = t; clearTimeout(timer.current); if (t) timer.current = window.setTimeout(save, 400); else save(); };
 }

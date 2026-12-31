@@ -22,6 +22,7 @@ export interface TaskViewProps {
   task: Draft;
   /** Changes when the question changes. */
   id: string;
+  draftItem?: string;
   /** Called once, when it is checked. */
   onResult(r: Result): void;
   /** The way on, shown once it is checked. */
@@ -41,10 +42,10 @@ export interface TaskViewProps {
 
 const SURE: [Sure, string][] = [[0, 'A guess'], [1, 'Think so'], [2, 'Sure']];
 
-export function TaskView({ task, id, onResult, onNext, nextLabel = 'Next', askSure = false, exam = false, after, bare = false, quietPrompt = false }: TaskViewProps) {
+export function TaskView({ task, id, draftItem, onResult, onNext, nextLabel = 'Next', askSure = false, exam = false, after, bare = false, quietPrompt = false }: TaskViewProps) {
   const [response, set] = useState<Response>(() => draftFor(id, task.kind) ?? blank(task)), [verdict, judge] = useState<Verdict | null>(null), [hints, hint] = useState(0), result = useRef<Result | null>(null), last = useRef<HTMLButtonElement>(null), foot = useRef<HTMLDivElement>(null), watch = useStopwatch(!verdict), latest = useRef(response), seed = useMemo(() => hash(id) % 1_000_003, [id]);
   latest.current = response;
-  const change = (r: Response) => { latest.current = r; set(r); keepDraft(id, r); };
+  const change = (r: Response) => { latest.current = r; set(r); keepDraft(id, r, draftItem); };
   const own = task.kind === 'recall' || task.kind === 'rapid'; // these say themselves when they are done
   const submit = useEvent((sure?: Sure) => {
     if (result.current) return;

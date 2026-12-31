@@ -13,7 +13,7 @@ import { Face } from '~/ui/Face';
 import { useEvent, useMedia, useStopwatch, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
 import { Rich } from '~/ui/Rich';
-import { close, keep, keepBook, startAgain, type Kept, type Work } from './state';
+import { close, keep, keepBook, openWork, startAgain, type Kept, type Work } from './state';
 import { reading } from './words';
 import type { Drawn } from './work';
 
@@ -33,29 +33,46 @@ export interface Desk {
 }
 
 /** How long a change waits before it is saved with the ones after it. */
-const WAIT = 3000;
+const WAIT = 250;
 
 export function useDesk(first: Work, open: (w: Work) => void): Desk {
   const { task, book } = first, [k, setK] = useState(first.kept), latest = useRef(k), [turn, count] = useState(0), control = useRef<SheetControl | null>(null), [here, setHere] = useState(true);
   // The clock of a test goes on while they look something up elsewhere. The time on a lab is only for them, so it stops.
   const watch = useStopwatch(!k.doneAt && !!k.begun && !k.paused && (here || task.kind === 'test')), before = useRef(first.kept.ms), dirty = useRef(false), timer = useRef(0);
   const time = (): number => before.current + watch.ms();
-  const set = useEvent((p: Partial<Kept>) => { const was = latest.current, next: Kept = { ...was, ...p, ms: was.doneAt ? was.ms : time() }; latest.current = next; setK(next); keep(task.id, next); });
-  const save = useEvent(() => { clearTimeout(timer.current); timer.current = 0; if (!dirty.current) return; dirty.current = false; void keepBook(task.id, book).catch(() => {}); set({}); });
+  const current = () => first.revision?.current() ?? true;
   useEffect(() => {
-    const stop = book.on(() => { dirty.current = true; count((n) => n + 1); if (!timer.current) timer.current = window.setTimeout(save, WAIT); if (!latest.current.begun) set({ begun: true }); });
+    let alive = true, loading = false;
+    const stop = first.revision?.onChange(() => {
+      if (loading) return;
+      loading = true;
+      dirty.current = false;
+      clearTimeout(timer.current);
+      toast('This model changed on another device. Opening the latest copy.');
+      void openWork(task).then(w => { if (alive) open(w); }, () => {
+        if (alive) { toast('Could not open the newer sheet. Try again from Models.'); go('models'); }
+      });
+    });
+    return () => { alive = false; stop?.(); };
+  }, [first]);
+  const set = useEvent((p: Partial<Kept>) => { if (!current()) return; const was = latest.current, next: Kept = { ...was, ...p, ms: was.doneAt ? was.ms : time() }; latest.current = next; setK(next); keep(task.id, next); first.revision?.wrote(); });
+  const save = useEvent(() => { clearTimeout(timer.current); timer.current = 0; if (!dirty.current || !current()) return; dirty.current = false; void keepBook(task.id, book).catch(() => toast('Could not save this sheet. Keep it open and try again.')); set({}); });
+  useEffect(() => {
+    const stop = book.on(() => { if (!current()) return; dirty.current = true; count((n) => n + 1); if (!timer.current) timer.current = window.setTimeout(save, WAIT); if (!latest.current.begun) set({ begun: true }); });
     const away = () => { setHere(document.visibilityState !== 'hidden'); if (document.visibilityState === 'hidden') save(); };
     document.addEventListener('visibilitychange', away);
-    addEventListener('pagehide', save);
-    return () => { stop(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', save); save(); };
+    addEventListener('pagehide', save, true);
+    return () => { stop(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', save, true); save(); };
   }, [book]);
   return {
     work: first, kept: k, control, turn, set, time,
-    finish: (score) => { save(); const over = close(task, latest.current, score, time()); latest.current = over; setK(over); void keepBook(task.id, book).catch(() => {}); },
+    finish: (score) => { if (!current()) return; save(); const over = close(task, latest.current, score, time()); first.revision?.wrote(); latest.current = over; setK(over); void keepBook(task.id, book).catch(() => {}); },
     again: async () => {
       if (turn || k.begun) if (!k.doneAt && !(await askFirst({ title: 'Start again with new numbers?', text: 'What you have built so far goes away.', yes: 'Start again', no: 'Keep it' }))) return;
+      if (!current()) return;
       dirty.current = false;
       open(startAgain(task));
+      first.revision?.wrote();
     },
   };
 }

@@ -27,6 +27,11 @@ export function DealPage() {
 function Room({ first }: { first: Open }) {
   const [o, set] = useState(first), [busy, wait] = useState(false), narrow = useMedia('(max-width: 999px)'), { slug, mandate, deal, kept } = o, over = isOver(o), now = shown(deal, kept.read), old = useMemo(() => lastTime(o), [kept.ended, over, slug]);
   useTitle(mandate.title);
+  useEffect(() => o.revision?.onChange(() => {
+    const fresh = openDeal(slug);
+    if (fresh) set(fresh); else go('deals');
+    toast('You went on with this deal on another device. The latest work is here.');
+  }), [o.revision]);
   useEffect(() => { if (first.cut) toast(first.kept.moves.length ? 'This deal has been improved since you were here. You go on from the last thing that is still the same.' : 'This deal has been improved since you were here, so it begins again.'); }, []);
 
   /** The last move of a deal takes the engine a second or two, so the button says it is busy before that starts. */
@@ -41,7 +46,7 @@ function Room({ first }: { first: Open }) {
   const act = useEvent((m: Move) => slowly(() => move(o, m)));
   const marked = useEvent((r: Result) => {
     const s = now!.scene, a = s.ask;
-    if (a.kind !== 'task') return;
+    if (a.kind !== 'task' || o.revision && !o.revision.current()) return;
     // The first time through is the one that says something about them.
     if (typeof old(s)?.move.score !== 'number') remember({ ex: { item: `deal:${slug.startsWith('new-') ? 'new' : slug}/${s.id}`, skills: a.skills, level: a.level }, verdict: r.verdict, ms: r.ms, hints: r.hints, where: 'deal' });
     let next: Open | null = null;

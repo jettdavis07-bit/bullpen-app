@@ -18,7 +18,7 @@ Where: Firms, a firm, Add a date (laptop, date typed with the keyboard). Also th
 - Why: src/firms/forms.tsx:44 only checks that the day is not empty, and :48 always says 'The first screen shows it too'. src/core/time.ts:18 isDay() is false for years below 100, so everything that reads the dates leaves it out. src/today/Welcome.tsx:24 drops it in silence.
 - A way to fix it: In TextInput (src/ui/controls.tsx:110), when a date field is left, turn a year below 100 into 20xx (src/firms/when.ts:6 already does that for lists). In both places refuse a day that is not isDay(), with 'Check the year.' Say 'The first screen shows it too' only when the day is not over.
 
-### rough-2: serious
+### rough-2: serious. **Done.** Screens watch the copy they opened and stop stale saves. See the deal and unfinished-work tests.
 
 Where: A deal, a spreadsheet model or a practice interview that is open on two computers, connection fine all the time
 
@@ -38,7 +38,7 @@ Where: First screen, laptop and phone, left open overnight
 - Why: src/today/Today.tsx:25 (today()) and :31 (nextDate()) are only worked out when something else makes the page draw itself again.
 - A way to fix it: Draw the first screen again on visibilitychange and when the day turns (at 4 AM).
 
-### rough-4: serious
+### rough-4: serious. **Done.** A tab keeps its unfinished answer and hall question through reloads when session storage is available.
 
 Where: Any answer box in a session, the hall question on the first screen, and a calculation inside a deal (phone and laptop)
 
@@ -78,7 +78,7 @@ Where: First visit on a new phone or a new computer, on a slow connection, by so
 - Why: src/ui/Shell.tsx:37 shows the welcome whenever 'since' is missing, without asking store.isJoined. src/today/Welcome.tsx:23 then writes name, target, start, also, since and plate as new values.
 - A way to fix it: Inside Claude, until the account has answered, show 'Looking for your work' with a 'Start new' link after ten seconds. When the account does answer with a 'since', drop what the welcome wrote.
 
-### rough-8: serious
+### rough-8: serious. **Done.** Story fields merge separately. Old stories and backup Undo are covered.
 
 Where: Stories (Interviews, Open your stories), and notes about a person, on a phone without a connection
 
@@ -198,7 +198,7 @@ Where: 'Ask about this' under an answered question, the Stop button
 - Why: src/practice/AskAbout.tsx:60. Stop and Ask are the same button for Preact. It becomes a submit button, with the question put back in the box, before the browser has finished the click, so the click sends the form.
 - A way to fix it: Give the two buttons different keys, and Stop type="button".
 
-### rough-20: worth fixing
+### rough-20: worth fixing. **Done.** Long text boxes warn when the character limit is reached.
 
 Where: Notes about a person, 'Why this firm', the parts of a story, an answer in an interview
 
@@ -208,7 +208,7 @@ Where: Notes about a person, 'Why this firm', the parts of a story, an answer in
 - Why: maxLength on the boxes: src/firms/Person.tsx:53 (12,000), src/interview/StoriesScreen.tsx:186 (2,400), src/firms/Prep.tsx:130 (3,000), src/ui/controls.tsx:121 (6,000 when nothing else is given).
 - A way to fix it: In TextArea, when a paste is longer than what is left, say under the box how much was kept.
 
-### rough-21: worth fixing
+### rough-21: worth fixing. **Done.** The sheet saves after 250 ms and flushes before the page on exit.
 
 Where: Spreadsheet models, page loaded again
 
@@ -218,7 +218,7 @@ Where: Spreadsheet models, page loaded again
 - Why: src/models/Desk.tsx:36 'const WAIT = 3000' and :46-49. The save that starts on pagehide is cut off by the reload.
 - A way to fix it: Save to this device half a second after a change, and leave the three seconds for the account.
 
-### rough-22: worth fixing
+### rough-22: worth fixing. **Done.** Imports call out left-out rows and a mix of ambiguous dates with day-first dates.
 
 Where: Firms, Bring in a list
 
@@ -228,7 +228,7 @@ Where: Firms, Bring in a list
 - Why: src/firms/when.ts:14 decides for each date on its own (days first only when the first number is above 12). src/firms/lists.ts:127 leaves the row out.
 - A way to fix it: If any date in the column has a first number above 12 and none has a second one above 12, read the whole column days first. Begin the note with the firm and 'was left out', and name the separator that was found.
 
-### rough-23: small
+### rough-23: small. **Done.** Leaving the page dismisses its dialogs.
 
 Where: Every form (Add someone, Add a date, Add a firm) and the menu, phone and laptop, the Back button or the swipe
 
@@ -238,7 +238,7 @@ Where: Every form (Add someone, Add a date, Add a firm) and the menu, phone and 
 - Why: src/ui/dialogs.tsx:13 openDialog() does not listen to a change of address.
 - A way to fix it: When the address changes while a dialog is open, close the dialog. Better: a dialog adds a step to the history, so that Back only closes it.
 
-### rough-24: small
+### rough-24: small. **Done.** The story question has a Stop button and a 30-second timeout.
 
 Where: Stories, 'Ask Claude what is missing'
 
@@ -248,7 +248,7 @@ Where: Stories, 'Ask Claude what is missing'
 - Why: src/interview/StoriesScreen.tsx:144 waits without a limit.
 - A way to fix it: The time limit that the interview has, or a Stop button.
 
-### rough-25: small
+### rough-25: small. **Done.** A lost camera or microphone ends the recording indicator and reports the interruption.
 
 Where: Practice with a camera, camera taken away while recording (unplugged, the lid closed, another app takes it)
 
@@ -258,7 +258,7 @@ Where: Practice with a camera, camera taken away while recording (unplugged, the
 - Why: src/interview/CameraScreen.tsx:60-68: nobody listens for 'ended' on the tracks.
 - A way to fix it: On 'ended' stop the recording, keep what there is and use the words that are there for 'no camera'.
 
-### rough-26: small
+### rough-26: small. **Done.** The microphone reports startup and retains unfinished words if listening stops.
 
 Where: Practice interview, 'Answer out loud'
 

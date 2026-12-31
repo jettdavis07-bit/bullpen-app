@@ -153,6 +153,7 @@ export const TextArea = forwardRef(function TextArea({ label, value, onInput, no
   return (
     <div class="field">
       <label class={hideLabel ? 'vh' : 'label'} for={id}>{label}</label>
+      {value.length >= max && <p role="status" class="field-problem">This box holds {max.toLocaleString('en-US')} characters. Check that the end is here.</p>}
       <textarea id={id} class="input" rows={rows} value={value} maxLength={max} aria-invalid={!!problem} ref={(el) => { ref.current = el; if (typeof outer === 'function') outer(el); else if (outer) (outer as { current: HTMLTextAreaElement | null }).current = el; }} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && onEnter && (enterSends ? !e.shiftKey : e.metaKey || e.ctrlKey)) { e.preventDefault(); onEnter(); } }} {...rest} />
       {problem ? <p class="field-problem" role="alert">{problem}</p> : note ? <p class="dim small">{note}</p> : null}
     </div>

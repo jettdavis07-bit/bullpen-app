@@ -43,6 +43,13 @@ describe('a deal in storage', () => {
 });
 
 describe('a deal in play', () => {
+  it('does not replace a newer deal when an old screen makes one more move', () => {
+    const stale = openDeal('concrete')!;
+    let fresh = openDeal('concrete')!;
+    for (const m of SOLD.slice(0, 3)) fresh = move(fresh, m)!;
+    expect(move(stale, SOLD[0])!.kept.moves).toEqual(fresh.kept.moves);
+    expect(keptOf('concrete')!.moves).toEqual(fresh.kept.moves);
+  });
   it('goes from the first move to the end, stops at what every move changed, and is saved all the way', () => {
     let o = openDeal('concrete')!;
     for (const [i, m] of SOLD.entries()) {

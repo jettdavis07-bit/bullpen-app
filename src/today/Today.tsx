@@ -54,7 +54,7 @@ export function Today() {
         </div>
       </section>
       <div class="page today-rest">
-        <Hallway />
+        <Hallway key={day} />
         <Puzzle />
         {lesson && (
           <section class="today-row">

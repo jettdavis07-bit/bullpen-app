@@ -36,10 +36,13 @@ function Load({ about: a, me: mine, close }: { about: About; me: string; close(h
 export function Preferences() {
   const p = useSource(me), claude = useSource(ai), voice = useSource(speaker), marked = useSource(flags), sync = useSource(syncState), [busy, work] = useState(false), home = codeHome();
   useTitle('Preferences');
-  const save = async () => {
+  const run = async (action: () => Promise<void>) => {
+    if (busy) return;
     work(true);
-    const { file, whole } = await store.copy(), r = await saveFile(`bullpen-${today()}.json`, JSON.stringify(file, null, 1));
-    work(false);
+    try { await action(); } catch { toast('That did not finish. Check your work and try again.'); } finally { work(false); }
+  };
+  const save = async () => {
+    const { file, whole } = await store.copy(), r = await saveFile(`bullpen-${today()}${whole ? '' : '-partial'}.json`, JSON.stringify(file, null, 1));
     toast(r === 'declined' ? 'Nothing was saved.' : r !== 'saved' ? 'This view cannot save files.' : whole ? 'Saved to your downloads.' : 'Saved to your downloads. Your account did not answer, so models and interviews from other devices may be missing.', undefined, whole ? undefined : 9000);
   };
   const restore = async (f: File | undefined) => {
@@ -48,7 +51,7 @@ export function Preferences() {
     try { file = JSON.parse(await f.text()); about = aboutCopy(file); } catch { toast('That file is not a Bullpen copy.'); return; }
     const how = await openDialog<'add' | 'back'>('Load a copy', (close) => <Load about={about} me={me.get().name} close={close} />);
     if (!how) return;
-    try { const r = await store.restore(file, how); toast(r.changed ? `${many(r.changed, 'thing')} came back.` : 'Nothing in this copy was missing.', r.changed ? { label: 'Undo', run: () => void r.undo() } : undefined); } catch { toast('That did not work. What you have here is as it was.'); }
+    try { const r = await store.restore(file, how); toast(r.changed ? `${many(r.changed, 'thing')} came back.` : 'Nothing in this copy was missing.', r.changed ? { label: 'Undo', run: () => void run(r.undo) } : undefined); } catch { toast('The restore did not finish. Check your work before trying again.'); }
   };
   const over = async () => { if (await askFirst({ title: 'Start over?', text: `This erases every answer, model, story and date, here${framed() ? ' and in your account' : ''}. It cannot be undone. Save a copy first if you might want it back.`, yes: 'Erase everything', danger: true })) { await store.startOver(); toast('Everything is gone. Welcome back.'); } };
   return (
@@ -99,9 +102,9 @@ export function Preferences() {
                     ? 'Your work is saved on this device and in your Claude account, where only you can see it.'
                     : 'Your work is saved on this device. It joins your Claude account when this page can reach it.'} {claude === 'ready' ? 'Conversations use your own Claude plan.' : ''}</p>
           <div class="row">
-            <Button icon="save" busy={busy} onClick={() => void save()}>Save a copy</Button>
-            <label class="btn btn-plain btn-m">Load a copy<input type="file" class="vh" accept=".json,application/json" onChange={(e) => { void restore(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} /></label>
-            <Button kind="danger" onClick={() => void over()}>Start over</Button>
+            <Button icon="save" busy={busy} onClick={() => void run(save)}>Save a copy</Button>
+            <label class="btn btn-plain btn-m">Load a copy<input disabled={busy} type="file" class="vh" accept=".json,application/json" onChange={(e) => { const file = e.currentTarget.files?.[0]; void run(() => restore(file)); e.currentTarget.value = ''; }} /></label>
+            <Button kind="danger" disabled={busy} onClick={() => void run(over)}>Start over</Button>
           </div>
           <div class="row"><Theirs tag="claude-share" /><Theirs tag="claude-comment" /></div>
         </section>

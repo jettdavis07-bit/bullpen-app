@@ -136,6 +136,13 @@ export function understand(t: Table, columns: readonly Field[], head: boolean, t
   const lines = [...by.values()], count = (xs: Line[], f: string) => { const m = new Map<string, number>(); for (const l of xs) m.set(l.raw[f], (m.get(l.raw[f]) ?? 0) + 1); return [...m]; };
   for (const [s, n] of count(lines.filter((l) => l.raw.status && !stageOf(l.raw.status)), 'status').slice(0, 4)) notes.push(`“${s}” is not a status this page knows, so ${n === 1 ? 'one firm comes' : `${n} firms come`} in without one.`);
   const links = lines.filter((l) => l.raw.url && !https(l.raw.url)).length, days = lines.map((l) => (l.raw.deadline ? readDay(l.raw.deadline, today) : null)), past = days.filter((d) => d && d < today).length;
+  for (const field of ['deadline', 'found']) {
+    const values = lines.map(l => /^(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}$/.exec(l.raw[field] ?? ''));
+    if (values.some(x => x && +x[1] > 12) && values.some(x => x && +x[1] <= 12 && +x[2] <= 12 && x[1] !== x[2])) {
+      notes.unshift('Check the dates before bringing them in. Some start with the day. Where both orders work, the month comes first. Use a written month to make the order clear.');
+    }
+  }
+  if (left.length) notes.unshift(left.length === 1 ? 'One line was left out. Check it below.' : `${left.length} lines were left out. Check them below.`);
   if (links) notes.push(`${links === 1 ? 'One link does' : `${links} links do`} not start with https://, so ${links === 1 ? 'it is' : 'they are'} left out.`);
   for (const l of lines.filter((x) => /\d/.test(x.raw.deadline ?? '') && !readDay(x.raw.deadline, today)).slice(0, 3)) notes.push(`The deadline “${l.raw.deadline}” on line ${l.n} is not a day this page can read, so it is kept as words.`);
   if (past) notes.push(`${past === 1 ? 'One deadline has' : `${past} deadlines have`} passed, so ${past === 1 ? 'it stays' : 'they stay'} off your dates.`);

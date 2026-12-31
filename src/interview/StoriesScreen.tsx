@@ -130,18 +130,22 @@ function Asks({ parts, use }: { parts: readonly Written[]; use: string }) {
   if (state !== 'ready') return null;
   const ask = async () => {
     wait(true); tell('');
-    stop.current = new AbortController();
+    const request = stop.current = new AbortController();
+    const late = setTimeout(() => { request.abort(); wait(false); tell('Claude did not answer in time. You can keep writing or try again.'); }, 30000);
+    request.signal.addEventListener('abort', () => clearTimeout(late), { once: true });
     try {
-      const { text } = await askClaude(askPrompt(parts, use), { signal: stop.current.signal }), xs = readAsks(text, all);
+      const { text } = await askClaude(askPrompt(parts, use), { signal: request.signal }), xs = readAsks(text, all);
+      if (request.signal.aborted) return;
       if (xs.length || nothingMissing(text)) set(xs); else tell('Nothing useful came back. Try again when there is a little more on the page.');
-    } catch (e) { tell((e as { say?: string }).say ?? ''); }
-    wait(false);
+    } catch (e) { if (!request.signal.aborted) tell((e as { say?: string }).say ?? 'Please try again.'); }
+    finally { clearTimeout(late); if (stop.current === request) wait(false); }
   };
   return (
     <div class="st-asks">
       {asked && (asked.length ? <ul>{asked.map((q) => <li key={q}>{q}</li>)}</ul> : <p>Claude read it and has no more questions. Say it out loud next.</p>)}
       {problem && <p class="field-problem" role="alert">{problem}</p>}
       <Button size="s" busy={busy} disabled={countWords(all) < 12} onClick={() => void ask()}>{asked ? 'Ask again' : 'Ask Claude what is missing'}</Button>
+      {busy && <Button size="s" onClick={() => { stop.current?.abort(); wait(false); }}>Stop</Button>}
       <p class="dim small">Claude only asks questions here. It never adds anything to what you wrote.</p>
     </div>
   );
