@@ -20,8 +20,8 @@
     bs.equity: Only one line moves in this section: retained earnings, +$7.5m.
     bs.claims: Only one line moves on this side: retained earnings, +$7.5m, the same as total assets.
     summary: Net income rises by $7.5m, cash rises by $7.5m, and both sides rise by $7.5m.
-    note: You banked all $10m. The tax on it is paid in cash too, so $7.5m is left.
-    note: You stopped before tax. Pre-tax income is up $10m, tax is up $2.5m, so net income is up $7.5m.
+    mistake, $10.0m on bs.cash: You banked all $10m. The tax on it is paid in cash too, so $7.5m is left.
+    mistake, $10.0m on is.netIncome: You stopped before tax. Pre-tax income is up $10m, tax is up $2.5m, so net income is up $7.5m.
     bs.receivables: The client paid on the spot, so nobody owes anything.
     bs.deferredRevenue: The work is already done, so the firm owes the client nothing.
 
@@ -42,10 +42,10 @@
     bs.receivables: Customers owe the company $100m.
     bs.assets: Cash -$25m and receivables +$100m add up to +$75m.
     summary: Net income rises by $75m, cash falls by $25m, and both sides rise by $75m.
-    note: You waited for the cash. Revenue counts when the work is delivered, so all $100m counts now.
-    note: Nobody has paid the $100m yet. It sits in receivables until they do.
-    note: You took net income straight to cash. Go through the cash flow statement first. It ends with cash down $25m.
-    note: That is the change in cash. Retained earnings follow net income, so they are up $75m.
+    mistake, $0.0m on is.revenue: You waited for the cash. Revenue counts when the work is delivered, so all $100m counts now.
+    mistake, $100.0m on bs.cash: Nobody has paid the $100m yet. It sits in receivables until they do.
+    mistake, $75.0m on bs.cash: You took net income straight to cash. Go through the cash flow statement first. It ends with cash down $25m.
+    mistake, ($25.0m) on bs.retained: That is the change in cash. Retained earnings follow net income, so they are up $75m.
     bs.deferredRevenue: That line is for customers who pay before the work. These pay after it.
     (12 more like those above)
 
@@ -56,8 +56,8 @@
     cf.cfo: Only one line moves in this section: receivables, +$100m.
     bs.receivables: The $100m customers owed has been paid.
     summary: Net income does not change, cash rises by $100m, and total assets stay the same.
-    note: You counted the sale twice. The $100m was revenue when the work was delivered. Today is only the payment.
-    note: The profit was counted last quarter, when the work was delivered.
+    mistake, $100.0m on is.revenue: You counted the sale twice. The $100m was revenue when the work was delivered. Today is only the payment.
+    mistake, $75.0m on is.netIncome: The profit was counted last quarter, when the work was delivered.
     is.revenue: The sale was counted last quarter, when the work was delivered.
     is.taxCurrent: The tax was due with the profit, last quarter.
     (2 more like those above)
@@ -83,8 +83,8 @@
     cf.netIncome: The cash flow statement starts with net income, which is down $7.5m.
     bs.retained: Net income ends up here, so retained earnings are down $7.5m.
     summary: Net income falls by $7.5m, cash falls by $7.5m, and both sides fall by $7.5m.
-    note: You left out the tax. The cost lowers the tax bill by $2.5m, so cash is only down $7.5m.
-    note: You stopped before tax. Pre-tax income is down $10m, tax is down $2.5m, so net income is down $7.5m.
+    mistake, ($10.0m) on bs.cash: You left out the tax. The cost lowers the tax bill by $2.5m, so cash is only down $7.5m.
+    mistake, ($10.0m) on is.netIncome: You stopped before tax. Pre-tax income is down $10m, tax is down $2.5m, so net income is down $7.5m.
     bs.intangibles: US rules do not let a company put its own advertising on the balance sheet, however much it helps the brand.
     bs.prepaid: The ads have already run, so nothing is left to use.
     (6 more like those above)
@@ -106,10 +106,10 @@
     bs.liabilities: Only one line moves in this section: accrued expenses, +$8m.
     bs.claims: Accrued expenses +$8m and retained earnings -$6m add up to +$2m, the same as total assets.
     summary: Net income falls by $6m, cash rises by $2m, and both sides rise by $2m.
-    note: You waited for payday. The staff did the work this year, so the $8m counts this year.
-    note: That sign says the wages were paid. They are still owed, so the cash is still here and this line is a plus.
-    note: You took net income straight to cash. Go through the cash flow statement first. It ends with cash up $2m.
-    note: That is the change in cash. Retained earnings follow net income, so they are down $6m.
+    mistake, $0.0m on is.sga: You waited for payday. The staff did the work this year, so the $8m counts this year.
+    mistake, ($8.0m) on cf.accrued: That sign says the wages were paid. They are still owed, so the cash is still here and this line is a plus.
+    mistake, ($6.0m) on bs.cash: You took net income straight to cash. Go through the cash flow statement first. It ends with cash up $2m.
+    mistake, $2.0m on bs.retained: That is the change in cash. Retained earnings follow net income, so they are down $6m.
     bs.payables: That line is for suppliers. Money owed to staff goes in accrued expenses.
     (13 more like those above)
 
@@ -120,7 +120,7 @@
     bs.accrued: The $8m it owed its staff is paid.
     bs.claims: Only one line moves on this side: accrued expenses, -$8m, the same as total assets.
     summary: Net income does not change, cash falls by $8m, and both sides fall by $8m.
-    note: That counts the same wages twice. They were an expense in December, when the work was done.
+    mistake, $8.0m on is.sga: That counts the same wages twice. They were an expense in December, when the work was done.
     is.sga: The wages were an expense in December, when the work was done.
     is.taxCurrent: The tax return deducted the wages in December, so the bill stays the same.
     (5 more like those above)
@@ -128,7 +128,7 @@
   tax 0, the work is done
     say: The work was done this year, so the $8m of wages is this year’s expense, and net income is down $8m. Nobody has been paid, so on the cash flow statement I add back the $8m increase in accrued expenses. Cash is unchanged. On the balance sheet, assets are unchanged. On the other side, accrued expenses are up $8m and retained earnings are down $8m, so it balances.
     summary: Net income falls by $8m, cash does not change, and total assets stay the same.
-    note: You took net income straight to cash. Go through the cash flow statement first. It ends with cash unchanged.
+    mistake, ($8.0m) on bs.cash: You took net income straight to cash. Go through the cash flow statement first. It ends with cash unchanged.
     (17 more like those above)
 
 == customers-pay-later
@@ -139,8 +139,8 @@
     cf.receivables: Another 10 days of sales, $10m, are waiting to be collected, so that cash is missing.
     bs.receivables: The company sells $1m a day, so 10 more days means customers owe $10m more.
     summary: Net income does not change, cash falls by $10m, and total assets stay the same.
-    note: The sales still happened. Slow payment changes when the cash comes, and revenue stays the same.
-    note: That sign says customers paid faster. When receivables go up, cash goes down.
+    mistake, ($10.0m) on is.revenue: The sales still happened. Slow payment changes when the cash comes, and revenue stays the same.
+    mistake, $10.0m on cf.receivables: That sign says customers paid faster. When receivables go up, cash goes down.
     is.revenue: The same goods were sold at the same prices. Only the payment is late.
     (3 more like those above)
 
@@ -154,8 +154,8 @@
     bs.payables: The company buys $2m a day, so 5 more days means it owes suppliers $10m more.
     bs.claims: Only one line moves on this side: payables, +$10m, the same as total assets.
     summary: Net income does not change, cash rises by $10m, and both sides rise by $10m.
-    note: Paying later does not make the goods cheaper. The cost is the same.
-    note: That sign says the company paid faster. Bills left unpaid keep cash in the company.
+    mistake, ($10.0m) on is.cogs: Paying later does not make the goods cheaper. The cost is the same.
+    mistake, ($10.0m) on cf.payables: That sign says the company paid faster. Bills left unpaid keep cash in the company.
     is.cogs: The goods cost the same. Only the payment is later.
     bs.debt: Owing a supplier is part of running the business. It is not a loan.
     (4 more like those above)
@@ -176,7 +176,7 @@
     bs.assets: Cash -$17.5m, receivables +$20m, and inventory +$10m add up to +$12.5m.
     bs.payables: The company owes its suppliers $5m more.
     bs.claims: Payables +$5m and retained earnings +$7.5m add up to +$12.5m, the same as total assets.
-    note: Bills the company has not paid yet keep cash in the company, so payables going up is a plus.
+    mistake, ($5.0m) on cf.payables: Bills the company has not paid yet keep cash in the company, so payables going up is a plus.
     cf.capex: The extra cash went into receivables and inventory. None of it bought equipment.
     (17 more like those above)
 
@@ -190,7 +190,7 @@
     cf.receivables: The $100m of receivables turned into cash. The part the bank kept is already in net income as a loss.
     bs.receivables: The bank now collects the $100m, so it leaves the balance sheet.
     summary: Net income falls by $2.25m, cash rises by $97.75m, and both sides fall by $2.25m.
-    note: That would usually be right if the bank could ask for its money back. Here the company gives up control of the receivables: they are beyond the reach of its creditors, the bank can pledge or sell them, and the company keeps no control over them. So this is a sale.
+    mistake, $97.0m on bs.debt: That would usually be right if the bank could ask for its money back. Here the company gives up control of the receivables: they are beyond the reach of its creditors, the bank can pledge or sell them, and the company keeps no control over them. So this is a sale.
     bs.debt: The bank bought the receivables and took the risk, so there is nothing to pay back.
     cf.debtIssued: The bank bought the receivables. Collecting on sales is part of operations, whoever pays.
     cf.gains: Selling receivables is already under operations, so the loss stays there.
@@ -204,7 +204,7 @@
     say: The bank pays $8m of interest. It goes in below EBIT, because it comes from how much cash the company holds and says nothing about the business. Pre-tax income is up $8m, and at a 25% tax rate net income is up $6m. It is all cash, so cash is up $6m, and on the balance sheet cash and retained earnings go up together.
     is.interestIncome: 4% of $200m is $8m for the year.
     is.preTax: Pre-tax income is up $8m, because interest income is up $8m.
-    note: Interest goes in below EBITDA and EBIT. It comes from the cash pile, and those two lines measure the business.
+    mistake, $8.0m on is.ebitda: Interest goes in below EBITDA and EBIT. It comes from the cash pile, and those two lines measure the business.
     is.revenue: Revenue is what customers pay for goods and services. Interest from a bank has its own line.
     (13 more like those above)
 
@@ -220,9 +220,9 @@
     cf.cfo: Net income -$37.5m and write-downs +$20m add up to -$17.5m.
     bs.ppe: The $20m of equipment comes off the books.
     bs.assets: Cash -$17.5m and PP&E -$20m add up to -$37.5m.
-    note: Bankers leave write-offs out of EBITDA, and so do our statements. Only the $30m of severance comes off it here.
-    note: The severance was paid in cash, so only the $20m write-off goes back.
-    note: You added back what was left after tax. The tax saving is already inside net income, so add back the full $20m.
+    mistake, ($50.0m) on is.ebitda: Bankers leave write-offs out of EBITDA, and so do our statements. Only the $30m of severance comes off it here.
+    mistake, $50.0m on cf.writeDowns: The severance was paid in cash, so only the $20m write-off goes back.
+    mistake, $15.0m on cf.writeDowns: You added back what was left after tax. The tax saving is already inside net income, so add back the full $20m.
     cf.saleProceeds: The equipment was written off. Nobody bought it.
     (15 more like those above)
 
@@ -237,7 +237,7 @@
     bs.commonStock: Investors own the company in return for the $20m they put in.
     bs.equity: Only one line moves in this section: common stock, +$20m.
     bs.claims: Only one line moves on this side: common stock, +$20m, the same as total assets.
-    note: Revenue comes from customers. This came from owners, so it goes straight to equity.
+    mistake, $20.0m on is.revenue: Revenue comes from customers. This came from owners, so it goes straight to equity.
     is.revenue: Nothing has been sold to a customer. This money came from owners.
     bs.debt: Shareholders do not have to be paid back, so this is equity.
     (3 more like those above)
@@ -249,7 +249,7 @@
     cf.cfi: Only one line moves in this section: capital expenditures, -$10m.
     cf.change: Only cash from investing moves, so cash is down $10m.
     bs.ppe: The machine goes on the books at the $10m it cost.
-    note: Buying the machine is not an expense. It becomes one a little at a time, as depreciation.
+    mistake, ($10.0m) on is.netIncome: Buying the machine is not an expense. It becomes one a little at a time, as depreciation.
     is.depreciation: The machine has only just arrived. Depreciation starts as it is used.
     (2 more like those above)
 
@@ -262,7 +262,7 @@
     bs.assets: Only one line moves on this side: inventory, +$4m.
     bs.payables: The roaster owes its supplier $4m.
     summary: Net income and cash do not change, and both sides rise by $4m.
-    note: The supplier has not been paid yet, so the cash is still here. The bill sits in payables.
+    mistake, ($4.0m) on bs.cash: The supplier has not been paid yet, so the cash is still here. The bill sits in payables.
     is.cogs: The beans become a cost when the coffee is sold.
     (2 more like those above)
 
@@ -289,7 +289,7 @@
     cf.cfo: Net income -$0.75m, D&A +$1m, and payables -$4m add up to -$3.75m.
     bs.ppe: The machine is one year older, so it is carried at $1m less.
     bs.payables: The $4m bill for the beans is settled.
-    note: The beans became an expense when the coffee was sold. Paying for them later is only a payment.
+    mistake, $4.0m on is.cogs: The beans became an expense when the coffee was sold. Paying for them later is only a payment.
     is.cogs: The beans were expensed when the coffee was sold.
     cf.capex: The machine was paid for when it was bought.
     (17 more like those above)
@@ -302,8 +302,8 @@
     cf.inventory: Cash of $100m is now sitting in goods that have not been sold.
     cf.cfo: Only one line moves in this section: inventory, -$100m.
     bs.inventory: The goods are on hand, at the $100m they cost.
-    note: You expensed the goods on the day they were bought. They become cost of goods sold when a customer buys them.
-    note: More inventory means cash went out to buy it, so this line is a minus.
+    mistake, $100.0m on is.cogs: You expensed the goods on the day they were bought. They become cost of goods sold when a customer buys them.
+    mistake, $100.0m on cf.inventory: More inventory means cash went out to buy it, so this line is a minus.
     is.cogs: The goods are still on the shelf. They become an expense when they are sold.
     cf.capex: Inventory is bought to be sold again, so it runs through operations. Capital spending is for things the company keeps and uses.
     (3 more like those above)
@@ -314,8 +314,8 @@
     is.revenue: Customers paid $180m for the goods.
     is.cogs: The goods that were sold had cost $100m, and that becomes an expense now.
     bs.inventory: The goods that cost $100m have been sold.
-    note: That is the profit before tax. Revenue is the whole price customers paid, $180m.
-    note: Inventory went down, and that is a plus on the cash flow statement: the $100m is in net income as a cost, but it was paid for earlier.
+    mistake, $80.0m on is.revenue: That is the profit before tax. Revenue is the whole price customers paid, $180m.
+    mistake, ($100.0m) on cf.inventory: Inventory went down, and that is a plus on the cash flow statement: the $100m is in net income as a cost, but it was paid for earlier.
     bs.payables: The goods were paid for when they were bought.
     (21 more like those above)
 
@@ -328,7 +328,7 @@
     cf.payables: The supplier has not been paid the $60m, so the cash is still here.
     bs.inventory: The goods are on hand, at their cost of $60m.
     bs.payables: The wholesaler owes its supplier $60m.
-    note: The supplier has not been paid yet. Cash leaves in 30 days, and until then the bill sits in payables.
+    mistake, ($60.0m) on bs.cash: The supplier has not been paid yet. Cash leaves in 30 days, and until then the bill sits in payables.
     bs.debt: A supplier’s bill is part of running the business, so it goes in payables.
     (5 more like those above)
 
@@ -337,7 +337,7 @@
     say: The income statement still does not move, because the goods have not been sold. Paying a bill is only a payment. On the cash flow statement, payables fall by $60m, so cash from operations is down $60m. On the balance sheet, cash is down $60m and accounts payable are down $60m, so both sides shrink together. Inventory stays where it was.
     cf.payables: Paying suppliers what they were owed uses $60m of cash.
     bs.payables: The $60m bill is settled.
-    note: Paying the supplier does not make it an expense. The goods are still in the warehouse, and they count when they are sold.
+    mistake, $60.0m on is.cogs: Paying the supplier does not make it an expense. The goods are still in the warehouse, and they count when they are sold.
     is.cogs: The goods are still in the warehouse, so there is no expense yet.
     bs.inventory: The goods came in 30 days ago. Paying for them does not change what is on the shelf.
     (7 more like those above)
@@ -350,7 +350,7 @@
     cf.cfo: Net income +$30m, receivables -$100m, and inventory +$60m add up to -$10m.
     bs.receivables: The customer owes $100m.
     bs.inventory: The $60m of goods has left the warehouse.
-    note: That is the profit. The customer owes the whole price, $100m.
+    mistake, $40.0m on bs.receivables: That is the profit. The customer owes the whole price, $100m.
     bs.payables: The supplier was paid earlier, so this bill is already settled.
     bs.deferredRevenue: The goods have been delivered, so nothing is owed to the customer.
     (20 more like those above)
@@ -359,7 +359,7 @@
     ask: The customer pays the wholesaler the $100m it owes. The goods cost $60m, and the tax rate is 25%. What moves, and what does the whole cycle add up to?
     say: The profit was counted at the sale, so the income statement does not move. Receivables are down $100m and cash is up $100m, so total assets stay the same. Over the whole cycle, the wholesaler paid $60m, collected $100m and paid $10m of tax, so it ends with $30m more cash. That is exactly its net income. Profit and cash differ along the way and meet at the end.
     bs.receivables: The customer’s $100m has come in.
-    note: The sale was counted when the goods were delivered. This is only the payment.
+    mistake, $100.0m on is.revenue: The sale was counted when the goods were delivered. This is only the payment.
     (6 more like those above)
 
   tax 0, sells them on credit
@@ -381,8 +381,8 @@
     bs.revolver: The company drew $100m on its credit line.
     bs.liabilities: Only one line moves in this section: the revolver, +$100m.
     bs.claims: Only one line moves on this side: the revolver, +$100m, the same as total assets.
-    note: The two do not cancel inside operations. Buying toys is operations, -$100m. Borrowing is financing, +$100m.
-    note: The toys become an expense when they are sold.
+    mistake, $0.0m on cf.cfo: The two do not cancel inside operations. Buying toys is operations, -$100m. Borrowing is financing, +$100m.
+    mistake, $100.0m on is.cogs: The toys become an expense when they are sold.
     is.cogs: The toys are in the store room. They become an expense when they are sold.
     bs.debt: The credit line has its own row, the revolver. The long-term debt is untouched.
     is.interestExpense: The money was only just borrowed. Interest builds up from here.
@@ -402,8 +402,8 @@
     bs.revolver: The company paid $100m back on its credit line.
     bs.claims: The revolver -$100m and retained earnings +$43.5m add up to -$56.5m, the same as total assets.
     summary: Net income rises by $43.5m, cash rises by $43.5m, and both sides fall by $56.5m.
-    note: That is a full year of interest. The money was out for three months, so it is $2m.
-    note: Paying back what was borrowed is not an expense. Only the interest is.
+    mistake, $8.0m on is.interestExpense: That is a full year of interest. The money was out for three months, so it is $2m.
+    mistake, $102.0m on is.interestExpense: Paying back what was borrowed is not an expense. Only the interest is.
     bs.receivables: Shoppers paid in cash.
     (16 more like those above)
 
@@ -414,8 +414,8 @@
     say: Wages paid to make a product are part of what the product costs. They go into inventory and wait there until it is sold, so the income statement does not move. On the cash flow statement, the $20m increase in inventory comes off cash from operations. On the balance sheet, cash is down $20m and inventory is up $20m. Wages at head office are different: those are an expense right away.
     cf.inventory: The $20m of wages went into goods that have not been sold.
     bs.inventory: The cost of making the furniture, $20m of wages, is part of what it is worth on the books.
-    note: That is where office wages go. Wages in the factory are part of the cost of the goods, so they wait in inventory.
-    note: They will get there, but only when the furniture is sold. For now they are in inventory.
+    mistake, $20.0m on is.sga: That is where office wages go. Wages in the factory are part of the cost of the goods, so they wait in inventory.
+    mistake, $20.0m on is.cogs: They will get there, but only when the furniture is sold. For now they are in inventory.
     is.sga: These workers made the product, so their pay is part of its cost. SG&A is for the office and the sales team.
     is.cogs: Nothing has been sold, so the wages are still waiting in inventory.
     (4 more like those above)
@@ -427,7 +427,7 @@
     is.cogs: 50% of the furniture was sold, so 50% of the $20m of wages becomes an expense.
     cf.inventory: The $10m of wages was paid when the furniture was made, so it goes back.
     bs.inventory: The furniture that was sold had $10m of wages in it.
-    note: Only 50% of the furniture was sold, so only 50% of the wages count. The rest stays in inventory.
+    mistake, $20.0m on is.cogs: Only 50% of the furniture was sold, so only 50% of the wages count. The rest stays in inventory.
     is.sga: The factory wages come through cost of goods sold, as the furniture is sold.
     (19 more like those above)
 
@@ -441,8 +441,8 @@
     is.ebitda: EBITDA is down $20m, the same as gross profit, because nothing in between moves.
     cf.inventory: The extra $20m of cost came out of inventory and took no cash with it, so it goes back.
     bs.inventory: The older, cheaper goods are the ones left on the books, so this year’s inventory is $20m lower than it would be under FIFO.
-    note: LIFO leaves the oldest, cheapest goods on the books, so when costs rise its inventory is lower.
-    note: That is FIFO. It charges the oldest, cheapest goods first. LIFO charges the newest.
+    mistake, $20.0m on bs.inventory: LIFO leaves the oldest, cheapest goods on the books, so when costs rise its inventory is lower.
+    mistake, ($20.0m) on is.cogs: That is FIFO. It charges the oldest, cheapest goods first. LIFO charges the newest.
     is.revenue: Customers pay the same price whichever goods are charged first.
     bs.payables: The company bought the same goods at the same prices, so it owes the same.
     (17 more like those above)
@@ -457,8 +457,8 @@
     is.grossProfit: Revenue is down $30m and cost of goods sold is down $18m, so gross profit is down $12m.
     cf.inventory: Net income only shows the lost profit. The other $18m of the refund is now sitting in inventory again, so it comes off here.
     bs.inventory: The goods are back on the shelf, at the $18m they cost.
-    note: You forgot the goods. They came back and can be sold again, so $18m of cost is undone as well.
-    note: SG&A is for running costs. A refund takes the sale back out of revenue.
+    mistake, ($30.0m) on is.preTax: You forgot the goods. They came back and can be sold again, so $18m of cost is undone as well.
+    mistake, $30.0m on is.sga: SG&A is for running costs. A refund takes the sale back out of revenue.
     is.sga: SG&A is for running costs. A refund comes back out of revenue.
     bs.receivables: These customers had already paid, so they get cash back.
     (18 more like those above)
@@ -472,8 +472,8 @@
     cf.cfo: Only one line moves in this section: deferred revenue, +$120m.
     bs.deferredRevenue: The company owes the customer a year of service, worth $120m.
     bs.claims: Only one line moves on this side: deferred revenue, +$120m, the same as total assets.
-    note: The cash is in, and the service is still owed. Revenue counts as the service is delivered.
-    note: Receivables are for customers who owe the company. Here the company owes the customer, so it is deferred revenue.
+    mistake, $120.0m on is.revenue: The cash is in, and the service is still owed. Revenue counts as the service is delivered.
+    mistake, $120.0m on bs.receivables: Receivables are for customers who owe the company. Here the company owes the customer, so it is deferred revenue.
     is.revenue: The service has not started, so nothing has been earned.
     bs.receivables: The customer has already paid, so it owes nothing.
     (5 more like those above)
@@ -488,7 +488,7 @@
     bs.deferredRevenue: The $120m of service it owed has been delivered.
     bs.claims: Deferred revenue -$120m and retained earnings +$60m add up to -$60m, the same as total assets.
     summary: Net income rises by $60m, cash falls by $60m, and both sides fall by $60m.
-    note: The $120m is in net income this year, and the cash came in last year. It has to come off here or it is counted twice.
+    mistake, $0.0m on cf.deferredRevenue: The $120m is in net income this year, and the cash came in last year. It has to come off here or it is counted twice.
     bs.receivables: The customer paid a year ago, so it owes nothing.
     (17 more like those above)
 
@@ -504,8 +504,8 @@
     is.revenue: The gym has delivered 6 of the 12 months, so $12m of the $24m counts.
     cf.deferredRevenue: Members paid $12m for the 6 months still to come. It is not revenue yet, so it is added here.
     bs.deferredRevenue: The gym still owes members 6 of the 12 months, or $12m.
-    note: Members paid for 12 months and got 6. Only the months delivered count.
-    note: Some of it has been delivered already. The gym only owes the 6 months still to come.
+    mistake, $24.0m on is.revenue: Members paid for 12 months and got 6. Only the months delivered count.
+    mistake, $24.0m on bs.deferredRevenue: Some of it has been delivered already. The gym only owes the 6 months still to come.
     bs.receivables: Members paid up front, so nobody owes the gym anything.
     (20 more like those above)
 
@@ -514,7 +514,7 @@
     say: The last $12m has been earned, so it moves from deferred revenue to revenue. Net income is up $9m. No customer pays anything this year, so on the cash flow statement the $12m fall in deferred revenue comes off, and cash is down $3m, which is the tax. On the balance sheet, deferred revenue is down $12m, retained earnings are up $9m, and cash accounts for the rest.
     is.revenue: The gym delivered the memberships it still owed, so the $12m paid for them counts now.
     bs.deferredRevenue: The gym no longer owes the $12m of memberships.
-    note: Members paid last year. No cash comes in from them this year.
+    mistake, $12.0m on bs.cash: Members paid last year. No cash comes in from them this year.
     bs.receivables: Members paid last year, so nobody owes the gym anything.
     (21 more like those above)
 
@@ -524,7 +524,7 @@
 
   months 11, by year end
     cf.deferredRevenue: Members paid $2m for the month still to come. It is not revenue yet, so it is added here.
-    note: Some of it has been delivered already. The gym only owes the month still to come.
+    mistake, $24.0m on bs.deferredRevenue: Some of it has been delivered already. The gym only owes the month still to come.
     (26 more like those above)
 
   tax 0, the rest of the months
@@ -539,7 +539,7 @@
     say: Selling a gift card is not a sale yet. The store has taken $100m and owes $100m of goods to whoever holds the cards, so the income statement does not move. On the cash flow statement, deferred revenue is up $100m, so cash from operations is up $100m. On the balance sheet, cash and deferred revenue are both up $100m. Revenue comes when people use the cards.
     cf.deferredRevenue: Shoppers paid $100m and have not picked anything yet, so the cash is in before the revenue.
     bs.deferredRevenue: The store owes $100m of goods to whoever holds the cards.
-    note: The store has the cash and still owes the goods. Revenue counts when the cards are used.
+    mistake, $100.0m on is.revenue: The store has the cash and still owes the goods. Revenue counts when the cards are used.
     is.revenue: Nobody has picked out any goods yet, so nothing has been sold.
     (8 more like those above)
 
@@ -551,7 +551,7 @@
     cf.cfo: Net income +$27m, inventory +$54m, and deferred revenue -$90m add up to -$9m.
     bs.inventory: Goods that cost $54m left the shelf.
     bs.deferredRevenue: The store has handed over $90m of the goods it owed.
-    note: Nobody pays at the register. The cash came in when the cards were sold.
+    mistake, $81.0m on bs.cash: Nobody pays at the register. The cash came in when the cards were sold.
     bs.receivables: The cards were paid for when they were sold.
     (21 more like those above)
 
@@ -561,7 +561,7 @@
     is.revenue: Nobody is coming for the last $10m, so the store can count it as earned. If the law makes a store hand unused balances to the state, it cannot.
     cf.deferredRevenue: The $10m came in when the cards were sold, so no cash comes in now and it comes off.
     bs.deferredRevenue: The store no longer expects to hand over $10m of goods.
-    note: Nobody took any goods, so there is no cost.
+    mistake, $6.0m on is.cogs: Nobody took any goods, so there is no cost.
     bs.inventory: No goods leave the shelf.
     (21 more like those above)
 
@@ -580,8 +580,8 @@
     say: The machine has not shipped, so there is no revenue and the income statement does not move. On the cash flow statement, the $10m deposit comes in through deferred revenue, so cash from operations is up $10m. On the balance sheet, cash and deferred revenue are both up $10m, because the company now owes the customer a machine. The other $40m does not appear anywhere yet.
     cf.deferredRevenue: The customer paid $10m before getting anything, so the cash is in ahead of the revenue.
     bs.deferredRevenue: The company owes the customer a machine, or the $10m back.
-    note: A deposit is money for a machine the customer does not have yet. It counts as revenue when the machine ships.
-    note: The customer does not owe the rest until the machine is delivered.
+    mistake, $10.0m on is.revenue: A deposit is money for a machine the customer does not have yet. It counts as revenue when the machine ships.
+    mistake, $40.0m on bs.receivables: The customer does not owe the rest until the machine is delivered.
     is.revenue: The machine has not shipped.
     is.taxCurrent: The tax is due when the machine ships.
     bs.receivables: The customer owes the rest only once it has the machine.
@@ -595,7 +595,7 @@
     cf.deferredRevenue: The $10m deposit is in revenue now, and that cash came in earlier, so it comes off.
     bs.inventory: The machine left inventory, where it was carried at $30m.
     bs.deferredRevenue: The customer has its machine, so the $10m deposit is no longer owed.
-    note: That leaves the deposit out. It was never revenue before, so the full $50m counts today.
+    mistake, $40.0m on is.revenue: That leaves the deposit out. It was never revenue before, so the full $50m counts today.
     bs.receivables: The customer paid the rest on delivery, so nothing is owed.
     (21 more like those above)
 
@@ -604,9 +604,9 @@
   as it starts, the signing
     ask: A consulting firm signs a 3-year, $60m contract today. No work has been done, no money has changed hands, and nothing is due from the client yet. Walk me through the three statements.
     say: Nothing moves on any of the three statements. A signed contract is a promise on both sides. The firm has done no work, so there is no revenue. The client has not paid and owes nothing yet, so there is no cash, no receivable and no deferred revenue. I would still want to know about it, because it changes what I expect for the next few years.
-    note: Signing earns nothing. Revenue comes as the work is done.
-    note: Nothing is due from the client yet. The client would owe the money now only if the contract made it due at signing.
-    note: Deferred revenue is recorded when the client pays, or when payment is due, before the work is done. Here nothing has been paid and nothing is due.
+    mistake, $60.0m on is.revenue: Signing earns nothing. Revenue comes as the work is done.
+    mistake, $60.0m on bs.receivables: Nothing is due from the client yet. The client would owe the money now only if the contract made it due at signing.
+    mistake, $60.0m on bs.deferredRevenue: Deferred revenue is recorded when the client pays, or when payment is due, before the work is done. Here nothing has been paid and nothing is due.
     is.revenue: No work has been done.
     bs.receivables: The client owes nothing until some work is done.
     bs.deferredRevenue: The client has not paid anything ahead of time.
@@ -616,7 +616,7 @@
     ask: A consulting firm is one year into a 3-year, $60m contract. It has done that year’s share of the work and been paid for it. Ignore its costs. The tax rate is 25%. What do the statements show?
     say: One of the 3 years is done, so $20m of the $60m counts as revenue this year. At a 25% tax rate, net income is up $15m. The client has paid for the year, so there is nothing to adjust on the cash flow statement and cash is up $15m. On the balance sheet, cash and retained earnings are both up $15m. The remaining $40m is still on none of the three statements. A public company usually lists it in the notes.
     is.revenue: One of 3 years of work is done, so $20m of the $60m counts.
-    note: That is the whole contract. Only one of 3 years of work has been done.
+    mistake, $60.0m on is.revenue: That is the whole contract. Only one of 3 years of work has been done.
     bs.receivables: The client has paid for the work done so far.
     bs.deferredRevenue: The client has not paid ahead for the other years.
     (17 more like those above)
@@ -634,8 +634,8 @@
     is.cogs: The work done so far cost $64m.
     cf.receivables: The builder has earned $80m and collected $50m, so $30m is still to come.
     bs.receivables: For work already done, $30m is still to be collected, whether or not the bill has gone out.
-    note: That is the cash. Revenue follows how much of the job is done.
-    note: The whole price counts only when the whole job is done. It is 40% done.
+    mistake, $50.0m on is.revenue: That is the cash. Revenue follows how much of the job is done.
+    mistake, $200.0m on is.revenue: The whole price counts only when the whole job is done. It is 40% done.
     bs.deferredRevenue: The builder has done more work than it has been paid for, so it owes the customer nothing.
     bs.inventory: The cost of the finished part of the job is already an expense.
     (19 more like those above)
@@ -649,7 +649,7 @@
     cf.payables: The marketplace is still holding $85m that it owes the sellers.
     cf.cfo: Net income +$11.25m and payables +$85m add up to +$96.25m.
     bs.payables: It owes the sellers $85m.
-    note: That is what shoppers spent. The marketplace only arranges the sale and never controls the goods before they reach the shopper, so only its fee is revenue.
+    mistake, $100.0m on is.revenue: That is what shoppers spent. The marketplace only arranges the sale and never controls the goods before they reach the shopper, so only its fee is revenue.
     is.cogs: The marketplace never owned the goods, so it has no cost of goods sold.
     bs.inventory: The goods belong to the sellers.
     (19 more like those above)
@@ -659,7 +659,7 @@
     say: The income statement does not move, because this money was never the marketplace’s revenue or its cost. On the cash flow statement, payables fall by $85m, so cash from operations is down $85m. On the balance sheet, cash and payables are both down $85m. When I look at a marketplace, I check how much of its cash is owed to sellers before I call it cash rich.
     cf.payables: The sellers get the $85m that was theirs all along.
     bs.payables: The marketplace no longer owes the sellers their $85m.
-    note: The marketplace is passing on money it held for the sellers. It never owned the goods, so this is no cost of its own.
+    mistake, $85.0m on is.cogs: The marketplace is passing on money it held for the sellers. It never owned the goods, so this is no cost of its own.
     is.cogs: The marketplace is only passing on money it was holding for the sellers.
     (7 more like those above)
 
@@ -671,8 +671,8 @@
     cf.prepaid: The company paid $12m for coverage it has not used yet, so the cash is gone before the cost counts.
     cf.cfo: Only one line moves in this section: prepaid expenses, -$12m.
     bs.prepaid: The company is owed twelve months of coverage, and that is worth $12m.
-    note: No insurance has been used yet. The cost counts month by month.
-    note: Accrued expenses are for costs that count before they are paid. This one is paid before it counts.
+    mistake, $12.0m on is.sga: No insurance has been used yet. The cost counts month by month.
+    mistake, $12.0m on bs.accrued: Accrued expenses are for costs that count before they are paid. This one is paid before it counts.
     is.sga: None of the insurance has been used yet.
     is.taxCurrent: The tax return deducts the cost as the months pass, and none have passed yet.
     bs.accrued: That line is for costs that count before they are paid. This is the other way around.
@@ -686,14 +686,14 @@
     cf.cfo: Net income -$2.25m and prepaid expenses +$3m add up to +$0.75m.
     bs.prepaid: Coverage worth $3m has been used, which leaves $9m.
     bs.assets: Cash +$0.75m and prepaid expenses -$3m add up to -$2.25m.
-    note: Only 3 of the 12 months have been used, so only that part counts.
+    mistake, $12.0m on is.sga: Only 3 of the 12 months have been used, so only that part counts.
     bs.payables: The insurer was paid up front, so nothing is owed.
     (16 more like those above)
 
   months 1, year end
     ask: A company paid $12m for twelve months of insurance, and by year end one month has been used. The tax return deducts what has been used, at 25%. What does that do to the year’s three statements, leaving out the payment itself?
     is.sga: 1 of 12 months is used, and 1/12 of $12m is $1m.
-    note: Only 1 of the 12 months has been used, so only that part counts.
+    mistake, $12.0m on is.sga: Only 1 of the 12 months has been used, so only that part counts.
     (22 more like those above)
 
   tax 0, year end
@@ -715,8 +715,8 @@
     bs.assets: Only one line moves on this side: the deferred tax asset, +$2.5m.
     bs.accrued: The company expects to owe customers $10m of repairs.
     summary: Net income falls by $7.5m, cash does not change, and both sides rise by $2.5m.
-    note: You waited for something to break. The repairs belong with this year’s sales, so the cost counts now.
-    note: The tax return does not allow the deduction until the repairs are paid for, so no tax is saved yet.
+    mistake, $0.0m on is.cogs: You waited for something to break. The repairs belong with this year’s sales, so the cost counts now.
+    mistake, $2.5m on bs.cash: The tax return does not allow the deduction until the repairs are paid for, so no tax is saved yet.
     bs.deferredRevenue: That line is for orders customers paid for and have not received. This is a cost the company expects.
     (15 more like those above)
 
@@ -731,8 +731,8 @@
     bs.dta: The deduction has been used, so the $2.5m asset is gone.
     bs.assets: Cash -$7.5m and the deferred tax asset -$2.5m add up to -$10m.
     bs.accrued: The promise to customers has been kept, so the $10m is no longer owed.
-    note: The cost was charged last year, when the goods were sold. Charging it again would count it twice.
-    note: The repairs are deductible now, and that saves $2.5m of tax in cash.
+    mistake, $10.0m on is.cogs: The cost was charged last year, when the goods were sold. Charging it again would count it twice.
+    mistake, ($10.0m) on bs.cash: The repairs are deductible now, and that saves $2.5m of tax in cash.
     bs.retained: Last year’s profit already took the cost.
     (6 more like those above)
 
@@ -745,8 +745,8 @@
     is.taxCurrent: The question says the charge is deductible now, which saves $5m. In practice the tax return waits until the money is paid, and until then the saving is a deferred tax asset.
     cf.accrued: The $20m came off net income and has not been paid, so it goes back.
     bs.accrued: The company expects to owe $20m, so it goes on the books as a liability.
-    note: You waited for the verdict. A loss that is likely and can be estimated counts now.
-    note: Nothing has been paid yet.
+    mistake, $0.0m on is.sga: You waited for the verdict. A loss that is likely and can be estimated counts now.
+    mistake, ($20.0m) on bs.cash: Nothing has been paid yet.
     bs.payables: That line is for suppliers. A lawsuit goes with accrued expenses.
     cf.debtIssued: The company owes money, but no lender handed over any.
     (18 more like those above)
@@ -757,8 +757,8 @@
     is.sga: Of the $25m, $20m was charged last year. Only the other $5m is new.
     cf.accrued: The $20m the company had been expecting to pay goes out now.
     bs.accrued: The case is closed, so the $20m is no longer owed.
-    note: You charged the whole settlement. $20m of it was already charged last year.
-    note: The settlement cost $5m more than expected, and that part is new.
+    mistake, $25.0m on is.sga: You charged the whole settlement. $20m of it was already charged last year.
+    mistake, $0.0m on is.sga: The settlement cost $5m more than expected, and that part is new.
     is.otherIncome: The extra cost goes where the first charge went, in SG&A.
     cf.gains: The settlement is paid in cash, so there is nothing to add back.
     (19 more like those above)
@@ -776,9 +776,9 @@
     cf.da: Depreciation is an expense that uses no cash, so the full $10m goes back.
     cf.cfo: Net income -$7.5m and D&A +$10m add up to +$2.5m.
     bs.ppe: Another $10m of the equipment has been used up, so PP&E is carried at $10m less.
-    note: You took it off a second time. It already lowered net income, and no cash left, so it goes back as +$10m.
-    note: Depreciation comes off below EBITDA. The name says it: earnings before interest, taxes, depreciation and amortization.
-    note: Capital spending happened when the equipment was bought. Depreciation spreads that cost out later.
+    mistake, ($10.0m) on cf.da: You took it off a second time. It already lowered net income, and no cash left, so it goes back as +$10m.
+    mistake, ($10.0m) on is.ebitda: Depreciation comes off below EBITDA. The name says it: earnings before interest, taxes, depreciation and amortization.
+    mistake, ($10.0m) on cf.capex: Capital spending happened when the equipment was bought. Depreciation spreads that cost out later.
     is.ebitda: EBITDA is measured before depreciation, so it does not move.
     cf.capex: The equipment was paid for when it was bought. Nothing is bought now.
     (17 more like those above)
@@ -795,8 +795,8 @@
     say: Nothing happens on the income statement today, because a factory that will be used for years is an asset. Its cost reaches the income statement later, as depreciation. On the cash flow statement, $100m goes out under investing as capital spending. On the balance sheet, cash is down $100m and PP&E is up $100m. Total assets do not change, and neither does the other side.
     cf.capex: The factory cost $100m of cash, and it will be used for years, so this is capital spending.
     bs.ppe: The factory goes on the books at the $100m it cost.
-    note: Capital spending is not an expense. The factory goes on the balance sheet, and its cost comes through later as depreciation.
-    note: Buying a factory is investing. Cash from operations does not move.
+    mistake, ($100.0m) on is.netIncome: Capital spending is not an expense. The factory goes on the balance sheet, and its cost comes through later as depreciation.
+    mistake, ($100.0m) on cf.cfo: Buying a factory is investing. Cash from operations does not move.
     is.depreciation: The factory has only just been bought. Depreciation starts as it is used.
     is.netIncome: Buying an asset is not an expense, so net income does not move today.
     (4 more like those above)
@@ -807,8 +807,8 @@
     is.depreciation: $100m spread evenly over 10 years is $10m a year.
     cf.da: The cash for the factory went out last year, so this year’s $10m of depreciation goes back.
     bs.ppe: One year of 10 is used up, so the factory is carried at $10m less.
-    note: That happened last year, when the factory was bought. This year only depreciation moves.
-    note: That is the whole factory. It lasts 10 years, so one year is $10m.
+    mistake, ($100.0m) on cf.capex: That happened last year, when the factory was bought. This year only depreciation moves.
+    mistake, $100.0m on is.depreciation: That is the whole factory. It lasts 10 years, so one year is $10m.
     cf.capex: The factory was paid for last year.
     (19 more like those above)
 
@@ -825,8 +825,8 @@
     cf.da: Depreciation uses no cash, so the full $12m goes back.
     cf.change: Cash from operations +$3m and cash from investing -$30m add up to -$27m.
     bs.ppe: New equipment adds $30m and depreciation takes off $12m, so PP&E is up $18m.
-    note: You stopped halfway. Depreciation takes $12m off PP&E in the same year.
-    note: The $30m is capital spending, and that never comes off income directly. Only the $12m of depreciation does.
+    mistake, $30.0m on bs.ppe: You stopped halfway. Depreciation takes $12m off PP&E in the same year.
+    mistake, ($42.0m) on is.preTax: The $30m is capital spending, and that never comes off income directly. Only the $12m of depreciation does.
     is.ebitda: Capital spending is not an expense, and depreciation comes off below EBITDA.
     cf.debtIssued: The equipment was bought with the company’s own cash.
     (19 more like those above)
@@ -845,8 +845,8 @@
     bs.debt: The company owes its lenders $100m more.
     bs.liabilities: Only one line moves in this section: debt, +$100m.
     bs.claims: Only one line moves on this side: debt, +$100m, the same as total assets.
-    note: That is the first year of interest. On day one none has built up.
-    note: The loan brought in as much as the factory cost, so cash ends up where it started.
+    mistake, $10.0m on is.interestExpense: That is the first year of interest. On day one none has built up.
+    mistake, ($100.0m) on bs.cash: The loan brought in as much as the factory cost, so cash ends up where it started.
     is.interestExpense: The loan was only just taken out, so no interest has built up.
     is.depreciation: The factory has not been used yet.
     (5 more like those above)
@@ -857,8 +857,8 @@
     is.depreciation: $100m spread over 10 years is $10m a year.
     is.preTax: EBIT is down $10m and interest expense is up $10m, so pre-tax income is down $20m.
     cf.da: Depreciation used no cash, so $10m goes back. The interest was paid, so it stays out.
-    note: The interest was paid in cash, so it does not go back. Only the $10m of depreciation does.
-    note: Interest that is paid does not add to the loan. It would only do that if it were left unpaid.
+    mistake, $20.0m on cf.da: The interest was paid in cash, so it does not go back. Only the $10m of depreciation does.
+    mistake, $10.0m on bs.debt: Interest that is paid does not add to the loan. It would only do that if it were left unpaid.
     bs.debt: None of the loan was paid back, and the interest was paid in full.
     cf.debtRepaid: Interest is not repayment. The loan itself has not been touched.
     (18 more like those above)
@@ -873,8 +873,8 @@
     bs.ppe: The factory was on the books at $90m, and now it is at zero.
     bs.debt: The company owes its lenders $100m less.
     bs.claims: Debt -$100m and retained earnings -$67.5m add up to -$167.5m, the same as total assets.
-    note: One year of depreciation is already gone, so only $90m is left to write off.
-    note: You charged the loan to the income statement. Paying back what was borrowed is not an expense.
+    mistake, $100.0m on is.writeDowns: One year of depreciation is already gone, so only $90m is left to write off.
+    mistake, ($142.5m) on is.netIncome: You charged the loan to the income statement. Paying back what was borrowed is not an expense.
     cf.saleProceeds: The factory was written off. Nobody bought it.
     is.interestExpense: Paying back the loan itself is not interest.
     (18 more like those above)
@@ -891,8 +891,8 @@
     say: On the balance sheet, PP&E is up $30m and accounts payable are up $30m. No cash has moved, so the cash flow statement shows nothing at all: no capital spending, and no increase in payables. That is the catch. This bill is for equipment, so it must not make cash from operations look better. A note to the statements lists it instead. The income statement does not move, because the equipment has not been used.
     bs.ppe: The company owns the equipment, so it goes on the books at $30m.
     bs.payables: The company owes the seller $30m.
-    note: No cash has been paid yet. It becomes capital spending when the bill is paid.
-    note: That line is for bills from running the business. This one is for equipment, so it stays off the cash flow statement until it is paid.
+    mistake, ($30.0m) on cf.capex: No cash has been paid yet. It becomes capital spending when the bill is paid.
+    mistake, $30.0m on cf.payables: That line is for bills from running the business. This one is for equipment, so it stays off the cash flow statement until it is paid.
     cf.capex: The bill has not been paid, so no cash has gone into equipment.
     cf.payables: This bill is for equipment, so it does not belong in cash from operations.
     (4 more like those above)
@@ -902,8 +902,8 @@
     say: Now the cash goes out, and it counts as capital spending under investing, even though it is payables that fall on the balance sheet. Cash from operations does not move, because the bill was for equipment. On the balance sheet, cash is down $30m and accounts payable are down $30m. PP&E went up in December, when the equipment came, so it stays where it is. Net income does not change.
     cf.capex: The $30m is the price of equipment, so it counts as capital spending now that it is paid.
     bs.payables: The company has settled the $30m it owed for the equipment.
-    note: The bill was for equipment, so paying it is investing.
-    note: The equipment went on the books in December, when it arrived.
+    mistake, ($30.0m) on cf.payables: The bill was for equipment, so paying it is investing.
+    mistake, $30.0m on bs.ppe: The equipment went on the books in December, when it arrived.
     (9 more like those above)
 
 == capitalized-interest
@@ -913,8 +913,8 @@
     say: Interest paid while a plant is being built is part of what the plant costs. 10% of $200m is $20m, and it goes into PP&E, so interest expense does not move. On the cash flow statement it counts as capital spending, under investing. On the balance sheet, cash is down $20m and PP&E is up $20m, so total assets stay the same. The income statement sees it later, as slightly higher depreciation every year.
     cf.capex: The $20m of interest is part of the cost of the plant, so it goes out as capital spending.
     bs.ppe: The plant now carries $20m of interest as part of its cost.
-    note: That is right once the plant is running. While it is being built, the interest is part of what it costs.
-    note: Interest usually runs through operations. This interest is part of the plant, so it goes out under investing.
+    mistake, $20.0m on is.interestExpense: That is right once the plant is running. While it is being built, the interest is part of what it costs.
+    mistake, ($20.0m) on cf.cfo: Interest usually runs through operations. This interest is part of the plant, so it goes out under investing.
     is.interestExpense: The interest is part of the cost of the plant until the plant is ready to use.
     is.depreciation: The plant is not in use yet, so depreciation has not started.
     (4 more like those above)
@@ -925,7 +925,7 @@
     is.depreciation: The full $220m, interest included, is spread over 10 years: $22m a year.
     is.interestExpense: The plant is running, so this year’s $20m of interest is an ordinary expense.
     bs.ppe: One year of 10 is used up, so the plant is carried at $22m less.
-    note: You left out the interest paid during construction. It is part of the plant’s cost, so depreciate all $220m.
+    mistake, $20.0m on is.depreciation: You left out the interest paid during construction. It is part of the plant’s cost, so depreciate all $220m.
     cf.capex: The plant is finished, so nothing more is being built.
     bs.debt: The interest was paid and none of the loan was, so debt stays the same.
     (19 more like those above)
@@ -937,8 +937,8 @@
     say: The software will be used for 3 years, so its cost goes on the balance sheet and is spread over them. The income statement does not move this year, even though engineers were paid. On the cash flow statement, $30m goes out under investing. On the balance sheet, cash is down $30m and intangible assets are up $30m, so total assets stay the same. Research into something new would be different: under US rules that is an expense right away.
     cf.capex: The $30m built something the company will use for 3 years, so it counts as capital spending.
     bs.intangibles: The software is an asset that cannot be touched, carried at the $30m it cost to build.
-    note: Research is an expense right away. Building software the company will use itself goes on the balance sheet.
-    note: That is allowed, and many US companies report software they built in PP&E. Our statements keep it with intangible assets.
+    mistake, $30.0m on is.rd: Research is an expense right away. Building software the company will use itself goes on the balance sheet.
+    mistake, $30.0m on bs.ppe: That is allowed, and many US companies report software they built in PP&E. Our statements keep it with intangible assets.
     is.rd: The company is building something it will use itself, so the cost goes on the balance sheet. Research would be an expense.
     is.amortization: The software is still being built. Amortization starts when it is put to use.
     (4 more like those above)
@@ -950,7 +950,7 @@
     cf.da: The engineers were paid while it was being built, so this year’s $10m used no cash and goes back.
     bs.intangibles: One year of 3 is used up, so the software is carried at $10m less.
     bs.assets: Cash +$2.5m and intangible assets -$10m add up to -$7.5m.
-    note: Amortization comes off below EBITDA, just like depreciation.
+    mistake, ($10.0m) on is.ebitda: Amortization comes off below EBITDA, just like depreciation.
     is.ebitda: EBITDA is measured before amortization, so it does not move.
     is.depreciation: Depreciation is for things you can touch. Software is amortized.
     (17 more like those above)
@@ -972,8 +972,8 @@
     cf.da: The $10m of amortization uses no cash itself, so it goes back.
     cf.capex: The same $30m still goes out. It has moved from operations down to investing.
     bs.intangibles: The software goes on at $30m and loses $10m in the first year.
-    note: Amortization comes off below EBITDA, so EBITDA is up by the whole $30m.
-    note: The company spends exactly the same cash as before. The only real change is that it pays more tax.
+    mistake, $20.0m on is.ebitda: Amortization comes off below EBITDA, so EBITDA is up by the whole $30m.
+    mistake, $22.5m on cf.change: The company spends exactly the same cash as before. The only real change is that it pays more tax.
     bs.ppe: Our statements keep software with intangible assets.
     (18 more like those above)
 
@@ -996,8 +996,8 @@
     bs.dtl: The tax return will run out of depreciation before the books do, and the $3m comes due then.
     bs.liabilities: Only one line moves in this section: the deferred tax liability, +$3m.
     bs.claims: The deferred tax liability +$3m and retained earnings +$9m add up to +$12m, the same as total assets.
-    note: The tax return uses its own schedule, and that did not change. The extra tax is deferred.
-    note: That would be right if the tax return followed the books. It uses its own schedule, so no extra tax is paid now.
+    mistake, $3.0m on is.taxCurrent: The tax return uses its own schedule, and that did not change. The extra tax is deferred.
+    mistake, ($3.0m) on bs.cash: That would be right if the tax return followed the books. It uses its own schedule, so no extra tax is paid now.
     bs.cash: Changing an estimate moves no money.
     cf.capex: Nothing new was bought.
     (11 more like those above)
@@ -1012,9 +1012,9 @@
     cf.writeDowns: The money was spent when the company was bought, so the whole $100m goes back.
     bs.goodwill: Goodwill is carried at $100m less from now on. US rules never let it go back up.
     bs.assets: Only one line moves on this side: goodwill, -$100m.
-    note: You took a tax saving. This goodwill came from buying shares, so it was never deductible.
-    note: No tax is saved, so there is no cash effect at all.
-    note: Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.
+    mistake, ($75.0m) on is.netIncome: You took a tax saving. This goodwill came from buying shares, so it was never deductible.
+    mistake, $25.0m on bs.cash: No tax is saved, so there is no cash effect at all.
+    mistake, ($100.0m) on is.ebitda: Bankers leave write-downs out of EBITDA, and so do our statements. A public company that does this has to call it adjusted EBITDA.
     is.taxCurrent: The tax return ignores the charge, so the bill stays where it was.
     is.amortization: Public companies do not amortize goodwill. They test it and write it down when it is worth less.
     (11 more like those above)
@@ -1030,9 +1030,9 @@
     bs.goodwill: The goodwill failed its impairment test and is written down by $100m. With the deferred tax asset up $25m, net assets fall by $75m.
     bs.dta: Deductions the company has yet to take are worth $25m, and that is an asset.
     bs.assets: Goodwill -$100m and the deferred tax asset +$25m add up to -$75m.
-    note: The tax return did not change, so nothing is saved this year. The saving comes as the goodwill is deducted over 15 years.
-    note: That is the answer when goodwill can never be deducted. This goodwill can, so there is a deferred tax saving.
-    note: The tax return keeps to its 15-year schedule, so the saving is deferred.
+    mistake, $25.0m on bs.cash: The tax return did not change, so nothing is saved this year. The saving comes as the goodwill is deducted over 15 years.
+    mistake, ($100.0m) on is.netIncome: That is the answer when goodwill can never be deducted. This goodwill can, so there is a deferred tax saving.
+    mistake, ($25.0m) on is.taxCurrent: The tax return keeps to its 15-year schedule, so the saving is deferred.
     is.taxCurrent: The tax return keeps to its 15-year schedule, so this year’s bill stays the same.
     bs.cash: No cash moves. The tax saving comes in later years.
     (13 more like those above)
@@ -1045,8 +1045,8 @@
     is.writeDowns: The plant will not earn back what the books say it is worth, so the $40m loss counts now.
     cf.writeDowns: The plant was paid for years ago, so the whole $40m goes back.
     bs.ppe: The plant is carried at $40m less, and future depreciation will be lower.
-    note: Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.
-    note: Nothing was bought or sold. The add-back belongs under operations.
+    mistake, $40.0m on is.depreciation: Depreciation spreads a cost over a plan. This is a sudden loss, so it goes under write-downs.
+    mistake, $40.0m on cf.capex: Nothing was bought or sold. The add-back belongs under operations.
     cf.saleProceeds: The plant was not sold, so no buyer paid anything.
     (19 more like those above)
 
@@ -1065,8 +1065,8 @@
     cf.deferredTax: The $15m drop in tax expense saved no cash, so it comes off.
     bs.intangibles: The customer list is carried at $60m less.
     bs.dtl: The liability was there because the list could not be deducted. With $60m of the list gone, $15m of the liability goes too.
-    note: The tax return cannot deduct the list, so no cash is saved. Only the deferred tax liability shrinks.
-    note: There is already a liability tied to this list, so that shrinks first. No new asset is needed.
+    mistake, $15.0m on bs.cash: The tax return cannot deduct the list, so no cash is saved. Only the deferred tax liability shrinks.
+    mistake, $15.0m on bs.dta: There is already a liability tied to this list, so that shrinks first. No new asset is needed.
     is.taxCurrent: The tax return cannot deduct the list, so the bill stays the same.
     bs.goodwill: The customer list has its own line, apart from goodwill.
     (15 more like those above)
@@ -1079,9 +1079,9 @@
     is.cogs: Goods that cost $50m will bring in only $30m, so the $20m loss counts now. It goes in cost of goods sold, where the goods would have gone.
     cf.inventory: The goods were already paid for, so the whole $20m goes back. Many companies give this add-back a line of its own.
     bs.inventory: The goods are carried at the $30m they can be sold for.
-    note: You waited for the sale. When goods are worth less than they cost, the loss counts right away.
-    note: That line is for plants, goodwill and other things the company keeps. A loss on goods it sells goes in cost of goods sold.
-    note: That is what is left. The goods went from $50m to $30m, so inventory is down $20m.
+    mistake, $0.0m on is.cogs: You waited for the sale. When goods are worth less than they cost, the loss counts right away.
+    mistake, $20.0m on is.writeDowns: That line is for plants, goodwill and other things the company keeps. A loss on goods it sells goes in cost of goods sold.
+    mistake, ($30.0m) on bs.inventory: That is what is left. The goods went from $50m to $30m, so inventory is down $20m.
     is.revenue: Nothing has been sold yet.
     (20 more like those above)
 
@@ -1091,8 +1091,8 @@
     is.cogs: The goods were on the books at $30m after the write-down, so that is their cost now.
     cf.inventory: The goods were paid for long ago, so the $30m of cost used no cash now and goes back.
     bs.inventory: Goods that cost $30m are gone.
-    note: The goods were written down to $30m. The other $20m was already charged last year.
-    note: The write-down was last year. This year is an ordinary sale.
+    mistake, $50.0m on is.cogs: The goods were written down to $30m. The other $20m was already charged last year.
+    mistake, $20.0m on cf.writeDowns: The write-down was last year. This year is an ordinary sale.
     is.writeDowns: The write-down was charged last year.
     cf.writeDowns: The write-down was added back last year.
     (20 more like those above)
@@ -1109,8 +1109,8 @@
     is.sga: 4% of $200m is $8m. The loss belongs with the sales it came from, so it counts now.
     cf.receivables: Receivables fell without anyone paying, and the charge used no cash, so the $8m goes back. Many companies give this add-back a line of its own.
     bs.receivables: The allowance of $8m comes off what customers owe, so receivables show only what the company expects to collect.
-    note: The sales still happened. Not being paid for them is a cost, so it goes in expenses.
-    note: The company never had this cash, so none of it left.
+    mistake, ($8.0m) on is.revenue: The sales still happened. Not being paid for them is a cost, so it goes in expenses.
+    mistake, ($8.0m) on bs.cash: The company never had this cash, so none of it left.
     is.revenue: The sales still happened. Not being paid for them is a cost.
     is.writeDowns: Some customers not paying is a cost of selling on credit, so it goes in SG&A.
     cf.writeDowns: This charge is part of receivables, so it goes back on that line.
@@ -1119,8 +1119,8 @@
   as it starts, one of them goes under
     ask: A company set up an $8m allowance for bad debts last year and deducted it then. Now a customer who owes $4m goes under and will never pay. The company takes that customer off its books. What happens on the three statements?
     say: Nothing moves. The loss was charged last year, when the company set up the $8m allowance. Now it uses $4m of it. What customers owe falls by $4m, and the allowance taken off against it falls by the same $4m, so receivables on the balance sheet stay where they were. There is no new expense, no cash moves, and both sides match. A second charge comes if the company now expects losses bigger than the allowance that is left, even before another customer fails to pay.
-    note: The loss was charged when the allowance was set up. Charging it again would count it twice.
-    note: Receivables are shown less the allowance, and both fell by the same amount.
+    mistake, $4.0m on is.sga: The loss was charged when the allowance was set up. Charging it again would count it twice.
+    mistake, ($4.0m) on bs.receivables: Receivables are shown less the allowance, and both fell by the same amount.
     is.taxCurrent: The tax return deducted the whole allowance last year, so there is nothing new to deduct.
     (3 more like those above)
 
@@ -1144,10 +1144,10 @@
     cf.saleProceeds: The buyer paid $100m, and all of it belongs under investing.
     cf.cfi: Only one line moves in this section: proceeds from selling assets, +$100m.
     bs.ppe: The warehouse is gone, so the $60m it was carried at comes off.
-    note: You left the gain in operations. The full $100m is already under investing, so the gain would count twice.
-    note: The buyer paid the whole $100m. The gain is only the part above book value.
-    note: The company does not sell warehouses for a living, so only the $40m gain shows up, on its own line.
-    note: PP&E only ever held $60m for this warehouse, so that is all that can come off.
+    mistake, $0.0m on cf.gains: You left the gain in operations. The full $100m is already under investing, so the gain would count twice.
+    mistake, $40.0m on cf.saleProceeds: The buyer paid the whole $100m. The gain is only the part above book value.
+    mistake, $100.0m on is.revenue: The company does not sell warehouses for a living, so only the $40m gain shows up, on its own line.
+    mistake, ($100.0m) on bs.ppe: PP&E only ever held $60m for this warehouse, so that is all that can come off.
     is.revenue: Selling warehouses is not the business, so only the gain shows up, on its own line.
     cf.capex: Capital spending is for buying. The price goes on the line for sales.
     is.depreciation: The sale itself is not depreciation. Depreciation on this warehouse stops from here.
@@ -1165,9 +1165,9 @@
     is.otherIncome: It sold for $40m and was on the books at $60m, so the loss is $20m. Our statements keep it below EBIT. Companies that report operating income count it there, and analysts take it back out.
     cf.gains: The $20m loss came off net income and no cash left with it, so it goes back.
     bs.ppe: The equipment is gone, so the full $60m it was carried at comes off.
-    note: A loss does not mean cash went out. The buyer still paid $40m.
-    note: That is what it was on the books for. The buyer paid $40m.
-    note: All of the equipment is gone, so the full $60m comes off.
+    mistake, ($20.0m) on bs.cash: A loss does not mean cash went out. The buyer still paid $40m.
+    mistake, $60.0m on cf.saleProceeds: That is what it was on the books for. The buyer paid $40m.
+    mistake, ($40.0m) on bs.ppe: All of the equipment is gone, so the full $60m comes off.
     is.revenue: Selling old equipment is not the business, so only the loss shows up, on its own line.
     is.writeDowns: The equipment was sold. Write-downs are for assets the company keeps.
     is.ebitda: Our statements keep gains and losses on selling assets below EBIT, so EBITDA does not move. Companies that count the loss in operating income usually adjust EBITDA for it.
@@ -1184,8 +1184,8 @@
     bs.ppe: The division’s buildings and equipment, $100m, belong to the buyer now.
     bs.goodwill: The goodwill from buying the division leaves with it, all $50m.
     bs.assets: Cash +$270m, inventory -$30m, PP&E -$100m, and goodwill -$50m add up to +$90m.
-    note: You left out the goodwill. It belongs to the division, so the $50m comes off with everything else.
-    note: These goods left as part of the sale of the division, so they are inside the price, under investing.
+    mistake, $170.0m on is.otherIncome: You left out the goodwill. It belongs to the division, so the $50m comes off with everything else.
+    mistake, $30.0m on cf.inventory: These goods left as part of the sale of the division, so they are inside the price, under investing.
     is.writeDowns: The goodwill left with the division. It was not written down.
     is.revenue: A division is not something the company sells every day, so the price is not revenue.
     (18 more like those above)
@@ -1197,18 +1197,18 @@
     say: Nothing happens on the income statement. Borrowed money is not revenue, because it has to be paid back. On the cash flow statement, $100m comes in under financing. On the balance sheet, cash is up $100m and debt is up $100m, so both sides grow by the same amount. The income statement will see the loan only through interest, as time passes.
     cf.debtIssued: Lenders handed over $100m of cash.
     bs.debt: The company now owes its lenders $100m.
-    note: Money that has to be paid back is not revenue. It goes straight to the balance sheet as debt.
-    note: Cash from lenders is financing. Operations are only what the business itself brings in.
-    note: That is a full year of interest. On the first day none has built up.
+    mistake, $100.0m on is.revenue: Money that has to be paid back is not revenue. It goes straight to the balance sheet as debt.
+    mistake, $100.0m on cf.cfo: Cash from lenders is financing. Operations are only what the business itself brings in.
+    mistake, $8.0m on is.interestExpense: That is a full year of interest. On the first day none has built up.
     (9 more like those above)
 
   as it starts, pays a year of interest
     ask: A company owes $100m at 8%. It pays a full year of interest in cash. The tax rate is 25%. What happens on the three statements?
     say: Interest is 8% of $100m, or $8m. It sits below EBIT, so EBITDA and EBIT do not move. Pre-tax income is down $8m, and at a 25% tax rate net income is down $6m. The interest was paid in cash, so there is nothing to add back, and cash is down $6m. On the balance sheet, cash and retained earnings are both down $6m. The loan itself is still $100m.
     is.preTax: Pre-tax income is down $8m, because interest expense is up $8m.
-    note: Interest comes off below EBIT. The name says it: earnings before interest and taxes.
-    note: Interest pays for the use of the money. The loan is still $100m.
-    note: US rules put interest paid under operations, because it already came off net income. Only the loan itself is financing.
+    mistake, ($8.0m) on is.ebit: Interest comes off below EBIT. The name says it: earnings before interest and taxes.
+    mistake, ($8.0m) on bs.debt: Interest pays for the use of the money. The loan is still $100m.
+    mistake, ($8.0m) on cf.cff: US rules put interest paid under operations, because it already came off net income. Only the loan itself is financing.
     cf.debtRepaid: Interest is not repayment. None of the loan itself was paid back.
     bs.debt: Interest pays for the use of the money. The loan itself has not changed.
     (13 more like those above)
@@ -1218,7 +1218,7 @@
     say: Nothing happens on the income statement. The money was never revenue when it came in, so it is not an expense when it goes back. On the cash flow statement, $100m goes out under financing. On the balance sheet, cash is down $100m and debt is down $100m, so both sides shrink by the same amount. From here on, the company saves the interest.
     cf.debtRepaid: Lenders got $100m of cash back.
     bs.debt: The $100m loan is gone.
-    note: This is the loan itself. Interest is what it costs to have the loan, and that was already paid.
+    mistake, $100.0m on is.interestExpense: This is the loan itself. Interest is what it costs to have the loan, and that was already paid.
     is.interestExpense: All the interest was already paid. This is the loan itself.
     bs.retained: Paying back a loan is not an expense, so retained earnings stay the same.
     (8 more like those above)
@@ -1231,9 +1231,9 @@
     is.interestExpense: Only the $10m of interest is an expense.
     cf.debtRepaid: The other $20m gives lenders their own money back, so it is financing.
     bs.debt: The $20m part of the payment comes off what the company owes.
-    note: Only $10m of the payment is interest. The rest pays down the loan, and that is not an expense.
-    note: The $10m of interest does not reduce the loan. Only the other $20m does.
-    note: The interest already went through net income, so only the $20m that pays down the loan is financing.
+    mistake, $30.0m on is.interestExpense: Only $10m of the payment is interest. The rest pays down the loan, and that is not an expense.
+    mistake, ($30.0m) on bs.debt: The $10m of interest does not reduce the loan. Only the other $20m does.
+    mistake, ($30.0m) on cf.debtRepaid: The interest already went through net income, so only the $20m that pays down the loan is financing.
     is.ebitda: EBITDA is measured before interest, and paying down a loan is not an expense at all.
     bs.accrued: The interest was paid, so none of it is left owing.
     (18 more like those above)
@@ -1244,8 +1244,8 @@
     ask: A company has $200m of debt with a rate that moves with the market. The rate goes from 6% to 7% and stays there all year. The tax rate is 25%. What does that do to this year’s statements?
     say: An extra 1% on $200m of debt is $2m more interest a year. EBITDA and EBIT do not move, because interest sits below them. At a 25% tax rate net income is down $1.5m. The interest is paid in cash, so cash is down $1.5m too, and retained earnings match on the other side. The company still owes $200m. If its rate were fixed, nothing would move at all.
     is.interestExpense: An extra 1% on $200m is $2m more interest.
-    note: That is all of the interest for the year. The change is only the extra 1%, or $2m.
-    note: The extra interest is paid in cash, so the loan does not grow.
+    mistake, $14.0m on is.interestExpense: That is all of the interest for the year. The change is only the extra 1%, or $2m.
+    mistake, $2.0m on bs.debt: The extra interest is paid in cash, so the loan does not grow.
     bs.debt: The rate went up. What the company owes did not.
     (15 more like those above)
 
@@ -1256,7 +1256,7 @@
     say: Nothing happens on the income statement, because borrowing is not income. On the cash flow statement, $50m comes in under financing. On the balance sheet, cash is up $50m on one side and the revolver is up $50m on the other. In a model, this is the line that fills the gap whenever cash would fall below the least the company needs.
     cf.debtIssued: The bank handed over $50m from the credit line, and that is borrowing like any other.
     bs.revolver: The company now owes $50m on its credit line.
-    note: The cash came from a bank, so it is financing, even though it will pay everyday bills.
+    mistake, $50.0m on cf.cfo: The cash came from a bank, so it is financing, even though it will pay everyday bills.
     bs.debt: Our statements keep the credit line on its own line, apart from other debt.
     is.interestExpense: The money was only just drawn, so no interest has built up.
     (7 more like those above)
@@ -1266,8 +1266,8 @@
     say: Only the interest is an expense. 8% of $50m is $4m, so net income is down $3m after tax. The $50m itself goes out under financing. Together, cash is down $53m. On the balance sheet, cash is down $53m, the revolver is down $50m, and retained earnings are down $3m, so both sides fall by $53m.
     cf.debtRepaid: The $50m that was drawn goes back to the bank.
     bs.revolver: The $50m it had drawn is paid off, so the credit line is ready to be used again.
-    note: The interest is already in net income. Only the $50m that was drawn is financing.
-    note: Paying back the $50m is not an expense. Only the interest is.
+    mistake, ($54.0m) on cf.debtRepaid: The interest is already in net income. Only the $50m that was drawn is financing.
+    mistake, ($40.5m) on is.netIncome: Paying back the $50m is not an expense. Only the interest is.
     (20 more like those above)
 
 == pik
@@ -1278,8 +1278,8 @@
     is.interestExpense: 10% of $100m is $10m. It counts even though no cash was paid.
     cf.gains: The interest came off net income and no cash left, so the whole $10m goes back.
     bs.debt: The $10m of unpaid interest joins the loan, so the company now owes $110m.
-    note: Debt grew, but no lender handed over any cash. The interest goes back under operations.
-    note: Interest that is not paid is still owed. The loan grows by $10m.
+    mistake, $10.0m on cf.debtIssued: Debt grew, but no lender handed over any cash. The interest goes back under operations.
+    mistake, $0.0m on bs.debt: Interest that is not paid is still owed. The loan grows by $10m.
     cf.debtIssued: Debt grew without any lender handing over cash.
     bs.accrued: The interest was added to the loan, so it is not waiting as an unpaid bill.
     (17 more like those above)
@@ -1290,7 +1290,7 @@
     is.interestExpense: The loan is now $110m, and 10% of that is $11m.
     cf.gains: Again no interest was paid in cash, so the whole $11m goes back.
     bs.debt: This year’s $11m of interest joins the loan as well.
-    note: That is the first year again. Last year’s $10m joined the loan, so interest is now charged on $110m.
+    mistake, $10.0m on is.interestExpense: That is the first year again. Last year’s $10m joined the loan, so interest is now charged on $110m.
     (18 more like those above)
 
   tax 0, the first year
@@ -1308,8 +1308,8 @@
     say: The fee is 2.5% of $200m, or $5m, so $195m of cash comes in under financing. Nothing hits the income statement that day, because the fee pays for the whole loan and gets spread over its years. On the balance sheet, cash is up $195m. Debt is up by the same amount, because the fee is taken off the loan. The company still has to pay back the full $200m.
     cf.debtIssued: The lender handed over $200m less its $5m fee, which is $195m.
     bs.debt: The company owes $200m. US rules take the $5m fee off the amount shown, so debt goes on at $195m.
-    note: The fee is a cost of the whole loan, so it is spread over its years. None of it counts on the first day.
-    note: That is what has to be paid back. The balance sheet shows it less the $5m fee.
+    mistake, $5.0m on is.interestExpense: The fee is a cost of the whole loan, so it is spread over its years. None of it counts on the first day.
+    mistake, $200.0m on bs.debt: That is what has to be paid back. The balance sheet shows it less the $5m fee.
     bs.prepaid: The lender kept the fee out of the money, so it is a discount on the loan, and debt issuance costs are taken off the debt too.
     is.interestExpense: The fee is spread over the years of the loan, starting tomorrow.
     (7 more like those above)
@@ -1320,8 +1320,8 @@
     is.interestExpense: $16m of interest on $200m, plus $1m of the fee: one year of 5.
     cf.gains: The fee was paid at the start, so this year’s $1m of it used no cash and goes back.
     bs.debt: The fee was taken off the loan at the start. As $1m of it is charged, the loan climbs back toward $200m.
-    note: You left out the fee. One year of it, $1m, counts as interest too.
-    note: Spreading a loan fee is part of the cost of borrowing, so it goes in interest expense.
+    mistake, $16.0m on is.interestExpense: You left out the fee. One year of it, $1m, counts as interest too.
+    mistake, $1.0m on is.amortization: Spreading a loan fee is part of the cost of borrowing, so it goes in interest expense.
     bs.prepaid: The fee was taken off the debt, so spreading it moves the debt.
     cf.prepaid: The fee sits with the debt, so it goes back under other non-cash items.
     (19 more like those above)
@@ -1334,7 +1334,7 @@
     cf.debtIssued: The new lenders handed over $200m.
     cf.debtRepaid: The old lenders got their $200m back.
     summary: Net income, cash and total assets all stay the same.
-    note: The new loan came in and the old one went out on the same day, so the company owes what it did before.
+    mistake, $200.0m on bs.debt: The new loan came in and the old one went out on the same day, so the company owes what it did before.
     bs.debt: One loan took the place of another of the same size.
     is.otherIncome: The old loan was paid off for exactly what it was on the books for, so there is no gain or loss.
     is.interestExpense: The lower rate shows up as time passes, starting tomorrow.
@@ -1344,7 +1344,7 @@
     say: Interest is down 3% of $200m, which is $6m. EBITDA and EBIT stay the same, and pre-tax income is up $6m. Less interest also means less to deduct, so tax is up $1.5m and net income is up $4.5m. All of it is cash, so cash is up $4.5m and retained earnings match. What the company owes has not changed.
     is.interestExpense: The rate is 3 percentage points lower on $200m, which saves $6m a year.
     is.preTax: Pre-tax income is up $6m, because interest expense is down $6m.
-    note: That is the whole interest bill at the new rate. The change is the gap between the two rates: $6m less.
+    mistake, $12.0m on is.interestExpense: That is the whole interest bill at the new rate. The change is the gap between the two rates: $6m less.
     bs.debt: The company owes the same amount, only at a lower rate.
     (14 more like those above)
 
@@ -1361,9 +1361,9 @@
     cf.gains: The $5m was paid to lenders, so it moves out of operations and into financing.
     cf.debtRepaid: Lenders got all $105m, premium included, and all of it is financing.
     bs.debt: Bonds of $100m are gone. The premium was never on the balance sheet.
-    note: Only $100m was on the books. The premium is a loss, so it reaches retained earnings.
-    note: The premium is a cost of financing, so it comes off below EBIT.
-    note: Lenders got $105m. US rules count the premium as financing along with the bonds themselves.
+    mistake, ($105.0m) on bs.debt: Only $100m was on the books. The premium is a loss, so it reaches retained earnings.
+    mistake, ($5.0m) on is.ebit: The premium is a cost of financing, so it comes off below EBIT.
+    mistake, ($100.0m) on cf.debtRepaid: Lenders got $105m. US rules count the premium as financing along with the bonds themselves.
     is.interestExpense: The premium is shown as a loss on paying the debt off early, apart from regular interest.
     is.ebit: The cost of retiring debt comes off below EBIT.
     (18 more like those above)
@@ -1377,9 +1377,9 @@
     cf.gains: The $20m gain brought in no cash, so it comes off.
     cf.debtRepaid: Only $80m of cash went to the bondholders.
     bs.debt: Bonds of $100m are gone, whatever was paid for them.
-    note: That is what was paid. The bonds were on the books at $100m, and all of that is gone.
-    note: The company paid less than it owed, so this is a gain.
-    note: Only $80m of cash went out.
+    mistake, ($80.0m) on bs.debt: That is what was paid. The bonds were on the books at $100m, and all of that is gone.
+    mistake, ($20.0m) on is.otherIncome: The company paid less than it owed, so this is a gain.
+    mistake, ($100.0m) on cf.debtRepaid: Only $80m of cash went out.
     is.interestExpense: Lower interest comes later. Today is only the buyback.
     is.ebit: Gains on debt sit below EBIT.
     (18 more like those above)
@@ -1398,9 +1398,9 @@
     bs.debt: Lenders gave up the full $200m they were owed.
     bs.commonStock: The new shares go on at what they are worth: $120m.
     bs.equity: Common stock +$120m and retained earnings +$80m add up to +$200m.
-    note: No cash went to the lenders. They took shares, so the cash flow statement shows no repayment.
-    note: Nobody paid cash for the shares. They were handed over to cancel debt.
-    note: The shares are worth $120m, so that is what goes on. The other $80m is a gain.
+    mistake, ($200.0m) on cf.debtRepaid: No cash went to the lenders. They took shares, so the cash flow statement shows no repayment.
+    mistake, $120.0m on cf.stockIssued: Nobody paid cash for the shares. They were handed over to cancel debt.
+    mistake, $200.0m on bs.commonStock: The shares are worth $120m, so that is what goes on. The other $80m is a gain.
     cf.debtRepaid: The lenders took shares, so no cash went to them.
     cf.stockIssued: The shares were handed over to cancel debt. Nobody paid cash for them.
     (9 more like those above)
@@ -1412,8 +1412,8 @@
     say: No cash moves, so the cash flow statement is empty. There is no gain or loss either, because the bonds are swapped on the terms they were sold with. It all happens on one side of the balance sheet: debt is down $100m and common stock is up $100m. Total assets do not change. There are more shares now, so each old share owns a smaller part, but the company owes $100m less.
     bs.debt: The $100m of bonds no longer has to be paid back.
     bs.commonStock: The new shares go on at the $100m the bonds were carried at.
-    note: The cash came in when the bonds were sold. Nobody pays anything today.
-    note: Nobody was paid. The bonds turned into shares.
+    mistake, $100.0m on cf.stockIssued: The cash came in when the bonds were sold. Nobody pays anything today.
+    mistake, ($100.0m) on cf.debtRepaid: Nobody was paid. The bonds turned into shares.
     is.otherIncome: The bonds convert on the terms they were sold with, so there is no gain or loss.
     (4 more like those above)
 
@@ -1421,7 +1421,7 @@
     ask: A year ago $100m of convertible bonds with a 4% coupon turned into shares. The tax rate is 25%. What does the interest it no longer pays do to this year’s three statements?
     say: The company no longer pays the coupon, so interest is down $4m. EBIT does not move. At a 25% tax rate net income is up $3m, and since the interest would have been paid in cash, cash is up $3m too. Retained earnings match. Whether shareholders are better off depends on the share count: earnings per share go up only if $3m divided by the new shares is more than each share earned before.
     is.interestExpense: The bonds are gone, and 4% of $100m is $4m of interest saved.
-    note: The bonds are gone, so interest goes down.
+    mistake, $4.0m on is.interestExpense: The bonds are gone, so interest goes down.
     cf.dividends: Turning into a shareholder does not bring a dividend by itself.
     bs.debt: The bonds came off the books last year, when they turned into shares. This year only the interest changes.
     (15 more like those above)
@@ -1433,8 +1433,8 @@
     say: The income statement does not move, because neither a loan nor a dividend belongs there. On the cash flow statement, $200m comes in from lenders and $200m goes out as a dividend, both under financing, so cash ends up the same. On the balance sheet, debt is up $200m and retained earnings are down $200m. Total assets have not changed, but lenders now have a bigger claim on them and the owners a smaller one.
     cf.dividends: The $200m went straight out to the owners.
     bs.retained: A dividend comes out of retained earnings, so they are down $200m.
-    note: A dividend is not an expense. It comes straight out of retained earnings.
-    note: The borrowed cash went out the same day, so total assets are where they were.
+    mistake, ($200.0m) on is.netIncome: A dividend is not an expense. It comes straight out of retained earnings.
+    mistake, $200.0m on bs.assets: The borrowed cash went out the same day, so total assets are where they were.
     bs.cash: The cash came in and went out on the same day.
     bs.commonStock: A dividend comes out of retained earnings, and no shares were bought back.
     (5 more like those above)
@@ -1443,7 +1443,7 @@
     ask: A year ago a company borrowed $200m at 9% to pay its owners a dividend. The tax rate is 25%. What does the new debt do to this year’s statements?
     say: The business is the same, so EBITDA and EBIT do not move. The new loan costs $18m of interest, so net income is down $13.5m after tax. It is paid in cash, so cash is down $13.5m, and retained earnings match. That is the price of taking the money out early. There is less cash each year to pay down debt, and less room if business turns bad.
     is.interestExpense: 9% of $200m is $18m of extra interest.
-    note: The dividend was paid last year. This year only the interest moves.
+    mistake, ($200.0m) on cf.dividends: The dividend was paid last year. This year only the interest moves.
     (16 more like those above)
 
 == operating-lease
@@ -1456,9 +1456,9 @@
     bs.leases: The company has promised 5 years of rent, and the promise is worth $42.1m today.
     bs.liabilities: Only one line moves in this section: the lease liability, +$42.1m.
     bs.claims: Only one line moves on this side: the lease liability, +$42.1m, the same as total assets.
-    note: That is the rent added up. Money due years from now is worth less today, so the liability is $42.1m.
-    note: The company does not own the warehouse. It has the right to use it, and that has its own line.
-    note: No lender handed over any cash. Taking on a lease does not touch the cash flow statement.
+    mistake, $50.0m on bs.leases: That is the rent added up. Money due years from now is worth less today, so the liability is $42.1m.
+    mistake, $42.1m on bs.ppe: The company does not own the warehouse. It has the right to use it, and that has its own line.
+    mistake, $42.1m on cf.debtIssued: No lender handed over any cash. Taking on a lease does not touch the cash flow statement.
     bs.debt: The rent it has promised goes under lease liabilities, apart from loans and bonds.
     (2 more like those above)
 
@@ -1470,8 +1470,8 @@
     bs.assets: Cash -$7.5m and the right-of-use asset -$7.5m add up to -$15m.
     bs.leases: The rent covers $2.5m of interest on the lease. The other $7.5m brings down what is owed.
     bs.claims: The lease liability -$7.5m and retained earnings -$7.5m add up to -$15m, the same as total assets.
-    note: $2.5m of the rent is interest, so only $7.5m comes off the liability.
-    note: That is how a finance lease works. Rent on an operating lease stays under operations.
+    mistake, ($10.0m) on bs.leases: $2.5m of the rent is interest, so only $7.5m comes off the liability.
+    mistake, ($7.5m) on cf.debtRepaid: That is how a finance lease works. Rent on an operating lease stays under operations.
     is.interestExpense: An operating lease shows one rent cost. The interest inside it is not split out.
     is.amortization: That line is for finance leases. An operating lease shows one rent cost.
     cf.debtRepaid: Rent on an operating lease is all under operations.
@@ -1484,8 +1484,8 @@
     say: The company will use the machine for its whole life, so this is close to buying it with a loan. The right to use it goes on as an asset at $100m, and the promised payments go on as a lease liability at $100m. Nothing touches the income statement yet, because the machine has not been used. No cash has moved, so the cash flow statement stays empty, and a note to the statements says what happened.
     bs.rouAsset: The company will use up the whole machine, so it books the right to use it at $100m.
     bs.leases: The payments it has promised are worth $100m today.
-    note: No cash went out, so there is no capital spending. The payments show up as they are made.
-    note: It is close to a loan, but nobody handed over cash, so the cash flow statement stays empty.
+    mistake, ($100.0m) on cf.capex: No cash went out, so there is no capital spending. The payments show up as they are made.
+    mistake, $100.0m on cf.debtIssued: It is close to a loan, but nobody handed over cash, so the cash flow statement stays empty.
     cf.debtIssued: Nobody handed over any cash.
     (5 more like those above)
 
@@ -1498,9 +1498,9 @@
     cf.debtRepaid: The $18.1m that pays down the lease is financing, as it would be on a loan.
     bs.rouAsset: One year of 5 is used up, which is $20m.
     bs.leases: The part of the payment that is not interest, $18.1m, brings down what is owed. That part is smallest in the first year, so the liability falls more slowly than the asset at first.
-    note: That is how an operating lease works, as one rent cost. A finance lease splits into amortization and interest.
-    note: The $5m of interest already went through net income. Only $18.1m pays down the lease.
-    note: That is what comes off the asset. The liability falls by the payment less the interest, which is $18.1m.
+    mistake, $23.1m on is.sga: That is how an operating lease works, as one rent cost. A finance lease splits into amortization and interest.
+    mistake, ($23.1m) on cf.debtRepaid: The $5m of interest already went through net income. Only $18.1m pays down the lease.
+    mistake, ($20.0m) on bs.leases: That is what comes off the asset. The liability falls by the payment less the interest, which is $18.1m.
     is.depreciation: The company does not own the machine. What it uses up is the right to use it, and that is amortization.
     cf.capex: The payments cover interest and what is owed on the lease, so none of the cash is capital spending.
     is.sga: A finance lease has no rent line. Its cost is amortization and interest.
@@ -1517,9 +1517,9 @@
     bs.rouAsset: The company can stay in the building, and that right is worth $40m.
     bs.assets: Cash +$90m, PP&E -$60m, and the right-of-use asset +$40m add up to +$70m.
     bs.leases: The rent it has promised the new owner is worth $40m today.
-    note: The buyer paid the whole $100m, and all of it is investing. The gain is only the part above book value.
-    note: This counts as a real sale, so the cash is investing. It would be a loan only if the company had kept control of the building.
-    note: The company still sits in the building and no longer owns it, so it comes off PP&E.
+    mistake, $40.0m on cf.saleProceeds: The buyer paid the whole $100m, and all of it is investing. The gain is only the part above book value.
+    mistake, $100.0m on cf.debtIssued: This counts as a real sale, so the cash is investing. It would be a loan only if the company had kept control of the building.
+    mistake, $0.0m on bs.ppe: The company still sits in the building and no longer owns it, so it comes off PP&E.
     is.revenue: Selling its head office is not the business, so only the gain shows up, on its own line.
     bs.debt: The promise to pay rent goes under lease liabilities.
     cf.debtIssued: The cash came from a buyer, so it is investing.
@@ -1532,9 +1532,9 @@
     ask: A company sells $100m of new shares to investors for cash. Ignore the fees. Walk me through the three statements.
     say: Nothing happens on the income statement, because money from owners is not revenue. On the cash flow statement, $100m comes in under financing. On the balance sheet, cash is up $100m and common stock and paid-in capital are up $100m, so it balances. Retained earnings do not move, because they only follow profit and dividends. There are more shares now, so each old one owns a little less of the company.
     bs.commonStock: Shareholders put in $100m more, and it is recorded as paid-in capital.
-    note: Money from owners is not revenue. Revenue comes from customers.
-    note: Retained earnings are past profits that were kept. Money put in by owners goes to common stock and paid-in capital.
-    note: It is an investment for the buyer of the shares. For the company it is financing.
+    mistake, $100.0m on is.revenue: Money from owners is not revenue. Revenue comes from customers.
+    mistake, $100.0m on bs.retained: Retained earnings are past profits that were kept. Money put in by owners goes to common stock and paid-in capital.
+    mistake, $100.0m on cf.cfi: It is an investment for the buyer of the shares. For the company it is financing.
     bs.retained: Retained earnings only follow profit and dividends.
     (9 more like those above)
 
@@ -1545,9 +1545,9 @@
     say: Only the new shares matter to the company. The $100m sold by early investors goes to them, so it never touches these statements. From the $200m of new shares the banks keep 7%, or $14m, so $186m comes in under financing. The fee is not an expense. It comes off the money raised. On the balance sheet, cash and common stock are both up $186m, and net income does not change.
     cf.stockIssued: New shares brought in $200m, and the banks kept $14m of it. That leaves $186m.
     bs.commonStock: Shareholders put in $200m, and the cost of selling the shares, $14m, comes off that amount.
-    note: The $100m of old shares was sold by early investors, and they keep that money.
-    note: The banks take their fee first, so $186m reaches the company.
-    note: The cost of selling shares comes off the money raised. It never goes through the income statement.
+    mistake, $279.0m on cf.stockIssued: The $100m of old shares was sold by early investors, and they keep that money.
+    mistake, $200.0m on cf.stockIssued: The banks take their fee first, so $186m reaches the company.
+    mistake, $14.0m on is.sga: The cost of selling shares comes off the money raised. It never goes through the income statement.
     is.sga: The banks’ fee comes off the money raised, so it is not an expense.
     bs.retained: Selling shares makes no profit, so retained earnings stay the same.
     (7 more like those above)
@@ -1560,9 +1560,9 @@
     cf.buybacks: The company paid $50m of cash for its own shares.
     cf.cff: Only one line moves in this section: share buybacks, -$50m.
     bs.commonStock: The $50m of shares comes off equity. Many companies show it on a line of its own, called treasury stock.
-    note: Buying another company’s shares is investing. Buying your own gives money back to owners, so it is financing.
-    note: A company’s own shares are not an asset. They come off equity.
-    note: Giving money back to owners is not an expense.
+    mistake, ($50.0m) on cf.cfi: Buying another company’s shares is investing. Buying your own gives money back to owners, so it is financing.
+    mistake, $50.0m on bs.investments: A company’s own shares are not an asset. They come off equity.
+    mistake, ($50.0m) on is.netIncome: Giving money back to owners is not an expense.
     bs.retained: Our statements take buybacks off common stock. Only profit and dividends move retained earnings here.
     (7 more like those above)
 
@@ -1572,14 +1572,14 @@
     ask: A company borrows $200m and uses all of it to buy back its own shares the same day. What happens on the three statements?
     say: The income statement does not move. On the cash flow statement, $200m comes in from lenders and $200m goes out for the shares, both under financing, so cash ends up the same. On the balance sheet, debt is up $200m and equity is down $200m, so total assets do not change. The business itself is the same, so enterprise value should be too. More of it now belongs to lenders and less to shareholders.
     bs.commonStock: The company took back $200m of shares, and they come off equity.
-    note: The borrowed cash went straight out for the shares, so total assets are where they were.
-    note: Our statements take buybacks off common stock. Dividends come out of retained earnings.
+    mistake, $200.0m on bs.assets: The borrowed cash went straight out for the shares, so total assets are where they were.
+    mistake, ($200.0m) on bs.retained: Our statements take buybacks off common stock. Dividends come out of retained earnings.
     (8 more like those above)
 
   as it starts, one year on
     ask: A year ago a company borrowed $200m at 6% to buy back shares. The tax rate is 25%. What does the loan do to this year’s statements, and what should you check before you call the buyback a success?
     say: Interest is up $12m, so net income is down $9m after tax. It is paid in cash, so cash is down $9m and retained earnings match. EBITDA does not move. What I would check is earnings per share. Net income is lower, but so is the share count, so earnings per share go up only if the shares taken out would have earned more than the $9m the loan costs after tax.
-    note: The shares were bought last year. This year only the interest moves.
+    mistake, ($200.0m) on cf.buybacks: The shares were bought last year. This year only the interest moves.
     (17 more like those above)
 
 == dividend-paid
@@ -1590,7 +1590,7 @@
     cf.dividends: Shareholders were paid $20m of cash.
     cf.cff: Only one line moves in this section: dividends paid, -$20m.
     bs.retained: A dividend is past profit handed to the owners, so retained earnings are down $20m.
-    note: Dividends go to owners, so they are financing. Interest is the one that sits under operations.
+    mistake, ($20.0m) on cf.cfo: Dividends go to owners, so they are financing. Interest is the one that sits under operations.
     is.taxCurrent: Dividends are not deductible, so they save no tax.
     bs.commonStock: No shares changed hands. A dividend comes out of retained earnings.
     (7 more like those above)
@@ -1602,8 +1602,8 @@
     say: Declaring a dividend makes it a debt to shareholders. On the balance sheet, retained earnings are down $20m and dividends payable are up $20m. Our statements keep those with accrued expenses. Total liabilities and equity stay the same. No cash has moved, so nothing shows on the cash flow statement, and a dividend never touches the income statement. The cash goes out in January.
     bs.accrued: Once it is declared, the company owes its shareholders $20m. Many companies show it as dividends payable.
     bs.retained: A dividend comes out of retained earnings on the day it is declared, before any cash moves. That is $20m.
-    note: Nothing has been paid yet. The cash flow statement shows the dividend in January.
-    note: Declaring a dividend is a promise. The cash leaves when it is paid.
+    mistake, ($20.0m) on cf.dividends: Nothing has been paid yet. The cash flow statement shows the dividend in January.
+    mistake, ($20.0m) on bs.cash: Declaring a dividend is a promise. The cash leaves when it is paid.
     cf.accrued: What the company owes went up because of a dividend, so it stays out of cash from operations.
     (4 more like those above)
 
@@ -1611,8 +1611,8 @@
     ask: In January a company pays the $20m dividend it declared in December. What moves now?
     say: Now the cash goes out. On the cash flow statement, $20m shows under financing as dividends paid. On the balance sheet, cash is down $20m and the $20m the company owed its shareholders is gone, so both sides fall together. Retained earnings do not move again, because they already fell in December when the dividend was declared. The income statement was never involved.
     bs.accrued: The company has paid the $20m it owed its shareholders.
-    note: Retained earnings already fell in December, when the dividend was declared.
-    note: Paying down a bill is usually under operations. This one is owed to shareholders, so it is financing.
+    mistake, ($20.0m) on bs.retained: Retained earnings already fell in December, when the dividend was declared.
+    mistake, ($20.0m) on cf.cfo: Paying down a bill is usually under operations. This one is owed to shareholders, so it is financing.
     bs.retained: Retained earnings already fell when the dividend was declared.
     cf.accrued: This bill was a dividend, so paying it is financing.
     (8 more like those above)
@@ -1629,9 +1629,9 @@
     cf.cfo: Net income -$7.5m and stock-based compensation +$10m add up to +$2.5m.
     bs.commonStock: Employees were paid with $10m of shares, as if they had put that much in.
     bs.claims: Common stock +$10m and retained earnings -$7.5m add up to +$2.5m, the same as total assets.
-    note: Nobody paid cash for these shares, so nothing shows under financing. It goes back under operations.
-    note: The shares were given out as pay, so common stock and paid-in capital are up $10m.
-    note: Pay is a running cost, so it comes off EBITDA. Companies that add it back are showing adjusted EBITDA.
+    mistake, $10.0m on cf.stockIssued: Nobody paid cash for these shares, so nothing shows under financing. It goes back under operations.
+    mistake, $0.0m on bs.commonStock: The shares were given out as pay, so common stock and paid-in capital are up $10m.
+    mistake, $0.0m on is.ebitda: Pay is a running cost, so it comes off EBITDA. Companies that add it back are showing adjusted EBITDA.
     is.sga: Our statements give stock pay its own line. Many companies include it in SG&A.
     cf.stockIssued: Nobody paid cash for these shares.
     bs.accrued: The pay was settled in shares, so nothing is owed.
@@ -1648,8 +1648,8 @@
     say: The company gets 2 million times $10, which is $20m. There is no expense now, because the cost of the options was charged as stock-based pay while employees were earning them. The cash comes in under financing. On the balance sheet, cash and common stock are both up $20m. The market price does not matter to the company’s statements, but the share count is up by 2 million, so the other shareholders own a little less.
     cf.stockIssued: Employees paid $10 for each of 2 million shares, which is $20m.
     bs.commonStock: Employees put in $20m for new shares, whatever the shares trade at.
-    note: The cost was charged while employees were earning the options. Exercising them adds nothing.
-    note: Employees are buying shares, so the cash is financing.
+    mistake, $20.0m on is.stockComp: The cost was charged while employees were earning the options. Exercising them adds nothing.
+    mistake, $20.0m on cf.cfo: Employees are buying shares, so the cash is financing.
     cf.stockComp: There is no new expense, so there is nothing to add back.
     (8 more like those above)
 
@@ -1662,8 +1662,8 @@
     bs.preferred: Preferred holders put in $100m, and it has its own line in equity.
     bs.equity: Only one line moves in this section: preferred stock, +$100m.
     bs.claims: Only one line moves on this side: preferred stock, +$100m, the same as total assets.
-    note: It pays a fixed rate like a loan, but the company does not have to pay it back, so it sits in equity.
-    note: Preferred stock has its own line, because its holders are paid first.
+    mistake, $100.0m on bs.debt: It pays a fixed rate like a loan, but the company does not have to pay it back, so it sits in equity.
+    mistake, $100.0m on bs.commonStock: Preferred stock has its own line, because its holders are paid first.
     bs.debt: Preferred stock pays a fixed rate like a loan, but it is stock, so it sits in equity.
     bs.commonStock: Preferred stock has its own line.
     (5 more like those above)
@@ -1674,8 +1674,8 @@
     is.toCommon: Preferred holders are paid first, so $8m less of net income is left for common shareholders.
     cf.dividends: 8% of $100m is $8m, paid in cash.
     bs.retained: Like any dividend, the $8m comes out of retained earnings.
-    note: A preferred dividend is not interest. It is not deductible, and it comes off after net income.
-    note: Net income is before any dividend. Net income to common shareholders is the line that falls.
+    mistake, $8.0m on is.interestExpense: A preferred dividend is not interest. It is not deductible, and it comes off after net income.
+    mistake, ($8.0m) on is.netIncome: Net income is before any dividend. Net income to common shareholders is the line that falls.
     bs.preferred: The dividend pays holders for the year. What they put in stays the same.
     (9 more like those above)
 
@@ -1692,9 +1692,9 @@
     cf.cfo: Net income -$15m, D&A +$20m, and deferred tax +$20m add up to +$25m.
     bs.ppe: The books have used up $20m of the equipment, whatever the tax return says.
     bs.dtl: The tax return has deducted more than the books so far, so $20m of tax is put off until later years, when the books deduct more than the tax return.
-    note: That is the tax on the books’ depreciation. The tax return deducts $100m, so the bill falls by $25m.
-    note: You counted the whole tax saving as profit. Most of it is only put off, so deferred tax takes it back out of net income.
-    note: PP&E follows the books. Only the tax return uses the fast schedule.
+    mistake, ($5.0m) on is.taxCurrent: That is the tax on the books’ depreciation. The tax return deducts $100m, so the bill falls by $25m.
+    mistake, $5.0m on is.netIncome: You counted the whole tax saving as profit. Most of it is only put off, so deferred tax takes it back out of net income.
+    mistake, ($100.0m) on bs.ppe: PP&E follows the books. Only the tax return uses the fast schedule.
     bs.dta: The company paid less tax now and will pay more later, so this is a liability.
     bs.taxesPayable: This year’s bill is paid. What is left belongs to later years, and that is deferred tax.
     (17 more like those above)
@@ -1707,8 +1707,8 @@
     cf.deferredTax: Net income counts a $5m tax saving that came in as cash last year, so it comes off.
     bs.ppe: Another year of 5 is used up, which is $20m.
     bs.dtl: The gap between the books and the tax return starts to close, and $5m of the tax put off is settled.
-    note: That was last year, when the tax return was ahead. This year the books catch up, so the liability shrinks.
-    note: The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.
+    mistake, $20.0m on bs.dtl: That was last year, when the tax return was ahead. This year the books catch up, so the liability shrinks.
+    mistake, ($5.0m) on is.taxCurrent: The tax return used up most of the cost in the first year, so this year’s bill does not fall by that much.
     bs.dta: The company is paying back tax it put off. It has no extra tax to get back.
     is.taxCurrent: The tax return deducted the whole cost in year one, so nothing is left to lower this year’s bill.
     (16 more like those above)
@@ -1737,8 +1737,8 @@
     cf.deferredTax: Net income counts $10m of tax savings that have not arrived as cash, so it comes off.
     cf.cfo: Net income -$30m and deferred tax -$10m add up to -$40m.
     bs.dta: The loss can be taken off future profit, which is worth $10m at a 25% rate.
-    note: The tax office does not pay you for losing money. The saving comes later, when there is profit to use the loss against.
-    note: With no profit there is no tax to save this year. The saving is deferred to a year with profit.
+    mistake, ($30.0m) on bs.cash: The tax office does not pay you for losing money. The saving comes later, when there is profit to use the loss against.
+    mistake, ($10.0m) on is.taxCurrent: With no profit there is no tax to save this year. The saving is deferred to a year with profit.
     is.cogs: The question calls all of its costs running costs, so they are in SG&A.
     is.taxCurrent: There is no profit, so there is no tax bill to pay or to cut.
     bs.dtl: The company will pay less tax later, so this is an asset.
@@ -1752,8 +1752,8 @@
     is.taxDeferred: The $10m saved by the old loss was already counted last year, so it cannot count twice.
     is.netIncome: Pre-tax income is up $100m, current tax is up $15m, and deferred tax is up $10m, so net income is up $75m.
     bs.dta: The old loss has been used, so the $10m asset is gone.
-    note: The saving from the old loss was counted in last year’s net income. This year tax expense is on the full $100m.
-    note: You forgot last year’s loss. It cuts this year’s tax bill by $10m.
+    mistake, $85.0m on is.netIncome: The saving from the old loss was counted in last year’s net income. This year tax expense is on the full $100m.
+    mistake, $75.0m on bs.cash: You forgot last year’s loss. It cuts this year’s tax bill by $10m.
     bs.taxesPayable: This year’s bill is paid in full.
     (19 more like those above)
 
@@ -1766,8 +1766,8 @@
     is.netIncome: Pre-tax income does not change and deferred tax is up $10m, so net income is down $10m.
     cf.deferredTax: The $10m of extra tax expense is not paid to anyone, so it goes back.
     bs.dta: The company no longer expects to use the $10m, so an allowance takes the asset down to zero.
-    note: It feels like a write-down, but it is about tax, so it goes through deferred tax expense.
-    note: Nobody is paid. The company only stops expecting a saving.
+    mistake, $10.0m on is.writeDowns: It feels like a write-down, but it is about tax, so it goes through deferred tax expense.
+    mistake, ($10.0m) on bs.cash: Nobody is paid. The company only stops expecting a saving.
     is.writeDowns: This asset is about tax, so losing it goes through tax expense.
     is.taxCurrent: This year’s tax bill is the same as before.
     (8 more like those above)
@@ -1781,8 +1781,8 @@
     is.netIncome: Pre-tax income does not change and deferred tax is down $28m, so net income is up $28m.
     cf.deferredTax: The $28m of extra profit brought in no cash, so it comes off.
     bs.dtl: The tax put off was 35% of $200m, or $70m. At 21% it is $42m.
-    note: No tax is refunded. The company will pay less in later years, as the gap closes.
-    note: The company owes less than it thought, so tax expense goes down.
+    mistake, $28.0m on bs.cash: No tax is refunded. The company will pay less in later years, as the gap closes.
+    mistake, $28.0m on is.taxDeferred: The company owes less than it thought, so tax expense goes down.
     is.taxCurrent: This is about tax already put off. This year’s bill is a separate matter.
     bs.cash: Nothing is refunded. The company will pay less later.
     (7 more like those above)
@@ -1799,8 +1799,8 @@
     bs.taxesPayable: The company owes the tax office $10m until April.
     bs.liabilities: Only one line moves in this section: taxes payable, +$10m.
     bs.claims: Taxes payable +$10m and retained earnings +$30m add up to +$40m, the same as total assets.
-    note: The tax is not due until April, so all the cash is still there in December.
-    note: Tax that is due in a few months is taxes payable. Deferred tax is for gaps between the books and the tax return.
+    mistake, $30.0m on bs.cash: The tax is not due until April, so all the cash is still there in December.
+    mistake, $10.0m on bs.dtl: Tax that is due in a few months is taxes payable. Deferred tax is for gaps between the books and the tax return.
     bs.dtl: The books and the tax return agree on this year’s profit. The bill has only not been paid yet.
     is.taxDeferred: The books and the tax return agree, so nothing is deferred.
     (15 more like those above)
@@ -1811,7 +1811,7 @@
     cf.taxesPayable: The tax came off last year’s profit, so it is not in this year’s net income. Paying it now uses $10m of cash.
     bs.taxesPayable: The $10m of tax it owed is paid.
     bs.claims: Only one line moves on this side: taxes payable, -$10m, the same as total assets.
-    note: That tax was charged in December. Paying it later is not a second expense.
+    mistake, $10.0m on is.taxCurrent: That tax was charged in December. Paying it later is not a second expense.
     is.taxDeferred: The books and the tax return agreed on this bill, so none of it was deferred.
     bs.dtl: This was an ordinary bill that came due. Deferred tax is for years when the books and the tax return disagree.
     is.taxCurrent: The tax was charged in December, with the profit it came from.
@@ -1825,8 +1825,8 @@
     say: Pre-tax income is down $10m. The tax return ignores the fine, so there is no tax saving, and net income is down the full $10m too. It was paid in cash, so there is nothing to add back, and cash is down $10m. On the balance sheet, cash and retained earnings are both down $10m. Nothing is deferred either, because the company will never get to deduct it. Tax now takes a larger share of a smaller profit.
     is.sga: A fine is a cost of the year, so the whole $10m comes off now.
     is.netIncome: The fine is not deductible, so no tax is saved and net income is down the full $10m.
-    note: You took a tax saving. Fines are not deductible, so the tax bill stays where it was.
-    note: A deferred tax asset is for a deduction that comes later. This one never comes.
+    mistake, ($7.5m) on is.netIncome: You took a tax saving. Fines are not deductible, so the tax bill stays where it was.
+    mistake, $2.5m on bs.dta: A deferred tax asset is for a deduction that comes later. This one never comes.
     is.taxCurrent: The tax return ignores the fine, so the bill stays where it was.
     bs.dta: The deduction never comes, now or later, so there is nothing to store.
     (13 more like those above)
@@ -1838,8 +1838,8 @@
     say: A credit comes off the tax bill itself, dollar for dollar. Pre-tax income does not change. Tax is down $5m, so net income is up $5m, and since the company pays that much less, cash is up $5m as well. On the balance sheet, cash and retained earnings are both up $5m. A $5m deduction is worth less. It only lowers taxable income, so at a 25% tax rate it would save $1.25m.
     is.taxCurrent: A credit comes straight off the tax bill, so the company pays $5m less.
     is.netIncome: Pre-tax income is the same and tax is down $5m, so net income is up $5m.
-    note: That is what a deduction would save. A credit comes off the bill in full.
-    note: The credit lowers tax. Income before tax is the same.
+    mistake, $1.3m on is.netIncome: That is what a deduction would save. A credit comes off the bill in full.
+    mistake, $5.0m on is.preTax: The credit lowers tax. Income before tax is the same.
     is.rd: The research was already in the numbers. This is only the credit for it.
     is.otherIncome: The credit lowers the tax bill, so it shows up in tax expense.
     bs.dta: The credit is used right away, so none is left for later.
@@ -1855,9 +1855,9 @@
     bs.inventory: The supplier’s $10m of goods belong to the buyer now.
     bs.ppe: The supplier’s equipment comes over at the $50m it is worth.
     bs.goodwill: The buyer paid $100m for things worth $60m. The other $40m is goodwill.
-    note: That is the whole price. The buyer got $60m of equipment and goods for it, so goodwill is only the rest.
-    note: The equipment came as part of a company, so it is inside the price, under acquisitions.
-    note: The goods came with the company, so they are inside the price. Buying them did not use operating cash.
+    mistake, $100.0m on bs.goodwill: That is the whole price. The buyer got $60m of equipment and goods for it, so goodwill is only the rest.
+    mistake, ($50.0m) on cf.capex: The equipment came as part of a company, so it is inside the price, under acquisitions.
+    mistake, ($10.0m) on cf.inventory: The goods came with the company, so they are inside the price. Buying them did not use operating cash.
     cf.capex: The equipment came with the company, so it is inside the price, under acquisitions.
     bs.investments: The buyer has control, so the target goes on line by line. That line is for stakes without control.
     cf.inventory: The goods came with the company, so they are inside the price, under investing.
@@ -1873,9 +1873,9 @@
     bs.goodwill: The buyer gave $400m of shares for equipment worth $250m. The other $150m is goodwill.
     bs.assets: PP&E +$250m and goodwill +$150m add up to +$400m.
     bs.commonStock: The new shares are worth $400m on the day of the deal, so that is what goes on.
-    note: The buyer paid in shares. With no cash paid, nothing shows on the cash flow statement.
-    note: The new shares went to the sellers, and nobody paid cash for them.
-    note: That is the whole price. Take off the $250m of equipment the buyer got.
+    mistake, ($400.0m) on cf.acquisitions: The buyer paid in shares. With no cash paid, nothing shows on the cash flow statement.
+    mistake, $400.0m on cf.stockIssued: The new shares went to the sellers, and nobody paid cash for them.
+    mistake, $400.0m on bs.goodwill: That is the whole price. Take off the $250m of equipment the buyer got.
     cf.acquisitions: The buyer paid in shares, so no cash went out.
     (5 more like those above)
 
@@ -1887,8 +1887,8 @@
     cf.acquisitions: The sellers got $300m of cash for the business.
     bs.ppe: The equipment comes over at the $150m it is worth.
     bs.goodwill: The buyer paid $300m for equipment worth $150m. The other $150m is goodwill.
-    note: The loan brought in as much as the deal cost, so cash is where it started.
-    note: That is the first year of interest. On the day of the deal none has built up.
+    mistake, ($300.0m) on bs.cash: The loan brought in as much as the deal cost, so cash is where it started.
+    mistake, $24.0m on is.interestExpense: That is the first year of interest. On the day of the deal none has built up.
     is.interestExpense: The loan was only just taken out.
     is.revenue: The target’s sales count from now on. What it sold before belongs to its old owners.
     (10 more like those above)
@@ -1903,8 +1903,8 @@
     is.interestExpense: 8% of the $300m borrowed is $24m.
     cf.da: The equipment was paid for with the company, so the $15m of depreciation used no cash and goes back.
     bs.ppe: One year of 10 is used up, so the equipment is carried at $15m less.
-    note: You left out the interest. The deal was paid for with debt, and that costs $24m a year.
-    note: Public companies do not amortize goodwill. It stays where it is unless it is written down.
+    mistake, $55.0m on is.preTax: You left out the interest. The deal was paid for with debt, and that costs $24m a year.
+    mistake, $15.0m on is.amortization: Public companies do not amortize goodwill. It stays where it is unless it is written down.
     bs.debt: The interest was paid, and none of the loan was.
     is.amortization: Goodwill is not amortized, and the deal brought no other intangible assets.
     (20 more like those above)
@@ -1919,9 +1919,9 @@
     bs.assets: Cash -$100m, PP&E +$100m, and goodwill +$40m add up to +$40m.
     bs.debt: The target still owes its $40m loan, and the buyer’s statements now include the target.
     summary: Net income does not change, cash falls by $100m, and both sides rise by $40m.
-    note: You forgot the loan. Taking on $40m of debt is part of what the buyer paid, so goodwill is higher by that much.
-    note: The target borrowed this money before the deal. No lender hands over cash now.
-    note: The loan is part of what the business cost, but no cash was paid for it. Only the $100m for the shares went out.
+    mistake, $0.0m on bs.goodwill: You forgot the loan. Taking on $40m of debt is part of what the buyer paid, so goodwill is higher by that much.
+    mistake, $40.0m on cf.debtIssued: The target borrowed this money before the deal. No lender hands over cash now.
+    mistake, ($140.0m) on cf.acquisitions: The loan is part of what the business cost, but no cash was paid for it. Only the $100m for the shares went out.
     cf.debtIssued: The target borrowed this money before the deal, so no lender hands over cash now.
     is.interestExpense: Interest on the loan counts from tomorrow.
     (8 more like those above)
@@ -1937,8 +1937,8 @@
     bs.assets: Cash -$500m, PP&E +$300m, intangible assets +$100m, and goodwill +$125m add up to +$25m.
     bs.dtl: The books will amortize the list and the tax return will not. Tax at 25% on that $100m is $25m.
     bs.claims: Only one line moves on this side: the deferred tax liability, +$25m, the same as total assets.
-    note: You left out the deferred tax. The liability of $25m makes what the buyer got worth less, so goodwill is higher by that much.
-    note: The customer list has to come out of goodwill and go on its own line, at $100m.
+    mistake, $100.0m on bs.goodwill: You left out the deferred tax. The liability of $25m makes what the buyer got worth less, so goodwill is higher by that much.
+    mistake, $200.0m on bs.goodwill: The customer list has to come out of goodwill and go on its own line, at $100m.
     is.taxDeferred: The deferred tax is set up as part of the deal, so it goes into goodwill and skips the income statement.
     cf.deferredTax: The deferred tax came with the deal, so it does not go through operations.
     (8 more like those above)
@@ -1950,8 +1950,8 @@
     cf.da: The list was paid for with the company, so the whole $10m goes back.
     bs.intangibles: One year of 10 is used up, so the list is carried at $10m less.
     bs.dtl: The liability shrinks along with the list, by $2.5m a year.
-    note: That would be right if the tax return could deduct the amortization. Here it cannot, so no cash is saved.
-    note: The tax bill does not move, but deferred tax does. The liability shrinks, and that lowers tax expense.
+    mistake, $2.5m on bs.cash: That would be right if the tax return could deduct the amortization. Here it cannot, so no cash is saved.
+    mistake, ($10.0m) on is.netIncome: The tax bill does not move, but deferred tax does. The liability shrinks, and that lowers tax expense.
     bs.goodwill: Public companies do not amortize goodwill. It stays unless it is written down.
     (17 more like those above)
 
@@ -1962,9 +1962,9 @@
     say: The fees are an expense right away. They do not go into goodwill, because they paid for advice and the sellers got none of them. Net income is down the full $12m, with no tax saving, because the fees are not deductible. They were paid in cash, so cash from operations is down $12m, and on the balance sheet cash and retained earnings are both down $12m. Analysts usually add this cost back to EBITDA, because it will not come again.
     is.sga: US rules charge advice on a deal as it is received, so all $12m counts now.
     is.netIncome: The fees are not deductible, so no tax is saved and net income is down the full $12m.
-    note: Deal fees used to go into goodwill. US rules now charge them right away.
-    note: The fees are an expense, so they come out of operations. Only the price paid to the sellers is investing.
-    note: You took a tax saving. These fees are not deductible.
+    mistake, $12.0m on bs.goodwill: Deal fees used to go into goodwill. US rules now charge them right away.
+    mistake, ($12.0m) on cf.acquisitions: The fees are an expense, so they come out of operations. Only the price paid to the sellers is investing.
+    mistake, ($9.0m) on is.netIncome: You took a tax saving. These fees are not deductible.
     bs.goodwill: Fees for advice are an expense. They are not part of what was paid for the target.
     is.taxCurrent: The fees are not deductible, so the bill stays the same.
     (13 more like those above)
@@ -1977,8 +1977,8 @@
     is.otherIncome: The buyer got $100m of equipment for $80m, so it books a gain of $20m that day.
     cf.acquisitions: The buyer paid $80m, whatever the equipment is worth.
     bs.ppe: The equipment goes on at the $100m it is worth, even though the buyer paid less.
-    note: Goodwill cannot be negative. The buyer books the difference as a gain.
-    note: That is what the buyer paid. In a purchase of a company the equipment goes on at what it is worth, $100m.
+    mistake, ($20.0m) on bs.goodwill: Goodwill cannot be negative. The buyer books the difference as a gain.
+    mistake, $80.0m on bs.ppe: That is what the buyer paid. In a purchase of a company the equipment goes on at what it is worth, $100m.
     bs.goodwill: The buyer paid less than everything is worth, so nothing is left over for goodwill.
     (17 more like those above)
 
@@ -1990,8 +1990,8 @@
     cf.acquisitions: Only $100m was paid. The earnout is still a promise.
     bs.goodwill: The price is $100m plus the $20m earnout, $120m in all. Take off $70m of equipment and $50m is goodwill.
     bs.accrued: The buyer expects to owe the sellers another $20m. Our statements keep it with accrued expenses.
-    note: You left out the earnout. It is part of the price from day one, at $20m.
-    note: The earnout has not been paid. Only $100m of cash went out.
+    mistake, $30.0m on bs.goodwill: You left out the earnout. It is part of the price from day one, at $20m.
+    mistake, ($120.0m) on cf.acquisitions: The earnout has not been paid. Only $100m of cash went out.
     cf.accrued: This promise came from buying a company, so it stays out of cash from operations.
     is.sga: The earnout is part of the price. It only reaches the income statement if the estimate changes.
     (10 more like those above)
@@ -2002,8 +2002,8 @@
     is.sga: The fair value of the earnout liability increases by $10m, and changes in that fair value after the deal go through the income statement.
     cf.accrued: The extra $10m has not been paid, so it goes back.
     bs.accrued: The buyer now expects to owe $30m, which is $10m more than before.
-    note: Goodwill is fixed on the day of the deal. A better outlook after that goes through the income statement.
-    note: The target is doing better, but the buyer has to pay more for it. That is a cost.
+    mistake, $10.0m on bs.goodwill: Goodwill is fixed on the day of the deal. A better outlook after that goes through the income statement.
+    mistake, ($10.0m) on is.sga: The target is doing better, but the buyer has to pay more for it. That is a cost.
     bs.goodwill: Goodwill was set on the day of the deal. News after that goes through the income statement.
     (13 more like those above)
 
@@ -2014,8 +2014,8 @@
     say: Buying shares is not an expense, so the income statement does not move. On the cash flow statement, $20m goes out under investing. On the balance sheet, cash is down $20m and investments are up $20m, so total assets stay the same. The stake is small, so none of the other company’s revenue or debt shows up here. From now on the shares are carried at whatever the market says they are worth.
     cf.acquisitions: Buying shares in another company is investing, and it took $20m of cash.
     bs.investments: The company holds $20m of another company’s shares.
-    note: The company still owns something worth what it paid, so this is an asset.
-    note: That line is for the company’s own shares. Shares in another company are an asset.
+    mistake, $20.0m on is.sga: The company still owns something worth what it paid, so this is an asset.
+    mistake, $20.0m on bs.commonStock: That line is for the company’s own shares. Shares in another company are an asset.
     cf.buybacks: These are another company’s shares. Buybacks are for its own.
     bs.goodwill: Goodwill needs control. This is only a small stake.
     (4 more like those above)
@@ -2030,8 +2030,8 @@
     bs.investments: The shares are carried at the $25m they are worth today.
     bs.assets: Only one line moves on this side: investments, +$5m.
     bs.dtl: The company will owe $1.25m on this gain when it sells.
-    note: Small stakes in listed companies are carried at market value, and US rules send the change through net income.
-    note: The tax is due when the shares are sold, so for now it is deferred.
+    mistake, $0.0m on is.otherIncome: Small stakes in listed companies are carried at market value, and US rules send the change through net income.
+    mistake, $1.3m on is.taxCurrent: The tax is due when the shares are sold, so for now it is deferred.
     is.taxCurrent: Tax is due only when the shares are sold.
     cf.saleProceeds: Nothing was sold.
     (12 more like those above)
@@ -2047,8 +2047,8 @@
     bs.assets: Cash +$23.75m and investments -$25m add up to -$1.25m.
     bs.dtl: The $1.25m of tax that was waiting for the sale is paid.
     summary: Net income does not change, cash rises by $23.75m, and both sides fall by $1.25m.
-    note: The gain was counted when the shares went up. Selling at the same value adds nothing.
-    note: Tax on the gain is due now, so $1.25m of the cash goes out again.
+    mistake, $5.0m on is.otherIncome: The gain was counted when the shares went up. Selling at the same value adds nothing.
+    mistake, $25.0m on bs.cash: Tax on the gain is due now, so $1.25m of the cash goes out again.
     cf.gains: There is no new gain, so there is nothing to take out.
     (7 more like those above)
 
@@ -2059,8 +2059,8 @@
     say: The income statement does not move. On the cash flow statement, $60m goes out under investing. On the balance sheet, cash is down $60m and investments are up $60m. With 30% the buyer has influence but no control, so it uses the equity method. The whole stake sits on that one line. It does not add the other company’s revenue, its EBITDA or its debt to its own.
     cf.acquisitions: Buying the stake took $60m of cash, and it is investing.
     bs.investments: The stake goes on one line, at the $60m it cost.
-    note: Goodwill shows up on its own line only when a company is controlled and added in line by line.
-    note: Buying a stake brings in no revenue, and the other company’s sales stay on its own statements.
+    mistake, $60.0m on bs.goodwill: Goodwill shows up on its own line only when a company is controlled and added in line by line.
+    mistake, $60.0m on is.revenue: Buying a stake brings in no revenue, and the other company’s sales stay on its own statements.
     bs.goodwill: The buyer does not control the company, so the whole stake sits on one line.
     is.otherIncome: The stake has only just been bought, so it has not earned anything yet.
     (4 more like those above)
@@ -2071,9 +2071,9 @@
     is.otherIncome: The owner counts its share of the profit: 30% of $40m is $12m. Our statements keep it with other income. The SEC’s standard layout gives it a line of its own, below income tax.
     cf.gains: The owner got no cash from it, so the $12m comes off.
     bs.investments: The other company kept its profit, so the stake is carried at $12m more.
-    note: It is a share of somebody else’s profit, so it goes on one line below EBIT.
-    note: Profit at the other company is not cash here. Only a dividend would bring cash in.
-    note: The owner has 30% of the company, so it counts 30% of the profit.
+    mistake, $12.0m on is.revenue: It is a share of somebody else’s profit, so it goes on one line below EBIT.
+    mistake, $12.0m on bs.cash: Profit at the other company is not cash here. Only a dividend would bring cash in.
+    mistake, $40.0m on is.otherIncome: The owner has 30% of the company, so it counts 30% of the profit.
     is.revenue: The other company’s sales stay on its own statements.
     is.ebitda: The owner’s share of the profit goes below EBIT.
     (10 more like those above)
@@ -2084,8 +2084,8 @@
     cf.gains: The owner’s share of the dividend is $3m of cash. It is not in net income, so it is added here.
     cf.cfo: Only one line moves in this section: gains and other non-cash items, +$3m.
     bs.investments: The other company handed out $10m, so the stake is carried at $3m less.
-    note: The profit behind this dividend was already counted. Under the equity method a dividend is not income.
-    note: The owner has 30% of the company, so it gets 30% of the dividend.
+    mistake, $3.0m on is.otherIncome: The profit behind this dividend was already counted. Under the equity method a dividend is not income.
+    mistake, $10.0m on bs.cash: The owner has 30% of the company, so it gets 30% of the dividend.
     is.otherIncome: The owner already counted its share of the profit. The dividend is that profit turning into cash.
     cf.dividends: That line is for dividends the company pays. This one it receives.
     (3 more like those above)
@@ -2101,9 +2101,9 @@
     bs.nci: Other owners still have 20% of the target, and that is worth $20m.
     bs.equity: Only one line moves in this section: noncontrolling interest, +$20m.
     bs.claims: Only one line moves on this side: noncontrolling interest, +$20m, the same as total assets.
-    note: A buyer in control puts all of the assets on its books, and shows the part it does not own as noncontrolling interest.
-    note: You left out the 20% it did not buy. Goodwill is worked out on the whole target, worth $100m.
-    note: That is how a smaller stake works. With control, the target goes on line by line.
+    mistake, $56.0m on bs.ppe: A buyer in control puts all of the assets on its books, and shows the part it does not own as noncontrolling interest.
+    mistake, $10.0m on bs.goodwill: You left out the 20% it did not buy. Goodwill is worked out on the whole target, worth $100m.
+    mistake, $80.0m on bs.investments: That is how a smaller stake works. With control, the target goes on line by line.
     bs.investments: With control, the target goes on line by line. One line for the whole stake is for owners without control.
     bs.commonStock: The buyer paid cash and gave out no shares of its own.
     (6 more like those above)
@@ -2119,8 +2119,8 @@
     bs.nci: The other owners’ $3m of profit stays in the subsidiary, so their part of equity grows.
     bs.equity: Retained earnings +$12m and noncontrolling interest +$3m add up to +$15m.
     bs.claims: Retained earnings +$12m and noncontrolling interest +$3m add up to +$15m, the same as total assets.
-    note: With control the parent counts all of the revenue, and takes the other owners’ part out at the bottom.
-    note: 20% of the profit belongs to the other owners. It goes to noncontrolling interest.
+    mistake, $48.0m on is.revenue: With control the parent counts all of the revenue, and takes the other owners’ part out at the bottom.
+    mistake, $15.0m on bs.retained: 20% of the profit belongs to the other owners. It goes to noncontrolling interest.
     cf.dividends: The subsidiary kept its profit, so nothing was paid to the other owners.
     is.otherIncome: That line is for stakes without control. This subsidiary is added in line by line.
     (14 more like those above)

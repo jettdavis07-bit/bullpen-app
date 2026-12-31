@@ -49,6 +49,8 @@ export function linesOf(result: unknown, names: readonly string[]): Line[] {
     seen.add(x);
     if (Array.isArray(x)) { x.forEach((y) => walk(y, where)); return; }
     const { label, say, math, ...rest } = x as Record<string, unknown>;
+    // A mistake on an accounting line: which line, what somebody put there, and what we tell them
+    if (typeof rest.note === 'string' && typeof rest.line === 'string' && typeof rest.value === 'number') { put(`mistake, ${fmt(rest.value, 'usdm')} on ${rest.line}`, rest.note); return; }
     if (typeof label === 'string' && typeof say === 'string') step(label, say, math, rest.value, rest.unit); else for (const [k, v] of Object.entries({ label, say, math })) if (v !== undefined) walk(v, k);
     for (const [k, v] of Object.entries(rest)) walk(v, k);
   };
