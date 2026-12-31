@@ -61,6 +61,16 @@ describe('month by month, as our questions ask it', () => {
     // Sales that shrink 2% a month fall under 200 in month 22: 300 * 0.98^21 = 196.3, and 0.98^20 leaves 200.3.
     expect(forecast({ cash: 1, sales: 0.3, growth: -0.02, costs: 0.2 })).toMatchObject({ profitIn: 1, againIn: 22, outIn: null, needs: 0, alive: false });
   });
+  it('adds up the bad months, and only those', () => {
+    // Sales of 1, 2, 4 and 8 against 5: -4, -3, -1 and +3. The first three months cost 8, and the plan runs on for a year after that.
+    const f = forecast({ cash: 10, sales: 1, growth: 1, costs: 5, months: 15 }), step = (x: typeof f, label: string) => x.steps.find((s) => s.label === label);
+    expect(f.rows.slice(0, 4).map((r) => r.net)).toEqual([-4, -3, -1, 3]); expect([f.profitIn, f.needs, f.lowest]).toEqual([4, 8, { month: 3, cash: 2 }]); expect(step(f, 'Losses until it makes money')).toMatchObject({ value: 8, say: 'Add up the losses of the first 3 months. This is what it needs in all.' });
+    // Sales of 10, 5, 2.5 and 1.25 against 5: +5, 0, -2.5 and -3.75. After the good month it is down 1.25.
+    const g = forecast({ cash: 1, sales: 10, growth: -0.5, costs: 5, months: 4 });
+    expect([g.profitIn, g.againIn, g.outIn, g.needs]).toEqual([1, 3, 4, 1.25]); expect(step(g, 'Cash it needs in all')).toMatchObject({ value: 1.25, say: 'Add up what every month brings in or loses. The total is lowest after month 4, and it still loses money then.' }); expect(step(g, 'Losses until it makes money')).toBeUndefined();
+    // Two months of it take nothing away from what month 1 brought in, so it needs no cash at all.
+    const h = forecast({ cash: 1, sales: 10, growth: -0.5, costs: 5, months: 3 }); expect([h.againIn, h.needs]).toEqual([3, 0]); expect(h.steps.map((s) => s.label)).toEqual(['Month 1']);
+  });
   it('does not charge more for serving when the price goes up', () => {
     // 25 of 100 goes to serving. At a price 20% higher that is still 25, of 120: 120 - 25 - 200 = -105. If a tenth of the customers leaves, it is 108 - 22.5 - 200.
     const f = (lose: number) => forecast({ cash: 5, sales: 0.1, growth: 0, costs: 0.2, serving: 0.25, change: { month: 2, price: 0.2, lose } }).rows; near(f(0)[1]!.serving, 0.025); near(f(0)[1]!.net, -0.105); near(f(0.1)[2]!.net, -0.1145);

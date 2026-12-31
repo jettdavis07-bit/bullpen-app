@@ -136,6 +136,14 @@ describe('timing', () => {
     expect(m.years.map((y) => y.t)).toEqual([0.25, 1]);
     expect(m.ev).toBeCloseTo(50 / 1.1 ** 0.25 + 100 + 1000, 9);
   });
+  // With cash through the year, a value by growth stands half a year before the end of the last year. That day is ahead of us, today or behind us, depending on how much of a single year is left.
+  it('says why the value by growth is brought back the way it is', () => {
+    const back = (more: Partial<DcfInput>) => { const i: DcfInput = { forecast: [100], rate: 0.1, mid: true, terminal: { growth: 0 }, ...more }, r = runDcf(i); return [r.byGrowth!.t, r.steps.find((s) => s.label === 'Its value today')!.say]; }, start = 'Bring it back to today. Cash comes in through the year, so ', stands = `${start}this value stands half a year before the end of year 1.`;
+    expect(back({ mid: false })).toEqual([1, 'Bring it back to today with the last year’s factor.']); expect(back({ mid: false, stub: 0.25 })).toEqual([0.25, 'Bring it back to today with the last year’s factor.']);
+    for (const more of [{}, { stub: 1 }]) expect(back(more)).toEqual([0.5, `${start}it uses the last year’s mid-year factor.`]);
+    expect(back({ forecast: [100, 100], stub: 0.5 })).toEqual([1, `${start}it uses the last year’s mid-year factor.`]);
+    expect(back({ stub: 0.75 })).toEqual([0.25, stands]); expect(back({ stub: 0.5 })).toEqual([0, `${stands} That is today, so nothing changes.`]); expect(back({ stub: 0.25 })).toEqual([-0.25, `${stands} That is behind us already, so it grows until today.`]);
+  });
   it('works out the part still ahead from dates', () => {
     expect(stubOf('2026-09-30', '2026-12-31')).toBeCloseTo(92 / 365, 12);
     expect(stubOf('2027-12-31', '2028-12-31')).toBe(1); // a leap year is still one year
@@ -279,6 +287,8 @@ describe('warnings', () => {
     const loss = runDcf({ forecast: [-20], rate: 0.1, terminal: { growth: 0.02, multiple: 8, metric: -5 } }).warnings;
     expect(loss.map((w) => w.id)).toEqual(['no-equity', 'last-flow', 'multiple-of-a-loss']);
     expect(loss[1].say).toMatch(/Forecast further out\.$/);
+    // Of a profit it says nothing of the kind.
+    expect(ids({ ...BASE, terminal: { growth: 0.03, multiple: 8 } })).not.toContain('multiple-of-a-loss'); expect(ids({ forecast: [-20], rate: 0.1, terminal: { multiple: 8, metric: 0 } })).toContain('multiple-of-a-loss');
   });
 });
 
@@ -330,6 +340,9 @@ describe('the tax savings on their own', () => {
     expect(r.steps[1].say).toBe('Interest is deductible, so it saves 25% of itself in tax every year. In a year when profit is smaller than interest, the interest saves only the tax there was to pay. In at least one year interest is above 30% of EBITDA. US law lets a large company deduct only about that much, so the real saving would be smaller. After the forecast the debt stays level. Discount those savings at 10%, because the debt moves with the business.');
     // Shareholders pay 20 and get 2.5 back out of 7.5, forever: -10 at 20%.
     expect(leveredDcf({ forecast: flat, ...heavy, costOfEquity: 0.2 }).equity).toBeCloseTo(-50, 9);
+    // The same business grows 10% a year after its one forecast year, and its debt with it. EBIT is 11 by then, so interest of 20 saves 2.75: 7.5 * 1.1 - 20 + 2.75 + 20 borrowed = 11, and 11 / (20% - 10%) = 110.
+    const grows = leveredDcf({ forecast: { ...flat, years: 1 }, ...heavy, growth: 0.1, costOfEquity: 0.2 });
+    expect([grows.terminal.flow, grows.terminal.value, grows.equity].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([11, 110, 83.333333]); // (110 - 10) / 1.2
     // The first year loses 10 and the second makes 10. Interest of 4 saves 1 in the second, and 1 a year from then on.
     const turns = apv({ forecast: { ...flat, ebitMargin: [-0.1, 0.1] }, debt: [40], interestRate: 0.1, growth: 0, unleveredCost: 0.1 });
     expect(turns.shields.map((s) => s.shield)).toEqual([0, 1]);

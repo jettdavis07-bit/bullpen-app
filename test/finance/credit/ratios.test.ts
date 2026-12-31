@@ -71,12 +71,19 @@ describe('how much it could borrow', () => {
   });
   // 20 a year for 7 years at 8%: a row of 7 is worth 5.2064, so 104.13. That is less than 5 times 40.
   it('takes the tightest of several limits', () => { const c = debtCapacity({ ebitda: 40, rate: 0.08, coverage: 2, leverage: 5, repay: { cash: 20, years: 7 } }); near(c.most, 104.1274, 1e-4); expect(c.binding).toBe('repay'); expect(c.limits.map((l) => Math.round(l.debt))).toEqual([250, 200, 104]); });
+  // 40 / 2 = 20 of interest at 8% is 250, and 5 times 40 is 200. With only one limit there is nothing to be tighter than.
+  it('says which limit it was, when there is more than one', () => {
+    const say = (coverage?: number) => debtCapacity({ ebitda: 40, rate: 0.08, coverage, leverage: 5 }).say;
+    expect(say(2)).toBe('The company can carry about $200m of debt, or 5x EBITDA. 5x EBITDA is $200m. That is the tightest of the limits.'); expect(say()).toBe('The company can carry about $200m of debt, or 5x EBITDA.');
+  });
 });
 
 describe('promises to lenders', () => {
   const b: Borrower = { ebitda: 100, debt: 400, interest: 36, capex: 20, tax: 8, repayments: 4 };
   // mkts.credit-04: 400 / 5 = 80, so EBITDA can fall by 20%, or debt can grow by 100.
-  it('turns the limit into a lowest EBITDA', () => { const [t] = testCovenants(b, [{ kind: 'leverage', limit: 5 }]); near(t.lowest, 80); near(t.headroom, 0.2); near(t.room, 100); expect(t.ok).toBe(true); expect(t.say).toBe('EBITDA can fall by 20%, to $80m, before the promise is broken.'); });
+  it('turns the limit into a lowest EBITDA', () => { const [t] = testCovenants(b, [{ kind: 'leverage', limit: 5 }]); near(t.lowest, 80); near(t.headroom, 0.2); near(t.room, 100); expect(t.ok).toBe(true); expect(t.say).toBe('EBITDA can fall by 20%, to $80m, before the promise is broken.'); expect(t.steps[2]).toMatchObject({ label: 'Room to borrow', math: '5 * $100m - $400m = $100m', say: 'Or EBITDA holds, and the company borrows more.' }); });
+  // At 80 the limit is reached to the dollar: 5 * 80 = 400.
+  it('says so when there is no room left at all', () => { const [t] = testCovenants({ ...b, ebitda: 80 }, [{ kind: 'leverage', limit: 5 }]); expect([t.ok, t.room, t.missing, t.say]).toEqual([true, 0, 0, 'There is no room left. Any fall in EBITDA breaks the promise.']); expect(t.steps[2]).toMatchObject({ label: 'Room to borrow', value: 0, say: 'Nothing more can be borrowed at today’s EBITDA.' }); });
   // At 76 the most debt is 380, so it has to repay 20, or the owners put in 4 that counts as EBITDA.
   it('says what fixes a broken one', () => { const [t] = testCovenants({ ...b, ebitda: 76 }, [{ kind: 'leverage', limit: 5 }]); expect(t.ok).toBe(false); near(t.room, -20); near(t.missing, 4); });
   // Coverage of 2: 72 of EBITDA. Fixed charges of 1.1: 1.1 * 40 + 20 + 8 = 72 as well.

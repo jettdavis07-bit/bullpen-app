@@ -80,7 +80,11 @@ describe('where the value runs out', () => {
   it('does not make owners of the lawyers or of the bankruptcy lenders', () => {
     const w = waterfall([{ ...costs, owed: 20 }, ...three], 10), d = waterfall([{ id: 'dip', kind: 'dip', owed: 50 }, ...three], 20); expect([w.fulcrum, d.fulcrum]).toEqual(['costs', 'dip']);
     expect(w.say).toMatch(/50% of that claim gets paid\. A plan has to pay the costs of the case in full unless/); expect(d.say).toMatch(/40% of that claim gets paid\. A plan has to pay a loan made in bankruptcy in full unless/); for (const x of [w, d]) expect(x.say).not.toMatch(/shares\.$(?<!such as shares\.)|most of the shares/);
+    // 30 for 60 in one place. What happens next hangs on the larger of the two claims, wherever it is in the list.
+    const both = (lawyers: number, lenders: number) => { const x = waterfall([{ id: 'costs', kind: 'admin', owed: lawyers, rank: 1 }, { id: 'dip', kind: 'dip', owed: lenders, rank: 1 }], 30); return [x.fulcrum, /each gets paid\. A plan has to pay (.*?) in full/.exec(String(x.say))![1]]; };
+    expect(both(10, 50)).toEqual(['dip', 'a loan made in bankruptcy']); expect(both(50, 10)).toEqual(['costs', 'the costs of the case']);
   });
+  it('is not at a claim that is owed nothing', () => { const w = waterfall([{ ...costs, owed: 0 }, ...three], 300); expect(w.rows[0]).toMatchObject({ paid: 0, recovery: 1, why: 'Nothing is owed here.' }); expect(w.steps).toHaveLength(3); expect(w.fulcrum).toBe('bonds'); });
   it('is nowhere when everybody is whole, when nothing is there, and when the value ends where a claim does', () => {
     const at = (value: number) => { const w = waterfall(three, value); return [w.fulcrum, w.say, w.rows[3].why]; };
     expect(at(0)).toEqual([null, 'There is nothing to share out, so nobody gets anything.', 'There is nothing to share out.']);

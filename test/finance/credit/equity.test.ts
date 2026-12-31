@@ -49,7 +49,7 @@ describe('selling more shares later', () => {
   // mkts.equity-05: 100m at $30 and 10m at $28.50 is 285. (3,000 + 285) / 110 = 29.86, so 14 cents. Earnings of 150 go from $1.50 to $1.36.
   it('agrees with the question about a falling stock', () => {
     const r = followOn({ existing: 100, price: 30, newShares: 10, discount: 0.05, netIncome: 150 });
-    near(r.raised, 285); expect(roundTo(r.fair, 2)).toBe(29.86); expect(roundTo(r.cost, 2)).toBe(0.14); near(r.eps!.before, 1.5); expect(roundTo(r.eps!.after, 2)).toBe(1.36); near(r.eps!.needed, 15); near(r.kept, 100 / 110);
+    near(r.raised, 285); expect(roundTo(r.fair, 2)).toBe(29.86); expect(roundTo(r.cost, 2)).toBe(0.14); near(r.eps!.before, 1.5); expect(roundTo(r.eps!.after, 2)).toBe(1.36); near(r.eps!.change!, 100 / 110 - 1); near(r.eps!.needed, 15); near(r.kept, 100 / 110);
   });
   it('takes nothing from old holders at the market price', () => near(followOn({ existing: 80, price: 12, newShares: 25 }).cost, 0, 1e-12));
   // A loss of 50 is $0.50 a share for 100m and $0.45 for 110m. That is no fall in earnings, and new money cannot be asked to earn a loss.

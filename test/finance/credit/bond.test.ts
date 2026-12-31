@@ -134,7 +134,7 @@ describe('duration', () => {
   it('of a bond with no coupon is its length', () => { for (const years of [1, 3, 10, 30]) near(riskOf(five(0, years), 0.06).macaulay, years, 1e-10); });
   // A two-year 10% bond at 10%: 10 / 1.1 = 9.0909 and 110 / 1.21 = 90.9091, so 0.0909 * 1 + 0.9091 * 2 = 1.9091. Over 1.1 that is 1.7355.
   // Convexity: (9.0909 * 1 * 2 + 90.9091 * 2 * 3) / 1.21 / 100 = (18.1818 + 545.4545) / 121 = 4.6582
-  it('is worked out by hand for two years', () => { const r = riskOf(five(0.1, 2), 0.1); near(r.macaulay, 1.9091, 1e-4); near(r.modified, 1.7355, 1e-4); near(r.convexity, 4.6582, 1e-4); near(r.perBasisPoint, 0.017355, 1e-6); });
+  it('is worked out by hand for two years', () => { const r = riskOf(five(0.1, 2), 0.1); near(r.macaulay, 1.9091, 1e-4); near(r.modified, 1.7355, 1e-4); near(r.convexity, 4.6582, 1e-4); near(r.perBasisPoint, 0.017355, 1e-6); expect(r.steps[2].say).toBe('On $100.00 of bonds, a hundredth of a point is worth about 1.7 cents.'); });
   // A quarter of a year to go at 6%, counted plainly: 0.25 / (1 + 0.25 * 6%) = 0.246305, and twice its square is 0.121333.
   it('follows the plain interest of the last period', () => { for (const f of [1, 2, 4]) { const r = riskOf(five(0.05, 0.25, f), 0.06); near(r.modified, 0.246305, 1e-6); near(r.convexity, 0.121333, 1e-6); } expect(riskOf(five(0.05, 0.25), 0.06).steps[1]).toMatchObject({ math: '0.25 / (1 + 0.25 * 6%) = 0.25' }); expect(riskOf(five(0.05, 1), 0.05).steps[0].say).toBe('There is only one payment, so the average wait is the whole 1 year.'); });
   // mkts.bonds-02: a ten-year 7% bond has a duration of 7. At 6.5% it is worth 103.59, at 7.5% 96.57, at 10% 81.57.
@@ -170,6 +170,11 @@ describe('owning one for a while', () => {
   it('loses more on the price than the coupon brings', () => { const h = holdBond(five(0.05, 10), { at: 0.05, years: 1, sellAt: 0.06 }); near(h.sold, 93.1983, 1e-4); near(h.total, -0.018017, 1e-6); near(h.yearly, h.total, 1e-12); });
   // Two years of $10 at 10% reinvested: 10 * 1.1 + 10 = 21, so $1 on the coupons. (100 + 21) / 100 = 1.21, or 10% a year.
   it('adds interest on the coupons', () => { const h = holdBond(five(0.1, 5), { at: 0.1, years: 2 }); near(h.onCoupons, 1, 1e-10); near(h.total, 0.21, 1e-10); near(h.yearly, 0.1, 1e-10); });
+  // Six coupons of $3 put to work at 3% each half year: 3 * (1.03^6 - 1) / 0.03 = 19.41. The sixth root of 1.1941 is 1.03, and twice 3% is the yield. A yield that counts whole years needs no such step.
+  it('turns the return back into a yield only where the two are counted differently', () => {
+    const last = (perYear: number) => holdBond(five(0.06, 10, perYear), { at: 0.06, years: 3 }).steps.at(-1)!;
+    expect(last(2)).toMatchObject({ label: 'The same as a yield', math: '2 * ((1 + 19.41%)^(1 / 6) - 1) = 6%', say: 'Yields on this bond count 2 periods a year. Turn the return into growth for one period and multiply.' }); expect(last(1)).toMatchObject({ label: 'A year', math: '(1 + 19.1%)^(1 / 3) - 1 = 6%' });
+  });
   it('earns its yield when nothing changes, however long it is held', () => {
     expect(many('hold', 150, (rng) => { const f = rng.pick([1, 2, 4]), years = rng.int(1, 20), b = five(rng.step(0, 0.1, 0.01), years, f), at = rng.step(0.01, 0.12, 0.01), h = holdBond(b, { at, years: rng.int(1, years) }); return Math.abs(h.asYield - at) < 1e-9 ? [] : [`${JSON.stringify(b)} ${at} ${h.asYield}`]; })).toEqual([]);
   });

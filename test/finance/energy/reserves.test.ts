@@ -132,6 +132,9 @@ describe('words', () => {
     expect(possible(50, 70)).toContain('comes onto the list');
     expect(possible(40, 45)).toContain('does not pay at either price');
     expect(possible(70, 60)).toContain('not 10% a year on top');
+    const flowing = (a: number, b: number) => R.priceMove(R.EXAMPLE_GROUPS, a, b).rows.slice(0, 3).map((r) => r.why);
+    expect(flowing(70, 55)).toEqual(['Each barrel leaves less, and the wells stop paying 2 years sooner.', 'Each barrel leaves less, and the wells stop paying 2 years sooner.', 'Each barrel leaves less and the cost of drilling stays the same, so the loss lands on what was left after it.']);
+    expect(flowing(55, 70)).toEqual(['Each barrel leaves more, and the wells stop paying 2 years later.', 'Each barrel leaves more, and the wells stop paying 2 years later.', 'Each barrel leaves more and the cost of drilling stays the same, so the gain lands on what was left after it.']);
   });
   it('and in the corners', () => {
     const said = (a: number, b: number) => String(R.priceMove(R.EXAMPLE_GROUPS, a, b).say), total = (p: number) => R.reserveReport(R.EXAMPLE_GROUPS, p).pv10;

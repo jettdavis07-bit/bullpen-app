@@ -30,6 +30,7 @@ describe('by hand', () => {
     hand('for each dollar', r.perDollar, 0.62849, 0.00002);
     hand('multiple', r.multiple, 1.714125, 1e-9); // 12 * 1.4284375 / 10
     hand('payback', r.payback, 8); // seven months bring in 9.9991, a hair short of 10
+    hand('years it runs', r.life, 1); // twelve months
     hand('breakeven oil price', W.breakeven(flat, at70).price, 48.802, 0.001); // ((10 / 11.4005 + 0.1) / 0.0365 + 8) / (0.75 * 0.95) = 34.7714 / 0.7125
     hand('cost of finding a barrel', r.finding.gross, 22.8311, 0.0001); // $10m / 438,000
     hand('of the barrels it keeps', r.finding.net, 30.4414, 0.0001); // $10m / 328,500
@@ -145,6 +146,12 @@ describe('what always holds', () => {
     const w: W.Well = { ...flat, gas: { initial: 3600, decline: 0, b: 0 } }, r = W.runWell(w, { oil: 70, gas: -1 }).months[0], none = W.runWell(flat, at70).months[0];
     expect(r.taxes).toBeCloseTo(none.taxes, 12);
     expect(r.cash).toBeCloseTo(none.cash - ((3600 * 365) / 12) * 0.75e-6, 9); // the royalty owner bears a quarter of it
+  });
+  it('a well is shut in the month it stops paying, and its life ends there', () => {
+    // 1,200 a day that halves every year. A barrel leaves $70 * 0.7125 - $8 = $41.875, so $100,000 a month takes 2,388.1 barrels, or 78.5 a day. The rate gets there after 3.93 halvings, which is in month 48.
+    const r = W.runWell({ ...flat, oil: { initial: 1200, decline: Math.LN2, b: 0 }, years: 10 }, at70), rate = (month: number) => 1200 * 0.5 ** (month / 12);
+    expect(r.months).toHaveLength(47); hand('years', r.life, 47 / 12, 1e-12); expect(rate(46.5)).toBeGreaterThan(78.5); expect(rate(47.5)).toBeLessThan(78.5);
+    expect(r.steps[0].say).toBe(`The well runs for 3.9 years and makes ${Math.round(r.eur).toLocaleString('en-US')} barrels of oil equivalent. Then it stops paying for itself, or the forecast ends.`);
   });
   it('a well that never pays is not run, and has no IRR or payback', () => {
     const r = W.runWell(flat, { oil: 10, gas: 0 });
