@@ -8,7 +8,7 @@ The plan for them, in order, is in `docs/HANDOFF.md`. When you have dealt with o
 
 What already worked well: Closing the tab in the middle of a lesson, a session, a deal, an interview, a story, notes or a model keeps everything except the half-typed answer to a question. When the account refuses writes for a while, everything arrives within a minute after it works again. Being impatient does no harm: double clicks and five times Enter made nothing twice and skipped nothing. The practice interview goes on when Claude says nothing, errs, is over its limit, is not allowed, talks nonsense or never answers. A refused microphone or a missing camera is explained in plain words, with a way to go on. Bringing in a list copes with columns in any order, semicolons, quotes with line breaks, HTML and 500 rows (about a second). The same list again says 'All 500 firms are here already', and it asks where the list and the app disagree. Midnight, 4 AM, New Year, the clock change and Houston to London ('10:00 AM Central, 4:00 PM for you') are right, and all 32 made-up addresses land somewhere sensible.
 
-### rough-1: serious
+### rough-1: serious. **Done.**
 
 Where: Firms, a firm, Add a date (laptop, date typed with the keyboard). Also the welcome, 'Your next interview, if you have one'
 
@@ -28,7 +28,7 @@ Where: A deal, a spreadsheet model or a practice interview that is open on two c
 - Why: src/deals/DealPage.tsx:28 'const [o, set] = useState(first)', src/models/ModelPage.tsx:25 'const [work, open] = useState(first)', src/interview/RoomScreen.tsx:25 and :35: each keeps its own copy from when it was opened and never looks at what arrives.
 - A way to fix it: Remember the time of the copy that was opened. When a newer one arrives (or, at the least, before saving), open that one and say 'You went on with this on another device.' For an interview that is already over, go to its report instead of saving.
 
-### rough-3: serious
+### rough-3: serious. **Done.**
 
 Where: First screen, laptop and phone, left open overnight
 
@@ -58,7 +58,7 @@ Where: Spreadsheet models on two computers, after one of them was without a conn
 - Why: src/core/store.ts:361 sendOne() writes without looking at the time of the copy in the account, and :343 bigGet() returns an unsent copy from this device even when the one in the account is newer.
 - A way to fix it: In sendOne() read the account's copy first and send only when ours is newer; otherwise keep theirs. In bigGet() compare the times in the unsent case too.
 
-### rough-6: serious. **Half done.** The store part is done: `store.restore(file, how)` says how many things it brought and can be undone. The screen has to ask and to say it.
+### rough-6: serious. **Done.**
 
 Where: Preferences, Load a copy
 
@@ -68,7 +68,7 @@ Where: Preferences, Load a copy
 - Why: src/core/store.ts:322-337 restore() merges by time, and a deletion is newer than the copy. It returns how many things it changed, and src/settings/Preferences.tsx:23 ignores that and always says 'Your copy is back.'
 - A way to fix it: Ask what is wanted: 'Add what is missing' or 'Put everything back as it was on January 12', where the second writes the cells of the copy as new. Say how many things came back, and 'Nothing in this copy was missing' for 0.
 
-### rough-7: serious. **Half done.** The store part is done: `store.isLooking`, `me.guess()`. The first screen and the welcome have to use them.
+### rough-7: serious. **Done.**
 
 Where: First visit on a new phone or a new computer, on a slow connection, by somebody who has used Bullpen for months
 
@@ -88,7 +88,7 @@ Where: Stories (Interviews, Open your stories), and notes about a person, on a p
 - Why: A story is kept as one cell on a shelf (src/firms/stories.ts:6, src/core/store.ts:411-412 put and patch write all of it), so the newest change to any part replaces every part.
 - A way to fix it: One cell for each part of a story, the way a firm already has one for each field.
 
-### rough-9: serious. **Half done.** The store part is done: `store.copy()`. The Save button has to use it.
+### rough-9: serious. **Done.**
 
 Where: Preferences, Save a copy
 
@@ -118,7 +118,7 @@ Where: Two tabs of the public web page (or of claude.ai when its storage is not 
 - Why: src/core/store.ts:228-234 flushDisk() and :93 save() write a whole document from the memory of the tab, without reading what another tab has put there.
 - A way to fix it: In save() read the kept document, merge it with ours (merge() is there already) and write it in one transaction. Better still, tell the other tabs over a BroadcastChannel.
 
-### rough-12: serious. **Half done.** The store part is done: the state `nowhere`, `store.keeps`. Preferences has to say it.
+### rough-12: serious. **Done.**
 
 Where: The line at the bottom and Preferences, in a browser that keeps nothing (storage blocked by a setting, and some private windows)
 
@@ -128,7 +128,7 @@ Where: The line at the bottom and Preferences, in a browser that keeps nothing (
 - Why: src/core/store.ts:81 'catch { return memoryDisk(); }' says nothing to anybody. src/settings/Preferences.tsx:63-66 looks at whether there is an account and not at whether saving works.
 - A way to fix it: Remember that the memory disk is in use, make that a state of its own for the bar, and let Preferences say what the bar says.
 
-### rough-13: serious. **Half done.** The store part is done: `store.restore(file, how)` gives a way back. The screen has to ask first.
+### rough-13: serious. **Done.**
 
 Where: Preferences, Load a copy, with a file from somebody else (or from an old account)
 
@@ -148,7 +148,7 @@ Where: Any text that is changed after the clock of the computer was wrong
 - Why: src/core/store.ts:147-148 write() stamps with tick(), and absorb() (:209-210) refuses to learn from a time more than a day ahead, so the new cell is older than the one it replaces.
 - A way to fix it: In write() give each cell at least the time of the cell that it replaces plus 1.
 
-### rough-15: worth fixing
+### rough-15: worth fixing. **Done.**
 
 Where: Any firm, 'What happens next', the box 'On' (laptop, date typed with the keyboard)
 
@@ -178,7 +178,7 @@ Where: The whole app, when the account neither answers nor refuses
 - Why: src/core/store.ts:289 leaves out everything that is inFlight, and there is no time limit on a write (:295) or on the state 'joining' (:256).
 - A way to fix it: Give up on a write after 20 seconds, treat it like a refused one, and show 'Not saved to your account yet' when joining takes longer than that.
 
-### rough-18: worth fixing
+### rough-18: worth fixing. **Done.**
 
 Where: First screen, on the day of an interview
 
@@ -268,7 +268,7 @@ Where: Practice interview, 'Answer out loud'
 - Why: src/core/voice.ts:91 empties the guess when the state becomes 'idle', whoever ended it, and says nothing. In :62-68 nothing is shown between the press and the first answer of the microphone.
 - A way to fix it: When listening ends without 'stop', keep the last words and say so. Show 'Waiting for the microphone' at once.
 
-### rough-27: small. **Half done.** The store part is done: the line at the bottom says that it is not in the account. The model page could say why.
+### rough-27: small. **Done.**
 
 Where: Spreadsheet models, a very large sheet
 

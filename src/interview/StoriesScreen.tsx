@@ -278,7 +278,7 @@ function Practice({ first }: { first?: Theme }) {
         <div class="st-tell">
           <h1>{q.ask}</h1>
           <p class="lead">{xs.length ? 'Which story would you tell? The clock starts when you pick one.' : 'You have no story written down yet. Write one first, and it takes about ten minutes.'}</p>
-          <div class="big-choices st-pick">{xs.map((s) => <button key={s.id} type="button" class="big-choice" onClick={() => { choose(s); scrollTo(0, 0); }}><strong>{s.title || 'Untitled'}</strong><span>{s.themes.length ? list(s.themes.map((t) => lower(themeName(t)))) : 'Not matched to a question yet'}</span></button>)}</div>
+          <div class="big-choices on-page">{xs.map((s) => <button key={s.id} type="button" class="big-choice" onClick={() => { choose(s); scrollTo(0, 0); }}><strong>{s.title || 'Untitled'}</strong><span>{s.themes.length ? list(s.themes.map((t) => lower(themeName(t)))) : 'Not matched to a question yet'}</span></button>)}</div>
           <div class="row">{xs.length ? <Button onClick={another}>A different question</Button> : null}<Button kind={xs.length ? 'quiet' : 'main'} onClick={() => write([theme])}>{xs.length ? 'None of them fits. Write one' : 'Write a story'}</Button></div>
         </div>
       )}

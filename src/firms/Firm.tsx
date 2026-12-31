@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { list, many } from '~/core/fmt';
 import { go, router } from '~/core/router';
 import { addDays, noon, shortDay, today, weekday, type Day } from '~/core/time';
-import { Button, Choices, LinkButton, Menu, TextInput } from '~/ui/controls';
+import { Button, Choices, DateInput, LinkButton, Menu, TextInput } from '~/ui/controls';
 import { toast } from '~/ui/dialogs';
 import { useSource, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
@@ -75,7 +75,7 @@ function NextStep({ f }: { f: Firm }) {
   const done = () => { const was = { next: f.next, nextOn: f.nextOn }; setFirm(f.id, { next: '', nextOn: '' }); toast('Done.', { label: 'Undo', run: () => setFirm(f.id, was) }); };
   return (
     <Part title="What happens next" tool={(f.next || f.nextOn) && <Button size="s" icon="check" onClick={done}>Done</Button>}>
-      <div class="next-step"><AutoLine label="The next step" saved={f.next} max={160} placeholder="One small thing" save={(next) => setFirm(f.id, { next: next.trim() })} />{(f.next || f.nextOn) && <TextInput label="On" type="date" value={f.nextOn} onInput={(nextOn) => setFirm(f.id, { nextOn })} />}</div>
+      <div class="next-step"><AutoLine label="The next step" saved={f.next} max={160} placeholder="One small thing" save={(next) => setFirm(f.id, { next: next.trim() })} />{(f.next || f.nextOn) && <DateInput label="On" value={f.nextOn} onChange={(nextOn) => { if (nextOn !== null) setFirm(f.id, { nextOn }); }} />}</div>
       {!f.next && STEPS[f.stage].length > 0 && <div class="row chips">{STEPS[f.stage].map((s) => <Button key={s} size="s" onClick={() => setFirm(f.id, { next: s })}>{s}</Button>)}</div>}
       {f.next && !f.nextOn && <div class="row chips">{quick.map(([label, d]) => <Button key={label} size="s" onClick={() => setFirm(f.id, { nextOn: d })}>{label}</Button>)}</div>}
     </Part>

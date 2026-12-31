@@ -1,7 +1,7 @@
 /** The frame around every screen. The parts of the app are sheets in a workbook, with their tabs along the bottom. */
 import { Component, type ComponentChildren, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { me, syncState } from '~/core/app';
+import { looking, me, syncState } from '~/core/app';
 import { go, landing, router } from '~/core/router';
 import type { SyncState } from '~/core/store';
 import { useKeys, useLoad, useMedia, useSource } from './hooks';
@@ -21,7 +21,7 @@ const loaded = new Map<string, ComponentType>();
 async function load(name: string, s: Screen): Promise<ComponentType> { const c = loaded.get(name) ?? (await s.load()); loaded.set(name, c); return c; }
 
 export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly Sheet[]; screens: Record<string, Screen>; welcome: ComponentType }) {
-  const place = useSource(router), who = useSource(me), name = screens[place.screen] ? place.screen : 'today', screen = screens[name];
+  const place = useSource(router), who = useSource(me), wait = useSource(looking), [fresh, startNew] = useState(false), name = screens[place.screen] ? place.screen : 'today', screen = screens[name];
   const address = `${name}-${(!screen.stays && place.arg) || ''}`, before = useRef(address), guest = !who.since && !!screen.guest;
   useTheme(who.theme);
   useEffect(() => { document.documentElement.classList.toggle('no-dock', !guest && (!!screen.full || !who.since)); document.documentElement.classList.toggle('guest', guest); }, [screen, who.since]);
@@ -34,6 +34,7 @@ export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly 
   }, [address]);
   // Not in the middle of an interview or a test: those fill the window.
   useKeys((k, e) => { if (k === '/' || (k.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey)) { find(); return true; } }, !screen.full && !!who.since);
+  if (!who.since && !guest && wait && !fresh) return <Looking onNew={() => startNew(true)} />;
   if (!who.since && !guest) return <><Welcome /><Dialogs /><Toasts /><Keypad /></>;
   return (
     <>
@@ -42,6 +43,21 @@ export function Shell({ sheets, screens, welcome: Welcome }: { sheets: readonly 
       {guest ? <Guest /> : !screen.full && <Tabs sheets={sheets} at={name} />}
       <Keypad /><Dialogs /><Toasts />
     </>
+  );
+}
+
+/** Nothing is here yet, and the account has not said whether it holds anything. Usually that takes a second. */
+function Looking({ onNew }: { onNew(): void }) {
+  const [step, set] = useState(0);
+  useEffect(() => { const ids = [setTimeout(() => set(1), 1200), setTimeout(() => set(2), 10_000)]; return () => ids.forEach(clearTimeout); }, []);
+  return (
+    <main class="welcome on-field">
+      <div class="welcome-in" role="status">
+        <h1>{step ? 'Looking for your work' : 'Bullpen'}</h1>
+        {step > 0 && <p>What you have done is kept in your Claude account, and the account has not answered yet.</p>}
+        {step > 1 && <><p>You can start new. If your work turns up after that, it comes back by itself.</p><div class="row"><Button kind="main" size="l" onClick={onNew}>Start new</Button></div></>}
+      </div>
+    </main>
   );
 }
 

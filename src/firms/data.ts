@@ -165,7 +165,7 @@ export const opening = kit.record<{ text: string }>('opening', { text: '' });
 
 // ------------------------------------------------------------------------------------------------ dates
 
-export interface FirmDate extends DateItem, DateMore { id: string }
+export interface FirmDate extends Omit<DateItem, 'zone' | 'minutes'>, DateMore { id: string }
 /** Today calls it "Interview with Alder Foods", so a deadline carries the firm in its own title instead. */
 export const deadlineTitle = (name: string): string => `Application deadline for ${name}`;
 
@@ -187,6 +187,8 @@ export function looseDates(fs: readonly Firm[], all: ReadonlyMap<string, DateIte
 export function saveDate(f: Firm, item: Omit<DateItem, 'firm'>, more: Partial<DateMore>, id = newId('d')): string {
   const had = f.more.get(id) ?? NO_MORE, d: DateItem = item.kind === 'deadline' ? { ...item, title: item.title || deadlineTitle(f.name) } : { ...item, firm: f.name };
   if (!d.time) delete d.time;
+  delete d.zone; delete d.minutes;
+  if (d.time) { d.zone = more.zone || had.zone || deviceZone(); if (more.minutes || had.minutes) d.minutes = more.minutes || had.minutes; }
   if (!d.note) delete d.note;
   dates.put(id, d);
   writeCells(f.id, { [`d:${id}`]: { ...had, zone: d.time ? had.zone || deviceZone() : '', ...more, version: f.more.has(id) ? had.version + 1 : 0 } });

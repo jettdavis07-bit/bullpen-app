@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 import { fmt, plain, unitParts, type Unit } from '~/core/fmt';
 import { clamp, roundTo } from '~/core/num';
 import { readNumber } from '~/core/parse';
+import { isDay, today, type Day } from '~/core/time';
 import { Icon, type IconName } from './Icon';
 import { Popover } from './Popover';
 
@@ -113,6 +114,33 @@ export function TextInput({ label, value, onInput, note, problem, max = 200, onE
   return (
     <Field label={label} note={note} problem={problem} id={id}>
       <input id={id} ref={ref} class="input" type={type} value={value} maxLength={max} autocomplete={complete as 'off'} spellcheck={type === 'text'} aria-invalid={!!problem} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); onEnter(); } }} {...rest} />
+    </Field>
+  );
+}
+
+/**
+ * What a date box holds, as a day. Whoever types 27 for the year means 2027, and a box that is still being typed into goes through years like
+ * 2, 20 and 202 first. Null while it is not a day anybody could mean, and empty when the box is.
+ */
+export function readTyped(v: string, unfinished: boolean, t: Day = today()): Day | '' | null {
+  if (!v) return unfinished ? null : '';
+  const m = /^(\d{4})(-\d\d-\d\d)$/.exec(v), y = +(m?.[1] ?? 0), here = +t.slice(0, 4), short = y < 100 ? 2000 + y : 0;
+  if (!m || (short ? short < here - 1 || short > here + 6 : y < 1990 || y > here + 10)) return null;
+  const day = `${short || y}${m[2]}`;
+  return isDay(day) ? day : null;
+}
+/** A day. The box keeps what is typed until somebody leaves it, and only whole days go out: null says that this is not one yet. */
+export function DateInput({ label, value, onChange, note, problem }: { label: ComponentChildren; value: Day | ''; onChange(day: Day | '' | null): void; note?: ComponentChildren; problem?: string }) {
+  const id = useId(), [typed, type] = useState<string>(value), [left, leave] = useState(false), sent = useRef<Day | '' | null>(value);
+  // Changed from outside, by an undo or by another device.
+  useEffect(() => { if (value !== (sent.current ?? '')) { sent.current = value; type(value); leave(false); } }, [value]);
+  const read = (box: HTMLInputElement) => readTyped(box.value, !!box.validity?.badInput);
+  const wrong = left && sent.current === null ? 'Check the year.' : undefined;
+  return (
+    <Field label={label} note={note} problem={problem ?? wrong} id={id}>
+      <input id={id} class="input" type="date" value={typed} autocomplete="off" aria-invalid={!!(problem ?? wrong)}
+        onInput={(e) => { const day = read(e.currentTarget); type(e.currentTarget.value); leave(false); if (day !== sent.current) { sent.current = day; onChange(day); } }}
+        onBlur={(e) => { const day = read(e.currentTarget); if (day) type(day); leave(!!e.currentTarget.value || !!e.currentTarget.validity?.badInput); }} />
     </Field>
   );
 }

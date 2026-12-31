@@ -93,6 +93,14 @@ describe('days', () => {
     back();
     expect(datesOf(f(id))).toMatchObject([{ id: d, day: '2027-01-09', version: 1 }]);
   });
+  it('keeps the city and the length with the day, for the first screen', () => {
+    const id = addFirm({ name: 'Quillback' }), day = { kind: 'interview', title: 'Interview', day: '2027-01-08' } as const, d = saveDate(f(id), { ...day, time: '10:00' }, { zone: 'America/New_York', minutes: 45 });
+    expect(dates.one(d)).toMatchObject({ zone: 'America/New_York', minutes: 45 });
+    saveDate(f(id), { ...day, time: '11:00' }, {}, d);
+    expect(dates.one(d)).toMatchObject({ time: '11:00', zone: 'America/New_York', minutes: 45 });
+    saveDate(f(id), day, {}, d);
+    expect(dates.one(d)).not.toHaveProperty('zone'); expect(dates.one(d)).not.toHaveProperty('minutes');
+  });
   it('knows when it is over by the clock of the city it is in', () => {
     const d = { day: '2026-12-30', time: '10:00', zone: 'America/Los_Angeles', minutes: 45, kind: 'interview' as const };
     expect(new Date(span(d).from).toISOString()).toBe('2026-12-30T18:00:00.000Z');

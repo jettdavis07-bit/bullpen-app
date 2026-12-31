@@ -41,3 +41,20 @@ export function inDays(day: Day, from: Day = today()): string {
 export const timeOfDay = (t: number): string => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 /** "09:30" as "9:30 AM". */
 export function clockText(hm: string): string { const m = /^(\d{1,2}):(\d{2})/.exec(hm); return m ? timeOfDay(new Date(2026, 0, 5, +m[1], +m[2]).getTime()) : ''; }
+
+const clocks = new Map<string, Intl.DateTimeFormat>();
+/** What the clock on the wall says in `zone` at this moment, written as if it were UTC. */
+export function wall(t: number, zone: string): number {
+  let f = clocks.get(zone);
+  if (!f) clocks.set(zone, (f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })));
+  const p = Object.fromEntries(f.formatToParts(t).map((x) => [x.type, +x.value]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+}
+/** The moment when the clock in `zone` shows this day and time ("09:30"). */
+export function moment(day: Day, time: string, zone: string): number {
+  const [y, m, d] = day.split('-').map(Number), [h, min] = time.split(':').map(Number), want = Date.UTC(y, m - 1, d, h, min || 0);
+  const first = want - (wall(want, zone) - want);
+  // Near a change of clocks the first guess can use the wrong side of it. In the hour that is skipped, the later reading counts.
+  const second = want - (wall(first, zone) - first);
+  return second === first || wall(second, zone) === want ? second : Math.max(first, second);
+}

@@ -34,21 +34,15 @@ node test/helpers/look.mjs today firms --phone      pictures of pages (build fir
 
 Take the first part that has no branch `work/<part>` yet, push that branch to claim it, and do only that part. Parts 2 to 5 touch different files, so several agents can work at once. **Try each finding yourself before you change anything**, write a test that fails, then fix it. Mark it in `docs/reviews/testers.md`.
 
-### H1. Finish saving (started, do this first)
+### H1. Finish saving (most of it is done, do this first)
 
-The new saving code is in `src/core/store.ts`, with 55 tests in `test/core/store.test.ts`. It never puts an old sheet over a newer one, joins the account again by itself, merges two open tabs, and can copy and restore everything. The screens do not use all of it yet:
+The saving code is in `src/core/store.ts`, with tests in `test/core/store.test.ts` and `test/settings/saving.test.tsx`. It never puts an old sheet over a newer one, joins the account again by itself, merges two open tabs, and can copy and restore everything. The screens use it: loading a copy asks first and has an Undo, a new device waits for the account before it takes anybody for a stranger, a year typed as 27 means 2027, and the first page notices a new day. Three things are open:
 
-1. `src/core/app.ts`, `openStore()`: call `store.expect()` before `open()` when `framed()`. Call `store.wake()` on `online` and when the page becomes visible again. Use `store.flush(true)` on `pagehide`.
-2. `src/settings/Preferences.tsx`: save with `store.copy()` and say so when `whole` is false. Before loading a copy, ask: whose it is, from which day, how many answers, and whether to add what is missing (`add`) or put everything back as it was (`back`). Then say how many things came back, with an Undo. Say it plainly when `store.keeps` is false. (rough-6, 9, 12, 13)
-3. `src/ui/Shell.tsx` and `src/today/Welcome.tsx`: while `store.isLooking`, show “Looking for your work” and, after ten seconds, a button “Start new”. The welcome then writes with `me.guess()`. (rough-7)
-4. `src/models/state.ts`, `openWork()`: do not turn a failed `books.get` into an empty sheet. The page already has a “try again” view.
-5. Dates typed with a two-digit year are lost, and the “On” box of a firm’s next step cannot be typed into. (rough-1, 15)
-6. A model, a deal or an interview that is open on one computer must notice newer work from another. (rough-2)
-7. Typed answers and the last three seconds of formulas must survive a reload. (rough-4, 21)
-8. Stories: one cell for each part, as firms have it, so that two devices can write the same story. (rough-8)
-9. The first page must notice a new day, and that today’s interview is over. (rough-3, 18)
+1. **Newer work from another computer.** A model, a deal or an interview that is open here must notice that it went on elsewhere. Today one click on the old page writes over what was done on the other one. Remember the time of the copy that was opened. When a newer one arrives, open that one and say “You went on with this on another device.” For an interview that is already over, go to its report. (rough-2, serious)
+2. **What was typed a moment ago.** A typed answer, the numbers of a drill and the hall question are gone after a reload, and so are the last three seconds of formulas in a model. Write the draft that `draft.ts` holds to the device about half a second after a change, and leave the longer wait for the account. Keep today’s hall question fixed while there is a draft for it. (rough-4, rough-21)
+3. **Stories.** One cell for each part, as firms have it, so that two devices can write the same story. Stories saved by the version before must still open. (rough-8)
 
-Done when every `rough` finding is marked.
+Done when these four findings are marked.
 
 ### H2. What the app asks next
 

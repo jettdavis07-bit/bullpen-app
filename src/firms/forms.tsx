@@ -1,8 +1,8 @@
 /** The small forms that open over a firm: its basics, a date, a person. */
 import { useEffect, useState } from 'preact/hooks';
 import type { DateItem } from '~/core/app';
-import type { Day } from '~/core/time';
-import { Button, Check, Choices, Select, TextArea, TextInput } from '~/ui/controls';
+import { today, type Day } from '~/core/time';
+import { Button, Check, Choices, DateInput, Select, TextArea, TextInput } from '~/ui/controls';
 import { openDialog, toast } from '~/ui/dialogs';
 import { whoFrom, WHO } from './ask';
 import { datesOf, firm, KINDS, removeDate, removePerson, rename, saveDate, savePerson, setFirm, type Firm, type FirmDate, type Kind, type Person, type Who } from './data';
@@ -38,20 +38,20 @@ const lengthWords = (m: number): string => (m < 60 ? `${m} minutes` : m % 60 ? `
 
 export const editDate = (f: Firm, d?: FirmDate, kind?: DateItem['kind'], people?: string[]): void => void openDialog(d ? 'Change this date' : 'Add a date', (close) => <DateForm f={f} d={d} start={kind} people={people} close={() => close()} />);
 function DateForm({ f, d, start, people, close }: { f: Firm; d?: FirmDate; start?: DateItem['kind']; people?: string[]; close: () => void }) {
-  const [kind, setKind] = useState<DateItem['kind']>(d?.kind ?? start ?? 'interview'), [title, setTitle] = useState(d && d.kind !== 'deadline' ? d.title : ''), [day, setDay] = useState<Day>(d?.day ?? ''), [time, setTime] = useState(d?.time ?? ''), [zone, setZone] = useState(d?.zone || zoneOf(f.city) || deviceZone()), [minutes, setMinutes] = useState(d?.minutes || 0), [where, setWhere] = useState(d ? d.link || d.place : ''), [who, setWho] = useState<string[]>(d?.people ?? people ?? []), [newName, setNew] = useState(''), [tried, setTried] = useState(false);
+  const [kind, setKind] = useState<DateItem['kind']>(d?.kind ?? start ?? 'interview'), [title, setTitle] = useState(d && d.kind !== 'deadline' ? d.title : ''), [day, setDay] = useState<Day | '' | null>(d?.day ?? ''), [time, setTime] = useState(d?.time ?? ''), [zone, setZone] = useState(d?.zone || zoneOf(f.city) || deviceZone()), [minutes, setMinutes] = useState(d?.minutes || 0), [where, setWhere] = useState(d ? d.link || d.place : ''), [who, setWho] = useState<string[]>(d?.people ?? people ?? []), [newName, setNew] = useState(''), [tried, setTried] = useState(false);
   const zones = [...ZONES.map((z) => z.id), deviceZone(), zone].filter((z, i, xs) => xs.indexOf(z) === i), length = minutes || (kind === 'call' ? 30 : 60), untitled = { interview: 'Interview', call: 'Call', deadline: '', other: 'Meeting' }[kind];
   const save = () => {
     if (!day) { setTried(true); return; }
     const fresh = firm(f.id) ?? f, added = newName.trim() ? [savePerson(f.id, { name: newName.trim(), role: '', who: '', alum: false, met: '', ask: '' })] : [], link = https(where) ? where.trim() : '';
     const id = saveDate(fresh, { kind, title: kind === 'deadline' ? '' : title.trim() || untitled, day, time: time || undefined, note: d?.note }, { zone: time ? zone : '', minutes: time ? length : 0, link, place: link ? '' : where.trim(), people: kind === 'deadline' ? [] : [...who, ...added] }, d?.id);
     close();
-    toast('Saved. The first screen shows it too.', { label: 'Put it in my calendar', run: () => { const now = firm(f.id), x = now && datesOf(now).find((y) => y.id === id); if (now && x) void saveCalendar(`${now.name} ${x.kind}`, [eventOf(now, x)]); } });
+    toast(day < today() ? 'Saved. That day has passed, so it is under Earlier.' : 'Saved. The first screen shows it too.', { label: 'Put it in my calendar', run: () => { const now = firm(f.id), x = now && datesOf(now).find((y) => y.id === id); if (now && x) void saveCalendar(`${now.name} ${x.kind}`, [eventOf(now, x)]); } });
   };
   return (
     <form class="stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
       <h2>{d ? 'Change this date' : 'Add a date'}</h2>
       <Choices<DateItem['kind']> label="What is it?" hideLabel options={KIND_WORDS} value={kind} onChange={(k) => setKind(k)} />
-      <div class="pair tight"><TextInput label="Day" type="date" value={day} onInput={(v) => setDay(v)} problem={tried && !day ? 'Pick a day.' : undefined} /><TextInput label="Time, if you know it" type="time" value={time} onInput={setTime} /></div>
+      <div class="pair tight"><DateInput label="Day" value={day ?? ''} onChange={setDay} problem={tried && !day ? (day === null ? 'Check the year.' : 'Pick a day.') : undefined} /><TextInput label="Time, if you know it" type="time" value={time} onInput={setTime} /></div>
       {time !== '' && <div class="pair tight"><Select label="Whose clock?" value={zone} options={zones.map((z) => ({ value: z, label: `${zoneName(z)}${z === deviceZone() ? ', like here' : ''}` }))} onChange={setZone} /><Select label="How long" value={String(length)} options={[...new Set([...LENGTHS, length])].sort((a, b) => a - b).map((m) => ({ value: String(m), label: lengthWords(m) }))} onChange={(m) => setMinutes(+m)} /></div>}
       {kind !== 'deadline' && <>
         {kind !== 'call' && <TextInput label="What they call it" value={title} max={80} placeholder={kind === 'interview' ? 'First round, superday' : untitled} onInput={setTitle} />}

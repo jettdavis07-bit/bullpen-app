@@ -1,13 +1,13 @@
 /** The first visit: three short questions, then straight into five minutes of work. Everything can be changed later. */
 import { useState } from 'preact/hooks';
-import { dates, me } from '~/core/app';
+import { dates, me, store } from '~/core/app';
 import { codeHome } from '~/core/platform';
 import type { Start } from '~/core/mastery';
 import { newId, newSeed } from '~/core/rng';
-import { isDay, today } from '~/core/time';
+import { today, type Day } from '~/core/time';
 import { Glass } from '~/lucite/Glass';
 import { startSession } from '~/practice/run';
-import { Button, Check, OutLink, TextInput } from '~/ui/controls';
+import { Button, Check, DateInput, OutLink, TextInput } from '~/ui/controls';
 import { useTitle } from '~/ui/hooks';
 
 const STARTS: { id: Start; name: string; note: string }[] = [
@@ -17,11 +17,13 @@ const STARTS: { id: Start; name: string; note: string }[] = [
 ];
 
 export function Welcome() {
-  const [step, go] = useState(0), [name, setName] = useState(''), [target, setTarget] = useState(''), [day, setDay] = useState(''), [energy, setEnergy] = useState(false), home = codeHome();
+  const [step, go] = useState(0), [name, setName] = useState(''), [target, setTarget] = useState(''), [day, setDay] = useState<Day | '' | null>(''), [tried, tryIt] = useState(false), [energy, setEnergy] = useState(false), home = codeHome();
+  const wrong = day === null ? 'Check the year.' : day && day < today() ? 'That day has passed.' : undefined;
   useTitle('Welcome');
   const done = (start: Start) => {
-    me.set({ name: name.trim(), target: target.trim(), start, also: energy ? ['energy'] : [], since: Date.now(), plate: newSeed() % 997 });
-    if (isDay(day) && day >= today()) dates.put(newId('d'), { kind: 'interview', title: 'Interview', day });
+    // An account that has not answered yet may know them already, and then what it holds counts.
+    (store.isLooking ? me.guess : me.set)({ name: name.trim(), target: target.trim(), start, also: energy ? ['energy'] : [], since: Date.now(), plate: newSeed() % 997 });
+    if (day && !wrong) dates.put(newId('d'), { kind: 'interview', title: 'Interview', day });
     startSession({ minutes: 5, look: true, title: 'Where you stand' });
   };
   return (
@@ -36,10 +38,10 @@ export function Welcome() {
           {home && <p class="welcome-note">Free, with no account. What you do here stays in this browser. The code is <OutLink href={home}>open to everyone</OutLink>.</p>}
         </form>
       ) : step === 1 ? (
-        <form class="welcome-in" onSubmit={(e) => { e.preventDefault(); go(2); }}>
+        <form class="welcome-in" onSubmit={(e) => { e.preventDefault(); if (wrong) tryIt(true); else go(2); }}>
           <h1>What are you going for?</h1>
           <TextInput label="The seat you want" value={target} onInput={setTarget} max={40} placeholder="Summer analyst, energy" note="It goes on your name plate, and shapes the practice interviews." />
-          <TextInput label="Your next interview, if you have one" type="date" value={day} onInput={setDay} />
+          <DateInput label="Your next interview, if you have one" value={day ?? ''} onChange={setDay} problem={tried ? wrong : undefined} />
           <Check checked={energy} onChange={setEnergy}>I am interviewing with energy groups. Add oil and gas.</Check>
           <div class="row"><Button kind="main" size="l" type="submit">Next</Button><Button size="l" onClick={() => go(0)}>Back</Button></div>
         </form>

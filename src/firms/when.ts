@@ -1,5 +1,7 @@
 /** Days as people write them, and what an hour in one city is in another. The browser knows every time zone and its summer time. */
-import { addDays, clockText, daysBetween, isDay, longDay, MINUTE, type Day } from '~/core/time';
+import { addDays, clockText, daysBetween, isDay, longDay, MINUTE, moment, wall, type Day } from '~/core/time';
+
+export { moment };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const two = (n: number): string => String(n).padStart(2, '0');
@@ -46,22 +48,6 @@ export const zoneOf = (city: string): string | null => CITIES.find(([re]) => re.
 export const deviceZone = (): string => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
 export const isZone = (z: unknown): z is string => { try { return typeof z === 'string' && !!z && !!new Intl.DateTimeFormat('en-US', { timeZone: z }); } catch { return false; } };
 
-const clocks = new Map<string, Intl.DateTimeFormat>();
-/** What the clock on the wall says in `zone` at this moment, written as if it were UTC. */
-function wall(t: number, zone: string): number {
-  let f = clocks.get(zone);
-  if (!f) clocks.set(zone, (f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })));
-  const p = Object.fromEntries(f.formatToParts(t).map((x) => [x.type, +x.value]));
-  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
-}
-/** The moment when the clock in `zone` shows this day and time ("09:30"). */
-export function moment(day: Day, time: string, zone: string): number {
-  const [y, m, d] = day.split('-').map(Number), [h, min] = time.split(':').map(Number), want = Date.UTC(y, m - 1, d, h, min || 0);
-  const first = want - (wall(want, zone) - want);
-  // Near a change of clocks the first guess can use the wrong side of it. In the hour that is skipped, the later reading counts.
-  const second = want - (wall(first, zone) - first);
-  return second === first || wall(second, zone) === want ? second : Math.max(first, second);
-}
 /** The day and time a clock in `zone` shows at a moment. */
 export function inZone(t: number, zone: string): { day: Day; time: string } { const s = new Date(wall(t, zone)).toISOString(); return { day: s.slice(0, 10), time: s.slice(11, 16) }; }
 

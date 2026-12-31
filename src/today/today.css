@@ -188,3 +188,17 @@
   background: rgb(255 255 255 / 0.12);
   border-color: #fff;
 }
+/* The same on a page or in a dialog, off the blue. */
+.on-page {
+  max-inline-size: none;
+}
+.on-page .big-choice {
+  border-color: var(--rule-2);
+}
+.on-page .big-choice span {
+  color: var(--ink-2);
+}
+.on-page .big-choice:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}

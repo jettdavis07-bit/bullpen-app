@@ -1,5 +1,5 @@
 /** The first screen. One button, the truth about where you stand, and what is coming up. */
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { dates, isDone, me, mindSource, nextDate, toys } from '~/core/app';
 import { list, many, minutes, plain, uncap } from '~/core/fmt';
 import { readiness } from '~/core/mastery';
@@ -15,7 +15,7 @@ import { kept as models, nextModel, slugOf, standing } from '~/models/shelf';
 import { preview, running, startSession } from '~/practice/run';
 import { kept, KINDS, kindOn } from '~/puzzle/state';
 import { Button, LinkButton } from '~/ui/controls';
-import { usePhone, useSource, useTitle } from '~/ui/hooks';
+import { usePhone, useSource, useTick, useTitle } from '~/ui/hooks';
 import { useDark } from '~/ui/Shell';
 import { Hallway } from './Hallway';
 
@@ -23,7 +23,7 @@ const TIMES = [5, 10, 20];
 
 export function Today() {
   const who = useSource(me), mind = useSource(mindSource), run = useSource(running), phone = usePhone(), day = today();
-  useSource(dates); useSource(toys);
+  useSource(dates); useSource(toys); useTurn();
   useTitle('Today');
   const [length, setLength] = useState(who.minutes), seed = hash(`${day}${mind.attempts.length}${length}`);
   const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
@@ -65,6 +65,12 @@ export function Today() {
       </div>
     </div>
   );
+}
+/** Draws the page again when the day turns, or when what comes next is over: it can be left open overnight. */
+function useTurn(): void {
+  const say = () => `${today()} ${nextDate()?.id ?? ''}`, [, turn] = useState(say), look = () => turn(say());
+  useTick(60_000, true, look);
+  useEffect(() => { document.addEventListener('visibilitychange', look); return () => document.removeEventListener('visibilitychange', look); }, []);
 }
 const nextLesson = (id: SkillId): SkillId | undefined => (lessonList.some((l) => l.id === id) && !isDone('lesson', id) ? id : lessonList.find((l) => !isDone('lesson', l.id))?.id);
 

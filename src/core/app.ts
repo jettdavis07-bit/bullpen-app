@@ -3,15 +3,17 @@ import type { CatalogItem } from './catalog';
 import type { Exercise } from './exercise';
 import type { Verdict } from './check';
 import { pack, think, unpack, type Mind, type Packed, type Start, type Sure, type Where } from './mastery';
-import { use as capability } from './platform';
+import { framed, use as capability } from './platform';
 import { deviceDisk, kit as makeKit, Store, type Source, type SyncState } from './store';
 import type { SkillId, TopicId } from './skills';
-import { dayOf, HOUR, now, today, type Day } from './time';
+import { dayOf, HOUR, MINUTE, moment, now, today, type Day } from './time';
 
 export const store = new Store();
 export const kit = makeKit(store);
 /** Where the last change is: on this device, on its way to the account, or saved there. */
 export const syncState: Source<SyncState> = { get: () => store.state, on: (f) => store.on('$state', f) };
+/** Is there an account that may still turn out to hold their work? */
+export const looking: Source<boolean> = { get: () => store.isLooking, on: (f) => store.on('$state', f) };
 
 // ------------------------------------------------------------------------------------------------ the person
 
@@ -93,10 +95,17 @@ export function award(id: string, t: Omit<Toy, 'at'>): boolean { if (toys.one(id
 // ------------------------------------------------------------------------------------------------ dates
 
 /** Something on a day: an interview, a call, a deadline. Shown on the first screen, and read by the planner. */
-export interface DateItem { kind: 'interview' | 'call' | 'deadline' | 'other'; title: string; day: Day; time?: string; firm?: string; note?: string }
+export interface DateItem { kind: 'interview' | 'call' | 'deadline' | 'other'; title: string; day: Day; time?: string; /** Whose clock the time is on, and how long it takes. */ zone?: string; minutes?: number; firm?: string; note?: string }
 export const dates = kit.shelf<DateItem>('dates');
+/** Over for today? With no time it lasts all day. One from before the zone was kept with it may be on a clock three hours further west. */
+function over(d: DateItem): boolean {
+  if (d.day !== today() || !d.time) return false;
+  const [h, m] = d.time.split(':').map(Number), [y, mo, day] = d.day.split('-').map(Number), begins = d.zone ? moment(d.day, d.time, d.zone) : new Date(y, mo - 1, day, h, m || 0).getTime() + 3 * HOUR;
+  return now() >= begins + (d.minutes || (d.kind === 'call' ? 30 : 60)) * MINUTE;
+}
+/** The next thing that is not over yet. */
 export function nextDate(kinds?: DateItem['kind'][]): (DateItem & { id: string }) | null {
-  const t = today(), xs = dates.all().filter((d) => d.day >= t && (!kinds || kinds.includes(d.kind))).sort((a, b) => (a.day + (a.time ?? '')).localeCompare(b.day + (b.time ?? '')));
+  const t = today(), xs = dates.all().filter((d) => d.day >= t && (!kinds || kinds.includes(d.kind)) && !over(d)).sort((a, b) => (a.day + (a.time ?? '')).localeCompare(b.day + (b.time ?? '')));
   return xs[0] ?? null;
 }
 
@@ -116,10 +125,11 @@ export const small = kit.record<{ [k: string]: string | number | boolean }>('sma
 
 /** Reads what is on this device, then joins the account in the background. The first screen draws after the first step. */
 export async function openStore(): Promise<void> {
+  if (framed()) store.expect();
   store.useDisk(await deviceDisk());
   await store.open();
   void (async () => { const [db, user] = await Promise.all([capability('db'), capability('user')]); await store.join(db, user ? await user.id().catch(() => null) : null); })();
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void store.flush(); });
-  if (typeof addEventListener !== 'undefined') addEventListener('pagehide', () => void store.flush());
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void store.flush(); else store.wake(); });
+  if (typeof addEventListener !== 'undefined') { addEventListener('pagehide', () => void store.flush(true)); addEventListener('online', () => store.wake()); }
 }
 export type { SkillId };
