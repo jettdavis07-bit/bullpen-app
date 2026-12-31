@@ -88,14 +88,14 @@ export const lesson: Lesson = {
         const t = both(v.growth, v.multiple), needs = Math.round(t.needs * 1000) / 1000;
         return {
           out: [out('In year 5, by growth', t.grown, { decimals: 0 }), out('In year 5, by multiple', t.sold, { decimals: 0 }), out('Multiple this growth gives', t.stands, { unit: 'x' }), out('Growth this multiple needs', t.needs, { unit: 'pct', strong: true })],
-          say: needs < 0 ? `A price of ${x(v.multiple)} means the cash shrinks ${pct(-needs)} a year, forever.` : `A price of ${x(v.multiple)} only makes sense if cash flow grows ${pct(needs)} a year, forever.${needs > ECONOMY ? ' That is faster than the economy.' : ''}`,
+          say: needs < 0 ? `A price of ${x(v.multiple)} means the cash shrinks ${pct(-needs)} a year, forever.` : `A price of ${x(v.multiple)} only makes sense if cash flow grows ${pct(needs)} a year, forever.${needs > ECONOMY ? ' That is faster than the economy grows over the long run.' : ''}`,
         };
       },
       goal: {
         text: 'Bring the two values within $15m of each other, with growth of 3% or less.',
         done: (v) => { const t = both(v.growth, v.multiple); return Math.abs(t.grown - t.sold) < 15 + 1e-6 && v.growth < 0.03 + 1e-9; },
         hint: 'The last line turns the multiple into a growth rate. Bring that one down.',
-        after: `Every multiple has a growth rate inside it. ${x(HIGH)} needs ${pct(OTHER.needs)} a year forever. The whole US economy grows about 4% a year with inflation counted, and nothing can outgrow the economy forever. When two methods disagree, turn one into the other and ask which one you believe.`,
+        after: `Every multiple has a growth rate inside it. ${x(HIGH)} needs ${pct(OTHER.needs)} a year forever. Over the long run the whole US economy grows about 4% a year with inflation counted, and nothing can outgrow the economy forever. When two methods disagree, turn one into the other and ask which one you believe.`,
       },
     }),
     scene(
@@ -129,7 +129,7 @@ export const lesson: Lesson = {
       solution: solution(`It’s what the company is worth at the end of the forecast, and it stands for every year after that. I get it two ways. Say cash flow in year five is ${$(last(FIVE))}. Growing ${pct(GROWTH)} forever at a ${pct(RATE)} discount rate, that’s about ${near(TV.grown)}. Or I take ${x(FAIR)} EBITDA of ${$(EBITDA)}, which is ${near(TV.sold)}. Then I discount it back five years, to about ${near(NOW.terminalPresent)}. If the two methods disagree, I check what growth the multiple needs.`, [step('What it is, the two ways, back to today, and the check.')]),
       follow: [
         { ask: `It is ${pct(SHARE, 0)} of your value. Doesn’t that worry you?`, answer: `No. That is normal for five years of forecast, because most of a company’s cash comes later. If I forecast ${MORE} years, it is less than half, and the value is the same. It tells me to spend my time on the growth rate and the last year.` },
-        { ask: 'Why not grow it 5% forever?', answer: 'It would outgrow the economy, which grows about 4% a year with inflation. People mostly use 2% to 3%.' },
+        { ask: 'Why not grow it 5% forever?', answer: 'It would outgrow the economy, which grows about 4% a year with inflation over the long run. People mostly use 2% to 3%.' },
       ],
     }),
     keep('Most of a DCF sits in the terminal value, and that is normal. Get it two ways, turn the multiple into a growth rate, and ask whether you believe that rate forever.'),

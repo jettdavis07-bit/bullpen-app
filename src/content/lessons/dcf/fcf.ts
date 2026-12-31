@@ -98,7 +98,7 @@ export const lesson: Lesson = {
     }),
     play({
       title: 'The same company, growing slower or faster',
-      text: `Go back to the start of the year, when sales were ${$(BEFORE)}. You choose how fast they grow. Each new dollar of sales needs ${n(NEW * 100)} cents of new freezers, and ${n(TIED * 100)} cents of stock and unpaid bills.`,
+      text: `Go back to the start of the year, when sales were ${$(BEFORE)}. You choose how fast they grow. Each new dollar of sales needs ${n(NEW * 100)} cents of new freezers, and ${n(TIED * 100)} cents of stock and unpaid bills. EBITDA stays at 20% of sales. The freezers that wear out each year come to 4% of sales, and they are replaced.`,
       dials: [dial('growth', 'Sales growth', 'pct', GREW, [0, 0.35, 0.05], 0)],
       work: (v) => {
         const y = year(v.growth), more = y.revenue - BEFORE;

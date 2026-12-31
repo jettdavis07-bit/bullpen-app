@@ -40,7 +40,7 @@ export const lesson: Lesson = {
     }),
     play({
       title: 'Borrow a little, or a lot',
-      text: 'You decide how much of the company is paid for with debt. The bank and the shareholders tell you what they want for it. These prices are made up, and the pattern is the usual one.',
+      text: 'You decide how much of the company is paid for with debt. The bank and the shareholders tell you what they want for it. These prices are made up, and the pattern is the usual one. At the end of 2026 everybody would ask for more, because the US government itself paid about 5% on a ten-year bond.',
       dials: [dial('debt', 'Share of debt', 'pct', 0.5, [0, 0.8, 0.05], 0)],
       work: (v) => {
         const p = mix(v.debt);
