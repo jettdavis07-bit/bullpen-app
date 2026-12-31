@@ -532,67 +532,67 @@ type Paper = string | { right: string } | { bins: Record<string, string[]> } | {
 /** The question at seed 7, a few words of it to show that it is still the same one, and the answers from paper. */
 const HAND: [id: string, level: Level, words: string, answer: Paper][] = [
   // 175 - 13 = 162, less 14 is 148, a quarter is 37. 111 + 14 - 38 - 10 = 77. Then 195 - 14 = 181, less 25 is 156, a quarter is 39. 117 + 25 - 53 + 11 = 100.
-  ['fcf/build', 3, 'Westbury Facility Services', '162 181 148 156 37 39 10 -11 77 100'],
+  ['fcf/build', 3, 'Wexcombe Facility Services', '162 181 148 156 37 39 10 -11 77 100'],
   // 98 + 4 * 0.75 - 30 = 71, and 7 less when stock pay is a cost.
   ['fcf/from-net-income', 3, '$98m of cash flow from operations', '64 71'],
-  ['fcf/what-counts', 2, 'Larkspur Foods', { bins: { add: ['$33m of depreciation', 'Customers paid', 'Suppliers are owed'], take: ['Inventory is up', '$20m spent', 'Customers owe'], out: ['$22m of interest', '$4m of interest', '$10m spent buying'] } }],
+  ['fcf/what-counts', 2, 'Larkhollow Foods', { bins: { add: ['$33m of depreciation', 'Customers paid', 'Suppliers are owed'], take: ['Inventory is up', '$20m spent', 'Customers owe'], out: ['$22m of interest', '$4m of interest', '$10m spent buying'] } }],
   // (135 - 55) * 0.75 = 60, plus 55 less 105 less 10 is 0. The growth money is 50 + 10 = 60, and it earns 12.
-  ['fcf/growth', 3, 'Mercer Outdoor', '0 60 20%'],
+  ['fcf/growth', 3, 'Medbourne Outdoor', '0 60 20%'],
   // 180 - 45 + 28 - 33 - 6 = 124. The draft has 106, which is 24 * 0.75 less.
-  ['fcf/find-the-slip', 3, 'Fairmont Data', { right: 'Interest was taken off' }],
+  ['fcf/find-the-slip', 3, 'Farthingale Data', { right: 'Interest was taken off' }],
   // 60% of 12.5% is 7.5%. 30% of 6% is 1.8%. 10% of 6 / 62.5 is 0.96%.
-  ['wacc/blend', 3, 'Zephyr Tool', '60% 30% 6% 10% 9.6% 10.26%'],
+  ['wacc/blend', 3, 'Zelham Tool', '60% 30% 6% 10% 9.6% 10.26%'],
   // 460 of bonds and 1,380 of shares: 25% debt. 0.75 * 13% + 0.25 * 6%.
-  ['wacc/market', 3, 'Orchard Data', '460 6% 11.25%'],
+  ['wacc/market', 3, 'Otterburn Data', '460 6% 11.25%'],
   // 690 / 2,300, 600 / 4,000, 385 / 1,100, 725 / 2,900, 2,145 / 3,300. Then 0.7 * 13.5% + 0.3 * 4.5%.
-  ['wacc/target', 3, 'Upland Fasteners', '30% 15% 35% 25% 65% 30% 10.8%'],
+  ['wacc/target', 3, 'Ulverdale Fasteners', '30% 15% 35% 25% 65% 30% 10.8%'],
   // One at a time: +1.5 * 0.8 = +1.2, +0.6 * 0.8 = +0.48, -1 * 0.8 = -0.8, and +0.05 * (10.5 - 5.25) = +0.26.
-  ['wacc/moves', 3, 'Mercer Data', { right: 'The risk-free rate, from 4.5% to 6%' }],
+  ['wacc/moves', 3, 'Medbourne Data', { right: 'The risk-free rate, from 4.5% to 6%' }],
   // 20% debt. Right is 0.8 * 14 + 0.2 * 5.25 = 12.25. And 0.8 * 10.5 + 1.05 = 9.45.
-  ['wacc/check', 2, 'Pinnacle Machine Works', { right: 'Took tax off the cost of equity as well' }],
+  ['wacc/check', 2, 'Pellbrook Machine Works', { right: 'Took tax off the cost of equity as well' }],
   // 56 / 3.5% = 1,600. 72 / 8% = 900. 72 / 5% = 1,440.
   ['wacc/whose', 3, 'an electric utility and a software business', '1600 900 540'],
   // 107.1 / 6% = 1,785 and 2,100, both over 1.08^5 = 1.46933. Then + 357 - 250, over 40.
-  ['tv/both', 3, 'Alder Facility Services', '1785 2100 1214.8 1429.2 1571.8 1786.2 33.05 38.41'],
+  ['tv/both', 3, 'Aldermere Facility Services', '1785 2100 1214.8 1429.2 1571.8 1786.2 33.05 38.41'],
   // 2,030 * 9% - 150 = 32.7, over 2,180. Then 150 * 1.03 / 6% = 2,575, over 290.
-  ['tv/implied', 3, 'Alder Security', '1.50% 8.88'],
+  ['tv/implied', 3, 'Aldermere Security', '1.50% 8.88'],
   // 550 today. 550 * 1.02^5 = 607.2 and 550 * 1.02^10 = 670.4, over 1.12^5 = 1.76234 and 1.12^10 = 3.10585.
-  ['tv/share', 3, 'Sterling Machine Works', '607.2 670.4 344.6 215.9 550 550 62.6% 39.2%'],
-  ['tv/set-up', 2, 'Montrose Outdoor', { right: '{{ $160m * 8.5 / (1 + 8%)^5 }}' }],
+  ['tv/share', 3, 'Stanmere Machine Works', '607.2 670.4 344.6 215.9 550 550 62.6% 39.2%'],
+  ['tv/set-up', 2, 'Mossgate Outdoor', { right: '{{ $160m * 8.5 / (1 + 8%)^5 }}' }],
   // 218 + 30 - 60 = 188. 188 * 1.02 / 8.5% = 2,256, and 218 * 1.02 / 8.5% = 2,616.
-  ['tv/last-year', 3, 'Linden Brands', '188 2256 360'],
+  ['tv/last-year', 3, 'Lynwick Brands', '188 2256 360'],
   // 4.2 / 0.7 = 6. 9.4 - 5.4 = 4. 4 + 9 = 13.
-  ['capm/cost', 3, 'Montrose Systems', '6% 4% 13%'],
+  ['capm/cost', 3, 'Mossgate Systems', '6% 4% 13%'],
   // 1.22 / 1.525 = 0.8. 20 / 80 = 25%. 0.8 * 1.1875 = 0.95. 4 + 5.7.
-  ['capm/relever', 3, 'Mercer Staffing', '0.80 25% 0.95 9.7%'],
+  ['capm/relever', 3, 'Medbourne Staffing', '0.80 25% 0.95 9.7%'],
   // 1.22 / 1.525, 1.68 / 1.6, 1.1 without debt, 2.47 / 1.3, 1.6 / 1.6. The middle one is 1.05, times 1.3.
-  ['capm/peers', 3, 'Sterling Foods', '0.80 1.05 1.10 1.90 1.00 1.05 1.365'],
+  ['capm/peers', 3, 'Stanmere Foods', '0.80 1.05 1.10 1.90 1.00 1.05 1.365'],
   // 40 / 60. 1.1 * 1.5 = 1.65. 4 + 5.5 and 4 + 8.25. 8 * 0.75 = 6. 0.6 * 12.25 + 0.4 * 6 = 9.75, so WACC goes up.
-  ['capm/borrow', 3, 'Ridgeway Systems', '66.7% 1.65 9.5% 12.25% 6% 9.5% 9.75%'],
-  ['capm/what-raises', 2, 'Linden Systems', { bins: { up: ['It sells its water', 'It buys robots'], down: ['It sells new shares', 'Customers sign'], same: ['A fire', 'It wins a large'] } }],
+  ['capm/borrow', 3, 'Ravensholt Systems', '66.7% 1.65 9.5% 12.25% 6% 9.5% 9.75%'],
+  ['capm/what-raises', 2, 'Lynwick Systems', { bins: { up: ['It sells its water', 'It buys robots'], down: ['It sells new shares', 'Customers sign'], same: ['A fire', 'It wins a large'] } }],
   // 1.08^0.5 = 1.03923. One over it is 0.96225, then divide by 1.08 each year. A sale after three full years: 1 / 1.259712.
   ['discount/table', 3, 'Yarrow Data', '0.5 163.58 1.5 164.83 2.5 169.12 3 3695.29 4192.82'],
   // Nine months are left: 300, 0.375 and 1.25. 300 / 1.03991 = 288.49 and 440 / 1.13934 = 386.19.
-  ['discount/mid-year', 3, 'Today is March 31. Ridgeway Outdoor', '300 0.375 1.25 674.67'],
+  ['discount/mid-year', 3, 'Today is March 31. Ravensholt Outdoor', '300 0.375 1.25 674.67'],
   // 70 / 1.1 = 63.64 and 480 / 1.1 = 436.36.
-  ['discount/npv', 3, 'Juniper Software', '40% 13.64 20% 36.36'],
+  ['discount/npv', 3, 'Juneberry Software', '40% 13.64 20% 36.36'],
   // 135. 21 * 5.01877 = 105.4. 12 / 12% = 100. 13 / 15% = 86.7. 122 / 1.520875 = 80.2.
-  ['discount/order', 2, 'Fairmont Systems', { order: ['$135m today', '$21m a year for ten years', '$12m next year', '$13m a year forever', '$122m in three years'] }],
+  ['discount/order', 2, 'Farthingale Systems', { order: ['$135m today', '$21m a year for ten years', '$12m next year', '$13m a year forever', '$122m in three years'] }],
   // 7 - 4, 9 - 6, 9 - 5, 10 - 9, 8 - 6, 7 - 5.
   ['discount/quick', 2, 'the growth that a price needs', '3% 3% 4% 1% 2% 2%'],
-  ['sens/which-way', 2, 'Norwood Data', { bins: { up: ['Cash flow grows', 'The tax rate is cut', 'Suppliers let'], down: ['It builds up', 'Customers take', 'Its beta goes up'], none: ['It splits', 'It sells new shares'] } }],
+  ['sens/which-way', 2, 'Nettlebrook Data', { bins: { up: ['Cash flow grows', 'The tax rate is cut', 'Suppliers let'], down: ['It builds up', 'Customers take', 'Its beta goes up'], none: ['It splits', 'It sells new shares'] } }],
   // 722 is more than 694 above it and more than 682 to its right.
-  ['sens/read', 3, 'Westbury Home Health', { right: '9.5% WACC and 3% growth' }],
+  ['sens/read', 3, 'Wexcombe Home Health', { right: '9.5% WACC and 3% growth' }],
   // 763.5 today: 32.5 growing 6% for five years is 153.7, and 895.9 / 1.46933 is 609.8. With 7% it is 956.5, with 3.5% growth 834.5, with 7% sales growth 797.1. Ten once is 9.3.
   ['sens/rank', 3, 'Harlow Outdoor', { order: ['WACC', 'Growth after', 'Sales grow', 'Customers pay'] }],
   // 180 * 1.02 / 9% = 2,040. 30 * 1.02 / 9% = 340, over 1.11^5 = 1.68506.
-  ['sens/once', 3, 'Orchard Industries', '180 2040 201.8'],
+  ['sens/once', 3, 'Otterburn Industries', '180 2040 201.8'],
   // 210 + 25 - 40 - 10 = 185. 185 - 20 + 15 = 180, and 185 + 18 = 203.
-  ['levered/convert', 3, 'Mercer Data', '180 203'],
+  ['levered/convert', 3, 'Medbourne Data', '180 203'],
   // 800 * 6% * 0.75 = 36 and 800 * 3% = 24. 131 - 36 + 24 = 119. 131 / 5.24% = 2,500 and 119 / 7% = 1,700.
-  ['levered/route', 3, 'Cobalt Data', '36 24 119 5.24% 7% 2500 1700 1700 1700'],
+  ['levered/route', 3, 'Cinderford Data', '36 24 119 5.24% 7% 2500 1700 1700 1700'],
   // 6 / 1.1 + 4 / 1.21 + 2 / 1.331 = 5.455 + 3.306 + 1.503.
-  ['levered/shield', 3, 'Pinnacle Home', '6 5.455 4 3.306 2 1.503 10.263 610.3'],
+  ['levered/shield', 3, 'Pellbrook Home', '6 5.455 4 3.306 2 1.503 10.263 610.3'],
 ];
 describe('worked out on paper', () => {
   it('has one for every drill', () => { for (const d of all) expect(HAND.some(([id]) => `dcf.${id}` === d.id), d.id).toBe(true); });

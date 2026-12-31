@@ -6,9 +6,9 @@ import { ask, blank, cardSteps, deal, draw, low, maker, places, whole, type Card
 const m = (low_: number, high: number, by = 1) => (r: Rng): string => $(r.step(low_, high, by));
 const COUNTS: Card[] = [
   [(r) => `${m(20, 90, 5)(r)} that customers owe`, 'plus', 'Accounts receivable. Cash is tied up until they pay.'],
-  [(r) => `${m(20, 90, 5)(r)} of goods in the warehouse`, 'plus', 'Inventory. It was paid for, or will be, before it sells.'],
+  [(r) => `${m(20, 90, 5)(r)} of goods in the warehouse`, 'plus', 'Inventory. Money is tied up in it until it sells.'],
   [(r) => `${m(2, 12)(r)} of insurance paid in advance`, 'plus', 'A prepaid expense. The cash went out before the cost.'],
-  [(r) => `${m(5, 30)(r)} of parts waiting to be built into machines`, 'plus', 'Unfinished goods are inventory too.'],
+  [(r) => `${m(5, 30)(r)} of parts waiting to be built into machines`, 'plus', 'Parts and raw materials are inventory too, before anything is built from them.'],
   [(r) => `${m(15, 70, 5)(r)} owed to suppliers`, 'minus', 'Accounts payable. Suppliers are paying for part of the business.'],
   [(r) => `${m(4, 20)(r)} of wages earned and not yet paid`, 'minus', 'An accrued expense. The staff are waiting for their money.'],
   [(r) => `${m(5, 40, 5)(r)} that customers paid for work not done yet`, 'minus', 'Deferred revenue. Customers are paying for part of the business.'],
@@ -102,7 +102,7 @@ export const drills: Drill[] = [
   }),
 
   drill('acct.wc/days', 'Days and the cash cycle', [1, 2, 3], (rng, level) => {
-    const name = maker(rng), a = rng.int(2, 6), b = rng.int(1, a - 1) + (a > 2 && rng.chance(0.4) ? 0.5 : 0), sales = 365 * a, cogs = 365 * b;
+    const name = maker(rng), a = rng.int(2, 6), b = rng.int(Math.ceil(a / 2), a - 1) + (a > 2 && rng.chance(0.4) ? 0.5 : 0), sales = 365 * a, cogs = 365 * b;
     if (level === 1) {
       const which = rng.pick(['rec', 'inv', 'pay'] as const), base = which === 'rec' ? sales : cogs, days = which === 'rec' ? rng.step(20, 90, 2) : which === 'inv' ? rng.step(24, 120, 4) : rng.step(20, 80, 2), balance = (base / 365) * days;
       const says = { rec: ['How long do customers take to pay', 'Days to collect', 'Receivables', 'sales'], inv: ['How long do goods sit in the warehouse', 'Days of inventory', 'Inventory', 'cost of goods sold'], pay: ['How long does it take to pay suppliers', 'Days to pay', 'Payables', 'cost of goods sold'] }[which], other = which === 'rec' ? cogs : sales;
@@ -140,7 +140,7 @@ export const drills: Drill[] = [
   }),
 
   drill('acct.wc/timeline', 'From buying to being paid', [1, 2], (rng, level) => {
-    const sameDay = rng.chance(0.25), [who, goods] = rng.pick(sameDay ? [['A shoe shop', 'shoes'], ['A furniture store', 'sofas'], ['A bike shop', 'bikes'], ['A book shop', 'books']] : [['A shoe wholesaler', 'shoes'], ['A wine importer', 'wine'], ['A parts dealer', 'pumps'], ['A toy importer', 'toys'], ['A paper wholesaler', 'paper']]);
+    const sameDay = rng.chance(0.25), [who, goods] = rng.pick(sameDay ? [['A chain of shoe shops', 'shoes'], ['A furniture chain', 'sofas'], ['A chain of bike shops', 'bikes'], ['A chain of book shops', 'books']] : [['A shoe wholesaler', 'shoes'], ['A wine importer', 'wine'], ['A parts dealer', 'pumps'], ['A toy importer', 'toys'], ['A paper wholesaler', 'paper']]);
     const { dio, dso, dpo } = draw(rng, (r) => ({ dio: r.step(20, 90, 5), dso: sameDay ? 0 : r.step(10, 60, 5), dpo: r.step(10, 100, 5) }), (v) => level === 1 || v.dio + v.dso !== v.dpo), gap = dio + dso - dpo;
     const story = `${who} takes in ${goods} on day 0. It sells ${['wine', 'paper'].includes(goods) ? 'it' : 'them'} on day ${dio}, and the buyer pays ${sameDay ? 'on the spot' : `on day ${dio + dso}`}. It pays its own supplier on day ${dpo}.`;
     const traps = [trap(dio + dso, 'You started the clock on day 0. Its own cash only goes out when it pays the supplier.'), trap(-gap, `The size is right. ${gap > 0 ? 'It pays before it is paid, so this is a plus' : 'It is paid before it has to pay, so this is a minus'}.`), trap(dio - dpo, 'You stopped at the sale. The cash comes when the buyer pays.'), trap(dio + dso + dpo, 'You added the days the supplier waits. The supplier covers those, so they come off.')];

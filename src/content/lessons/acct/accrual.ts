@@ -49,7 +49,7 @@ export const lesson: Lesson = {
       ['theo', 'Costs work the same way. The cleaners worked all of December, and they get paid on January 5. Their December pay is a December cost.'],
       ['renata', 'No cash left in December. How can it be a cost?'],
       ['theo', 'The work is done and the gym owes them for it.'],
-      ['dana', 'Ask two questions. Has it happened? Has the cash moved? When the answers are different, the balance sheet holds the difference until they agree. There are only four places it can wait.'],
+      ['dana', 'Ask two questions. Has it happened? Has the cash moved? When the answers are different, the balance sheet holds the difference until they agree. For work and services there are four places it can wait.'],
     ),
     ask({
       kind: 'match',
@@ -57,7 +57,7 @@ export const lesson: Lesson = {
       pairs: [
         { left: 'Members pay for next year', right: 'Deferred revenue: service it owes' },
         { left: 'A team trains there and pays in January', right: 'Accounts receivable: money it is owed' },
-        { left: 'The gym pays next year’s rent', right: 'Prepaid expenses: paid for, not used' },
+        { left: 'The gym pays next year’s insurance', right: 'Prepaid expenses: paid for, not used' },
         { left: 'Cleaners work and are paid in January', right: 'Accrued expenses: money it owes' },
         { left: 'A visitor pays and works out', right: 'Nowhere: it is all done' },
       ],

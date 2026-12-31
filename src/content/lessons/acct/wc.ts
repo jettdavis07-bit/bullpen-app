@@ -36,7 +36,7 @@ export const lesson: Lesson = {
         'Fourteen more days of sales, at $1m a day, are waiting to be collected.',
         'That is everything the stores owe now. Even before, they owed 30 days of it.',
       ]),
-      solution: solution('Cash is $14m lower, and profit has not moved.', [step('The stores owe 14 more days of sales than they used to.', '14 * 1 = 14'), step('It happens once. If they keep paying after 44 days, the $14m stays out there and does not grow.')]),
+      solution: solution('Cash is $14m lower, and profit has not moved.', [step('The stores owe 14 more days of sales than they used to.', '14 * 1 = 14'), step('It happens once. If they keep paying after 44 days and sales stay at $1m a day, the $14m stays out there and does not grow.')]),
     }),
     play({
       title: 'Get the money back',
@@ -69,7 +69,7 @@ export const lesson: Lesson = {
       work: (v) => {
         const g = grow(v);
         return {
-          out: [out('Profit in the fifth year', g.years[YEARS - 1].profit), out('Lowest bank balance', g.lowest, { strong: true })],
+          out: [out('Profit after tax in the fifth year', g.years[YEARS - 1].profit), out('Lowest bank balance', g.lowest, { strong: true })],
           say: g.out ? `It makes a profit every year, and it runs out of cash in year ${g.out}.` : 'It makes a profit every year, and it never runs out of cash.',
           chart: { kind: 'line', x: range(YEARS, 1), xLabel: 'Year', series: [{ name: 'In the bank', values: g.years.map((y) => y.cash) }, { name: 'Profit', values: g.years.map((y) => y.profit) }], unit: 'usdm' },
         };
@@ -92,7 +92,7 @@ export const lesson: Lesson = {
         { text: 'Last year’s tents are sold and not replaced', bin: 'up', why: 'Tents on a shelf have turned back into cash.' },
         { text: 'Suppliers agree to wait two more weeks', bin: 'up', why: 'Montrose keeps the money for two more weeks.' },
         { text: 'Next year’s rent is paid early', bin: 'down', why: 'The cash has gone, and the rent has not been used yet.' },
-        { text: 'December’s wages are paid in January', bin: 'up', why: 'On December 31 the cash is still in the bank. The staff are waiting for it.' },
+        { text: 'Payday for December moves from December 31 to January 5', bin: 'up', why: 'On December 31 the cash is still in the bank. The staff are waiting for it.' },
       ],
       solution: solution('Ask who is holding the money.', [step('If customers, a shelf or a landlord have it, there is less in the bank.'), step('If suppliers, staff or customers are the ones waiting, there is more in the bank.')]),
     }),

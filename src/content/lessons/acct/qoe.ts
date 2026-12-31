@@ -33,7 +33,7 @@ export const lesson: Lesson = {
   blurb: 'Go through the add-backs one at a time, and watch what each one does to the price.',
   minutes: 6,
   steps: [
-    text(`Copperfield Supply sells pipes and valves, and it is for sale. Its income statement says [[EBITDA]] was ${$(REPORTED)}. The seller’s bankers say ${$(ASKED)}.\n\nThe ${$(ASKED - REPORTED)} in between is a list of [[add-back|add-backs]]: costs that the bankers say a new owner will not have. At ${x(MULTIPLE)} EBITDA, that list is ${$((ASKED - REPORTED) * MULTIPLE)} of the price. You work for the buyer, and the list is on your desk.`),
+    text(`Copperwick Supply sells pipes and valves, and it is for sale. Its income statement says [[EBITDA]] was ${$(REPORTED)}. The seller’s bankers say ${$(ASKED)}.\n\nThe ${$(ASKED - REPORTED)} in between is a list of [[add-back|add-backs]]: costs that the bankers say a new owner will not have. At ${x(MULTIPLE)} EBITDA, that list is ${$((ASKED - REPORTED) * MULTIPLE)} of the price. You work for the buyer, and the list is on your desk.`),
     play({
       title: 'Go down the list',
       text: 'The dials start where the seller has them. Turn each one to what you would accept. The line under the numbers tells you what your team has found out so far.',

@@ -22,7 +22,7 @@ export function oneYear({ ebitda, da, capex, tied, tax }: Lines): FlowYear {
   return Object.fromEntries(Object.entries(y).map(([k, v]) => [k, roundTo(v as number, 9)])) as unknown as FlowYear;
 }
 
-/** Companies in one line of business, for questions that say so: "Elgin Dental" and "Brazos Dental". `companyNames` gives each of them a business of its own. */
+/** Companies in one line of business, for questions that say so: "Edgerly Dental" and "Brockhurst Dental". `companyNames` gives each of them a business of its own. */
 export function alike(rng: Rng, count: number, sector?: Sector): string[] {
   const names = companyNames(rng, count, sector), first = (n: string) => n.slice(0, n.indexOf(' ')), kind = names[0].slice(names[0].indexOf(' '));
   return names.map((n) => first(n) + kind);

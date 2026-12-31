@@ -4,7 +4,7 @@ import { sum } from '~/core/num';
 import { countShares } from '~/finance/dilution';
 import { $, ask, dial, keep, moved, out, play, scene, solution, statements, step, type Lesson, type Line } from './_kit';
 
-/** What Cobalt earns before it pays its engineers, what it pays them, and its shares: in millions, with the price in dollars. */
+/** What Cinderford earns before it pays its engineers, what it pays them, and its shares: in millions, with the price in dollars. */
 const EARNS = 100, PAY = 40, TAX = 0.25, SHARES = 100, PRICE = 20, YOURS = 10;
 
 /** One year in which so much of the engineers' pay is stock and the rest is cash, and some shares may be bought back. */
@@ -29,7 +29,7 @@ export const lesson: Lesson = {
     ),
     ask({
       kind: 'choice', many: true, seconds: 40,
-      prompt: `Cobalt Software pays its engineers ${$(PAY)} a year in cash. Next year it will pay them the same ${$(PAY)} in stock. Next to paying cash, which of these come out different?`,
+      prompt: `Cinderford Software pays its engineers ${$(PAY)} a year in cash. Next year it will pay them the same ${$(PAY)} in stock. Next to paying cash, which of these come out different?`,
       options: [
         { text: 'The cash in the bank', correct: true, why: `Nobody hands out ${$(PAY)} of cash, so it stays.` },
         { text: 'The number of shares', correct: true, why: 'The engineers are paid with new shares.' },
@@ -43,26 +43,26 @@ export const lesson: Lesson = {
     }),
     play({
       title: 'Try it for a few years',
-      text: `Cobalt earns ${$(EARNS)} a year before it pays its engineers. It has ${SHARES} million shares, and say they stay at $${PRICE}. You own ${YOURS} million of them.`,
+      text: `Cinderford earns ${$(EARNS)} a year before it pays its engineers. It has ${SHARES} million shares, and say they stay at $${PRICE}. You own ${YOURS} million of them.`,
       dials: [dial('stock', 'Part of the pay in stock', 'pct', 0, [0, 1, 0.1], 0), dial('years', 'Years of paying like this', 'int', 1, [1, 10, 1])],
       work: (v) => {
         const y = year(PAY * v.stock), all = shares(PAY * v.stock * v.years);
         return {
           out: [out('Net income each year', y.profit), out('Cash built up so far', y.cash * v.years, { strong: true }), out('Shares, in millions', all, { unit: 'num' }), out('Net income per share', y.profit / all, { unit: 'ps' })],
-          say: all > SHARES ? `Your ${YOURS} million shares were 10% of the company. Now they are ${write(YOURS / all, 'pct', 1)}.` : `Your ${YOURS} million shares are 10% of the company.`,
+          say: all > SHARES ? `Your ${YOURS} million shares were 10% of the company. Now they are ${write(YOURS / all, 'pct', all < SHARES + 0.5 ? 2 : 1)}.` : `Your ${YOURS} million shares are 10% of the company.`,
         };
       },
       goal: {
         text: 'Build up $700m of cash without paying the engineers a dollar less.',
         done: (v) => year(PAY * v.stock).cash * v.years > 699.999,
-        hint: `Paid all in cash, Cobalt builds up ${$(allCash.cash)} a year. Which part of the pay could stay in the bank?`,
+        hint: `Paid all in cash, Cinderford builds up ${$(allCash.cash)} a year. Which part of the pay could stay in the bank?`,
         after: 'Net income never moved, because the work costs the same either way. The extra cash is there because the engineers took shares. You paid for it, and so did everyone else who owned shares: each of you now has a smaller part of the company.',
       },
     }),
     ask((rng) => statements(rng, 'stock-pay')),
     play({
       title: 'Undo it',
-      text: `Cobalt pays all ${$(PAY)} in stock, and the owners complain that their part keeps shrinking. A company can fix that by buying shares back in the market. The price is still $${PRICE}.`,
+      text: `Cinderford pays all ${$(PAY)} in stock, and the owners complain that their part keeps shrinking. A company can fix that by buying shares back in the market. The price is still $${PRICE}.`,
       dials: [dial('stock', 'Paid in stock this year', 'usdm', PAY, [0, PAY, 10], 0), dial('buyback', 'Spent on buying shares back', 'usdm', 0, [0, 60, 10], 0)],
       work: (v) => {
         const y = year(v.stock, v.buyback), all = shares(v.stock, v.buyback);
@@ -75,7 +75,7 @@ export const lesson: Lesson = {
         text: `Keep paying ${$(PAY)} in stock, and end the year with no more than ${SHARES} million shares.`,
         done: (v) => v.stock === PAY && shares(v.stock, v.buyback) < SHARES + 1e-9,
         hint: `The engineers were given ${$(PAY)} of new shares.`,
-        after: `Buying back ${$(PAY)} of shares used up all the cash that stock pay had saved. Cobalt ends the year where cash pay would have put it. The cost was always there. For a while it was paid by the owners.`,
+        after: `Buying back ${$(PAY)} of shares used up all the cash that stock pay had saved. Cinderford ends the year where cash pay would have put it. The cost was always there. For a while it was paid by the owners.`,
       },
     }),
     ask({

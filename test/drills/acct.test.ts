@@ -387,7 +387,9 @@ describe('quality of earnings', () => {
         if (/below EBITDA|would have to|year in a row/.test(why)) near(cells[1], 0, why);
         if (/first in ten years|Nothing to do with/.test(why)) near(cells[1], cells[0], why);
         if (/normal year costs/.test(why)) near(cells[1], cells[0] - numbers(why)[0], why);
-        if (/Not on the seller/.test(why)) expect(cells[1], why).toBeLessThan(0);
+        // A line the seller left out: its size has to stand in what the accountants found, because the seller shows 0.
+        if (/Not on the seller|for a fire|must hire one/.test(why)) { near(cells[0], 0, why); near(cells[1], -numbers(why)[0], why); }
+        if (cells[0] === 0) expect(why, r.label).toMatch(/\$\d/);
       }
     }
   });
@@ -433,7 +435,7 @@ describe('sorting, against a key written by hand', () => {
 
 /** Printed with seed 7 and worked out by hand: drill, level, words that show it is still the same question, answers. */
 const HAND: [string, Level, string, (number | string)[]][] = [
-  ['is/margins', 3, 'Vantage Cloud', [0.36, 0.26]],
+  ['is/margins', 3, 'Vellacott Cloud', [0.36, 0.26]],
   ['is/price-or-cost', 2, 'by 4%', [0.3, 0.288]],
   ['is/up-and-down', 3, '$98m of net income', [200, 1200]],
   ['is/sales-fall', 2, 'fall by 5%', [40, 0.2]],
@@ -446,38 +448,38 @@ const HAND: [string, Level, string, (number | string)[]][] = [
   ['link/find-the-flow', 3, 'pay its suppliers', [366]],
   ['da/sale', 3, 'It cost $130m', [40, 20]],
   ['da/ppe', 2, 'start of July', [47.5, 367.5]],
-  ['wc/change', 2, 'Brazos Outdoor', [68, 23]],
+  ['wc/change', 2, 'Brockhurst Outdoor', [68, 23]],
   ['wc/days', 2, 'Harlow Machine Works', [58, 60, 46, 72]],
-  ['wc/days', 3, '68 days, down from 82', [89]],
+  ['wc/days', 3, '68 days, down from 82', [103]],
   ['wc/timeline', 2, 'shoe wholesaler', [4, 4]],
-  ['accrual/this-year', 2, 'Brazos Software', [84, 86]],
+  ['accrual/this-year', 2, 'Brockhurst Software', [84, 86]],
   ['accrual/deferred-roll', 1, '$63m of deferred revenue', [80]],
-  ['accrual/deferred-roll', 3, 'Keystone Data', [320, 336, 0.05]],
+  ['accrual/deferred-roll', 3, 'Kestwick Data', [320, 336, 0.05]],
   ['accrual/prepaid', 3, '$12m in year 1', [13, 1]],
   ['accrual/owed', 1, '$0.8m', [4, 4]],
   ['inv/layers', 3, 'bought 8m units and sold 10m', [194, 24]],
-  ['inv/reserve', 3, 'Pinnacle Hardware', [90, 0.1, 10]],
+  ['inv/reserve', 3, 'Pellbrook Hardware', [90, 0.1, 10]],
   ['inv/cogs-roll', 1, '$215m more', [52]],
   ['inv/overproduce', 3, 'sells 10m units', [40, -52]],
   ['tax/nol', 1, '$84m of losses', [29, 0]],
   ['tax/effective', 3, '$500m before tax', [0.23, 0.26, 143]],
-  ['tax/cash-tax', 2, '$70m of tax expense', [70]],
+  ['tax/cash-tax', 2, '$75m of tax expense', [70]], // payable 13 to 10, liability 28 to 36: 75 + 3 - 8
   ['sbc/vesting', 1, 'On July 1', [75, 0]],
-  ['sbc/vesting', 3, 'Upland Cloud', [32, 112]],
+  ['sbc/vesting', 3, 'Ulverdale Cloud', [32, 112]],
   ['sbc/dilution', 2, '400m shares', [480, 1.25, 0.25]],
   ['sbc/dilution', 3, '$240m of free cash flow', [60, 180, 0.018]],
-  ['sbc/true-cost', 3, 'Larkspur Systems', [1250, 1000, 0.25]],
+  ['sbc/true-cost', 3, 'Larkhollow Systems', [1250, 1000, 0.25]],
   ['debt/pik', 2, '$500m at 12%', [62.4, 41.6, 540.8]],
   ['debt/pik', 3, '$400m of debt at 10%', [987.6, 1000, 12.4]],
   ['debt/average', 2, 'On September 1', [8.4, 10.2, 9.6]],
-  ['debt/lease-ebitda', 3, 'Juniper Kitchens', [11.25, 9.5, 9.5]],
+  ['debt/lease-ebitda', 3, 'Juneberry Kitchens', [11.25, 9.5, 9.5]],
   ['gw/left-over', 3, '$389m', [23, 159, 230]],
   ['gw/test', 3, 'Yarrow Diagnostics', [25, 180]],
   ['gw/clean', 2, '$104m charge', [270, 10.8, 14]],
   ['gw/tax-life', 3, '$120m of goodwill', [-9, 8]],
-  ['qoe/adjusted', 1, 'Cobalt Diagnostics', [40, 0.1]],
-  ['qoe/at-the-multiple', 3, 'Juniper Systems', [52, 0.5]],
-  ['qoe/run-rate', 3, 'Larkspur Laundry', [7.2, 4, 72.2]],
+  ['qoe/adjusted', 1, 'Cinderford Diagnostics', [40, 0.1]],
+  ['qoe/at-the-multiple', 3, 'Juneberry Systems', [52, 0.5]],
+  ['qoe/run-rate', 3, 'Larkhollow Laundry', [7.2, 4, 72.2]],
 ];
 describe('worked out on paper', () => {
   it.each(HAND)('%s, level %i', (id, level, words, answers) => {

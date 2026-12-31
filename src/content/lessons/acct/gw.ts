@@ -30,7 +30,7 @@ export const lesson: Lesson = {
         const d = deal({ price: v.price, owns: v.owns, owes: v.owes });
         return {
           out: [out('The list, less debts', d.netAssets), out('Goodwill', d.goodwill, { strong: true })],
-          say: d.goodwill ? `Of the ${$(v.price)}, ${$(d.goodwill)} paid for things that are on no list.` : d.bargain ? `The price is ${$(d.bargain)} less than the list is worth. That is rare. There is no goodwill, and the buyer books a gain.` : 'The list explains the whole price.',
+          say: d.goodwill > v.price ? `The bakeries owe more than they own, and the buyer takes that on too. So goodwill is ${$(d.goodwill)}, more than the price.` : d.goodwill ? `Of the ${$(v.price)}, ${$(d.goodwill)} paid for things that are on no list.` : d.bargain ? `The price is ${$(d.bargain)} less than the list is worth. That is rare. There is no goodwill, and the buyer books a gain.` : 'The list explains the whole price.',
         };
       },
       goal: {

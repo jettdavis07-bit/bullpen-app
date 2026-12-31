@@ -504,11 +504,11 @@ describe('on paper', () => {
   // EBITDA 72 at 6x is 432 against 630 of debt.
   hand('basics/fall', 3, 0, ['down 40%', 'one turn less', 'EBITDA at the deal 120', 'Multiple paid 7', 'Debt 630'], [432, 0, 198]);
   // 90 less 50 less 26 is 14. 80 less 4 less 26 is 50.
-  hand('basics/which-one', 1, 0, ['Cobalt Logistics 90 50 26', 'Alder Pet Supply 80 4 26'], ['Alder Pet Supply']);
+  hand('basics/which-one', 1, 0, ['Cinderford Logistics 90 50 26', 'Aldermere Pet Supply 80 4 26'], ['Aldermere Pet Supply']);
   // After capital spending in the bad year: 20, 19 and 48, against 28 of interest.
-  hand('basics/which-one', 2, 0, ['$28m of interest', 'Norwood Controls Vantage Fasteners Garnet Fasteners', 'normal year $60m $60m $60m', 'bad year $30m $54m $51m', 'Capital spending $10m $35m $3m'], ['Garnet Fasteners']);
+  hand('basics/which-one', 2, 0, ['$28m of interest', 'Nettlebrook Controls Vellacott Fasteners Garrowby Fasteners', 'normal year $60m $60m $60m', 'bad year $30m $54m $51m', 'Capital spending $10m $35m $3m'], ['Garrowby Fasteners']);
   // What has to be spent: 8, 24 and 44. That leaves 42, 30 and 20, against 32 of interest.
-  hand('basics/which-one', 3, 0, ['$32m of interest', 'Garnet Home Bluebonnet Staffing Saltgrass Controls', 'bad year $50m $54m $64m', 'Capital spending $34m $30m $44m', 'for growth $26m $6m $0m'], ['Garnet Home']);
+  hand('basics/which-one', 3, 0, ['$32m of interest', 'Garrowby Home Birchmoor Staffing Saltbrook Controls', 'bad year $50m $54m $64m', 'Capital spending $34m $30m $44m', 'for growth $26m $6m $0m'], ['Garrowby Home']);
   // 300 at 6% is 18. 100 less 18 is 82, on 200.
   hand('basics/say-it', 2, 0, ['Price 500', '$300m at 6%', '20%, or $100m'], ['here $18m', '$82m, falls on $200m of your own money and not on $500m. So you make 41%', 'bad year', 'tax']);
 
@@ -530,11 +530,11 @@ describe('on paper', () => {
   hand('returns/need', 2, 0, ['put $290m', '$75m of EBITDA and $120m of debt', '20% a year'], [721.6, 841.6, 11.22]);
   hand('returns/need', 3, 0, ['for $900m, with $120m', 'offer $250m', '20% a year'], [780, 313.5, 563.5]);
   // 3x in 4 years is 31.6%. 1.5x in 2 years is 22.5%.
-  hand('returns/two-deals', 1, 0, ['Orchard Staffing $100m $300m 4', 'Upland Controls $230m $345m 2'], ['Orchard Staffing']);
+  hand('returns/two-deals', 1, 0, ['Otterburn Staffing $100m $300m 4', 'Ulverdale Controls $230m $345m 2'], ['Otterburn Staffing']);
   // The cube root of 2.5, the sixth root of 4, and the cube root of 1.6.
   hand('returns/two-deals', 2, 0, ['2.5x after 3 years', '4x after 6 years'], [0.3572, 0.2599, 0.1696]);
   // 350 became 940 in three years, 2.69x. 315 became 655 in five, 2.08x.
-  hand('returns/two-deals', 3, 0, ['Price $700m $450m', 'Borrowed $350m $135m', 'Sold for $1,120m $765m', 'Debt left at the sale $180m $110m', 'Years 3 5'], ['Zephyr Machine Works']);
+  hand('returns/two-deals', 3, 0, ['Price $700m $450m', 'Borrowed $350m $135m', 'Sold for $1,120m $765m', 'Debt left at the sale $180m $110m', 'Years 3 5'], ['Zelham Machine Works']);
   hand('su/sides', 1, 0, ['New machines', 'founder keeps', 'bankers and lawyers', 'Goodwill', 'group of banks', 'managers put', 'pay its bills'], ['none', 'source', 'use', 'none', 'source', 'source', 'use']);
   hand('su/table', 1, 0, ['EBITDA of $100m', 'pays 8x', 'put up 4x', 'Fees are $15m', 'needs $20m'], [800, 835, 400, 435, 835]);
   // Advisers 1.5% of 600 is 9. Lenders 2% of 300 is 6. 600 + 9 + 6 + 15 is 630, less 300 and 20 is 310, of 330.
@@ -599,7 +599,7 @@ describe('on paper', () => {
   // EBITDA 96 and 147. 250 more sales at 12% is 30, and 2% of 1,050 is 21, both at 11x.
   hand('value/split', 3, 0, ['Revenue $800m $1,050m', 'margin 12% 14%', 'EBITDA 11x 11x', 'Debt $500m $380m'], [681, 330, 231, 0, 120]);
   // 45 from growth, 375 from three turns on 125, 50 from debt.
-  hand('value/where-from', 2, 0, ['from a higher multiple', 'bought $120m $90m $40m', 'sold $125m $120m $45m', 'paid 9x 9x 7x', 'sold 12x 9x 7x'], ['Bluebonnet Machine Works']);
+  hand('value/where-from', 2, 0, ['from a higher multiple', 'bought $120m $90m $40m', 'sold $125m $120m $45m', 'paid 9x 9x 7x', 'sold 12x 9x 7x'], ['Birchmoor Machine Works']);
   hand('value/savings', 1, 0, ['save $11m', 'costs $28m', 'at 8x'], [88, 60]);
   // Three years of 4 is 12, less 8 is 4, and three quarters of it is 3.
   hand('value/savings', 2, 0, ['save $4m', 'costs $8m', 'year 3', 'at 9x'], [36, 3, 39]);

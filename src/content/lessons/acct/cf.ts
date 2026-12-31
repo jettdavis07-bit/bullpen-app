@@ -16,7 +16,7 @@ export const lesson: Lesson = {
   blurb: 'From net income to the bank account, in three sections.',
   minutes: 6,
   steps: [
-    text('The founder of Keystone Controls is on the phone. “We made $50m last year. I just looked at the bank account, and it is up by $8m. Who has the rest?”\n\nNobody took it. Profit counts what was earned and what was used up. The bank account counts what came in and what went out. The [[cash flow statement]] is the page that takes you from one to the other.'),
+    text('The founder of Kestwick Controls is on the phone. “We made $50m last year. I just looked at the bank account, and it is up by $8m. Who has the rest?”\n\nNobody took it. Profit counts what was earned and what was used up. The bank account counts what came in and what went out. The [[cash flow statement]] is the page that takes you from one to the other.'),
     ask({
       kind: 'choice', many: true, seconds: 40,
       prompt: 'Which of these leave the company with less cash than its profit says?',
@@ -57,7 +57,7 @@ export const lesson: Lesson = {
     scene(
       ['renata', 'Can a profitable company go bankrupt?'],
       ['hollis', 'I have seen it. Every order made money, and customers took ninety days to pay. Wages were due every second Friday.'],
-      ['dana', 'When someone asks you, say why. The gap between profit and cash is always one of four things: costs nobody was paid for, bills not settled yet, things bought to last, or money moved to and from lenders and owners.'],
+      ['dana', 'When someone asks you, say why. The gap between profit and cash is nearly always one of four things: costs nobody was paid for, money waiting in stock or in unpaid bills, things bought to last, or money moved to and from lenders and owners.'],
     ),
     ask({
       kind: 'order', first: 'Top', last: 'Bottom', seconds: 50,
@@ -68,13 +68,13 @@ export const lesson: Lesson = {
     }),
     ask({
       kind: 'choice', seconds: 25,
-      prompt: 'Keystone paid $6m of interest to the bank. Which section is it in?',
+      prompt: 'Kestwick paid $6m of interest to the bank. Which section is it in?',
       options: options('Operating', 'It is already inside net income, at the top of this section.', [
         ['Financing', 'The loan itself is here. US rules keep the interest with the running of the business.'],
         ['Investing', 'This section is for things the company buys to use or to hold.'],
         ['It is not on the statement', 'It is there, hidden inside net income.'],
       ]),
-      solution: solution('Operating. It came off on the way to net income, so nothing more has to be done with it.', [step('Interest paid is a cost of the year, so US rules count it in operating. Borrowing and repaying the loan are financing.'), step('Under [[IFRS]] a company may show interest paid under financing, so check before you compare two companies.')]),
+      solution: solution('Operating. It came off on the way to net income, so nothing more has to be done with it.', [step('Interest paid is a cost of the year, so US rules count it in operating. Borrowing and repaying the loan are financing.'), step('Under [[IFRS]], most companies have to show interest paid under financing from 2027, so check before you compare two companies.')]),
     }),
     ask((rng) => {
       const p = { profit: rng.step(20, 90, 5), da: rng.step(10, 40, 5), owed: rng.step(4, 30, 2), capex: rng.step(20, 80, 5), loan: rng.step(10, 40, 5), dividend: rng.step(4, 20, 2) };

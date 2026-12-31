@@ -16,11 +16,11 @@ const REVENUE: Card[] = [
   [(r) => `${m(5, 30, 5)(r)} deposit on a machine that will be delivered next year`, 'later', 'The company still owes the machine. It counts on delivery.'],
   [(r) => `${m(2, 20)(r)} of gift cards sold in December and not used yet`, 'later', 'The store still owes goods for them.'],
   [(r) => `${m(10, 60, 5)(r)} order signed in December, with nothing delivered and nothing paid`, 'later', 'A signature is a promise. It goes on none of the three statements yet.'],
-  [(r) => `January to June of a software contract. The customer paid all ${m(12, 48, 12)(r)} in July.`, 'later', 'Those months have not happened yet, so that half is deferred revenue.'],
+  [(r) => `Next January to June of a one-year software contract. The customer paid all ${m(12, 48, 12)(r)} when it started this July.`, 'later', 'Those months have not happened yet, so that half is deferred revenue.'],
   [(r) => `${m(3, 30)(r)} of sales tax collected from shoppers`, 'never', 'The store holds it for the state and passes it on.'],
   [(r) => `${m(20, 100, 10)(r)} loan from a bank`, 'never', 'It has to be paid back. It goes on the balance sheet as debt.'],
   [(r) => `${m(20, 100, 10)(r)} raised by selling new shares`, 'never', 'Owners put it in. It goes straight to equity.'],
-  [(r) => `${m(2, 15)(r)} gain on an old truck, at a company that makes shoes`, 'never', 'It is a gain. Revenue comes from what the company does for a living.'],
+  [(r) => `${m(2, 15)(r)} gain on an old factory, at a company that makes shoes`, 'never', 'It is a gain. Revenue comes from what the company does for a living.'],
   [(r) => `${m(40, 90, 10)(r)} that shoppers paid for other sellers’ goods on a website. The site keeps a fee and passes this on.`, 'never', 'The site never owned the goods. Only its fee is revenue.'],
 ];
 const REVENUE_EASY = new Set([0, 1, 3, 5, 6, 7, 10, 11, 12]);
@@ -34,7 +34,7 @@ const BOXES: Card[] = [
   [(r) => `A shop took ${m(5, 30)(r)} of your goods and will pay in 60 days`, 'rec', 'You delivered and wait for the money.'],
   [(r) => `You paid ${m(2, 15)(r)} in November for a trade show in May`, 'pre', 'Cash went first and the benefit comes later. The show is owed to you.'],
   [(r) => `You paid ${m(6, 24, 6)(r)} on December 31 for a year of insurance`, 'pre', 'None of the cover has been used yet, so all of it is an asset.'],
-  [(r) => `You paid the landlord ${m(2, 12)(r)} in December for January’s rent`, 'pre', 'You have paid and not used the space yet.'],
+  [(r) => `You paid a cleaning company ${m(2, 12)(r)} in December for its work in January`, 'pre', 'You have paid and the work is still to come.'],
   [(r) => `You used ${m(2, 12)(r)} of electricity in December. The bill comes in January.`, 'acc', 'It was used this year, so it is this year’s cost. The cash goes later.'],
   [(r) => `Staff earned ${m(10, 50, 5)(r)} of bonuses this year, to be paid in February`, 'acc', 'They earned it this year. You owe it to them.'],
   [(r) => `Lawyers did ${m(1, 9)(r)} of work for you in December and have not billed you`, 'acc', 'The work is done, so it is a cost, with or without a bill.'],
@@ -43,8 +43,8 @@ const BOXES: Card[] = [
   [(r) => `You paid back ${m(20, 80, 10)(r)} of a loan`, 'none', 'It is neither a cost nor paid ahead. Debt goes down with cash.'],
 ];
 
-const YEARLY: [last: string, what: string][] = [['Software', 'a software subscription'], ['Security', 'guards at its warehouses'], ['Facility Services', 'cleaning'], ['Data', 'a data feed'], ['Elevator', 'looking after its elevators'], ['Pest Control', 'pest control']];
-const BUNDLES: [last: string, item: string, buyer: string][] = [['Medical Supply', 'scanner', 'A hospital'], ['Machine Works', 'press', 'A car maker'], ['Systems', 'server room', 'A bank'], ['Elevator', 'set of elevators', 'A landlord'], ['Controls', 'control system', 'A water company']];
+const YEARLY: [last: string, what: string][] = [['Software', 'a software subscription'], ['Security', 'guards at its warehouses'], ['Facility Services', 'cleaning'], ['Data', 'a data feed'], ['Elevator', 'looking after its elevators'], ['Catering', 'catering']];
+const BUNDLES: [last: string, item: string, buyer: string][] = [['Medical Supply', 'set of scanners', 'A hospital group'], ['Machine Works', 'press', 'A car maker'], ['Systems', 'server room', 'A bank'], ['Elevator', 'set of elevators', 'A landlord'], ['Controls', 'control system', 'A water company']];
 const year = 'The year ends on December 31.';
 
 export const drills: Drill[] = [
@@ -80,7 +80,7 @@ export const drills: Drill[] = [
         seconds: 130,
       };
     }
-    const [last, item, buyer] = rng.pick(BUNDLES), name = named(rng, last), v = draw(rng, (r) => ({ thing: r.step(10, 80, 2), service: r.step(12, 72, 6), off: r.pick([0.1, 0.2, 0.25]), at: r.int(1, 10) }), (x) => { const per = (x.service * (1 - x.off)) / 36; return whole(x.thing * (1 - x.off) * 2, per * 20, per * (12 - x.at) * 2) && x.thing !== x.service; }), months = 12 - v.at, both = v.thing + v.service, price = both * (1 - v.off), part = v.thing * (1 - v.off), rest = v.service * (1 - v.off), per = rest / 36, now = per * months;
+    const [last, item, buyer] = rng.pick(BUNDLES), name = named(rng, last), v = draw(rng, (r) => ({ thing: r.step(10, 80, 2), service: r.step(12, 72, 6), off: r.pick([0.1, 0.2, 0.25]), at: r.int(1, 10) }), (x) => { const per = (x.service * (1 - x.off)) / 36; return whole(x.thing * (1 - x.off) * 2, per * 20, per * (12 - x.at) * 2) && x.service <= 0.6 * x.thing; }), months = 12 - v.at, both = v.thing + v.service, price = both * (1 - v.off), part = v.thing * (1 - v.off), rest = v.service * (1 - v.off), per = rest / 36, now = per * months;
     return {
       kind: 'number', prompt: `${name} charges ${$(v.thing)} for a ${item} and ${$(v.service)} for three years of service, bought one at a time. ${buyer} buys both together for ${$(price)}, which is ${pct(v.off)} off. The ${item} is handed over on ${MONTHS[v.at]} 1, and the service starts that day. ${year} How much revenue counts this year?`,
       fields: [
@@ -156,7 +156,7 @@ export const drills: Drill[] = [
   drill('acct.accrual/prepaid', 'Paid in advance', [1, 2, 3], (rng, level) => {
     const name = companyName(rng);
     if (level === 1) {
-      const [what, per] = rng.pick([['rent on its stores', [1, 1.5, 2, 2.5, 3, 4]], ['insurance', [0.5, 1, 1.5, 2]], ['a stadium sponsorship', [0.5, 1, 1.5, 2]], ['the software it runs on', [0.5, 1, 1.5, 2, 2.5]]] as [string, number[]][]), each = rng.pick(per), span = rng.pick([12, 12, 18, 24]), at = rng.int(2, 11), months = 12 - at, total = each * span, cost = each * months, left = total - cost;
+      const [what, per] = rng.pick([['cloud computing', [1, 1.5, 2, 2.5, 3, 4]], ['insurance', [0.5, 1, 1.5, 2]], ['a stadium sponsorship', [0.5, 1, 1.5, 2]], ['the software it runs on', [0.5, 1, 1.5, 2, 2.5]]] as [string, number[]][]), each = rng.pick(per), span = rng.pick([12, 12, 18, 24]), at = rng.int(2, 11), months = 12 - at, total = each * span, cost = each * months, left = total - cost;
       return {
         kind: 'number', prompt: `On ${MONTHS[at]} 1, ${name} pays ${$(total)} for the next ${span} months of ${what}. ${year} How much of that is a cost this year, and how much is still on the balance sheet?`,
         fields: [
@@ -173,10 +173,10 @@ export const drills: Drill[] = [
       return {
         kind: 'number', prompt: `${name} pays for a year of insurance in advance, every ${MONTHS[v.at]} 1. Last year it paid ${$(v.a)}. This year the price went ${v.b > v.a ? 'up' : 'down'} to ${$(v.b)}. ${year} What does insurance cost this year on the income statement, and how much is prepaid at year end?`,
         fields: [
-          blank('cost', 'Insurance cost this year', cost, 'usdm', { traps: [trap(v.b, 'That is the cash paid this year. The first months of the year were covered by last year’s payment.'), trap(fresh, `You left out January to ${MONTHS[v.at - 1]}, which last year’s payment covered.`), trap((v.a / 12) * months + (v.b / 12) * v.at, 'The months are the wrong way round. The old price covers the start of the year.'), trap((v.a + v.b) / 2, 'That is the average of the two. Count the months at each price.')] }),
+          blank('cost', 'Insurance cost this year', cost, 'usdm', { traps: [trap(v.b, 'That is the cash paid this year. The first months of the year were covered by last year’s payment.'), trap(fresh, `You left out ${v.at === 1 ? 'January' : `January to ${MONTHS[v.at - 1]}`}, which last year’s payment covered.`), trap((v.a / 12) * months + (v.b / 12) * v.at, 'The months are the wrong way round. The old price covers the start of the year.'), trap((v.a + v.b) / 2, 'That is the average of the two. Count the months at each price.')] }),
           blank('left', 'Prepaid at year end', left, 'usdm', { traps: [trap(fresh, 'Those months have passed. Prepaid is what is still to come.'), trap(v.b, 'Take off the months that have passed.')] }),
         ],
-        hints: [`The year has two parts. Which payment covers January to ${MONTHS[v.at - 1]}?`, `Last year’s payment covers ${many(v.at, 'month')} at ${$(v.a / 12)}. This year’s covers the other ${months} at ${$(v.b / 12)}.`],
+        hints: [`The year has two parts. Which payment covers ${v.at === 1 ? 'January' : `January to ${MONTHS[v.at - 1]}`}?`, `Last year’s payment covers ${many(v.at, 'month')} at ${$(v.a / 12)}. This year’s covers the other ${months} at ${$(v.b / 12)}.`],
         solution: solution(`The cost is ${$(cost)}, and ${$(left)} is prepaid.`, [step(v.at === 1 ? 'January was paid for last year.' : `January to ${MONTHS[v.at - 1]} was paid for last year.`, `${v.at} * ${$(v.a / 12)} = ${$(old)}`), step(`From ${MONTHS[v.at]} the new price applies.`, `${months} * ${$(v.b / 12)} = ${$(fresh)}`), step('Add them.', `${$(old)} + ${$(fresh)} = ${$(cost)}`), step('What this year’s payment still has to cover is prepaid.', `${$(v.b)} - ${$(fresh)} = ${$(left)}`)], 'The cost of a year is the cost of its twelve months, whoever paid for them and when.', `Last year’s payment covers ${many(v.at, 'month')} of this year, and this year’s payment covers ${months}, so the cost is ${$(cost)}. Cash paid was ${$(v.b)}. At year end ${many(v.at, 'month')} are still ahead, so ${$(left)} is prepaid.`),
         seconds: 80,
       };
@@ -276,8 +276,8 @@ export const drills: Drill[] = [
       show: [{ type: 'table', title: 'Balances', head: ['$ in millions', 'Start of last year', 'End of last year', 'End of this year'], rows: [['Owed by customers', ...v.rec], ...(full ? [['Paid ahead by customers', ...v.def]] : []), ['Owed to suppliers and staff', ...v.owed], ...(full ? [['Paid ahead to suppliers', ...v.pre]] : [])], decimals: 0 }],
       head: ['$ in millions', 'Last year', 'This year'],
       rows: [
-        { label: 'Cash from customers', cells: cashIn }, { label: 'Revenue', cells: [0, 1].map((i) => cell(v.revenue[i], trap(cashIn[i], 'That is the cash. What customers owe changed too.'), trap(cashIn[i] - d(v.rec, i) + d(v.def, i), 'The changes went the wrong way. If customers owe more at the end, more was sold than was paid.'), ...(full ? [trap(cashIn[i] + d(v.rec, i) + d(v.def, i), 'Money that customers paid ahead is not earned yet, so an increase comes off.'), trap(cashIn[i] + d(v.rec, i), 'You left out what customers paid ahead.')] : []), trap(cashIn[i] + v.rec[i + 1], 'Take off what was owed at the start. That was sold the year before.'))), total: true },
-        { label: 'Cash paid for costs', cells: cashOut }, { label: 'Costs', cells: [0, 1].map((i) => cell(v.cost[i], trap(cashOut[i], 'That is the cash. What it owes changed too.'), trap(cashOut[i] - d(v.owed, i) + d(v.pre, i), 'The changes went the wrong way. If it owes more at the end, it used more than it paid for.'), ...(full ? [trap(cashOut[i] + d(v.owed, i), 'You left out what it paid ahead.')] : []), trap(cashOut[i] + v.owed[i + 1], 'Take off what it owed at the start. That was the year before.'))), total: true },
+        { label: 'Cash from customers', cells: cashIn }, { label: 'Revenue', cells: [0, 1].map((i) => cell(v.revenue[i], trap(cashIn[i], d(v.rec, i) ? 'That is the cash. What customers owe changed too.' : 'That is the cash. What customers paid ahead changed.'), trap(cashIn[i] - d(v.rec, i) + d(v.def, i), 'The changes went the wrong way. If customers owe more at the end, more was sold than was paid.'), ...(full ? [trap(cashIn[i] + d(v.rec, i) + d(v.def, i), 'Money that customers paid ahead is not earned yet, so an increase comes off.'), trap(cashIn[i] + d(v.rec, i), 'You left out what customers paid ahead.')] : []), trap(cashIn[i] + v.rec[i + 1], 'Take off what was owed at the start. That was sold the year before.'))), total: true },
+        { label: 'Cash paid for costs', cells: cashOut }, { label: 'Costs', cells: [0, 1].map((i) => cell(v.cost[i], trap(cashOut[i], d(v.owed, i) ? 'That is the cash. What it owes changed too.' : 'That is the cash. What it paid ahead changed.'), trap(cashOut[i] - d(v.owed, i) + d(v.pre, i), 'The changes went the wrong way. If it owes more at the end, it used more than it paid for.'), ...(full ? [trap(cashOut[i] + d(v.owed, i), 'You left out what it paid ahead.')] : []), trap(cashOut[i] + v.owed[i + 1], 'Take off what it owed at the start. That was the year before.'))), total: true },
         { label: 'EBITDA by cash', cells: basis.map((x) => cell(x)) }, { label: 'EBITDA by accrual', cells: real.map((x, i) => cell(x, trap(basis[i], 'That is the cash version. Use revenue and costs.'))), total: true },
       ],
       hints: ['Revenue is cash from customers, plus the rise in what they owe. Costs work the same way with what the company owes.', `Last year customers owed ${$(v.rec[0])} at the start and ${$(v.rec[1])} at the end.`],

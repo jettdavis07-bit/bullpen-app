@@ -34,7 +34,7 @@ export const PAIRS: Pair[] = [
         ask: `is paid ${$(ahead)} for work it will do next year, and pays ${$(bonus)} of bonuses that its staff earned last year. Tax follows the books, so neither one changes it`,
         walk: walkOf({ postings: [dr('cash', ahead), cr('deferredRevenue', ahead), dr('accrued', bonus), cr('cash', bonus)] }, {
           why: { 'cf.deferredRevenue': `The ${$(ahead)} came in before the work, so there is cash and no revenue yet.`, 'cf.accrued': `The ${$(bonus)} was a cost last year. Paying it now uses cash and is no new cost.` },
-          say: `Neither one touches this year’s income statement. The ${$(ahead)} is for next year’s work, so it is deferred revenue, a liability. The bonuses were an expense last year, so paying them only clears what was owed. Cash is ${ahead >= bonus ? 'up' : 'down'} ${$(Math.abs(ahead - bonus))}, deferred revenue is up ${$(ahead)}, and accrued expenses are down ${$(bonus)}.`,
+          say: `Neither one touches this year’s income statement. The ${$(ahead)} is for next year’s work, so it is deferred revenue, a liability. The bonuses were an expense last year, so paying them only clears what was owed. Cash ${ahead === bonus ? 'ends where it started' : `is ${ahead > bonus ? 'up' : 'down'} ${$(Math.abs(ahead - bonus))}`}, deferred revenue is up ${$(ahead)}, and accrued expenses are down ${$(bonus)}.`,
         }), still: { 'is.revenue': 'The work has not been done, so there is no revenue yet.', 'is.sga': 'The bonuses were a cost last year, when they were earned.' },
       };
     },
@@ -142,7 +142,7 @@ export const FINDS: Find[] = [
   { id: 'repaid', level: 2, make: (r) => {
     const open = r.step(100, 400, 10), borrowed = r.step(20, 90, 5), repaid = r.step(25, 120, 5) + 1, close = open + borrowed - repaid;
     return { ask: 'How much debt did it pay back?', label: 'Debt repaid', answer: repaid, shows: [['Cash flow statement', [F('New debt issued', borrowed)]], ['Balance sheet', [F('Debt last year', open), F('Debt this year', close)]]],
-      traps: [trap(Math.abs(close - open), 'That is the change in debt. It borrowed in the same year, so it paid back more than that.'), trap(borrowed, 'That is what it borrowed.'), trap(Math.abs(close - open - borrowed * 2), 'You counted the new debt twice.')],
+      traps: [trap(Math.abs(close - open), 'That is the change in debt. It also borrowed in the same year, so the change is not what it paid back.'), trap(borrowed, 'That is what it borrowed.'), trap(Math.abs(close - open - borrowed * 2), 'You counted the new debt twice.')],
       hints: ['Debt goes up when it borrows and down when it repays. You know three of the four numbers.', `With the new debt it would have owed ${$(open + borrowed)}.`], steps: [step('With the new debt and no repayment, it would owe this much.', `${$(open)} + ${$(borrowed)} = ${$(open + borrowed)}`), step('It owes less than that. The difference was paid back.', `${$(open + borrowed)} - ${$(close)} = ${$(repaid)}`)],
       rule: 'Opening debt plus what it borrowed, less closing debt, is what it repaid.', say: `It started at ${n(open)}, borrowed ${n(borrowed)}, and ended at ${n(close)}, so it repaid ${n(repaid)}.` };
   } },

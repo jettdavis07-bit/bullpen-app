@@ -131,17 +131,17 @@ describe('what an analyst does', () => {
     expect(['It is noon', 'It is 9 a.m.', 'Is it?', '“Yes.”', 'Say “yes”'].map(ended)).toEqual(['It is noon.', 'It is 9 a.m.', 'Is it?', '“Yes.”', 'Say “yes”.']);
   });
 
-  hand('role/who', 1, 0, ['Keystone Controls', 'Gets a call at home'], ['md', 'vp', 'associate', 'analyst', 'analyst', 'md']);
-  hand('role/who', 2, 0, ['Mercer Dental', 'the filing says that yours was right'], ['associate', 'compliance', 'staffer', 'associate', 'staffer', 'compliance']);
+  hand('role/who', 1, 0, ['Kestwick Controls', 'Gets a call at home'], ['md', 'vp', 'associate', 'analyst', 'analyst', 'md']);
+  hand('role/who', 2, 0, ['Medbourne Dental', 'the filing says that yours was right'], ['associate', 'compliance', 'staffer', 'associate', 'staffer', 'compliance']);
   hand('role/hours', 1, 0, ['It is 7 p.m.', 'by 9 a.m.', 'takes 3 hours', 'takes 7 hours', '5 hours of sleep'], [14, 8, 10, 2]);
   hand('role/hours', 2, 0, ['It is 2:15 p.m.', 'by 5:15 p.m.', '50 pages', '20 of them', '2 minutes a page', '15 others', '10 minutes a page'], [240, 180, 60, 6]);
-  hand('role/next', 1, 0, ['Get me something on Tremont Systems'], ['Write back in one line']);
+  hand('role/next', 1, 0, ['Get me something on Tannersby Systems'], ['Write back in one line']);
   hand('role/next', 2, 0, ['Her meeting starts in 45 minutes'], ['Call Renata, and then Hollis']);
   hand('role/quiet', 1, 0, ['Your roommate asks', 'watch the news on Monday'], ['much', 'much', 'much', 'fine', 'fine', 'fine']);
   hand('role/quiet', 2, 0, ['Project Kestrel', 'You lock your screen'], ['fine', 'fine', 'leak', 'leak', 'fine', 'leak']);
   hand('role/mistake', 2, 0, ['$39m', '$48m', '$312m'], [9, 8, 6.5]);
   hand('role/mistake', 3, 0, ['8 times EBITDA', '$90m of debt', '30 million shares', '$28.5m', '$30m'], [4.6, 5, -0.05, -0.08]);
-  hand('role/plain', 1, 0, ['Brazos Brands', 'Due diligence', 'A pitch'], ['checks everything', 'only one buyer', 'has hired us', 'ask to be hired', 'has borrowed a lot']);
+  hand('role/plain', 1, 0, ['Brockhurst Brands', 'Due diligence', 'A pitch'], ['checks everything', 'only one buyer', 'has hired us', 'ask to be hired', 'has borrowed a lot']);
   hand('role/plain', 2, 0, ['Yarrow Tool', 'IPO instead'], ['Anybody will be able to buy', 'promised in writing', 'one page', 'We are paid when', 'has hired us']);
   hand('role/teams', 1, 0, ['superday', 'makes valves'], ['product', 'coverage', 'coverage', 'coverage', 'product', 'product']);
   hand('role/teams', 2, 0, ['video call', 'savings of rich families'], ['product', 'neither', 'coverage', 'coverage', 'neither', 'product']);
@@ -208,18 +208,18 @@ describe('documents', () => {
     ]);
   });
 
-  hand('docs/which', 1, 0, ['Ridgeway Tool', 'A guess at EBITDA'], ['cim', 'cim', 'pitch', 'pitch', 'cim', 'pitch']);
+  hand('docs/which', 1, 0, ['Ravensholt Tool', 'A guess at EBITDA'], ['cim', 'cim', 'pitch', 'pitch', 'cim', 'pitch']);
   hand('docs/which', 2, 0, ['Project Maple', 'Customer A is 19% of sales'], ['book', 'never', 'book', 'never', 'page', 'page']);
   hand('docs/quarter', 1, 0, ['830', '188', '664'], [166, 0.2]);
   hand('docs/quarter', 2, 0, ['grew 12.9% last year', '1298 1150', '303 267', '890 810'], [408, 340, 0.2]);
   hand('docs/teaser', 1, 0, ['Project Maple', '40 buyers'], ['The only maker of its kind in Arkansas']);
   hand('docs/teaser', 2, 0, ['Project Cedar', '50 buyers'], ['187 employees']);
-  hand('docs/filing', 1, 0, ['Ridgeway Data', 'Cash on March 31'], ['10q', '10k', '8k', '10k', '10q', '8k']);
+  hand('docs/filing', 1, 0, ['Ravensholt Data', 'Cash on March 31'], ['10q', '10k', '8k', '10k', '10q', '8k']);
   hand('docs/filing', 2, 0, ['Ibis Controls', 'early November'], ['8k', '10q', 'proxy', '8k', '10k', 'proxy']);
   hand('docs/guess', 1, 0, ['280 people work there', '$1,200m with 4,000 people'], [300, 84]);
   hand('docs/guess', 2, 0, ['200 people', '10% of sales', '$2,550m 7,500', '$775m 2,500'], [62, 68, 6.2, 6.8]);
-  hand('docs/parts', 1, 0, ['Juniper Foods', 'turn into cash'], ['cash flow statement', 'Item 1A', 'Item 1, the business', 'segments', 'stock options']);
-  hand('docs/parts', 2, 0, ['Cobalt Fasteners', 'the case goes badly'], ['stock options', 'cash flow statement', 'lawsuits', 'segments', 'Item 7']);
+  hand('docs/parts', 1, 0, ['Juneberry Foods', 'turn into cash'], ['cash flow statement', 'Item 1A', 'Item 1, the business', 'segments', 'stock options']);
+  hand('docs/parts', 2, 0, ['Cinderford Fasteners', 'the case goes badly'], ['stock options', 'cash flow statement', 'lawsuits', 'segments', 'Item 7']);
 });
 
 // ------------------------------------------------------------------------------------------------ Excel, worked out here without the sheet engine
@@ -352,15 +352,15 @@ describe('Excel', () => {
   });
 
   hand('excel/key', 1, 0, ['Ibis Medical Supply', '1,600 rows'], ['Ctrl+Shift+Right', 'Alt+=', 'Ctrl+1', 'Ctrl+Down', 'Ctrl+Page Down']);
-  hand('excel/key', 2, 0, ['Copperfield Security', '500 rows'], ['Ctrl and the key left of the 1', 'F9', 'F5', 'Ctrl+Home', 'Ctrl+End']);
+  hand('excel/key', 2, 0, ['Copperwick Security', '500 rows'], ['Ctrl and the key left of the 1', 'F9', 'F5', 'Ctrl+Home', 'Ctrl+End']);
   hand('excel/total', 1, 0, ['above Oregon, the first line, and type Ohio with 25', 'Oregon 30', 'Texas 65', 'Nevada 165', 'Kansas 105', 'Iowa 130'], [495, 520]);
   hand('excel/total', 2, 0, ['from Maine to Nevada', 'Maine 35', 'Oregon 95', 'Georgia 105', 'Nevada 90', 'Idaho 120'], [770, 445]);
   hand('excel/dollars', 1, 0, ['F5 holds `=$A$5*C1`', '1 row down'], ['`=$A$5*C2`']);
   hand('excel/dollars', 2, 0, ['Profits stand in B4 to D6', 'tax rate is in C1'], ['`=B4*$C$1`']);
   hand('excel/dollars', 3, 0, ['grows 5%', 'Tax rate  20%', 'Margin  35%', 'South 140', 'West 540'], [168, 147, 729, 567]);
-  hand('excel/lookup', 1, 0, ['VLOOKUP("Juniper Home Health",A2:D5,3,FALSE)', 'INDEX(D2:D5,MATCH("Keystone Medical Supply",A2:A5,0))', '590 27 245', '190 37 105'], [27, 105]);
-  hand('excel/lookup', 2, 0, ['VLOOKUP("Bluebonnet Tool",A2:D5,4,FALSE)', '570 19 115', 'has 4,900'], [19, 115]);
-  hand('excel/lookup', 3, 0, ['VLOOKUP("Linden Machine Works",A2:D5,3)', 'Larkspur Pet Supply 960 24 125', 'Norwood Data'], [4, 24]);
+  hand('excel/lookup', 1, 0, ['VLOOKUP("Juneberry Home Health",A2:D5,3,FALSE)', 'INDEX(D2:D5,MATCH("Kestwick Medical Supply",A2:A5,0))', '590 27 245', '190 37 105'], [27, 105]);
+  hand('excel/lookup', 2, 0, ['VLOOKUP("Birchmoor Tool",A2:D5,4,FALSE)', '570 19 115', 'has 4,900'], [19, 115]);
+  hand('excel/lookup', 3, 0, ['VLOOKUP("Lynwick Machine Works",A2:D5,3)', 'Larkhollow Pet Supply 960 24 125', 'Nettlebrook Data'], [4, 24]);
   hand('excel/gap', 1, 0, ['is $160m', 'says $249m', 'Repairs 89'], ['Repairs, $89m, is missing']);
   hand('excel/gap', 2, 0, ['is $194m', 'says $255m', 'Advertising 61'], ['Advertising, $61m, is missing']);
   hand('excel/sides', 3, 0, ['debt of 4 times EBITDA', '$26m and 8x'], [104, 176]);
@@ -452,8 +452,8 @@ describe('formatting and checking', () => {
   hand('format/ink', 2, 0, ['`=B14/12`', '`=D18*25%`', '`=E7-E8-0.8`'], ['black', 'split', 'split', 'green', 'blue', 'black']);
   hand('format/adds', 1, 0, ['Seats 14 70 69 153', 'Tables 16 67 24 107', 'Lamps 87 68 70 215', 'Total 107 205 163 475'], [87, 77]);
   hand('format/adds', 2, 0, ['Pumps 268 210 256 734', 'Valves 204 367 160 731', 'Repairs 351 187 282 830', 'Total 823 764 698 2285'], [830, 820]);
-  hand('format/rules', 1, 0, ['Garnet Pet Supply', 'Write the units'], ['the wrong year', 'a factor of a thousand', 'In the spring', 'asked for 4%', 'A strange cell']);
-  hand('format/rules', 2, 0, ['Elgin Home Health', '24,000 for dollars'], ['Write the units', 'Put the checks', 'Keep all the inputs', 'Give every guess', 'Put a source']);
+  hand('format/rules', 1, 0, ['Garrowby Pet Supply', 'Write the units'], ['the wrong year', 'a factor of a thousand', 'In the spring', 'asked for 4%', 'A strange cell']);
+  hand('format/rules', 2, 0, ['Edgerly Home Health', '24,000 for dollars'], ['Write the units', 'Put the checks', 'Keep all the inputs', 'Give every guess', 'Put a source']);
   hand('format/fit', 1, 0, ['Sales $236m', 'EBITDA $59m', 'Price $590m', 'EBITDA margin 30%'], ['EBITDA margin, 30%']);
   hand('format/fit', 2, 0, ['Sales $216m', 'EBITDA $48m', 'Price $336m', 'EBITDA margin 20%', 'Price to EBITDA 7x', 'Price to sales 1.4x'], ['Sales, $216m']);
   hand('format/check', 1, 0, ['Difference 0 0 6 6 6'], [3, 6, 3]);
@@ -569,19 +569,19 @@ describe('writing', () => {
     }
   });
 
-  hand('email/cut', 1, 0, ['I’m free Tuesday and Friday after three.', 'whose firm sold Larkspur Pet Supply'], ['goes', 'stays', 'goes', 'stays', 'stays', 'goes', 'stays', 'goes']);
+  hand('email/cut', 1, 0, ['I’m free Tuesday and Friday after three.', 'whose firm sold Larkhollow Pet Supply'], ['goes', 'stays', 'goes', 'stays', 'stays', 'goes', 'stays', 'goes']);
   hand('email/cut', 2, 0, ['from $28.6m to $25.4m', 'At 7 times EBITDA, that takes $22.4m off the price.'], ['stays', 'stays', 'stays', 'goes', 'goes', 'goes', 'goes', 'stays']);
   hand('email/price', 1, 0, ['EBITDA is $9.9m, and it was $9.4m', '8 times'], [0.5, 4]);
   hand('email/price', 2, 0, ['EBITDA is $38.6m, and it was $39.8m', '11 times EBITDA, less $55m', '15 million shares'], [13.2, 0.88, 24.64]);
   hand('email/subject', 1, 0, ['Version 9 of the Project Willow book', 'She has nothing to do.'], ['Project Willow: final book as sent to the client']);
   hand('email/subject', 2, 0, ['$350m to $410m', 'about lunch'], ['OK to tell the client $350m to $410m? Need it by 2 p.m.']);
-  hand('email/order', 1, 0, ['Keystone Cloud'], ['She offers you a time', 'thank her for picking up', 'Before you hang up', 'A few hours after the call', 'her old boss', 'In the next season']);
+  hand('email/order', 1, 0, ['Kestwick Cloud'], ['She offers you a time', 'thank her for picking up', 'Before you hang up', 'A few hours after the call', 'her old boss', 'In the next season']);
   hand('email/order', 2, 0, ['Project Willow'], ['Could you OK the new pages by 4 p.m.?', 'EBITDA goes from $18.3m to $16.9m', 'The price drops by $12.6m', 'It is on pages 5, 7, and 14', 'the printer has the book at 5 p.m.']);
   hand('email/again', 1, 0, ['It is September 20.', 'on September 13. No answer.', 'on September 8 and sent a reminder on September 17'], ['write', 'wait', 'stop', 'stop', 'write', 'wait']);
   hand('email/again', 2, 0, ['It is April 8.', 'on January 20', 'on March 20 and sent a reminder on March 29'], ['write', 'write', 'write', 'wait', 'wait', 'stop']);
   hand('email/before', 1, 0, ['Two pages change: 7, 11, and 17.', 'EBITDA is $32.2m, and it was $33.7m', 'falls by $13.5m'], ['The number of pages']);
   hand('email/before', 2, 0, ['Five pages change: 8, 11, 12, and 14.', 'EBITDA is $24.5m, and it was $26.4m', 'falls by $11.4m'], ['The number of pages']);
-  hand('email/say', 1, 0, ['You are a sophomore in Baton Rouge', 'You study accounting', 'Elgin Controls', 'an investment firm'], ['who you are', 'the sale of Elgin Controls', 'a call', 'times', 'Leave out the resume']);
+  hand('email/say', 1, 0, ['You are a sophomore in Baton Rouge', 'You study accounting', 'Edgerly Controls', 'an investment firm'], ['who you are', 'the sale of Edgerly Controls', 'a call', 'times', 'Leave out the resume']);
   hand('email/say', 2, 0, ['EBITDA before 11.9', 'EBITDA now 10.3', '6 times EBITDA', 'at 6 p.m.'], ['EBITDA is $10.3m, and it was $11.9m', '$9.6m off the price', 'before 6 p.m.', 'second warehouse', '9, 11, and 15']);
 });
 

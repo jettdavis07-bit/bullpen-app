@@ -9,7 +9,7 @@ import { companyName, step, withoutSpares } from '../kit';
 export { a } from '~/core/fmt';
 export { by } from '~/finance/events/words';
 
-/** A company named after what it does: "Elgin Coffee". For questions that say what is sold. */
+/** A company named after what it does: "Edgerly Coffee". For questions that say what is sold. */
 export const named = (rng: Rng, kind: string): string => `${companyName(rng).split(' ')[0]} ${kind}`;
 /** A company that makes or sells things, for questions about goods and inventory. */
 export const maker = (rng: Rng): string => companyName(rng, rng.pick(['industrial', 'consumer']));

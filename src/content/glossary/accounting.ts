@@ -431,7 +431,7 @@ export const accounting: Entry[] = [
     name: 'Cash taxes', aka: ['taxes paid'], skill: 'acct.tax', see: ['book-taxes', 'accelerated-depreciation', 'net-operating-loss', 'deferred-tax-liability'],
     def: 'The tax a company really pays in a year, worked out under the tax rules. It can be above or below the tax expense it shows.',
     example: 'Tax expense is $25m. Faster depreciation for tax puts off $5m of it, so $20m is paid this year.',
-    watch: 'The gap between the two is stored on the balance sheet as deferred tax.',
+    watch: 'The gap between the two sits on the balance sheet, as deferred tax or, when a bill is only waiting to be paid, as taxes payable.',
   },
   {
     name: 'Effective tax rate', aka: ['ETR'], skill: 'acct.tax', see: ['book-taxes', 'pre-tax-income', 'cash-taxes'],

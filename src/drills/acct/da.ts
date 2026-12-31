@@ -4,7 +4,7 @@ import { $, companyName, drill, fact, facts, n, options, pct, spare, solution, s
 import { a, ask, blank, draw, maker, whole } from './_kit';
 
 const T = 0.25;
-const THINGS = ['a packing line', 'a fleet of trucks', 'a set of ovens', 'a printing press', 'a cooling system', 'a row of machine tools', 'an MRI scanner', 'a warehouse robot system'];
+const THINGS = ['a fleet of vans', 'a fleet of trucks', 'a fleet of electric vans', 'a network of servers', 'a computer system', 'a fleet of electric trucks', 'a fleet of cars', 'a warehouse robot system'];
 const years = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
 const heads = (count: number): string[] => years(count).map((i) => `Year ${i + 1}`);
 /** Faster ways to spread a cost, as shares of it. */
@@ -20,7 +20,7 @@ export const PATTERNS: Pattern[] = [
   { id: 'steady', says: 'It has replaced what wore out and little more', make: (r) => { const d = r.int(30, 70); return { dep: years(6).map((i) => d + i), capex: years(6).map((i) => drift(r, d + i + 1, 2)) }; },
     because: (c, d) => `Spending and depreciation were within a few million of each other every year, ${$(sum(c))} against ${$(sum(d))}, so PP&E barely moved.`, not: () => 'The two lines stay close together for all six years.', next: 'For a steady business like this, depreciation is a fair guess at what it has to spend each year.' },
   { id: 'project', says: 'It built one big thing, and has only replaced what wore out since', make: (r) => { const d = r.int(20, 35), up = r.int(12, 20), at = r.int(1, 2); return { dep: years(6).map((i) => (i <= at ? d : d + up) + r.int(0, 1)), capex: years(6).map((i) => (i === at ? d + up * 8 : drift(r, i < at ? d : d + up, 1))) }; },
-    because: (c, d) => { const at = c.indexOf(Math.max(...c)); return `Spending jumped to ${$(c[at])} in year ${at + 1}. After that depreciation stepped up from ${$(d[at])} to ${$(d[at + 1])}, and spending has matched it since.`; }, not: () => 'There is one year with a jump in spending. Before and after it, spending sits next to depreciation.', next: 'The next question is what it built, and whether it has started to earn money.' },
+    because: (c, d) => { const at = c.indexOf(Math.max(...c)); return `Spending jumped to ${$(c[at])} in the ${['first', 'second', 'third'][at]} year. After that depreciation stepped up from ${$(d[at])} to ${$(d[at + 1])}, and spending has matched it since.`; }, not: () => 'There is one year with a jump in spending. Before and after it, spending sits next to depreciation.', next: 'The next question is what it built, and whether it has started to earn money.' },
 ];
 
 export const drills: Drill[] = [

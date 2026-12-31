@@ -31,7 +31,7 @@ function buildIt(rng: Rng, level: 1 | 2 | 3) {
       cogs: level === 3 ? (volume * each) / 1000 : revenue * r.pick([0.4, 0.5, 0.6]), opex: level === 3 ? (staff * pay) / 1000 + rent : revenue * r.pick([0.1, 0.2]) + r.pick([0, 5]), interest: loan * rate,
       machine: r.step(20, 60, 2), repaid: r.step(10, 40, 5), dividend: r.step(3, 15, 1),
     };
-  }, (v) => { const w = work(v); return whole(v.each, v.cogs, v.opex, v.interest, w.tax) && w.net >= 9 && w.net < 90; });
+  }, (v) => { const w = work(v); return whole(v.each, v.cogs, v.opex, v.interest, w.tax) && w.net >= 9 && w.net < 90 && w.ebitda <= 0.3 * v.revenue && v.interest <= 0.3 * w.ebitda; });
   const w = work(x), taxNote = 'You taxed EBIT. Interest comes off first, because it is deductible.';
   const extras: Fact[] = [
     fact('Paid for a new machine on the last day of the year', x.machine, 'usdm', 0), fact('Paid back to the bank on the last day of the year', x.repaid, 'usdm', 0), fact('Dividend paid to shareholders', x.dividend, 'usdm', 0),
@@ -57,7 +57,7 @@ const WHERE: Card[] = [
   ['Goods in the warehouse on the last day of the year', 'bs', 'Inventory is something the company owns on one day.'],
   ['What is still owed on the bank loan', 'bs', 'Debt is what is owed on one day. The interest on it is a yearly cost.'],
   ['Every profit since the company began that was never paid out', 'bs', 'Retained earnings: a running total, kept in equity.'],
-  ['Rent already paid for next year', 'bs', 'A prepaid expense. The company owns the right to use the space, so it is an asset until then.'],
+  ['Insurance already paid for next year', 'bs', 'A prepaid expense. The cover is still to come, so it is an asset until then.'],
   ['What suppliers are waiting to be paid', 'bs', 'Accounts payable: what is owed on one day.'],
   ['What the equipment is carried at today', 'bs', 'PP&E, net of all the depreciation so far.'],
   ['What it spent on new equipment this year', 'cf', 'Capital spending is under investing. The income statement only shows depreciation, a slice at a time.'],
@@ -367,7 +367,7 @@ export const drills: Drill[] = [
 
   drill('acct.is/up-and-down', 'Between EBITDA and net income', [1, 2, 3], (rng, level) => {
     const name = companyName(rng), t = rng.pick([0.2, 0.25, 0.25, 0.3, 0.4]);
-    const x = draw(rng, (r) => { const ebitda = r.step(40, 300, 5), da = r.step(5, 60, 5), interest = r.step(5, 40, 5), gain = level === 3 ? r.step(5, 30, 5) : 0, ebit = ebitda - da, preTax = ebit - interest + gain; return { ebitda, da, interest, gain, ebit, preTax, net: preTax * (1 - t), mult: r.step(6, 12, 1) }; }, (v) => whole(v.net) && v.preTax >= 20 && v.ebit > v.interest && v.gain !== v.da + v.interest);
+    const x = draw(rng, (r) => { const ebitda = r.step(40, 300, 5), da = r.step(5, 60, 5), interest = r.step(5, 40, 5), gain = level === 3 ? r.step(5, 30, 5) : 0, ebit = ebitda - da, preTax = ebit - interest + gain; return { ebitda, da, interest, gain, ebit, preTax, net: preTax * (1 - t), mult: r.step(6, 12, 1) }; }, (v) => whole(v.net) && v.preTax >= 20 && v.ebit > v.interest && v.interest <= 0.3 * v.ebitda && v.gain !== v.da + v.interest);
     const { ebitda, da, interest, gain, ebit, preTax, net, mult } = x, left = 1 - t;
     if (level === 1) return {
       kind: 'number', prompt: rng.pick([`${name} has ${$(ebitda)} of EBITDA. What is its net income?`, `${name} earns ${$(ebitda)} of EBITDA. How much of it is left for the shareholders on the income statement?`, `“EBITDA is ${$(ebitda)}. Take me to net income.”`]),
@@ -427,7 +427,7 @@ export const drills: Drill[] = [
     if (rng.chance(0.5)) {
       // Two companies that look the same until sales move.
       const x = draw(rng, (r) => { const revenue = r.step(200, 1000, 50), ebitda = revenue * r.pick([0.08, 0.1, 0.12]), high = r.pick([0.6, 0.7, 0.75]), low = r.pick([0.2, 0.3]); return { revenue, ebitda, high, low }; }, (v) => whole(v.ebitda, v.revenue * v.high, v.revenue * v.low, v.revenue * drop * (1 - v.high) * 2, v.revenue * drop * (1 - v.low) * 2) && v.revenue * drop * (1 - v.low) < v.ebitda * 1.5);
-      const [steady, swingy] = rng.pick([['A distributor', 'A hotel chain'], ['A staffing company', 'A theme park'], ['A food wholesaler', 'A chain of gyms'], ['A travel agency', 'A ski resort']]), end = (share: number) => x.ebitda - x.revenue * drop * (1 - share), col = (share: number) => [x.revenue, x.revenue * share, x.revenue * (1 - share) - x.ebitda, x.ebitda];
+      const [steady, swingy] = rng.pick([['A distributor', 'A hotel chain'], ['A staffing company', 'A theme park'], ['A furniture maker', 'A chain of gyms'], ['A travel agency', 'A ski resort']]), end = (share: number) => x.ebitda - x.revenue * drop * (1 - share), col = (share: number) => [x.revenue, x.revenue * share, x.revenue * (1 - share) - x.ebitda, x.ebitda];
       const A = col(x.high), B = col(x.low), neg = end(x.low) < 0;
       return {
         kind: 'number', prompt: `${steady} and ${swingy.toLowerCase()} have the same sales and the same EBITDA. Sales fall ${pct(drop)} at both. What is each one’s EBITDA then?`,

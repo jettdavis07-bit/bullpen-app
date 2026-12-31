@@ -16,7 +16,7 @@ const EFFECTS: { text: string; rise: 'fifo' | 'lifo' | 'same'; easy?: boolean; w
   { text: 'Cost of goods sold', rise: 'lifo', easy: true, why: ['LIFO sells the newest goods first, and those cost the most.', 'FIFO sells the oldest goods first, and those cost the most.'] },
   { text: 'Gross profit', rise: 'fifo', easy: true, why: ['FIFO sells the old cheap goods first, so cost is lower and profit is higher.', 'LIFO sells the new cheap goods first, so cost is lower and profit is higher.'] },
   { text: 'Inventory on the balance sheet', rise: 'fifo', easy: true, why: ['FIFO leaves the newest goods on the shelf, and those cost the most.', 'LIFO leaves the oldest goods on the shelf, and those cost the most.'] },
-  { text: 'Tax paid this year', rise: 'fifo', easy: true, why: ['More profit means more tax. That is why US companies choose LIFO.', 'More profit means more tax, and here LIFO shows more profit.'] },
+  { text: 'Tax paid this year', rise: 'fifo', easy: true, why: ['More profit means more tax. That is why some US companies choose LIFO.', 'More profit means more tax, and here LIFO shows more profit.'] },
   { text: 'Cash at the end of the year', rise: 'lifo', easy: true, why: ['Everything about the goods is the same, and LIFO pays less tax.', 'Everything about the goods is the same, and FIFO pays less tax.'] },
   { text: 'Cash paid to suppliers', rise: 'same', easy: true, why: ['The method only decides which cost goes with which sale. The bills are what they are.', 'The method only decides which cost goes with which sale. The bills are what they are.'] },
   { text: 'Revenue', rise: 'same', easy: true, why: ['Customers pay the same price either way.', 'Customers pay the same price either way.'] },
@@ -46,7 +46,7 @@ export const drills: Drill[] = [
         hints: ['LIFO uses this year’s goods first. How many units have to come from the old layer?', `${v.dip}m units come from the old layer, at $${v.old.cost} each. Today they cost $${v.buy.cost}.`],
         solution: solution(`Gross profit is ${$(revenue - cogs)}, and ${$(extra)} of it comes from using up old goods.`, [
           step('The newest goods go first, and the rest comes from the old layer.', `${v.buy.units}m * $${v.buy.cost} + ${v.dip}m * $${v.old.cost} = ${$(cogs)}`), step('Take that off revenue.', `${v.sold}m * $${v.price} - ${$(cogs)} = ${$(revenue - cogs)}`), step('The old units went out below today’s cost.', `${v.dip}m * ($${v.buy.cost} - $${v.old.cost}) = ${$(extra)}`),
-        ], 'When a LIFO company sells more than it buys, old cheap costs come out and margin jumps. It happens once.', `Under LIFO the newest costs go out first. It sold ${v.dip}m more than it bought, so it dipped into an old layer that cost $${v.old.cost} against $${v.buy.cost} today. That adds ${$(extra)} to profit, and it cannot happen again next year, so I would take it out of EBITDA before putting a multiple on it.`),
+        ], 'When a LIFO company sells more than it buys, old cheap costs come out and margin jumps. Each old unit can do that only once.', `Under LIFO the newest costs go out first. It sold ${v.dip}m more than it bought, so it dipped into an old layer that cost $${v.old.cost} against $${v.buy.cost} today. That adds ${$(extra)} to profit without the business getting any better, and it lasts only as long as the old goods do, so I would take it out of EBITDA before putting a multiple on it.`),
         seconds: 110,
       };
     }
@@ -90,7 +90,7 @@ export const drills: Drill[] = [
         show: [{ type: 'table', title: name, head: ['$ in millions', 'Last year', 'This year'], rows: [['Inventory, on LIFO', v.inv0, inv1], ['LIFO reserve', v.start, end], ['Cost of goods sold, on LIFO', '', v.cogs]], decimals: 0 }],
         fields: [
           blank('inv', 'Inventory on FIFO, this year', inv1 + end, 'usdm', { decimals: 0, traps: [trap(inv1 - end, 'The reserve is how much higher FIFO would be, so add it.'), trap(inv1 + v.up, 'That adds only the change. The balance sheet needs the whole reserve.')] }),
-          blank('cogs', 'Cost of goods sold on FIFO', cogs, 'usdm', { decimals: 0, traps: [trap(v.cogs + v.up, 'The change went the wrong way. When the reserve grows, LIFO charged more than FIFO would have.'), trap(v.cogs - end, 'That takes off the whole reserve. Most of it built up in earlier years. Only this year’s change belongs in this year’s cost.')] }),
+          blank('cogs', 'Cost of goods sold on FIFO', cogs, 'usdm', { decimals: 0, traps: [trap(v.cogs + v.up, 'The change went the wrong way. When the reserve grows, LIFO charged more than FIFO would have.'), trap(v.cogs - end, 'That takes off the whole reserve, which has built up since the company started to use LIFO. Only this year’s change belongs in this year’s cost.')] }),
           blank('tax', 'Tax put off so far by using LIFO', tax, 'usdm', { traps: [trap(v.up * 0.25, 'That is this year’s part. The reserve has built up over all the years.'), trap(end, 'That is the profit it has not shown yet. The tax is 25% of it.')] }),
         ],
         hints: ['A balance needs the whole reserve. One year’s cost needs only the change in it.', `The reserve went from ${$(v.start)} to ${$(end)}.`],
@@ -155,7 +155,7 @@ export const drills: Drill[] = [
         seconds: 130,
       };
     }
-    const what = rng.pick(['last year’s phones', 'winter coats', 'old game consoles', 'bikes', 'garden furniture']), name = named(rng, 'Stores'), v = draw(rng, (r) => { const cost = r.step(30, 100, 5), down = r.step(5, 40, 5), sold = r.step(20, 120, 5); return { cost, down, sold }; }, (v) => v.down < 0.6 * v.cost && v.sold > v.cost - v.down && v.sold <= 1.15 * v.cost && v.sold - v.cost !== 0), book = v.cost - v.down, profit = v.sold - book;
+    const what = rng.pick(['last year’s phones', 'winter coats', 'old game consoles', 'bikes', 'garden chairs']), name = named(rng, 'Stores'), v = draw(rng, (r) => { const cost = r.step(30, 100, 5), down = r.step(5, 40, 5), sold = r.step(20, 120, 5); return { cost, down, sold }; }, (v) => v.down < 0.6 * v.cost && v.sold > v.cost - v.down && v.sold <= 1.15 * v.cost && v.sold - v.cost !== 0), book = v.cost - v.down, profit = v.sold - book;
     return {
       kind: 'number', prompt: `${name} has ${what} that cost ${$(v.cost)}. This year it writes them down by ${$(v.down)}. Next year it sells them all for ${$(v.sold)}. What gross profit do they show next year? And over the two years together?`,
       fields: [

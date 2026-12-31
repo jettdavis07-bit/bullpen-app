@@ -566,7 +566,7 @@ const HAND: [string, Level, string, (number | string)[]][] = [
   ['pairs/three-multiples', 3, 'trades at 9.5x EBITDA. D&A is 25%', [12.667, 17.5]],
   ['pairs/mixed', 1, 'Equity value / book equity', ['Equity value / EBITDA']],
   ['pairs/mixed', 2, 'Equity value / tangible book value', ['Equity value / (net income plus interest and taxes)']],
-  ['pairs/mixed', 3, 'Elgin Logistics (A) is cheaper', [2100, 825, 10.5, 7.5]],
+  ['pairs/mixed', 3, 'Edgerly Logistics (A) is cheaper', [2100, 825, 10.5, 7.5]],
   ['pairs/more-debt', 1, 'worth $2,100m', [2100, 1800, 10.5, 10.5, 10.5, 9]],
   ['pairs/more-debt', 2, 'owes $250m at 10% interest', [25, 40, 20, 450, 200, 11.25, 10]],
   ['pairs/more-debt', 3, '"value":2585', [29.375, 35, 12.5]],
@@ -600,9 +600,9 @@ const HAND: [string, Level, string, (number | string)[]][] = [
   ['other/debt-like', 1, 'with a normal amount of working capital', ['A lawsuit it settled and has not paid yet: off', 'Treasury bills that it holds: on', 'Wages for this week: stay', 'Bonuses for last year, counted in working capital: stay', 'Bills from suppliers, due next month: stay', 'Interest it already owes the bank: off']],
   ['other/debt-like', 2, 'offers $260m', [53, 218]],
   ['other/debt-like', 3, 'offers $270m', [26, -5, 248]],
-  ['other/messy-bridge', 1, 'Zephyr Dental', [300, -180, 80, 100, 0, 1900]],
-  ['other/messy-bridge', 2, 'Tremont Pet Supply reports under US GAAP', [900, -170, 70, 0, 0, -80, 100, 3520]],
-  ['other/messy-bridge', 3, 'Ridgeway Home reports under IFRS and pays 25% tax', [350, -100, 195, 120, 140, 70, 0, 1575]],
+  ['other/messy-bridge', 1, 'Zelham Dental', [300, -180, 80, 100, 0, 1900]],
+  ['other/messy-bridge', 2, 'Tannersby Pet Supply reports under US GAAP', [900, -170, 70, 0, 0, -80, 100, 3520]],
+  ['other/messy-bridge', 3, 'Ravensholt Home reports under IFRS and pays 25% tax', [350, -100, 195, 120, 140, 70, 0, 1575]],
   ['diluted/wrong-line', 3, 'trades at $60', ['The 11m options at $30 bring in $330m, which buys back 5.5m shares. They add 16.5m.']],
 ];
 describe('worked out on paper', () => {

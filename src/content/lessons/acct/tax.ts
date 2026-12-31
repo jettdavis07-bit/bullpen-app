@@ -119,6 +119,6 @@ export const lesson: Lesson = {
         step('If one of them will never count it, nothing is waiting, so nothing goes on the balance sheet.'),
       ]),
     }),
-    keep('The income statement charges tax on this year’s profit, whenever the tax is paid. What will be saved later is an asset, what was put off is a liability, and both shrink to nothing in time.'),
+    keep('The income statement charges tax on this year’s profit, whenever the tax is paid. What will be saved later is an asset, what was put off is a liability, and each shrinks to nothing as the old loss or the machine behind it is used up.'),
   ],
 };

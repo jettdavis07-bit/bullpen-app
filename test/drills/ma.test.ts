@@ -110,13 +110,13 @@ describe('accretion and dilution', () => {
     });
   });
 
-  hand('accretion/all-stock', 1, 0, ['Cobalt Medical Supply', '$720m'], [10, 3.3, 0.1]);
+  hand('accretion/all-stock', 1, 0, ['Cinderford Medical Supply', '$720m'], [10, 3.3, 0.1]);
   hand('accretion/all-stock', 2, 0, ['Yarrow Outdoor', '50% more'], [150, 5, 2.16, 0.08]);
   hand('accretion/all-stock', 3, 0, ['for $800m', 'save $20m', '40% of that'], [-0.025, 0.02]);
   hand('accretion/cash-or-loan', 1, 0, ['$720m', '10%'], [54, 1.1, 0.1]);
   hand('accretion/cash-or-loan', 2, 0, ['$400m from its own account, which was earning 2%', '$800m from a loan at 9%'], [6, 54, 1.35, -0.1]);
   hand('accretion/cash-or-loan', 3, 0, ['borrow $200m', 'EPS at 6%'], [0.09, 0.12]);
-  hand('accretion/one-page', 2, 0, ['Garnet Fasteners', '$1,200m', '50% with a loan at 6%'], [9, 27, 147, 10, 2.94, 3, -0.02]);
+  hand('accretion/one-page', 2, 0, ['Garrowby Fasteners', '$1,200m', '50% with a loan at 6%'], [9, 27, 147, 10, 2.94, 3, -0.02]);
   // 200 of cash at 2% and 400 borrowed at 6%, both less a quarter. 400 in shares at 40 makes 10m new ones
   hand('accretion/one-page', 3, 0, ['for $1,000m: 20% from its own cash, which was earning 2%, 40% with a loan at 6%', 'at $40', 'savings of $32m', '$200m', 'over 5 years', 'net income 125', 'net income 58', 'before the deal 50'], [24, 3, 18, 30, 156, 60, 2.6, 0.04, 3.1]);
   hand('accretion/break-even', 1, 0, ['60m shares', '$216m', '$4.00 a share'], [24, 32]);
@@ -276,9 +276,9 @@ describe('how a sale runs', () => {
   });
 
   hand('process/order', 1, 0, ['Quarry Data'], ['Check the numbers', 'Send out the teaser', 'Get signed NDAs', 'The best few meet', 'Collect firm offers', 'Give one buyer exclusivity']);
-  hand('process/order', 2, 0, ['Garnet Medical Supply'], ['Fifty buyers get one page', 'Half of them sign', 'Ten of them send', 'Three of them send', 'One of them gets five weeks', 'The regulators have no objection']);
+  hand('process/order', 2, 0, ['Garrowby Medical Supply'], ['Fifty buyers get one page', 'Half of them sign', 'Ten of them send', 'Three of them send', 'One of them gets five weeks', 'The regulators have no objection']);
   hand('process/papers', 1, 0, ['One price from one buyer'], ['Letter of intent', 'Indication of interest', 'Purchase agreement', 'CIM', 'Teaser']);
-  hand('process/papers', 2, 0, ['Vantage Systems'], ['Engagement letter', 'Data room', 'Teaser', 'Letter of intent', 'Purchase agreement']);
+  hand('process/papers', 2, 0, ['Vellacott Systems'], ['Engagement letter', 'Data room', 'Teaser', 'Letter of intent', 'Purchase agreement']);
   hand('process/offers', 2, 0, ['with a chance of 30%', 'first page 145 135', 'goal is met 30 10'], [115, 125, 9, 3, 124, 128]);
   hand('process/offers', 3, 0, ['Offer A is $160m', 'chance of 60%', 'Offer B is $150m', 'chance of 85%', 'about $120m'], [144, 145.5, 162.5]);
   hand('process/fee', 1, 0, ['for $150m', '2.5% of the price, but at least $3m', '$75,000 a month for 10 months'], [3.75, 3.75, 3]);
@@ -327,8 +327,8 @@ describe('buying a listed company', () => {
   hand('public/fee', 3, 0, ['for $70 a share', '40m shares', 'fee of $70m', 'worth $3,220m'], [80.5, 78.75, 8.75]);
   // Forty million buy at 16: 1,600 and 640 on 90m shares
   hand('public/pill', 3, 0, ['50m shares at $32', 'gets to 10%', 'now has 20%'], [40, 24.889, 0.1111, 71.11]);
-  hand('public/words', 1, 0, ['Fairmont Security'], ['Poison pill', 'Proxy statement', 'No-shop', 'White knight', 'Tender offer']);
-  hand('public/vote-or-tender', 2, 0, ['Mercer Medical Supply'], ['tender', 'vote', 'tender', 'vote', 'tender', 'vote']);
+  hand('public/words', 1, 0, ['Farthingale Security'], ['Poison pill', 'Proxy statement', 'No-shop', 'White knight', 'Tender offer']);
+  hand('public/vote-or-tender', 2, 0, ['Medbourne Medical Supply'], ['tender', 'vote', 'tender', 'vote', 'tender', 'vote']);
   hand('public/road', 1, 0, ['Harlow Diagnostics'], ['A letter with a price', 'The buyer signs a confidentiality', 'The target’s bank tells the board', 'The deal is announced', 'The shareholders say yes', 'The money is paid']);
 });
 
@@ -410,8 +410,8 @@ describe('the quick rules', () => {
   hand('rules/yield', 1, 0, ['$1,000m', '10x earnings', 'at 7%'], [0.1, 0.0525, 47.5]);
   hand('rules/yield', 2, 0, ['at 12%', 'wants 10%', 'earns $90m'], [11.111, 13.333, 200]);
   hand('rules/yield', 3, 0, ['trades at 20x', 'borrow at 10%', '$1,900m', 'earns $133m', 'At least'], [0.07, 0.2]);
-  hand('rules/cheapest', 1, 0, ['Mercer Fasteners'], ['Cash that was earning 5%', 'A bank loan at 6%', 'New shares, when the buyer trades at 20x', 'New bonds at 9%']);
-  hand('rules/cheapest', 2, 0, ['Elgin Tool'], ['Cash that was earning 2%', 'New shares, when the buyer trades at 40x', 'A bank loan at 7%', 'pay back a loan at 8%', 'New bonds at 9%']);
+  hand('rules/cheapest', 1, 0, ['Medbourne Fasteners'], ['Cash that was earning 5%', 'A bank loan at 6%', 'New shares, when the buyer trades at 20x', 'New bonds at 9%']);
+  hand('rules/cheapest', 2, 0, ['Edgerly Tool'], ['Cash that was earning 2%', 'New shares, when the buyer trades at 40x', 'A bank loan at 7%', 'pay back a loan at 8%', 'New bonds at 9%']);
   hand('rules/premium', 2, 0, ['at 18x', 'at 12.5x', '20% above'], [15, 0.44]);
   // Two companies' worth of 15x is 30, the price is 19.2, so 19.2 / 49.2 goes to the target's side
   hand('rules/premium', 3, 0, ['at 15x', 'at 16x', 'twice as much', '20% premium'], [19.2, 0.3902, -0.0854]);
@@ -469,8 +469,8 @@ describe('the shape of a deal', () => {
   hand('structure/earnout', 1, 0, ['$190m', '$80m more', 'chance of 90%', 'it is 40%'], [270, 262, 222]);
   hand('structure/earnout', 2, 0, ['50% of next year’s EBITDA above $70m', 'at 20%', '$76m 50%', '$96m 30%'], [3, 13, 4.5]);
   hand('structure/earnout', 3, 0, ['more than $230m', 'wants $300m', 'chance of 30%, and the owner 70%'], [175, 177.5]);
-  hand('structure/suits', 1, 0, ['Dover Fasteners'], ['buyer', 'buyer', 'seller', 'buyer', 'seller', 'buyer', 'seller']);
-  hand('structure/tools', 2, 0, ['Fairmont Systems'], ['Asset deal', 'Seller note', 'Rollover', 'Earnout', '338(h)(10) election']);
+  hand('structure/suits', 1, 0, ['Dunreath Fasteners'], ['buyer', 'buyer', 'seller', 'buyer', 'seller', 'buyer', 'seller']);
+  hand('structure/tools', 2, 0, ['Farthingale Systems'], ['Asset deal', 'Seller note', 'Rollover', 'Earnout', '338(h)(10) election']);
   hand('structure/taxed', 3, 0, ['offer of $380m', 'almost nothing', 'at $20m'], [304, 232, 500]);
 });
 
@@ -529,7 +529,7 @@ describe('synergies', () => {
   hand('synergy/worth', 3, 0, ['year 1 $24m', 'in year 1 $55m', 'year 2 $48m', 'year 3 $96m', 'return of 8%'], [-23.25, 36, 780.94]);
   hand('synergy/enough', 2, 0, ['worth $1,500m', '30% more', 'return of 12%', 'costs of $900m'], [450, 72, 0.08]);
   hand('synergy/enough', 3, 0, ['pays $1,200m', 'worth $800m', 'save $64m', 'costs $20m once', 'return of 8%'], [580, 180, 0.7]);
-  hand('synergy/kind', 1, 0, ['Cobalt Foods'], ['sales', 'none', 'cost', 'cost', 'sales', 'cost', 'none']);
+  hand('synergy/kind', 1, 0, ['Cinderford Foods'], ['sales', 'none', 'cost', 'cost', 'sales', 'cost', 'none']);
   hand('synergy/sales', 2, 0, ['brings $100m', '60% of a dollar', 'believe half'], [60, 30, 22.5]);
   hand('synergy/sales', 3, 0, ['4,000 customers', '$50,000 a year', 'promises $60m', '10% of the customers', 'margin is 60%'], [0.3, 20, 9]);
   hand('synergy/who-gains', 2, 0, ['worth $3,780m, which is 189m shares at $20', 'pays $420m', 'worth $300m', '$260m more'], [434, 120, 134, 140, 126]);

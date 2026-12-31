@@ -107,7 +107,7 @@ describe('bonds', () => {
   hand('bonds/spread', 2, 0, ['yield 6.75%', 'yield 4.75%', 'About 1.5%', 'get back 30%'], [0.02, 0.0105, 0.0095]);
   hand('bonds/spread', 3, 0, ['yield 6% together', 'yield 3%', 'get back 40%', 'recession 12%'], [0.05, -0.012]);
   hand('bonds/order', 1, 0, ['Yarrow Outdoor'], ['One year', 'Three years', 'Fifteen years', 'Thirty years']);
-  hand('bonds/order', 2, 0, ['Sterling Controls'], ['follows the market', 'Two years left, pays $9', 'Five years left, pays $5', 'Thirty years left, pays $7', 'pays nothing until the end']);
+  hand('bonds/order', 2, 0, ['Stanmere Controls'], ['follows the market', 'Two years left, pays $9', 'Five years left, pays $5', 'Thirty years left, pays $7', 'pays nothing until the end']);
   hand('bonds/year', 2, 0, ['It has paid you $5', 'one point more', 'duration of 9'], [91, -0.04]);
   hand('bonds/year', 3, 0, ['pays 7% a year', 'will be 5', 'rise by half a point'], [0.045, 0.014]);
 });
@@ -176,7 +176,7 @@ describe('credit', () => {
   hand('credit/capacity', 2, 0, ['makes $120m', 'at 10%', '3.5x EBITDA', 'at least 2x'], [420, 600, 420]);
   hand('credit/capacity', 3, 0, ['makes $100m', 'spends $23m', '2x EBITDA at 8%', 'top at 14%', '1.75x'], [44, 16, 200, 4]);
   hand('credit/grade', 1, 0, ['BB+ from Fitch', 'BBB- from Fitch'], ['may', 'not', 'not', 'may', 'may', 'not']);
-  hand('credit/grade', 2, 0, ['Norwood Medical Supply'], ['A from S&P', 'A3 from', 'BBB- from', 'Ba1 from', 'CCC+ from']);
+  hand('credit/grade', 2, 0, ['Nettlebrook Medical Supply'], ['A from S&P', 'A3 from', 'BBB- from', 'Ba1 from', 'CCC+ from']);
   hand('credit/two-sides', 2, 0, ['three more years', 'one new drug', 'an old warehouse'], ['owners', 'owners', 'both', 'lenders', 'lenders', 'both']);
   hand('credit/due', 2, 0, ['repay $180m', 'needs $5m', 'Cash today 45', 'the year 70', 'in all 120', 'already 15'], [105, 215, 35]);
   hand('credit/due', 3, 0, ['80% of the bills', '50% of the goods', 'needs $35m', 'Customers owe 55', 'days 10', 'warehouse 100', 'line 110', 'already 35', 'credit 8'], [86, 43, 8]);
@@ -272,7 +272,7 @@ describe('selling shares', () => {
   hand('equity/who-gets', 1, 0, ['joins a large index', 'pay $5 for each share'], ['no', 'no', 'yes', 'yes', 'no', 'yes']);
   hand('equity/ipo', 1, 0, ['36 million shares', '9 million new ones at $30'], [270, 1350, 0.2]);
   hand('equity/ipo', 2, 0, ['public at $25', '75 million shares', '21 million new', '15 million of its own', 'keep 6%'], [493.5, 352.5, 2400, 0.375]);
-  hand('equity/steps', 1, 0, ['Brazos Security'], ['Choose the banks', 'Print a price range', 'road show', 'Set the price', 'first day of trading', 'lock-up ends']);
+  hand('equity/steps', 1, 0, ['Brockhurst Security'], ['Choose the banks', 'Print a price range', 'road show', 'Set the price', 'first day of trading', 'lock-up ends']);
   hand('equity/steps', 2, 0, ['Harlow Diagnostics'], ['Six banks', '$16 to $18', 'sixty investors', 'agree on $19', 'A bell rings', 'Half a year later']);
   hand('equity/first-day', 2, 0, ['26 million new shares at $20', 'ended at $26'], [0.3, 156, 20]);
   hand('equity/first-day', 3, 0, ['32 million new shares at $20', 'ended at $25', 'kept 6.5%', 'another $8m'], [41.6, 160, 590.4, 0.262]);
@@ -328,11 +328,11 @@ describe('interest rates and the economy', () => {
   });
 
   hand('macro/curve', 1, 0, ['Quarry Dental'], ['Investors expect the Fed to cut']);
-  hand('macro/curve', 1, 1, ['Linden Tool'], ['Lending for longer pays nothing extra']);
+  hand('macro/curve', 1, 1, ['Lynwick Tool'], ['Lending for longer pays nothing extra']);
   hand('macro/curve', 2, 0, ['has $100m', 'pays 5.7% a year', 'pays 5.1%'], [111.72, 0.063]);
-  hand('macro/who-sets', 1, 0, ['Fairmont Tool'], ['market', 'market', 'fed', 'fed', 'near', 'near']);
-  hand('macro/news', 1, 0, ['Ridgeway Foods'], ['flat', 'down', 'up', 'up', 'flat', 'down']);
-  hand('macro/gain-or-lose', 2, 0, ['Pinnacle Controls'], ['gains', 'gains', 'gains', 'loses', 'loses', 'loses']);
+  hand('macro/who-sets', 1, 0, ['Farthingale Tool'], ['market', 'market', 'fed', 'fed', 'near', 'near']);
+  hand('macro/news', 1, 0, ['Ravensholt Foods'], ['flat', 'down', 'up', 'up', 'flat', 'down']);
+  hand('macro/gain-or-lose', 2, 0, ['Pellbrook Controls'], ['gains', 'gains', 'gains', 'loses', 'loses', 'loses']);
   hand('macro/buyer', 2, 0, ['makes $75m', 'interest 2.5x', 'puts in $340m', 'cost 7.5%', 'cost 10%'], [30, 30, 400, 300, 740, 640, 9.867, 8.533]);
   hand('macro/buyer', 3, 0, ['paid $1,400m', 'with 50%', 'makes $105m', 'interest 2x', 'now loans cost 10%'.replace('now', 'Now')], [525, 875, 0.625, 1050]);
   hand('macro/inflation', 2, 0, ['sells $250m', 'costs of $150m', '4% more expensive'], [94, 0.024, 104]);
@@ -411,7 +411,7 @@ describe('companies that cannot pay', () => {
   hand('rx/owner', 3, 0, ['all $250m', 'at 40 cents', 'loan of $190m', 'worth $320m', 'sold for $480m and owes $120m'], [100, 130, 3.6, 290]);
   hand('rx/way-out', 1, 0, ['agree on nothing', 'A strike'], ['Chapter 11', 'A prepackaged bankruptcy', 'A waiver', 'A new loan from other lenders']);
   hand('rx/way-out', 2, 0, ['forty leases', 'trade at 45 cents'], ['Chapter 11', 'Chapter 7', 'An exchange offer', 'A waiver', 'A new loan from other lenders']);
-  hand('rx/seven-eleven', 1, 0, ['Ridgeway Home', 'hand over the keys'], ['eleven', 'seven', 'eleven', 'eleven', 'seven', 'both', 'both']);
+  hand('rx/seven-eleven', 1, 0, ['Ravensholt Home', 'hand over the keys'], ['eleven', 'seven', 'eleven', 'eleven', 'seven', 'both', 'both']);
   hand('rx/seven-eleven', 2, 0, ['worth $240m', 'costs $15m', 'owes $120m', '$180m on bonds', 'Inventory 110 40%', 'Machines 190 20%', 'bills 40 70%'], [99, 225, 99, 120, 0, 105]);
   hand('rx/exchange', 2, 0, ['repay $250m', 'offers $60', 'at 80%', 'holds $50m', 'expect 40 cents'], [48, 8, 24, 100]);
   hand('rx/exchange', 3, 0, ['has $200m', 'offers $80', 'Holders of 95%', 'at 90%', 'have $8m'], [152, 10, 28, 0.96]);

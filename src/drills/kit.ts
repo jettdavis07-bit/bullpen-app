@@ -57,8 +57,11 @@ export function chain(parts: [label: string, value: number][], unit: Unit = 'usd
 /** `=SUM`-style line for a facts box or table cell. */
 export const cellText = (v: number, unit: Unit): string => fmt(v, unit);
 
-/** Company names for one-off questions. Longer-lived companies come from `src/finance/company.ts`. */
-const FIRST = ['Alder', 'Brazos', 'Cobalt', 'Dover', 'Elgin', 'Fairmont', 'Garnet', 'Harlow', 'Ibis', 'Juniper', 'Keystone', 'Linden', 'Mercer', 'Norwood', 'Orchard', 'Pinnacle', 'Quarry', 'Ridgeway', 'Sterling', 'Tremont', 'Upland', 'Vantage', 'Westbury', 'Yarrow', 'Zephyr', 'Bluebonnet', 'Copperfield', 'Larkspur', 'Montrose', 'Saltgrass'];
+/**
+ * Company names for one-off questions. Longer-lived companies come from `src/finance/company.ts`. The first words are ones that no well-known
+ * company uses: with a common word like Pinnacle, chance soon puts together the name of a real one.
+ */
+const FIRST = ['Aldermere', 'Brockhurst', 'Cinderford', 'Dunreath', 'Edgerly', 'Farthingale', 'Garrowby', 'Harlow', 'Ibis', 'Juneberry', 'Kestwick', 'Lynwick', 'Medbourne', 'Nettlebrook', 'Otterburn', 'Pellbrook', 'Quarry', 'Ravensholt', 'Stanmere', 'Tannersby', 'Ulverdale', 'Vellacott', 'Wexcombe', 'Yarrow', 'Zelham', 'Birchmoor', 'Copperwick', 'Larkhollow', 'Mossgate', 'Saltbrook'];
 const KINDS: Record<string, string[]> = {
   industrial: ['Tool', 'Controls', 'Fasteners', 'Industries', 'Machine Works'], consumer: ['Foods', 'Home', 'Outdoor', 'Brands', 'Pet Supply'], health: ['Dental', 'Diagnostics', 'Home Health', 'Medical Supply'],
   software: ['Software', 'Data', 'Systems', 'Cloud'], services: ['Staffing', 'Logistics', 'Facility Services', 'Security'],
