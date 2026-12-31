@@ -81,7 +81,7 @@ export const gifts: Spec = {
   extras: (found) => found.map((x) => ({ ...x, ...({
     pay: { what: 'What Wendell and his sister pay themselves', short: 'what Wendell and his sister pay themselves', proof: 'Two payslips, and a survey of what hired managers earn. Leonard, his second in command, already runs the company day to day.' },
     stock: { what: 'Shares given to the programmers', proof: 'Shares worth $0.4m, handed out as part of the yearly pay. No cash left the company. The programmers have asked if there will be more next year.' },
-    lawyers: { proof: 'Two bills. One is for getting ready to sell. The other is for the contract with the card company, and there is one every year.' },
+    lawyers: { proof: 'One bill, for the contract with the card company. The contract is new every year, and so is the bill.' },
     hiring: { proof: 'Recruiters for four programmers. There is a line like it in each of the last four years, because programmers leave.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {

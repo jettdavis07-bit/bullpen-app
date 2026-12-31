@@ -114,8 +114,10 @@ export interface Mandate {
 export interface Deal {
   mandate: Mandate;
   company: Company;
-  /** The owner: who they are and what they want besides the price. */
-  client: { name: string; role: string; wants: Rich };
+  /** The owner: who they are and what they want besides the price. `owners` is everybody who is paid for the company, the way a sentence calls them: "the family". */
+  client: { name: string; role: string; wants: Rich; owners: string };
+  /** The EBITDA in the book for buyers. */
+  shown: number;
   day: number;
   /** What to show now. Null once the deal has ended. */
   scene: Scene | null;

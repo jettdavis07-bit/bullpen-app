@@ -101,6 +101,9 @@ const listing = (q: Company, why: (t: Listing, w: Plan) => Rich, price = q.capit
 /** Collecting gas and separating what is in it are one business in practice, and large companies report them as one. */
 const GAS = ['gathering', 'processing'];
 
+/** From this much debt on, in years of EBITDA, a share price says more about the lenders than about the business. */
+const TOO_MUCH = 5;
+
 /** Companies that show up on a screen for the same industry code and do not belong. */
 const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
   other: (p, rng, taken, c) => {
@@ -128,7 +131,7 @@ const ODD: Record<'other' | 'size' | 'bid' | 'debt', Odd> = {
   },
   debt: (p, rng, taken) => {
     const q = listedLike(p, rng, taken, { size: p.size, health: 'troubled', businesses: p.trade.businesses.filter((b) => b.kind === p.business.kind) });
-    if (!q || tradingOf(q)!.debtToEbitda < 5) return null;
+    if (!q || tradingOf(q)!.debtToEbitda < TOO_MUCH) return null;
     return listing(q, (t) => `Debt is ${times(t.debtToEbitda)} EBITDA, and EBITDA itself is well below what it used to be. ${times(t.evEbitda)} says more about its lenders than about what a healthy business like this is worth.`);
   },
 };
@@ -142,8 +145,8 @@ export function peersOf(c: Company, n = 6): PeerCompany[] {
   const same = businesses.filter((b) => b.id === p.business.id), kin = businesses.filter((b) => b.kind === p.business.kind && b.id !== p.business.id);
   for (let i = 0, k = 0; i < n && k < n * 4; k++) {
     const from = i === 0 ? same : i < Math.max(3, Math.ceil(n * 0.7)) && kin.length > 1 ? kin : businesses, q = listedLike(p, rng, taken, { size: AROUND[p.size][k % 6], health: FIT[(k + rng.int(0, 1)) % 6], businesses: from });
-    // A peer with a one-time cost in its last year would need explaining before it could be compared.
-    if (!q || (last(workingsOf(q.id).past.happened).oneOff > 0 && k < n * 2)) continue;
+    // A peer with a one-time cost in its last year would need explaining before it could be compared, and one with too much debt does not belong.
+    if (!q || ((last(workingsOf(q.id).past.happened).oneOff > 0 || tradingOf(q)!.debtToEbitda >= TOO_MUCH) && k < n * 2)) continue;
     const t = tradingOf(q)!, w = workingsOf(q.id);
     out.push({ ...t, does: doesOf(w), belongs: true, ...fair(p, w.plan, t, own) });
     i++;

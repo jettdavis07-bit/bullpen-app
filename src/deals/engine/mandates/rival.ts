@@ -71,8 +71,8 @@ export const rival: Spec = {
   extras: (found) => found.map((x) => ({ ...x, ...({
     pay: { what: 'What Rosalind and her husband pay themselves', short: 'what Rosalind and her husband pay themselves', proof: 'Two payslips, and a survey of what hired managers earn. Her husband has not been in the office since 2023.' },
     stock: { what: 'Shares given to the engineers', proof: 'Shares worth $0.9m, handed out as part of the yearly pay. No cash left the company, and every offer letter mentions them.' },
-    savings: { what: 'Closing the second office', proof: 'A drawing of who would sit where. The lease on the second office runs for three more years.' },
-    lawyers: { proof: 'Two bills of about $0.1m. One is for getting ready to sell. The other is for the yearly audit.' },
+    savings: { what: 'Closing the second office', proof: 'A drawing of who would sit where. The lease on the second office runs for three more years.', verdict: 'Nothing has been saved yet, and the rent on the second office is owed for three more years.' },
+    lawyers: { what: 'The yearly audit', proof: 'A bill for $0.1m. The clue is in the name.', verdict: 'It comes every year, so it stays a cost.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
     name: 'the contract for the servers', yearly: 0.5, once: 0, shows: 'close',

@@ -2,11 +2,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { last, mean, median, roundTo, sum } from '~/core/num';
 import { addDays, daysBetween, noon } from '~/core/time';
-import { buyersOf, buyoutOf, earningsOf, forecastOf, makeCompany, offerAt, ownerOf, pastDealsOf, peersOf, storyOf, tradingOf, usualEbitda, worthOf, type CompanyOptions, type Health, type Size } from '~/finance/company';
+import { buyersOf, buyoutOf, earningsOf, forecastOf, fundPays, makeCompany, offerAt, ownerOf, pastDealsOf, peersOf, storyOf, tradingOf, usualEbitda, worthOf, type CompanyOptions, type Health, type Size } from '~/finance/company';
 import { workingsOf } from '~/finance/company/make';
 import { INDUSTRIES } from '~/finance/company/trades';
 import { forecast, ratiosOf } from '~/finance/forecast';
-import { runLbo } from '~/finance/lbo';
+import { runLbo, solveEntry } from '~/finance/lbo';
 import { audit } from '~/finance/statements';
 import type { Company } from '~/finance/types';
 import { problems } from '../../helpers/text';
@@ -180,6 +180,28 @@ describe('what it is worth, and to whom', () => {
       expect(Math.abs(r.irr! - goal), `${c.id} ${b.name} ${r.irr}`).toBeLessThan(0.012); tried++;
     }
     expect(tried).toBeGreaterThan(20);
+  });
+
+  it('lets a fund pay more for EBITDA that the next owner would have and the books do not show', () => {
+    let tried = 0;
+    for (const c of SOME.slice(0, 40)) {
+      const { ebitda } = usualEbitda(c), extra = roundTo(ebitda * 0.05, 2), plain = buyoutOf(c), more = buyoutOf(c, { extra }), revenue = last(c.history).is.revenue, margins = (x: typeof plain): number[] => x.plan!.margin as number[];
+      // It is there from the first day, and in every year after that it is the same share of sales.
+      expect(more.ebitda! - plain.ebitda!).toBeCloseTo(extra, 9); margins(more).forEach((m, i) => expect(m - margins(plain)[i]).toBeCloseTo(extra / revenue, 9));
+      const [a, b] = [fundPays(c, 0.2, 0), fundPays(c, 0.2, extra)];
+      expect(a).toBe(solveEntry(plain, 0.2)?.ev ?? null);
+      if (a === null || b === null) continue;
+      // The higher price still makes 20% a year when the buyout is run on the higher EBITDA.
+      tried++; expect(b, c.id).toBeGreaterThan(a);
+      const r = runLbo({ ...more, price: b / more.ebitda! }); expect(Math.abs(r.irr! - 0.2), c.id).toBeLessThan(0.001);
+    }
+    expect(tried).toBeGreaterThan(20);
+  });
+
+  it('never calls a fund new to the industry when the page of past deals has it as a buyer', () => {
+    let fresh = 0;
+    for (const c of SOME) { const met = new Set(pastDealsOf(c).map((d) => d.buyer)); for (const b of buyersOf(c)) if (/has not owned a company in this industry yet/.test(b.what)) { fresh++; expect(met.has(b.name), `${c.id} ${b.name}`).toBe(false); } }
+    expect(fresh).toBeGreaterThan(20);
   });
 
   it('lets a company in the trade pay for what it saves and no more, within what it can raise', () => {

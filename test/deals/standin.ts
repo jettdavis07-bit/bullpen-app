@@ -203,7 +203,7 @@ export const engine: DealEngine = {
   fresh: (seed) => ({ ...base, id: `fresh-${seed}`, title: 'A company nobody has sold before', hook: 'Another owner, another reason to sell, and numbers you have not seen.', level: 2, seed }),
   play(mandate, moves) {
     const { s, past, scene: now } = run(moves);
-    return { mandate, company, client: { name: 'June Lowry', role: 'Owner', wants: 'She wants the name to stay on the trucks, and she wants Pete to have a job if he asks for one.' }, day: s.day, scene: now, past, trust: s.trust, secret: s.secret, bidders: s.bidders, told: s.told, outcome: now ? undefined : outcome(moves.slice(0, past.length), s, past) };
+    return { mandate, company, client: { name: 'June Lowry', role: 'Owner', wants: 'She wants the name to stay on the trucks, and she wants Pete to have a job if he asks for one.', owners: 'the family' }, shown: last(company.history).is.ebitda, day: s.day, scene: now, past, trust: s.trust, secret: s.secret, bidders: s.bidders, told: s.told, outcome: now ? undefined : outcome(moves.slice(0, past.length), s, past) };
   },
 };
 /** A way through to a sale, and one that ends without one. */

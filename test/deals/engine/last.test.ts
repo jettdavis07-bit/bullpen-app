@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { text as plain } from '~/core/rich';
 import { engine } from '~/deals/engine';
 import { begin } from '~/deals/engine/base';
-import { judgments, playOut } from '~/deals/engine/judge';
+import { bestOf, judgments, playOut } from '~/deals/engine/judge';
 import { onTable, ranked } from '~/deals/engine/market';
 import type { Spec, State, Suit } from '~/deals/engine/model';
 import { heldOf, wireOf } from '~/deals/engine/money';
 import { STEPS } from '~/deals/engine/stages';
 import type { Move } from '~/deals/types';
+import { story } from '~/deals/words';
 import { byId, MANDATES, through } from './play';
 
 const written = MANDATES as readonly Spec[], drawn = Array.from({ length: 40 }, (_, i) => engine.fresh(i + 1) as Spec), specs = [...written, ...drawn.slice(0, 8)];
@@ -75,6 +76,20 @@ describe('the call before signing', () => {
     const spec = drawn.find((x) => x.luck!.calm && x.snag.shows === 'close')!, { moves: made, s } = playOut(spec, moves({ 'papers.snag': 'never' }));
     expect(s.notes.hidden).toBe(1); expect(made.some((m) => m.scene === 'close.retrade')).toBe(true);
   });
+  it('comes from a calm buyer when there is something to call about, or nobody else to call', () => {
+    const { s } = playOut(byId('boat') as Spec, new Map()), call = STEPS.find((x) => x.id === 'close.retrade')!;
+    // Sold after 37 days alone, with somebody waiting. The offer was written on day 100, and now it is day 150.
+    const comes = (x: { calm?: boolean; proud?: boolean; notes?: Record<string, number>; market?: (day: number) => number; second?: null; alone?: number }): boolean => call.when!({
+      ...s, day: 150, alone: x.alone ?? 37, second: x.second === null ? null : s.suits[3], notes: { bidOn: 100, ...x.notes }, luck: { ...s.luck, calm: x.calm ?? true },
+      spec: { ...s.spec, market: x.market }, chosen: { ...s.chosen!, proud: x.proud },
+    });
+    expect([comes({}), comes({ calm: false }), comes({ proud: true, calm: false })]).toEqual([false, true, false]);
+    // It read about the matter we hid. Prices fell by a tenth. We had told the others that it was over, or there were none, or two months have passed.
+    expect([comes({ notes: { hidden: 1 } }), comes({ market: (day) => (day > 120 ? 0.9 : 1) }), comes({ notes: { cold: 1 } }), comes({ second: null }), comes({ alone: 60 })]).toEqual([true, true, true, true, true]);
+    expect([comes({ proud: true, notes: { hidden: 1 } }), comes({ proud: true, market: (day) => (day > 120 ? 0.9 : 1) }), comes({ proud: true, second: null })]).toEqual([true, true, false]);
+    // A market that has gone up is nothing to call about.
+    expect(comes({ market: (day) => (day > 120 ? 1.1 : 1) })).toBe(false);
+  });
 });
 
 describe('what stands behind the promises', () => {
@@ -90,6 +105,15 @@ describe('what stands behind the promises', () => {
     // The owner loses what was held back and no more: $0.7m, against the whole $2.6m with an escrow.
     expect(none.w.toOwner - large.w.toOwner).toBeCloseTo(0.7, 6);
     expect(at('name', 'escrow', 0).w.toOwner - at('name', 'escrow', 2.6).w.toOwner).toBeCloseTo(2.6, 6);
+  });
+});
+
+describe('what is said about it afterwards', () => {
+  it('counts the price in EBITDA of the book, and names everybody who was paid', () => {
+    // Underhill: 5.5 in the books and 0.6 of pay above the going rate make 6.1, and 107.7 / 6.1 = 17.7. In its books it would have been 19.6.
+    const m = byId('gifts') as Spec, d = engine.play(m, bestOf(m).moves);
+    expect(d.shown).toBeCloseTo(6.1, 9); expect(story(d, d.outcome!)[0].text).toMatch(/and \$6\.1m of adjusted EBITDA\. It sold for \$107\.7m, or 17\.7x that EBITDA, 251 days after the first call\.”$/);
+    expect(written.map((x) => [x.id, engine.play(x, []).client.owners])).toEqual([['bolts', 'the family'], ['boat', 'the family'], ['studio', 'the owners'], ['name', 'the family'], ['wells', 'the owners'], ['candles', 'the fund'], ['rival', 'the owners'], ['gifts', 'the owners']]);
   });
 });
 

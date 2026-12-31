@@ -99,7 +99,7 @@ export function dealOf(spec: Spec, moves: readonly Move[]): { deal: Deal; s: Sta
   // The first move that does not fit ends the list: what came after it belonged to another deal.
   const { s, at, past } = run(spec, () => moves[i++] ?? null, { quiet: false }), { client } = spec;
   const deal: Deal = {
-    mandate: spec, company: s.base.company, client: { name: client.name, role: client.role, wants: client.wants }, day: Math.round(s.day), scene: at ? sceneOf(at, s) : null,
+    mandate: spec, company: s.base.company, client: { name: client.name, role: client.role, wants: client.wants, owners: client.who }, shown: s.shown, day: Math.round(s.day), scene: at ? sceneOf(at, s) : null,
     past: past.map((p) => ({ scene: p.scene!, move: p.move, after: p.after, effects: p.effects })), trust: Math.round(s.trust), secret: s.secret, bidders: biddersOf(s), ...(s.told ? { told: s.told } : {}),
   };
   return { deal, s, used: past.map((p) => p.move) };

@@ -66,6 +66,9 @@ const RARE = ' Most signed letters close on the terms that are in them, so a cal
 /** What "no" comes to when a part of the demand is true: an offer for that part. Null when nothing in it is, and for a buyer that asks for nothing else. */
 const truly = (s: State): string | null => { const { just, found } = demand(s); return s.chosen!.proud || just < 0.05 ? null : found ? 'what was true' : 'what the market had done to the price'; };
 const ANSWERS: Record<string, [did: string, instead: string]> = { hold: ['said no, and sent the file', 'Say no, and send the file.'], split: ['met it in the middle', 'Meet it in the middle.'], give: ['gave it what it asked for', 'Give it what it asks for.'] };
+/** The same three answers to a buyer that asks for what is true and nothing on top. */
+const PLAIN: typeof ANSWERS = { ...ANSWERS, hold: ['said no', 'Say no.'], split: ['offered it half', 'Offer it half.'] };
+const answered = (s: State, how: string): [did: string, instead: string] => (s.chosen!.proud ? PLAIN : ANSWERS)[how];
 const GUARDS: Record<string, [did: string, instead: string]> = { escrow: ['left a tenth of the price in escrow', 'Leave a tenth of the price in escrow.'], insurance: ['had the promises insured', 'Have the promises insured.'] };
 
 /** What a month, six weeks and two months mean for whoever came second, if anybody did. */
@@ -211,12 +214,12 @@ export const close: Step[] = [
     },
     papers: (s) => [{ id: 'demand', kind: 'letter', title: 'A change to our offer', from: s.chosen!.name, blocks: [{ type: 'text', text: demand(s).moved && !demand(s).found ? `The market has moved against us since our final offer. We have to ask for a reduction of **${$(demand(s).ask)}**.` : demand(s).found ? `In reading the last files we came across ${s.spec.snag.name}. It is not mentioned in your book. We have to ask for a reduction of **${$(demand(s).ask)}**.` : `After a last look at everything we have seen, we have to ask for a reduction of **${$(demand(s).ask)}**. Everything else in our offer stays as it is.` }, facts([fact('Price agreed', s.bid!.headline, 'usdm'), fact('Asked for now', demand(s).ask, 'usdm'), fact('Days it has been alone with the company', s.alone, 'days')])] }],
     ask: (s) => {
-      const { just, ask, found } = demand(s);
+      const { just, ask, found } = demand(s), { proud } = s.chosen!;
       return {
         kind: 'choose', prompt: `${s.chosen!.name} wants ${$(ask)} off. What does ${s.spec.client.short} say?`, min: 1, max: 1,
         options: [
-          { id: 'hold', label: truly(s) ? `Yes to ${$(just)} for ${found ? 'what is true' : 'the market'}, and no to the rest` : 'No, and here is the file', note: s.second && !s.notes.cold ? `${s.second.name} came second. It has been ${s.alone} days since we spoke.` : s.second ? 'Everybody else has been told that it is over.' : 'There is nobody else to call.' },
-          { id: 'split', label: found ? `Pay for what is true and split the rest, ${$(settle(s, 'split').off)}` : `Meet in the middle, at ${$(settle(s, 'split').off)}`, note: 'It would be done by tomorrow night.' },
+          { id: 'hold', label: truly(s) ? `Yes to ${$(just)} for ${found ? 'what is true' : 'the market'}, and no to the rest` : proud ? 'No' : 'No, and here is the file', note: s.second && !s.notes.cold ? `${s.second.name} came second. It has been ${s.alone} days since we spoke.` : s.second ? 'Everybody else has been told that it is over.' : 'There is nobody else to call.' },
+          { id: 'split', label: proud ? `Offer half of that, ${$(roundTo(ask / 2, 1))}` : found ? `Pay for what is true and split the rest, ${$(settle(s, 'split').off)}` : `Meet in the middle, at ${$(settle(s, 'split').off)}`, note: proud ? 'Half each sounds fair, whatever the sum was.' : 'It would be done by tomorrow night.' },
           { id: 'give', label: `Yes to the ${$(ask)}`, note: 'We sign on Thursday.' },
         ],
       };
@@ -228,19 +231,20 @@ export const close: Step[] = [
       const how = m.picks![0], { off, days } = settle(s, how), { just, ask } = demand(s), x = s.chosen!, ready = warm(s);
       s.notes.asked = ask; s.notes.just = just; s.notes.warm = ready ? 1 : 0;
       if (x.proud && how === 'hold') { fallThrough(s, 'It had asked for what was true and nothing on top. The answer was no, so it left.', 25); after(s, 'close.retrade:gone', () => [line('renata', 'They said a number, and they meant it. They told us that they were like this. I wrote it down myself.')]); return; }
-      if (days) effect(s, 'days', days, () => how === 'hold' ? `${inWords(days, true)} days in which nobody called anybody.` : 'Three days to find the middle.');
+      if (days) effect(s, 'days', days, () => how === 'hold' ? `${inWords(days, true)} days in which nobody called anybody.` : x.proud ? 'Three days to hear the same number again.' : 'Three days to find the middle.');
       takeOff(s, off);
       if (off) effect(s, 'money', -off, () => `${$(off)} came off the price.`);
       if (how === 'hold') after(s, ready ? 'close.retrade:hold' : 'close.retrade:cornered', () => ready ? [line('theo', `They called back after ${days} days. ${off ? `They get ${$(off)}, for what is true, and nothing for the rest.` : 'Thursday is fine, they said. At the old number. They sounded almost relieved.'}`)] : [line('dana', `They waited ${days} days. They knew we had nobody to call. It cost ${$(off)}.`)]);
+      else if (x.proud && how === 'split') after(s, 'close.retrade:same', () => [them(x, `We did not guess. It comes to ${$(ask)}, and half of that is a different number.`, 'phone')]);
       else after(s, `close.retrade:${how}`, () => [line(how === 'split' ? 'dana' : 'hollis', how === 'split' ? `${$(off)}. They had written that number down before they called. I could hear it.` : 'That went quickly. When something goes that quickly, I always wonder what I should have asked for back.')]);
     },
-    did: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `You offered ${part}, and nothing on top.` : `You ${ANSWERS[m.picks![0]][0]}.`; },
-    instead: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `Offer ${part}, and nothing on top.` : ANSWERS[m.picks![0]][1]; },
+    did: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `You offered ${part}, and nothing on top.` : `You ${answered(s, m.picks![0])[0]}.`; },
+    instead: (s, m) => { const part = truly(s); return m.picks![0] === 'hold' && part ? `Offer ${part}, and nothing on top.` : answered(s, m.picks![0])[1]; },
     tells: true,
     because: (c) => {
       const { at, move, other, money, days } = c, how = move.picks![0], { just, ask, moved } = demand(at), ready = warm(at), rest = roundTo(ask - just, 1), true_ = just > 0.05, x = at.chosen!, instead = saved(c);
       if (instead && !(x.proud && how === 'hold')) return instead;
-      if (x.proud) return how === 'hold' ? `${x.name} says a number once. It asked for what was true and nothing on top, and a no ended it.${money > 0.05 ? ` That cost about ${$(money)}.` : ''}` : how === 'split' ? `${x.name} had asked for what was true, and half of what is true is not a compromise. It said so, and you paid all of it three days later.` : `${x.name} asked for ${$(just)}, and all of it was true. There was nothing to argue about, and you did not argue. A no would have ended it.`;
+      if (x.proud) return how === 'hold' ? `${x.name} says a number once. It asked for what was true and nothing on top, and a no ended it.${money > 0.05 ? ` That cost about ${$(money)}.` : ''}` : how === 'split' ? `${x.name} had asked for what was true and nothing on top, so there was no middle to meet in. It said so, and you paid all of it three days later.` : `${x.name} asked for ${$(just)}, and all of it was true. There was nothing to argue about, and you did not argue. A no would have ended it.`;
       if (money <= 0.05) return how === 'hold' ? true_ ? `${$(just)} of it was true${moved ? ', because prices had come down' : ''}. The rest was a try, and saying no to that part ${money < -0.05 ? `was worth ${$(-money)}` : 'got half of it back, the same as meeting them in the middle would have'}.` : ready ? `There was nothing behind it. ${at.second!.name} was still there, both sides knew it, and the price stayed where it was.${RARE}` : `There was nothing behind it, and there was also nobody else to sell to. Saying no still got half of it back.`
         : `With nobody else to call, this was as good as any other answer.${days ? ' It was also faster.' : ''}`;
       return other.picks![0] === 'hold' ? `${true_ ? `${$(just)} of the ${$(ask)} was true. The other ${$(rest)} was a try` : `There was nothing behind the ${$(ask)}`}. ${ready ? `${at.second!.name} was still waiting, and a no would have cost ${settle(at, 'hold').off < 0.05 ? 'nothing' : $(roundTo(settle(at, 'hold').off, 1))}` : 'A no would have cost a week and a half'}. This cost the owner ${$(money)}.${true_ ? '' : RARE}` : `They had nobody to be afraid of, and they waited. Meeting them halfway would have cost ${$(money)} less.`;

@@ -17,4 +17,4 @@ export { pastDealsOf, type PastDeal } from './company/deals';
 export { forecastOf, type Case, type Difference, type DifferenceId, type Outlook } from './company/cases';
 export { earningsOf, type AddBack, type Earnings } from './company/earnings';
 /** What it is worth, who would buy it, and how much each could pay. */
-export { buyersOf, buyoutOf, offerAt, worthOf, type Buyer, type Offer, type Way, type Worth } from './company/buyers';
+export { buyersOf, buyoutOf, fundPays, offerAt, worthOf, type Buyer, type Offer, type Way, type Worth } from './company/buyers';

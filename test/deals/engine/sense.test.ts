@@ -2,11 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { text as plain } from '~/core/rich';
 import { engine } from '~/deals/engine';
-import { bestOf } from '~/deals/engine/judge';
+import { sum } from '~/core/num';
+import { baseOf, begin } from '~/deals/engine/base';
+import { bestOf, playOut } from '~/deals/engine/judge';
 import type { Spec, State } from '~/deals/engine/model';
+import { STEPS } from '~/deals/engine/stages';
 import { findings } from '~/deals/engine/stages/meetings';
+import { apartOf, fairOf, pastRange } from '~/deals/engine/stages/pitch';
 import type { Move, Scene } from '~/deals/types';
-import { worthOf } from '~/finance/company';
+import { peersOf, worthOf } from '~/finance/company';
 import { PLACES } from '~/finance/company/places';
 import { byId, MANDATES, through } from './play';
 
@@ -56,12 +60,41 @@ describe('the map', () => {
   });
 });
 
+describe('the listed companies beside it', () => {
+  it('follow the rule that Dana gives: none that belongs owes five times its EBITDA, and one that owes so much does not belong', () => {
+    let deep = 0;
+    for (const m of [...written, ...Array.from({ length: 60 }, (_, i) => engine.fresh(i + 1) as Spec)]) for (const p of peersOf(m.company())) { if (p.debtToEbitda >= 5) deep++; expect([m.id, p.company.name, p.belongs && p.debtToEbitda >= 5]).toEqual([m.id, p.company.name, false]); }
+    expect(deep).toBeGreaterThan(5);
+  });
+});
+
 describe('what a made-up deal is worth', () => {
   it('can be seen on the page: two of the three ways to look at it reach the price', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const c = (engine.fresh(seed) as Spec).company(), w = worthOf(c);
       expect([c.name, w.ways.filter((x) => w.ev >= x.low * 0.94 && w.ev <= x.high * 1.06).length >= 2]).toEqual([c.name, true]);
     }
+  });
+  it('is explained on the page where past deals brought more or less than that', () => {
+    let apart = 0;
+    for (const m of [...written, ...Array.from({ length: 40 }, (_, i) => engine.fresh(i + 1) as Spec)]) through(m, 2, {}, (scene, s) => {
+      if (scene.id !== 'pitch.number') return;
+      // The middle of a range from 5% below to 10% above what the business is worth, against the middle half of the sales on the page.
+      const at = (fairOf(s) * 1.025) / s.shown, { low, high, from } = pastRange(s.base), why = apartOf(s), page = scene.papers[0].blocks.map((b) => (b.type === 'text' ? plain(b.text) : '')).join(' ');
+      expect([m.id, why !== null]).toEqual([m.id, from === 'deals' && (at < low || at > high)]);
+      if (!why) return;
+      apart++; expect(page).toContain(plain(why)); expect(why).toMatch(at < low ? /^Most of the past deals brought more than that/ : /^Most of the past deals brought less than that/);
+      expect(why).toMatch(/Those companies |have a note beside them|a small gap says little/); expect(why).not.toMatch(at < low ? /more slowly|kept less|smaller/ : /faster|kept more|larger/);
+    });
+    expect(apart).toBeGreaterThan(5);
+    // Yarrow keeps 18.2% of its sales as EBITDA, and the companies that were sold kept 22.3% in the middle.
+    through(spec('rival'), 2, {}, (scene, s) => { if (scene.id === 'pitch.number') expect(apartOf(s)).toMatch(/^Most of the past deals brought more than that, 13\.8x to 14\.1x in the middle half\. Those companies kept more of each dollar of sales\.$/); });
+  });
+  it('comes with the past deals that count, and the ones that do not', () => {
+    const asked = (id: string): string => { let text = ''; through(spec(id), 2, {}, (scene) => { if (scene.id === 'pitch.value' && scene.ask.kind === 'task' && 'prompt' in scene.ask.task) text = plain(scene.ask.task.prompt); }); return text; };
+    // Cantu: two were forced and the other four have nothing against them. Westmere: none was forced, and three of the six have a note.
+    expect(asked('bolts')).toMatch(/^Leave out the two sales that were forced, and the middle half/); expect(asked('candles')).toMatch(/^All of them stay in, notes and all, because six are few enough already\. The middle half/);
+    expect(asked('rival')).toMatch(/^Leave out the sale that was forced\. The others stay in, notes and all, because five are few enough already\. The middle half/);
   });
   it('is described in whole sentences', () => { for (let seed = 1; seed <= 25; seed++) { const m = engine.fresh(seed) as Spec; expect(m.hook.startsWith(`${m.title} `)).toBe(true); expect(m.hook[m.title.length + 1]).toMatch(/[a-z]/); } });
 });
@@ -74,6 +107,40 @@ describe('the family with the boots', () => {
     if (kitchen?.ask.kind !== 'choose') throw new Error('nobody argued');
     const back = kitchen.ask.options.find((o) => o.id === 'switch')!;
     expect(back.shut).toBeUndefined(); expect(s.chosen?.keeps).toBe(true); expect(s.suits.filter((x) => x.state === 'chosen' || x.state === 'final')).toHaveLength(1);
+  });
+});
+
+describe('the list of the owner', () => {
+  const drawn = Array.from({ length: 40 }, (_, i) => engine.fresh(i + 1) as Spec), all = [...written, ...drawn];
+  it('has lines that stand in full or not at all, so that one answer is right for each', () => {
+    let two = 0;
+    for (const m of all) {
+      const { extras } = baseOf(m), sale = extras.find((x) => x.id === 'sale'), usual = extras.find((x) => x.id === 'lawyers');
+      expect(new Set(extras.map((x) => x.id)).size).toBe(extras.length); expect(new Set(extras.map((x) => x.what)).size).toBe(extras.length);
+      for (const x of extras) { expect([m.id, x.id, x.accepted === 0 || x.accepted === x.amount]).toEqual([m.id, x.id, true]); expect(x.amount).toBeGreaterThan(0.05); expect(x.proof && x.verdict).toBeTruthy(); }
+      // The bill for the sale is one line and the bills that come every year are another. Neither talks about both.
+      if (sale) { two++; expect([sale.accepted, usual?.accepted]).toEqual([sale.amount, 0]); expect(sale.proof).toMatch(/^One bill/); }
+      if (usual) expect(usual.proof).not.toMatch(/getting ready to sell|for the sale/);
+    }
+    expect(two).toBeGreaterThan(10);
+  });
+  it('is the same money as before the bills for lawyers were taken apart', () => {
+    // Villarreal: pay 1.4, the sale 0.3, land 0.4. Zielinski: nine lines, of which five stand: 1.1 + 0.3 + 0.1 + 0.1 + 0.1.
+    const at = (id: string): number[] => { const { extras } = baseOf(spec(id)); return [extras.length, sum(extras.map((x) => x.amount)), sum(extras.map((x) => x.accepted))].map((n) => Math.round(n * 10) / 10); };
+    expect(at('wells')).toEqual([3, 2.1, 1.7]); expect(at('boat')).toEqual([9, 2.9, 1.7]);
+  });
+  it('never pays the owner more for one line put in or left out against the proof', { timeout: 60000 }, () => {
+    for (const m of [...written, ...drawn.slice(0, 4)]) {
+      const { extras } = baseOf(m), right = extras.filter((x) => x.accepted).map((x) => x.id);
+      const pays = (picks: string[]): number => engine.play(m, playOut(m, new Map([['call.addbacks', { scene: 'call.addbacks', picks }]])).moves).outcome!.toOwner;
+      const most = pays(right);
+      for (const x of extras) expect([m.id, x.id, pays(right.includes(x.id) ? right.filter((id) => id !== x.id) : [...right, x.id]) <= most + 0.05]).toEqual([m.id, x.id, true]);
+    }
+  });
+  it('is tried with one or two lines the other way where it is long, and in every way where it is short', () => {
+    const step = STEPS.find((x) => x.id === 'call.addbacks')!, tries = (id: string): string[] => step.tries!(begin(spec(id), true)).map((m) => [...m.picks!].sort().join(' '));
+    // Nine lines: the right list, nine with one line turned, 9 * 8 / 2 = 36 with two, all of it and none of it.
+    expect(tries('boat')).toHaveLength(48); expect(new Set(tries('boat')).size).toBe(48); expect(new Set(tries('rival')).size).toBe(32); expect(new Set(tries('wells')).size).toBe(8);
   });
 });
 

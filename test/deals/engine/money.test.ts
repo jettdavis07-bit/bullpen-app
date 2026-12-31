@@ -10,7 +10,7 @@ import { advisers, feeRate, pegs, wireOf } from '~/deals/engine/money';
 import { fundSums } from '~/deals/engine/stages/buyers';
 import { demand } from '~/deals/engine/stages/close';
 import type { Move } from '~/deals/types';
-import { byId, MANDATES } from './play';
+import { byId, MANDATES, through } from './play';
 
 const specs = MANDATES as readonly Spec[];
 const picks = (x: Record<string, string | string[]>): Move[] => Object.entries(x).map(([scene, p]) => ({ scene, picks: Array.isArray(p) ? p : [p] }));
@@ -37,8 +37,8 @@ describe('four whole deals by hand', () => {
     expect(w.toOwner).toBeCloseTo(75.6, 9); expect(w.onTheDay).toBeCloseTo(66.7, 9);
   });
   it('Zielinski Air Supply, with a part paid later that never comes', () => {
-    const s = begin(byId('boat') as Spec, true), kestrel = s.suits.find((x) => x.id === 'b3')!;
-    expect([s.base.books, s.base.multiple, kestrel.floor, kestrel.limit]).toEqual([9.3, 8.9, 90, 119]);
+    const s = begin(byId('boat') as Spec, true), kestrel = s.suits.find((x) => x.name === 'Kestrel Lane Capital')!;
+    expect([s.base.books, s.base.multiple, kestrel.floor, kestrel.limit]).toEqual([9.3, 8.9, 90, 107]);
     // A fifth is paid after a year at odds of one half. At 12% a year, a dollar of headline is worth 0.8 + 0.2 * 0.5 / 1.12 = 0.8893.
     expect(discount(1)).toBeCloseTo(1 / 1.12, 12);
     const bid = bidFrom(kestrel, 100, true);
@@ -65,16 +65,16 @@ describe('four whole deals by hand', () => {
   });
   it('Westmere Home Fragrance, whose owner counts 20% a year', () => {
     const { s } = bestOf(byId('candles') as Spec), w = wireOf(s), at = (like: RegExp): number => w.lines.find((l) => like.test(l.label))?.amount ?? NaN;
-    expect([s.chosen!.name, s.bid!.headline, s.day, s.guard]).toEqual(['Cavanaugh Outdoor Furniture', 188.8, 231, 'insurance']);
+    expect([s.chosen!.name, s.bid!.headline, s.day, s.guard]).toEqual(['Cavanaugh Outdoor Furniture', 189.8, 231, 'insurance']);
     // The fee for a company worth 171: between 1.8% at 150 and 1.5% at 300 on a logarithmic scale, 1.8 - 0.3 * ln(1.139) / ln(2) = 1.74%, so 1.7%. The fund pays 78% of that, 1.3%.
     expect(feeRate(s.base.worth.ev)).toBeCloseTo(0.017, 9);
-    // 188.8 - 35.3 debt + 9.5 cash + 3.1 working capital = 166.1. Our fee is 1.3%, 2.5. Lawyers 1.2, and 0.4 for accountants of our own. The policy is 0.3% and 0.1: 0.7.
+    // 189.8 - 35.3 debt + 9.5 cash + 3.1 working capital = 167.1. Our fee is 1.3%, 2.5. Lawyers 1.2, and 0.4 for accountants of our own. The policy is 0.3% and 0.1: 0.7.
     expect([at(/^Debt/), at(/^Working/), at(/^Our fee/), at(/^Lawyers/), at(/^Insurance/)]).toEqual([-35.3, 3.1, -2.5, -1.6, -0.7]);
-    // The buyer claims 1.9. The first part comes out of the money held back, half a percent of 188.8, so all 0.9 of that is gone.
+    // The buyer claims 1.9. The first part comes out of the money held back, half a percent of 189.8, so all 0.9 of that is gone.
     expect([at(/^Held in escrow/), at(/^Escrow paid back/)]).toEqual([-0.9, 0]);
-    // 166.1 - 2.5 - 1.6 - 0.7 - 0.9 = 160.4. A year at 20% makes 1.2, and 231 days make 1.2^0.633 = 1.1223, so waiting took 160.4 * (1 - 1 / 1.1223) = 17.5.
-    expect(at(/^What 231 days cost/)).toBeCloseTo(-17.5, 6); expect(w.toOwner).toBeCloseTo(142.9, 6);
-    // The same money in escrow for a year and a half would cost 18.9 * (1 - 1 / 1.2^1.5) = 4.5, before anybody claims anything.
+    // 167.1 - 2.5 - 1.6 - 0.7 - 0.9 = 161.4. A year at 20% makes 1.2, and 231 days make 1.2^0.633 = 1.1223, so waiting took 161.4 * (1 - 1 / 1.1223) = 17.6.
+    expect(at(/^What 231 days cost/)).toBeCloseTo(-17.6, 6); expect(w.toOwner).toBeCloseTo(143.8, 6);
+    // The same money in escrow for a year and a half would cost 19 * (1 - 1 / 1.2^1.5) = 4.5, before anybody claims anything.
     const waits = wireOf({ ...s, guard: 'escrow', luck: { ...s.luck, claim: 0 } });
     expect(waits.lines.find((l) => /^What the escrow cost/.test(l.label))!.amount).toBeCloseTo(-4.5, 6);
   });
@@ -137,7 +137,19 @@ describe('the money at the end', () => {
     for (const spec of specs) { const s = begin(spec, true), p = pegs(s.base); expect(s.base.months).toHaveLength(12); expect(p.lowest).toBeLessThanOrEqual(Math.min(p.year, p.quarter)); }
   });
   it('sources equal uses in the fund’s sum', () => {
-    for (const spec of specs) { const f = fundSums(begin(spec, true).base)!; expect(f.puts + f.borrows).toBeCloseTo(f.pays + f.fees, 6); expect(f.sells - f.owes - f.costs).toBeCloseTo(f.gets, 6); expect(f.puts * 1.2 ** 5).toBeCloseTo(f.gets, 0); }
+    for (const spec of specs) { const f = fundSums(begin(spec, true))!; expect(f.puts + f.borrows).toBeCloseTo(f.pays + f.fees, 6); expect(f.sells - f.owes - f.costs).toBeCloseTo(f.gets, 6); expect(f.puts * 1.2 ** 5).toBeCloseTo(f.gets, 0); }
+  });
+  it('lets a fund pay on day 40 what the chart of day 19 says, whatever was put into the book', () => {
+    for (const spec of specs) for (const keep of ['right', 'all', 'none']) {
+      const { extras } = begin(spec, true).base, picks = extras.filter((x) => keep === 'all' || (keep === 'right' && x.accepted)).map((x) => x.id);
+      let bar = NaN, pays = NaN, book = NaN;
+      through(spec, 3, { 'call.addbacks': picks }, (scene, s) => {
+        if (scene.id === 'pitch.number') { const chart = scene.papers[0].blocks[0]; if (chart.type === 'chart' && chart.chart.kind === 'football') bar = chart.chart.rows.find((r) => r.label === 'What a fund could pay')?.high ?? NaN; }
+        if (scene.id === 'buyers.fund') { book = s.shown; pays = fundSums(s)!.pays; if (scene.ask.kind === 'task' && 'prompt' in scene.ask.task) expect(scene.ask.task.prompt).toContain(`EBITDA is $${book}m`); }
+      });
+      // The chart is drawn in whole millions, and in steps of five above 200. The question adds up numbers with one decimal.
+      expect([spec.id, keep, Math.abs(bar - pays) < (pays > 200 ? 2.7 : 0.7)]).toEqual([spec.id, keep, true]);
+    }
   });
   it('gives the buyer’s money to somebody, all of it', () => {
     for (const spec of specs) {

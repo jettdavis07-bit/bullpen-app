@@ -14,11 +14,21 @@ const PROOFS: Record<string, (x: AddBack, years: number) => string> = {
   stock: () => 'The shares were handed out to managers as part of their pay. No cash left the company.',
   savings: () => 'A plan on one page, dated last month. Nothing has been spent on it or saved by it yet.',
   hiring: (_, years) => `Bills for recruiters and severance. There is a line like it in each of the last ${years} years.`,
-  lawyers: () => 'Two bills. One is for getting ready to sell. The other looks a lot like last year’s.',
+  lawyers: (_, years) => `Bills for contracts, permits and advice. There is a line like it in each of the last ${years} years.`,
   once: () => 'One set of bills, all from the same few weeks. The years before have nothing like it.',
 };
 export const idOf = (what: string): string => IDS.find(([re]) => re.test(what))?.[1] ?? 'once';
-const usualExtra = (x: AddBack, years: number): Extra => { const id = idOf(x.what); return { id, what: x.what, amount: x.amount, accepted: x.accepted, proof: PROOFS[id](x, years), verdict: x.why }; };
+/** The lines on the owner's list. Each of them stands or falls whole: where only a part of the lawyers' bills will not come back, that part is a line of its own. */
+function usualExtras(x: AddBack, years: number): Extra[] {
+  const id = idOf(x.what), one: Extra = { id, what: x.what, amount: x.amount, accepted: x.accepted, proof: PROOFS[id](x, years), verdict: x.why };
+  if (id !== 'lawyers') return [one];
+  const usual: Extra = { ...one, amount: roundTo(x.amount - x.accepted, 1), accepted: 0, verdict: `The seller calls it one-time. There was a bill like it in each of the last ${years} years, so it is part of running the business.` };
+  if (!x.accepted) return [usual];
+  return [
+    { id: 'sale', what: 'Lawyers for getting ready to sell', amount: x.accepted, accepted: x.accepted, proof: 'One bill, for putting the company’s papers in order. There has never been one like it.', verdict: 'It was for this sale, so it will not come back.' },
+    { ...usual, what: 'Lawyers for everything else' },
+  ];
+}
 
 /** What a buyer is like when the mandate says nothing about it: a rival talks more, a fund needs its lenders, a patient one is slow and sure. */
 function usualSuit(b: Buyer, i: number, rng: Rng, used: Set<string>): Suit {
@@ -43,7 +53,7 @@ export function baseOf(spec: Spec): Base {
   const company = spec.company(), buyers = buyersOf(company), worth = worthOf(company), e = earningsOf(company), { bs } = last(company.history), rng = new Rng(spec.seed).fork('people outside'), used = new Set<string>();
   const usual = bs.receivables + bs.inventory + bs.prepaid - bs.payables - bs.accrued - bs.deferredRevenue;
   const base: Base = {
-    company, buyers, worth, multiple: roundTo(worth.multiple, 1), ebitda: worth.ebitda, books: roundTo(e.reported, 1), extras: spec.extras(e.addBacks.map((x) => usualExtra(x, company.history.length)), company),
+    company, buyers, worth, multiple: roundTo(worth.multiple, 1), ebitda: worth.ebitda, books: roundTo(e.reported, 1), extras: spec.extras(e.addBacks.flatMap((x) => usualExtras(x, company.history.length)), company),
     suits: spec.suits(buyers.map((b, i) => usualSuit(b, i, rng, used)), company), luck: { ...drawn(spec.seed), ...spec.luck },
     debt: roundTo(sum(company.capital.debt.map((d) => d.amount)), 1), cash: roundTo(bs.cash, 1), months: spec.season.map((k) => roundTo(usual * k, 1)), onTheDay: roundTo(usual * spec.onTheDay, 1),
   };

@@ -62,7 +62,7 @@ export const studio: Spec = {
   extras: (found) => found.map((x) => ({ ...x, ...({
     once: { what: 'The roof of stage four', proof: 'One set of bills from May to July. Hail went through the roof, and the insurer paid for the ceiling and not for the steel.' },
     pay: { what: 'What Yolanda pays herself', proof: 'Payslips for Yolanda, and a survey of what hired managers earn. The difference is $0.3m.' },
-    lawyers: { proof: 'Two bills of about $0.2m. One is for getting ready to sell. The other is for permits, and there is one like it every year.' },
+    lawyers: { what: 'The lawyer for the permits', proof: 'A bill for $0.2m. Whoever blocks a street for a film needs a permit, and there is a bill like it every year.', verdict: 'There will be films next year too, so this is a cost of doing business.' },
     savings: { what: 'Moving the office into stage two', proof: 'A drawing. The office still pays rent across the street, and stage two is booked until September.' },
   } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {

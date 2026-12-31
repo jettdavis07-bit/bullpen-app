@@ -60,7 +60,7 @@ export const candles: Spec = {
   extras: (found) => [
     ...found.map((x) => ({ ...x, ...({
       fee: { what: 'What the fund charges the company for advice', proof: 'The contract between the company and the fund. It ends on the day of a sale.' },
-      lawyers: { proof: 'Three bills. One is for getting ready to sell, about $0.1m. The other two are for things that happen every year.' },
+      lawyers: { what: 'Advisers for the taxes and the insurance', proof: 'Two bills. Both came last year as well.', verdict: 'The next owner will have a tax return and insurance too.' },
     } as Record<string, Partial<typeof x>>)[x.id] })),
     { id: 'line', what: 'A packing line that starts in the autumn', amount: 0.8, accepted: 0, proof: 'A quote from the maker of the line, and a sheet with what it will save. The line has not been ordered.', verdict: 'It has not been bought, it has not saved anything, and the next owner would be paying for it.' },
     { id: 'price', what: 'A full year of the October price rise', amount: 0.6, accepted: 0, proof: 'The new price list from October. Next to it are the orders of the two largest stores for November and December. They are lower than a year ago.', verdict: 'Prices went up, and the largest stores ordered less. Nobody can say yet what a full year of that comes to.' },

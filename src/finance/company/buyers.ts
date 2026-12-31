@@ -62,15 +62,15 @@ function controlled(c: Company): number {
   return (t ? tradingOf(c, t.price * 1.2)!.ev : standalone(c)) / ebitda;
 }
 
-/** The buyout behind what a fund could pay, for whoever wants to open it up. The fund sells at the multiple that whole companies like this one go for now. */
-export function buyoutOf(c: Company, o: { debt?: number; better?: number; multiple?: number } = {}): LboInput {
-  const { plan: p } = workingsOf(c.id), y = last(c.history), { ebitda } = usualEbitda(c), multiple = o.multiple ?? controlled(c), base = forecastOf(c, 5).years, at = (f: (i: number) => number): number[] => base.map((_, i) => f(i));
+/** The buyout behind what a fund could pay, for whoever wants to open it up. The fund sells at the multiple that whole companies like this one go for now. `extra` is EBITDA that the books do not show and the next owner would have, such as pay above the going rate. It grows with sales. */
+export function buyoutOf(c: Company, o: { debt?: number; better?: number; multiple?: number; extra?: number } = {}): LboInput {
+  const { plan: p } = workingsOf(c.id), y = last(c.history), ebitda = usualEbitda(c).ebitda + (o.extra ?? 0), more = (o.extra ?? 0) / y.is.revenue, multiple = o.multiple ?? controlled(c), base = forecastOf(c, 5).years, at = (f: (i: number) => number): number[] => base.map((_, i) => f(i));
   const turns = roundStep(o.debt ?? clamp({ strong: 5.5, steady: 5, stretched: 4.25, troubled: 3.25 }[p.health] * p.trade.borrows, 1.5, Math.min(6.5, multiple * 0.62)), 0.25);
   return {
     revenue: y.is.revenue, ebitda, price: roundTo(multiple, 1), minCash: roundTo(c.drivers.minCash, 1), dealFees: 0.02,
     debt: p.size === 'small' ? [loan('unitranche', { turns })] : [loan('termB', { turns: roundTo(turns * 0.7, 2) }), loan('seniorNotes', { turns: roundTo(turns * 0.3, 2) })],
     plan: {
-      years: 5, growth: at((i) => base[i].is.revenue / (base[i - 1] ?? y).is.revenue - 1), margin: at((i) => base[i].is.ebitda / base[i].is.revenue + (o.better ?? 0.003) * (i + 1)),
+      years: 5, growth: at((i) => base[i].is.revenue / (base[i - 1] ?? y).is.revenue - 1), margin: at((i) => base[i].is.ebitda / base[i].is.revenue + more + (o.better ?? 0.003) * (i + 1)),
       capex: at((i) => -base[i].cf.capex / base[i].is.revenue), depreciation: at((i) => base[i].is.depreciation / base[i].is.revenue), workingCapital: Math.max(0, ratiosOf(y).workingCapitalPct),
     },
     exit: { year: 5, multiple: roundTo(multiple, 1), fees: 0.01 },
@@ -78,6 +78,8 @@ export function buyoutOf(c: Company, o: { debt?: number; better?: number; multip
 }
 /** The most a fund can pay and still make its return, or null when no price works. */
 const canPay = (input: LboInput, target: number): number | null => solveEntry(input, target)?.ev ?? null;
+/** The same for a company with add-backs in its book. */
+export const fundPays = (c: Company, target: number, extra: number): number | null => canPay(buyoutOf(c, { extra }), target);
 
 /** What the business is worth as it is, before anybody pays for control. */
 export function standalone(c: Company): number {
@@ -169,10 +171,16 @@ function financial(c: Company, p: Plan, rng: Rng, taken: Set<string>, type: 'pla
   let name = fundFor(rng, p.trade.id);
   for (let i = 0; i < 20 && (taken.has(name) || name === p.owner.name); i++) name = fundFor(rng, p.trade.id);
   if (taken.has(name) || name === p.owner.name) return null;
+  if (type === 'platform') {
+    // It is said to be new to the industry, so it cannot be a buyer on the page of past deals. Its other name is drawn apart, and the buyers after it stay as they are.
+    const met = new Set(pastDealsOf(c).map((d) => d.buyer)), other = rng.fork('new to the industry');
+    for (let i = 0; i < 40 && (met.has(name) || taken.has(name) || name === p.owner.name); i++) name = fundFor(other, p.trade.id);
+  }
   const { ebitda } = usualEbitda(c), kin = p.trade.businesses.filter((b) => b.kind === p.business.kind && band(b, p.trade, 'mid')), listed = c.capital.sharePrice != null, value = standalone(c);
   const owned = type === 'addOn' && kin.length ? makeCompany(rng.int(1, 2 ** 31), { industry: p.trade.id, size: 'mid', health: 'steady', listed: false, business: rng.pick(kin).id, lastYear: p.lastYear }) : null;
   if ((type === 'addOn' && !owned) || (owned && taken.has(owned.name.split(' ')[0]))) return null;
-  const synergies = owned ? roundTo(savings(c, true, rng) * 0.8, 1) : 0, goal = type === 'patient' ? 0.15 : 0.2, usual = sum((buyoutOf(c).debt ?? []).map((d) => d.turns ?? 0)), input = type === 'patient' ? buyoutOf(c, { debt: clamp(usual * 0.55, 1, 2.5) }) : buyoutOf(c), sales = forecastOf(c, 5).years.map((y) => y.is.revenue);
+  // The two are run apart for longer than two companies in the trade, so less is saved, and half of that when they do different work.
+  const synergies = owned ? roundTo(savings(c, true, rng) * (workingsOf(owned.id).plan.business.id === p.business.id ? 0.8 : 0.4), 1) : 0, goal = type === 'patient' ? 0.15 : 0.2, usual = sum((buyoutOf(c).debt ?? []).map((d) => d.turns ?? 0)), input = type === 'patient' ? buyoutOf(c, { debt: clamp(usual * 0.55, 1, 2.5) }) : buyoutOf(c), sales = forecastOf(c, 5).years.map((y) => y.is.revenue);
   // Savings come in over two years, and the next owner pays for them too.
   const margin = input.plan!.margin as number[], plan = { ...input, plan: { ...input.plan, margin: margin.map((m, i) => m + (synergies * Math.min(1, (i + 1) / 2)) / sales[i]) } }, top = canPay(plan, goal), start = canPay(plan, goal + 0.05);
   if (top == null || start == null) return null;

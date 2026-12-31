@@ -18,7 +18,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R5** | The same for mergers and markets | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R6** | The same for oil and gas and founder finance | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
 | **R7** | The same for fit, life on the desk and mental math | `docs/briefs/r2-review-questions.md` | **Open** (Claude’s first pass is in) |
-| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers all twelve topics, the eight deals and the 43 models) |
+| **R8** | Work drills on paper and compare. `node scripts/read.mjs drill val.comps --blind` shows them without the answers | `docs/briefs/r8-review-drills-lessons.md` | **Open** (Claude’s first pass covers all twelve topics, the eight deals and the 43 models, and what it found is in) |
 | **R9** | Read lessons as a student and check every sum: `node scripts/read.mjs lesson lbo.basics --blind` | `docs/briefs/r8-review-drills-lessons.md` | **Open** (all twelve topics) |
 | **R10** | Write the enterprise value, dilution, multiples and deal structure engines again from the rules, and compare | `docs/briefs/r10-review-engines.md` | **Open**, nobody but Claude has checked these |
 | **R11** | The same for discounted cash flow, cost of capital, time value and returns | `docs/briefs/r10-review-engines.md` | **Open**, the same |
@@ -61,4 +61,4 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 
 | Part | What it is |
 |---|---|
-| R8 and R9, what they found | About 550 suggestions. Those for `acct`, `ev`, `val`, `dcf`, `lbo`, `ma`, `mkts` and `math` are in. Next are `energy`, `founder`, `fit`, `desk`, the models (`src/content/models`) and the deals (`src/deals`): please leave these files for now, or say in your report what you would change |
+| Reviews | Reading what other models find in R1 to R13, checking it, and putting it in. No files are held back any more: change what your part needs, and say in your report what you would change anywhere else |

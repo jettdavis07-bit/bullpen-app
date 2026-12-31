@@ -4,22 +4,22 @@ import { roundTo } from '~/core/num';
 import { buyoutOf } from '~/finance/company';
 import { solveEntry } from '~/finance/lbo';
 import { $, fact, facts, field, solution, step as work, trap, x as times } from '~/drills/kit';
-import { after, effect, inWords, less, line, names, suit, wordsFor, type Base, type Step } from '../model';
+import { after, effect, inWords, less, line, names, suit, wordsFor, type Base, type State, type Step } from '../model';
 
 const GOAL = 0.2;
 interface FundSums { sells: number; owes: number; costs: number; gets: number; puts: number; borrows: number; fees: number; pays: number }
-const sums = new WeakMap<Base, FundSums | null>();
-/** The buyout behind the plain fund on the list: what it borrows, what is left when it sells, and what that lets it pay. Worked out once for each mandate. */
-export function fundSums(b: Base): FundSums | null {
-  const known = sums.get(b);
+const sums = new WeakMap<Base, Map<number, FundSums | null>>();
+/** The buyout behind the plain fund on the list, on the EBITDA in the book: what it borrows, what is left when it sells, and what that lets it pay. Worked out once for each book. */
+export function fundSums({ base: b, shown }: Pick<State, 'base' | 'shown'>): FundSums | null {
+  const all = sums.get(b) ?? new Map<number, FundSums | null>(), known = all.get(shown);
   if (known !== undefined) return known;
-  const answer = solveEntry(buyoutOf(b.company), GOAL);
+  const answer = solveEntry(buyoutOf(b.company, { extra: shown - b.ebitda }), GOAL);
   let found: FundSums | null = null;
   if (answer) {
     const { opening: o, exit: x } = answer.result, r = (v: number): number => roundTo(v, 1), sells = r(x.ev), owes = r(x.debt - x.cash), costs = r(x.fees + x.premium), gets = r(sells - owes - costs), puts = r(gets / (1 + GOAL) ** 5), borrows = r(o.debt), fees = r(o.total - o.ev);
     found = { sells, owes, costs, gets, puts, borrows, fees, pays: r(puts + borrows - fees) };
   }
-  sums.set(b, found);
+  sums.set(b, all.set(shown, found));
   return found;
 }
 
@@ -27,17 +27,17 @@ export const buyers: Step[] = [
   {
     id: 'buyers.fund', stage: 'buyers', title: 'What a fund can pay',
     arrive: (s) => { s.day += 16; },
-    when: (s) => fundSums(s.base) !== null,
+    when: (s) => fundSums(s) !== null,
     lines: (s) => wordsFor(s, 'buyers.fund', () => [
       line('theo', 'Half the list is funds. They all say they love the company. They all pay what their spreadsheet says.'),
       line('renata', 'So do the spreadsheet before they do. Start where they end: the day they sell it.'),
     ]),
     ask: (s) => {
-      const f = fundSums(s.base)!, k = roundTo((1 + GOAL) ** 5, 2);
+      const f = fundSums(s)!, k = roundTo((1 + GOAL) ** 5, 2);
       return {
         kind: 'task', skills: ['lbo.returns', 'lbo.paper', 'lbo.su'], level: 3,
         task: {
-          kind: 'number', prompt: `A fund buys the company, holds it for five years and wants to make 20% a year. What is the most it can pay today?${Math.abs(s.shown - s.base.ebitda) > 0.05 ? ` Theo did the sum on EBITDA of ${$(s.base.ebitda)}, and our book says ${$(s.shown)}, so it will not match the bar for a fund on our chart.` : ''}`,
+          kind: 'number', prompt: `A fund reads in our book that EBITDA is ${$(s.shown)}. It buys the company, holds it for five years and wants to make 20% a year. What is the most it can pay today?`,
           show: [facts([fact('It sells in year five for', f.sells, 'usdm'), fact('Debt left then, less cash', f.owes, 'usdm'), fact('Costs of selling', f.costs, 'usdm'), fact('It borrows today', f.borrows, 'usdm'), fact('Fees and starting cash today', f.fees, 'usdm'), fact('20% a year for five years', k, 'x', 2)])],
           fields: [
             field('gets', 'What the fund gets in year five', f.gets, 'usdm', { traps: [trap(f.sells, 'That is the whole price. The lenders and the costs come out of it first.'), trap(roundTo(f.sells - f.owes, 1), 'The costs of selling still have to come off.')] }),

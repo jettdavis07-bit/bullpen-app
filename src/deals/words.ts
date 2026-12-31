@@ -76,8 +76,8 @@ export function process(d: Deal): string {
 /** Three things to say about a deal, filled in with this one. Everything in it is a number or a sentence that the engine gave. */
 export function story(d: Deal, o: Outcome): { head: string; text: string }[] {
   const y = last(d.company.history).is, { most } = gap(o), it = d.company.what.replace(/\.$/, ''), best = o.judgments.filter((j) => j.money < 0 && !nothing(j.money)).sort((a, b) => a.money - b.money)[0];
-  const sale = o.sold ? `It sold for ${say(o.price, 'usdm')}${y.ebitda > 0 ? `, which is ${say(o.price / y.ebitda, 'x')} the EBITDA in its books` : ''}, ${many(o.days, 'day')} after the first call.”` : 'It did not sell.” Then say why, before anybody asks.';
-  const out = [{ head: 'What it was', text: `“I ran the sale of a private company in a practice deal. It ${it[0].toLowerCase()}${it.slice(1)}, with ${millions(y.revenue)} of revenue and ${millions(y.ebitda)} of EBITDA. ${sale}` }];
+  const sale = o.sold ? `It sold for ${say(o.price, 'usdm')}${d.shown > 0 ? `, or ${say(o.price / d.shown, 'x')} that EBITDA` : ''}, ${many(o.days, 'day')} after the first call.”` : 'It did not sell.” Then say why, before anybody asks.';
+  const out = [{ head: 'What it was', text: `“I ran the sale of a private company in a practice deal. It ${it[0].toLowerCase()}${it.slice(1)}, with ${millions(y.revenue)} of revenue and ${say(d.shown, 'usdm')} of adjusted EBITDA. ${sale}` }];
   if (best) out.push({ head: 'A decision that worked', text: `**${plainly(best.title)}** ${ended(best.did)} ${best.say}` });
   if (most) out.push({ head: 'A decision you would change', text: `**${plainly(most.title)}** ${ended(most.did)}${most.instead ? ` The better way: ${lower(most.instead)}` : ''} ${most.say}` });
   return out;

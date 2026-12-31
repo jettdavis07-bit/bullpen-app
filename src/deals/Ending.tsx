@@ -28,9 +28,9 @@ export function Ending({ o, onBack, onAgain }: { o: Open; onBack(scene: string):
       <div class="page deal-end-page">
         <div class={x.sold && x.wire.length > 0 ? 'deal-end-two' : undefined}>
           <div class="deal-end-say"><Quote who="renata" text={x.say} /><Numbers deal={deal} x={x} /><Trust deal={deal} who={who} began={trustAtFirst(o)} /></div>
-          {x.sold && x.wire.length > 0 && <Wire x={x} who={who} />}
+          {x.sold && x.wire.length > 0 && <Wire x={x} owners={deal.client.owners} />}
         </div>
-        {judged && <Judged x={x} who={who} onBack={onBack} />}
+        {judged && <Judged x={x} owners={deal.client.owners} onBack={onBack} />}
         <Aloud deal={deal} x={x} />
         <section class="section stack">
           <h2>What now</h2>
@@ -46,14 +46,14 @@ export function Ending({ o, onBack, onAgain }: { o: Open; onBack(scene: string):
 }
 
 function Hero({ deal, x, before, head }: { deal: Deal; x: Outcome; before?: Came; head: { current: HTMLHeadingElement | null } }) {
-  const phone = usePhone(), who = short(deal.client.name), more = x.best.toOwner - x.toOwner, last = before && (before.sold ? `The time before, it was ${say(before.toOwner, 'usdm')}.` : 'The time before, it did not sell.'), toy = glassFor(deal);
+  const phone = usePhone(), { owners } = deal.client, more = x.best.toOwner - x.toOwner, last = before && (before.sold ? `The time before, it was ${say(before.toOwner, 'usdm')}.` : 'The time before, it did not sell.'), toy = glassFor(deal);
   return (
     <section class="deal-end-hero on-field" aria-label="How it ended">
       <div class="deal-end-inner">
         <div class="deal-end-words">
-          {x.sold ? <h1 ref={head} tabIndex={-1}><span class="deal-end-sum">{say(x.toOwner, 'usdm')}</span> <span>to {deal.client.name}</span></h1> : <h1 ref={head} tabIndex={-1}><span>{deal.company.name} was not sold</span></h1>}
-          {x.sold ? <p>{x.buyer ?? 'The buyer'} bought {deal.company.name} for {say(x.price, 'usdm')}, {many(x.days, 'day')} after the first call. The sum above is for all the owners together, before tax.</p> : <p>{deal.client.name} still owns it, {many(x.days, 'day')} after the first call.{x.kept !== undefined && ` After a sale that failed, it is worth about ${say(x.kept, 'usdm')} to ${who}.`}</p>}
-          <p class="deal-end-best">{nothing(more) || more < 0 ? 'No other way of running this sale would have brought more.' : `The best this sale could have brought ${who} is ${say(x.best.toOwner, 'usdm')}.`}{last ? ` ${last}` : ''}</p>
+          {x.sold ? <h1 ref={head} tabIndex={-1}><span class="deal-end-sum">{say(x.toOwner, 'usdm')}</span> <span>to {owners}</span></h1> : <h1 ref={head} tabIndex={-1}><span>{deal.company.name} was not sold</span></h1>}
+          {x.sold ? <p>{x.buyer ?? 'The buyer'} bought {deal.company.name} for {say(x.price, 'usdm')}, {many(x.days, 'day')} after the first call. The sum above is before tax.</p> : <p>{cap(owners)} still {/s$/.test(owners) ? 'own' : 'owns'} it, {many(x.days, 'day')} after the first call.{x.kept !== undefined && ` After a sale that failed, it is worth about ${say(x.kept, 'usdm')} to them.`}</p>}
+          <p class="deal-end-best">{nothing(more) || more < 0 ? 'No other way of running this sale would have brought more.' : `The best this sale could have brought ${owners} is ${say(x.best.toOwner, 'usdm')}.`}{last ? ` ${last}` : ''}</p>
         </div>
         {x.sold && <figure class="deal-end-glass"><Glass toy={toy} field="#1f33ff" width={phone ? 240 : 320} height={(phone ? 250 : 340) * (toy.shape === 'plate' ? 0.62 : 1)} /><figcaption>For your shelf</figcaption></figure>}
       </div>
@@ -85,13 +85,13 @@ function Trust({ deal, who, began }: { deal: Deal; who: string; began: number })
 
 // ------------------------------------------------------------------------------------------------ from the price to the account
 
-function Wire({ x, who }: { x: Outcome; who: string }) {
+function Wire({ x, owners }: { x: Outcome; owners: string }) {
   let run = 0;
   const rows = x.wire.map((w) => { const from = run; run += w.amount; return { ...w, lo: Math.min(from, run), hi: Math.max(from, run) }; }), top = Math.max(...rows.map((r) => r.hi), 0.1), bar = (lo: number, hi: number) => ({ insetInlineStart: `${(lo / top) * 100}%`, inlineSize: `max(2px, ${((hi - lo) / top) * 100}%)` });
   return (
     <section class="deal-paper deal-wire" aria-label="The wire">
       <header class="deal-letterhead"><p>The wire</p><span>Day {x.days}</span></header>
-      <h2 class="deal-paper-title">From the price to {who}’s account</h2>
+      <h2 class="deal-paper-title">From the price to {owners}</h2>
       <ol>
         {rows.map((r, i) => (
           <li key={i}>
@@ -100,7 +100,7 @@ function Wire({ x, who }: { x: Outcome; who: string }) {
             {r.say && <p class="deal-wire-say"><Rich text={r.say} line /></p>}
           </li>
         ))}
-        <li class="deal-wire-total"><p><span>Reached {who}</span><b>{minus(money(sum(x.wire.map((w) => w.amount))))}</b></p><div class="deal-run" aria-hidden="true"><i class="is-total" style={bar(0, run)} /></div></li>
+        <li class="deal-wire-total"><p><span>Reached {owners}</span><b>{minus(money(sum(x.wire.map((w) => w.amount))))}</b></p><div class="deal-run" aria-hidden="true"><i class="is-total" style={bar(0, run)} /></div></li>
       </ol>
     </section>
   );
@@ -115,7 +115,7 @@ const money = (v: number, sign = false): string => `${v <= -0.05 ? '-' : sign &&
  * there could have been. What a choice brought over the best other one is to the left. Each row opens to say what was done and why it came out that way.
  * Without a sale any one of them might have saved it, so there every bar starts at the line.
  */
-function Judged({ x, who, onBack }: { x: Outcome; who: string; onBack(scene: string): void }) {
+function Judged({ x, owners, onBack }: { x: Outcome; owners: string; onBack(scene: string): void }) {
   const { costs, sum: cost, most, more, rest } = gap(x), gains = x.judgments.map((j) => Math.max(0, -j.money)).sort((a, b) => b - a), right = Math.max(more, x.sold ? cost : (most?.money ?? 0), 0.1);
   // One choice can be worth the whole deal. Its bar runs off the edge, or nobody could see the others.
   const left = Math.min(gains[0] ?? 0, Math.max(right, gains[1] ?? 0)), lo = -Math.max(left, right * 0.08), hi = Math.max(right, left * 0.08), at = (v: number): number => clamp(((v - lo) / (hi - lo)) * 100, 0, 100);
@@ -150,7 +150,7 @@ function Judged({ x, who, onBack }: { x: Outcome; who: string; onBack(scene: str
           </li>
         ))}
       </ol>
-      <p class="deal-judged-how">{!costs.length ? (more > 0 ? `No single change would have brought more. Several together would have, up to ${say(more, 'usdm')}.` : 'No single change would have brought more.') : !x.sold ? `${more > 0 ? `Played the best way all through, ${who} would have had ${say(more, 'usdm')} more than the company is worth now. ` : ''}${costs.length > 1 ? 'Do not add these up, because any one of them could have saved the deal. ' : ''}Going back to one of them keeps everything before it as it was.` : more > 0 && rest ? `Played the best way all through, the sale comes to ${say(more, 'usdm')} more. That is ${say(Math.abs(rest), 'usdm')} ${rest > 0 ? 'more' : 'less'} than ${costs.length > 1 ? 'these added up' : 'that one alone'}, because one choice changes what the others are worth.` : 'Going back to one of them keeps everything before it as it was.'}</p>
+      <p class="deal-judged-how">{!costs.length ? (more > 0 ? `No single change would have brought more. Several together would have, up to ${say(more, 'usdm')}.` : 'No single change would have brought more.') : !x.sold ? `${more > 0 ? `Played the best way all through, ${owners} would have had ${say(more, 'usdm')} more than the company is worth now. ` : ''}${costs.length > 1 ? 'Do not add these up, because any one of them could have saved the deal. ' : ''}Going back to one of them keeps everything before it as it was.` : more > 0 && rest ? `Played the best way all through, the sale comes to ${say(more, 'usdm')} more. That is ${say(Math.abs(rest), 'usdm')} ${rest > 0 ? 'more' : 'less'} than ${costs.length > 1 ? 'these added up' : 'that one alone'}, because one choice changes what the others are worth.` : 'Going back to one of them keeps everything before it as it was.'}</p>
     </section>
   );
 }

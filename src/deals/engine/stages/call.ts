@@ -6,6 +6,7 @@ import type { Block } from '~/core/exercise';
 import type { Year } from '~/finance/types';
 import { $, fact, facts, field, solution, step as work, trap, x as times } from '~/drills/kit';
 import { overOf, underOf } from '../market';
+import type { Move } from '../../types';
 import { effect, after, line, owner, wordsFor, type Extra, type State, type Step } from '../model';
 
 /** One year as a small company prints it, rounded so that the page adds up. */
@@ -24,6 +25,8 @@ const page = (s: State): Block => {
 const listPage = (xs: readonly Extra[], books: number): Block => ({ type: 'table', head: ['$ in millions', 'Amount'], decimals: 1, rows: [['EBITDA in the books', books], ...xs.map((x) => [x.what, x.amount]), ['EBITDA the owner has in mind', roundTo(books + sum(xs.map((x) => x.amount)), 1)]], totals: [xs.length + 1] });
 
 export const named = (xs: readonly Extra[]): string => list(xs.map((x) => x.short ?? x.what.replace(/^./, (c) => c.toLowerCase())));
+/** Whether a careful buyer lets a line stand. */
+const fair = (x: Extra): boolean => x.accepted > 0;
 const split = (s: State, picks: readonly string[] = []): { inn: Extra[]; out: Extra[] } => ({ inn: s.base.extras.filter((x) => picks.includes(x.id)), out: s.base.extras.filter((x) => !picks.includes(x.id)) });
 
 export const call: Step[] = [
@@ -82,8 +85,14 @@ export const call: Step[] = [
     papers: (s) => [{ id: 'list', kind: 'note', title: `${s.spec.client.short}’s list`, blocks: [listPage(s.base.extras, s.base.books)] }],
     ask: (s) => ({ kind: 'choose', prompt: `Which lines go into the EBITDA on the first page of the book? The books say ${$(s.base.books)}.`, min: 0, max: s.base.extras.length, options: s.base.extras.map((x) => ({ id: x.id, label: x.what, note: x.proof, facts: [{ label: 'Adds to EBITDA', value: $(x.amount) }] })) }),
     choice: (s) => ({ ids: s.base.extras.map((x) => x.id), min: 0, max: s.base.extras.length }),
-    tries: (s) => Array.from({ length: 2 ** s.base.extras.length }, (_, k) => ({ scene: 'call.addbacks', picks: s.base.extras.filter((_, i) => (k >> i) & 1).map((x) => x.id) })),
-    usual: (s) => ({ scene: 'call.addbacks', picks: s.base.extras.filter((x) => x.accepted > x.amount / 2).map((x) => x.id) }),
+    tries: (s) => {
+      const xs = s.base.extras, n = xs.length, move = (keep: (x: Extra, i: number) => boolean): Move => ({ scene: 'call.addbacks', picks: xs.filter(keep).map((x) => x.id) });
+      if (n <= 6) return Array.from({ length: 2 ** n }, (_, k) => move((_, i) => !!((k >> i) & 1)));
+      // A long list has too many versions to play them all: the right one, that one with one or two lines the other way, all of it and none of it.
+      const flips = xs.flatMap((_, i) => xs.slice(i).map((_, j) => [i, i + j]));
+      return [move(fair), ...flips.map(([a, b]) => move((x, i) => fair(x) !== (i === a || i === b))), move(() => true), move(() => false)];
+    },
+    usual: (s) => ({ scene: 'call.addbacks', picks: s.base.extras.filter(fair).map((x) => x.id) }),
     then: (s, m) => {
       s.kept = s.base.extras.filter((x) => m.picks!.includes(x.id)).map((x) => x.id);
       s.shown = roundTo(s.base.books + sum(s.base.extras.filter((x) => s.kept.includes(x.id)).map((x) => x.amount)), 1);
@@ -94,10 +103,10 @@ export const call: Step[] = [
     did: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'You left out the whole list.' : !out.length ? 'You put in the whole list.' : `You put in ${named(inn)}, and left out ${named(out)}.`; },
     instead: (s, m) => { const { inn, out } = split(s, m.picks); return !inn.length ? 'Leave out the whole list.' : !out.length ? 'Put in the whole list.' : `Put in ${named(inn)}, and leave out ${named(out)}.`; },
     because: ({ at, mine, theirs, money }) => {
-      const over = at.base.extras.filter((x) => mine.kept.includes(x.id) && x.amount > x.accepted + 0.05), under = at.base.extras.filter((x) => !mine.kept.includes(x.id) && x.accepted > 0.05), m = times(at.base.multiple);
-      if (money <= 0.05) return overOf(mine) < 0.05 ? `Everything you put in stood. The buyers’ accountants went down the list and took nothing off, so nobody started to wonder.${underOf(mine) < 0.05 ? '' : ` ${$(underOf(mine))} of what you left out was fair too, and asking for the whole line would have cost at least as much as it brought.`}` : money < -0.05 && over.length ? `The buyers’ accountants took ${$(overOf(mine))} out of ${named(over)}. ${over.every((e) => e.accepted > 0) ? 'They left the rest of it in, and that was worth more than the questions it raised. On a real desk you would put in only the part you can prove.' : 'It raised questions, and leaving something fair out would have cost more.'}` : 'It made no difference to the owner in the end.';
+      const over = at.base.extras.filter((x) => mine.kept.includes(x.id) && !fair(x)), under = at.base.extras.filter((x) => !mine.kept.includes(x.id) && fair(x)), m = times(at.base.multiple);
+      if (money <= 0.05) return !over.length && !under.length ? 'Everything you put in stood. The buyers’ accountants went down the list and took nothing off, so nobody started to wonder.' : 'It made no difference to the owner in the end.';
       const said = [
-        ...(under.length ? [`You left out ${named(under)}. ${under.every((x) => x.accepted > x.amount - 0.05) ? 'That was real' : 'Part of that was real'}, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
+        ...(under.length ? [`You left out ${named(under)}. That was real, and nobody pays for a line they have never seen: ${$(underOf(mine))} a year at ${m} is ${$(roundTo(underOf(mine) * at.base.multiple, 1))} of price.`] : []),
         ...(over.length ? [`The buyers’ accountants took ${$(overOf(mine))} out, for ${named(over)}, as they were bound to. Then they wondered what else was in there, and every offer came in lower for it.`] : []),
       ];
       return `This cost the owner about ${$(money)}. ${said.join(' ') || `With the other list the deal went to ${theirs.chosen?.name ?? 'nobody'}.`}`;

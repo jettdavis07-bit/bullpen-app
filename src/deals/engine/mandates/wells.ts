@@ -67,7 +67,10 @@ export const wells: Spec = {
   company: () => makeCompany(570, { listed: false, size: 'mid' }),
   client: { name: 'Gail Weiss', short: 'Gail', role: 'Founder, Villarreal Field Services', wants: 'She wants the 1,350 people in the field kept on, and she wants to know that whoever buys it can live through a bad year.', who: 'the owners', he: 'she', him: 'her', his: 'her' },
   trust: 55, leakCost: 0.03, market: (day) => 1 + FELT * (oil(day) / OIL[0][1] - 1),
-  extras: (found) => found.map((x) => x.id === 'pay' ? { ...x, what: 'What Gail and two partners pay themselves', short: 'what Gail and two partners pay themselves', proof: 'Payslips. A hired chief executive, a head of field work and a bookkeeper would cost $1.4m less together.' } : { ...x, what: 'Lawyers and advisers', proof: 'Two bills. One for $0.3m, for getting ready to sell. One for $0.4m, about land, and there is one like it every year.' }),
+  extras: (found) => found.map((x) => ({ ...x, ...({
+    pay: { what: 'What Gail and two partners pay themselves', short: 'what Gail and two partners pay themselves', proof: 'Payslips. A hired chief executive, a head of field work and a bookkeeper would cost $1.4m less together.' },
+    lawyers: { what: 'The lawyer for the land', proof: 'A bill for $0.4m. Every road she builds crosses land that belongs to somebody, and there is a bill like it every year.', verdict: 'There will be roads next year too, so this is a cost of building them.' },
+  } as Record<string, Partial<typeof x>>)[x.id] })),
   snag: {
     name: 'the ground in Odessa', yearly: 0, once: 1.6, shows: 'meetings',
     told: 'Under the yard in Odessa a tank leaked diesel for some years before anybody noticed. It was dug out in 2019, and some of it is still down there. A firm that does this for a living says $1.6m to clean up the rest.',
@@ -82,8 +85,8 @@ export const wells: Spec = {
   season: [0.95, 0.99, 1.02, 1.05, 1.08, 1.09, 1.07, 1.05, 1.02, 0.96, 0.92, 0.89], onTheDay: 0.89,
   luck: { leak: 0.42, close: 0.8, goal: 0.6, shares: 0, drops: 'b4' },
   suits: (found) => found.map((x) => ({ ...x, ...({
-    b1: { certain: 0.72, needs: 45, asks: 60, risk: 'It has to borrow about half of the price, and its lenders read the oil price every morning.', promise: 'It would keep Gail and the field crews, and put them next to a company that checks steel pipe.', notes: [{ label: 'Why it would buy', value: 'It owns a company that inspects pipe for the same customers.' }, { label: 'What could stop it', value: 'Its lenders. They have lent to this business before, and they remember.' }] },
-    b2: { certain: 0.95, needs: 45, asks: 45, proud: true, risk: 'It borrows little, and it has the rest.', promise: 'It would keep the crews, and it has owned companies like this one through two bad years.', notes: [{ label: 'Why it would buy', value: 'It has a few rich families behind it and no date by which it must sell.' }, { label: 'What could stop it', value: 'It says a number once. People who ask twice do not hear from it again.' }] },
+    b1: { certain: 0.95, needs: 45, asks: 45, proud: true, risk: 'It borrows little, and it has the rest.', promise: 'It would keep the crews, and it has owned companies like this one through two bad years.', notes: [{ label: 'Why it would buy', value: 'It has a few rich families behind it and no date by which it must sell.' }, { label: 'What could stop it', value: 'It says a number once. People who ask twice do not hear from it again.' }] },
+    b2: { certain: 0.72, needs: 45, asks: 60, risk: 'It has to borrow about half of the price, and its lenders read the oil price every morning.', promise: 'It would keep Gail and the field crews, and put them next to a company that checks steel pipe.', notes: [{ label: 'Why it would buy', value: 'It owns a company that inspects pipe for the same customers.' }, { label: 'What could stop it', value: 'Its lenders. They have lent to this business before, and they remember.' }] },
     b3: { certain: 0.94, needs: 30, asks: 40, risk: 'It has the money, and its board has already met about it. It does the same work in the same places, so a regulator may want to read about it.', promise: 'It would run both from its own office and keep the crews it needs, which it puts at two thirds.', notes: [{ label: 'Why it would buy', value: 'It does the same work in the same counties. One office would do for both.' }, { label: 'What could stop it', value: 'It is the competitor, and half of the foremen have worked for both.' }] },
     b4: { certain: 0.7, risk: 'It has to borrow about half of the price, and it has never bought anything in oil.', notes: [{ label: 'Why it would buy', value: 'It has raised money to invest in energy and has not spent any of it.' }, { label: 'What could stop it', value: 'Its first look at a bad week for oil.' }] },
     b5: { letter: 'range', certain: 0.93, form: { kind: 'shares', part: 0.3 }, notes: [{ label: 'Why it would buy', value: 'It repairs wells, and somebody has to build the site first.' }, { label: 'What could stop it', value: 'Its own share price follows oil too.' }] },
@@ -108,7 +111,7 @@ export const wells: Spec = {
     ],
     'call.addbacks': (s) => [
       owner(s, 'The lawyers are a one-time thing. I tell them so every year.', 'phone'),
-      line('dana', `At ${s.base.multiple}x it is worth reading the second bill.`),
+      line('dana', `At ${s.base.multiple}x it is worth reading both of their bills.`),
       line('renata', 'What goes in?'),
     ],
     'pitch.number': (s) => [
@@ -157,8 +160,8 @@ export const wells: Spec = {
       owner(s, onTable(s).length === 1 ? 'I have read it. I keep coming back to whether they still pick up the phone if oil goes to fifty.' : 'I have read them. I keep coming back to who still picks up the phone if oil goes to fifty.', 'room'),
       line('hollis', `It is at ${price(s.day)} today. ${onTable(s).length === 1 ? 'Ask that question about them, and then about their lenders.' : 'Ask that question about each of them, and about each of their lenders.'}`),
     ],
-    'final.pick:b1': (s) => [owner(s, 'Turning Bit. More money than I have ever seen on paper. Let us get it off the paper.', 'phone')],
-    'final.pick:b2': (s) => [owner(s, 'Blue Norther. Their man rode along at five and brought his own shovel. I nearly hired him.', 'phone')],
+    'final.pick:b2': (s) => [owner(s, 'Turning Bit. More money than I have ever seen on paper. Let us get it off the paper.', 'phone')],
+    'final.pick:b1': (s) => [owner(s, 'Blue Norther. Their man rode along at five and brought his own shovel. I nearly hired him.', 'phone')],
     'final.pick:b3': (s) => [owner(s, 'Stallings. I will call the foremen myself. Some of them will be glad and some will not, and I know which.', 'phone')],
     'close.peg': (s) => [
       line('dana', 'Normal working capital, and who gets to say what normal is.'),
