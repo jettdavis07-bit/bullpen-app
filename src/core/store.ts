@@ -8,6 +8,7 @@
  *   record('me', {...})   one thing with fields            me.get().name, me.set({ name })
  *   shelf('firms')        many things with ids             firms.all(), firms.put(id, x), firms.remove(id)
  *   journal('log')        a diary that only grows, by day  log.add(entry), log.all()
+ *   folder('story')       a shelf with a document for each thing and a cell for each of its parts, for what two devices may write at once
  *   drawer('tapes')       big things, fetched when opened  await tapes.get(id), await tapes.put(id, x)
  *
  * A big thing has one time for all of it, so there the newest version wins as a whole.
@@ -175,6 +176,12 @@ const DELAYS: Delays = { disk: 120, server: 1500, limit: 20_000, late: 12_000, a
 
 const CONTROL = 'control'; // holds the time of the last "start over", and whether the account has been emptied since
 const NONE: Cells = Object.freeze({});
+/**
+ * Shelves that are folders now. A thing that was one cell on the shelf counts as if each of its parts had been written when the cell was, so
+ * work from the version before opens as it was, and a page that still runs that version can go on writing.
+ */
+const PARTED: Readonly<Record<string, string>> = { stories: 'story' };
+const partsOf = ([at, value]: Cell, have: Cells): Cells => Object.fromEntries(isBag(value) ? Object.entries(value).filter(([, v]) => v !== null).map(([k, v]) => [k, [at, v as Json] as const]) : Object.keys(have).map((k) => [k, [at, null] as const]));
 /** One page of a diary. What was taken out of a diary stays out. */
 const DIARY = /-\d{4}-\d{2}-\d{2}(\.\d+)?$/;
 /** The account takes 256 KiB for one thing. */
@@ -234,10 +241,9 @@ export class Store {
   /**
    * Writes some cells. Each is newer than the one it replaces and than the last "start over", even when one of those was written while the
    * clock of a computer was days ahead. A `guess` is written before anybody knows what the account holds, and gives way to anything that is there.
-   * `after` is the time of something kept elsewhere that these cells take the place of.
    */
-  write(name: string, patch: Record<string, Json | undefined>, guess = false, after = 0): void {
-    const at = guess ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since, after + 1), have = this.cells(name), next: Record<string, Cell> = { ...have };
+  write(name: string, patch: Record<string, Json | undefined>, guess = false): void {
+    const at = guess ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since), have = this.cells(name), next: Record<string, Cell> = { ...have };
     let any = false;
     for (const k in patch) {
       const v = patch[k] ?? null, was = have[k];
@@ -319,7 +325,18 @@ export class Store {
     this.docs.set(name, next);
     this.touch(name);
     if (keep) this.keep(name);
+    this.intoParts(name);
     if (name === CONTROL && this.since !== since) { this.forgetBefore(this.since); if (this.opened) void this.sweep(); }
+  }
+  /** Something came in for a shelf that is a folder now, or for a thing in that folder. In whichever order they come, the result is the same. */
+  private intoParts(name: string): void {
+    for (const shelf in PARTED) {
+      const folder = `${PARTED[shelf]}-`, on = this.cells(shelf);
+      for (const id of name === shelf ? Object.keys(on) : name.startsWith(folder) && on[name.slice(folder.length)] ? [name.slice(folder.length)] : []) {
+        const n = folder + id, have = this.cells(n), next = merge(have, partsOf(on[id], have), this.since);
+        if (next !== have) { this.docs.set(n, next); this.touch(n); this.keep(n); }
+      }
+    }
   }
   private forgetBefore(t: number): void {
     for (const [n, c] of this.docs) {
@@ -478,7 +495,7 @@ export class Store {
   /** After "start over", the account may still hold cells from before it. */
   private stale(n: string): boolean { const s = this.server.get(n), t = this.since; return !!s && n !== CONTROL && Object.values(s).some((c) => old(c[0], t)); }
   /** Everything out now. `last` when the page is about to go away. */
-  async flush(last = false): Promise<void> { await Promise.all([this.flushDisk(last), this.flushServer()]); }
+  async flush(last = false): Promise<void> { if (this.db && this.answered && this.unsent.size) void this.sendBig(); await Promise.all([this.flushDisk(last), this.flushServer()]); }
 
   /** Forget everything, here and on every other device, however old its copy. */
   async startOver(): Promise<void> {
@@ -534,8 +551,14 @@ export class Store {
     const f = file as Partial<Copy> | null, undo: (() => unknown)[] = [];
     if (f?.app !== 'bullpen' || !isBag(f.docs)) throw new Error('That is not a Bullpen copy.');
     let changed = 0;
-    for (const name in f.docs) {
-      const from: unknown = f.docs[name], have = this.cells(name), next: Record<string, Json> = {}, was: Record<string, Json> = {};
+    const docs: Record<string, unknown> = { ...f.docs };
+    for (const shelf in PARTED) {
+      const on: unknown = docs[shelf];
+      delete docs[shelf];
+      for (const id in isBag(on) ? on : {}) { const c = (on as Record<string, unknown>)[id], n = `${PARTED[shelf]}-${id}`, there = docs[n]; if (isCell(c) && isBag(c[1])) docs[n] = merge(isBag(there) ? (there as Cells) : NONE, partsOf(c, NONE)); }
+    }
+    for (const name in docs) {
+      const from: unknown = docs[name], have = this.cells(name), next: Record<string, Json> = {}, was: Record<string, Json> = {};
       if (name === CONTROL || !isBag(from)) continue;
       for (const k in from) {
         const c = from[k], mine = have[k];
@@ -713,6 +736,32 @@ export function kit(store: Store) {
     };
   }
 
+  /** A document for each thing and a cell for each of its parts. A part that is set to null is gone, and so is a thing without parts. */
+  function folder<T extends object>(name: string): Shelf<T> {
+    const start = `${name}-`, shelf = Object.keys(PARTED).find((k) => PARTED[k] === name), built = new WeakMap<Cells, T | null>();
+    const read = (c: Cells): T | null => {
+      let x = built.get(c);
+      if (x === undefined) { const parts = Object.entries(c).filter(([, v]) => v[1] !== null).map(([k, v]) => [k, v[1]]); built.set(c, (x = parts.length ? (Object.fromEntries(parts) as T) : null)); }
+      return x;
+    };
+    let last: ReadonlyMap<string, T> = new Map();
+    const one = (id: string): T | undefined => read(store.cells(start + id)) ?? undefined;
+    const get = (): ReadonlyMap<string, T> => {
+      const now = new Map(store.names(start).flatMap((n) => { const x = read(store.cells(n)); return x ? [[n.slice(start.length), x] as const] : []; }));
+      if (now.size !== last.size || [...now].some(([id, x]) => last.get(id) !== x)) last = now;
+      return last;
+    };
+    const nothing = (id: string): Record<string, null> => Object.fromEntries(Object.keys(store.cells(start + id)).map((k) => [k, null]));
+    return {
+      get, one, on: (f) => store.on(`${start}*`, f),
+      all: () => [...get()].map(([id, x]) => ({ ...x, id })),
+      time: (id) => Object.values(store.cells(start + id)).reduce((t, c) => Math.max(t, c[0]), 0),
+      put: (id, x) => store.write(start + id, { ...nothing(id), ...(x as Record<string, Json>) }),
+      patch: (id, p) => { if (one(id)) store.write(start + id, p as Record<string, Json>); },
+      remove: (id) => { const was = one(id); store.write(start + id, nothing(id)); if (shelf) store.write(shelf, { [id]: null }); return () => { if (was) store.write(start + id, was as Record<string, Json>); }; },
+    };
+  }
+
   /** One document a day, more when a day is very full: a document can hold 256 KB. */
   function journal<T>(prefix: string, perDoc = 1200): Journal<T> {
     const caches = new Map<string, () => Entry<T>[]>();
@@ -746,6 +795,6 @@ export function kit(store: Store) {
   function drawer<T>(name: DrawerName): Drawer<T> {
     return { get: (id) => store.bigGet(`${name}/${id}`) as Promise<T | null>, put: (id, x, wait) => store.bigPut(`${name}/${id}`, x as Json, undefined, wait), remove: (id) => store.bigDelete(`${name}/${id}`), time: (id) => store.bigTime(`${name}/${id}`) };
   }
-  return { record, shelf, journal, drawer };
+  return { record, shelf, folder, journal, drawer };
 }
 const dayFrom = (at: number): Day => { const d = new Date(at - 4 * 3_600_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

@@ -1,4 +1,4 @@
-/** The app's memory: one store, and the things everyone shares. A feature that needs its own shelf makes it here-style: `kit.shelf('stories')`. */
+/** The app's memory: one store, and the things everyone shares. A feature that needs its own shelf makes it here-style: `kit.shelf('dates')`. */
 import type { CatalogItem } from './catalog';
 import type { Exercise } from './exercise';
 import type { Verdict } from './check';

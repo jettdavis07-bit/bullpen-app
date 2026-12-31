@@ -52,7 +52,7 @@ describe('a half-typed answer', () => {
   it('is left out when the question has changed since and it does not fit any more', async () => {
     (await load()).ask(choice(4)); fireEvent.click(boxes()[3]); await kept();
     (await load()).ask(choice(4)); expect((boxes()[3] as HTMLInputElement).checked).toBe(true);
-    (await load()).ask(choice(3)); expect(boxes().some((b) => (b as HTMLInputElement).checked)).toBe(false); expect(boxes()).toHaveLength(3);
+    (await load()).ask(choice(3)); expect(boxes().some((b) => (b as HTMLInputElement).checked)).toBe(false); expect(boxes()).toHaveLength(3); expect(button(/^Check/).disabled).toBe(true);
   });
   it('does not push out the one that is open somewhere else in the app', async () => {
     let p = await load(); p.ask(numbers, 'deal-gifts-call-1'); type(0, '44'); await kept(); cleanup();
@@ -90,5 +90,12 @@ describe('the formulas of a model', () => {
     const again = await start(); // the page was loaded again a moment after the first formula, with no time to save anything
     expect(again.cells.slice(0, 3).map((c) => again.work.book.value(c))).toEqual([again.work.key.value(again.cells[0]), again.work.key.value(again.cells[1]), null]);
     await pause(3200); expect(inAccount()).toBe(true);
+  });
+  it('go to the account at once when the page is put away', async () => {
+    const account = new Account(), p = await start();
+    await p.app.store.join(account.device(), 'u1'); await pause(20);
+    p.draw(); await pause(10); p.fill(0); await pause(650);
+    await p.app.store.flush(); await pause(10); // what the app does when the page goes out of sight
+    expect(account.docs.has(`data/users/u1/lists/books/${p.slug}`)).toBe(true);
   });
 });

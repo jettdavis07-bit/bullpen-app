@@ -23,7 +23,7 @@ function write(): void {
   if (timer) clearTimeout(timer);
   timer = null;
   if (!waiting.size) return;
-  saved.set(Object.fromEntries(waiting));
+  saved.set(JSON.parse(JSON.stringify(Object.fromEntries(waiting))) as Partial<Record<Place, Draft | null>>); // a field that is undefined would be refused by the account
   waiting.clear();
 }
 const leave = (): void => { if (waiting.size && document.visibilityState === 'hidden') { write(); void store.flush(); } }, gone = (): void => { if (waiting.size) { write(); void store.flush(true); } };

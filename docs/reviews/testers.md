@@ -18,7 +18,7 @@ Where: Firms, a firm, Add a date (laptop, date typed with the keyboard). Also th
 - Why: src/firms/forms.tsx:44 only checks that the day is not empty, and :48 always says 'The first screen shows it too'. src/core/time.ts:18 isDay() is false for years below 100, so everything that reads the dates leaves it out. src/today/Welcome.tsx:24 drops it in silence.
 - A way to fix it: In TextInput (src/ui/controls.tsx:110), when a date field is left, turn a year below 100 into 20xx (src/firms/when.ts:6 already does that for lists). In both places refuse a day that is not isDay(), with 'Check the year.' Say 'The first screen shows it too' only when the day is not over.
 
-### rough-2: serious
+### rough-2: serious. **Done.**
 
 Where: A deal, a spreadsheet model or a practice interview that is open on two computers, connection fine all the time
 
@@ -38,7 +38,7 @@ Where: First screen, laptop and phone, left open overnight
 - Why: src/today/Today.tsx:25 (today()) and :31 (nextDate()) are only worked out when something else makes the page draw itself again.
 - A way to fix it: Draw the first screen again on visibilitychange and when the day turns (at 4 AM).
 
-### rough-4: serious
+### rough-4: serious. **Done.**
 
 Where: Any answer box in a session, the hall question on the first screen, and a calculation inside a deal (phone and laptop)
 
@@ -78,7 +78,7 @@ Where: First visit on a new phone or a new computer, on a slow connection, by so
 - Why: src/ui/Shell.tsx:37 shows the welcome whenever 'since' is missing, without asking store.isJoined. src/today/Welcome.tsx:23 then writes name, target, start, also, since and plate as new values.
 - A way to fix it: Inside Claude, until the account has answered, show 'Looking for your work' with a 'Start new' link after ten seconds. When the account does answer with a 'since', drop what the welcome wrote.
 
-### rough-8: serious
+### rough-8: serious. **Done.**
 
 Where: Stories (Interviews, Open your stories), and notes about a person, on a phone without a connection
 
@@ -208,7 +208,7 @@ Where: Notes about a person, 'Why this firm', the parts of a story, an answer in
 - Why: maxLength on the boxes: src/firms/Person.tsx:53 (12,000), src/interview/StoriesScreen.tsx:186 (2,400), src/firms/Prep.tsx:130 (3,000), src/ui/controls.tsx:121 (6,000 when nothing else is given).
 - A way to fix it: In TextArea, when a paste is longer than what is left, say under the box how much was kept.
 
-### rough-21: worth fixing
+### rough-21: worth fixing. **Done.**
 
 Where: Spreadsheet models, page loaded again
 

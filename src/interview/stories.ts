@@ -29,7 +29,8 @@ export const PARTS: readonly { id: Part; name: string; ask: string; hint: string
   { id: 'result', name: 'How it ended', ask: 'What happened because of it?', hint: 'A number or a fact. "It went well" is not one.', words: 35 },
   { id: 'learned', name: 'What you learned', ask: 'What do you do differently now?', hint: 'One sentence you would say to a friend.', words: 25 },
 ];
-export const stories = kit.shelf<Story>('stories');
+/** Each part is kept on its own, so that one can be written on the phone and another on the laptop. */
+export const stories = kit.folder<Story>('story');
 export const EMPTY: Story = { title: '', what: '', task: '', did: '', result: '', learned: '', themes: [], at: 0 };
 
 /** Anything from the shelf, made safe to use: another version of the app, or a hand, may have left parts out. */

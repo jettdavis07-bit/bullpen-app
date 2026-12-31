@@ -144,6 +144,11 @@ describe('a practice interview', () => {
     cleanup(); await sent();
     expect(live.get().tape).toBeNull(); expect(past.one(t.id)!.asked).toBe(4);
   });
+  it('is not written over by a page that is out of sight, whatever becomes of it', async () => {
+    const t = await sit(); sight('hidden'); there().set({ tape: answers(t, 2) }); await arrives(other);
+    sight('hidden'); cleanup(); await sent();
+    expect(live.get().tape!.turns).toHaveLength(3); expect(there().get().tape!.turns).toHaveLength(3);
+  });
   it('is not taken back by a page that only let the clock run', async () => {
     const t = await sit(), box = document.querySelector('textarea')!;
     fireEvent.input(box, { target: { value: 'I grew up on the coast and kept the books for a shop.' } }); await pause(10); press(button(/^That is my answer/));
