@@ -260,22 +260,27 @@ dividend-recap: amount 200, rate 0.09, tax 0.25
   0  0  0 | cf debtIssued 200, dividends -200 | bs debt 200, retained -200
   -13.5  -13.5  -13.5 | is interestExpense 18, taxCurrent -4.5
 
-# 10 a year for 5 years at 6%: 10 x (1 - 1 / 1.06^5) / 0.06 = 42.1236. Then 2.5274 of interest builds up and 10 is paid.
+# Lease books are kept in the amounts the page prints, which is to a tenth unless the amount comes out even.
+# 10 a year for 5 years at 6%: 10 x (1 - 1 / 1.06^5) / 0.06 = 42.1236, so 42.1. Then 6% of 42.1 = 2.526, so 2.5 of interest builds up and 10 is paid.
 operating-lease: rent 10, years 5, rate 0.06, tax 0.25
-  0  0  42.1236 | bs rouAsset 42.1236, leases 42.1236
-  -7.5  -7.5  -14.9726 | is sga 10, taxCurrent -2.5 | bs rouAsset -7.4726, leases -7.4726
-# 20 / 1.05 + 20 / 1.1025 + 20 / 1.157625 = 19.0476 + 18.1406 + 17.2768 = 54.4650, with 2.7232 of interest
+  0  0  42.1 | bs rouAsset 42.1, leases 42.1
+  -7.5  -7.5  -15 | is sga 10, taxCurrent -2.5 | bs rouAsset -7.5, leases -7.5
+# 20 / 1.05 + 20 / 1.1025 + 20 / 1.157625 = 19.0476 + 18.1406 + 17.2768 = 54.46496, so 54.5. Then 5% of 54.5 = 2.725, so 2.7 of interest
 operating-lease: rent 20, years 3, rate 0.05, tax 0.25
-  0  0  54.465 | bs rouAsset 54.465, leases 54.465
-  -15  -15  -32.2768 | is sga 20, taxCurrent -5 | bs rouAsset -17.2768, leases -17.2768
-# Five level payments worth 100 today: 100 x 0.05 / (1 - 1 / 1.05^5) = 5 / 0.216474 = 23.0975, of which 5 is interest
+  0  0  54.5 | bs rouAsset 54.5, leases 54.5
+  -15  -15  -32.3 | is sga 20, taxCurrent -5 | bs rouAsset -17.3, leases -17.3
+# Five level payments worth 100 today: 100 x 0.05 / (1 - 1 / 1.05^5) = 5 / 0.216474 = 23.0975, so 23.1, of which 5 is interest
 finance-lease: value 100, life 5, rate 0.05, tax 0.25
   0  0  100 | bs rouAsset 100, leases 100
-  -18.75  -16.8475  -36.8475 | is amortization 20, interestExpense 5, taxCurrent -6.25 | cf da 20, debtRepaid -18.0975 | bs rouAsset -20, leases -18.0975
-# Ten level payments worth 200 today: 200 x 0.06 / (1 - 1 / 1.06^10) = 12 / 0.441605 = 27.1736, of which 12 is interest
+  -18.75  -16.85  -36.85 | is amortization 20, interestExpense 5, taxCurrent -6.25 | cf da 20, debtRepaid -18.1 | bs rouAsset -20, leases -18.1
+# Ten level payments worth 200 today: 200 x 0.06 / (1 - 1 / 1.06^10) = 12 / 0.441605 = 27.1736, so 27.2, of which 12 is interest
 finance-lease: value 200, life 10, rate 0.06, tax 0.25
   0  0  200 | bs rouAsset 200, leases 200
-  -24  -19.1736  -39.1736 | is amortization 20, interestExpense 12, taxCurrent -8 | cf da 20, debtRepaid -15.1736 | bs rouAsset -20, leases -15.1736
+  -24  -19.2  -39.2 | is amortization 20, interestExpense 12, taxCurrent -8 | cf da 20, debtRepaid -15.2 | bs rouAsset -20, leases -15.2
+# 50 over 9 years is 5.5556, so 5.6 is used up. The payment is 50 x 0.08 / (1 - 1 / 1.08^9) = 4 / 0.499751 = 8.0040, so 8, of which 4 is interest
+finance-lease: value 50, life 9, rate 0.08, tax 0.2
+  0  0  50 | bs rouAsset 50, leases 50
+  -7.68  -6.08  -11.68 | is amortization 5.6, interestExpense 4, taxCurrent -1.92 | cf da 5.6, debtRepaid -4 | bs rouAsset -5.6, leases -4
 sale-leaseback: book 60, gain 40, rent 40, tax 0.25
   30  90  70 | is otherIncome 40, taxCurrent 10 | cf gains -40, saleProceeds 100 | bs ppe -60, rouAsset 40, leases 40
 sale-leaseback: book 40, gain 60, rent 30, tax 0.4

@@ -46,7 +46,7 @@ export const lesson: Lesson = {
         type: 'table', title: 'Harlow Foods, last year', head: ['$ in millions', ''], totals: [2, 4, 6, 8, 10],
         rows: [['Revenue', last.revenue], ['Cost of goods sold', -last.cogs], ['Gross profit', last.grossProfit], ['SG&A', -last.sga], ['EBITDA', last.ebitda], ['Depreciation', -last.depreciation], ['EBIT', last.ebit], ['Interest', -last.interestExpense], ['Pre-tax income', last.preTax], ['Tax', -last.taxCurrent], ['Net income', last.netIncome]],
       },
-      after: '[[SG&A]] is the cost of running the company: offices, ads, salaries. [[EBITDA]] is earnings before interest, taxes, depreciation and amortization. The name is the definition: it is the profit before those four come off.\n\n> note: Real companies often fold depreciation into the cost lines above. Then you find it on the cash flow statement.',
+      after: '[[SG&A]] is the cost of running the company: offices, ads, salaries. [[EBITDA]] is earnings before interest, taxes, depreciation and amortization. The name is the definition: it is the profit before those four come off.\n\n> note: Real companies often fold depreciation into the cost lines above. Then you find it on the cash flow statement. For years that begin after December 15, 2026, US public companies also have to say in a note how much of it sits in each cost line.',
     },
     ask({
       kind: 'choice', fixed: true, seconds: 30,

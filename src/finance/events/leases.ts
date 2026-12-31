@@ -1,16 +1,22 @@
 /** Leases: the right to use something, on one side, and the rent promised for it on the other. */
 import { $, A, a, by, cr, dr, event, money, pct, rate, TAX, years, type EventKind, type Values } from './kit';
-import { BELOW_EBIT } from './words';
+import { BELOW_EBIT, written } from './words';
 
 const group = 'Leases';
 
-/** What a string of equal yearly payments is worth today, the first one a year from now. */
-const today = (v: Values): number => (v.rent * (1 - (1 + v.rate) ** -v.years)) / v.rate;
-const paidDown = (v: Values): number => v.rent - v.rate * today(v);
+/**
+ * Lease payments never come out even, so these books are kept in the amounts that the page prints. A lease worth $58.34477m goes on at $58.3m, and
+ * everything after that is worked out from $58.3m. Whoever starts from the numbers in the question lands on ours, and the sums in the answer are true as printed.
+ */
+const today = (v: Values): number => written((v.rent * (1 - (1 + v.rate) ** -v.years)) / v.rate);
+const interest = (v: Values): number => written(v.rate * today(v));
+const paidDown = (v: Values): number => written(v.rent - interest(v));
 
 /** The level yearly payment on a finance lease worth `value` today, and how much of the first one comes off what is owed. */
-const payment = (v: Values): number => (v.value * v.rate) / (1 - (1 + v.rate) ** -v.life);
-const firstOff = (v: Values): number => payment(v) - v.value * v.rate;
+const payment = (v: Values): number => written((v.value * v.rate) / (1 - (1 + v.rate) ** -v.life));
+const firstOff = (v: Values): number => written(payment(v) - v.value * v.rate);
+/** A year's share of the right to use it. */
+const usedUp = (v: Values): number => written(v.value / v.life);
 
 export const LEASES: EventKind[] = [
   event({
@@ -39,12 +45,12 @@ export const LEASES: EventKind[] = [
         entry: (v) => ({ postings: [dr('sga', v.rent), cr('cash', v.rent), dr('leases', paidDown(v), 'none'), cr('rouAsset', paidDown(v), 'none')], tax: v.tax }),
         why: (v) => ({
           'is.sga': `An operating lease is charged as plain rent, the same ${$(v.rent)} every year.`,
-          'bs.leases': `The rent covers ${$(v.rate * today(v))} of interest on the lease. The other ${$(paidDown(v))} brings down what is owed.`,
+          'bs.leases': `The rent covers ${$(interest(v))} of interest on the lease. The other ${$(paidDown(v))} brings down what is owed.`,
           'bs.rouAsset': `The right to use the warehouse is a year shorter. It comes down by the same ${$(paidDown(v))}, so the yearly cost stays level.`,
         }),
         say: (v, c) => `The whole ${$(v.rent)} is rent, so EBITDA is down ${$(v.rent)} and net income is ${by(c.ni)}. It is paid in cash, so there is nothing to add back, and cash is ${by(c.cash)}. On the balance sheet, the lease liability and the right-of-use asset both fall by ${$(paidDown(v))}, which is the rent less the interest built into it. Because the rent is already inside EBITDA, I leave this liability out of enterprise value when I use an EBITDA multiple.`,
         slips: (v) => [
-          { line: 'bs.leases', value: -v.rent, note: `${$(v.rate * today(v))} of the rent is interest, so only ${$(paidDown(v))} comes off the liability.` },
+          { line: 'bs.leases', value: -v.rent, note: `${$(interest(v))} of the rent is interest, so only ${$(paidDown(v))} comes off the liability.` },
           { line: 'cf.debtRepaid', value: -paidDown(v), note: 'That is how a finance lease works. Rent on an operating lease stays under operations.' },
         ],
         still: () => ({ 'is.interestExpense': 'An operating lease shows one rent cost. The interest inside it is not split out.', 'is.amortization': 'That line is for finance leases. An operating lease shows one rent cost.', 'cf.debtRepaid': 'Rent on an operating lease is all under operations.' }),
@@ -76,24 +82,24 @@ export const LEASES: EventKind[] = [
         ask: (v) => `${A(v.life)}-year finance lease went on the books at ${$(v.value)}. The company pays ${$(payment(v))} at the end of every year. In the first year ${$(v.value * v.rate)} of that is interest, and ${$(firstOff(v))} comes off what it owes. The tax return follows the books, at ${pct(v.tax)}. What does the year do to the three statements?`,
         entry: (v) => ({
           postings: [
-            dr('amortization', v.value / v.life), cr('rouAsset', v.value / v.life, 'da'),
+            dr('amortization', usedUp(v)), cr('rouAsset', usedUp(v), 'da'),
             dr('interestExpense', v.value * v.rate), dr('leases', firstOff(v), 'debtRepaid'), cr('cash', payment(v)),
           ],
           tax: v.tax,
         }),
         why: (v) => ({
-          'is.amortization': `The ${$(v.value)} right is used up evenly over ${v.life} years: ${$(v.value / v.life)} a year.`,
+          'is.amortization': `The ${$(v.value)} right is used up evenly over ${v.life} years: ${$(usedUp(v))} a year.`,
           'is.interestExpense': `${$(v.value * v.rate)} of the payment is interest on what the company owes.`,
-          'cf.da': `Using up the right to the machine takes no cash, so ${$(v.value / v.life)} goes back.`,
+          'cf.da': `Using up the right to the machine takes no cash, so ${$(usedUp(v))} goes back.`,
           'cf.debtRepaid': `The ${$(firstOff(v))} that pays down the lease is financing, as it would be on a loan.`,
-          'bs.rouAsset': `One year of ${v.life} is used up, which is ${$(v.value / v.life)}.`,
+          'bs.rouAsset': `One year of ${v.life} is used up, which is ${$(usedUp(v))}.`,
           'bs.leases': `The part of the payment that is not interest, ${$(firstOff(v))}, brings down what is owed. That part is smallest in the first year, so the liability falls more slowly than the asset at first.`,
         }),
-        say: (v, c) => `A finance lease works like a loan on something you use up. The income statement shows ${$(v.value / v.life)} of amortization and ${$(v.value * v.rate)} of interest, so EBITDA does not move and net income is ${by(c.ni)}. I add back the amortization, and the ${$(firstOff(v))} that pays down the lease goes under financing, so cash is ${by(c.cash)}. On the balance sheet, the right-of-use asset is down ${$(v.value / v.life)} and the lease liability ${$(firstOff(v))}, because interest is highest early on. An operating lease would have put it all in rent, which comes off EBITDA.`,
+        say: (v, c) => `A finance lease works like a loan on something you use up. The income statement shows ${$(usedUp(v))} of amortization and ${$(v.value * v.rate)} of interest, so EBITDA does not move and net income is ${by(c.ni)}. I add back the amortization, and the ${$(firstOff(v))} that pays down the lease goes under financing, so cash is ${by(c.cash)}. On the balance sheet, the right-of-use asset is down ${$(usedUp(v))} and the lease liability ${$(firstOff(v))}, because interest is highest early on. An operating lease would have put it all in rent, which comes off EBITDA.`,
         slips: (v) => [
           { line: 'is.sga', value: payment(v), note: 'That is how an operating lease works, as one rent cost. A finance lease splits into amortization and interest.' },
           { line: 'cf.debtRepaid', value: -payment(v), note: `The ${$(v.value * v.rate)} of interest already went through net income. Only ${$(firstOff(v))} pays down the lease.` },
-          { line: 'bs.leases', value: -v.value / v.life, note: `That is what comes off the asset. The liability falls by the payment less the interest, which is ${$(firstOff(v))}.` },
+          { line: 'bs.leases', value: -usedUp(v), note: `That is what comes off the asset. The liability falls by the payment less the interest, which is ${$(firstOff(v))}.` },
         ],
         still: () => ({ 'is.depreciation': 'The company does not own the machine. What it uses up is the right to use it, and that is amortization.', 'cf.capex': 'The payments cover interest and what is owed on the lease, so none of the cash is capital spending.', 'is.sga': 'A finance lease has no rent line. Its cost is amortization and interest.', 'is.ebitda': 'Amortization and interest both come off below EBITDA.' }),
       },

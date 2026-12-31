@@ -3,13 +3,17 @@
  * An event writes its own reasons where the reason is the lesson. Everything else (totals, cash, net income on its way through) comes from here.
  */
 import { a, cap, list, say } from '~/core/fmt';
+import { roundTo } from '~/core/num';
 import type { Rich } from '~/core/exercise';
 import { lineInfo, LINES, partsOf, type Line, type LineInfo } from '../accounts';
 
 export type Moves = Record<Line, number>;
 
+const places = (x: number): number => (Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 2 : Math.abs(x) < 1 ? 3 : 1);
 /** "$7.5m", "-$4m". Amounts that come out even keep a second decimal ("$2.25m"), so the sums on the page add up, and small ones a third ("$0.025m"). */
-export const $ = (x: number): string => say(x, 'usdm', Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 2 : Math.abs(x) < 1 ? 3 : 1);
+export const $ = (x: number): string => say(x, 'usdm', places(x));
+/** The amount exactly as `$` writes it: 58.34477 is 58.3, and 2.25 stays 2.25. */
+export const written = (x: number): number => roundTo(x, places(x));
 export const pct = (x: number): string => say(x, 'pct', Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6 ? 1 : 2);
 export { a };
 export const A = (x: string | number): string => cap(a(x));
