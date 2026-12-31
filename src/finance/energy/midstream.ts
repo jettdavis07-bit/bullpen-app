@@ -9,25 +9,27 @@ import { DAYS, notBelow, positive, share, usd, whole } from './units';
 
 // ------------------------------------------------------------------------------------------------ fees
 
+/** What goes through the pipe. Barrels unless you say. */
+export type Moved = 'barrels' | 'mcf';
 /** A pipe that charges the same for every barrel or mcf, and what losing volume does. */
-export function feeLine({ daily, fee, change = 0 }: { /** Barrels or mcf a day. */ daily: number; /** Dollars for each. */ fee: number; /** In volume, as a fraction. */ change?: number }): { revenue: number; after: number; moved: number; steps: Working[] } {
+export function feeLine({ daily, fee, change = 0, unit = 'barrels' }: { /** Barrels or mcf a day. */ daily: number; /** Dollars for each. */ fee: number; /** In volume, as a fraction. */ change?: number; unit?: Moved }): { revenue: number; after: number; moved: number; steps: Working[] } {
   positive('This needs a volume and a fee above zero.', daily, fee);
   need(Number.isFinite(change) && change >= -1, 'Volume cannot fall by more than all of it.');
   const revenue = (daily * fee * DAYS) / 1e6, after = revenue * (1 + change), moved = after - revenue;
   return { revenue, after, moved, steps: [
-    work('Fees in a year', revenue, 'usdm', `It moves ${whole(daily)} a day and charges ${ps(fee)} for each. The price of what is inside the pipe does not come into it.`, `${num(daily / 1e6, 6)} * ${DAYS} * ${num(fee)} = ${$(revenue)}`),
+    work('Fees in a year', revenue, 'usdm', `It moves ${whole(daily)} ${unit} a day and charges ${ps(fee)} for each. The price of what is inside the pipe does not come into it.`, `${num(daily / 1e6, 6)} * ${DAYS} * ${num(fee)} = ${$(revenue)}`),
     ...(change ? [work('Change in fees', moved, 'usdm', `Volume ${change < 0 ? 'falls' : 'rises'} ${pct(Math.abs(change))}, and the fees go with it. Most costs stay, so nearly all of this reaches EBITDA.`, `${$(revenue)} * ${change < 0 ? `(-${pct(-change)})` : pct(change)} = ${$(moved)}`)] : []),
   ] };
 }
 
-export interface Commitment { promised: number; shipped: number; /** Dollars for each barrel or mcf. */ fee: number }
+export interface Commitment { promised: number; shipped: number; /** Dollars for each barrel or mcf. */ fee: number; unit?: Moved }
 /** A minimum volume commitment: the customer pays for what it promised, whether or not it shows up. Take-or-pay on a pipe works the same way. */
-export function promisedVolume({ promised, shipped, fee }: Commitment): { fees: number; shortfall: number; total: number; steps: Working[] } {
+export function promisedVolume({ promised, shipped, fee, unit = 'barrels' }: Commitment): { fees: number; shortfall: number; total: number; steps: Working[] } {
   notBelow('Volumes and the fee are zero or more.', promised, shipped, fee);
   const fees = shipped * fee, missing = Math.max(0, promised - shipped), shortfall = missing * fee, total = fees + shortfall;
   return { fees, shortfall, total, steps: [
-    work('Fees on what it shipped', fees, 'usd', `The customer sent ${whole(shipped)} a day.`, `${whole(shipped)} * ${ps(fee)} = ${usd(fees)}`),
-    work('Paid for what it did not ship', shortfall, 'usd', missing > 0 ? `It promised ${whole(promised)} a day, so it owes the fee on the other ${whole(missing)} as well. Some contracts settle this every month and others once a year.` : 'It sent at least what it promised, so there is nothing to make up.', missing > 0 ? `(${whole(promised)} - ${whole(shipped)}) * ${ps(fee)} = ${usd(shortfall)}` : undefined),
+    work('Fees on what it shipped', fees, 'usd', `The customer sent ${whole(shipped)} ${unit} a day.`, `${whole(shipped)} * ${ps(fee)} = ${usd(fees)}`),
+    work('Paid for what it did not ship', shortfall, 'usd', missing > 0 ? `It promised ${whole(promised)} ${unit} a day, so it owes the fee on the other ${whole(missing)} as well. Some contracts settle this every month and others once a year.` : 'It sent at least what it promised, so there is nothing to make up.', missing > 0 ? `(${whole(promised)} - ${whole(shipped)}) * ${ps(fee)} = ${usd(shortfall)}` : undefined),
     work('Paid in all, each day', total, 'usd', missing > 0 ? 'Add the two. This is what the pipe can count on as long as the customer can pay.' : shipped === promised ? 'This is what the pipe can count on as long as the customer can pay.' : promised > 0 ? `The pipe can count on ${usd(promised * fee)} of this, for the volume that was promised. The rest comes only on days when the customer sends more.` : 'Nothing was promised, so the pipe can count on none of it.', missing > 0 ? `${usd(fees)} + ${usd(shortfall)} = ${usd(total)}` : undefined),
   ] };
 }
@@ -88,7 +90,7 @@ export function cashToOwners({ ebitda, interest, upkeep, ahead = 0, paidOut, pro
   notBelow('Interest, upkeep, projects and debt are zero or more.', interest, upkeep, ahead, projects, debt ?? 0);
   const distributable = ebitda - interest - upkeep - ahead, coverage = distributable / paidOut, retained = distributable - paidOut, toRaise = Math.max(0, projects - retained), leverage = debt === undefined ? null : debt / ebitda;
   return { distributable, coverage, retained, toRaise, leverage, table: { type: 'table', unit: 'usdm', rows: [['EBITDA', ebitda], ['Interest', -interest], ['Upkeep', -upkeep], ...(ahead ? [['Paid ahead of the owners', -ahead] as [string, number]] : []), ['Distributable cash flow', distributable], ['Paid out', -paidOut], ['Kept', retained]], totals: [ahead ? 4 : 3, ahead ? 6 : 5] }, steps: [
-    work('Distributable cash flow', distributable, 'usdm', 'Start from EBITDA and take off interest and the spending that keeps the pipes running. New projects are not in here, and that is worth saying out loud.', `${plus([ebitda, -interest, -upkeep, ...(ahead ? [-ahead] : [])])} = ${$(distributable)}`),
+    work('Distributable cash flow', distributable, 'usdm', `Start from EBITDA and take off ${ahead ? 'interest, the spending that keeps the pipes running, and what is paid ahead of the owners' : 'interest and the spending that keeps the pipes running'}. New projects are not in here, and that is worth saying out loud.`, `${plus([ebitda, -interest, -upkeep, ...(ahead ? [-ahead] : [])])} = ${$(distributable)}`),
     work('Coverage', coverage, 'x', coverage > 1 ? `The payout is covered ${times(coverage)}. This cash can fall ${about(1 - 1 / coverage)}, or EBITDA ${about(retained / ebitda)}, before it is not.` : coverage === 1 ? 'The payout is covered exactly, so any bad news means that it is not.' : 'The company pays out more than it brings in. It has to borrow the difference or use up cash, and a cut usually comes next.', `${$(distributable)} / ${$(paidOut)} = ${times(coverage)}`),
     work(retained >= 0 ? 'Kept in the company' : 'Paid out beyond what came in', Math.abs(retained), 'usdm', retained > 0 ? `This is ${about(retained / ebitda)} of EBITDA, and it can pay for projects or debt.` : retained === 0 ? 'The payout takes all of it, so nothing is left for projects or debt.' : 'This has to come from lenders or from cash on hand.', retained >= 0 ? `${plus([distributable, -paidOut])} = ${$(retained)}` : `${plus([paidOut, -distributable])} = ${$(-retained)}`),
     ...(projects ? [work('Still to raise', toRaise, 'usdm', retained < 0 ? 'The payout already takes more than came in. That gap and the new projects both need new debt, new shares or cash on hand.' : retained === 0 ? 'It keeps nothing, so new debt or new shares pay for all of the new projects.' : toRaise > 0 ? 'What it keeps does not pay for the new projects, so the rest comes from new debt or new shares.' : 'What it keeps pays for the new projects.', toRaise > 0 && retained ? `${plus([projects, -retained])} = ${$(toRaise)}` : undefined)] : []),

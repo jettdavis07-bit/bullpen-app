@@ -141,11 +141,11 @@ export function netback({ benchmark, discount = 0, royalty, tax, running, moving
   notBelow('Costs are zero or more.', running, moving);
   need(royalty >= 0 && royalty < 1 && tax >= 0 && tax < 1, 'Royalty and tax are shares between 0% and 100%.');
   const wellhead = benchmark - discount, owner = wellhead * royalty, kept = wellhead - owner, taxed = kept * tax, left = kept - taxed - running - moving, perNet = left / (1 - royalty), runningPerNet = running / (1 - royalty), breakeven = (running + moving) / ((1 - royalty) * (1 - tax)) + discount;
-  return { netback: left, perNet, runningPerNet, breakeven, table: perUnit(['', 'For each barrel'], [['Benchmark price', benchmark], ...(discount ? [['Local discount', -discount] as [string, number]] : []), ['Royalty', -owner], ['Production tax', -taxed], ['Running the well', -running], ...(moving ? [['Gathering and transport', -moving] as [string, number]] : []), ['Netback', left]], [discount || moving ? (discount && moving ? 6 : 5) : 4]), steps: [
+  return { netback: left, perNet, runningPerNet, breakeven, table: perUnit(['', 'For each barrel'], [['Benchmark price', benchmark], ...(discount ? [[discount > 0 ? 'Local discount' : 'Local premium', -discount] as [string, number]] : []), ['Royalty', -owner], ['Production tax', -taxed], ['Running the well', -running], ...(moving ? [['Gathering and transport', -moving] as [string, number]] : []), ['Netback', left]], [discount || moving ? (discount && moving ? 6 : 5) : 4]), steps: [
     work('Price at the well', wellhead, 'ps', discount > 0 ? 'Start from the benchmark and take off what the local buyer takes off for quality and distance.' : discount < 0 ? 'Start from the benchmark and add what the local buyer pays on top.' : 'The well gets the benchmark price.', discount ? `${plus([benchmark, -discount], ps)} = ${ps(wellhead)}` : undefined),
     work('After royalty', kept, 'ps', `The mineral owner takes ${pct(royalty)} of the sale and pays none of the costs.`, `${ps(wellhead)} * (1 - ${pct(royalty)}) = ${ps(kept)}`),
     work('After production tax', kept - taxed, 'ps', `The state takes ${pct(tax)} of the company’s own sales, whether or not the well makes money.`, `${ps(kept)} * (1 - ${pct(tax)}) = ${ps(kept - taxed)}`),
-    work('Netback', left, 'ps', `Take off the cost of running the well${moving ? ' and moving what it makes' : ''}. ${left > 0 ? 'This is the cash one barrel leaves before drilling, head office and interest.' : 'The well loses money on every barrel at this price.'}`, `${plus([kept - taxed, -running, ...(moving ? [-moving] : [])], ps)} = ${ps(left)}`),
+    work('Netback', left, 'ps', `Take off the cost of running the well${moving ? ' and moving what it makes' : ''}. ${Math.abs(left) < 0.005 ? 'Each barrel covers that and leaves nothing.' : left > 0 ? 'This is the cash one barrel leaves before drilling, head office and interest.' : 'The well loses money on every barrel at this price.'}`, `${plus([kept - taxed, -running, ...(moving ? [-moving] : [])], ps)} = ${ps(left)}`),
     work('For each barrel the company owns', perNet, 'ps', `The company pays all of the costs and owns ${pct(1 - royalty)} of the barrels. Its ${ps(running)} of running cost is ${ps(runningPerNet)} for each barrel it owns, so check which kind of barrel a cost is quoted on.`, `${ps(left)} / (1 - ${pct(royalty)}) = ${ps(perNet)}`),
   ] };
 }
@@ -171,7 +171,7 @@ export function standStill({ production, decline, perFlowing, ebitdax: x }: Upke
   share('Decline is a share between 0% and 100%.', decline);
   const lost = production * decline, capital = (lost * perFlowing) / 1e6, left = x === undefined ? null : x - capital, part = x ? capital / x : null;
   return { lost, capital, left, part, steps: [
-    work('Production lost in a year', lost, 'int', 'This much is gone in a year if no new well is drilled.', `${whole(production)} * ${pct(decline)} = ${whole(lost)}`),
+    work('Production lost in a year', lost, 'int', `After a year without new wells the company makes ${whole(lost)} boe a day less.`, `${whole(production)} * ${pct(decline)} = ${whole(lost)}`),
     work('Cost of standing still', capital, 'usdm', `Buying each of them back with new wells costs ${usd(perFlowing)}.`, `${num(lost / 1e6, 6)} * ${num(perFlowing)} = ${$(capital)}`),
     ...(left !== null ? [work('Left after standing still', left, 'usdm', Math.abs(left) < 0.05 ? 'Standing still takes everything the company earns, so nothing is left for interest, tax or shareholders.' : left > 0 ? `That takes ${about(part!)} of EBITDAX. What is left pays interest, tax and shareholders, or drills for growth.` : 'Standing still costs more than the company earns, so it shrinks or borrows.', `${plus([x!, -capital])} = ${$(left)}`)] : []),
   ] };
@@ -209,12 +209,13 @@ export function energyComps(peers: readonly EnergyPeer[]): { rows: { name: strin
 export function valueAt(target: Omit<EnergyPeer, 'equity' | 'price' | 'freeCash' | 'nav' | 'name'> & { shares: number }, median: Record<MeasureId, number | null>): { rows: { label: string; ev: number; perShare: number }[]; steps: Working[] } {
   positive('This needs a share count above zero.', target.shares);
   const rows = ([['evEbitdax', 'On EBITDAX', target.ebitdax, 1], ['evFlowing', 'On flowing barrels', target.production, 1e-6], ['evProved', 'On proved reserves', target.proved, 1]] as const).flatMap(([id, label, amount, scale]) => { const m = median[id]; return m === null ? [] : [{ id, label, m, amount, ev: m * amount * scale, perShare: (m * amount * scale - target.netDebt) / target.shares }]; });
+  const owes = target.netDebt, less = (write: (x: number) => string): string => (owes ? ` ${owes > 0 ? '-' : '+'} ${write(Math.abs(owes))}` : ''), then = owes > 0 ? 'Take off net debt and divide by the shares.' : owes < 0 ? 'It has more cash than debt, so add the difference and divide by the shares.' : 'It has no net debt, so divide by the shares.';
   const says: Record<'evEbitdax' | 'evFlowing' | 'evProved', (r: (typeof rows)[number]) => [string, string]> = {
-    evEbitdax: (r) => [`The group trades at ${a(times(r.m))} multiple of EBITDAX.`, `(${times(r.m).replace('x', '')} * ${$(r.amount)} - ${$(target.netDebt)}) / ${num(target.shares)}m = ${ps(r.perShare)}`],
-    evFlowing: (r) => [`The group trades at ${usd(r.m)} for each boe a day, and the target makes ${whole(r.amount)}.`, `(${num(r.m)} * ${num(r.amount / 1e6, 6)} - ${num(target.netDebt)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
-    evProved: (r) => [`The group trades at ${ps(r.m)} for each proved boe, and the target has ${mm(r.amount)}.`, `(${ps(r.m)} * ${num(r.amount)} - ${num(target.netDebt)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
+    evEbitdax: (r) => [`The group trades at ${a(times(r.m))} multiple of EBITDAX.`, `(${times(r.m).replace('x', '')} * ${$(r.amount)}${less($)}) / ${num(target.shares)}m = ${ps(r.perShare)}`],
+    evFlowing: (r) => [`The group trades at ${usd(r.m)} for each boe a day, and the target makes ${whole(r.amount)}.`, `(${num(r.m)} * ${num(r.amount / 1e6, 6)}${less(num)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
+    evProved: (r) => [`The group trades at ${ps(r.m)} for each proved boe, and the target has ${mm(r.amount)}.`, `(${ps(r.m)} * ${num(r.amount)}${less(num)}) / ${num(target.shares)} = ${ps(r.perShare)}`],
   };
-  return { rows: rows.map(({ label, ev, perShare }) => ({ label, ev, perShare })), steps: rows.map((r) => { const [words, math] = says[r.id](r); return work(r.label, r.perShare, 'ps', `${words} Take off net debt and divide by the shares.`, math); }) };
+  return { rows: rows.map(({ label, ev, perShare }) => ({ label, ev, perShare })), steps: rows.map((r) => { const [words, math] = says[r.id](r); return work(r.label, r.perShare, 'ps', `${words} ${then}`, math); }) };
 }
 
 /** Made-up producers with plausible numbers, for practice. Cinder Mesa Energy is the one with a full NAV in nav.ts. */

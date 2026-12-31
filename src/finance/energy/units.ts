@@ -3,7 +3,7 @@
  * Volumes are barrels, mcf and boe as they are, and reserves are in millions of boe. Prices and costs for one barrel are plain dollars. Every other amount of money is in millions.
  */
 import type { Block } from '~/core/exercise';
-import { fmt, say } from '~/core/fmt';
+import { fmt, ordinal, say } from '~/core/fmt';
 import { allFinite, need, num } from '../tvm';
 
 /** Show this next to any of the made-up wells, producers, plants and prices in this folder. */
@@ -31,6 +31,9 @@ export const years = counted('year');
 export const months = counted('month');
 /** "1 well", "1,200 wells". */
 export const wells = (x: number): string => { const n = whole(x); return `${n} well${n === '1' ? '' : 's'}`; };
+
+/** "first", "second", and from eleven on "11th". */
+export const nth = (n: number): string => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? ordinal(n);
 
 export const positive = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x > 0), words);
 export const notBelow = (words: string, ...xs: readonly number[]): void => need(allFinite(...xs) && xs.every((x) => x >= 0), words);

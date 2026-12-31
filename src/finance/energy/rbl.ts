@@ -31,7 +31,7 @@ export function borrowingBase({ classes, advance = ADVANCE, cap = NOT_FLOWING_MA
   return { rows, wanted, counted, capped, base, table: { type: 'table', head: ['', 'At bank prices', 'Counts for', 'Counted'], rows: [...rows.map((r) => [r.category.short, $(r.value), pct(r.keep), $(r.counted)]), ...(capped ? [['Over the cap', '', '', $(counted - wanted)]] : []), ['Total', $(sum(rows.map((r) => r.value))), '', $(counted)], ['Borrowing base', '', pct(advance), $(base)]], totals: [rows.length + (capped ? 1 : 0), rows.length + (capped ? 2 : 1)] }, steps: [
     ...(others ? [work('Counted after haircuts', wanted, 'usdm', 'The bank values each class at its own low price and counts less of the ones that are further from flowing.', `${plus(rows.map((r) => r.counted))} = ${$(wanted)}`)] : []),
     ...(capped ? [work('After the cap', counted, 'usdm', `Wells that are not flowing can be at most ${pct(cap)} of the total. The flowing wells are worth ${$(flowing)}, so that is the other ${pct(1 - cap)}.`, `${$(flowing)} / (1 - ${pct(cap)}) = ${$(counted)}`)] : []),
-    work('Borrowing base', base, 'usdm', `The bank lends ${pct(advance)} of ${others ? 'that' : 'what the flowing wells are worth at its prices'}, so it is covered even if the wells disappoint.`, `${$(counted)} * ${pct(advance)} = ${$(base)}`),
+    work('Borrowing base', base, 'usdm', !flowing ? 'No flowing wells stand behind this loan, so the bank lends nothing.' : `The bank ${others ? `lends ${pct(advance)} of that` : rows[0].keep < 1 ? `counts ${pct(rows[0].keep)} of what the flowing wells are worth at its prices and lends ${pct(advance)} of that` : `lends ${pct(advance)} of what the flowing wells are worth at its prices`}, so it is covered even if the wells disappoint.`, `${$(counted)} * ${pct(advance)} = ${$(base)}`),
   ] };
 }
 
@@ -62,7 +62,7 @@ export function redetermine({ groups, spring, fall, cut = PRICE_CUT, advance, ca
   return { before, after, change, line, steps: [
     { ...work('Base in spring', before.base, 'usdm', `Futures are at ${ps(spring)}. The bank uses ${ps(spring * (1 - cut))}, which is ${pct(cut)} lower.`, `${$(before.counted)} * ${pct(advance ?? ADVANCE)} = ${$(before.base)}`), show: before.table },
     { ...work('Base in fall', after.base, 'usdm', `Futures are at ${ps(fall)}, so the bank uses ${ps(fall * (1 - cut))} for the same wells.`, `${$(after.counted)} * ${pct(advance ?? ADVANCE)} = ${$(after.base)}`), show: after.table },
-    work('Change in the base', change, 'pct', price === 0 ? 'The price is the same, so the base is too.' : `The price ${price < 0 ? 'fell' : 'rose'} ${about(Math.abs(price))} and the base ${change < 0 ? 'fell' : 'rose'} ${about(Math.abs(change))}. Costs do not move with the price, so what the wells leave moves more.`, `${$(after.base)} / ${$(before.base)} - 1 = ${about(change)}`),
+    work('Change in the base', change, 'pct', price === 0 ? 'The price is the same, so the base is too.' : `The price ${price < 0 ? 'fell' : 'rose'} ${about(Math.abs(price))} and the base ${change < 0 ? 'fell' : 'rose'} ${about(Math.abs(change))}. ${Math.abs(change - price) < 1e-9 ? 'There are no costs here, so the base moves exactly with the price.' : 'Costs do not move with the price, so what the wells leave moves more.'}`, `${$(after.base)} / ${$(before.base)} - 1 = ${about(change)}`),
     ...line.steps,
   ] };
 }
@@ -91,7 +91,8 @@ export function cures({ short, advance = ADVANCE, cutPerDollar = 0.5, over = 6 }
 export function sellWells({ price, cut }: { price: number; /** What the bank takes off the base for them. */ cut: number }): { closes: number; steps: Working[] } {
   notBelow('The price and the cut in the base are zero or more.', price, cut);
   const closes = price - cut;
-  return { closes, steps: [work('Closes the gap by', closes, 'usdm', `The ${$(price)} pays down the loan, and the base falls by ${$(cut)} because those wells are gone.${closes <= 0 ? ' The sale does not help the loan at all.' : ''}`, `${plus([price, -cut])} = ${$(closes)}`)] };
+  return { closes, steps: [closes < -1e-9 ? work('Widens the gap by', -closes, 'usdm', `The ${$(price)} pays down the loan, but the base falls by ${$(cut)} because those wells are gone. That is more than the sale brings in, so the company ends up further over its line.`, `${plus([cut, -price])} = ${$(-closes)}`)
+    : work('Closes the gap by', closes, 'usdm', `The ${$(price)} pays down the loan, and the base falls by ${$(cut)} because those wells are gone.${closes < 1e-9 ? ' The sale does not help the loan at all.' : ''}`, `${plus([price, -cut])} = ${$(closes)}`)] };
 }
 
 /** The promise about debt that most producers’ loans have in them, and how far it is from being broken. */

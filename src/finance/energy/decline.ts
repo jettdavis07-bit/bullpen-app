@@ -148,9 +148,9 @@ export function afterDrillingStops({ curve, years, watch = 3 }: { curve: Curve; 
   need(Number.isInteger(years) && years > 0 && years <= 40 && Number.isInteger(watch) && watch > 0 && watch <= 40, 'Give whole years of drilling and of watching, from 1 to 40.');
   const output = (later: number): number => sum(Array.from({ length: years * 12 }, (_, k) => rateAt(curve, (k + 0.5) / 12 + later))), start = output(0);
   const left = Array.from({ length: watch }, (_, i) => output(i + 1) / start), lost = left.map((x, i) => 1 - x / (i ? left[i - 1] : 1));
-  // On a curve that never eases, an old well falls as fast as a new one.
-  const eases = curve.b > 0 && switchTime(curve) !== 0;
-  return { left, lost, steps: left.map((x, i) => work(`After ${span(i + 1)}`, x, 'pct', i ? `Another ${pct(lost[i])} of what was left is gone.${eases ? ' The wells still flowing are older, and older wells fall more gently.' : ''}` : `The wells already flowing keep going, and ${pct(lost[i])} of the output is gone. ${eases ? 'The youngest wells lose the most, because they fall fastest.' : 'On this curve every well loses the same share each year, young or old.'}`)) };
+  // Once the youngest wells have reached the final decline, an old well falls as fast as a new one. On a curve that never eases that is so from the start.
+  const s = switchTime(curve), settled = (year: number): boolean => curve.b === 0 || curve.decline === 0 || (s !== null && year + 0.5 / 12 >= s);
+  return { left, lost, steps: left.map((x, i) => work(`After ${span(i + 1)}`, x, 'pct', i ? `Another ${pct(lost[i])} of what was left is gone.${!settled(i) ? ' The wells still flowing are older, and older wells fall more gently.' : settled(i - 1) ? '' : ' Every well has reached its final decline, so from here they all lose the same share each year.'}` : `The wells already flowing keep going, and ${pct(lost[i])} of the output is gone. ${!settled(0) ? 'The youngest wells lose the most, because they fall fastest.' : 'On this curve every well loses the same share each year, young or old.'}`)) };
 }
 
 // ------------------------------------------------------------------------------------------------ the working, and a picture

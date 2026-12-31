@@ -153,7 +153,7 @@ describe('what always holds', () => {
     expect(none).toMatchObject({ wells: 0, years: 0 });
     expect(none.steps[1].say).toContain('come for free');
     // A price that leaves nothing for undrilled wells pays for none of them, so there is no line that counts them.
-    const counted = (i: N.Implied) => i.steps.filter((s) => s.label === 'Wells that pays for').map((s) => s.say);
+    const counted = (i: N.Implied) => i.steps.filter((s) => s.label === 'Wells the market pays for').map((s) => s.say);
     expect(counted(none)).toEqual([]); expect(counted(N.impliedByPrice(small, at70))).toEqual(['This NAV puts $78.1m on 30 wells. The market pays 48% of that, which covers the first 13, or 1.3 years of drilling.']);
     expect(counted(full)).toEqual(['This NAV puts $78.1m on all 30 of them, and the market pays the same. It expects about what this NAV does.']); expect(counted(more)).toEqual(['This NAV puts $78.1m on all 30 of them. The market pays more than that, so it expects better wells, more of them, or a higher price.']);
     for (const i of [full, more, none]) wellWritten(i.steps);

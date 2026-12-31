@@ -19,9 +19,9 @@ export function depletion({ book, future = 0, reserves, produced }: DepletionInp
   // Money that is still to be spent is spread over the barrels too, but it cannot be charged before it is on the books.
   const perBoe = (book + future) / reserves, due = perBoe * produced, early = due > book + 1e-9, expense = early ? book : due;
   return { perBoe, expense, left: book - expense, steps: [
-    work('Cost for each barrel', perBoe, 'ps', `Divide the cost still on the books${future ? ', and what is left to spend on wells that are not drilled yet,' : ''} by the barrels in the ground.`, `${future ? `(${$(book)} + ${$(future)})` : $(book)} / ${num(reserves)}m = ${ps(perBoe)}`),
+    work('Cost for each barrel', perBoe, 'ps', `Divide the cost still on the books${future ? ', and what is left to spend on wells that are not drilled yet,' : ''} by the proved barrels.`, `${future ? `(${$(book)} + ${$(future)})` : $(book)} / ${num(reserves)}m = ${ps(perBoe)}`),
     early ? work('Depletion', expense, 'usdm', `At that cost the ${mm(produced)} it pumped would carry ${$(due)}. Only ${$(book)} is on the books so far, and money that has not been spent cannot be charged, so that is all of it.`)
-      : work('Depletion', expense, 'usdm', `It pumped ${mm(produced)}. If the estimate of what is in the ground falls, the same barrels carry more cost, and the expense goes up with no change in cash.`, `${ps(perBoe)} * ${num(produced)}m = ${$(expense)}`),
+      : work('Depletion', expense, 'usdm', `It pumped ${mm(produced)}. If the estimate of the proved barrels falls, each one carries more cost, and the expense goes up with no change in cash.`, `${ps(perBoe)} * ${num(produced)}m = ${$(expense)}`),
   ] };
 }
 
@@ -123,9 +123,9 @@ export function priceEffects({ barrels, change, productionTax, hedged = 0, tax =
   return { preTax, netIncome, income: [['Revenue', sales], ...(hedged ? [['Swaps', back] as [string, number]] : []), ['Production tax', severance], ['Pre-tax income', preTax], ['Income tax', incomeTax], ['Net income', netIncome]], cash: [['Net income', netIncome], ['Change in cash', netIncome]], balance: [['Cash', netIncome], ['Retained earnings', netIncome]], steps: [
     work('Revenue', sales, 'usdm', `It sells ${num(barrels)}m barrels, and each brings in ${ps(Math.abs(change))} ${change < 0 ? 'less' : 'more'}.`, `${num(barrels)} * ${change < 0 ? `(${ps(change)})` : ps(change)} = ${$(sales)}`),
     ...(hedged ? [work('Swaps', back, 'usdm', change < 0 ? `Swaps cover ${pct(hedged)} of the barrels and pay the difference on those.` : `Swaps cover ${pct(hedged)} of the barrels, and the company pays the difference on those.`, `${pct(hedged)} * ${sales > 0 ? `(-${$(sales)})` : $(-sales)} = ${$(back)}`)] : []),
-    work('Production tax', severance, 'usdm', `Production tax is ${pct(productionTax)} of sales, so it ${moves} too${hedged ? '. It is charged on the oil that is sold, and the swaps do not change it' : ''}. Running costs and depletion stay where they are, because the company pumped the same barrels.`, `${pct(productionTax)} * ${sales > 0 ? `(-${$(sales)})` : $(-sales)} = ${$(severance)}`),
+    work('Production tax', severance, 'usdm', !productionTax ? 'There is no production tax here. Running costs and depletion stay where they are, because the company pumped the same barrels.' : `Production tax is ${pct(productionTax)} of sales, so it ${moves} too${hedged ? '. It is charged on the oil that is sold, and the swaps do not change it' : ''}. Running costs and depletion stay where they are, because the company pumped the same barrels.`, productionTax ? `${pct(productionTax)} * ${sales > 0 ? `(-${$(sales)})` : $(-sales)} = ${$(severance)}` : undefined),
     work('Pre-tax income', preTax, 'usdm', 'Add them up.', `${plus([sales, ...(hedged ? [back] : []), severance])} = ${$(preTax)}`),
-    work('Net income', netIncome, 'usdm', `Take ${pct(tax)} off for income tax. Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances.${change < 0 ? ' A lower price can also shrink reserves and bring a write-down, and that comes on top.' : ''}`, `${preTax < 0 ? `(${$(preTax)})` : $(preTax)} * (1 - ${pct(tax)}) = ${$(netIncome)}`),
+    work('Net income', netIncome, 'usdm', `${tax ? `Take ${pct(tax)} off for income tax.` : 'There is no income tax here.'} Nothing here is non-cash, so cash and retained earnings move by the same amount and the sheet balances.${change < 0 ? ' A lower price can also shrink reserves and bring a write-down, and that comes on top.' : ''}`, `${preTax < 0 ? `(${$(preTax)})` : $(preTax)} * (1 - ${pct(tax)}) = ${$(netIncome)}`),
   ] };
 }
 /** A write-down through the three statements. */
@@ -150,7 +150,7 @@ export function dryHoleEffects(cost: number, tax = 0.25): Record<Method, Effects
       work('Change in cash', -cash, 'usdm', 'The well was paid for and the tax bill is lower, so cash falls by the same amount. Nothing is left on the books.'),
     ] },
     full: { income: [['Net income', 0]], cash: [['Deferred tax', saved], ['Drilling', -cost], ['Change in cash', -cash]], balance: [['Cash', -cash], ['Oil and gas properties', cost], ['Deferred tax liability', saved]], steps: [
-      work('Net income', 0, 'usdm', 'Nothing reaches the income statement this year. The cost comes through later, as depletion.'),
+      work('Net income', 0, 'usdm', 'None of it is an expense at once. It comes through bit by bit, as depletion.'),
       work('Change in cash', -cash, 'usdm', `The well cost ${$(cost)}, and the tax return still deducts it this year. The books have not, so the ${$(saved)} saved is deferred tax.`, `-${$(cost)} + ${$(saved)} = -${$(cash)}`),
       work('Oil and gas properties', cost, 'usdm', 'The dry hole sits on the books as if it were an asset. That is the main complaint about full cost.'),
     ] },

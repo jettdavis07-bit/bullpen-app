@@ -175,19 +175,20 @@ export function runWell(w: Well, p: Prices, when: When = {}): WellRun {
   // Sealing the well comes last, so the cash changes direction twice and two rates can fit. The highest one is the well’s return. The other is what the cost of sealing it does to a rate far below zero.
   const each = spent > 0 ? irrReport(v.flows).all.at(-1) ?? null : null, yearly = each === null ? null : effectiveRate(each * 12, 12), life = v.months.length / 12, netEur = all.boe * w.working * (1 - w.royalty);
   const multiple = spent > 0 ? all.cash / spent : null, perDollar = spent > 0 ? v.npv / spent : null;
+  const part = w.working < 1 ? pct(w.working) : '', brought = sum(v.flows), ends = v.months.length === Math.round((w.years ?? 50) * 12);
   const margin: Margin = { sales: perBarrel(all.sales), royalty: perBarrel(all.royalty), taxes: perBarrel(all.taxes), running: perBarrel(all.running), moving: perBarrel(all.moving), netback: perBarrel(all.cash) };
   return {
     ...v, well: w, years, life, eur: all.boe, netEur, oilShare: all.boe ? all.oil / all.boe : 0, cash: all.cash, worth, irr: yearly, payback, multiple, perDollar, margin,
     finding: { gross: all.boe ? (w.cost * 1e6) / all.boe : 0, net: netEur ? (spent * 1e6) / netEur : 0 },
     steps: [
-      work('Barrels over its life', all.boe, 'int', v.months.length ? `The well runs for ${span(life)} and makes ${whole(all.boe)} barrels of oil equivalent. Then it stops paying for itself, or the forecast ends.` : 'At these prices the well never pays for itself, so it is not worth running.'),
-      { ...work('Cash after running costs', all.cash, 'usdm', 'Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. This is what the well brings in over its life.', `${plus([all.sales, -all.royalty, -all.taxes, -all.running, -all.moving])} = ${$(all.cash)}`), show: wellTable(years) },
+      work('Barrels over its life', all.boe, 'int', v.months.length ? `The well runs for ${span(life)} and makes ${whole(all.boe)} barrels of oil equivalent${part ? ', the partners’ part included' : ''}. ${ends ? 'That is where the forecast ends.' : 'After that it no longer covers what it costs to run.'}` : 'At these prices the well does not cover what it costs to run, so it is shut from the first day.'),
+      { ...work('Cash after running costs', all.cash, 'usdm', 'Take royalty, production tax, and the cost of running the well and moving the oil and gas off sales. ' + (part ? `This is the company’s ${part} of what the well brings in over its life.` : 'This is what the well brings in over its life.'), `${plus([all.sales, -all.royalty, -all.taxes, -all.running, -all.moving])} = ${$(all.cash)}`), show: wellTable(years) },
       work('Worth today', worth, 'usdm', `Discount each month at ${pct(rate)} a year.${plug ? w.working < 1 ? ` The company’s ${$(plug)} of the cost of sealing the well at the end is in here too.` : ` The ${$(plug)} it costs to seal the well at the end is in here too.` : ''}`),
       ...(spent > 0 ? [
-        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} ${w.working < 1 ? `the company pays for its ${pct(w.working)} of the well` : 'the well costs'}. ${v.npv > 0 ? 'What is left is what drilling it adds.' : 'It costs more than it brings back.'}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
-        ...(yearly !== null ? [work('IRR', yearly, 'pct', 'At this yearly rate, the cash is worth exactly what the well cost. Shale wells give money back early, so the rate can look huge on a small gain.')] : []),
+        work('Net present value', v.npv, 'usdm', `Take off the ${$(spent)} ${w.working < 1 ? `the company pays for its ${pct(w.working)} of the well` : 'the well costs'}. ${Math.abs(v.npv) < 5e-4 ? `It earns exactly ${pct(rate)} a year and adds nothing.` : v.npv > 0 ? 'What is left is what drilling it adds.' : brought < 0 ? 'It costs more than it brings back.' : `It gives the money back, but not ${pct(rate)} a year on top.`}`, `${plus([worth, -spent])} = ${$(v.npv)}`),
+        ...(yearly !== null ? [work('IRR', yearly, 'pct', `At this yearly rate, the cash is worth exactly what the well cost.${yearly > rate ? ' Shale wells give money back early, so the rate can look huge on a small gain.' : ''}`)] : []),
         ...(payback !== null ? [work('Payback', payback, 'num', `The money is back after ${spell(payback)} of sales.`)] : []),
-        work('For each dollar spent', perDollar!, 'num', v.npv >= 0 ? `Each dollar put into this well adds ${ps(perDollar!)} of value on top of itself.` : `Each dollar put into this well loses ${ps(-perDollar!)} of value.`, `${$(v.npv)} / ${$(spent)} = ${num(perDollar!)}`),
+        work('For each dollar spent', perDollar!, 'num', Math.abs(v.npv) < 5e-4 ? 'A dollar put into this well is worth a dollar, and no more.' : v.npv > 0 ? `Each dollar put into this well adds ${ps(perDollar!)} of value on top of itself.` : `Each dollar put into this well loses ${ps(-perDollar!)} of value.`, `${$(v.npv)} / ${$(spent)} = ${num(perDollar!)}`),
       ] : []),
     ],
   };
@@ -228,11 +229,12 @@ export function breakeven(w: Well, p: Prices, { rate = 0.1, of = w.oil ? 'oil' :
   check(w);
   positive('A breakeven price only makes sense for a well that costs something.', w.cost);
   need(of === 'oil' ? !!w.oil || !!w.processing?.yield : !!w.gas, `This well sells no ${of}.`);
+  need(of === 'gas' || !!w.oil || p.ngl === undefined, 'This well makes no oil and its liquids have a price of their own, so the price of oil does nothing here.');
   const made = volumes(w), monthRate = perMonth(rate), high = of === 'oil' ? 400 : 60;
   const at = (price: number): number => npv(monthRate, flowsOf(w, months(w, { ...p, [of]: price }, 0, made)).flows);
   const price = at(0) >= 0 ? 0 : bisect(at, 0, high), unit = of === 'oil' ? 'bbl' : 'mcf', one = of === 'oil' ? 'a barrel' : 'an mcf';
   return { price, of, steps: price === null ? [work('Highest price tried', high, unit, `Even at ${ps(high)} ${one} this well does not earn ${pct(rate)} a year.`)] : [
-    work('Breakeven price', price, unit, price === 0 ? `The well earns ${pct(rate)} a year even if its ${of} sells for nothing.` : `Try one flat price after another. At ${ps(price)} ${one}, what the well brings in is worth its cost of ${usd(w.cost * 1e6)} at ${pct(rate)}, and nothing more. Above that, drilling it adds value.`),
+    work('Breakeven price', price, unit, price === 0 ? `The well earns ${pct(rate)} a year even if its ${of === 'gas' || w.oil ? `${of} sells` : 'liquids sell'} for nothing.` : `Try one flat price after another. At ${ps(price)} ${one}, what the well brings in is worth its cost of ${usd(w.cost * 1e6)} at ${pct(rate)}, and nothing more. Above that, drilling it adds value.`),
   ] };
 }
 

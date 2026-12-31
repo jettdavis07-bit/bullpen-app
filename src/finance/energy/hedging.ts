@@ -52,7 +52,11 @@ export function settle(h: Hedge, market: number, local = market): { hedge: numbe
   const says = (): string => {
     const at = `The market is at ${ps(market)}.`;
     if (h.kind === 'swap') return market < h.price ? `${at} The swap fixed ${ps(h.price)}, so the other side pays the difference.` : market > h.price ? `${at} The swap fixed ${ps(h.price)}, so the producer pays the difference.` : `${at} That is the fixed price, so nobody pays anything.`;
-    if (h.kind === 'basis') return `The local price is ${ps(Math.abs(local - market))} ${local < market ? 'below' : 'above'} the benchmark, and the hedge fixed that gap at ${ps(Math.abs(h.gap))} ${h.gap < 0 ? 'below' : 'above'}. ${paid > 0 ? 'The other side pays the difference.' : paid < 0 ? 'The producer pays the difference.' : 'Nobody pays anything.'}`;
+    if (h.kind === 'basis') {
+      // Less than half a cent is nothing: it is written as $0.00.
+      const none = (x: number): boolean => Math.abs(x) < 0.005, gap = local - market, side = (x: number): string => `${ps(Math.abs(x))} ${x < 0 ? 'below' : 'above'}`;
+      return `The local price is ${none(gap) ? 'the same as' : side(gap)} the benchmark, and the hedge fixed ${none(h.gap) ? 'the two at the same price' : `${none(gap) ? 'it' : 'that gap'} at ${side(h.gap)}`}. ${none(paid) ? 'Nobody pays anything.' : paid > 0 ? 'The other side pays the difference.' : 'The producer pays the difference.'}`;
+    }
     if (h.kind === 'three-way' && market < h.sold) return `${at} That is below both puts. The floor pays ${ps(h.floor - market)} and the put that was sold costs ${ps(h.sold - market)}, so the hedge pays the ${ps(h.floor - h.sold)} between them and no more.`;
     if (market < h.floor) return `${at} That is below the floor of ${ps(h.floor)}, so the hedge pays the difference.`;
     if (h.kind !== 'put' && market > h.cap) return `${at} That is above the cap of ${ps(h.cap)}, so the producer pays the difference.`;
@@ -81,8 +85,8 @@ export function realizedPrice({ volume, hedged, hedge, market, local = market }:
   const each = payoff(hedge, market, local), sales = volume * local, settled = hedged * each, total = sales + settled, average = total / volume, extra = Math.max(0, hedged - volume), extraMade = extra * each, hedgedShare = hedged / volume, here = local === market ? 'market' : 'local';
   return { sales, settled, total, average, hedgedShare, extra, extraMade, steps: [
     work(`Sales at the ${here} price`, sales, 'usdm', `All ${num(volume)}m barrels are sold at the ${here} price of ${ps(local)}. The hedge is a separate contract and no oil moves under it.`, `${num(volume)} * ${ps(local)} = ${$(sales)}`),
-    work('Paid by the hedge', settled, 'usdm', `${local === market ? '' : hedge.kind === 'basis' ? `The hedge settles on the gap between that and the benchmark, which is at ${ps(market)}. ` : `The hedge settles on the benchmark, which is at ${ps(market)}. `}${local === market ? 'The hedge' : 'It'} covers ${num(hedged)}m barrels and ${each >= 0 ? `pays ${ps(each)}` : `costs ${ps(-each)}`} on each.`, `${num(hedged)} * ${each < 0 ? `(${ps(each)})` : ps(each)} = ${$(settled)}`),
-    work('Average price', average, 'ps', `Divide what came in by the barrels sold. ${about(hedgedShare)} of them ${hedged === 1 ? 'was' : 'were'} hedged.`, `${$(total)} / ${num(volume)}m = ${ps(average)}`),
+    work('Paid by the hedge', settled, 'usdm', !hedged ? 'Nothing was hedged, so nothing is paid.' : `${local === market ? '' : hedge.kind === 'basis' ? `The hedge settles on the gap between that and the benchmark, which is at ${ps(market)}. ` : `The hedge settles on the benchmark, which is at ${ps(market)}. `}${local === market ? 'The hedge' : 'It'} covers ${num(hedged)}m barrels and ${each >= 0 ? `pays ${ps(each)}` : `costs ${ps(-each)}`} on each.`, hedged ? `${num(hedged)} * ${each < 0 ? `(${ps(each)})` : ps(each)} = ${$(settled)}` : undefined),
+    work('Average price', average, 'ps', `Divide what came in by the barrels sold.${hedged ? ` The hedge was for ${about(hedgedShare)} of what it sold.` : ''}`, `${$(total)} / ${num(volume)}m = ${ps(average)}`),
     ...(extra > 1e-12 ? [work(extraMade < 0 ? 'Lost on barrels it never had' : 'Made on barrels it never had', Math.abs(extraMade), 'usdm', `It hedged ${num(extra)}m barrels more than it produced. There is no sale to set against those, so they are a bet on the price${extraMade < 0 ? ', and this one lost' : ''}.`, `${num(extra)} * ${ps(Math.abs(each))} = ${$(Math.abs(extraMade))}`)] : []),
   ] };
 }

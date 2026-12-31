@@ -41,9 +41,9 @@ export function grossMargin({ crude, discount = 0, products, benchmark }: { /** 
   notBelow('Yields and prices are zero or more.', ...products.flatMap((p) => [p.yield, p.price]));
   const out = sum(products.map((p) => p.yield)), sales = sum(products.map((p) => p.yield * p.price)), paid = crude - discount, margin = sales - paid, capture = benchmark && benchmark > 0 ? margin / benchmark : null;
   return { margin, capture, table: { type: 'table', head: ['From one barrel', 'Barrels', 'Price', 'Sells for'], rows: [...products.map((p) => [p.name, fmt(p.yield, 'num', { decimals: 2 }), fmt(p.price, 'ps'), fmt(p.yield * p.price, 'ps')]), ['Everything it makes', fmt(out, 'num', { decimals: 2 }), '', fmt(sales, 'ps')], ['Crude', '', fmt(paid, 'ps'), fmt(-paid, 'ps')], ['Gross margin', '', '', fmt(margin, 'ps')]], totals: [products.length, products.length + 2] }, steps: [
-    work('Everything it makes', sales, 'ps', `Multiply each product by its price and add them up.${out > 1 ? ' More than one barrel comes out, because the lighter fuels take up more room than the crude did.' : ''}`, products.length <= 6 ? `${products.map((p) => `${num(p.yield, 3)} * ${ps(p.price)}`).join(' + ')} = ${ps(sales)}` : undefined),
+    work('Everything it makes', sales, 'ps', `Multiply each product by its price and add them up.${out > 1.001 ? ' More than one barrel comes out, because the lighter fuels take up more room than the crude did.' : ''}`, products.length <= 6 ? `${products.map((p) => `${num(p.yield, 3)} * ${ps(p.price)}`).join(' + ')} = ${ps(sales)}` : undefined),
     work('Gross margin for each barrel', margin, 'ps', discount > 0 ? `This refinery can run rougher crude, and pays ${ps(discount)} less than the benchmark for it.` : discount < 0 ? `It pays ${ps(-discount)} more than the benchmark for its crude.` : 'Take off the crude at the benchmark price.', `${ps(sales)} - ${discount ? `(${plus([crude, -discount], ps)})` : ps(crude)} = ${ps(margin)}`),
-    ...(capture !== null ? [work('Share of the benchmark it captures', capture, 'pct', `The benchmark crack spread is ${ps(benchmark!)}. ${capture < 1 ? 'A real refinery also makes cheap, heavy products, so it usually keeps less than the benchmark.' : 'It beats the benchmark, which takes cheap crude or better products.'}`, `${ps(margin)} / ${ps(benchmark!)} = ${about(capture)}`)] : []),
+    ...(capture !== null ? [work('Share of the benchmark it captures', capture, 'pct', `The benchmark crack spread is ${ps(benchmark!)}. ${Math.abs(capture - 1) < 1e-9 ? 'It makes exactly the benchmark.' : capture < 1 ? 'A real refinery also makes cheap, heavy products, so it usually keeps less than the benchmark.' : 'It beats the benchmark, which takes cheap crude or better products.'}`, `${ps(margin)} / ${ps(benchmark!)} = ${about(capture)}`)] : []),
   ] };
 }
 
@@ -56,10 +56,10 @@ export function refineryYear({ capacity, runs, margin, running, fixed = 0, days 
   need(Number.isFinite(margin), 'The margin has to be a number.');
   const daily = capacity * runs, left = margin - running, perDay = (daily * left) / 1e6, year = perDay * days - fixed, perDollar = (daily * days) / 1e6;
   return { daily, left, perDay, year, perDollar, steps: [
-    ...(runs < 1 ? [work('Barrels run in a day', daily, 'int', `It runs ${pct(runs)} full. Repairs and slow markets keep it below its limit.`, `${whole(capacity)} * ${pct(runs)} = ${whole(daily)}`)] : []),
+    ...(runs < 1 ? [work('Barrels run in a day', daily, 'int', runs ? `It runs ${pct(runs)} full. Repairs and slow markets keep it below its limit.` : 'It does not run at all.', `${whole(capacity)} * ${pct(runs)} = ${whole(daily)}`)] : []),
     work('Left on each barrel', left, 'ps', 'Take the cost of running the refinery off the margin.', `${plus([margin, -running], ps)} = ${ps(left)}`),
     work('Each day', perDay, 'usdm', `Multiply by the ${whole(daily)} barrels it runs.`, `${num(daily / 1e6, 6)} * ${left < 0 ? `(${ps(left)})` : ps(left)} = ${$(perDay)}`),
-    work('In a year', year, 'usdm', `Multiply by ${num(days)} days${fixed ? ' and take off the costs that are there whether or not it runs' : ''}. One more dollar on the crack spread would add ${$(perDollar)}, which is why these earnings swing so much.`, `${num(daily / 1e6, 6)} * ${left < 0 ? `(${ps(left)})` : ps(left)} * ${num(days)}${fixed ? ` - ${$(fixed)}` : ''} = ${$(year)}`),
+    work('In a year', year, 'usdm', `Multiply by ${num(days)} days${fixed ? ' and take off the costs that are there whether or not it runs' : ''}. ${runs ? `One more dollar on the crack spread would add ${$(perDollar)}, which is why these earnings swing so much.` : 'A better crack spread adds nothing until it starts again.'}`, `${num(daily / 1e6, 6)} * ${left < 0 ? `(${ps(left)})` : ps(left)} * ${num(days)}${fixed ? ` - ${$(fixed)}` : ''} = ${$(year)}`),
   ] };
 }
 
