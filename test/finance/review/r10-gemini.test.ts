@@ -32,6 +32,7 @@ import {
   dilutionCurve,
   priceFor,
   solvePrice,
+  splitAt,
   treasury,
   type Convertible,
   type Stack,
@@ -426,8 +427,8 @@ describe('R10 dilution independent checks', () => {
     }
   });
 
-  // Real issue: dilutionCurve emits duplicate turn prices for tranches with the same strike and emits turns for zero-count tranches.
-  it.fails('deduplicates turns at the same strike and skips zero-count tranches', () => {
+  // Found in this review, and fixed since: two turns at one price for tranches with the same strike, and a turn for a tranche with nothing in it.
+  it('deduplicates turns at the same strike and skips zero-count tranches', () => {
     const s: Stack = {
       basicShares: 100,
       options: [{ count: 0, strike: 15 }, { count: 10, strike: 20 }, { count: 5, strike: 20 }],
@@ -753,21 +754,22 @@ describe('R10 multiples independent checks', () => {
     expect(near(cp.savings, 300 / 7)).toBe(true);
   });
 
-  // Real bug: when equity = multiple * netIncome lies inside the convertible conversion jump
-  // ($2,000m to $2,200m for 100m shares + $200m conv at $20), perShare lands on the discontinuity $20.00
-  // where $20 * 100m = $2,000m != $2,100m, and emits the false equation "$2,100m / 100m = $20.00".
-  it.fails('does not emit false share math when an equity multiple lands in a convertible conversion jump', () => {
+  // Found in this review, and fixed since: when equity = multiple * netIncome lies inside the convertible conversion jump
+  // ($2,000m to $2,200m for 100m shares + $200m conv at $20), the price was $20.00 with 100m shares and the false equation "$2,100m / 100m = $20.00".
+  // At $20.00 holders are as well off either way, so $100m of the bond now counts as 5m shares and $100m stays debt.
+  it('does not emit false share math when an equity multiple lands in a convertible conversion jump', () => {
     const stack: Stack = { basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 20 }] };
     const r = applyMultiple('netIncome', 100, { low: 21, high: 21 }, { stack });
     const priceStep = r.steps.find((s) => s.label === 'Price per share')!;
-    const sharesAtPrice = countShares(stack, r.mid.price!).shares;
-    expect(near(r.mid.price! * sharesAtPrice, r.mid.equity, 1e-4)).toBe(true);
-    expect(priceStep.math).not.toBe('$2,100m / 100m = $20.00');
+    const { shares, convertibleDebt } = splitAt(stack, r.mid.price!, r.mid.equity);
+    expect(near(r.mid.price! * shares, r.mid.equity, 1e-10)).toBe(true);
+    expect(near(r.mid.ev, r.mid.equity + convertibleDebt, 1e-10)).toBe(true);
+    expect(priceStep.math).toBe('$2,100m / 105m = $20.00');
   });
 
-  // Real bug: compsTable calls balance-sheet capital metrics (bookEquity, tangibleBook, investedCapital)
-  // "such a thin profit" or attributes low multiples to "an unusually good year".
-  it.fails('does not describe bookEquity or investedCapital outliers as profit margins', () => {
+  // Found in this review, and fixed since: compsTable called balance-sheet capital metrics (bookEquity, tangibleBook, investedCapital)
+  // "such a thin profit" or attributed low multiples to "an unusually good year".
+  it('does not describe bookEquity or investedCapital outliers as profit margins', () => {
     const peers: Peer[] = [
       { name: 'Alder', ev: 3000, equity: 3000, metrics: { bookEquity: 100, revenue: 2000 } },
       { name: 'Birch', ev: 900, equity: 900, metrics: { bookEquity: 400, revenue: 2000 } },
@@ -779,8 +781,8 @@ describe('R10 multiples independent checks', () => {
     expect(ct.columns[0]!.notes[0]!.say).not.toContain('thin profit');
   });
 
-  // Real bug: applyPremium formats negative premiums as "(1 + -20%)" instead of "(1 - 20%)".
-  it.fails('formats negative premiums in applyPremium without "+ -"', () => {
+  // Found in this review, and fixed since: applyPremium formatted negative premiums as "(1 + -20%)" instead of "(1 - 20%)".
+  it('formats negative premiums in applyPremium without "+ -"', () => {
     const r = applyPremium(30, { low: -0.3, mid: -0.2, high: -0.1 }, { stack: { basicShares: 100 } });
     expect(r.steps[0]!.math).toBe('$30.00 * (1 - 20%) = $24.00');
   });

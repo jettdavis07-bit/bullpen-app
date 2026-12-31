@@ -54,22 +54,57 @@ export function countShares(stack: Stack, price: number): ShareCount {
 /** Shares that count at any price, and what convertible holders are owed if they are paid back. */
 const floorOf = (stack: Stack) => ({ shares: stack.basicShares + (stack.rsus ?? 0), owed: sum((stack.convertibles ?? []).map((c) => c.principal)) });
 
+/** Everyone who comes in only above a price, the lowest first: what holders of options pay in, and the bond that holders of a convertible give up. */
+const waiting = (stack: Stack) => [
+  ...(stack.options ?? []).map((o) => ({ at: o.strike, shares: o.count, paid: o.count * o.strike, bond: 0 })),
+  ...(stack.convertibles ?? []).map((c) => ({ at: c.conversionPrice, shares: c.principal / c.conversionPrice, paid: 0, bond: c.principal })),
+].sort((x, y) => x.at - y.at);
+
 /** The answer of `solvePrice` with no words. */
 export function priceFor(stack: Stack, value: number): number {
   countShares(stack, 0); // checks the stack
   need(Number.isFinite(value), 'The value to divide has to be a number.');
-  // Lowest strike first. While the price is above the next one, those holders come in with their money and their shares, and the price moves toward their strike.
-  const { shares, owed } = floorOf(stack), waiting = [
-    ...(stack.options ?? []).map((o) => ({ at: o.strike, shares: o.count, money: o.count * o.strike })),
-    ...(stack.convertibles ?? []).map((c) => ({ at: c.conversionPrice, shares: c.principal / c.conversionPrice, money: c.principal })),
-  ].sort((x, y) => x.at - y.at);
+  // While the price is above the next one, those holders come in with their money and their shares, and the price moves toward their strike.
+  const { shares, owed } = floorOf(stack);
   let count = shares, money = value - owed;
-  for (const w of waiting) {
+  for (const w of waiting(stack)) {
     if (money / count <= w.at) break;
     count += w.shares;
-    money += w.money;
+    money += w.paid + w.bond;
   }
   return Math.max(0, money / count);
+}
+
+/**
+ * The price at which the shares that count are worth `equity` together. This is the way in from a multiple of net income, which gives the value of the shares first.
+ * A convertible leaves a jump there. At its conversion price the bond is worth as much as its shares, and a cent above that all of them count at once. A value inside the jump means that the price is the conversion price and that only part of the bond counts as shares. `splitAt` says how much.
+ */
+export function priceOfEquity(stack: Stack, equity: number): number {
+  countShares(stack, 0); // checks the stack
+  need(Number.isFinite(equity), 'The value of the shares has to be a number.');
+  let count = floorOf(stack).shares, money = equity;
+  for (const w of waiting(stack)) {
+    const over = money - count * w.at; // what is left once everyone who is in already has that price for each share
+    if (over <= 0) break;
+    if (over <= w.bond) return w.at;
+    count += w.shares;
+    money += w.paid;
+  }
+  return Math.max(0, money / count);
+}
+
+export interface Split {
+  shares: number;
+  /** Convertible debt that stays debt. */
+  convertibleDebt: number;
+  /** Inside the jump of a convertible: how many of its shares count, and how many there are. */
+  part: { counted: number; of: number } | null;
+}
+/** What counts as shares and what stays debt when all of the shares are worth `equity` at this price. The same as `countShares`, except inside the jump of a convertible (see `priceOfEquity`). */
+export function splitAt(stack: Stack, price: number, equity: number): Split {
+  const { shares, convertibleDebt } = countShares(stack, price), of = sum((stack.convertibles ?? []).map((c) => (c.conversionPrice === price ? c.principal / price : 0)));
+  const over = of ? equity - price * shares : 0;
+  return over > 1e-9 * equity ? { shares: equity / price, convertibleDebt: Math.max(0, convertibleDebt - over), part: { counted: over / price, of } } : { shares, convertibleDebt, part: null };
 }
 
 // ------------------------------------------------------------------------------------------------ with the reasons
@@ -210,12 +245,12 @@ export function solvePrice(stack: Stack, value: number): Solved {
 /** How the share count grows with the price, for a chart, and the prices where something new starts to count. */
 export function dilutionCurve(stack: Stack, from: number, to: number, points = 41): { points: (ShareCount & { price: number })[]; turns: { price: number; why: Rich }[] } {
   need(from >= 0 && to > from && points >= 2, 'A curve needs a low price, a higher one, and at least two points.');
-  const turns = [
-    ...(stack.options ?? []).map((o) => ({ price: o.strike, why: `Above ${ps(o.strike)}, ${sh(o.count)} options start to count.` })),
-    ...(stack.convertibles ?? []).map((c) => ({ price: c.conversionPrice, why: `Above ${ps(c.conversionPrice)}, the convertible turns from ${$(c.principal)} of debt into ${sh(c.principal / c.conversionPrice)} shares.` })),
-  ];
-  return {
-    points: Array.from({ length: points }, (_, i) => { const price = from + ((to - from) * i) / (points - 1); return { price, ...countShares(stack, price) }; }),
-    turns: turns.filter((t) => t.price >= from && t.price <= to).sort((x, y) => x.price - y.price),
-  };
+  // One turn for each price, whoever comes in there. Nobody comes in with nothing.
+  const options = (stack.options ?? []).filter((o) => o.count > 0), notes = (stack.convertibles ?? []).filter((c) => c.principal > 0), prices = [...new Set([...options.map((o) => o.strike), ...notes.map((c) => c.conversionPrice)])];
+  const turns = prices.filter((price) => price >= from && price <= to).sort((x, y) => x - y).map((price) => {
+    const count = sum(options.map((o) => (o.strike === price ? o.count : 0))), here = notes.filter((c) => c.conversionPrice === price), owed = sum(here.map((c) => c.principal));
+    const what = [...(count ? [`${sh(count)} options start to count`] : []), ...(owed ? [`the ${here.length > 1 ? 'convertibles turn' : 'convertible turns'} from ${$(owed)} of debt into ${sh(owed / price)} shares`] : [])];
+    return { price, why: `Above ${ps(price)}, ${what.join(', and ')}.` };
+  });
+  return { points: Array.from({ length: points }, (_, i) => { const price = from + ((to - from) * i) / (points - 1); return { price, ...countShares(stack, price) }; }), turns };
 }

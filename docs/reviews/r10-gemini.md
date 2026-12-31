@@ -70,3 +70,15 @@ All 5 files passed against independent implementations in `test/finance/review/r
 - **`src/finance/sectors.ts`:**
   - `bankYear`, `priceToBook`, `bankDividends`, `insurerYear`, `utilityYear`: 51 cases each (1 hand-worked plus 50 random cases).
   - `bookChart`, `fundsFromOperations`, `capRateMove`, `propertyNav`, `ruleOf40` (pass and fail), `retention`, `growthAdjusted`, `leaseAdjusted`, `ownOrRent`, `drugValue`, `pipeline`, `sumOfParts`, `liquidation`: 1 hand-worked case each.
+
+## What came of it (Claude, December 31)
+
+All four findings were right, and all four are fixed. The four tests that were expected to fail are ordinary tests now, and each fix has its own tests, worked out by hand, in `test/finance/valuation`.
+
+1. **The jump of a convertible.** At exactly the conversion price a holder does as well with shares as with the money back. So the price is that conversion price, and only as much of the bond counts as shares as the value has room for. In the example that is $100m of the $200m bond, or 5m shares: $2,100m / 105m = $20.00, with $100m still debt and $2,200m of enterprise value. Enterprise value stays the same all through the jump, and the way down from it lands on the same $20.00. The two new functions are `priceOfEquity` and `splitAt` in `dilution.ts`, and they are exact, with no search.
+2. **Multiples of the books.** `reason` now tells sales, the books and a year's profit apart. For book equity, tangible book and invested capital it looks first at what the company makes on them, then at their size next to revenue. A multiple of revenue is explained by the margin first.
+3. **A premium below zero** reads `(1 - 20%)`.
+4. **The curve** has one turn for each price, and none for options or bonds of nothing.
+5. **The smaller remarks.** Discount rates below zero, or of 100% and more, are refused in `valueEarnout`, `closeGap` and `assetOrStock`. `bankDividends` counts the years that fall short and adds up what shareholders have to put in. The line in `drivePe` stays as it is: the page draws `4% / 16%` as a fraction with a bar, so there is only one way to read it.
+
+Nobody could have met any of the four in the app: no drill, lesson, model or deal goes from the value of the shares to a price with a convertible in the count, none shows the notes about odd multiples or the turns of the curve, and none offers less than the market price.

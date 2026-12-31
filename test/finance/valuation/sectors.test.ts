@@ -72,6 +72,10 @@ describe('banks', () => {
     const tight = S.bankDividends({ ...plan, years: [{ netIncome: 50, assets: 12000 }, { netIncome: 158, assets: 12100 }] });
     expect(tight.rows[0].dividend).toBeCloseTo(-150, 9); // 1,000 + 50 - 1,200
     expect(tight.steps[0].say).toContain('In year 1 it does not earn enough to do that, so shareholders have to put $150m in.');
+    // 1,000 + 50 - 1,200 = -150, then 1,200 + 40 - 1,300 = -60, then 1,300 + 300 - 1,310 = 290.
+    const twice = S.bankDividends({ ...plan, years: [{ netIncome: 50, assets: 12000 }, { netIncome: 40, assets: 13000 }, { netIncome: 300, assets: 13100 }] });
+    expect(twice.rows.map((r) => Math.round(r.dividend))).toEqual([-150, -60, 290]);
+    expect(twice.steps[0].say).toContain('In 2 of the 3 years it does not earn enough to do that, so shareholders have to put $210m in altogether.');
   });
 });
 

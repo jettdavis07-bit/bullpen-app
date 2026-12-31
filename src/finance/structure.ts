@@ -13,6 +13,7 @@ import { TAX_LIFE } from './ppa';
 import { annuity, growthFactor, need, num, plus, presentValue, ps, sh, work, type Working } from './tvm';
 
 const isShare = (x: number): boolean => x >= 0 && x <= 1;
+const discountRateFits = (rate: number): void => need(rate >= 0 && rate < 1, 'A discount rate runs from 0% to under 100%.');
 /** Smaller than anything a deal is counted in: a tenth of a cent. */
 const HAIR = 1e-9;
 
@@ -55,6 +56,7 @@ const then = (xs: readonly number[]): string => xs.map(some).join(', then ');
 /** What a promise to pay more later is worth today, given what could happen. */
 export function valueEarnout({ upfront = 0, terms, scenarios, rate, measure = 'EBITDA' }: EarnoutInput): EarnoutValue {
   onlyNumbers(upfront, terms, scenarios, rate);
+  discountRateFits(rate);
   const years = scenarios[0]?.results.length ?? 0, today = (xs: readonly number[]) => sum(xs.map((x, i) => presentValue(x, rate, i + 1)));
   need(years > 0 && scenarios.every((s) => s.results.length === years), 'Every case needs a result for each year of the earnout.');
   need([upfront, ...(terms.kind === 'all' ? [terms.pay] : [terms.share, terms.most ?? 0])].every((x) => x >= 0), 'What the sellers get, on the day and later, has to be zero or more.');
@@ -77,6 +79,7 @@ export interface GapAnswer { upfront: number; pay: number; say: Rich }
 /** The smallest earnout with which both sides get what they think is fair, paid once if a goal is reached. Null when an earnout cannot do it: they agree on the future, or the gap is too wide for it. */
 export function closeGap(buyer: View, seller: View, { years = 1, rate = 0 }: { years?: number; rate?: number } = {}): GapAnswer | null {
   onlyNumbers(buyer, seller, years, rate);
+  discountRateFits(rate);
   need([buyer, seller].every((v) => isShare(v.chance) && v.price > 0), 'Each side needs a price above zero and a chance between 0% and 100%.');
   if (seller.price <= buyer.price || seller.chance <= buyer.chance) return null;
   const today = (seller.price - buyer.price) / (seller.chance - buyer.chance), pay = today * growthFactor(rate, years), upfront = buyer.price - buyer.chance * today;
@@ -227,6 +230,7 @@ export function assetOrStock({ seller, price, assetBasis, stockBasis, recapture 
   const d: Terms = { seller, price, assetBasis, stockBasis, recapture, corporateRate, gainsRate, ordinaryRate, buyerRate, discountRate };
   need(price > 0 && assetBasis >= 0 && stockBasis >= 0 && recapture >= 0, 'The price has to be above zero, and what was paid before cannot be below it.');
   taxRates(corporateRate, gainsRate, ordinaryRate, buyerRate);
+  discountRateFits(discountRate);
   const stock = sale(d, 'stock', price), asset = sale(d, 'asset', price), perDollar = (buyerRate * annuity(1, discountRate, TAX_LIFE)) / TAX_LIFE, stepUp = price - assetBasis, saved = (buyerRate * stepUp) / TAX_LIFE, worth = perDollar * stepUp;
   // What the sellers keep always rises with the price, and no tax can take more than this ceiling allows for
   const ceiling = stock.net / ((1 - corporateRate) * (1 - Math.max(gainsRate, ordinaryRate))) + 1, sellerLeast = bisect((p) => keeps(d, 'asset', p) - stock.net, 0, ceiling)!;

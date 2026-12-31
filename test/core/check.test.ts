@@ -105,6 +105,14 @@ describe('the three-statement walk', () => {
       // Three pieces, a twentieth each, and one more for the total: up to 0.2 off counts as rounding.
       expect(page('-49.7', '49.9', '0.2').map((m) => m.ok)).toEqual([true, true, true, true]); expect(page('-49.7', '49.8', '0.1').map((m) => m.ok)).toEqual([true, true, true, false]);
     });
+    it('gives no room for lines where nothing happens', () => {
+      // The same page with two more lines in the sum, and both are zero. A zero is never rounded, so it is still three pieces and 0.2.
+      const idle = ['Stock pay', 'Receivables'].map((label, i) => ({ id: `idle${i}`, part: 'cf' as const, label, answer: 0, ask: true })), last = large.kind === 'flow' ? large.lines[5] : null!;
+      const wide: Draft = { ...large, kind: 'flow', lines: [...(large.kind === 'flow' ? large.lines.slice(0, 5) : []), ...idle, { ...last, from: [...last.from!, ['idle0', 1], ['idle1', 1]] }] } as Draft;
+      const cfo = (ni: string, back: string, sum: string) => check(wide, { kind: 'flow', values: { ni, start: ni, back, cfo: sum } }).marks.find((m) => m.at === 'cfo')!.ok;
+      expect(cfo('-49.7', '49.9', '0.2')).toBe(true);
+      expect(cfo('-49.75', '49.9', '0.15')).toBe(false);
+    });
   });
   it('explains the line that was missed', () => { const v = check(t, { kind: 'flow', values: { dep: '10' } }); expect(v.right).toBe(false); expect(v.marks.find((m) => m.at === 'ni')!.note).toMatch(/40% tax/); });
 });

@@ -97,6 +97,29 @@ describe('a peer group', () => {
     expect(why({ metrics: { ebitda: 100, revenue: 200 } }, 300)).toContain('If this was an unusually good year, that alone makes the multiple look low.');
     expect(why({}, 300)).toContain('Look for a reason, such as a lawsuit');
   });
+  it('has reasons of their own for multiples of sales and of the books', () => {
+    // The others are worth 900 to 1,050. Alder is worth 3,000 or 300, so its multiple is far from theirs.
+    const why = (id: RatioId, value: number, own: Peer['metrics'], theirs: Peer['metrics']) => {
+      const { notes } = compsTable([{ name: 'Alder', ev: value, equity: value, metrics: own }, ...['Birch', 'Cedar', 'Dogwood', 'Elm'].map((name, i): Peer => ({ name, ev: 900 + 50 * i, equity: 900 + 50 * i, metrics: theirs }))], [id]).columns[0];
+      expect(notes.map((n) => [n.peer, n.kind])).toEqual([[0, 'outlier']]);
+      return notes[0].say;
+    };
+    // 40 on 100 of book equity is 40%, and 40 on 400 is 10%.
+    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000, netIncome: 40 }, { bookEquity: 400, revenue: 2000, netIncome: 40 })).toContain('It makes 40% a year on its book equity, and the group makes 10%, so investors pay more for each dollar of it.');
+    expect(why('tangibleBook', 300, { tangibleBook: 400, netIncome: 8 }, { tangibleBook: 400, netIncome: 40 })).toContain('It makes 2% a year on its tangible book value, and the group makes 10%, so investors pay less for each dollar of it.');
+    expect(why('investedCapital', 3000, { investedCapital: 500, ebit: 150 }, { investedCapital: 500, ebit: 50 })).toContain('It makes 30% a year on its invested capital, before tax, and the group makes 10%, so investors pay more for each dollar of it.');
+    expect(why('revenue', 3000, { revenue: 1000, ebitda: 400 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 40% of its revenue as EBITDA, and the group keeps 10%, so investors pay more for each dollar of it.');
+    expect(why('revenue', 300, { revenue: 1000, ebitda: 20 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 2% of its revenue as EBITDA, and the group keeps 10%, so investors pay less for each dollar of it.');
+    // With no profit to go by, the size of the books against revenue. Books are not a year’s profit, so nothing is said about one.
+    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 5% of revenue, and for the group that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.');
+    expect(why('investedCapital', 3000, { investedCapital: 100, revenue: 2000 }, { investedCapital: 400, revenue: 2000 })).toContain('Old write-offs or a business that needs few assets can leave a small number like that');
+    expect(why('bookEquity', 300, { bookEquity: 400, revenue: 500 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for it.');
+    // With nothing to go by at all.
+    expect(why('bookEquity', 3000, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a takeover offer in the share price or a brand that the books leave out.');
+    expect(why('bookEquity', 300, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a lawsuit hanging over it or assets that are worth less than the books say.');
+    expect(why('revenue', 3000, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a takeover offer in the share price or much better margins.');
+    expect(why('revenue', 300, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a lawsuit hanging over it or much thinner margins.');
+  });
   it('writes n/m where a multiple means nothing, and says why', () => {
     const c = compsTable([peer('Alder', 800, -10), peer('Birch', 900, 0), peer('Cedar', -50, 100), { name: 'Dogwood', ev: 900, equity: 900, metrics: {} }, peer('Elm', 900, 100)], ['ebitda', 'netIncome']);
     expect(c.columns[0].values).toEqual([null, null, null, null, 9]);
@@ -134,6 +157,19 @@ describe('from a multiple to a price', () => {
     expect(ev(17)).toMatchObject({ price: expect.closeTo(15, 9), equity: expect.closeTo(1500, 6) });
     expect(ev(24.2)).toMatchObject({ price: expect.closeTo(22, 9), equity: expect.closeTo(2420, 6) });
   });
+  it('counts part of a convertible when the value of the shares falls inside its jump', () => {
+    // At $20 the 100m shares are worth $2,000m, and the $200m bond as much as its 10m shares. A P/E of 21x gives $2,100m, so $100m of the bond is 5m shares and $100m stays debt.
+    // Enterprise value is 2,100 + 100 + 300 - 50 = 2,450, and it is that much all the way from 20x to 22x.
+    const to = { claims: { debt: 300, cash: 50 }, stack: { basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 20 }] } }, pe = (x: number) => applyMultiple('netIncome', 100, { low: x, high: x }, to);
+    expect([20, 21, 22].map((x) => pe(x).mid)).toEqual([{ multiple: 20, ev: 2450, equity: 2000, price: 20 }, { multiple: 21, ev: 2450, equity: 2100, price: 20 }, { multiple: 22, ev: 2450, equity: 2200, price: 20 }]);
+    expect([20, 21, 22].map((x) => pe(x).steps[1].math)).toEqual(['$2,000m / 100m = $20.00', '$2,100m / 105m = $20.00', '$2,200m / 110m = $20.00']);
+    expect(pe(20).steps[1].say).toBe('Divide by the 100m diluted shares that count at this price.');
+    expect(pe(21).steps[1].say).toBe('Divide by the 105m diluted shares that count at this price. That is exactly the conversion price of a convertible, where its holders do as well with shares as with their money back. So 5m of its 10m shares count, and the rest of it stays debt.');
+    expect(pe(22).steps[1].say).toContain('So all 10m of its shares count.');
+    expect(pe(23.1).mid).toEqual({ multiple: 23.1, ev: expect.closeTo(2560, 9), equity: expect.closeTo(2310, 9), price: expect.closeTo(21, 9) }); // past it: 2,310 / 110m
+    expect(applyMultiple('ebitda', 100, { low: 24.5, high: 24.5 }, to).mid).toMatchObject({ equity: 2000, price: 20 }); // the way down from the same 2,450
+    expect([20, 21, 22].flatMap((x) => badWorking(pe(x).steps))).toEqual([]);
+  });
   it('stops at zero when nothing is left', () => {
     expect(applyMultiple('ebitda', 100, { low: 1, high: 3 }, TARGET).mid).toMatchObject({ equity: -50, price: 0 });
     // With basic shares alone the price is the end of the search itself. 20 times $87m over 50 million shares is $34.80, and it came out as zero once.
@@ -167,6 +203,8 @@ describe('past deals', () => {
     expect(r.mid).toEqual({ premium: 0.3, price: expect.closeTo(39, 9), equity: expect.closeTo(1576, 9), ev: expect.closeTo(1826, 9) });
     expect(r.low).toMatchObject({ price: expect.closeTo(33, 9), equity: expect.closeTo(1320, 9) }); // options still under water
     complaint(() => applyPremium(0, { low: 0.1, high: 0.4 }, TARGET));
+    const under = applyPremium(30, { low: -0.3, mid: -0.2, high: -0.1 }, { stack: { basicShares: 100 } });
+    expect(under.steps[0]).toMatchObject({ say: 'Take 20% off today’s price.', math: '$30.00 * (1 - 20%) = $24.00' });
   });
   it('works out what a premium has to earn', () => {
     // 30% of 1,000 is 300. On 1,400 of enterprise value that is 21.4%, and it takes the multiple from 7x to 8.5x. At 7x it needs 42.86 a year.

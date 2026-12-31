@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Rng } from '~/core/rng';
 import type { Capital } from '~/finance/types';
-import { atOffer, converted, countShares, diluted, dilutionCurve, priceFor, solvePrice, treasury, type Stack } from '~/finance/dilution';
+import { atOffer, converted, countShares, diluted, dilutionCurve, priceFor, priceOfEquity, solvePrice, splitAt, treasury, type Stack } from '~/finance/dilution';
 import { badWorking, broken, complaint, many, near, sentences } from './helpers';
 
 /** 100m shares, 10m options at $20, 2m restricted shares and a $200m convertible at $40. */
@@ -125,6 +125,66 @@ describe('price and share count together', () => {
   });
 });
 
+describe('from the value of the shares to a price', () => {
+  const NOTE: Stack = { basicShares: 100, convertibles: [{ principal: 200, conversionPrice: 20 }] };
+  it('divides by whoever counts at the answer', () => {
+    // 100P + 10(P - 20) = 5,300 again, so P = 50. With 10m options at $60 as well, nothing changes.
+    expect(priceOfEquity({ basicShares: 100, options: [{ count: 10, strike: 60 }, { count: 10, strike: 20 }] }, 5300)).toBeCloseTo(50, 12);
+    expect(priceOfEquity({ basicShares: 40, rsus: 10 }, 1000)).toBe(20);
+    expect(priceOfEquity(NOTE, 1500)).toBe(15); // the bond stays a bond
+    expect(priceOfEquity(NOTE, 2420)).toBe(22); // all 110m shares count
+    expect([priceOfEquity(NOTE, 0), priceOfEquity(NOTE, -5)]).toEqual([0, 0]);
+    complaint(() => priceOfEquity(NOTE, NaN));
+    complaint(() => priceOfEquity({ basicShares: 0 }, 100));
+  });
+  it('stays at the conversion price while the bond turns into shares, by hand', () => {
+    // At $20 the 100m shares are worth $2,000m, and the $200m bond is worth its 10m shares. So from $2,000m to $2,200m the price is $20.
+    expect([2000, 2050, 2100, 2200].map((x) => priceOfEquity(NOTE, x))).toEqual([20, 20, 20, 20]);
+    expect([2000, 2050, 2100, 2200].map((x) => splitAt(NOTE, 20, x))).toEqual([
+      { shares: 100, convertibleDebt: 200, part: null },
+      { shares: 102.5, convertibleDebt: 150, part: { counted: 2.5, of: 10 } },
+      { shares: 105, convertibleDebt: 100, part: { counted: 5, of: 10 } },
+      { shares: 110, convertibleDebt: 0, part: { counted: 10, of: 10 } },
+    ]);
+    // Away from that price it is the plain count.
+    expect(splitAt(NOTE, 15, 1500)).toEqual({ shares: 100, convertibleDebt: 200, part: null });
+    expect(splitAt(NOTE, 22, 2420)).toEqual({ shares: 110, convertibleDebt: 0, part: null });
+  });
+  it('takes two convertibles at one price together, after the options below it', () => {
+    // At $25: 50m shares and 10m options at $5, which are worth 10 * 20 = 200. That is 1,250 + 200 = 1,450. The two bonds are $100m (4m shares) and $50m (2m).
+    const two: Stack = { basicShares: 50, options: [{ count: 10, strike: 5 }], convertibles: [{ principal: 100, conversionPrice: 25 }, { principal: 50, conversionPrice: 25 }, { principal: 300, conversionPrice: 30 }] };
+    expect([1450, 1570, 1600].map((x) => priceOfEquity(two, x))).toEqual([25, 25, 25]);
+    // $120m of the $150m counts as shares: 4.8m of 6m. With 50m and 8m from the options that is 62.8m, and 62.8 * 25 = 1,570. The third bond is still debt.
+    const s = splitAt(two, 25, 1570);
+    expect(s.shares).toBeCloseTo(62.8, 12);
+    expect(s.convertibleDebt).toBeCloseTo(330, 9);
+    expect(s.part).toEqual({ counted: expect.closeTo(4.8, 12), of: expect.closeTo(6, 12) });
+  });
+  it('agrees with a separate search and with the way down from enterprise value, for any mix', () => {
+    let inside = 0;
+    expect(many('shares', 600, (rng) => {
+      const s = someStack(rng), sure = s.basicShares + (s.rsus ?? 0);
+      if (s.convertibles!.length > 1 && rng.chance(0.3)) s.convertibles = s.convertibles!.map((c) => ({ ...c, conversionPrice: s.convertibles![0].conversionPrice }));
+      // What the shares are worth at a price, with a convertible at exactly that price left out or let in.
+      const worth = (p: number, letIn: boolean) => p * sure + s.options!.reduce((a, o) => a + o.count * Math.max(0, p - o.strike), 0) + s.convertibles!.reduce((a, c) => a + (c.conversionPrice < p || (letIn && c.conversionPrice === p) ? (c.principal / c.conversionPrice) * p : 0), 0);
+      const at = s.convertibles!.length && rng.chance(0.6) ? rng.pick(s.convertibles!).conversionPrice : null;
+      const equity = at === null ? rng.float(0, 40_000) : worth(at, false) + rng.float(0, 1) * (worth(at, true) - worth(at, false)), price = priceOfEquity(s, equity), split = splitAt(s, price, equity);
+      if (split.part) inside++;
+      let lo = 0, hi = equity / s.basicShares + 1;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (worth(m, true) < equity) lo = m; else hi = m; }
+      const owed = s.convertibles!.reduce((a, c) => a + Math.max(c.principal, (c.principal / c.conversionPrice) * price), 0), everyone = price * sure + s.options!.reduce((a, o) => a + o.count * Math.max(0, price - o.strike), 0) + owed;
+      return [
+        ...(near(price, hi, 1e-7) ? [] : [`${price} and ${hi}`]),
+        ...(price === 0 || near(price * split.shares, equity, 1e-8) ? [] : [`${split.shares} shares at ${price} are not ${equity}`]),
+        ...(near(price * split.shares + split.convertibleDebt, everyone, 1e-8) ? [] : [`${split.convertibleDebt} of debt does not close at ${price}`]),
+        ...(price === 0 || near(priceFor(s, equity + split.convertibleDebt), price, 1e-8) ? [] : [`from the other side it is ${priceFor(s, equity + split.convertibleDebt)}`]),
+        ...(split.part && (split.part.counted > split.part.of * (1 + 1e-9) || (at !== null && at !== price)) ? [`${split.part.counted} of ${split.part.of}`] : []),
+      ];
+    })).toEqual([]);
+    expect(inside).toBeGreaterThan(200);
+  });
+});
+
 describe('the curve', () => {
   it('rises with the price and never passes everyone who could own stock', () => {
     expect(many('curve', 100, (rng) => {
@@ -137,6 +197,15 @@ describe('the curve', () => {
     expect(c.points.map((p) => p.price)).toEqual([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
     expect(c.turns.map((t) => t.price)).toEqual([20, 40]);
     expect(dilutionCurve(STACK, 25, 60).turns.map((t) => t.price)).toEqual([40]);
+  });
+  it('turns once at each price, whoever comes in there', () => {
+    const turns = (s: Omit<Stack, 'basicShares'>) => dilutionCurve({ basicShares: 100, ...s }, 10, 60).turns;
+    expect(turns({ options: [{ count: 0, strike: 15 }, { count: 10, strike: 20 }, { count: 5, strike: 20 }], convertibles: [{ principal: 100, conversionPrice: 40 }, { principal: 0, conversionPrice: 45 }] })).toEqual([
+      { price: 20, why: 'Above $20.00, 15m options start to count.' }, { price: 40, why: 'Above $40.00, the convertible turns from $100m of debt into 2.5m shares.' },
+    ]);
+    expect(turns({ options: [{ count: 10, strike: 50 }], convertibles: [{ principal: 100, conversionPrice: 50 }, { principal: 200, conversionPrice: 50 }] })).toEqual([
+      { price: 50, why: 'Above $50.00, 10m options start to count, and the convertibles turn from $300m of debt into 6m shares.' },
+    ]);
   });
 });
 

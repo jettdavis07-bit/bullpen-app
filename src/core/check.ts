@@ -109,8 +109,11 @@ function choice(t: ChoiceTask, picked: number[]): Verdict {
 
 function flow(t: FlowTask, values: Record<string, string>): Verdict {
   const unit = t.unit ?? 'usdm', good = new Map<string, number>(); // what is on the page, line by line, as far as it is right
-  /** How many numbers a line is added up from, all the way down. Each can be half a tenth off after rounding, and so can the sum itself. */
-  const pieces = (id: string): number => t.lines.find((l) => l.id === id)?.from?.reduce((a, [part]) => a + pieces(part), 0) || 1;
+  /** How many numbers a line is added up from, all the way down. Each can be half a tenth off after rounding, and so can the sum itself. A line where nothing happens has nothing to round. */
+  const pieces = (id: string): number => {
+    const l = t.lines.find((x) => x.id === id);
+    return l?.from ? l.from.reduce((a, [part]) => a + pieces(part), 0) : l && [l.answer, ...(l.also ?? [])].every((x) => Math.abs(x) < 1e-9) ? 0 : 1;
+  };
   const marks = t.lines.flatMap((l): Mark[] => {
     if (!l.ask) { good.set(l.id, roundTo(l.answer, 1)); return []; }
     const typed = values[l.id]?.trim() ? values[l.id] : '0'; // a line left alone means "no change", which is often the point

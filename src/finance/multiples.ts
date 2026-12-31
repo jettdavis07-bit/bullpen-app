@@ -4,9 +4,9 @@
  */
 import type { Block, ChartSpec, Rich } from '~/core/exercise';
 import { fmt, list, say } from '~/core/fmt';
-import { bisect, mean, median, percentile, sum } from '~/core/num';
+import { mean, median, percentile, sum } from '~/core/num';
 import { claimWords, land, netClaims, shareStep, type Claims } from './bridge';
-import { atOffer, countShares, type Stack } from './dilution';
+import { atOffer, countShares, priceOfEquity, splitAt, type Stack } from './dilution';
 import { $, a, pct } from './events/words';
 import { about, allFinite, need, num, plus, ps, times, work, type Working } from './tvm';
 
@@ -148,15 +148,37 @@ const FENCE = 1.5, FAR = 1 / 3, ENOUGH = 4;
 const sticksOut = (x: number, s: Stats): boolean => { const reach = FENCE * (s.q3 - s.q1); return s.count >= ENOUGH && (x > s.q3 + reach || x < s.q1 - reach) && Math.abs(x / s.median - 1) > FAR; };
 const goes = (g: number): string => (g < 0 ? `shrinks ${about(-g)}` : `grows ${about(g)}`);
 
+/** Multiples of revenue, of what the books say is in the business, and of a year’s profit or cash stick out for different reasons. */
+type Under = 'sales' | 'books' | 'profit';
+const UNDER: Partial<Record<RatioId, Under>> = { revenue: 'sales', investedCapital: 'books', bookEquity: 'books', tangibleBook: 'books' };
+/** What a dollar of sales or of the books makes in a year. That is what investors pay for. */
+const MAKES: Partial<Record<RatioId, RatioId>> = { revenue: 'ebitda', investedCapital: 'ebit', bookEquity: 'netIncome', tangibleBook: 'netIncome' };
+const ELSE: Record<Under, [high: string, low: string]> = {
+  sales: ['much better margins', 'much thinner margins'],
+  books: ['a brand that the books leave out', 'assets that are worth less than the books say'],
+  profit: ['a bad year for profit', 'a one-off gain in its profit'],
+};
 /** The likeliest reason a multiple sticks out, from the peer’s own numbers. */
 function reason(p: Peer, id: RatioId, high: boolean, others: readonly Peer[]): Rich {
-  const { name } = PAIRS[id], margin = (q: Peer) => (id !== 'revenue' && q.metrics.revenue! > 0 && q.metrics[id]! > 0 ? q.metrics[id]! / q.metrics.revenue! : null);
-  const own = margin(p), margins = others.map(margin).filter((x) => x !== null), growths = others.map((q) => q.growth).filter((x) => x !== undefined), usual = median(margins), pace = median(growths);
-  if (own !== null && margins.length > 1 && (high ? own < 0.6 * usual : own > 1.6 * usual)) {
-    return `Its ${name} is ${about(own)} of revenue, and for the group that is ${about(usual)}. ${high ? 'Dividing by such a thin profit makes the multiple look big.' : 'If this was an unusually good year, that alone makes the multiple look low.'}`;
+  const { name } = PAIRS[id], under = UNDER[id] ?? 'profit', makes = MAKES[id];
+  /** One number of this company as a share of another, and the middle of the group. */
+  const against = (top: RatioId, below: RatioId): { own: number; usual: number } | null => {
+    const part = (q: Peer) => (q.metrics[top]! > 0 && q.metrics[below]! > 0 ? q.metrics[top]! / q.metrics[below]! : null), own = part(p), all = others.map(part).filter((x) => x !== null);
+    return own !== null && all.length > 1 ? { own, usual: median(all) } : null;
+  };
+  const made = makes ? against(makes, id) : null, size = under === 'sales' ? null : against(id, 'revenue');
+  if (made && (high ? made.own > 1.3 * made.usual : made.own < 0.75 * made.usual)) {
+    const [does, all] = under === 'sales' ? [`It keeps ${about(made.own)} of its revenue as ${PAIRS[makes!].name}`, 'the group keeps'] : [`It makes ${about(made.own)} a year on its ${name}${makes === 'ebit' ? ', before tax' : ''}`, 'the group makes'];
+    return `${does}, and ${all} ${about(made.usual)}, so investors pay ${high ? 'more' : 'less'} for each dollar of it.`;
   }
+  if (size && (high ? size.own < 0.6 * size.usual : size.own > 1.6 * size.usual)) {
+    const why = under === 'profit' ? (high ? 'Dividing by such a thin profit makes the multiple look big.' : 'If this was an unusually good year, that alone makes the multiple look low.')
+      : high ? `${id === 'investedCapital' ? 'Old write-offs' : 'Buybacks, old write-offs'} or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.` : 'That much money behind each dollar of sales tends to earn less, so investors pay less for it.';
+    return `Its ${name} is ${about(size.own)} of revenue, and for the group that is ${about(size.usual)}. ${why}`;
+  }
+  const growths = others.map((q) => q.growth).filter((x) => x !== undefined), pace = median(growths);
   if (p.growth !== undefined && growths.length > 1 && (high ? p.growth > pace + 0.08 : p.growth < pace - 0.05)) return `Its revenue ${goes(p.growth)} a year and the group’s ${goes(pace)}, so investors pay ${high ? 'more' : 'less'} for each dollar.`;
-  return high ? 'Look for a reason, such as a takeover offer in the share price or a bad year for profit.' : 'Look for a reason, such as a lawsuit hanging over it or a one-off gain in its profit.';
+  return `Look for a reason, such as ${high ? 'a takeover offer in the share price' : 'a lawsuit hanging over it'} or ${ELSE[under][high ? 0 : 1]}.`;
 }
 function summary(id: RatioId, all: Stats | null, kept: Stats | null, notes: readonly PeerNote[], peers: readonly Peer[], values: readonly (number | null)[]): Rich {
   if (!all || !kept) return `No company in the group has a number for ${PAIRS[id].multiple} that means anything.`;
@@ -202,13 +224,6 @@ export interface ByMultiple extends Valued { multiple: number }
 export interface Range { low: number; /** Halfway unless you say. */ mid?: number; high: number }
 export interface Ranged<V> { label: string; low: V; mid: V; high: V; /** For the middle one. */ steps: Working[]; table: Block }
 
-/** The price at which every share that counts at that price adds up to this equity value. */
-function perShare(equity: number, stack: Stack): number {
-  if (equity <= 0) return 0;
-  // With basic shares alone the answer is the end of the range itself, which rounding can put just outside.
-  const most = equity / stack.basicShares;
-  return bisect((p) => p * countShares(stack, p).shares - equity, 0, most * (1 + 1e-9)) ?? most;
-}
 const spread = (r: Range): [number, number, number] => { const mid = r.mid ?? (r.low + r.high) / 2; need(allFinite(r.low, mid, r.high) && r.low <= mid && mid <= r.high, 'A range runs from low to high, with the middle in between.'); return [r.low, mid, r.high]; };
 const ends = (cells: readonly Valued[]) => [['Enterprise value', ...cells.map((c) => c.ev)], ['Equity value', ...cells.map((c) => c.equity)], ...(cells[0].price === null ? [] : [['Price per share', ...cells.map((c) => ps(c.price!))]])];
 
@@ -219,8 +234,8 @@ export function applyMultiple(id: RatioId, amount: number, range: Range, { claim
   need(xs[0] >= 0, 'A multiple has to be zero or more.');
   const [low, mid, high] = xs.map((multiple): ByMultiple => {
     if (info.side === 'ev') return { multiple, ev: multiple * amount, ...land(multiple * amount, claims, stack) };
-    const equity = multiple * amount, price = stack ? perShare(equity, stack) : null;
-    return { multiple, ev: equity + between + (stack ? countShares(stack, price!).convertibleDebt : 0), equity, price };
+    const equity = multiple * amount, price = stack ? priceOfEquity(stack, equity) : null;
+    return { multiple, ev: equity + between + (stack ? splitAt(stack, price!, equity).convertibleDebt : 0), equity, price };
   });
   const value = `${times(mid.multiple)} * ${$(amount)}`;
   return { label: `${info.multiple}, ${times(low.multiple)} to ${times(high.multiple)}`, low, mid, high, table: { type: 'table', head: ['', 'Low', 'Middle', 'High'], unit: 'usdm', rows: [[info.multiple, ...[low, mid, high].map((c) => fmt(c.multiple, 'x'))], ...ends([low, mid, high])] }, steps: [
@@ -263,7 +278,7 @@ export function applyPremium(price: number, range: Range, { claims = {}, stack }
   const [low, mid, high] = spread(range).map((premium): ByPremium => { const { at } = atOffer(stack, price, premium); return { premium, price: at.price, equity: at.equityValue, ev: at.equityValue + netClaims(claims) + at.convertibleDebt }; });
   const { shares, convertibleDebt } = countShares(stack, mid.price), owed = netClaims(claims) + convertibleDebt;
   return { label: `Premiums paid, ${pct(low.premium)} to ${pct(high.premium)}`, low, mid, high, table: { type: 'table', head: ['', 'Low', 'Middle', 'High'], unit: 'usdm', rows: [['Premium', ...[low, mid, high].map((c) => fmt(c.premium, 'pct'))], ['Offer per share', ...[low, mid, high].map((c) => ps(c.price))], ...ends([low, mid, high]).slice(0, 2)] }, steps: [
-    work('Offer per share', mid.price, 'ps', mid.premium < 0 ? `Take ${pct(-mid.premium)} off today’s price.` : `Put ${a(pct(mid.premium))} premium on top of today’s price.`, `${ps(price)} * (1 + ${pct(mid.premium)}) = ${ps(mid.price)}`),
+    work('Offer per share', mid.price, 'ps', mid.premium < 0 ? `Take ${pct(-mid.premium)} off today’s price.` : `Put ${a(pct(mid.premium))} premium on top of today’s price.`, `${ps(price)} * (1 ${mid.premium < 0 ? '-' : '+'} ${pct(Math.abs(mid.premium))}) = ${ps(mid.price)}`),
     work('Equity value', mid.equity, 'usdm', `Multiply by the ${num(shares)}m diluted shares that count at the offer price.`, `${ps(mid.price)} * ${num(shares)}m = ${$(mid.equity)}`),
     ...(owed ? [work('Enterprise value', mid.ev, 'usdm', 'Add what is owed to lenders and everyone else, and take off the cash.', `${plus([mid.equity, owed])} = ${$(mid.ev)}`)] : []),
   ] };

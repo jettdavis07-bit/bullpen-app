@@ -6,7 +6,7 @@ import type { ChartSpec, Level, Rich } from '~/core/exercise';
 import { roundTo, sum } from '~/core/num';
 import type { Rng } from '~/core/rng';
 import type { SkillId } from '~/core/skills';
-import { countShares, diluted, priceFor, solvePrice, type Diluted, type Solved, type Stack } from './dilution';
+import { countShares, diluted, priceFor, solvePrice, splitAt, type Diluted, type Solved, type Stack } from './dilution';
 import { count, money, price as dollars, rate, TAXED, type Input, type Values } from './events/kit';
 import { $, A, a, pct } from './events/words';
 import { need, num, ps, times, work, type Working } from './tvm';
@@ -186,8 +186,9 @@ export function claimWords(claims: Claims, stack?: Stack, price?: number | null)
 /** The last step of any valuation, from equity value to one share. `more` is said after it. */
 export function shareStep(equity: number, price: number, stack: Stack, more: Rich = '', label = 'Price per share'): Working {
   if (price === 0) return work(label, 0, 'ps', 'Nothing is left for the shares.');
-  const shares = `${num(countShares(stack, price).shares, 2)}m`;
-  return work(label, price, 'ps', `Divide by the ${shares} diluted shares that count at this price. ${more}`.trim(), `${$(equity)} / ${shares} = ${ps(price)}`);
+  const { shares: count, part } = splitAt(stack, price, equity), shares = `${num(count, 2)}m`, all = part && num(part.of, 2) === num(part.counted, 2);
+  const jump = part ? `That is exactly the conversion price of a convertible, where its holders do as well with shares as with their money back. So ${all ? `all ${num(part.of, 2)}m of its shares count.` : `${num(part.counted, 2)}m of its ${num(part.of, 2)}m shares count, and the rest of it stays debt.`} ` : '';
+  return work(label, price, 'ps', `Divide by the ${shares} diluted shares that count at this price. ${jump}${more}`.trim(), `${$(equity)} / ${shares} = ${ps(price)}`);
 }
 
 // ------------------------------------------------------------------------------------------------ what an event does to each value

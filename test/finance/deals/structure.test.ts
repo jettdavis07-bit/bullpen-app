@@ -20,6 +20,14 @@ describe('earnouts', () => {
   it('is not worth what the average result would pay', () => near(valueEarnout(plan).atAverage, 8.264463, 1e-6));
   it('pays a share above a line, up to a limit', () => { const t = { kind: 'share', over: 20, share: 0.4, most: 6 } as const; expect([15, 20, 30, 35, 40].map((x) => earned(t, x))).toEqual([0, 0, 4, 6, 6]); const r = valueEarnout({ rate: 0, terms: t, scenarios: [{ name: 'A', chance: 0.5, results: [30] }, { name: 'B', chance: 0.25, results: [40] }, { name: 'C', chance: 0.25, results: [15] }] }); near(r.worth, 3.5); expect(valueEarnout({ rate: 0, terms: { kind: 'share', over: 20, share: 0.4 }, scenarios: [{ name: 'A', chance: 1, results: [120] }] })).toMatchObject({ worth: 40, most: null }); });
   it('says what is missing when there are no cases', () => expect(() => valueEarnout({ ...plan, scenarios: [] })).toThrow('Every case needs a result for each year of the earnout.'));
+  it('takes no discount rate below zero or of 100% and more', () => {
+    for (const rate of [-0.2, -0.0001, 1]) {
+      expect(() => valueEarnout({ ...plan, rate })).toThrow('A discount rate runs from 0% to under 100%.');
+      expect(() => closeGap({ price: 100, chance: 0.4 }, { price: 120, chance: 0.8 }, { rate })).toThrow('A discount rate runs from 0% to under 100%.');
+      expect(() => assetOrStock({ seller: 'cCorp', price: 500, assetBasis: 100, stockBasis: 100, discountRate: rate })).toThrow('A discount rate runs from 0% to under 100%.');
+    }
+    expect(valueEarnout({ ...plan, rate: 0 }).worth).toBeCloseTo(valueEarnout({ ...plan, rate: 0 }).expected, 9);
+  });
   it('pays when the line is reached exactly', () => { expect(earned(plan.terms, 25)).toBe(10); expect(earned(plan.terms, 24.99)).toBe(0); });
   // The gap of 10 over a difference of 40 points is 25. 90 - 40% of 25 is 80, and 80 + 80% of 25 is 100
   it('closes a gap between two views of the future', () => { expect(closeGap({ price: 90, chance: 0.4 }, { price: 100, chance: 0.8 })).toMatchObject({ upfront: 80, pay: 25 }); const later = closeGap({ price: 90, chance: 0.4 }, { price: 100, chance: 0.8 }, { years: 2, rate: 0.1 })!; near(later.pay, 30.25); near(later.upfront, 80); near(closeGap({ price: 90, chance: 0.4 }, { price: 100, chance: 0.8 }, { rate: 0.1 })!.pay, 27.5); });
