@@ -1,7 +1,7 @@
 /** What the accounting lessons share: the engine's events, as things to play with and things to answer. */
 import type { Draft } from '~/core/exercise';
 import type { Rng } from '~/core/rng';
-import { walkSteps } from '~/drills/walks';
+import { onPage, walkSteps } from '~/drills/walks';
 import { eventById, flowLines, sampleValues, settle, type Line, type Values, type Walk } from '~/finance/events';
 import { solution } from '~/learn/kit';
 
@@ -22,10 +22,10 @@ export function run(id: string, v: Values, stage = 0): Walk & { of(line: Line): 
 
 /** The three statements to fill in for one event, with fresh numbers unless some are given. */
 export function statements(rng: Rng, id: string, o: { stage?: number; v?: Values; prompt?: (v: Values) => string; decoys?: number } = {}): Draft {
-  const e = eventById(id), v = { ...sampleValues(e, rng), ...o.v }, stage = o.stage ?? 0, w = e.walk(v, stage);
+  const e = eventById(id), stage = o.stage ?? 0, { v, w, lines } = onPage(e, { ...sampleValues(e, rng), ...o.v }, stage);
   return {
     kind: 'flow', prompt: o.prompt?.(v) ?? e.ask(v, stage),
-    lines: flowLines(w, { ask: 'movers', decoys: o.decoys ?? 1, rng, still: e.still?.(v, stage) }),
+    lines: lines(flowLines(w, { ask: 'movers', decoys: o.decoys ?? 1, rng, still: e.still?.(v, stage) })),
     hints: ['Income statement first, then the cash flow statement, then the balance sheet.', 'Start the cash flow statement from net income. Whatever cash does there, it does on the balance sheet too.'],
     solution: solution(w.summary, walkSteps(w), undefined, w.say),
   };

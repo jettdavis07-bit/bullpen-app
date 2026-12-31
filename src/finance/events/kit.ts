@@ -25,6 +25,8 @@ export interface EventKind {
   skill: SkillId;
   /** Dials with sensible ranges and round steps. The tax rate is always called "tax". */
   inputs: Input[];
+  /** The amounts here never come out even, as with the payments on a lease, so a page has to use `asPrinted` values. */
+  rounds?: boolean;
   /** The interviewer's sentence for these inputs. One per stage, and each stands on its own. */
   ask(v: Values, stage: number): Rich;
   /** [""] when there is only one. */
@@ -52,7 +54,7 @@ export interface Stage {
   slips?(v: Values, c: Change): Slip[];
   still?(v: Values, c: Change): Record<Line, Rich>;
 }
-export interface Spec extends Pick<EventKind, 'id' | 'group' | 'name' | 'level' | 'skill' | 'inputs'> { stages: Stage[] }
+export interface Spec extends Pick<EventKind, 'id' | 'group' | 'name' | 'level' | 'skill' | 'inputs' | 'rounds'> { stages: Stage[] }
 
 /** As many decimals as the values on a dial need: "5%", but "2.5%" when it moves in halves. */
 function places(unit: Unit, xs: number[]): number {

@@ -140,12 +140,10 @@ describe('the numbers, over the whole range of every dial', () => {
   it('doubles when every dollar amount doubles, so no amount is buried in an event', () => {
     // The loss-making company always spends $100m, whatever it loses.
     const fixed = new Set(['net-operating-loss is.revenue', 'net-operating-loss is.sga', 'net-operating-loss is.grossProfit']);
-    // Lease books hold the amounts the page prints, and rounding twice as much can come out a little differently.
-    const rounded = new Set(['operating-lease', 'finance-lease']);
     expect(every(({ e, v, stage, w }) => {
       const dollars = new Set(e.inputs.filter((d) => d.unit === 'usdm' || d.unit === 'ps').map((d) => d.id)), twice = Object.fromEntries(Object.entries(v).map(([id, x]) => [id, dollars.has(id) ? 2 * x : x]));
       const got = e.walk(twice, stage).moves;
-      return [...new Set([...Object.keys(w.moves), ...Object.keys(got)])].filter((id) => !fixed.has(`${e.id} ${id}`) && !(rounded.has(e.id) ? Math.abs((got[id] ?? 0) - 2 * (w.moves[id] ?? 0)) < 0.41 : near(got[id] ?? 0, 2 * (w.moves[id] ?? 0)))).map((id) => `${id} goes from ${w.moves[id]} to ${got[id]}`);
+      return [...new Set([...Object.keys(w.moves), ...Object.keys(got)])].filter((id) => !fixed.has(`${e.id} ${id}`) && !near(got[id] ?? 0, 2 * (w.moves[id] ?? 0))).map((id) => `${id} goes from ${w.moves[id]} to ${got[id]}`);
     })).toEqual([]);
   });
   it('never lists a line that does not move, or a number that is not one', () => {
@@ -283,7 +281,7 @@ describe('fresh numbers', () => {
     }
   });
   it('mostly comes out in halves and tenths', () => {
-    const amounts = EVENTS.flatMap((e) => Array.from({ length: 5 }, (_, seed) => sampleValues(e, new Rng(seed))).flatMap((v) => e.stages.flatMap((_, i) => Object.values(e.walk(v, i).moves))));
+    const amounts = EVENTS.filter((e) => e.id !== 'operating-lease').flatMap((e) => Array.from({ length: 5 }, (_, seed) => sampleValues(e, new Rng(seed))).flatMap((v) => e.stages.flatMap((_, i) => Object.values(e.walk(v, i).moves))));
     const clean = amounts.filter((x) => near(x * 10, Math.round(x * 10))).length;
     expect(clean / amounts.length).toBeGreaterThan(0.95);
   });

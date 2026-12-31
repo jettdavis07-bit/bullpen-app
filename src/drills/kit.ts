@@ -33,9 +33,9 @@ export const withoutSpares = (traps: Trap[]): Trap[] => traps.filter((t, i) => !
 export const step = (say: Rich, math?: string, show?: Block): Step => ({ say, math, show });
 
 /** One number to find. Traps that land on the right answer are dropped, so a lucky set of inputs cannot mark a right answer wrong. */
-export function field(id: string, label: string, answer: number, unit: Unit, o: { decimals?: number; within?: Within; traps?: Trap[] } = {}): NumberField {
+export function field(id: string, label: string, answer: number, unit: Unit, { also, ...o }: { decimals?: number; within?: Within; traps?: Trap[]; also?: number[] } = {}): NumberField {
   const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(o.within?.abs ?? 0, (o.within?.rel ?? 0.01) * Math.abs(b), 1e-9);
-  return { id, label, unit, answer, ...o, traps: o.traps && withoutSpares(o.traps.filter((t) => Number.isFinite(t.value) && !near(t.value, answer))) };
+  return { id, label, unit, answer, ...o, ...(also?.length ? { also } : {}), traps: o.traps && withoutSpares(o.traps.filter((t) => Number.isFinite(t.value) && !near(t.value, answer))) };
 }
 
 /** Right answer first, then the tempting wrong ones; the runner shuffles them. Wrong ones equal to the right one or to each other are dropped. */

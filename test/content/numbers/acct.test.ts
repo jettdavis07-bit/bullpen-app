@@ -550,10 +550,9 @@ describe('debt, interest and leases', () => {
   const rent = 10, years = 5, rate = 0.08, worth = (n: number) => Array.from({ length: n }, (_, i) => rent / (1 + rate) ** (i + 1)), value = worth(years).reduce((a, b) => a + b);
   it('03: five years of rent', () => {
     const start = run('operating-lease', { rent, years, rate }), year = run('operating-lease', { rent, years, rate }, 1), left = worth(4).reduce((a, b) => a + b);
-    // The engine keeps a lease in the amounts it prints, so it is a tenth at most from the two decimals here.
-    expect(start('bs.leases')).toBe(roundTo(value, 1));
+    expect(start('bs.leases')).toBeCloseTo(value, 2);
     expect(start('bs.rouAsset')).toBe(start('bs.leases'));
-    expect(Math.abs(start('bs.leases') + year('bs.leases') - left)).toBeLessThan(0.1);
+    expect(value + year('bs.leases')).toBeCloseTo(left, 2);
     expect([start('is.netIncome'), start('cf.change')]).toEqual([0, 0]);
     prove('acct.debt-03', [rent, 1, 2, 3, 4, 5, pct(rate), 2019, 2022], [...worth(years).map((x) => roundTo(x, 2)), rent * years, roundTo(value, 2), Math.round(value), roundTo(left, 2)], { short: [`adds up to ${$(rent * years)}`, `that’s about ${$(Math.round(value))}`, `about ${$(Math.round(value))} each`], full: [`they are worth ${$(roundTo(left, 2))}`] });
     expect(worth(years).map((x) => roundTo(x, 2)).reduce((a, b) => a + b)).toBeCloseTo(roundTo(value, 2), 10); // the table adds up as printed

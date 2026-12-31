@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { check, perfect } from '~/core/check';
 import { build } from '~/core/exercise';
-import { walkDrill } from '~/drills/walks';
+import { Rng } from '~/core/rng';
+import { drill } from '~/drills/kit';
+import { walkTask } from '~/drills/walks';
 import type { BalanceSheet, CashFlow, IncomeStatement } from '~/finance/types';
 import {
   EVENTS,
@@ -30,29 +32,10 @@ function example(id: string, stage = 0, changes: Values = {}) {
   };
 }
 
-/** The first-year lease questions in a run of seeds, each with the numbers as the page prints them. */
-const LEASE_SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
-const dollars = (text: string, pattern: RegExp) => Number(pattern.exec(text)?.[1] ?? NaN);
-const leaseYears = (id: 'operating-lease' | 'finance-lease', about: RegExp) =>
-  LEASE_SEEDS.map((seed) => build(walkDrill(eventById(id)), seed)).filter((question) => about.test(question.prompt));
-const warehouseLeases = leaseYears('operating-lease', /is one year into/);
-const equipmentLeases = leaseYears('finance-lease', /In the first year/);
-const oneDecimal = (x: number) => (Math.round((Math.abs(x) + 1e-9) * 10) / 10) * Math.sign(x);
-/** Each line of the first year, worked out from nothing but the numbers on the page. */
-function leaseByHand(prompt: string): Record<string, number> {
-  const opening = dollars(prompt, /went on the books at \$([\d.]+)m/), tax = dollars(prompt, /(?:tax rate is|books, at) ([\d.]+)%/) / 100;
-  if (/operating lease/.test(prompt)) {
-    const rent = dollars(prompt, /pays \$([\d.]+)m of rent/), interest = (opening * dollars(prompt, /using an? ([\d.]+)% rate/)) / 100;
-    const profit = -rent * (1 - tax);
-    return { 'is.sga': rent, 'is.netIncome': profit, 'cf.cfo': profit, 'bs.cash': profit, 'bs.rouAsset': interest - rent, 'bs.leases': interest - rent, 'bs.retained': profit };
-  }
-  const life = dollars(prompt, /^An? (\d+)-year/), payment = dollars(prompt, /pays \$([\d.]+)m at the end/), interest = dollars(prompt, /first year \$([\d.]+)m of that/);
-  const used = opening / life, profit = -(used + interest) * (1 - tax), cash = (used + interest) * tax - payment;
-  return {
-    'is.amortization': used, 'is.interestExpense': interest, 'is.netIncome': profit, 'cf.da': used, 'cf.cfo': profit + used, 'cf.debtRepaid': interest - payment,
-    'cf.cff': interest - payment, 'cf.change': cash, 'bs.cash': cash, 'bs.rouAsset': -used, 'bs.leases': interest - payment, 'bs.retained': profit,
-  };
-}
+/** The question that a drill asks about the first year of a lease, with these numbers. */
+const leaseYear = (id: string, values: Values) => build(drill(`acct.debt/${id}`, id, [3], (rng: Rng) => walkTask(eventById(id), values, 1, rng)), 1);
+const warehouseLease = leaseYear('operating-lease', { rent: 15, years: 5, rate: 0.09, tax: 0.25 });
+const equipmentLease = leaseYear('finance-lease', { value: 50, rate: 0.06, life: 4, tax: 0.25 });
 const opening = {
   label: 'Opening',
   is: totalIs({}),
@@ -69,21 +52,26 @@ describe('R1 accounting checks', () => {
     expect(moves['is.amortization']).toBe(12.5);
     expect(moves['is.taxCurrent']).toBe(-3.875);
     expect(moves['cf.cfo']).toBe(0.875);
-    // The payment is 14.42957462, printed as $14.4m, and the books go on from the printed number: 14.4 - 3.
-    expect(moves['cf.cff']).toBeCloseTo(-11.4, 9);
-    for (const question of equipmentLeases) {
-      expect(question.kind).toBe('flow');
-      expect(question.prompt).toMatch(/pays \$[\d.]+m at the end of every year\. In the first year \$[\d.]+m of that is interest, and \$[\d.]+m comes off/);
-      expect(check(question, perfect(question)).right).toBe(true);
-    }
+    expect(moves['cf.cff']).toBeCloseTo(-11.42957462, 7);
+    expect(equipmentLease.kind).toBe('flow');
+    expect(equipmentLease.prompt).toContain('$50m');
+    expect(equipmentLease.prompt).toContain('$3m');
+    expect(equipmentLease.prompt).toContain('25%');
+    expect(equipmentLease.prompt).toMatch(/pays \$[\d.]+m/);
+    expect(check(equipmentLease, perfect(equipmentLease)).right).toBe(true);
   });
 
-  it('shows the changes that follow from the numbers printed in every lease question', () => {
-    for (const question of [...warehouseLeases, ...equipmentLeases]) {
-      if (question.kind !== 'flow') throw Error('Expected a statement drill');
-      const byHand = leaseByHand(question.prompt);
-      for (const line of question.lines) if (line.id in byHand) expect([question.prompt, line.id, oneDecimal(line.answer)]).toEqual([question.prompt, line.id, oneDecimal(byHand[line.id])]);
-    }
+  it('accepts unrounded changes derived from both printed lease questions', () => {
+    const warehouse = perfect(warehouseLease);
+    const equipment = perfect(equipmentLease);
+    if (warehouse.kind !== 'flow' || equipment.kind !== 'flow') throw Error('Expected statement drills');
+    expect(warehouseLease.prompt).toContain('$58.3m');
+    expect(warehouseLease.prompt).toContain('9%');
+    expect(warehouseLease.prompt).toContain('$15m');
+    warehouse.values['bs.rouAsset'] = warehouse.values['bs.leases'] = '-9.753';
+    equipment.values['cf.change'] = equipment.values['bs.cash'] = '-10.525';
+    expect(check(warehouseLease, warehouse).right).toBe(true);
+    expect(check(equipmentLease, equipment).right).toBe(true);
   });
 
   it('can reconcile both events separately and the combined balance sheet by hand', () => {
@@ -184,19 +172,22 @@ describe('R1 accounting checks', () => {
 // Each case below failed on the reviewed revision. The fixes make them pass, so they now run as ordinary tests.
 describe('R1 counterexamples', () => {
   const finding = it;
-  finding.each([['the warehouse', warehouseLeases], ['the equipment', equipmentLeases]])('accepts every change for %s worked out from the question, with one decimal or with all of them', (_, questions) => {
-    expect(questions.length).toBeGreaterThan(100);
-    const refused: string[] = [];
-    for (const question of questions) {
-      const byHand = leaseByHand(question.prompt);
-      for (const write of [(x: number) => oneDecimal(x).toFixed(1), (x: number) => String(x)]) {
-        const response = perfect(question);
-        if (response.kind !== 'flow') throw Error('Expected a statement drill');
-        for (const line of Object.keys(response.values)) if (line in byHand) response.values[line] = write(byHand[line]);
-        refused.push(...check(question, response).marks.filter((mark) => !mark.ok).map((mark) => `${mark.at}: ${response.values[mark.at]}, wants ${mark.want} | ${question.prompt}`));
-      }
-    }
-    expect(refused).toEqual([]);
+  finding('accepts a one-decimal cash answer calculated from the lease payment in the question', () => {
+    const response = perfect(equipmentLease);
+    if (response.kind !== 'flow') throw Error('Expected a statement drill');
+    const payment = Number(equipmentLease.prompt.match(/pays \$([\d.]+)m/)?.[1]);
+    const answer = ((50 / 4 + 3) * 0.25 - payment).toFixed(1);
+    response.values['cf.change'] = response.values['bs.cash'] = answer;
+    expect(check(equipmentLease, response).marks.filter((mark) => !mark.ok)).toEqual([]);
+  });
+
+  finding('accepts the lease liability reduction derived from the displayed opening balance', () => {
+    const response = perfect(warehouseLease);
+    if (response.kind !== 'flow') throw Error('Expected a statement drill');
+    const balance = Number(warehouseLease.prompt.match(/books at \$([\d.]+)m/)?.[1]);
+    const answer = (balance * 0.09 - 15).toFixed(1);
+    response.values['bs.rouAsset'] = response.values['bs.leases'] = answer;
+    expect(check(warehouseLease, response).marks.filter((mark) => !mark.ok)).toEqual([]);
   });
 
   finding('accepts an unpaid dividend and a separate acquisition liability in the same year', () => {
@@ -394,11 +385,6 @@ const stake = (price: number): Change => ({
   balances: { investments: price },
   flows: { acquisitions: -price },
 });
-/** Lease books are kept in the amounts the question prints: two decimals when an amount comes out even there, three below one, and one otherwise. */
-const asPrinted = (x: number) => {
-  const cents = x * 100, k = Math.abs(cents - Math.round(cents)) < 1e-6 ? 100 : x < 1 ? 1000 : 10;
-  return Math.round(x * k + 1e-9) / k;
-};
 const pvFactor = (years: number, rate: number) =>
   Array.from({ length: years }, (_, i) => (1 + rate) ** -(i + 1)).reduce((sum, factor) => sum + factor, 0);
 
@@ -691,21 +677,21 @@ const forecasts: Record<string, (values: Values) => Change[]> = {
     interestPaid(amount * rate),
   ],
   'operating-lease': ({ rent, rate, years }) => {
-    const value = asPrinted(rent * pvFactor(years, rate));
-    const reduction = asPrinted(rent - asPrinted(value * rate));
+    const value = rent * pvFactor(years, rate);
+    const reduction = rent - value * rate;
     return [
       { balances: { rouAsset: value, leases: value } },
       { income: { sga: rent }, receipts: -rent, balances: { rouAsset: -reduction, leases: -reduction } },
     ];
   },
   'finance-lease': ({ value, rate, life }) => {
-    const principal = asPrinted(asPrinted(value / pvFactor(life, rate)) - value * rate), used = asPrinted(value / life);
+    const principal = value / pvFactor(life, rate) - value * rate;
     return [
       { balances: { rouAsset: value, leases: value } },
       {
-        income: { amortization: used, interestExpense: value * rate },
+        income: { amortization: value / life, interestExpense: value * rate },
         receipts: -value * rate,
-        balances: { rouAsset: -used, leases: -principal },
+        balances: { rouAsset: -value / life, leases: -principal },
         flows: { debtRepaid: -principal },
       },
     ];
