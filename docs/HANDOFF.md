@@ -42,7 +42,7 @@ The saving code is in `src/core/store.ts`, with tests in `test/core/store.test.t
 2. **What was typed a moment ago.** A typed answer, the numbers of a drill and the hall question are gone after a reload, and so are the last three seconds of formulas in a model. Write the draft that `draft.ts` holds to the device about half a second after a change, and leave the longer wait for the account. Keep today’s hall question fixed while there is a draft for it. (rough-4, rough-21)
 3. **Stories.** One cell for each part, as firms have it, so that two devices can write the same story. Stories saved by the version before must still open. (rough-8)
 
-Done when these four findings are marked.
+Done when these four findings are marked. The branch `work/H1` may exist already, but nobody is working on it: bring it up to the latest `main` and carry on there.
 
 ### H2. What the app asks next
 
