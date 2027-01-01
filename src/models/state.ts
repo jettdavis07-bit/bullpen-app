@@ -4,7 +4,7 @@ import { plain } from '~/core/fmt';
 import type { ModelRun, ModelTask } from '~/core/model';
 import { hash, newSeed, Rng } from '~/core/rng';
 import { now } from '~/core/time';
-import { Book, type BookData } from '~/sheet/engine';
+import { Book, originalLabelWidths, type BookData } from '~/sheet/engine';
 import { kept, PASS, slugOf, type Kept } from './shelf';
 
 export * from './shelf';
@@ -16,13 +16,18 @@ export interface Work { revision?: ReturnType<typeof store.watchCell>; task: Mod
 
 const made = (task: ModelTask, seed: number): ModelRun => task.make(new Rng(`${task.id}|${seed}`));
 const printOf = (run: ModelRun): string => hash(JSON.stringify([run.key, run.start])).toString(36);
+// Only accept an exact match to one of the two shipped layouts, including
+// every formula, number, locked range and sheet in both the key and the start.
+const originalPrint = ({ key, start }: ModelRun): string =>
+  hash(JSON.stringify([originalLabelWidths(key, key), originalLabelWidths(start, key)])).toString(36);
 /** The store’s own clock, because `from` is compared with its times. `books.time` is for a sheet that was saved while the clock of the computer was ahead. */
 const fresh = (id: string, seed: number, print: string): Kept => ({ seed, print, from: Math.max(Date.now(), books.time(slugOf(id)) + 1), at: now(), ms: 0, step: 0, hints: {}, missed: [], shown: [] });
 
 /** Opens a model where it was left, or a new one. */
 export async function openWork(task: ModelTask): Promise<Work> {
   const revision = store.watchCell('models', task.id);
-  const was = kept.one(task.id), seed = was?.seed ?? newSeed(), run = made(task, seed), print = printOf(run), same = !!was && was.print === print;
+  const was = kept.one(task.id), seed = was?.seed ?? newSeed(), run = made(task, seed), print = printOf(run);
+  const same = !!was && (was.print === print || was.print === originalPrint(run));
   const saved = same ? await books.get(slugOf(task.id), was.from) : null;
   const book = new Book(saved ?? run.start);
   return { revision, task, run, key: new Book(run.key), book, kept: same ? was : fresh(task.id, seed, print), renewed: !!was && !same };

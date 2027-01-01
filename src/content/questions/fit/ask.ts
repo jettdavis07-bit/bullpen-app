@@ -71,8 +71,8 @@ export const questions: Question[] = [
   {
     id: 'fit.ask-08', skills: ['fit.ask'], level: 1, asks: 3,
     ask: 'Can you work here legally, and are you free for all ten weeks?',
-    short: 'Answer directly and accurately. “Yes, I am authorized to work in the United States without sponsorship, and I am available for the full ten-week program from start to finish.” If you need sponsorship later, or have an exam or family conflict on one day, say it plainly right now. HR checks every detail before a start date, and an early clear answer avoids losing an offer later.',
-    full: 'One student’s version. This is a practical logistics check, not a trap:\n\n- **Work authorization:** answer truthfully whether you need sponsorship now or in the future.\n- **Dates:** confirm you can attend training and every week of the program.\n- **Conflicts:** mention a fixed exam or graduation conflict immediately rather than after signing.',
+    short: 'Yes, I am authorized to work in the United States without sponsorship, and I am available for all ten weeks of the program from start to finish. I checked the training dates against my school calendar and have no exams, trips, or other conflicts during the summer. If I needed sponsorship later or had a fixed conflict on a single day, I would bring it up right now rather than waiting until after an offer.',
+    full: 'One student’s version. Answer directly and accurately. HR checks every detail before a start date, and an early clear answer avoids losing an offer later:\n\n- **Work authorization:** answer truthfully whether you need sponsorship now or in the future.\n- **Dates:** confirm you can attend training and every week of the program.\n- **Conflicts:** mention a fixed exam or graduation conflict immediately rather than after signing.',
     points: [{ id: 'auth', text: 'Answers work authorization clearly and honestly.', must: true }, { id: 'dates', text: 'Confirms availability for the full program dates.', must: true }],
     trap: 'Being vague or hiding a sponsorship requirement or major scheduling conflict until after an offer arrives.',
   },

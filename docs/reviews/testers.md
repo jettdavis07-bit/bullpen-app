@@ -1,6 +1,6 @@
 # What six testers found
 
-On December 31, 2026, six fresh reviewers (AI models that had not seen the app) used Bullpen the way people would, each with one kind of trouble in mind. They wrote down 151 things. 148 of them are marked as done now, by the model that fixed them. Part D1 tries them all again (`docs/briefs/d1-try-every-fix.md`). **Try each one before you change anything**: a finding can be wrong, and a fix can be worse than the fault.
+On December 31, 2026, six fresh reviewers (AI models that had not seen the app) used Bullpen the way people would, each with one kind of trouble in mind. They wrote down 151 things. The teams recorded fixes for 150 of them, including rough-19 and sheet-5. They left months-16 unchanged. Part D1 tries them all again (`docs/briefs/d1-try-every-fix.md`). **Try each one before you change anything**: a finding can be wrong, and a fix can be worse than the fault.
 
 The plan for them, in order, is in `docs/HANDOFF.md`. When you have dealt with one, write **Done** or **Not changed**, with the reason, behind its number here. The line numbers are those of commit `7be2a7d`.
 
@@ -188,7 +188,7 @@ Where: First screen, on the day of an interview
 - Why: src/core/app.ts:98-101 nextDate() looks at the day only and not at the time.
 - A way to fix it: Leave out what began more than its length ago (src/firms/data.ts:212 isOver() already knows the time zone and the length). If nothing else is ahead, say 'How did it go?'
 
-### rough-19: worth fixing
+### rough-19: worth fixing. **Done.** Stop and Ask now have distinct keys and Stop uses `type="button"`, so clicking Stop aborts once, restores the question, and does not resubmit.
 
 Where: 'Ask about this' under an answered question, the Stop button
 
@@ -506,7 +506,7 @@ Where: Check this step in the step by step models, laptop
 - Why: src/sheet/engine/grade.ts, mark(): `if (right) return done('right', ...)` looks at the number only. src/models/work.ts, checkStep(), uses mark() alone. typedInside() and flex() are only used by handIn().
 - A way to fix it: In mark(): when the number is right, typedInside() finds a number, and the finished model reads a cell with that number which theirs does not, give the verdict "typed" with "The number is right, and 9% is typed inside. Point at C7 instead."
 
-### sheet-5: worth fixing. **Not changed.** Unlocking blue inputs across all finished/test models requires changing model lock semantics in content; deferred to avoid unintended lock regressions.
+### sheet-5: worth fixing. **Done.** Finished models offer **Try other numbers**, opening an unsaved copy where only blue inputs can be changed (leaving formulas, score, time, and saved copy untouched) with **Back to my sheet**. Locked-cell messages drop "for the test" and stay on screen across Enter until the next key.
 
 Where: All models step by step and all tests, laptop
 
@@ -940,7 +940,7 @@ Where: Practice interview after a typed answer
 - Why: src/interview/RoomScreen.tsx:161
 - A way to fix it: Hide the key while the text box has the focus.
 
-### keys-26: small. **Not changed.** Owned by `work/H5` in `src/deals/engine/model.ts`.
+### keys-26: small. Fixed in H5. See the rounding check below.
 
 Where: Deals: the trust of the owner
 
@@ -1577,7 +1577,7 @@ Where: number boxes everywhere (seen in the deals), laptop
 - Why: src/core/check.ts, diagnose(): a thousandth of the answer lies within the rounding of 0.
 - A way to fix it: Leave diagnose() before the units when got is 0.
 
-**Not changed.** Owned by `work/H4` in `src/core/check.ts` (fixed on `work/H4`).
+H4 supplied the fix in `src/core/check.ts`.
 
 ### asked-33: small
 

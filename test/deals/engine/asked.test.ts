@@ -53,6 +53,28 @@ describe('asked-1: disclosed finding is not deducted twice in meet.price', () =>
     });
   });
 
+  // The buyer already counted rent only if the book disclosed it at the start.
+  // At 9.7 times, multiply the combined yearly reduction before rounding.
+  for (const [when, choice, cost] of [
+    ['early', 'give', 1.9], ['early', 'split', 1.0],
+    ['asked', 'give', 3.9], ['asked', 'split', 2.9],
+  ] as const) it(`counts freight once alongside warehouse rent: ${when}, ${choice}`, () => {
+    let seen = 0;
+    through(spec('bolts'), 1, { 'papers.snag': [when], 'meet.found': [choice] }, (scene) => {
+      if (scene.id !== 'meet.price' || scene.ask.kind !== 'task' || scene.ask.task.kind !== 'number') return;
+      seen++;
+      const fields = Object.fromEntries(scene.ask.task.fields.map((f) => [f.id, f.answer]));
+      expect(fields.yearly).toBeCloseTo(cost, 6);
+      expect(fields.once).toBeCloseTo(0.4, 6);
+      expect(fields.all).toBeCloseTo(cost + 0.4, 6);
+      const facts = scene.ask.task.show?.[0];
+      if (facts?.type !== 'facts') throw new Error('Missing findings');
+      expect(facts.items.filter((i) => /freight/.test(i.label))).toHaveLength(1);
+      expect(facts.items.filter((i) => /rent/.test(i.label))).toHaveLength(1);
+    });
+    expect(seen).toBe(1);
+  });
+
   it('still deducts the snag when it was NOT disclosed early', () => {
     through(spec('wells'), 1, { 'papers.snag': ['never'], 'meet.found': ['give'] }, (scene) => {
       if (scene.id !== 'meet.price') return;

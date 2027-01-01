@@ -71,6 +71,8 @@ export class SheetState {
   ask: Ask | null = null;
   /** Something the person has to know: why a change was refused, or what a key did not find. */
   say: string | null = null;
+  /** Keeps a refusal message on screen through Enter so fast typists still see why the cell stayed put. */
+  private keepSay = false;
   traces: Trace[] = [];
   /** The letters pressed so far after Alt, or null. */
   ribbon: string[] | null = null;
@@ -171,8 +173,9 @@ export class SheetState {
    * Every move goes through here. While a formula waits for a reference it moves the box that points, while something else is being typed it puts that down first,
    * and otherwise it moves the selection.
    */
+  private clearSay(): void { this.say = null; this.keepSay = false; }
   private travel(extend: boolean, to: (from: Block) => Spot): void {
-    this.say = null;
+    this.clearSay();
     const t = this.typing;
     if (t && this.points) {
       const here = t.at.sheet === this.sheet ? single({ row: t.at.row, col: t.at.col }) : single(this.active), from = t.point && !t.point.guess && t.point.sheet === this.sheet ? t.point.block : here, spot = clampSpot(to(from));
@@ -215,7 +218,8 @@ export class SheetState {
   advance(way: 'down' | 'up' | 'right' | 'left'): void {
     const down = way === 'down' || way === 'up', back = way === 'up' || way === 'left';
     if (this.typing && !this.settle()) return;
-    this.say = null;
+    if (this.keepSay) this.keepSay = false;
+    else this.say = null;
     const r = this.range, many = rowsIn(r) * colsIn(r) > 1;
     if (many) { this.active = this.round(r, down, back); this.tell(); return; }
     const from = this.active;
@@ -266,7 +270,7 @@ export class SheetState {
   openSheet(sheet: string): void {
     if (this.typing && !isFormula(this.typing.text) && !this.settle()) return;
     if (this.typing && !this.points && !this.settle()) return;
-    this.say = null;
+    this.clearSay();
     this.turnTo(sheet);
     this.tell();
   }
@@ -281,7 +285,7 @@ export class SheetState {
     this.active = { row: b.top, col: b.left };
     this.block = { anchor: this.active, end: { row: b.bottom, col: b.right }, span: spanOf(b) };
     this.tabbed = null;
-    this.say = null;
+    this.clearSay();
     this.shown++;
     this.tell();
   }
@@ -339,7 +343,7 @@ export class SheetState {
     this.tell();
   }
   /** Drags from one corner to another. The active cell is the first. */
-  draw(block: Block): void { this.active = block.anchor; this.block = block; this.tabbed = null; this.say = null; this.tell(); }
+  draw(block: Block): void { this.active = block.anchor; this.block = block; this.tabbed = null; this.clearSay(); this.tell(); }
 
   /**
    * A press on a cell. While a formula waits for a reference it writes the address. Otherwise what is being typed goes down and the cell is selected.
@@ -353,7 +357,7 @@ export class SheetState {
       return true;
     }
     if (t && !this.settle()) return false;
-    this.say = null;
+    this.clearSay();
     this.tabbed = null;
     if (extend) this.block = { ...this.block, anchor: this.active, end: at };
     else { this.active = at; this.block = single(at); }
@@ -382,10 +386,10 @@ export class SheetState {
   /** Starts typing in the active cell: with what is in it, or with something new in its place. Says why when it cannot be changed. */
   begin(mode: Typing['mode'], text?: string, o: { bar?: boolean; caret?: number } = {}): boolean {
     const { at, book } = this, refused = this.still ? STILL : book.isLocked(at) ? `${a1(at)} is fixed and cannot be changed.` : /^\{=TABLE\(/.test(book.typed(at)) ? `${a1(at)} is worked out by a sensitivity table, so nothing can be typed into it.` : null;
-    if (refused) { this.say = refused; this.tell(); return false; }
+    if (refused) { this.say = refused; this.keepSay = true; this.tell(); return false; }
     const was = book.typed(at), now = text ?? was, caret = o.caret ?? now.length;
     this.typing = { at, text: now, from: caret, to: caret, mode, point: null, trouble: null, was, pick: 0, quiet: text === undefined, bar: o.bar ?? false };
-    this.say = null;
+    this.clearSay();
     this.ribbon = null;
     this.endMode = false;
     this.ask = null;
@@ -397,7 +401,7 @@ export class SheetState {
     const t = this.typing;
     if (!t) { if (text) this.begin('enter', text, { caret: from }); if (this.typing) Object.assign(this.typing, { from, to, quiet: false }); this.tell(); return; }
     Object.assign(t, { text, from, to, point: null, trouble: null, pick: 0, quiet: false });
-    this.say = null;
+    this.clearSay();
     this.tell();
   }
   /** The caret went somewhere else in the text. */
@@ -486,7 +490,7 @@ export class SheetState {
     const t = this.typing;
     if (t && this.offered) { t.quiet = true; this.tell(); return; }
     if (t) this.finish(t);
-    else { this.copied = null; this.say = null; this.tell(); }
+    else { this.copied = null; this.clearSay(); this.tell(); }
   }
   /** Ctrl+Enter: what is being typed goes into every selected cell, with its references moving along. */
   fillSelection(): void {
@@ -509,10 +513,10 @@ export class SheetState {
 
   /** Everything that changes the book goes through here, so that a refusal is always said and a sheet that is only for reading stays as it is. */
   edit(label: string, work: (e: Editor) => void): Change | null {
-    if (this.still) { this.say = STILL; this.tell(); return null; }
-    this.say = null;
+    if (this.still) { this.say = STILL; this.keepSay = true; this.tell(); return null; }
+    this.clearSay();
     const change = this.book.edit(label, work);
-    if (change.refused) { this.say = change.refused; this.tell(); return null; }
+    if (change.refused) { this.say = change.refused.replace(/ fixed for the test\b/, ' fixed'); this.keepSay = true; this.tell(); return null; }
     return change;
   }
   /** Does something now, and keeps it for F4. */

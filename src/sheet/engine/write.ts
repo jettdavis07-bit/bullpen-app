@@ -222,6 +222,18 @@ const WORD = /[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*/y, NUMBER = /(?:\d+\.?\
 const POINTING = new Set(['prev', 'next', 'first', 'last', 'at', 'all', 'ahead', 'past', 'sofar']);
 const found = (re: RegExp, text: string, i: number): string | null => { re.lastIndex = i; return re.exec(text)?.[0] ?? null; };
 
+// Older model fingerprints included the wider label column. Keep its exact width
+// with the generated key only. The starting sheets are copies of those sheets.
+const originalWidths = new WeakMap<SheetData, number>();
+export function originalLabelWidths(data: BookData, key: BookData): BookData {
+  return { ...data, sheets: data.sheets.map((sheet, i) => {
+    const source = key.sheets[i];
+    const width = source?.name === sheet.name ? originalWidths.get(source) : undefined;
+    if (width === undefined || sheet.widths?.A !== source.widths?.A) return sheet;
+    return { ...sheet, widths: { ...sheet.widths, A: width } };
+  }) };
+}
+
 class Writer {
   private readonly lines: Timeline[];
   private readonly targets: Map<string, Target>[] = [];
@@ -317,6 +329,7 @@ class Writer {
     for (let c = FIRST; c < widest; c++) data.widths[colName(c)] = Math.max(11, data.widths[colName(c)] ?? 0);
     for (const l of plan.lines) if (l.t === 'table') l.columns.forEach((c, i) => { const name = colName(FIRST + i); data.widths![name] = Math.max(data.widths![name], ...c.label.split(' ').map((w) => w.length + 2)); });
     Object.assign(data.widths, plan.widths);
+    if (plan.widths?.A === undefined) originalWidths.set(data, Math.min(46, longest));
   }
 
   private name(name: string, key: string, s: number, r: number): void {

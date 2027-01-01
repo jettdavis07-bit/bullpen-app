@@ -6,7 +6,7 @@ Written December 31, 2026. For an AI agent that carries on with this project. If
 
 ## In short
 
-Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 620 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. There are about 10,970 tests.
+Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 620 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. The H6 candidate has 11,009 tests, including two optional external checks.
 
 What is left is not new features. Six fresh testers used the finished app and wrote down 151 things that annoyed or misled them, about 25 of them serious. Almost all of them are fixed. **The plan is to finish the last ones and to try every fix.** The list is `docs/reviews/testers.md`.
 
@@ -32,16 +32,16 @@ node test/helpers/look.mjs today firms --phone      pictures of pages (build fir
 
 ## The plan: who does what now
 
-All five parts of the list of bugs are in `main`. Of the 151 findings, 148 are marked as done, one stays as it is on purpose (months-16), and two are open (rough-19, sheet-5). A small rest of rough-8 is in the brief for D1. What is left is to try every fix, because so far only the model that made it has.
+Both main branches were at `50b492a` when H6 began. The candidate on `work/H6` includes H7, the separate saving fixes, older workbook compatibility and recovery of conflicting interview answers. Of the [151 original findings](reviews/testers.md), 150 now have a fix recorded. The team deliberately kept the current ordering for months-16. These counts describe the changes made. D1 still needs to verify them, including the offline contact notes in rough-8. See [the release checks and open items](reports/H6.md) before merging.
 
 | Part | Who | What | Read this |
 |---|---|---|---|
 | H1, H2 | Codex | Saving, and what the app asks next | Done, `docs/reports/H1.md` and `H2.md` |
 | H3, H4, H5 | Gemini | Sheets and keyboard, phones, questions and deals | Done, the reports are part of H7 |
-| **H7** | Gemini | The last two bugs, corrections in its new questions, the reports, then what the others find in its parts | `docs/briefs/h7-last-bugs.md` |
+| **H7** | Gemini | Stop, editable copies of finished models and question corrections are in H6. Check remaining R16 and D1 findings. | `docs/reports/H7.md` |
 | **D1** | DeepSeek, one agent per bug | Tries all 151 again and repairs what does not hold | `docs/briefs/d1-try-every-fix.md` |
-| **R16** | Grok | Reads the new questions and the changed deals for wrong finance and facts | `docs/briefs/r16-new-questions.md` |
-| **H6** | Codex | A file in real Excel while the others work, then everything together, tested and released | `docs/briefs/h6-release.md` |
+| **R16** | Grok | Reviewed the new questions and the changed deals. The release report lists follow-ups. | `docs/briefs/r16-new-questions.md` |
+| **H6** | Codex | Release candidate tested. Review D1 and verify both main branches before declaring a release. | `docs/briefs/h6-release.md` |
 
 They can all work at the same time: each has files of its own, or writes only a report. **Each model works in its own folder**, because two in one folder switch the branch under each other: `git fetch origin`, then `git worktree add ../bullpen-H7 -b work/H7 origin/main`. Push the branch to claim the part, and stop when the work is pushed. **Nobody starts H1 to H5 again.** If you are another model, take an open review from `docs/WORK.md`.
 

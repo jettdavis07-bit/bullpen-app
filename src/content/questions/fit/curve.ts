@@ -81,8 +81,8 @@ export const questions: Question[] = [
   {
     id: 'fit.curve-09', skills: ['fit.curve'], level: 1, asks: 4,
     ask: 'What is your greatest strength, or three words your friends would use?',
-    short: 'Give two strengths at most, each backed by proof, and pick ones that matter to an analyst at midnight. Mine would be reliable and careful. When I tell a team Thursday, it arrives Thursday. On a four-person survey project last spring, I took the data sheet and caught two duplicated rows before we turned it in. My friends would probably say calm, direct, and early. I would stop there and avoid a long list of adjectives with no story behind them.',
-    full: 'One student’s version. Skip generic praise (“hard-working,” “team player”). Two words with proof beat five without:\n\n- **Pick strengths that help a deal team:** hitting deadlines, spotting errors, staying calm when plans change.\n- **Back each with one short fact.**\n- **Stop talking** once the proof lands.',
+    short: 'Two words I would pick are reliable and careful. When I tell a team something will arrive Thursday, it arrives Thursday. On a four-person survey project last spring, I took the data sheet and caught two duplicated rows before we turned it in, which changed our headline average. My friends would probably say calm, direct, and early. I try to stick to two traits I can back up with a real example rather than rattling off a list.',
+    full: 'One student’s version. Give two strengths at most, each backed by proof, and skip generic praise (“hard-working,” “team player”):\n\n- **Pick strengths that help a deal team:** hitting deadlines, spotting errors, staying calm when plans change.\n- **Back each with one short fact.**\n- **Stop talking** once the proof lands.',
     points: [{ id: 'few', text: 'Picks one or two clear strengths rather than a laundry list.', must: true }, { id: 'proof', text: 'Gives concrete proof for each.', must: true }, { id: 'fit', text: 'Chooses traits useful for analyst work.' }],
     trap: 'Listing five buzzwords like “passionate, driven, detail-oriented” without a single example.',
   },

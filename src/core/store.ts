@@ -12,6 +12,7 @@
  *
  * A big thing has one time for all of it, so there the newest version wins as a whole.
  */
+import { missingAnswers } from './recovery';
 import type { Db, DbError, DocSnap, QuerySnap } from './platform';
 import { practiceDay as dayFrom, today, type Day } from './time';
 
@@ -333,6 +334,15 @@ export class Store {
   private absorb(name: string, cells: Cells, keep = true): void {
     if (!cells || typeof cells !== 'object') return;
     const have = this.cells(name), since = this.since, next = merge(have, cells, name === CONTROL ? 0 : since);
+    // Either side can win. Check both before the early return for an older incoming snapshot.
+    if (name === 'interview' && have.tape && isCell(cells.tape) && !old(cells.tape[0], since) && have.tape !== cells.tape) {
+      const lost = next.tape === have.tape ? cells.tape : have.tape;
+      const copies = missingAnswers(lost, next.tape), shelf = 'interview-recovery', before = this.cells(shelf);
+      if (Object.keys(copies).length) {
+        this.absorb(shelf, copies);
+        if (this.cells(shelf) !== before) { this.toServer.add(shelf); this.queueServer(); }
+      }
+    }
     if (next === have) return;
     const horizon = Date.now() + 86_400_000; // a clock more than a day fast does not get to set ours
     for (const k in cells) { const at = cells[k]?.[0]; if (typeof at === 'number' && at > this.clock && at < horizon) this.clock = at; }

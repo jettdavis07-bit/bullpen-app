@@ -156,6 +156,30 @@ describe('a clock that is wrong', () => {
 });
 
 describe('two tabs without an account', () => {
+  const tape = (id: string, text: string) => ({ id, turns: [{ lines: [
+    { by: 'them', as: 'ask', text: 'Why banking?' }, { by: 'you', as: 'answer', text },
+  ] }] });
+  it('keeps both answers to the same question after a reload, without making a second interview', async () => {
+    const disk = memoryDisk(), a = await tab(disk), b = await tab(disk);
+    a.store.write('interview', { tape: tape('shared', 'First tab') });
+    b.store.write('interview', { tape: tape('shared', 'Second tab') });
+    await Promise.all([a.store.flush(), b.store.flush()]);
+    await settle(10);
+    const next = await tab(disk);
+    const kept = next.shelf<{ question: string; answer: string }>('interview-recovery').all();
+    expect(kept).toHaveLength(1);
+    expect(kept[0].question).toBe('Why banking?');
+    const active = next.store.cells('interview').tape[1] as ReturnType<typeof tape>;
+    expect([active.turns[0].lines[1].text, kept[0].answer].sort()).toEqual(['First tab', 'Second tab']);
+  });
+  it('keeps different interviews separate', async () => {
+    const disk = memoryDisk(), a = await tab(disk), b = await tab(disk);
+    a.store.write('interview', { tape: tape('first', 'First answer') });
+    b.store.write('interview', { tape: tape('second', 'Second answer') });
+    await Promise.all([a.store.flush(), b.store.flush()]);
+    await settle(10);
+    expect((await tab(disk)).store.cells('interview-recovery')).toEqual({});
+  });
   it('keep what each of them wrote', async () => {
     const disk = memoryDisk(), a = await tab(disk), b = await tab(disk);
     a.shelf<{ n: number }>('stories').put('x', { n: 1 });

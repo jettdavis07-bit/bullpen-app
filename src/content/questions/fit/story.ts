@@ -98,8 +98,8 @@ export const questions: Question[] = [
   {
     id: 'fit.story-11', skills: ['fit.story'], level: 1, asks: 3,
     ask: 'Is there anything else I should know about you?',
-    short: 'Never say “no, I am good.” Use it for one useful thing that has not come up yet, or two sentences on why this seat matters to you. For example: “Just one thing. Earlier we talked about modeling, and I did not mention that I built our club’s annual budget sheet from scratch and trained the next treasurer to run it. I enjoy being the person who leaves a clean file behind, and I would be glad to bring that habit to your team.”',
-    full: 'One student’s version. Two good ways to close when this arrives at the end:\n\n- **One missing fact:** a project, job, or skill that fits this firm and was skipped earlier.\n- **A two-sentence close:** thank them, name one specific reason you want this group, and stop.\n\nKeep it under thirty seconds. Repeating your whole resume wastes the last impression.',
+    short: 'Just one thing. Earlier we talked about modeling, and I did not mention that I built our club’s annual budget sheet from scratch and trained the next treasurer to run it. That meant cutting out broken links, putting every assumption on one tab, and walking them through how to update it each term. I enjoy being the person who leaves a clean file behind, and I would be glad to bring that habit to your team.',
+    full: 'One student’s version. Never brush this off with “no, I am good.” Use one of two closes:\n\n- **One missing fact:** a project, job, or skill that fits this firm and was skipped earlier.\n- **A two-sentence close:** thank them, name one specific reason you want this group, and stop.\n\nKeep it under thirty seconds. Repeating your whole resume wastes the last impression.',
     points: [{ id: 'answer', text: 'Does not brush it off with “no, I am good.”', must: true }, { id: 'one', text: 'Adds one relevant new point or a crisp two-sentence close.', must: true }, { id: 'short', text: 'Keeps it brief.' }],
     trap: 'Saying “no, we covered everything” or launching into a brand-new three-minute story.',
   },

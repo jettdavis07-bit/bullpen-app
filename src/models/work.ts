@@ -3,7 +3,7 @@
  * All marking is the engine's (`mark`, `review`, `flex`). This decides what it means for a lab, a fix or a test.
  */
 import type { ModelRun, ModelStep, Planted } from '~/core/model';
-import { a1, Book, flex, isErr, mark, review, sameRef, score, type Check, type Finding, type Flexed, type Mark, type Ref } from '~/sheet/engine';
+import { a1, Book, flex, isErr, LAST_COL, LAST_ROW, mark, range, review, sameRef, score, within, type Check, type Finding, type Flexed, type Mark, type Ref } from '~/sheet/engine';
 
 /** What the red pen draws on a cell. The same shape the grid takes. */
 export interface Drawn { at: Ref; look: 'right' | 'wrong' | 'half' | 'carried' | 'circle'; say: string }
@@ -84,4 +84,49 @@ export const unfilled = (book: Book, checks: readonly Check[]): Ref[] => checks.
 export function showCell(book: Book, key: Book, at: Ref): void {
   const typed = key.formula(at)?.text ?? key.value(at);
   book.edit('Show me', (e) => { e.set(at, isErr(typed) ? null : typed); }, { force: true });
+}
+
+/** Blue typed input cells outside sensitivity tables, which can be varied in a read-only model copy. */
+export function blueInputs(book: Book): Ref[] {
+  const out: Ref[] = [];
+  for (const s of book.sheets()) {
+    const tables = (book.layout(s).tables ?? []).map((t) => range(t.at, s));
+    for (const c of book.cells(s)) {
+      if (c.look.ink === 'blue' && !c.formula && !c.table && c.value !== null && !tables.some((t) => within(t, c.at))) out.push(c.at);
+    }
+  }
+  return out;
+}
+
+/** Lock ranges covering every cell of a sheet except the listed open cells. */
+function complementLocks(sheet: string, open: readonly Ref[]): string[] {
+  if (!open.length) return [`1:${LAST_ROW + 1}`];
+  const byRow = new Map<number, number[]>();
+  for (const r of open) {
+    const cols = byRow.get(r.row);
+    if (cols) cols.push(r.col);
+    else byRow.set(r.row, [r.col]);
+  }
+  const locks: string[] = [];
+  let nextRow = 0;
+  for (const row of [...byRow.keys()].sort((a, b) => a - b)) {
+    if (nextRow < row) locks.push(a1({ sheet, top: nextRow, bottom: row - 1, left: 0, right: LAST_COL }));
+    let nextCol = 0;
+    for (const col of [...new Set(byRow.get(row)!)].sort((a, b) => a - b)) {
+      if (nextCol < col) locks.push(a1({ sheet, top: row, bottom: row, left: nextCol, right: col - 1 }));
+      nextCol = col + 1;
+    }
+    if (nextCol <= LAST_COL) locks.push(a1({ sheet, top: row, bottom: row, left: nextCol, right: LAST_COL }));
+    nextRow = row + 1;
+  }
+  if (nextRow <= LAST_ROW) locks.push(a1({ sheet, top: nextRow, bottom: LAST_ROW, left: 0, right: LAST_COL }));
+  return locks;
+}
+
+/** An unsaved copy of a finished sheet where blue inputs can be typed over and everything else stays locked. */
+export function sandboxBook(book: Book): Book {
+  const open = blueInputs(book);
+  const data = structuredClone(book.toData());
+  for (const s of data.sheets) s.locked = complementLocks(s.name, open.filter((r) => r.sheet === s.name));
+  return new Book(data);
 }

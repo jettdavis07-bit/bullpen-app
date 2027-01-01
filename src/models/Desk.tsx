@@ -15,7 +15,7 @@ import { Icon } from '~/ui/Icon';
 import { Rich } from '~/ui/Rich';
 import { close, keep, keepBook, openWork, startAgain, type Kept, type Work } from './state';
 import { reading } from './words';
-import type { Drawn } from './work';
+import { sandboxBook, type Drawn } from './work';
 
 export interface Desk {
   work: Work;
@@ -30,13 +30,17 @@ export interface Desk {
   finish(score: number): void;
   /** The same model with other numbers, once they have said that they mean it. */
   again(): Promise<void>;
+  /** An unsaved copy of the finished sheet where blue inputs can be changed, or null. */
+  trying: Book | null;
+  tryNumbers(): void;
+  backToSheet(): void;
 }
 
 /** How long a change waits before it is saved with the ones after it. */
 const WAIT = 250;
 
 export function useDesk(first: Work, open: (w: Work) => void): Desk {
-  const { task, book } = first, [k, setK] = useState(first.kept), latest = useRef(k), [turn, count] = useState(0), control = useRef<SheetControl | null>(null), [here, setHere] = useState(true);
+  const { task, book } = first, [k, setK] = useState(first.kept), latest = useRef(k), [turn, count] = useState(0), control = useRef<SheetControl | null>(null), [here, setHere] = useState(true), [trying, setTrying] = useState<Book | null>(null);
   // The clock of a test goes on while they look something up elsewhere. The time on a lab is only for them, so it stops.
   const watch = useStopwatch(!k.doneAt && !!k.begun && !k.paused && (here || task.kind === 'test')), before = useRef(first.kept.ms), dirty = useRef(false), timer = useRef(0);
   const time = (): number => before.current + watch.ms();
@@ -74,6 +78,9 @@ export function useDesk(first: Work, open: (w: Work) => void): Desk {
       open(startAgain(task));
       first.revision?.wrote();
     },
+    trying,
+    tryNumbers: () => setTrying(sandboxBook(first.key)),
+    backToSheet: () => setTrying(null),
   };
 }
 
@@ -108,7 +115,8 @@ export interface View {
 const NONE: readonly Drawn[] = [], NOWHERE: readonly Ref[] = [];
 
 export function Frame({ desk, view }: { desk: Desk; view: View }) {
-  const { task, book } = desk.work, narrow = useMedia('(max-width: 899px)'), [open, set] = useState(!desk.kept.begun || !!desk.kept.doneAt), [at, select] = useState<Ref | null>(null), side = useRef<HTMLElement>(null), table = view.other ?? book, from = CAST[task.from];
+  const { task, book } = desk.work, narrow = useMedia('(max-width: 899px)'), [open, set] = useState(!desk.kept.begun || !!desk.kept.doneAt), [at, select] = useState<Ref | null>(null), [tryTurn, bumpTry] = useState(0), side = useRef<HTMLElement>(null), table = desk.trying ?? view.other ?? book, from = CAST[task.from];
+  useEffect(() => (desk.trying ? desk.trying.on(() => bumpTry((n) => n + 1)) : undefined), [desk.trying]);
   useTitle(task.title);
   // Without room for both, the words cover part of the sheet. Once they have been read, the sheet has the screen.
   useEffect(() => { if (desk.kept.begun && !desk.kept.doneAt) set(false); }, [desk.kept.begun]);
@@ -129,7 +137,7 @@ export function Frame({ desk, view }: { desk: Desk; view: View }) {
       </header>
       <div class="model-body">
         <div class="model-sheet">
-          <Sheet key={view.other ? 'other' : 'own'} book={table} label={view.other ? `${task.title}, finished` : task.title} marks={view.marks ?? NONE} wanted={view.wanted ?? NOWHERE} still={view.still || !!view.other} control={desk.control} describedBy={view.describedBy} onSelect={(r) => select({ sheet: r.sheet, row: r.top, col: r.left })} onCommand={(c) => { if (c.id === 'recalculate') view.onCheck?.(); }} />
+          <Sheet key={desk.trying ? 'try' : view.other ? 'other' : 'own'} book={table} label={desk.trying ? `${task.title}, copy to try other numbers` : view.other ? `${task.title}, finished` : task.title} marks={desk.trying ? NONE : (view.marks ?? NONE)} wanted={desk.trying ? NOWHERE : (view.wanted ?? NOWHERE)} still={desk.trying ? false : view.still || !!view.other} control={desk.control} describedBy={view.describedBy} onSelect={(r) => select({ sheet: r.sheet, row: r.top, col: r.left })} onCommand={(c) => { if (c.id === 'recalculate') view.onCheck?.(); }} />
           {view.cover}
         </div>
         <aside class="model-side" ref={side} aria-label="What to do">
@@ -142,7 +150,7 @@ export function Frame({ desk, view }: { desk: Desk; view: View }) {
             <>
               {narrow && <div class="model-shut"><Button size="s" kind="quiet" after="down" onClick={() => set(false)}>Back to the sheet</Button></div>}
               {view.side}
-              {!view.silent && desk.kept.begun && <Explain book={table} at={at} turn={desk.turn} />}
+              {!view.silent && desk.kept.begun && <Explain book={table} at={at} turn={desk.trying ? tryTurn : desk.turn} />}
               {desk.kept.begun && !view.silent && (
                 <details class="model-note-again">
                   <summary>What {from.first} wrote</summary>

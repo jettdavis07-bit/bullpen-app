@@ -57,7 +57,7 @@ ${brief(ex, r)}`;
       {!turns.length && live == null && <div class="row">{starters.map((s) => <Button key={s} size="s" onClick={() => void send(s)}>{s}</Button>)}</div>}
       <form class="ask-form" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
         <TextArea label="Your question" hideLabel placeholder="Ask anything about this one" rows={1} max={1500} value={draft} onInput={type} onEnter={() => void send(draft)} enterSends autoFocus />
-        {live != null ? <Button onClick={() => stop.current?.abort()}>Stop</Button> : <Button kind="main" type="submit" disabled={!draft.trim()}>Ask</Button>}
+        {live != null ? <Button key="stop" type="button" onClick={() => stop.current?.abort()}>Stop</Button> : <Button key="ask" kind="main" type="submit" disabled={!draft.trim()}>Ask</Button>}
       </form>
       <div ref={end} />
     </section>

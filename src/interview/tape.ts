@@ -1,6 +1,7 @@
 /** Where interviews are kept: the one under way, a line for each past one, and the whole conversation of each in a drawer of its own. */
 import { finish, kit, me, mind, remember } from '~/core/app';
 import type { CastId } from '~/core/exercise';
+import type { Recovered } from '~/core/recovery';
 import { strength } from '~/core/mastery';
 import { newId, newSeed } from '~/core/rng';
 import type { SkillId } from '~/core/skills';
@@ -39,6 +40,7 @@ export interface Kept {
   title?: string;
 }
 export const past = kit.shelf<Kept>('interviews');
+export const recovered = kit.shelf<Recovered>('interview-recovery');
 export const tapes = kit.drawer<Tape>('tapes');
 /** The interview under way. Written after every line, so closing the page loses at most the sentence being said. */
 export const live = kit.record<{ tape: Tape | null; /** Words typed and not sent yet. */ draft: string }>('interview', { tape: null, draft: '' });

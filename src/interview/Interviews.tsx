@@ -1,6 +1,6 @@
 /** Choosing an interview. Sensible choices are already made, so one press starts it. One that was left halfway comes first. */
 import { useState } from 'preact/hooks';
-import { small } from '~/core/app';
+import { small, store } from '~/core/app';
 import { ai } from '~/core/ai';
 import { CAST, EVERYONE } from '~/core/cast';
 import type { CastId } from '~/core/exercise';
@@ -10,6 +10,7 @@ import { go } from '~/core/router';
 import { near } from '~/core/time';
 import { ear, speaker } from '~/core/voice';
 import { Button, Choices, LinkButton } from '~/ui/controls';
+import { toast } from '~/ui/dialogs';
 import { Face } from '~/ui/Face';
 import { usePhone, useSource, useTitle } from '~/ui/hooks';
 import { unhush } from './aloud';
@@ -21,7 +22,7 @@ import { against } from './findings';
 import { KIND_WORDS } from './script';
 import { comingUp, datesSource, fileLive, lastKind, lastMinutes, sitDown, speaks, whoNext } from './start';
 import { allStories, grid, stories } from './stories';
-import { live, past, pastOnes, type Kept } from './tape';
+import { live, past, pastOnes, recovered, type Kept } from './tape';
 import type { Kind, Tape } from './types';
 
 export function Interviews() {
@@ -31,8 +32,31 @@ export function Interviews() {
   return (
     <div class="iv">
       {half && !fresh ? <Halfway tape={half} onFresh={() => startFresh(true)} /> : <SetUp left={half} />}
-      <div class="page iv-rest"><Ways /><Past /></div>
+      <div class="page iv-rest"><RecoveredAnswers /><Ways /><Past /></div>
     </div>
+  );
+}
+
+function RecoveredAnswers() {
+  useSource(recovered);
+  const copies = recovered.all().sort((a, b) => b.at - a.at);
+  if (!copies.length) return null;
+  return (
+    <section class="iv-past">
+      <h2>Recovered answers</h2>
+      <p>Two devices saved different versions of the same interview. These answers were missing from the newer version. They do not affect your score.</p>
+      {copies.map(({ id, ...copy }) => (
+        <details key={id} style={{ overflowWrap: 'anywhere' }}>
+          <summary>{whenWas(copy.at)} · {copy.question || 'Your answer'}</summary>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{copy.answer}</p>
+          <Button size="s" onClick={() => {
+            recovered.remove(id);
+            const removal = store.watchCell('interview-recovery', id);
+            toast('Copy removed.', { label: 'Undo', run: () => { if (removal.current()) recovered.put(id, copy); } });
+          }}>Remove this copy</Button>
+        </details>
+      ))}
+    </section>
   );
 }
 

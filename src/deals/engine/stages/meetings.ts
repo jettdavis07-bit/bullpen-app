@@ -18,21 +18,24 @@ function audit(s: State): Block {
   return { type: 'table', head: ['$ in millions', 'EBITDA'], decimals: 1, rows: [...rows, ['EBITDA they accept so far', left]], totals: [rows.length], note: over.length ? over.map((x) => `**${x.what}.** ${x.verdict}`).join(' ') : undefined };
 }
 
-interface Findings { yearly: { name: string; amount: number; ours: boolean } | null; once: { name: string; amount: number }[]; rows: number }
+type Annual = { name: string; amount: number; ours: boolean };
+interface Findings { yearly: Annual | null; extra?: Annual; once: { name: string; amount: number }[]; rows: number }
 /** What a buyer still asks to take off in stage six, leaving out a snag that was already disclosed in the book. */
-function due(s: State): { yearly: Findings['yearly']; once: Findings['once']; already: { name: string; amount: number; yearly: boolean } | null } {
+function due(s: State): { yearly: Annual[]; once: Findings['once']; already: { name: string; amount: number; yearly: boolean } | null } {
   const f = findings(s), early = s.spoke === 'early', { snag } = s.spec;
   return {
-    yearly: f.yearly && !(early && f.yearly.ours) ? f.yearly : null,
+    yearly: [f.yearly, f.extra].filter((x): x is Annual => !!x && !(early && x.ours)),
     once: early && snag.once ? f.once.slice(0, 1) : f.once,
     already: early && (snag.yearly || snag.once) ? { name: snag.name, amount: snag.yearly || snag.once, yearly: snag.yearly > 0 } : null,
   };
 }
-/** What a buyer has on its list by the second week: the repair, the thing the owner mentioned in passing if buyers know about it by now, and what came out of the last argument when nothing else lowers EBITDA for good. */
+/** A concession can reduce annual earnings even when the buyer also knows about the rent. */
 export function findings(s: State): Findings {
   const { snag, challenge, repair } = s.spec, known = snagKnown(s);
-  const yearly = known && snag.yearly ? { name: snag.name, amount: snag.yearly, ours: true } : s.conceded > 0.01 ? { name: challenge.name, amount: s.conceded, ours: false } : null;
+  const concession = s.conceded > 0.01 ? { name: challenge.name, amount: s.conceded, ours: false } : null;
+  const yearly = known && snag.yearly ? { name: snag.name, amount: snag.yearly, ours: true } : concession;
   const once = [{ name: 'the repair', amount: repair.amount }, ...(known && snag.once ? [{ name: snag.name, amount: snag.once }] : [])];
+  if (yearly?.ours && concession) return { yearly, extra: concession, once, rows: once.length + 2 };
   return { yearly, once, rows: once.length + (yearly ? 1 : 0) };
 }
 /** Only one buyer came to meet the managers. */
@@ -109,7 +112,8 @@ export const meetings: Step[] = [
     id: 'meet.price', stage: 'meetings', title: 'What a finding costs',
     arrive: (s) => { s.day += 2; },
     lines: (s) => wordsFor(s, 'meet.price', () => {
-      const { yearly, once, rows } = findings(s), hidden = once[1]?.name ?? (yearly?.ours ? yearly.name : ''), gave = yearly && !yearly.ours ? `the ${$(yearly.amount)} a year that we gave them for ${yearly.name}` : '';
+      const { yearly, extra, once, rows } = findings(s), hidden = once[1]?.name ?? (yearly?.ours ? yearly.name : ''), concession = yearly?.ours ? extra : yearly;
+      const gave = concession ? `the ${$(concession.amount)} a year that we gave them for ${concession.name}` : '';
       const rest = [...(hidden ? [`${hidden}${s.spoke === 'early' ? ', from our own book' : ''}`] : []), ...(gave ? [gave] : [])];
       return [
         line('theo', `${inWords(rows, true)} ${rows === 1 ? 'finding' : 'findings'} on one page. ${s.spec.repair.what}${rest.map((x, i) => ` ${i === rest.length - 1 ? `And ${x}` : x.replace(/^./, (c) => c.toUpperCase())}.`).join('')}`),
@@ -118,11 +122,11 @@ export const meetings: Step[] = [
       ];
     }),
     ask: (s) => {
-      const { yearly, once, already } = due(s), rows = once.length + (yearly ? 1 : 0), m = s.base.multiple, one = roundTo(sum(once.map((x) => x.amount)), 1), theirs = roundTo(one * m, 1), sums = once.length > 1 ? `${once.map((x) => $(x.amount)).join(' + ')} = ${$(one)}` : $(one), both = once.length > 1 ? 'Both of them are' : 'It is';
+      const { yearly, once, already } = due(s), rows = once.length + yearly.length, m = s.base.multiple, one = roundTo(sum(once.map((x) => x.amount)), 1), theirs = roundTo(one * m, 1), sums = once.length > 1 ? `${once.map((x) => $(x.amount)).join(' + ')} = ${$(one)}` : $(one), both = once.length > 1 ? 'Both of them are' : 'It is';
       const lead = already ? `Already in the book: ${already.name}, so ${alone(s) ? 'the letter' : 'the letters'} counted it already. ` : '';
-      const show = [facts([...(yearly ? [fact(`Off EBITDA every year: ${yearly.name}`, yearly.amount, 'usdm')] : []), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), ...(already ? [fact(`Already in the ${alone(s) ? 'letter' : 'letters'}${already.yearly ? ' (yearly)' : ''}: ${already.name}`, already.amount, 'usdm')] : []), fact('Multiple in the offers', m, 'x')])];
+      const show = [facts([...yearly.map((x) => fact(`Off EBITDA every year: ${x.name}`, x.amount, 'usdm')), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), ...(already ? [fact(`Already in the ${alone(s) ? 'letter' : 'letters'}${already.yearly ? ' (yearly)' : ''}: ${already.name}`, already.amount, 'usdm')] : []), fact('Multiple in the offers', m, 'x')])];
       const rule = 'Multiply what lowers earnings every year. Take off once what is paid once.', say = 'When a buyer finds something, I ask whether it changes yearly earnings or is paid once. The first is worth its multiple, and the second is worth its face.', paid = trap(theirs, `${once.length > 1 ? 'They are' : 'It is'} paid once. Multiplying would charge the owner for a new one every year.`);
-      if (!yearly) {
+      if (!yearly.length) {
         const over = roundTo(theirs - one, 1);
         return { kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2, task: {
           kind: 'number', prompt: `${lead}How much should ${rows === 1 ? (already ? 'this new finding' : 'this') : (already ? 'these two new findings' : 'these two')} take off a price that is **${times(m)}** EBITDA? And how much too much did the buyer take off?`, show,
@@ -131,18 +135,19 @@ export const meetings: Step[] = [
           solution: solution(`${$(one)} is fair, and the buyer’s total has ${$(over)} too much in it.`, [work(`${both} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('The buyer multiplied.', `${$(one)} * ${times(m)} = ${$(theirs)}`), work('The difference is the smile.', `${$(theirs)} - ${$(one)} = ${$(over)}`)], rule, say),
         } };
       }
-      const a = roundTo(yearly.amount * m, 1), all = roundTo(a + one, 1);
+      const annual = roundTo(sum(yearly.map((x) => x.amount)), 10), a = roundTo(annual * m, 1), all = roundTo(a + one, 1);
+      const yearlyWork = yearly.length === 1 ? $(annual) : `(${yearly.map((x) => $(x.amount)).join(' + ')})`;
       return {
         kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2,
         task: {
           kind: 'number', prompt: `${lead}How much should these ${inWords(rows)}${already ? ' new findings' : ''} take off a price that is **${times(m)}** EBITDA?`, show,
           fields: [
-            field('yearly', 'For what lowers EBITDA every year', a, 'usdm', { traps: [trap(yearly.amount, 'That is one year of it. The buyer pays for many years of earnings at once, so it is multiplied.')] }),
+            field('yearly', 'For what lowers EBITDA every year', a, 'usdm', { traps: [trap(annual, 'That is one year of it. The buyer pays for many years of earnings at once, so it is multiplied.')] }),
             field('once', once.length > 1 ? 'For the two that are paid once' : 'For what is paid once', one, 'usdm', { traps: [paid] }),
-            field('all', 'Together', all, 'usdm', { traps: [trap(roundTo((yearly.amount + one) * m, 1), 'That multiplies everything. Only what lowers EBITDA every year is multiplied.'), trap(roundTo(yearly.amount + one, 1), 'What lowers EBITDA every year has to be multiplied first.')] }),
+            field('all', 'Together', all, 'usdm', { traps: [trap(roundTo((annual + one) * m, 1), 'That multiplies everything. Only what lowers EBITDA every year is multiplied.'), trap(roundTo(annual + one, 1), 'What lowers EBITDA every year has to be multiplied first.')] }),
           ],
           hints: ['Ask of each one: will the next owner have it again next year?', 'What lowers EBITDA every year is multiplied. What is paid once counts once.'],
-          solution: solution(`${$(a)} for what comes back every year, ${$(one)} for what is paid once, ${$(all)} together.`, [work('One of them lowers EBITDA in every year that a buyer pays for.', `${$(yearly.amount)} * ${times(m)} = ${$(a)}`), work(`${once.length > 1 ? 'The other two are' : 'The repair is'} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('Together.', `${$(a)} + ${$(one)} = ${$(all)}`)], rule, say),
+          solution: solution(`${$(a)} for what comes back every year, ${$(one)} for what is paid once, ${$(all)} together.`, [work(yearly.length === 1 ? 'One of them lowers EBITDA in every year that a buyer pays for.' : 'Add both yearly costs before multiplying.', `${yearlyWork} * ${times(m)} = ${$(a)}`), work(`${once.length > 1 ? 'The other two are' : 'The repair is'} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('Together.', `${$(a)} + ${$(one)} = ${$(all)}`)], rule, say),
         },
       };
     },

@@ -59,7 +59,7 @@ export { signature, type FnGroup, type FnInfo } from './functions/define';
 // ---------------------------------------------------------------------------- the rest of the engine adds its exports below this line
 // Writing models in code, files, the clipboard, and reading somebody's work. docs/reports/s1b.md has a model written out in full.
 export {
-  blanked, buildBook, cell, changed, entry, every, gap, NUM, row, section, sensitivity, sheet, table, words,
+  blanked, buildBook, cell, changed, entry, every, gap, NUM, originalLabelWidths, row, section, sensitivity, sheet, table, words,
   type BookPlan, type CellOptions, type Column, type Content, type Entry, type Foot, type Kind, type Label, type Line, type LineOptions, type RowOptions,
   type Sensitivity, type SheetPlan, type Stress, type Style, type Written, type Years,
 } from './write';

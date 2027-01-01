@@ -5,6 +5,8 @@ import { modelList } from '~/generated/catalog';
 import { models as fiveYears } from '~/content/models/acct/five-years';
 import { models as oneYear } from '~/content/models/acct/one-year';
 import { close, inOrder, keep, keepBook, kept, KINDS, listed, nextModel, openWork, PASS, slugOf, standing, startAgain } from '~/models/state';
+import { Rng } from '~/core/rng';
+import { a1, Book } from '~/sheet/engine';
 import { showCell } from '~/models/work';
 import { problems } from '../helpers/text';
 
@@ -35,6 +37,32 @@ describe('work on a model', () => {
     await keepBook(lab.id, w.book);
     const again = await openWork(lab);
     expect(again.kept).toMatchObject({ step: 1, seed: w.kept.seed }); expect(again.book.value(at)).toEqual(w.key.value(at)); expect(again.renewed).toBe(false);
+  });
+
+  // Actual fingerprints for seed 1 on 698cd10 and 50b492a, before and after narrower labels.
+  for (const [task, original, narrow] of [[lab, '5jwluj', '1miq1xj'], [test, 'fu0zee', 'e9fpzk']] as const) {
+    for (const print of [original, narrow]) it(`keeps ${task.id} from the layout with fingerprint ${print}`, async () => {
+      const run = task.make(new Rng(`${task.id}|1`)), at = run.checks[0].at, book = new Book(run.start);
+      book.edit('Enter formula', (e) => e.set(at, '=12+9'));
+      keep(task.id, { seed: 1, print, begun: true, step: 1, ms: 9000, hints: {}, missed: [], shown: [], at: Date.now() });
+      await keepBook(task.id, book);
+      const again = await openWork(task);
+      expect(again.renewed).toBe(false);
+      expect(again.kept).toMatchObject({ seed: 1, step: 1, ms: 9000 });
+      expect(again.book.typed(at)).toBe('=12+9');
+      expect(again.book.value(at)).toBe(21);
+    });
+  }
+
+  it('rejects an older fingerprint when an answer has really changed', async () => {
+    const w = await openWork(lab);
+    keep(lab.id, { ...w.kept, seed: 1, print: '5jwluj', step: 3 });
+    const again = await openWork({ ...lab, make(rng) {
+      const run = lab.make(rng);
+      run.key.sheets[0].cells[a1(run.checks[0].at)] = ['=1+2'];
+      return run;
+    } });
+    expect(again.renewed).toBe(true);
   });
 
   it('starts over when the model itself has changed since', async () => {
