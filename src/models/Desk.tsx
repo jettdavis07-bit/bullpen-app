@@ -1,6 +1,7 @@
 /** What every kind of model shares: the sheet on the table, what to do beside it (below it on a phone), the clock, and saving as they go. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { store } from '~/core/app';
 import { CAST } from '~/core/cast';
 import type { Rich as RichText } from '~/core/exercise';
 import { saveFile } from '~/core/platform';
@@ -36,13 +37,10 @@ export interface Desk {
   backToSheet(): void;
 }
 
-/** How long a change waits before it is saved with the ones after it. */
-const WAIT = 250;
-
 export function useDesk(first: Work, open: (w: Work) => void): Desk {
   const { task, book } = first, [k, setK] = useState(first.kept), latest = useRef(k), [turn, count] = useState(0), control = useRef<SheetControl | null>(null), [here, setHere] = useState(true), [trying, setTrying] = useState<Book | null>(null);
   // The clock of a test goes on while they look something up elsewhere. The time on a lab is only for them, so it stops.
-  const watch = useStopwatch(!k.doneAt && !!k.begun && !k.paused && (here || task.kind === 'test')), before = useRef(first.kept.ms), dirty = useRef(false), timer = useRef(0);
+  const watch = useStopwatch(!k.doneAt && !!k.begun && !k.paused && (here || task.kind === 'test')), before = useRef(first.kept.ms);
   const time = (): number => before.current + watch.ms();
   const current = () => first.revision?.current() ?? true;
   useEffect(() => {
@@ -50,8 +48,6 @@ export function useDesk(first: Work, open: (w: Work) => void): Desk {
     const stop = first.revision?.onChange(() => {
       if (loading) return;
       loading = true;
-      dirty.current = false;
-      clearTimeout(timer.current);
       toast('This model changed on another device. Opening the latest copy.');
       void openWork(task).then(w => { if (alive) open(w); }, () => {
         if (alive) { toast('Could not open the newer sheet. Try again from Models.'); go('models'); }
@@ -60,21 +56,26 @@ export function useDesk(first: Work, open: (w: Work) => void): Desk {
     return () => { alive = false; stop?.(); };
   }, [first]);
   const set = useEvent((p: Partial<Kept>) => { if (!current()) return; const was = latest.current, next: Kept = { ...was, ...p, ms: was.doneAt ? was.ms : time() }; latest.current = next; setK(next); keep(task.id, next); first.revision?.wrote(); });
-  const save = useEvent(() => { clearTimeout(timer.current); timer.current = 0; if (!dirty.current || !current()) return; dirty.current = false; void keepBook(task.id, book).catch(() => toast('Could not save this sheet. Keep it open and try again.')); set({}); });
   useEffect(() => {
-    const stop = book.on(() => { if (!current()) return; dirty.current = true; count((n) => n + 1); if (!timer.current) timer.current = window.setTimeout(save, WAIT); if (!latest.current.begun) set({ begun: true }); });
-    const away = () => { setHere(document.visibilityState !== 'hidden'); if (document.visibilityState === 'hidden') save(); };
+    const stop = book.on(() => {
+      if (!current()) return;
+      count(n => n + 1);
+      // A reload can interrupt a timer or a pagehide handler. Queue both IndexedDB
+      // writes in the same turn as the edit, without waiting for the account.
+      set({ begun: true });
+      void keepBook(task.id, book).catch(() => toast('Could not save this sheet. Keep it open and try again.'));
+      void store.flushDisk();
+    });
+    const away = () => setHere(document.visibilityState !== 'hidden');
     document.addEventListener('visibilitychange', away);
-    addEventListener('pagehide', save, true);
-    return () => { stop(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', save, true); save(); };
+    return () => { stop(); document.removeEventListener('visibilitychange', away); };
   }, [book]);
   return {
     work: first, kept: k, control, turn, set, time,
-    finish: (score) => { if (!current()) return; save(); const over = close(task, latest.current, score, time()); first.revision?.wrote(); latest.current = over; setK(over); void keepBook(task.id, book).catch(() => {}); },
+    finish: (score) => { if (!current()) return; const over = close(task, latest.current, score, time()); first.revision?.wrote(); latest.current = over; setK(over); void keepBook(task.id, book).catch(() => {}); },
     again: async () => {
       if (turn || k.begun) if (!k.doneAt && !(await askFirst({ title: 'Start again with new numbers?', text: 'What you have built so far goes away.', yes: 'Start again', no: 'Keep it' }))) return;
       if (!current()) return;
-      dirty.current = false;
       open(startAgain(task));
       first.revision?.wrote();
     },

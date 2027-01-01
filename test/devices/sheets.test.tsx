@@ -15,6 +15,7 @@ async function app(disk: Disk, device: Device | null) {
   store.useDisk(disk); if (device) store.expect(); await store.open(); await store.join(device, device && 'u1'); await pause(20);
   const lab: ModelTask = models[0], first = (w: Awaited<ReturnType<typeof state.openWork>>) => w.run.steps!.flatMap((s) => s.cells)[0];
   return {
+    edit(w: Awaited<ReturnType<typeof state.openWork>>) { showCell(w.book, w.key, first(w)); },
     store, lab, state, open: () => state.openWork(lab),
     /** Fills in the first cell, the way the page saves it. */
     async fill() { const w = await state.openWork(lab); showCell(w.book, w.key, first(w)); await state.keepBook(lab.id, w.book); state.keep(lab.id, { ...w.kept, begun: true }); await store.flush(); await pause(20); return w; },
@@ -25,6 +26,19 @@ async function app(disk: Disk, device: Device | null) {
   };
 }
 const both = async () => { const account = new Account(), a = account.device(), b = account.device(), disks = [memoryDisk(), memoryDisk()]; const laptop = await app(disks[0], a), w = await laptop.fill(), phone = await app(disks[1], b); return { account, a, b, disks, laptop, phone, seed: w.kept.seed }; };
+
+it('queues both the sheet and its model record before a reload in the same turn', async () => {
+  const disk = memoryDisk(), p = await app(disk, null), w = await p.open();
+  p.sit(w, () => {});
+  await pause(10);
+  const sheet = vi.spyOn(disk, 'bigPut'), record = vi.spyOn(disk, 'save');
+  p.edit(w);
+  expect(sheet).toHaveBeenCalled();
+  expect(record.mock.calls.some(([, name]) => name === 'models')).toBe(true);
+  cleanup();
+  const again = await app(disk, null);
+  expect(await again.look()).toEqual({ seed: w.kept.seed, filled: true, right: true });
+});
 
 describe('a model that was started again on the phone', () => {
   it('opens empty on a laptop that still has the sheet from before', async () => {

@@ -16,7 +16,7 @@ import { useLoad, useSource, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
 import { Rich, words } from '~/ui/Rich';
 import { topicQuestions } from './library';
-import { begin, pick, startSession } from './run';
+import { begin, pick, running, startSession, unfinishedDrill } from './run';
 
 const LEVEL = { 1: 'Warm-up', 2: 'Interview level', 3: 'Hard follow-up' } as const;
 /** "d:acct.wc/days:2" and "d:acct.wc/days:3" belong together. */
@@ -31,6 +31,8 @@ const isEvent = (item: string): boolean => /\/(walk|quick)-/.test(item);
 
 export function SkillPage() {
   const id = skillFromSlug(useSource(router).arg ?? ''), mind = useSource(mindSource);
+  const run = useSource(running);
+  const resume = id && run?.back === `skill-${slug(id)}` ? unfinishedDrill(run) : undefined;
   useTitle(id ? skill(id).name : 'Practice');
   const items = useMemo(() => catalog().filter((c) => c.skills[0] === id), [id]);
   const models = useMemo(() => (id ? modelsOn(id) : []), [id]), inDeals = useMemo(() => (id ? dealsOn(id) : []), [id]);
@@ -63,8 +65,8 @@ export function SkillPage() {
                 <strong>{levels[0].name}</strong>
                 <span class="drill-levels">
                   {levels.map((d) => {
-                    const seen = last.has(d.item), won = last.get(d.item) === true;
-                    return <Button key={d.item} size="s" icon={won ? 'check' : undefined} aria-label={`${d.name}, ${LEVEL[d.level].toLowerCase()}${won ? ', done before' : seen ? ', tried before' : ''}`} onClick={() => begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>{LEVEL[d.level]}{seen && !won ? ' (tried)' : ''}</Button>;
+                    const seen = last.has(d.item), won = last.get(d.item) === true, carry = resume === d.item;
+                    return <Button key={d.item} size="s" icon={won ? 'check' : undefined} aria-label={`${d.name}, ${LEVEL[d.level].toLowerCase()}${carry ? ', carry on' : won ? ', done before' : seen ? ', tried before' : ''}`} onClick={() => carry ? go('session') : begin({ title: d.name, lines: [pick(d.item), pick(d.item), pick(d.item)], back: `skill-${slug(id)}` })}>{LEVEL[d.level]}{carry ? ' (carry on)' : seen && !won ? ' (tried)' : ''}</Button>;
                   })}
                 </span>
               </li>

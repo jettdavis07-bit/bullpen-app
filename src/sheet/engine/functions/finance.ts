@@ -2,7 +2,7 @@
 import { addMonths, dateOf, dayNumber, daysInMonth, isMonthEnd, LAST_DAY } from '../dates';
 import type { Operand } from '../operand';
 import type { Err, Value } from '../types';
-import { DIV0, finite, isErr, NUM, power } from '../values';
+import { DIV0, finite, isErr, NUM, power, VALUE } from '../values';
 import { days30, days360 } from './dates';
 import { fn, type Fn } from './define';
 import { numbersIn, valuesIn, withNumbers } from './gather';
@@ -73,7 +73,10 @@ function dated(values: Operand, dates: Operand): { amounts: number[]; years: num
   const amounts = numbersIn(values), days = numbersIn(dates);
   if (isErr(amounts)) return amounts;
   if (isErr(days)) return days;
-  if (amounts.length !== days.length || valuesIn(values).length !== valuesIn(dates).length || !days.length) return NUM;
+  const dateCells = valuesIn(dates);
+  // Range coercion skips text. Check the original cells before pairing cash flows with dates.
+  if (dateCells.some(v => typeof v === 'string' && v.trim() !== '')) return VALUE;
+  if (amounts.length !== days.length || valuesIn(values).length !== dateCells.length || !days.length) return NUM;
   const whole = days.map(Math.floor);
   if (whole.some((d) => d < whole[0] || d < 0 || d > LAST_DAY)) return NUM;
   return { amounts, years: whole.map((d) => (d - whole[0]) / 365) };

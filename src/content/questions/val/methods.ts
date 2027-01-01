@@ -15,7 +15,7 @@ export const questions: Question[] = [
     ],
     trap: 'Listing EBITDA, P/E and book value as methods. Those are figures that go into a method.',
     follow: [
-      { ask: 'What’s the real difference between a DCF and the methods that use multiples?', answer: 'Multiples compare: they price this company next to others. A DCF rests on its own forecast. If the whole market is too high, the multiples are too high with it. The DCF isn’t, but it’s only as good as the forecast.' },
+      { ask: 'What’s the real difference between a DCF and the methods that use multiples?', answer: 'Multiples compare: they price this company next to others. A DCF rests on its own forecast. If the whole sector trades too high, multiples can carry that mistake into the valuation. A DCF relies less directly on market prices, though they can still affect the discount rate and exit multiple.' },
       { ask: 'You have ten minutes before a meeting. Which do you do?', answer: 'Comps and past deals, because the figures can be looked up. A ten-minute DCF is mostly guesses. I’d rather bring two numbers I can explain.' },
     ],
     options: [

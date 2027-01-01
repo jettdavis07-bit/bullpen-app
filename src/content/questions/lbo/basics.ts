@@ -79,7 +79,7 @@ export const questions: Question[] = [
       { text: 'Steady cash flow, even in a recession, and low capital spending', correct: true, why: 'Interest is due every year, so the cash has to be there every year.' },
       { text: 'Fast growth, even if it takes all of the company’s cash to pay for it', why: 'Growth is good, but lenders are paid in cash, and this company has none to spare.' },
       { text: 'A share price that has gone up strongly over the last few years', why: 'That only makes it more expensive. It says nothing about paying interest.' },
-      { text: 'Large losses today, and a very large market to grow into later', why: 'That suits investors who can wait. A company with losses cannot pay interest.' },
+      { text: 'Large losses today, and a very large market to grow into later', why: 'That suits investors who can wait. Losses make lenders wary. The company needs enough cash to keep paying interest even if growth takes longer than expected.' },
     ],
   },
   {

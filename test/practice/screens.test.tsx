@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /** The Practice page and the page of every skill, opened with everything the app really has in it. */
-import { cleanup, render, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { finish, setCatalog, store } from '~/core/app';
 import { readCatalog } from '~/core/catalog';
@@ -11,6 +11,7 @@ import { dealList, lessonList, modelList, rows } from '~/generated/catalog';
 import { modelsOn, slugOf } from '~/models/shelf';
 import { Practice } from '~/practice/Practice';
 import { running, setRun } from '~/practice/run';
+import { Session } from '~/practice/Session';
 import { SkillPage } from '~/practice/SkillPage';
 import { all, button, named, press, reads, speaks, type, words } from '../firms/page';
 
@@ -48,6 +49,34 @@ describe('the page of a skill', () => {
     expect(running.get()!.lines.map((l) => l.item)).toEqual([hard.item, hard.item, hard.item]);
     expect(new Set(running.get()!.lines.map((l) => l.seed)).size, 'other numbers each time').toBe(3);
     expect(running.get()!.back).toBe('skill-acct-wc');
+  });
+
+  it('resumes the same drill and draft when Escape returns to the skill', async () => {
+    await open('acct.wc');
+    const drill = catalog.find(c => c.item === 'd:acct.wc/days:2')!;
+    press(all('button', section('Drills')).find(b => named(b) === drill.name + ', interview level'));
+    const first = running.get()!;
+    cleanup();
+    render(<Session />);
+    await waitFor(() => expect(document.querySelector('.session input')).toBeTruthy());
+    const field = document.querySelector<HTMLInputElement>('.session input')!;
+    field.focus();
+    type(field, '21');
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(document.activeElement).not.toBe(field);
+    expect(router.get().screen).toBe('session');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(router.get().screen).toBe('skill');
+    cleanup();
+    await open('acct.wc');
+    const resume = all('button', section('Drills')).filter(b => named(b).includes('carry on'));
+    expect(resume).toHaveLength(1);
+    press(resume[0]);
+    expect(running.get()).toEqual(first);
+    expect(router.get().screen).toBe('session');
+    cleanup();
+    render(<Session />);
+    await waitFor(() => expect(document.querySelector<HTMLInputElement>('.session input')?.value).toBe('21'));
   });
 
   it('leads to the models on the skill, guided ones first, and says which are done', async () => {

@@ -53,6 +53,13 @@ export function begin(o: { title: string; lines: Line[]; back?: string; look?: b
 }
 export const pick = (item: string, o: { quick?: boolean; seed?: number } = {}): Line => ({ item, seed: o.seed ?? newSeed(), quick: o.quick, why: 'pick' });
 
+/** Only a picked three-question drill can be resumed from its level button. */
+export function unfinishedDrill(r: Run | null): string | undefined {
+  if (!r?.back?.startsWith('skill-') || r.lines.length !== 3 || !r.lines.some(l => l.score == null)) return;
+  const item = r.lines[0].item;
+  if (item.startsWith('d:') && r.lines.every(l => l.why === 'pick' && l.item === item)) return item;
+}
+
 /** Writes down one answer. Returns a way to take it back. */
 export function answered(r: Run, i: number, o: Omit<Outcome, 'where' | 'seed'>): () => void {
   const undo = remember({ ...o, seed: r.lines[i].seed, where: r.where });

@@ -1,14 +1,14 @@
 /** The session itself: one question at a time, nothing else on the screen. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchTask, warm } from './library';
-import { answered, begin, pick, ready, running, setRun, startSession, type Run } from './run';
+import { answered, begin, pick, ready, running, setRun, startSession, unfinishedDrill, type Run } from './run';
 import { catalog, finish, isDone, me, mind } from '~/core/app';
 import type { Exercise } from '~/core/exercise';
 import { many, minutes, plain } from '~/core/fmt';
 import { STANDING, standing } from '~/core/mastery';
 import { foundations, WHY } from '~/core/planner';
 import { newSeed } from '~/core/rng';
-import { go } from '~/core/router';
+import { go, placeOf } from '~/core/router';
 import { skill, slug } from '~/core/skills';
 import { lessonList } from '~/generated/catalog';
 import { askFirst } from '~/ui/dialogs';
@@ -28,7 +28,11 @@ export function Session() {
 }
 
 /** Leaves the session. What is left stays on the first screen to pick up again. */
-const leave = (r: Run): void => { if (!r.lines.some((l) => l.score != null)) setRun(null); go(r.back ?? 'today'); };
+const returnTo = (to = 'today'): void => { const { screen, arg } = placeOf(to); go(screen, arg); };
+const leave = (r: Run): void => {
+  if (!unfinishedDrill(r) && !r.lines.some(l => l.score != null)) setRun(null);
+  returnTo(r.back);
+};
 
 function Going({ run }: { run: Run }) {
   const firstOpen = () => { const i = run.lines.findIndex((l) => l.score == null); return i < 0 ? run.lines.length : i; };
@@ -102,7 +106,7 @@ function Finish({ run }: { run: Run }) {
   useTitle('Done');
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (run.look) finish('look', 'first'); heading.current?.focus({ preventScroll: true }); }, []);
-  const close = (to = run.back ?? 'today') => { setRun(null); go(to); };
+  const close = (to = run.back ?? 'today') => { setRun(null); returnTo(to); };
   const gain = now.expect - (run.before ?? now.expect);
   return (
     <div class="session session-end">

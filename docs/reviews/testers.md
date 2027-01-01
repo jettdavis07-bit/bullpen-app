@@ -208,7 +208,7 @@ Where: Notes about a person, 'Why this firm', the parts of a story, an answer in
 - Why: maxLength on the boxes: src/firms/Person.tsx:53 (12,000), src/interview/StoriesScreen.tsx:186 (2,400), src/firms/Prep.tsx:130 (3,000), src/ui/controls.tsx:121 (6,000 when nothing else is given).
 - A way to fix it: In TextArea, when a paste is longer than what is left, say under the box how much was kept.
 
-### rough-21: worth fixing. **Done.** The sheet saves after 250 ms and flushes before the page on exit.
+### rough-21: worth fixing. **Done.** Committing a cell starts writing both the model and the sheet immediately.
 
 Where: Spreadsheet models, page loaded again
 
@@ -546,7 +546,7 @@ Where: Coming back to a model, laptop, keyboard
 - Why: src/models/Lab.tsx 50, Fix.tsx 43 and Test.tsx 39 give the focus to the sheet only from the start button.
 - A way to fix it: On a laptop call control.focus() when a model opens that was already begun. Keep the open sheet and cell with the rest.
 
-### sheet-9: worth fixing. **Done.** It is the same as `rough-21`: the sheet saves after 250 ms, and once more when the page closes.
+### sheet-9: worth fixing. **Done.** The sheet and its model record now start saving in the same turn as the edit. See `rough-21`.
 
 Where: Any model, laptop, closing or reloading the page
 
@@ -566,7 +566,7 @@ Where: The three tests "from an empty page", laptop
 - Why: src/sheet/engine/editor.ts 236: it refuses as soon as the sheet has any fixed cell.
 - A way to fix it: Refuse only when the place is above or inside the fixed rows (columns: to the left of or inside them).
 
-### sheet-11: worth fixing. **Done.**
+### sheet-11: worth fixing. **Done.** The side panel is 320 pixels wide on a 1280-pixel laptop.
 
 Where: Every model with years, laptop with 1280 pixels
 
@@ -780,7 +780,7 @@ Where: Sorting questions after the check
 - Why: src/ui/task/arrange.tsx:119 (the classes good and bad are the only difference)
 - A way to fix it: Put the small tick of the pen into the right button and hidden words behind it ("right answer").
 
-### keys-10: worth fixing. **Done.** (Escape in a field blurs the field instead of leaving; drill-resume lives in `SkillPage.tsx`, owned by H4.)
+### keys-10: worth fixing. **Done.** Escape leaves a field first. Press it again and the same drill level offers to carry on with the draft.
 
 Where: Sessions, drills and lessons: the Escape key
 

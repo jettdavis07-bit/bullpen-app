@@ -1,14 +1,14 @@
 # Handoff: where Bullpen stands, and the plan
 
-Written December 31, 2026. For an AI agent that carries on with this project. If you own the project, open the repository in your tool and say:
+Updated January 1, 2027. For an AI agent that carries on with this project. If you own the project, open the repository in your tool and say:
 
 > Get the latest `main`. Read `AGENTS.md` and `docs/HANDOFF.md`, then do the part of the plan that has your name. Work until it is done, with tests, and tell me in plain words what changed.
 
 ## In short
 
-Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 620 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. The H6 candidate has 11,009 tests, including two optional external checks.
+Bullpen gets a finance student ready for investment banking interviews, five minutes at a time. Everything that was planned is built and works: 620 interview questions, 486 drills, 83 lessons, 43 spreadsheet models, 8 written deals, practice interviews, a keyboard trainer, a page for firms and dates. See [the H6 report](reports/H6.md) for test results and the follow-up changes.
 
-What is left is not new features. Six fresh testers used the finished app and wrote down 151 things that annoyed or misled them, about 25 of them serious. Almost all of them are fixed. **The plan is to finish the last ones and to try every fix.** The list is `docs/reviews/testers.md`.
+What is left is not new features. Six fresh testers used the finished app and wrote down 151 things that annoyed or misled them, about 25 of them serious. Almost all of them are fixed. The [independent retest](reviews/checks.md) covers all 151. The follow-up repairs the remaining immediate reload, laptop layout and drill resume issues. The list is `docs/reviews/testers.md`.
 
 ## Where things are
 
@@ -32,7 +32,7 @@ node test/helpers/look.mjs today firms --phone      pictures of pages (build fir
 
 ## The plan: who does what now
 
-Both main branches were at `50b492a` when H6 began. The release candidate on `release/final` includes H7, the separate saving fixes, older workbook compatibility, recovery of conflicting interview answers, the D1 verification table (`docs/reviews/checks.md`) and all 9 D1 repairs (`docs/reports/D1-checks.md`), and the Gemini Neon review docs for R6, R7, R8, R9 and R15. Of the [151 original findings](reviews/testers.md), 150 now have a fix recorded (including `rough-8`, `asked-12`, `rough-19`, `sheet-5`, `sheet-2`, `sheet-13`, `keys-13`, `keys-14`, `keys-17`, `keys-21` and `keys-22`). The team deliberately kept the current ordering for `months-16`. See [the release checks and open items](reports/H6.md).
+Both main branches were at `50b492a` when H6 began. Release `5211526` on both main branches includes H7, the separate saving fixes, older workbook compatibility, recovery of conflicting interview answers, the D1 verification table (`docs/reviews/checks.md`) and all 9 D1 repairs (`docs/reports/D1-checks.md`), and the Gemini Neon review docs for R6, R7, R8, R9 and R15. Of the [151 original findings](reviews/testers.md), 150 now have a fix recorded (including `rough-8`, `asked-12`, `rough-19`, `sheet-5`, `sheet-2`, `sheet-13`, `keys-13`, `keys-14`, `keys-17`, `keys-21` and `keys-22`). The team deliberately kept the current ordering for `months-16`. See [the release checks and open items](reports/H6.md).
 
 | Part | Who | What | Read this |
 |---|---|---|---|
@@ -61,7 +61,6 @@ Every branch there can be read by anyone, for good. Push only `main` or your own
 
 ## Only the owner can do this
 
-- Switch on the web page: https://github.com/jettdavis07-bit/bullpen-app/settings/pages, “Build and deployment”, Source: **GitHub Actions**. After that, every push to the public `main` that passes the check puts the app at https://jettdavis07-bit.github.io/bullpen-app/. To start it the first time: Actions, “Web page”, “Run workflow”.
 - Any other setting on GitHub.
 - The page on claude.ai: ask Claude in the Bullpen project to update it to `main`.
 
