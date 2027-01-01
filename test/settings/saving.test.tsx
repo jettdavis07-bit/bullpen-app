@@ -165,7 +165,7 @@ describe('a day typed by hand', () => {
     editDate(firm(id)!);
     await waitFor(() => expect(document.querySelector('dialog input[type=date]')).not.toBeNull());
     fireEvent.input(document.querySelector('dialog input[type=date]')!, { target: { value: '2026-02-10' } }); save();
-    await waitFor(() => expect(said()).toBe('Saved. That day has passed, so it is under Earlier.'));
+    await waitFor(() => expect(said()).toBe('Saved. It is over, so it is under Earlier.'));
   });
   it('is not dropped in silence by the welcome', async () => {
     me.set({ since: 0 });

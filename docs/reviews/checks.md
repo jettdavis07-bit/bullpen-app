@@ -1,5 +1,7 @@
 # D1 checks: trying all 151 findings
 
+A second and harder round found gaps in 37 of the fixes that it tried. They and their repairs are in [D1-again](../reports/D1-again.md), and where the two differ that one is newer.
+
 Verified on branch `work/D1` starting from `origin/main` (`50b492a`), before applying repairs. Each finding was exercised against `dist/` in Chromium or through Vitest, happy-dom, or engine probes under `.tmp/checks/`.
 
 Summary: 136 Holds, 15 Does not hold, 0 Broke something else, 0 Could not try (151 total).

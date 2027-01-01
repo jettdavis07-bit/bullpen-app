@@ -45,7 +45,7 @@ export function build(s: Supplier): Written {
 export const models: ModelTask[] = [{
   id: 'acct.days', kind: 'lab', title: 'Working capital from days', blurb: 'Turn days of sales and days of cost into balances, and see how much cash growth takes.',
   skills: ['acct.wc', 'acct.cf'], level: 1, minutes: 12, from: 'dana',
-  note: 'Quarry Lane sells pumps and fittings to contractors, and it is growing. The owner keeps saying the business makes money and never has any. I think the answer is in working capital.\n\nTwo years of history are filled in. Work out how many days each balance stood for, then use my days for the next three years to get the balances back. The last part shows what that does to cash. Where a row is the same across, type the first cell and fill right with Ctrl+R (on a phone, open the menu and tap Copy right from the first column).',
+  note: 'Quarry Lane sells pumps and fittings to contractors, and it is growing. The owner keeps saying the business makes money and never has any. I think the answer is in working capital.\n\nTwo years of history are filled in. Work out how many days each balance stood for, then use my days for the next three years to get the balances back. The last part shows what that does to cash. Where a row is the same across, type the first cell and fill right with Ctrl+R (on a phone, drag the round handle to the end, then open the menu and tap Copy right from the first column).',
   make(rng) {
     const w = build(draw(rng)), { n, $, pct } = reading(w), days = (key: string, y: number): string => String(Math.round(n(key, y))), used = -(n('effect', 2027) + n('effect', 2028) + n('effect', 2029)), slower = Math.round(n('dso', 2026)) - Math.round(n('dso', 2025));
     return lab(w, [

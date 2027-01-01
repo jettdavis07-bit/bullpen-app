@@ -58,7 +58,7 @@ export const lesson: Lesson = {
         text: 'Leave the old loss at $100m and use all of it in one year.',
         done: (v) => v.loss === LOST && year(v.profit, v.loss).left < 1e-9,
         hint: '80% of the profit has to be as big as the whole loss.',
-        after: 'It takes $125m of profit to use up a $100m loss in one year, and some of that profit is still taxed. A company that earns less gets there too. These losses do not expire, so it only takes longer.',
+        after: 'It takes $125m of profit to use up a $100m loss in one year, and some of that profit is still taxed. A company that earns less gets there too. Federal losses from 2018 on do not expire, so it only takes longer.',
       },
     }),
     scene(

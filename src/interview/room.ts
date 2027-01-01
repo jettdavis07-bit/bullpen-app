@@ -7,7 +7,7 @@ import { CAST } from '~/core/cast';
 import type { Drill } from '~/core/exercise';
 import { answered, begin, cutIn, moveOn, onScreen, openingOf, patience, respond, wholeAnswer } from './flow';
 import { countWords, figuresIn, nothingThere } from './marks';
-import { priorLines, prompt, readReply, spokenSoFar, wordsDone, type Reading } from './reply';
+import { doubt, priorLines, prompt, readReply, spokenSoFar, wordsDone, type Reading } from './reply';
 import { mayFollow, type Pool } from './script';
 import type { Item, Line, Tape, Turn } from './types';
 
@@ -82,7 +82,7 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
     // Going on must work at once, even where Claude is slow to hear that it was stopped.
     const stopped = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(new AiError('cancelled', ''))));
     try {
-      const a = await Promise.race([stopped, askClaude(prompt({ who: p.who, item, before: priorLines(before), said, figures: item.figures ? figuresIn(item, said, drills) : undefined, more, about: o.about, opening: openingOf(earlier()), prepared: o.prepared(item) }), {
+      const a = await Promise.race([stopped, askClaude(prompt({ who: p.who, item, before: priorLines(before), said, figures: item.figures ? figuresIn(item, said, drills) : undefined, more, doubted: earlier().some((t) => doubt(t.lines)), about: o.about, opening: openingOf(earlier()), prepared: o.prepared(item) }), {
         signal: stop.signal,
         onText: (raw) => {
           if (stop.signal.aborted) return;

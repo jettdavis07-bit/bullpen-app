@@ -43,6 +43,10 @@ describe('R14 spreadsheet edge cases', () => {
 for (const formula of ['XNPV(0.1,A1:A2,D1:D2)', 'XIRR(A1:A2,D1:D2)']) {
   it(formula, () => expect(evaluate(formula)).toBe('#VALUE!'));
 }
+// A number that is no date at all, before 1900 or after 9999, is #VALUE! as well. A date before the first one is #NUM!.
+for (const formula of ['XNPV(0.1,A1:A2,A1:A2)', 'XIRR(A1:A2,A1:A2)']) {
+  it(formula, () => expect(evaluate(formula)).toBe('#VALUE!'));
+}
 
 const windows: Record<string, string> = {
   'sheet-start': 'Ctrl+Home', 'sheet-end': 'Ctrl+End', 'next-sheet': 'Ctrl+PageDown', 'previous-sheet': 'Ctrl+PageUp',

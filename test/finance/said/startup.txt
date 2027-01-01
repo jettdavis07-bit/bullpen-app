@@ -41,8 +41,8 @@
     (3 more like those above)
 
   [{"type":"found","holders":[{"name":"Ben","shares":4}]},{"type":"safe","from":"Ben","amount":0.2,"cap":4}]
-    say: Ben puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round. With what Ben has already, that makes 100%.
-    why: Still holds 4m shares. Counting every SAFE and note at its cap, 100% is really 100%.
+    say: Ben puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round. The shares Ben has already go from 100% to 95%, so that makes 100% in all.
+    why: Still holds 4m shares. Counting every SAFE and note at its cap, those go from 100% to 95%. With what Ben gets for the money, it comes to 100%.
     Promised, 5.0%: Divide the amount by the post-money cap. The next round then dilutes it like everybody else.  [$0.2m / $4m = 5%]
     (3 more like those above)
 
@@ -72,8 +72,9 @@
 
   [{"type":"found","holders":[{"name":"Ana","shares":9}]},{"type":"note","from":"Angel","amount":0.5,"rate":0.06,"cap":5}]
     say: Angel puts in $500,000 and gets no shares yet. At the $5m cap that would be 9.09% of the company today.
+    why: Still holds 9m shares. Counting every SAFE and note at its cap, 100% is really 90.91%.
     Promised at the cap, 9.1%: The cap counts the company before this money, so add the money to it. Other SAFEs and notes make it a little less.  [$0.5m / ($5m + $0.5m) = 9.09%]
-    (4 more like those above)
+    (3 more like those above)
 
   [{"type":"found","holders":[{"name":"Ana","shares":5}]},{"type":"round","name":"Seed","amount":2,"post":8,"lead":"Fund"}]
     Price of a share, $1.20: Take the new money off the value after it, and divide by those shares.  [($8m - $2m) / 5m = $1.20]
@@ -530,7 +531,7 @@
     (1 more like those above)
 
   {"value":4,"holdings":[{"holder":"Angel","name":"SAFE","kind":"safe","shares":0,"money":0.5,"valuationCap":5,"discount":0.2}]}
-    why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000. At its cap it would get $0m.
+    why: Its 20% discount buys shares worth $625,000. Its money back would be $500,000. At its cap it would get nothing.
     (3 more like those above)
 
   {"value":3,"holdings":[{"holder":"Ana","name":"Common","kind":"common","shares":9},{"holder":"Fund","name":"Preferred","kind":"preferred","shares":1,"money":2}]}

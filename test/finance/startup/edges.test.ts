@@ -23,7 +23,7 @@ describe('what new money buys', () => {
     expect(angel(5).say).toBe('Angel puts in $500,000 and gets no shares yet. At the $5m cap that is 10% of the company before the next round.');
     expect(angel(5, 10).say).toBe('Angel puts in $500,000 and gets no shares yet. At the $10m cap that is 5% of the company before the next round. With what Angel has already, that makes 15%.');
     // 0.2 / 4 = 5%. Ben has 4 of 9m shares, and 44.44% of the other 95% is 42.22%.
-    expect(last([found(['Ana', 5], ['Ben', 4]), { type: 'safe', from: 'Ben', amount: 0.2, cap: 4 }]).say).toBe('Ben puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round. With what Ben has already, that makes 47.22%.');
+    expect(last([found(['Ana', 5], ['Ben', 4]), { type: 'safe', from: 'Ben', amount: 0.2, cap: 4 }]).say).toBe('Ben puts in $200,000 and gets no shares yet. At the $4m cap that is 5% of the company before the next round. The shares Ben has already go from 44.44% to 42.22%, so that makes 47.22% in all.');
     // Notes count the company before them. $5m / 9m shares gives 900,000 shares for $0.5m, and $10m gives 450,000: 0.45 / 10.35 = 4.35% and 1.35 / 10.35 = 13.04%.
     const note = (cap: number): CapEvent => ({ type: 'note', from: 'Angel', amount: 0.5, rate: 0.06, cap }); expect(last([found(['Ana', 9]), note(5), note(10)]).say).toBe('Angel puts in $500,000 and gets no shares yet. At the $10m cap that would be 4.35% of the company today. With what Angel has already, that would make 13.04%.');
   });

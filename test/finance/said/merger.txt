@@ -896,7 +896,7 @@
     says: In year 1 the books write off $24.3m more than the target would have, so net income is $18.25m lower after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability changes sides more than once on the way, and is gone after 10 years.
 
   {"price":500,"bookEquity":100,"kind":"asset","writeUps":{"intangibles":300,"years":20}}
-    says: In year 1 the books write off $15m more than the target would have, so net income is $11.25m lower after tax at 25%. The tax return deducts $26.7m more, which saves $6.7m of cash tax. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.
+    says: In year 1 the books write off $15m more than the target would have, so net income is $11.25m lower after tax at 25%. The tax return deducts $26.7m more, which saves $6.7m of cash tax. It spreads goodwill and intangibles over 15 years. The books keep the goodwill and take 20 years over the rest, so there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.
 
   {"price":500,"kind":"stock","writeUps":{"ppe":-20,"intangibles":40,"inventory":-10,"years":5}}
     says: In year 1 the books write off $4m less than the target would have, so net income is $3m higher after tax at 25%. The tax return does not change, so no cash moves. The deferred tax liability grows by $1m in year 1. In year 4 it turns into an asset, $2.5m at its largest, and that is gone after 10 years.
@@ -908,7 +908,7 @@
     says: In year 1 the books write off $40m more than the target would have, so net income is $30m lower after tax at 25%. The tax return deducts $121.3m more, which saves $30.3m of cash tax. The books and the tax return write things off at different speeds, so the deferred tax changes sides on the way. By year 15 it is a liability of $5m, because the tax return has written goodwill off and the books have not.
 
   {"price":0,"bookEquity":0,"oldGoodwill":20,"kind":"asset","writeUps":{"ppe":20,"intangibles":-10,"years":1}}
-    says: In year 1 the books write off $8m less than the target would have, so net income is $6m higher after tax at 25%. The tax return deducts $2m more, which saves $0.5m of cash tax. It writes goodwill off over 15 years while the books keep it, so there is a deferred tax liability, $2.5m by year 10.
+    says: In year 1 the books write off $8m less than the target would have, so net income is $6m higher after tax at 25%. The tax return deducts $2m more, which saves $0.5m of cash tax. It spreads goodwill and the lower value of the intangibles over 15 years. The books keep the goodwill and take 1 year over the rest, so there is a deferred tax liability, $2.5m by year 15.
 
 == structure.assetOrStock
 

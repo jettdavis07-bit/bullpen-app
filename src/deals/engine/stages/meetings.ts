@@ -127,12 +127,13 @@ export const meetings: Step[] = [
       const show = [facts([...yearly.map((x) => fact(`Off EBITDA every year: ${x.name}`, x.amount, 'usdm')), ...once.map((x) => fact(`Paid once: ${x.name}`, x.amount, 'usdm')), ...(already ? [fact(`Already in the ${alone(s) ? 'letter' : 'letters'}${already.yearly ? ' (yearly)' : ''}: ${already.name}`, already.amount, 'usdm')] : []), fact('Multiple in the offers', m, 'x')])];
       const rule = 'Multiply what lowers earnings every year. Take off once what is paid once.', say = 'When a buyer finds something, I ask whether it changes yearly earnings or is paid once. The first is worth its multiple, and the second is worth its face.', paid = trap(theirs, `${once.length > 1 ? 'They are' : 'It is'} paid once. Multiplying would charge the owner for a new one every year.`);
       if (!yearly.length) {
-        const over = roundTo(theirs - one, 1);
+        // The buyer multiplied everything on its page, and what the letters had counted already is on that page too.
+        const bag = roundTo((one + (already?.amount ?? 0)) * m, 1), over = roundTo(bag - one, 1), listed = already ? `(${$(one)} + ${$(already.amount)})` : $(one);
         return { kind: 'task', skills: ['acct.qoe', 'ma.process'], level: 2, task: {
           kind: 'number', prompt: `${lead}How much should ${rows === 1 ? (already ? 'this new finding' : 'this') : (already ? 'these two new findings' : 'these two')} take off a price that is **${times(m)}** EBITDA? And how much too much did the buyer take off?`, show,
-          fields: [field('once', 'Off the price', one, 'usdm', { traps: [paid] }), field('over', 'Too much in the buyer’s total', over, 'usdm', { traps: [trap(theirs, 'That is the buyer’s whole total. A part of it is fair.')] })],
+          fields: [field('once', 'Off the price', one, 'usdm', { traps: [paid] }), field('over', 'Too much in the buyer’s total', over, 'usdm', { traps: [trap(bag, 'That is the buyer’s whole total. A part of it is fair.')] })],
           hints: ['Will the next owner pay it again next year?', 'The buyer multiplied it. Take the fair amount off what the buyer got.'],
-          solution: solution(`${$(one)} is fair, and the buyer’s total has ${$(over)} too much in it.`, [work(`${both} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('The buyer multiplied.', `${$(one)} * ${times(m)} = ${$(theirs)}`), work('The difference is the smile.', `${$(theirs)} - ${$(one)} = ${$(over)}`)], rule, say),
+          solution: solution(`${$(one)} is fair, and the buyer’s total has ${$(over)} too much in it.`, [work(`${both} paid once, so ${once.length > 1 ? 'they come' : 'it comes'} off once.`, sums), work('The buyer multiplied.', `${listed} * ${times(m)} = ${$(bag)}`), work('The difference is the smile.', `${$(bag)} - ${$(one)} = ${$(over)}`)], rule, say),
         } };
       }
       const annual = roundTo(sum(yearly.map((x) => x.amount)), 10), a = roundTo(annual * m, 1), all = roundTo(a + one, 1);

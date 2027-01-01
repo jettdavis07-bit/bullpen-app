@@ -81,7 +81,7 @@ function Show({ name, screen, address }: { name: string; screen: Screen; address
     land();
     return () => cancelAnimationFrame(id);
   }, [address]);
-  if (error) return <div class="page read stack"><h1>This page did not load</h1><p>Check your connection and try again. Your work is safe on this device.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button></div></div>;
+  if (error) return <div class="page read stack"><h1>This page did not load</h1><p>Bullpen may have been updated since you opened it, or your connection dropped. Try again. Your work is safe on this device.</p><div class="row"><Button kind="main" onClick={again}>Try again</Button></div></div>;
   return Now ? <Now /> : <div class="page"><Waiting>Opening</Waiting></div>;
 }
 
@@ -126,7 +126,7 @@ function Tabs({ sheets, at }: { sheets: readonly Sheet[]; at: string }) {
 const WORDS: Record<SyncState, string> = { starting: 'Opening', local: 'Saved on this device', nowhere: 'This browser keeps nothing', joining: 'Ready', saving: 'Saving', saved: 'Saved', stuck: 'Not saved to your account yet' };
 function Status() {
   const s = useSource(syncState);
-  return <span class={`dock-status${s === 'stuck' ? ' stuck' : ''}`} role="status">{WORDS[s]}</span>;
+  return <span class={`dock-status${s === 'stuck' || s === 'nowhere' ? ' stuck' : ''}`} role="status">{WORDS[s]}</span>;
 }
 
 /** The page follows the viewer's own light or dark setting unless they chose one here. */

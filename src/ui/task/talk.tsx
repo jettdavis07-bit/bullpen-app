@@ -10,6 +10,7 @@ import { NumberCell } from '../NumberCell';
 import { PenTick, Struck } from '../Pen';
 import { Rich } from '../Rich';
 import { fmt } from '~/core/fmt';
+import { readNumber } from '~/core/parse';
 import { markAnswer } from './marker';
 import type { AnswerProps } from './types';
 
@@ -80,8 +81,10 @@ function Tick({ points, answer, said, hit, onHit, onDone, problem }: { points: K
 
 /** One quick sum after another. Enter moves on, and an empty answer is a pass. */
 export function RapidAnswer({ task, value, onChange, verdict, onSubmit }: AnswerProps<'rapid'>) {
-  const i = value.values.length, [now, type] = useState(''), from = useRef(performance.now()), [going, begin] = useState(false), box = useRef<HTMLDivElement>(null);
+  const i = value.values.length, [now, type] = useState(''), [bad, tell] = useState(false), from = useRef(performance.now()), [going, begin] = useState(false), box = useRef<HTMLDivElement>(null);
   const next = () => {
+    // A slip of the finger is pointed out and not counted. Empty is a pass.
+    if (now.trim() && readNumber(now, task.items[i].unit) == null) { tell(true); return; }
     const v = { ...value, values: [...value.values, now], ms: [...value.ms, Math.round(performance.now() - from.current)] };
     from.current = performance.now();
     type('');
@@ -105,7 +108,8 @@ export function RapidAnswer({ task, value, onChange, verdict, onSubmit }: Answer
     <div class="rapid" ref={box}>
       <span class="dim small">{Math.min(i + 1, task.items.length)} of {task.items.length}</span>
       <p class="rapid-now" aria-live="polite">{q.ask}</p>
-      <NumberCell size="big" label={q.ask} unit={q.unit} value={now} onInput={type} onEnter={next} autoFocus />
+      <NumberCell size="big" label={q.ask} unit={q.unit} value={now} onInput={(x) => { type(x); tell(false); }} onEnter={next} autoFocus />
+      {bad && <p class="field-problem" role="status">I cannot read that as a number.</p>}
       <Button kind={now ? 'main' : 'plain'} onClick={next}>{now ? 'Next' : 'Pass'}</Button>
     </div>
   );

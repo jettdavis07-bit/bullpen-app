@@ -579,7 +579,7 @@ describe('sentences that are false', () => {
   it('drillCo: exactly the hurdle is not above the hurdle', () => {
     const r = drillCo({ wells: 10, each: 10, pays: 0.8, before: 0.8, after: 0, hurdle: 0.15, cash: [60, 60, 60, 60], perYear: 1 });
     expect(r.investor.irr).toBeCloseTo(0.15, 9);
-    expect(said(r.steps, 'What the investor earns')).not.toMatch(/above 15%/);
+    expect(said(r.steps, 'What the investor earns a year')).not.toMatch(/above 15%/);
   });
   // Its share is 80% in every period, so it is 80% of the value too.
   it('drillCo: the share of the value is not higher when the share never drops', () => expect(said(drillCo({ wells: 20, each: 9, pays: 0.9, before: 0.8, after: 0.1, hurdle: 0.15, cash: [10, 10, 10], perYear: 1 }).steps, 'Share of the cash that goes to the investor')).not.toMatch(/higher than this/));

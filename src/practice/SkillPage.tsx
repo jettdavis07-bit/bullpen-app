@@ -40,7 +40,8 @@ export function SkillPage() {
   if (!id) return <div class="page read"><Empty page title="There is no skill by that name." action={<Button onClick={() => go('practice')}>Back to Practice</Button>} /></div>;
   const s = skill(id), state = mind.skills.get(id)!, lesson = lessonList.find((l) => l.id === id), drills = items.filter((i) => i.type === 'drill'), tried = items.filter((i) => mind.cards.has(i.item)), due = tried.filter((i) => dueAt(mind.cards.get(i.item)!) <= now()).length, before = s.after.map((a) => skill(a as SkillId)).filter((a) => standing(mind.skills.get(a.id as SkillId)!) === 'untried' || standing(mind.skills.get(a.id as SkillId)!) === 'shaky');
   const last = new Map<string, boolean>();
-  for (const a of mind.attempts) if (a.skills[0] === id) last.set(a.item, a.right);
+  const loose = new Set(drills.filter((d) => d.kind === 'rapid' || d.kind === 'recall').map((d) => d.item)); // these count as right on the page from 80% on
+  for (const a of mind.attempts) if (a.skills[0] === id) last.set(a.item, loose.has(a.item) ? a.right : a.score >= 0.999);
   const go2 = () => startSession({ only: { skill: id }, title: s.name, back: `skill-${slug(id)}` });
   return (
     <div class="page">

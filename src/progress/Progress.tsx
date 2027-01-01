@@ -4,6 +4,7 @@ import { catalog, done, isDone, me, mindSource, toys, type Me } from '~/core/app
 import { cap, fmt, list, many, minus, minutes, plain } from '~/core/fmt';
 import { readiness, standing, type Mind, type Readiness, type Standing } from '~/core/mastery';
 import { roundTo, sum } from '~/core/num';
+import { canPractice } from '~/core/planner';
 import { go } from '~/core/router';
 import { skill, slug, topic, type SkillId } from '~/core/skills';
 import { longDay } from '~/core/time';
@@ -53,7 +54,7 @@ export function Progress() {
 const warmUp = (who: Me, first = false): void => { if (!startSession({ minutes: first ? 5 : who.minutes, look: first, title: first ? 'Where you stand' : 'Warm-up', back: 'progress' })) toast('Nothing here to practice yet.'); };
 function Answer({ m, now, who, has }: { m: Mind; now: Readiness; who: Me; has: ReadonlySet<SkillId> }) {
   const run = useSource(running), leftOpen = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && leftOpen > 0 && leftOpen < run.lines.length;
-  const [points, set] = useState<Point[]>([]), first = !m.attempts.length, left = FIRST - m.attempts.length, best = worth(now, has)[0], soon = useMemo(() => moments(m.attempts, m.at).length > 0, [m]);
+  const [points, set] = useState<Point[]>([]), first = !m.attempts.length, left = FIRST - m.attempts.length, best = worth(m, now, has)[0], soon = useMemo(() => moments(m.attempts, m.at).length > 0, [m]);
   useEffect(() => { let gone = false; void history(m, now, who, () => gone).then((p) => { if (!gone) set(p); }); return () => { gone = true; }; }, [m, now]);
   const goWarm = () => (open ? go('session') : warmUp(who, first));
   const warmLabel = open ? `Carry on, ${leftOpen} left` : first ? 'Start with 5 minutes' : `Warm up, ${minutes(who.minutes)}`;
@@ -82,12 +83,12 @@ function Answer({ m, now, who, has }: { m: Mind; now: Readiness; who: Me; has: R
   );
 }
 /** Skills that would still add something you could notice, the most useful first. */
-const worth = (now: Readiness, has: ReadonlySet<SkillId>): Readiness['gains'] => now.gains.filter((g) => has.has(g.id) && g.gain >= 0.05);
+const worth = (m: Mind, now: Readiness, has: ReadonlySet<SkillId>): Readiness['gains'] => now.gains.filter((g) => has.has(g.id) && g.gain >= 0.05 && canPractice(m, g.id));
 const ASKED = { 5: 'Asked in almost every interview', 4: 'Asked often', 3: 'Comes up regularly', 2: 'Comes up now and then', 1: 'Comes up now and then' } as const;
 const SO_FAR: Record<Standing, string> = { untried: 'and new to you', shaky: 'and still shaky', coming: 'and coming along', solid: 'and solid already', strong: 'and strong already' };
 /** The five skills that would add the most, with the reason for each and one press to work on it. */
 function Raise({ m, now, has }: { m: Mind; now: Readiness; has: ReadonlySet<SkillId> }) {
-  const best = worth(now, has).slice(0, 5), more = sum(best.map((g) => g.gain));
+  const best = worth(m, now, has).slice(0, 5), more = sum(best.map((g) => g.gain));
   if (!best.length || plain(now.expect + more) === plain(now.expect)) return null;
   const lesson = (id: SkillId) => { const l = lessonList.find((x) => x.id === id); return l && !isDone('lesson', id) ? <LinkButton aria-label={`Lesson, ${minutes(l.minutes)}, ${skill(id).name}`} onClick={() => go('lesson', slug(id))}>Lesson, {minutes(l.minutes)}</LinkButton> : null; };
   return (
@@ -169,12 +170,12 @@ function Wrong({ m, wrong: { open, cleared } }: { m: Mind; wrong: Misses }) {
 // ------------------------------------------------------------------------------------------------ the last seven days
 
 function Week({ m, now, who, has, things }: { m: Mind; now: Readiness; who: Me; has: ReadonlySet<SkillId>; things: ReturnType<typeof done.all> }) {
-  const w = useMemo(() => lookBack(m, now, who, things, has), [m, now, things]), first = !m.attempts.length;
+  const w = useMemo(() => lookBack(m, now, who, things, has), [m, now, things]), first = !m.attempts.length, run = useSource(running), left = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && left > 0 && left < run.lines.length;
   if (!w) return null;
   return (
     <Part title="The last seven days">
       <div class="week">{w.says.map((s) => <p key={s}>{s}</p>)}</div>
-      <div class="row"><Button kind="main" onClick={() => (w.next ? practice(w.next) : warmUp(who, first))}>Next: {w.next ? lower(w.next) : `a warm-up, ${minutes(first ? 5 : who.minutes)}`}</Button></div>
+      <div class="row">{open && !w.next ? <Button kind="main" onClick={() => go('session')}>Carry on, {left} left</Button> : <Button kind="main" onClick={() => (w.next ? practice(w.next) : warmUp(who, first))}>Next: {w.next ? lower(w.next) : `a warm-up, ${minutes(first ? 5 : who.minutes)}`}</Button>}</div>
     </Part>
   );
 }

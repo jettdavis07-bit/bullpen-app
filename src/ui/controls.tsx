@@ -133,14 +133,14 @@ export function readTyped(v: string, unfinished: boolean, t: Day = today()): Day
 export function DateInput({ label, value, onChange, note, problem }: { label: ComponentChildren; value: Day | ''; onChange(day: Day | '' | null): void; note?: ComponentChildren; problem?: string }) {
   const id = useId(), errId = `${id}-err`, [typed, type] = useState<string>(value), [left, leave] = useState(false), sent = useRef<Day | '' | null>(value);
   // Changed from outside, by an undo or by another device.
-  useEffect(() => { if (value !== (sent.current ?? '')) { sent.current = value; type(value); leave(false); } }, [value]);
+  useLayoutEffect(() => { if (value !== (sent.current ?? '')) { sent.current = value; type(value); leave(false); } }, [value]);
   const read = (box: HTMLInputElement) => readTyped(box.value, !!box.validity?.badInput);
   const wrong = left && sent.current === null ? 'Check the year.' : undefined;
   return (
     <Field label={label} note={note} problem={problem ?? wrong} id={id} errId={errId}>
       <input id={id} class="input" type="date" value={typed} autocomplete="off" aria-invalid={!!(problem ?? wrong)} aria-describedby={problem ?? wrong ? errId : undefined}
         onInput={(e) => { const day = read(e.currentTarget); type(e.currentTarget.value); leave(false); if (day !== sent.current) { sent.current = day; onChange(day); } }}
-        onBlur={(e) => { const day = read(e.currentTarget); if (day) type(day); leave(!!e.currentTarget.value || !!e.currentTarget.validity?.badInput); }} />
+        onBlur={(e) => { const day = read(e.currentTarget); if (day) type(day); if (day !== sent.current) { sent.current = day; onChange(day); } leave(!!e.currentTarget.value || !!e.currentTarget.validity?.badInput); }} />
     </Field>
   );
 }
@@ -153,7 +153,7 @@ export const TextArea = forwardRef(function TextArea({ label, value, onInput, no
   return (
     <div class="field">
       <label class={hideLabel ? 'vh' : 'label'} for={id}>{label}</label>
-      {value.length >= max && <p role="status" class="field-problem">This box holds {max.toLocaleString('en-US')} characters. Check that the end is here.</p>}
+      {value.length >= max - 1 && <p role="status" class="field-problem">This box holds {max.toLocaleString('en-US')} characters. Check that the end is here.</p>}
       <textarea id={id} class="input" rows={rows} value={value} maxLength={max} aria-invalid={!!problem} ref={(el) => { ref.current = el; if (typeof outer === 'function') outer(el); else if (outer) (outer as { current: HTMLTextAreaElement | null }).current = el; }} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && onEnter && (enterSends ? !e.shiftKey : e.metaKey || e.ctrlKey)) { e.preventDefault(); onEnter(); } }} {...rest} />
       {problem ? <p class="field-problem" role="alert">{problem}</p> : note ? <p class="dim small">{note}</p> : null}
     </div>
@@ -181,12 +181,13 @@ export function Slider({ label, unit = 'num', value, min, max, step, decimals, o
   const places = decimals ?? Math.max(0, Math.min(4, -Math.floor(Math.log10(unit === 'pct' ? step * 100 : step) + 1e-9)));
   /** A typed number goes to the nearest stop of the dial, because what the dial moves is only made for those. */
   const stop = (v: number) => roundTo(min + clamp(Math.round((v - min) / step), 0, Math.floor((max - min) / step + 1e-9)) * step, 6);
-  const commit = () => { if (typed == null) return; const v = readNumber(typed, unit); type(null); if (v != null) onChange(stop(v)); };
+  const plainly = unit === 'pct' ? plain(value * 100, places, true) : plain(value, places, true).replace(/,/g, '');
+  const commit = () => { if (typed == null) return; const v = typed === plainly ? null : readNumber(typed, unit); type(null); if (v != null) onChange(stop(v)); };
   return (
     <div class="slider">
       <div class="slider-top">
         <label for={id} class="slider-label">{label}</label>
-        <input class="slider-value" type="text" inputMode="decimal" aria-label={typeof label === 'string' ? `${label}, type a value` : 'Type a value'} value={typed ?? fmt(value, unit, { decimals: places })} onFocus={(e) => { type(unit === 'pct' ? plain(value * 100, places, true) : plain(value, places, true).replace(/,/g, '')); const t = e.currentTarget; requestAnimationFrame(() => t.select()); }} onInput={(e) => type(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); type(null); requestAnimationFrame(() => (e.target as HTMLElement).blur()); } }} />
+        <input class="slider-value" type="text" inputMode="decimal" aria-label={typeof label === 'string' ? `${label}, type a value` : 'Type a value'} value={typed ?? fmt(value, unit, { decimals: places })} onFocus={(e) => { type(plainly); const t = e.currentTarget; requestAnimationFrame(() => t.select()); }} onInput={(e) => type(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); type(null); requestAnimationFrame(() => (e.target as HTMLElement).blur()); } }} />
       </div>
       <div class="slider-track" style={{ '--at': at(value) } as JSX.CSSProperties}>
         {mark != null && mark >= min && mark <= max && <span class="slider-mark" style={{ insetInlineStart: at(mark) }} aria-hidden="true" />}

@@ -95,10 +95,8 @@ class Reader {
       return this.trouble('This comma is not inside a function, so there is nothing for it to separate.', p);
     }
     if (p.text === '}') return this.trouble('This } has no { to go with it.', p);
-    if (before.kind === 'number' && p.kind === 'ref' && /^x\d+(\.\d+)?$/i.test(p.text)) {
-      const right = p.text.slice(1);
-      return this.trouble(`Use * to multiply instead of x: ${before.text}*${right}.`, { from: before.from, to: p.to }, this.swap({ from: before.to, to: p.from + 1 }, '*'));
-    }
+    if ((before.kind === 'number' || before.kind === 'close' || before.text === '%') && (p.kind === 'ref' || p.kind === 'name') && /^x(\.?\d|[a-z]{1,2}[1-9]\d*$)/i.test(p.text))
+      return this.trouble('Use * to multiply instead of x.', { from: before.from, to: p.to }, this.swap({ from: before.to, to: p.from + 1 }, '*'));
     const times = p.kind !== 'number' && (p.kind === 'open' || before.kind === 'close' || before.kind === 'number' || before.text === '%');
     return this.trouble(`There is no sign between ${before.kind === 'close' ? 'the closing bracket' : before.text} and ${p.kind === 'open' ? 'the bracket' : p.text}${times ? '. To multiply, put a * there.' : ', such as + or *.'}`,
       { from: before.from, to: p.to }, times ? this.swap({ from: before.to, to: p.from }, '*') : undefined);

@@ -327,6 +327,11 @@ describe('rates and the economy', () => {
   it('06: five numbers', () => {
     figures('mkts.macro-06', '500 16', { full: [pct(16 / Math.sqrt(252) / 100)] });
   });
+  it('07: deals this year and the Fed', () => {
+    // All of it is made up, and the card says so. The change in the rate has to fit the range.
+    figures('mkts.macro-07', '$1.3 trillion 14% 3.5% 3.75% 3');
+    expect(partOf(all.find((q) => q.id === 'mkts.macro-07')!, 'full')).toMatch(/We made up every figure/);
+  });
   it('08: tariffs and strong dollar', () => {
     const after = 100 * 0.9;
     figures('mkts.macro-08', '$100m 10%', { short: [$(after)] });

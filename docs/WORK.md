@@ -30,6 +30,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R15** | Read one example of every kind of sentence the engines can say, and check it against the numbers beside it. It takes no code | `docs/briefs/r15-review-sentences.md` | **Open** (Claude's passes and Gemini Neon's pass `docs/reviews/R15-gemini-neon.md` are in) |
 | **R16** | Read the 31 new interview questions and the 14 changed ones for wrong finance and facts | `docs/briefs/r16-new-questions.md` | Grok reviewed all 45. See the H6 report for the corrections and the Wells check. |
 | **H6, H7, D1** | The last bugs, every fix tried again, the release | `docs/HANDOFF.md` has the table | Released in `5211526` on both repositories. See [H6](reports/H6.md) for the follow-up. |
+| **D1, second round** | 53 fixes tried again on harder cases, and the open review findings applied | | Done, see [the report](reports/D1-again.md). The other 98 have only the first round |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
 ## Done

@@ -149,7 +149,7 @@ function Asks({ f, meeting, d }: { f: Firm; meeting: Meeting; d?: FirmDate }) {
 }
 function EditAsks({ f, xs }: { f: Firm; xs: string[] }) {
   const [text, set] = useState(xs.join('\n'));
-  return <div class="stack"><TextArea label="Your questions" hideLabel rows={6} value={text} max={3000} onInput={(v) => { set(v); const lines = v.split('\n').map((l) => l.trim()).filter(Boolean); saveAsks(f.id, lines.length ? lines.slice(0, 12) : null); }} note="One question to a line." />{f.asks && <LinkButton onClick={() => { saveAsks(f.id, null); set(askList({ ...f, asks: null }, 'call').join('\n')); }}>Start over from ours</LinkButton>}</div>;
+  return <div class="stack"><TextArea label="Your questions" hideLabel rows={6} value={text} max={3000} onInput={(v) => { set(v); const lines = v.split('\n').map((l) => l.trim()).filter(Boolean); saveAsks(f.id, lines.length ? lines : null); }} note="One question to a line." />{f.asks && <LinkButton onClick={() => { saveAsks(f.id, null); set(askList({ ...f, asks: null }, 'call').join('\n')); }}>Start over from ours</LinkButton>}</div>;
 }
 
 function TheyAsk({ f, meeting, choose }: { f: Firm; meeting: Meeting; choose?: (m: Meeting) => void }) {

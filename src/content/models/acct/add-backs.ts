@@ -79,7 +79,7 @@ export const models: ModelTask[] = [{
       {
         say: 'Multiply each amount by its 1 or 0, and add up both columns.',
         fill: ['ours', ['sum', 'amount'], ['sum', 'ours']],
-        hints: ['One formula down six rows: amount times the number you typed. Write the first and fill down with Ctrl+D.', 'The totals are sums of the six cells above each.'],
+        hints: ['One formula down six rows: amount times the number you typed. Write the first and fill down with Ctrl+D (on a phone, drag the round handle down, then open the menu and tap Copy down from the top row).', 'The totals are sums of the six cells above each.'],
         after: `${no.map((i) => i.item.why).join(' ')}`,
       },
       {

@@ -218,7 +218,7 @@ export const drills: Drill[] = [
 
   drill('math.teasers/rates', 'How long does it take', [1, 2, 3], (rng, level) => {
     const q = rng.pick(RATES[level])(rng);
-    return { kind: 'number', prompt: q.ask, fields: [blank('t', q.label, q.answer, q.unit, { decimals: 2, within: q.within ?? { abs: 0.02, rel: 0.01 }, traps: q.wrong })], hints: q.hints, solution: solution(`${n(q.answer)}${q.label === 'Miles an hour' ? ' miles an hour' : ` ${q.label.toLowerCase()}`}.`, q.steps, q.rule), seconds: [45, 70, 90][level - 1] };
+    return { kind: 'number', prompt: q.ask, fields: [blank('t', q.label, q.answer, q.unit, { decimals: 2, within: q.within ?? { abs: 0.02, rel: 0.01 }, traps: q.wrong })], hints: q.hints, solution: solution(`${n(q.answer)}${q.label === 'Miles an hour' ? ' miles an hour' : ` ${q.answer === 1 ? q.label.toLowerCase().replace(/^(hour|minute|day)s$/, '$1') : q.label.toLowerCase()}`}.`, q.steps, q.rule), seconds: [45, 70, 90][level - 1] };
   }),
 
   drill('math.teasers/logic', 'Logic', [1, 2, 3], (rng, level) => {

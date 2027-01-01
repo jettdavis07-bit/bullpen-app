@@ -446,14 +446,15 @@ describe('exports and data centers', () => {
     expect(30 * feet / 113).toBeLessThan(0.05);
   });
   it('basics 09: OPEC and oil and gas transition', () => {
-    figures('energy.basics-09', '');
+    // Years in two public forecasts, the IEA’s and OPEC’s, both of 2026
+    figures('energy.basics-09', '2026 2030 2050');
   });
   it('price 07: WTI vs Brent', () => {
     figures('energy.price-07', '2010 $20');
   });
   it('finance 07: Permian acquisition template', () => {
     const wells = 20_000 * 35_000, left = 1.2e9 - wells, perAcre = left / 15_000;
-    figures('energy.finance-07', '$1.2bn 20,000 15,000 $35,000', { full: [$(wells / 1e6), $(left / 1e6), `$${num(Math.round(perAcre))}`] });
+    figures('energy.finance-07', '$1.2bn 20,000 15,000 $35,000 $300m', { short: [`about $${num(Math.round(perAcre / 1000) * 1000)} an acre`, `${1.2e9 / 300e6} times EBITDAX`], full: [$(wells / 1e6), $(left / 1e6), `$${num(Math.round(perAcre))}`, '4.0x'] });
   });
 });
 

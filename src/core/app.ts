@@ -3,7 +3,7 @@ import type { CatalogItem } from './catalog';
 import type { Exercise } from './exercise';
 import type { Verdict } from './check';
 import { pack, think, unpack, type Mind, type Packed, type Start, type Sure, type Where } from './mastery';
-import { framed, use as capability } from './platform';
+import { framed, use as capability, type Db } from './platform';
 import { deviceDisk, kit as makeKit, Store, type Source, type SyncState } from './store';
 import type { SkillId, TopicId } from './skills';
 import { practiceDay, HOUR, MINUTE, moment, now, today, type Day } from './time';
@@ -97,15 +97,22 @@ export function award(id: string, t: Omit<Toy, 'at'>): boolean { if (toys.one(id
 /** Something on a day: an interview, a call, a deadline. Shown on the first screen, and read by the planner. */
 export interface DateItem { kind: 'interview' | 'call' | 'deadline' | 'other'; title: string; day: Day; time?: string; /** Whose clock the time is on, and how long it takes. */ zone?: string; minutes?: number; firm?: string; note?: string }
 export const dates = kit.shelf<DateItem>('dates');
-/** Over for today? With no time it lasts all day. One from before the zone was kept with it may be on a clock three hours further west. */
-function over(d: DateItem): boolean {
-  if (d.day !== today() || !d.time) return false;
-  const [h, m] = d.time.split(':').map(Number), [y, mo, day] = d.day.split('-').map(Number), begins = d.zone ? moment(d.day, d.time, d.zone) : new Date(y, mo - 1, day, h, m || 0).getTime() + 3 * HOUR;
-  return now() >= begins + (d.minutes || (d.kind === 'call' ? 30 : 60)) * MINUTE;
+/** A day from before the clock was kept with it: its firm knows whose clock it is, and how long it takes. */
+function whole<T extends DateItem & { id: string }>(d: T): T {
+  if (!d.time || d.zone) return d;
+  for (const n of store.names('firm-')) { const m = store.cells(n)[`d:${d.id}`]?.[1] as { zone?: string; minutes?: number } | null | undefined; if (m) return { ...d, zone: m.zone || undefined, minutes: m.minutes || undefined }; }
+  return d;
 }
+/** When it begins. Without a time it comes at the end of the day, as on the page Firms. With no zone it may be on a clock three hours further west. */
+function begins(d: DateItem): number {
+  const [h, m] = (d.time ?? '19:00').split(':').map(Number), [y, mo, day] = d.day.split('-').map(Number);
+  return d.time && d.zone ? moment(d.day, d.time, d.zone) : new Date(y, mo - 1, day, h, m || 0).getTime() + (d.time ? 3 * HOUR : 0);
+}
+/** Over for today? With no time it lasts all day. */
+const over = (d: DateItem): boolean => d.day === today() && !!d.time && now() >= begins(d) + (d.minutes || (d.kind === 'call' ? 30 : 60)) * MINUTE;
 /** The next thing that is not over yet. */
 export function nextDate(kinds?: DateItem['kind'][]): (DateItem & { id: string }) | null {
-  const t = today(), xs = dates.all().filter((d) => d.day >= t && (!kinds || kinds.includes(d.kind)) && !over(d)).sort((a, b) => (a.day + (a.time ?? '')).localeCompare(b.day + (b.time ?? '')));
+  const t = today(), xs = dates.all().map(whole).filter((d) => d.day >= t && (!kinds || kinds.includes(d.kind)) && !over(d)).sort((a, b) => a.day.localeCompare(b.day) || begins(a) - begins(b));
   return xs[0] ?? null;
 }
 
@@ -123,12 +130,27 @@ export const small = kit.record<{ [k: string]: string | number | boolean }>('sma
 
 // ------------------------------------------------------------------------------------------------ opening and joining
 
+/** The account is there and did not say whose it is, as happens without a connection. It is asked again, and the work of this device joins it then. */
+function askAgain(db: Db, id: () => Promise<string | null>, pause = 5000): void {
+  let waiting: ReturnType<typeof setTimeout> | null = null, busy = false;
+  const ask = async () => {
+    if (busy) return;
+    busy = true; if (waiting) clearTimeout(waiting);
+    const who = await id().catch(() => undefined);
+    busy = false;
+    if (who === undefined) { pause = Math.min(pause * 2, 60_000); waiting = setTimeout(() => void ask(), pause); return; }
+    if (typeof removeEventListener !== 'undefined') removeEventListener('online', now);
+    await store.join(db, who);
+  }, now = () => void ask();
+  waiting = setTimeout(now, pause);
+  if (typeof addEventListener !== 'undefined') addEventListener('online', now);
+}
 /** Reads what is on this device, then joins the account in the background. The first screen draws after the first step. */
 export async function openStore(): Promise<void> {
   if (framed()) store.expect();
   store.useDisk(await deviceDisk());
   await store.open();
-  void (async () => { const [db, user] = await Promise.all([capability('db'), capability('user')]); await store.join(db, user ? await user.id().catch(() => null) : null); })();
+  void (async () => { const [db, user] = await Promise.all([capability('db'), capability('user')]); const who = user ? await user.id().catch(() => undefined) : null; await store.join(db, who ?? null); if (db && user && who === undefined) askAgain(db, () => user.id()); })();
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void store.flush(); else store.wake(); });
   if (typeof addEventListener !== 'undefined') { addEventListener('pagehide', () => void store.flush(true)); addEventListener('online', () => store.wake()); }
 }

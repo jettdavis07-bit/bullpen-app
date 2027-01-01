@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { done, finish, me, mind, setCatalog, store, toys } from '~/core/app';
 import { cap } from '~/core/fmt';
 import { pack, type Attempt } from '~/core/mastery';
+import { canPractice } from '~/core/planner';
 import { isSkill, skill, topicOf } from '~/core/skills';
 import { dayOf, setClock, shortDay } from '~/core/time';
 import { ready, running, setRun } from '~/practice/run';
@@ -117,8 +118,8 @@ describe('a press away', () => {
     const best = ready().gains[0].id;
     expect(words(button(/^Practice /))).toBe(`Practice ${skill(best).name.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase())}`);
     press(button(/^Practice /)); expect([...skillsOf()]).toEqual([best]); expect(running.get()!.back).toBe('progress');
-    const rows = all('.raise li'); expect(rows).toHaveLength(5);
-    rows.forEach((r, i) => { setRun(null); press(button(/^Practice /, r)); expect([...skillsOf()], words(r)).toEqual([ready().gains[i].id]); });
+    const rows = all('.raise li'), raise = ready().gains.filter((g) => canPractice(mind(), g.id)); expect(rows).toHaveLength(5);
+    rows.forEach((r, i) => { setRun(null); press(button(/^Practice /, r)); expect([...skillsOf()], words(r)).toEqual([raise[i].id]); });
     press(rows[0].querySelector('.raise-name')); expect(location.hash).toBe(`#skill-${best.replace('.', '-')}`);
   });
   it('offers the lesson only until it has been read', () => {

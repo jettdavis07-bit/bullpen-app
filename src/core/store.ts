@@ -250,7 +250,8 @@ export class Store {
   }
 
   /** A time later than anything seen, so an edit always beats what it was based on. */
-  private tick(): number { return (this.clock = Math.max(Date.now(), this.clock + 1)); }
+  /** A time that is later than every one it has given or heard of. */
+  tick(): number { return (this.clock = Math.max(Date.now(), this.clock + 1)); }
 
   /**
    * Writes some cells. Each is newer than the one it replaces and than the last "start over", even when one of those was written while the
@@ -324,6 +325,7 @@ export class Store {
     this.opened = true;
     this.touch('$open');
     if (this.stateNow === 'starting') this.setState(this.looking ? 'joining' : 'local');
+    if (this.looking) this.lateTimer ??= setTimeout(() => { if (!this.answered) this.setState('stuck'); }, this.delay.late);
   }
   private take(docs: Record<string, Cells>, keep: boolean): void {
     const control = docs[CONTROL];
@@ -393,7 +395,7 @@ export class Store {
 
   /** Joins this device to the account's copy. Reads first; sends only once the account has answered. */
   async join(db: Db | null, uid: string | null): Promise<void> {
-    if (!db || !uid) { this.looking = false; this.settleGuesses(); this.setState('local'); this.touch('$state'); return; }
+    if (!db || !uid) { if (this.lateTimer) clearTimeout(this.lateTimer); this.lateTimer = null; this.looking = false; this.settleGuesses(); this.setState('local'); this.touch('$state'); return; }
     if (this.ns !== uid) {
       await this.flushDisk();
       if (this.ns === 'local') {
@@ -427,7 +429,7 @@ export class Store {
   /** Somebody is looking at the page again, or the connection is back: there is no need to sit out the pause. */
   wake(): void {
     if (!this.account) return;
-    if (!this.db) { this.listen(); return; }
+    if (!this.db || (!this.answered && this.stateNow === 'stuck')) { this.listen(); return; }
     if (this.toServer.size) void this.flushServer();
     if (this.unsent.size) void this.sendBig();
   }
@@ -471,6 +473,7 @@ export class Store {
   /** What the line at the bottom says, once the account has answered. */
   private settle(): void {
     if (!this.db || !this.answered) return;
+    if (!this.toServer.size && !this.inFlight.size) this.fails = 0;
     this.setState(this.fails || this.bigFails || this.refused.size || this.tooBig.size ? 'stuck' : this.toServer.size || this.inFlight.size || this.unsent.size ? 'saving' : 'saved');
   }
   /** Longer after each failure in a row. */
@@ -516,6 +519,8 @@ export class Store {
     let t = this.tick();
     for (const c of this.docs.values()) for (const k in c) t = Math.max(t, c[k][0] + 1);
     for (const [, b] of await this.disk.bigAll(this.ns)) t = Math.max(t, b.at + 1);
+    // And later than what only the account has, which may come from a computer whose clock is ahead.
+    if (this.db && this.answered) for (const d of DRAWERS) for (const x of (await timed(this.db.collection(`data/users/${this.ns}/lists/${d}`).get(), this.delay.limit).catch(() => null))?.docs ?? []) t = Math.max(t, (bigOf(x)?.at ?? 0) + 1);
     this.docs.set(CONTROL, { from: [t, t] });
     this.touch(CONTROL); this.keep(CONTROL); this.toServer.add(CONTROL);
     this.forgetBefore(t);
@@ -571,7 +576,8 @@ export class Store {
         const c = from[k], mine = have[k];
         if (!isCell(c) || c[1] === null) continue;
         if (name === 'stories' && how === 'add' && k.startsWith('~') && have[k.slice(1, k.lastIndexOf(':'))]?.[1]) continue;
-        if (mine && (DIARY.test(name) || (mine[1] !== null && (how === 'add' || same(mine[1], c[1]))))) continue;
+        // An answer that somebody took back stays out. One that only an Undo of ours took out, which leaves a time with a fraction, can come again.
+        if (mine && ((DIARY.test(name) && Number.isInteger(mine[0])) || (mine[1] !== null && (how === 'add' || same(mine[1], c[1]))))) continue;
         next[k] = c[1]; was[k] = mine?.[1] ?? null; changed++;
       }
       // A previous version kept all the fields in one cell. Remove overrides missing from that snapshot.
@@ -583,16 +589,19 @@ export class Store {
         }
       }
       // Written now, so that they also beat a "start over" that came after the copy was made.
-      if (Object.keys(next).length) { this.write(name, next); undo.push(() => this.write(name, was)); }
+      if (Object.keys(next).length) { this.write(name, next); undo.push(() => this.write(name, was, 'itself')); }
     }
     for (const key in isBag(f.big) ? f.big : {}) {
       const b = f.big![key], value = b?.value;
       if (value == null || !DRAWERS.some((d) => key.startsWith(`${d}/`) && key.length > d.length + 1)) continue;
-      const mine = await this.bigGet(key).catch(() => undefined);
+      const mine = await this.bigGet(key).catch(() => undefined), was = this.unsent.get(key) ?? (await this.disk.bigGet(this.ns, key));
       if (mine != null && (how === 'add' || same(mine, value))) continue;
       // One that is added keeps its age: the account may have a newer one that cannot be asked for now, and the sheet of a model that was started again since stays one from before.
       await this.bigPut(key, value, how === 'add' && typeof b.at === 'number' ? b.at : undefined);
-      undo.push(() => (mine == null ? this.bigDelete(key) : this.bigPut(key, mine)));
+      undo.push(async () => {
+        // Nothing of it has reached the account, which may have a version of its own that could not be asked for. So only this device goes back.
+        if (this.unsent.delete(key)) { if (was && !was.sent) this.unsent.set(key, was); await this.disk.bigPut(this.ns, key, was); this.settle(); } else if (mine !== undefined) await (mine === null ? this.bigDelete(key) : this.bigPut(key, mine));
+      });
       changed++;
     }
     return { changed, undo: async () => { for (const u of undo.splice(0)) await u(); } };
@@ -685,6 +694,8 @@ export class Store {
       return;
     }
     this.tooBig.delete(key);
+    // Somebody started over while this was on its way: it has arrived after everything else was taken out.
+    if (b.value !== null && old(b.at, this.since)) { await timed(doc.delete(), this.delay.limit); return; }
     if (!mine()) return;
     this.unsent.delete(key);
     await this.disk.bigPut(ns, key, b.value === null ? null : { ...b, sent: true });

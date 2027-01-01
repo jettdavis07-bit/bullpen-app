@@ -56,9 +56,12 @@ function slip(typed: string, got: number, f: Pick<NumberField, 'answer' | 'unit'
   return f.traps?.some((t) => Math.abs(got - t.value) <= half && (!f.within || Math.abs(t.value - f.answer) > 2 * half)) ? diagnose(got, f) : undefined;
 }
 
+/** The right number with all its zeros, in a field that is in millions or billions already. */
+const FULL: Partial<Record<Unit, [number, Rich]>> = { usdm: [1e6, 'Right digits. The m already stands for millions, so leave the zeros off.'], shares: [1e6, 'Right digits. The m already stands for millions, so leave the zeros off.'], usdb: [1e9, 'Right digits. The bn already stands for billions, so leave the zeros off.'] };
 /** Why a number is wrong: the trap it matches, or one of the slips anyone can make. */
 export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | 'within' | 'traps' | 'decimals'>): Rich | undefined {
-  const near = (v: number, w?: Within) => close(got, v, f.unit, w ?? f.within, f.decimals);
+  // A zero is near every small number, and is the slip behind none of them.
+  const near = (v: number, w?: Within) => close(got, v, f.unit, w ?? f.within, f.decimals) && (got !== 0 || v === 0);
   // Two mistakes can lead to numbers this close together. The nearer one is named, and both when nothing tells them apart.
   const hits = (f.traps ?? []).filter((t) => near(t.value, t.within)).map((t) => ({ note: t.note, gap: Math.abs(got - t.value) })).sort((a, b) => a.gap - b.gap);
   const notes = [...new Set(hits.filter((h) => h.gap - hits[0].gap <= 1e-9 * Math.max(1, Math.abs(got))).map((h) => h.note))];
@@ -68,13 +71,16 @@ export function diagnose(got: number, f: Pick<NumberField, 'answer' | 'unit' | '
   const units: [number, Rich][] = f.unit === 'pct'
     ? [[100, 'That is a hundred times too big. Is it a percent of a percent?'], [0.01, 'That is a hundred times too small.']]
     : [
-        ...(f.unit === 'usdm' ? [[1e6, 'Right digits. The m already stands for millions, so leave the zeros off.'] as [number, Rich]] : []),
+        ...(FULL[f.unit] ? [FULL[f.unit]!] : []),
         [1000, 'Right digits, a thousand times too big. Check millions against thousands.'],
         [0.001, 'Right digits, a thousand times too small. Check millions against thousands.'],
         [10, 'Right digits, ten times too big. A decimal point slipped.'],
         [0.1, 'Right digits, ten times too small. A decimal point slipped.'],
       ];
-  for (const [k, note] of units) if (near(f.answer * k)) return note;
+  for (const [k, note] of units) if (near(f.answer * k) && Math.abs(got / (f.answer * k) - 1) < 0.2) return note;
+  const full = FULL[f.unit];
+  if (full && Math.abs(f.answer) >= 10 && got / full[0] === roundTo(f.answer, 0)) return full[1];
+  if (f.unit === 'usdm' && !f.within && Number.isInteger(got) && got !== 0 && got === roundTo(f.answer, 0) && Math.abs(f.answer) < 10) return 'That is the right number, rounded. Below $10m, give one decimal.';
   return undefined;
 }
 
@@ -191,10 +197,11 @@ function estimate(t: EstimateTask, typed: string): Verdict {
   const got = readNumber(typed, t.unit);
   if (got == null || got <= 0) return { score: 0, right: false, headline: 'I could not read that as a number.', marks: [{ at: 'value', ok: false, want: show(t) }] };
   const off = Math.max(got / t.answer, t.answer / got), right = off <= t.factor * 1.0001;
-  const score = right ? 1 : Math.max(0, 1 - Math.log(off / t.factor) / Math.log(10));
+  // From 0.8 on an answer counts as right everywhere else, and a wrong one never does
+  const score = right ? 1 : Math.min(0.75, Math.max(0, 1 - Math.log(off / t.factor) / Math.log(10)));
   const ratio = off < 9.95 ? (Math.round(off * 10) / 10).toString() : fmt(Math.round(off), 'int');
-  const scaled = got / 1e6, million = t.unit === 'usdm' && scaled > 0 && Math.max(scaled / t.answer, t.answer / scaled) <= t.factor * 1.0001;
-  const by = off < 1.005 ? 'Exactly.' : off < 1.15 ? 'Almost exactly.' : million ? 'Right digits. The m already stands for millions, so leave the zeros off.' : `You were ${ratio} times too ${got > t.answer ? 'high' : 'low'}.`;
+  const full = FULL[t.unit], scaled = full ? got / full[0] : 0, million = scaled > 0 && Math.max(scaled / t.answer, t.answer / scaled) <= t.factor * 1.0001;
+  const by = off < 1.005 ? 'Exactly.' : off < 1.15 && right ? 'Almost exactly.' : million ? full![1] : `You were ${ratio} times too ${got > t.answer ? 'high' : 'low'}.`;
   return { score, right, headline: right ? (off < 1.15 ? by : `Close enough. ${by}`) : by, marks: [{ at: 'value', ok: right, want: right ? undefined : show({ ...t, decimals: Math.abs(t.answer) < 1 ? 2 : undefined }) }] };
 }
 

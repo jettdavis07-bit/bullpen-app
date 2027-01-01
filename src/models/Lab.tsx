@@ -42,7 +42,7 @@ export function Lab({ desk }: { desk: Desk }) {
     desk.set({ shown: [...new Set([...k.shown, place(at)])] });
     control.current?.select(at);
     const across = step.cells.some((c) => c.sheet === at.sheet && c.row === at.row && c.col > at.col && book.value(c) === null);
-    tell(across ? (touch ? 'It is filled in, and written out in words below. The rest of the row is the same formula: open the menu with the three dots and choose Copy right from the first column.' : 'It is filled in, and written out in words below. The rest of the row is the same formula: select from here to the end and press Ctrl+R.') : 'It is filled in, and written out in words below.');
+    tell(across ? (touch ? 'It is filled in, and written out in words below. The rest of the row is the same formula: drag the round handle to the end of the row, then open the menu with the three dots and choose Copy right from the first column.' : 'It is filled in, and written out in words below. The rest of the row is the same formula: select from here to the end and press Ctrl+R.') : 'It is filled in, and written out in words below.');
   };
 
   const buttons = look?.done ? <Button kind="main" hot="F9" after="right" onClick={next}>Next step</Button> : <Button kind="main" hot="F9" onClick={check}>Check this step</Button>;

@@ -70,6 +70,15 @@ const WHO: readonly Who[] = ['analyst', 'associate', 'vp', 'md', 'recruiter', 'o
 export const NO_MORE: DateMore = { zone: '', minutes: 0, place: '', link: '', people: [], version: 0, after: '' };
 const moreOf = (v: unknown): DateMore => { const x = thing(v); return { zone: isZone(x.zone) ? x.zone : '', minutes: typeof x.minutes === 'number' && x.minutes > 0 ? Math.min(x.minutes, 1440) : 0, place: words(x.place), link: words(x.link), people: list(x.people), version: typeof x.version === 'number' ? x.version : 0, after: words(x.after) }; };
 
+/** Each part of a talk is a cell of its own, and two devices can each begin one on the same day. Whoever reads it sees one conversation. */
+function whole(parts: Talk[]): Talk[] {
+  const one = new Map<string, Talk>();
+  for (const t of parts.sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const k = `${t.person} ${t.day}`, was = one.get(k);
+    one.set(k, was ? { ...was, notes: [was.notes, t.notes].filter((x) => x.trim()).join('\n'), asked: [...new Set([...was.asked, ...t.asked])], thanked: was.thanked > t.thanked ? was.thanked : t.thanked } : t);
+  }
+  return [...one.values()].sort((a, b) => b.day.localeCompare(a.day) || (a.id < b.id ? 1 : -1));
+}
 /** A firm from its cells. Returns null when it has been removed. */
 export function readFirm(id: string, cells: Cells): Firm | null {
   const at = (k: string): Json => cells[k]?.[1] ?? null, people: Person[] = [], talks: Talk[] = [], more = new Map<string, DateMore>(), rows = new Map<string, Row>(), facts: Firm['facts'] = {};
@@ -91,12 +100,11 @@ export function readFirm(id: string, cells: Cells): Firm | null {
   }
   if (!any) return null;
   people.sort((a, b) => (a.id < b.id ? -1 : 1));
-  talks.sort((a, b) => b.day.localeCompare(a.day) || (a.id < b.id ? 1 : -1));
   const asks = at('asks');
   return {
     id, name: words(at('name')) || 'Unnamed firm', city: words(at('city')), kind: oneOf(at('kind'), KINDS), group: words(at('group')), role: words(at('role')), term: words(at('term')), url: words(at('url')), source: words(at('source')),
     stage: oneOf(at('stage'), STAGES) || 'looking', staged: !!oneOf(at('stage'), STAGES), next: words(at('next')), nextOn: day(at('nextOn')), why: words(at('why')), added: typeof at('added') === 'number' ? (at('added') as number) : changed, changed,
-    people, talks, more, facts, found: words(at('found')), asks: Array.isArray(asks) ? list(asks) : null, rows,
+    people, talks: whole(talks), more, facts, found: words(at('found')), asks: Array.isArray(asks) ? list(asks) : null, rows,
   };
 }
 
@@ -151,29 +159,23 @@ export function rename(f: Firm, name: string): void { renameDays(f, name); setFi
 
 export function savePerson(firmId: string, p: Omit<Person, 'id'>, id = newId('p')): string { writeCells(firmId, { [`p:${id}`]: { ...p } }); return id; }
 export function removePerson(f: Firm, id: string): () => void {
-  const was = cellsOf(f.id), mine = [`p:${id}`, ...f.talks.filter((t) => t.person === id).map((t) => `t:${t.id}`)], old = Object.fromEntries(mine.map((k) => [k, was[k]?.[1] ?? null]));
+  const was = cellsOf(f.id), mine = Object.keys(was).filter((k) => k === `p:${id}` || (k.startsWith('t:') && thing(was[k][1]).person === id)), old = Object.fromEntries(mine.map((k) => [k, was[k][1]]));
   writeCells(f.id, Object.fromEntries(mine.map((k) => [k, null])));
   return () => writeCells(f.id, old);
 }
-export function saveTalk(firmId: string, t: Omit<Talk, 'id'>, id = newId('t')): string { writeCells(firmId, { [`t:${id}`]: { ...t } }); return id; }
-export const removeTalk = (firmId: string, id: string): void => writeCells(firmId, { [`t:${id}`]: null });
-/** Combines split talks for the same person and day (for example offline notes on a phone and a ticked question on a laptop) into one. */
-export function mergeDayTalks(talks: readonly Talk[]): Talk[] {
-  const byDay = new Map<string, Talk>();
-  for (const t of talks) {
-    const key = `${t.person}\0${t.day}`, had = byDay.get(key);
-    if (!had) { byDay.set(key, { ...t, asked: [...new Set(t.asked)] }); continue; }
-    const notes = [had.notes.trim(), t.notes.trim()].filter(Boolean);
-    const mergedNotes = notes.length === 2 && notes[0] !== notes[1] ? `${notes[0]}\n\n${notes[1]}` : notes[0] ?? '';
-    byDay.set(key, {
-      ...had,
-      notes: mergedNotes,
-      asked: [...new Set([...had.asked, ...t.asked])],
-      thanked: had.thanked && t.thanked ? (had.thanked > t.thanked ? had.thanked : t.thanked) : had.thanked || t.thanked,
-    });
+const NO_TALK: Pick<Talk, 'notes' | 'asked' | 'thanked'> = { notes: '', asked: [], thanked: '' };
+/** Writes the parts that are given, each in a cell of its own: notes typed on one device and a question ticked on another both stay. */
+export function saveTalk(firmId: string, { person, day, ...parts }: Pick<Talk, 'person' | 'day'> & Partial<Talk>): void {
+  const mine = Object.entries(cellsOf(firmId)).map(([k, c]) => [k, thing(c[1])] as const).filter(([k, x]) => k.startsWith('t:') && x.person === person && x.day === day), out: Record<string, Record<string, unknown>> = {};
+  for (const part of ['notes', 'asked', 'thanked'] as const) {
+    if (parts[part] === undefined) continue;
+    const own = mine.find(([k]) => k.startsWith(`t:${part}.`))?.[0] ?? `t:${newId(`${part}.`)}`;
+    for (const [k, x] of mine) if (k !== own && (x[part] as string | string[] | undefined)?.length) out[k] = { ...(out[k] ?? x), [part]: NO_TALK[part] };
+    out[own] = { person, day, ...NO_TALK, [part]: parts[part] };
   }
-  return [...byDay.values()];
+  writeCells(firmId, out as Record<string, Json>);
 }
+export const removeTalk = (firmId: string, id: string): void => writeCells(firmId, { [`t:${id}`]: null });
 export const saveFact = (firmId: string, slot: Slot, x: Fact | null): void => writeCells(firmId, { [`f:${slot}`]: x && x.text.trim() ? { ...x, text: x.text.trim() } : null });
 export const saveAsks = (firmId: string, asks: string[] | null): void => writeCells(firmId, { asks });
 

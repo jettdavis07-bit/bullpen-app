@@ -37,7 +37,7 @@ export const finals: Step[] = [
       if (gone) { gone.state = 'out'; gone.why = 'It dropped out before the final bids. It said the timing was wrong.'; s.notes.dropped = 1; effect(s, 'buyer', 0, () => `${gone.name} dropped out. Its board has other worries this month.`); }
       maybeLeak(s);
       if (!inState(s, 'visiting').length) { s.over = 'unsold'; s.end = 'The only buyer in the second round dropped out, and nobody was left.'; return; }
-      writeFinals(s); s.notes.bidOn = s.day;
+      writeFinals(s); s.notes.bidOn = s.day; s.notes.wrote = s.day;
       const best = ranked(s)[0].last!.worth, who = s.spec.client.short, seen = heldAgainst(s, best, false);
       if (s.told && seen < s.told.low) effect(s, 'trust', -Math.min(14, Math.round(4 + 50 * (s.told.low / seen - 1))), () => `The best final bid is worth ${$(roundTo(best, 1))}, and ${who} still has your ${$(s.told!.low)} written down.`);
       else if (s.told) effect(s, 'trust', 3, () => (ranked(s).length === 1 ? 'The final bid is where you had said it would be.' : 'The final bids are where you had said they would be.'));
@@ -153,15 +153,16 @@ export const finals: Step[] = [
     lost: ({ at, move, mine }, other) => {
       const who = at.spec.client.short;
       if (mine.notes.refused) return `${mine.end} ${other}`;
-      return mine.notes.followed || !mine.chosen ? other : `${who} did not follow you${mine.chosen.id === move.picks![0] ? '' : `, and chose ${mine.chosen.name}`}. ${other}`;
+      const own = at.suits.find((z) => z.id === `b${mine.notes.chosen}`);
+      return mine.notes.followed || !own ? other : `${who} did not follow you, and chose ${own.name}. ${other}`;
     },
     because: ({ at, move, other, mine, theirs, money }) => {
       const x = suit(at, move.picks![0]), y = suit(at, other.picks![0]), who = at.spec.client.short;
-      if (!mine.notes.followed) return `${who} did not follow it and chose ${mine.chosen?.name ?? 'nobody'}, so what you said here changed nothing.`;
+      if (!mine.notes.followed) return `${who} did not follow it and chose ${at.suits.find((z) => z.id === `b${mine.notes.chosen}`)?.name ?? 'nobody'}, so what you said here changed nothing.`;
       const more = ranked(at).find((z) => z.last!.worth > x.last!.worth && z.certain < at.luck.close);
-      if (money <= 0.05) return mine.notes.fell ? (mine.notes.fell === 2 ? `${x.name} left when ${who} said no to its price, and nothing else would have done better.` : `${x.name} fell through, and nothing else would have done better.`) : `No other offer would have left ${who} with more money.${theirs.notes.fell && theirs.chosen ? ` ${y.name} ${theirs.notes.fell === 2 ? `would have left when ${who} said no to its price` : 'could not have finished'}, and it would have ended with ${theirs.chosen.name} after all, for less.` : ''}${more && more.id !== y.id ? ` ${more.name} had offered more, and it would not have been able to finish.` : ''}${mine.chosen && !mine.chosen.keeps ? ` Set that next to what ${at.spec.client.he} asked for on the first day, and to what ${mine.chosen.name} would do with the company. ${mine.chosen.promise}` : ''}`;
-      if (mine.notes.fell) return mine.notes.fell === 2 ? `${x.name} left when ${who} said no to its price. ${y.name} would have left ${who} with ${$(money)} more.` : `${x.name} could not finish. You had given it odds of ${pct(x.certain, 0)}, and this time the other ${pct(roundTo(1 - x.certain, 4), 0)} came up. ${y.name} would have left ${who} with ${$(money)} more.`;
-      if (x.keeps && !y.keeps) return `${y.name} would have paid about ${$(money)} more. ${x.name} had something else to offer. ${x.promise} That is what the ${$(money)} bought.`;
+      if (money <= 0.05) return mine.notes.fell ? (mine.notes.fell === 2 ? `${x.name} left when ${who} said no to its price, and nothing else would have done better.` : `${x.name} fell through, and nothing else would have done better.`) : `No other offer would have left ${who} with more money.${theirs.notes.fell && theirs.chosen ? ` ${y.name} ${theirs.notes.fell === 2 ? `would have left when ${who} said no to its price` : 'could not have finished'}, and ${theirs.over === 'sold' ? `it would have ended with ${theirs.chosen.name} after all, for less` : 'nobody would have bought it in the end'}.` : ''}${more && more.id !== y.id ? ` ${more.name} had offered more, and it would not have been able to finish.` : ''}${mine.chosen && !mine.chosen.keeps ? ` Set that next to what ${at.spec.client.he} asked for on the first day, and to what ${mine.chosen.name} would do with the company. ${mine.chosen.promise}` : ''}`;
+      if (mine.notes.fell) return mine.notes.fell === 2 ? `${x.name} left when ${who} said no to its price. ${y.name} would have left ${who} with ${$(money)} more.` : `${x.name} could not finish. You had given it odds of ${pct(x.certain, 0)}, and this time the other ${pct(roundTo(1 - x.certain, 4), 0)} came up. ${y.name} would have left ${who} with ${$(money)} more${theirs.notes.fell ? ', even though it could not have finished' : ''}.`;
+      if (x.keeps && !y.keeps && !theirs.notes.fell) return `${y.name} would have paid about ${$(money)} more. ${x.name} had something else to offer. ${x.promise} That is what the ${$(money)} bought.`;
       if (x.form.kind !== 'cash') return `Part of ${x.name}’s offer was a promise${x.form.kind === 'later' && x.form.odds < at.luck.goal ? ', and the goal was missed. The odds had said it could be' : x.form.kind === 'shares' ? ' in shares, and the shares moved' : ''}. ${y.name} would have left ${who} with ${$(money)} more.`;
       return `${y.name} would have left ${who} with ${$(money)} more${theirs.notes.fell ? (theirs.notes.fell === 2 ? ', even though it would have left after a no' : ', even though it could not have finished') : ''}.`;
     },

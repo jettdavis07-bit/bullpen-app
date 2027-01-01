@@ -1,11 +1,11 @@
 /** The small forms that open over a firm: its basics, a date, a person. */
 import { useEffect, useState } from 'preact/hooks';
 import type { DateItem } from '~/core/app';
-import { today, type Day } from '~/core/time';
+import { type Day } from '~/core/time';
 import { Button, Check, Choices, DateInput, Select, TextArea, TextInput } from '~/ui/controls';
 import { openDialog, toast } from '~/ui/dialogs';
 import { whoFrom, WHO } from './ask';
-import { datesOf, firm, KINDS, removeDate, removePerson, rename, saveDate, savePerson, setFirm, type Firm, type FirmDate, type Kind, type Person, type Who } from './data';
+import { datesOf, firm, isOver, KINDS, removeDate, removePerson, rename, saveDate, savePerson, setFirm, type Firm, type FirmDate, type Kind, type Person, type Who } from './data';
 import { https } from './links';
 import { eventOf, saveCalendar } from './parts';
 import { deviceZone, ZONES, zoneName, zoneOf } from './when';
@@ -24,7 +24,7 @@ function Basics({ f, close }: { f: Firm; close: () => void }) {
       <p class="dim small under">This decides which questions you get to prepare.</p>
       <div class="pair tight"><TextInput label="City" value={v.city} max={80} placeholder="Houston, TX" onInput={(city) => put({ city })} /><TextInput label="Group or team" value={v.group} max={80} placeholder="Energy" onInput={(group) => put({ group })} /></div>
       <div class="pair tight"><TextInput label="Role" value={v.role} max={120} placeholder="Summer analyst" onInput={(role) => put({ role })} /><TextInput label="When" value={v.term} max={60} placeholder="Summer 2028" onInput={(term) => put({ term })} /></div>
-      <TextInput label="Link to the job or their site" type="url" value={v.url} max={500} placeholder="https://" onInput={(url) => put({ url })} problem={bad ? 'A link has to start with https:// to be shown here.' : undefined} />
+      <TextInput label="Link to the job or their site" type="url" value={v.url} max={2000} placeholder="https://" onInput={(url) => put({ url })} problem={bad ? 'A link has to start with https:// to be shown here.' : undefined} />
       <div class="row dialog-actions"><Button kind="main" type="submit" disabled={!v.name.trim() || bad}>Save</Button><Button onClick={close}>Cancel</Button></div>
     </form>
   );
@@ -45,7 +45,8 @@ function DateForm({ f, d, start, people, close }: { f: Firm; d?: FirmDate; start
     const fresh = firm(f.id) ?? f, added = newName.trim() ? [savePerson(f.id, { name: newName.trim(), role: '', who: '', alum: false, met: '', ask: '' })] : [], link = https(where) ? where.trim() : '';
     const id = saveDate(fresh, { kind, title: kind === 'deadline' ? '' : title.trim() || untitled, day, time: time || undefined, note: d?.note }, { zone: time ? zone : '', minutes: time ? length : 0, link, place: link ? '' : where.trim(), people: kind === 'deadline' ? [] : [...who, ...added] }, d?.id);
     close();
-    toast(day < today() ? 'Saved. That day has passed, so it is under Earlier.' : 'Saved. The first screen shows it too.', { label: 'Put it in my calendar', run: () => { const now = firm(f.id), x = now && datesOf(now).find((y) => y.id === id); if (now && x) void saveCalendar(`${now.name} ${x.kind}`, [eventOf(now, x)]); } });
+    const kept = datesOf(firm(f.id)!).find((x) => x.id === id);
+    toast(kept && isOver(kept) ? 'Saved. It is over, so it is under Earlier.' : 'Saved. The first screen shows it too.', { label: 'Put it in my calendar', run: () => { const now = firm(f.id), x = now && datesOf(now).find((y) => y.id === id); if (now && x) void saveCalendar(`${now.name} ${x.kind}`, [eventOf(now, x)]); } });
   };
   return (
     <form class="stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -57,7 +58,7 @@ function DateForm({ f, d, start, people, close }: { f: Firm; d?: FirmDate; start
         {kind !== 'call' && <TextInput label="What they call it" value={title} max={80} placeholder={kind === 'interview' ? 'First round, superday' : untitled} onInput={setTitle} />}
         <fieldset><legend class="label">With whom</legend>{f.people.map((p) => <Check key={p.id} checked={who.includes(p.id)} onChange={(on) => setWho(on ? [...who, p.id] : who.filter((x) => x !== p.id))}>{p.name}{p.role && <span class="dim">, {p.role}</span>}</Check>)}
           <input class="input" aria-label={f.people.length ? 'Add someone new' : 'With whom'} placeholder={f.people.length ? 'Someone new' : 'Their name'} value={newName} maxLength={80} onInput={(e) => setNew(e.currentTarget.value)} /></fieldset>
-        <TextInput label="Where, or the link to the call" value={where} max={500} placeholder="Address, phone number or https://" onInput={setWhere} />
+        <TextInput label="Where, or the link to the call" value={where} max={2000} placeholder="Address, phone number or https://" onInput={setWhere} />
       </>}
       <div class="row dialog-actions"><Button kind="main" type="submit">Save</Button>{d ? <Button kind="danger" onClick={() => { const undo = removeDate(firm(f.id) ?? f, d.id); close(); toast('Date removed.', { label: 'Undo', run: undo }); }}>Remove</Button> : <Button onClick={close}>Cancel</Button>}</div>
     </form>

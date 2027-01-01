@@ -96,7 +96,7 @@ export const lesson: Lesson = {
         text: 'Find the highest price at which the books have to change today.',
         done: (v) => same(v.fetch, 55),
         hint: 'Start high and come down slowly. When does the box on the books stop saying $60?',
-        after: 'The books never show a box above what it cost, however good the price. Once it will fetch less than that, the whole loss counts today, before anybody buys it. That is a [[write-down]].',
+        after: 'The books never show a box above what it cost, however good the price. Once it will fetch less than that, the whole loss counts today, before anybody buys it. That is a [[write-down]]. The US tax return usually waits until the goods are sold, thrown away or offered at the lower price.',
       },
     }),
     scene(

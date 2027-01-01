@@ -144,7 +144,7 @@ export function Frame({ desk, view }: { desk: Desk; view: View }) {
         <aside class="model-side" ref={side} aria-label="What to do">
           {shut ? (
             <div class="model-strip">
-              <button type="button" class="model-strip-words" aria-expanded={false} onClick={() => set(true)}><span><Rich text={view.line} line /></span><Icon name="up" size={18} /></button>
+              <button type="button" class="model-strip-words" aria-expanded={false} onClick={() => set(true)}><span id={view.describedBy}><Rich text={view.line} line /></span><Icon name="up" size={18} /></button>
               {view.act}
             </div>
           ) : (

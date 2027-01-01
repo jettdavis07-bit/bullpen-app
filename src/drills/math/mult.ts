@@ -140,7 +140,7 @@ export const drills: Drill[] = [
   drill('math.mult/zeros', 'Keep count of the zeros', [1, 2, 3], (rng, level) => {
     const q = rng.pick(ZEROS[level])(rng), inWords = q.unit === 'usdb' ? 'billions' : 'millions';
     return {
-      kind: 'estimate', prompt: `${q.ask} Within 10% counts.`, label: `${q.label}, in ${inWords} of dollars`, unit: q.unit, answer: q.answer, factor: 1.1,
+      kind: 'estimate', prompt: `${q.ask} Within 10% counts.`, label: `${q.label}, in ${inWords} of dollars`, unit: q.unit, answer: q.answer, factor: 1 / 0.9,
       hints: ['Take the zeros off, do the small sum, and put the zeros back.', 'Thousands times thousands is millions. Thousands times millions is billions.'],
       solution: solution(`About $${n(q.answer, q.answer < 10 ? 2 : 0)}${q.unit === 'usdb' ? 'bn' : 'm'}. That is ${big(q.answer * (q.unit === 'usdb' ? 1e9 : 1e6))} dollars.`, q.parts.map(([say, math]) => step(say, math)), 'Do the small sum and the zeros separately. Most wrong answers are out by a thousand.'),
       seconds: [35, 50, 75][level - 1],

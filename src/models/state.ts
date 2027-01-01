@@ -21,7 +21,7 @@ const printOf = (run: ModelRun): string => hash(JSON.stringify([run.key, run.sta
 const originalPrint = ({ key, start }: ModelRun): string =>
   hash(JSON.stringify([originalLabelWidths(key, key), originalLabelWidths(start, key)])).toString(36);
 /** The store’s own clock, because `from` is compared with its times. `books.time` is for a sheet that was saved while the clock of the computer was ahead. */
-const fresh = (id: string, seed: number, print: string): Kept => ({ seed, print, from: Math.max(Date.now(), books.time(slugOf(id)) + 1), at: now(), ms: 0, step: 0, hints: {}, missed: [], shown: [] });
+const fresh = (id: string, seed: number, print: string): Kept => ({ seed, print, from: Math.max(store.tick(), books.time(slugOf(id)) + 1), at: now(), ms: 0, step: 0, hints: {}, missed: [], shown: [] });
 
 /** Opens a model where it was left, or a new one. */
 export async function openWork(task: ModelTask): Promise<Work> {

@@ -53,7 +53,7 @@ const pace: Step = {
   did: (_, m) => `You ${PACES[m.picks![0]][0]}.`,
   instead: (_, m) => PACES[m.picks![0]][1],
   because: ({ move, other, mine, theirs, money }) => {
-    const how = move.picks![0], at = (s: State): string => `$${Math.round(oil(s.notes.bidOn ?? s.day))}`;
+    const how = move.picks![0], at = (s: State): string => `$${Math.round(oil(s.notes.wrote ?? s.notes.bidOn ?? s.day))}`;
     if (money <= 0.05) return how === 'wait' ? 'Oil came down while you waited, and this time it made no difference.' : `The final offers were written with oil at ${at(mine)}. By the closing it was at ${price(mine.day)}. Every week you did not use was a week it could not fall in.`;
     return how === 'wait' ? `Nobody knew where oil would go, and that is the point. Waiting is a bet, and it was ${mine.spec.client.short}’s money on the table. The final offers came at ${at(mine)} a barrel. Without the wait it would have been ${at(theirs)}. That was worth about ${$(money)}.`
       : other.picks![0] === 'short' ? `Your final offers were written with oil at ${at(mine)}. Three weeks earlier it was at ${at(theirs)}, and the signing would have come sooner too. That was worth about ${$(money)}.`

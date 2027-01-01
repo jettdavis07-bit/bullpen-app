@@ -160,6 +160,8 @@ export interface Readiness {
   spread: number[];
   /** Is there enough to go on? */
   known: boolean;
+  /** Answers that count toward it. */
+  answers: number;
   /** Skills that would add the most if they were solid, best first. */
   gains: { id: SkillId; gain: number }[];
 }
@@ -193,7 +195,7 @@ export function readiness(m: Mind, also: readonly TopicId[] = [], of = 12): Read
   const breadth = new Set(tried.map(p => topicOf(p.id))).size;
   const answers = tried.reduce((sum, p) => sum + m.skills.get(p.id)!.tries, 0);
   const seen = tried.reduce((a, p) => a + p.weight, 0) / total;
-  return { expect: expect * of, of, low: at(0.1), high: at(0.9), spread, known: answers >= 20 && breadth >= 3 && seen > 0.15, gains };
+  return { expect: expect * of, of, low: at(0.1), high: at(0.9), spread, known: answers >= 20 && breadth >= 3 && seen > 0.15, answers, gains };
 }
 
 /** Were you as right as you felt? One row per level of confidence that has been used. */

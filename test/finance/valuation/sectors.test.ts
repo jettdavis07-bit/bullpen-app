@@ -350,4 +350,9 @@ describe('every sector function', () => {
     ];
     for (const f of bad) complaint(f);
   });
+  it('calls a tie a tie once growth is taken into account', () => {
+    const r = S.growthAdjusted([{ name: 'Alder', evRevenue: 10, growth: 0.2 }, { name: 'Birch', evRevenue: 5, growth: 0.1 }]);
+    expect(r.say).toBe('With growth taken into account, Alder and Birch cost the same.');
+    expect(r.cheapest).toBe(1);
+  });
 });

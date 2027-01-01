@@ -48,7 +48,7 @@ export function settle(s: State, how: string): { off: number; days: number } {
 }
 function fallThrough(s: State, why: string, days: number, reason: 'close' | 'proud' = 'close'): void {
   const x = s.chosen!, y = s.second, ready = warm(s);
-  x.state = 'out'; x.why = why; s.notes.fell = reason === 'proud' ? 2 : 1;
+  x.state = 'out'; x.why = why; s.notes.fell ||= reason === 'proud' ? 2 : 1; // the last page tells of the buyer that was chosen, so the first reason stays
   if (!y) { s.over = 'unsold'; s.end = `${x.name} was gone, and there was nobody else to call. ${why}`; return; }
   const { market } = s.spec, b = bidFrom(y, y.last!.worth * (ready ? SECOND_WARM : SECOND_COLD) * (market ? market(s.day) / market(s.notes.bidOn ?? s.day) : 1), true);
   s.notes.bidOn = s.day;
@@ -108,6 +108,7 @@ export const close: Step[] = [
     did: (_, m) => `You ${TERMS[m.picks![0]][0]}.`,
     instead: (_, m) => TERMS[m.picks![0]][1],
     because: ({ at, move, other, mine, money, days: later }) => {
+      if (mine.notes.fell === 1) return `${at.chosen!.name} could not finish, so its days alone were lost whatever their number.${money > 0.05 ? ` With ${other.picks![0]} days the next buyer would have signed on another day, and that would have been worth about ${$(money)}.` : ''}`;
       const x = at.chosen!, gave = +move.picks![0], said = +other.picks![0], got = inAll(x, gave), instead = inAll(x, said), extra = extension(x, gave), rest = extension(x, said), plan = `${x.name} had planned to be done by day ${x.needs}`;
       if (money > 0.05) return got < instead ? `${plan}, and it was done after ${got} days. With more time it would have signed later, and this time later would have been better by about ${$(money)}. That was luck.`
         : extra ? `${plan}, and it got ${gave} days. It ran out, asked for ${more(extra)}, and had the company to itself for ${got} days in the end. That cost about ${$(money)}.`

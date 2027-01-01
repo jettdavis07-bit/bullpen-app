@@ -393,7 +393,11 @@ describe('what it says', () => {
     expect(said(deal({ offer: { total: 600 }, writeUps: { intangibles: 50 } }))).toEqual(['vote', 'amortization']);
     // 50.01m new shares next to 50m old ones, a rise of 0.01% before amortization, and a buyer with no earnings to take a percentage of
     expect(mergerNotes(runMerger(deal({ offer: { total: 2000.4 } })))[0].say).toBe('The target’s shareholders own just over half of the company afterwards, so they are the ones in control.'); expect(mergerNotes(runMerger(deal({ offer: { perShare: 120 } })))[0].say).toBe('The target’s shareholders own 54.5% of the company afterwards, so they are the ones in control.');
-    for (const d of [deal({ offer: { total: 599.7 }, writeUps: { intangibles: 50 } }), deal({ writeUps: { intangibles: 500 } }, { netIncome: 20 }, { netIncome: 0 })]) expect(mergerNotes(runMerger(d)).at(-1)!.say).toBe('Without the amortization, EPS would not fall. Amortization uses no cash, so many buyers quote EPS before it.');
+    const last = (d: Parameters<typeof runMerger>[0]) => mergerNotes(runMerger(d)).at(-1)!.say;
+    expect(last(deal({ offer: { total: 599.7 }, writeUps: { intangibles: 50 } }))).toBe('Without the amortization, EPS would not fall. Amortization uses no cash, so many buyers quote EPS before it.');
+    const none = deal({ writeUps: { intangibles: 500 } }, { netIncome: 20 }, { netIncome: 0 }), [first] = runMerger(none).years;
+    expect(first.cashEps - first.alone).toBeCloseTo(0.32, 2);
+    expect(last(none)).toBe('Without the amortization, EPS would rise by $0.32. Amortization uses no cash, so many buyers quote EPS before it.');
   });
   // Grave: the money is not there, or the buyer’s owners lose the company
   it('is grave about missing cash and lost control, and about nothing else', () => {

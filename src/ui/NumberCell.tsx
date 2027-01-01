@@ -56,7 +56,7 @@ export function NumberCell({ label, unit, value, onInput, mark, decimals, autoFo
         inputMode={touch ? 'none' : 'decimal'} autocomplete="off" spellcheck={false} maxLength={40} size={size === 'line' ? 7 : 9} enterkeyhint={onEnter ? 'next' : 'done'}
         onInput={(e) => onInput(e.currentTarget.value)}
         onFocus={(e) => { focus(true); if (touch) keypad.open(e.currentTarget, { unit, label, enter: onEnter && enter }); else if (e.currentTarget.value) e.currentTarget.select(); }}
-        onBlur={() => { focus(false); keypad.close(ref.current); }}
+        onBlur={(e) => { if (/^[-+.$(]+$/.test(e.currentTarget.value.trim())) onInput(''); focus(false); keypad.close(ref.current); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && onEnter && !e.isComposing) { e.preventDefault(); e.stopPropagation(); onEnter(); } }}
       />
       {b && <span class="unit">{b}</span>}

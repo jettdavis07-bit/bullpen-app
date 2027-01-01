@@ -98,11 +98,12 @@ export const questions: Question[] = [
   },
   {
     id: 'fit.why-11', skills: ['fit.why'], level: 1, asks: 4,
-    ask: 'Who at our bank have you talked to, and how did you prepare for today?',
-    short: 'I have not spoken with anyone on the team yet, so I want to be straightforward about that. To prepare for today, I read two recent deal announcements from the group, looked over how the industry makes money and trades, and practiced accounting and valuation questions on my own. I also wrote down a couple of questions about how junior teams are staffed here. When I do speak with someone from a firm, I note one specific thing they shared and follow up on it afterward.',
+    ask: 'Who at our bank have you talked to, and what did they tell you? How did you prepare for today?',
+    short: 'One of your analysts, in October, for twenty minutes. She told me she was on the phone with a client in her second month, and that what surprised her most was how much of the job is keeping track of who still owes what. So I looked up two of the sales you’ve closed and wrote down who bought each one, and why. For today I read both announcements again, did an hour of accounting and valuation questions every evening this week, and brought three questions for you.',
     full: 'One student’s version. This tests honesty and effort:\n\n- **If you spoke to someone:** name, month, one specific takeaway that is not on the website, and what you read or built afterward.\n- **If you did not:** say “I have not spoken with anyone on the team yet” and immediately name what you *did* prepare (recent deals, a sector report, accounting and valuation practice).\n- **Never invent a name.** Bankers sit ten feet apart and verify names.',
     points: [{ id: 'honest', text: 'States truthfully who they spoke with, without inventing names.', must: true }, { id: 'detail', text: 'Shares one concrete takeaway or piece of prep.', must: true }, { id: 'prep', text: 'Lists two or three specific ways they prepared for the interview.' }],
     trap: 'Claiming you had a great chat with an analyst whose name you cannot recall, or misquoting someone on the team.',
+    follow: [{ ask: 'What if you had talked to nobody here?', answer: 'Then I’d say so, and tell you what I did in place of it: the deals I read about, and the two people at other banks I asked. I wouldn’t make up a name. You’d ask that person.' }],
   },
   {
     id: 'fit.why-12', skills: ['fit.why'], level: 2, asks: 3,

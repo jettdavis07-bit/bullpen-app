@@ -696,7 +696,7 @@
 .sh-carried {
   display: block;
   color: var(--ink-3);
-  font: 700 16px / 1 var(--ui);
+  font: 700 16px / 1 var(--sans);
 }
 .sh-arrows {
   max-inline-size: none;

@@ -726,7 +726,7 @@
   font-weight: 500;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (pointer: coarse) {
   .task-help {
     inline-size: 100%;
     justify-content: space-between;
@@ -741,6 +741,8 @@
   .task-help .link:last-child {
     margin-inline-start: auto;
   }
+}
+@media (max-width: 639px) {
   .sure {
     inline-size: 100%;
   }

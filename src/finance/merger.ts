@@ -395,7 +395,7 @@ export function mergerNotes(r: MergerResult): MergerNote[] {
   // The exchanges count the shares outstanding before the issue. `shares` has options in it, so the real percentage is a little higher
   if (issued >= 0.2 - 1e-9) out.push({ id: 'vote', grave: false, say: `The buyer issues new shares equal to ${pct(roundTo(issued, 3))} of those it has now. At 20% or more, NYSE and Nasdaq rules make a listed buyer ask its own shareholders.` });
   if ((first.leverage ?? 0) > 4 + 1e-9) out.push({ id: 'leverage', grave: false, say: `Debt comes to ${times(roundTo(first.leverage!, 1))} EBITDA, more than most companies with a good credit rating carry.` });
-  if (way(first.accretion) < 0 && way(first.cashEps - first.alone) >= 0) out.push({ id: 'amortization', grave: false, say: `Without the amortization, EPS would ${(first.cashPercent ?? 0) < 0.0005 ? 'not fall' : `rise ${pct(roundTo(first.cashPercent!, 3))}`}. Amortization uses no cash, so many buyers quote EPS before it.` });
+  if (way(first.accretion) < 0 && way(first.cashEps - first.alone) >= 0) out.push({ id: 'amortization', grave: false, say: `Without the amortization, EPS would ${first.cashPercent === null && first.cashEps - first.alone >= 0.005 ? `rise by ${ps(first.cashEps - first.alone)}` : (first.cashPercent ?? 0) < 0.0005 ? 'not fall' : `rise ${pct(roundTo(first.cashPercent!, 3))}`}. Amortization uses no cash, so many buyers quote EPS before it.` });
   if (way(first.accretion) * way(last.accretion) < 0) out.push({ id: 'one-year', grave: false, say: `The deal is ${call(first.accretion > 0)} in year 1 and ${call(last.accretion > 0)} by year ${last.year}, so say which year you mean.` });
   return out;
 }

@@ -294,7 +294,7 @@
     Cost of the wells, $100.0m: 10 wells at $10m each.  [10 * $10m = $100m]
     Paid by the investor, $100.0m: It pays for all of it, and the company puts in nothing.  [$100m * 100% = $100m]
     Still owed at the end, $52.8m: The investor takes 80% of the cash and still never earns 10% a year, so its share never drops.
-    What the investor earns, (100.0%): It gets less than it asked for, and the wells are the only thing it can look to.
+    What the investor earns a year, (100.0%): It gets back 0.48x its money. That is less than it asked for, and the wells are the only thing it can look to. The wells ran for only 1 month, so the loss over a whole year looks larger than it is.
     Value to the company, $11.9m: Discounted at 10%, its side is worth $11.9m, and it puts in nothing. Drilling alone would be worth -$40.5m, so the company is better off with the investor in, who earns less than 10% a year.
     Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. All of the cash comes at the same time, so it gets the same part of the value.  [$48m / $60m = 80%]
 
@@ -305,20 +305,21 @@
 
   {"wells":10,"each":10,"pays":0.8,"before":0.8,"after":0,"hurdle":0.1,"cash":[60,60]}
     The month the wells turn back, 2: The investor takes 80% of the cash until it has earned 10% a year on what it paid. After that all of the cash goes to the company.
-    What the investor earns, 10.0%: It earns what it asked for and nothing more, because its share ends there. It gets back 1.01x its money.
+    What the investor earns a year, 10.0%: It earns what it asked for and nothing more, because its share ends there. It gets back 1.01x its money.
     Value to the company, $18.6m: Discounted at 10%, its side is worth $18.6m after the $20m it puts in. Drilling alone would be worth the same, but it would have to find $100m first. The investor earns exactly the 10% used here, so none of the value goes to it.
     Share of the cash that goes to the investor, 67.4%: This is over the whole life of the wells. Early cash is worth more, so its share of the value is higher than this.  [$80.9m / $120m = 67.4%]
     (6 more like those above)
 
   {"wells":20,"each":9,"pays":0.8,"before":0.8,"after":0.1,"hurdle":0.1,"cash":[80,50]}
+    What the investor earns a year, (93.7%): It gets back 0.72x its money. That is less than it asked for, and the wells are the only thing it can look to. The wells ran for only 2 months, so the loss over a whole year looks larger than it is.
     Share of the cash that goes to the investor, 80.0%: This is over the whole life of the wells. Its share never changes, so it gets the same part of the value.  [$104m / $130m = 80%]
-    (9 more like those above)
+    (8 more like those above)
 
   {"wells":1,"each":10,"pays":0.8,"before":0.8,"after":0.2,"hurdle":0.1,"cash":[10,10],"perYear":1}
     Cost of the wells, $10.0m: 1 well at $10m.  [1 * $10m = $10m]
     Paid by the investor, $8.0m: It pays 80%. The company pays the other $2m and gets the whole well drilled.  [$10m * 80% = $8m]
     The period the wells turn back, 2: The investor takes 80% of the cash until it has earned 10% a year on what it paid. After that it keeps 20%.
-    What the investor earns, 26.3%: This is above 10%, because it keeps its smaller share for as long as the wells run. It gets back 1.33x its money.
+    What the investor earns a year, 26.3%: This is above 10%, because it keeps its smaller share for as long as the wells run. It gets back 1.33x its money.
     Value to the company, $5.9m: Discounted at 10%, its side is worth $5.9m after the $2m it puts in. Drilling alone would be worth $7.4m, and it would have to find $10m first. The difference is the price of someone else’s money.
     (5 more like those above)
 
@@ -327,7 +328,7 @@
     (9 more like those above)
 
   {"wells":10,"each":10,"pays":0.9,"before":0.8,"after":0.1,"hurdle":0.15,"perYear":1,"cash":[129.375]}
-    What the investor earns, 15.0%: It earns what it asked for and nothing more, because the wells bring in nothing after that. It gets back 1.15x its money.
+    What the investor earns a year, 15.0%: It earns what it asked for and nothing more, because the wells bring in nothing after that. It gets back 1.15x its money.
     (9 more like those above)
 
 == energy/decline.afterDrillingStops
@@ -2076,7 +2077,7 @@
     (2 more like those above)
 
   {"opening":300,"produced":20,"drilled":10,"spent":200,"paid":90}
-    With the ones it bought, $29.00: Add what it paid for wells, and the barrels that came with them.  [($200m + $90m) / (10 + 0) = $29.00]
+    With what it paid for wells, $29.00: Add what it paid for wells. No barrels came with them.  [($200m + $90m) / 10 = $29.00]
     (4 more like those above)
 
   {"opening":100,"produced":10,"drilled":20,"bought":5,"sold":2,"revised":-3}

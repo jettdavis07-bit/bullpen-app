@@ -43,6 +43,7 @@ export function movesFrom(x: unknown): Move[] {
     if (Array.isArray(one.picks)) move.picks = one.picks.filter(words);
     if (one.values && typeof one.values === 'object') move.values = Object.fromEntries(Object.entries(one.values).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)));
     if (typeof one.score === 'number') move.score = Math.max(0, Math.min(1, number(one.score, 0)));
+    if (one.shown === true) move.shown = true;
     out.push(move);
   }
   return out;

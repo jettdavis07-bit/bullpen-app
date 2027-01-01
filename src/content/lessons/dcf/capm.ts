@@ -59,7 +59,7 @@ export const lesson: Lesson = {
     {
       type: 'walk', title: 'What shareholders want for that',
       lines: [
-        { say: `**Start with something safe.** A long US government bond pays, say, ${pct(SAFE)}. That is the [[risk-free rate]]. Look it up on the day, because it moves. At the end of 2026 a ten-year one paid about 5%.` },
+        { say: `**Start with something safe.** A long US government bond pays, say, ${pct(SAFE)}. That is the [[risk-free rate]]. Look it up on the day, because it moves.` },
         { say: `**Add pay for the risk.** People who own shares want more than that, say ${n(PREMIUM * 100)} points more a year for the market as a whole. That is the [[equity risk premium]]. Beta says how much of it a share has to pay. This is [[CAPM]].` },
         { say: 'With no debt, shareholders want 8% a year.', math: `4% + ${n(BUSINESS)} * 5% = ${pct(wanted(BUSINESS))}` },
         { say: 'With the loan, they want 11%.', math: `4% + ${n(SEEN)} * 5% = ${pct(wanted(SEEN))}` },

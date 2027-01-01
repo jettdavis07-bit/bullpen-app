@@ -554,7 +554,7 @@ export class SheetState {
   undo(): void { this.travelTime('undo'); }
   redo(): void { this.travelTime('redo'); }
   private travelTime(way: 'undo' | 'redo'): void {
-    if (this.typing) return;
+    if (this.typing && (this.typing.text !== this.typing.was || !this.settle())) return;
     if (this.still) { this.say = STILL; this.tell(); return; }
     const change = this.book[way]();
     this.say = change ? null : way === 'undo' ? 'There is nothing to undo.' : 'There is nothing to redo.';

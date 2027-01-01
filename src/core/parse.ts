@@ -51,8 +51,8 @@ export function readNumber(text: string, unit: Unit = 'num'): number | null {
   let tail = m[4].replace(/\/(bbl|boe|mcf|mmbtu|share|sh|unit|d|day)s?$/, '');
   if (/^%?[*/^+-]/.test(tail)) { const a = arithmetic(m[1] + m[2] + tail); return a == null ? null : (unit === 'pct' ? percentSum(a, s) : a) * sign; }
   tail = tail.replace(/(boe|bbls?|shares?|pershare|years?|yrs?|days?)$/, '').replace(/^(boe\/d|boed)$/, '');
-  if (tail === '%' || tail === 'percent' || tail === 'pct') return unit === 'bps' ? v * 100 : unit === 'pct' ? v / 100 : v / 100;
-  if (tail === 'bps' || tail === 'bp') return unit === 'pct' ? v / 1e4 : v;
+  if ((tail === '%' || tail === 'percent' || tail === 'pct') && (unit === 'pct' || unit === 'bps' || unit === 'num')) return unit === 'bps' ? v * 100 : v / 100;
+  if ((tail === 'bps' || tail === 'bp') && (unit === 'bps' || unit === 'pct' || unit === 'num')) return unit === 'pct' ? v / 1e4 : v;
   if ((tail === 'x' || tail === 'times') && (unit === 'x' || unit === 'num')) return v;
   if (tail && tail in SCALE) {
     const k = SCALE[tail];

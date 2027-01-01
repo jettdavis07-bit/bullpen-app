@@ -111,9 +111,9 @@ export function runPurchase(input: PurchaseInput): PurchaseResult {
   // A stock deal keeps the old tax values, so every write-up opens a gap. When the tax return starts again at the price, it only falls behind the books if the price does
   const gap = afresh ? Math.max(0, tidy(worth - paid)) : writeUps, deferredTax = taxRate * gap, netAssets = worth - deferredTax, over = tidy(paid - netAssets), goodwill = Math.max(0, over);
   // The tax return hands out what has been paid, so an earnout is not in it yet. What is missing comes off goodwill first, then intangibles and then PP&E
-  const missing = afresh ? Math.max(0, tidy(worth - price)) : 0, cut = Math.min(missing, Math.max(0, intangibles)), deductible = afresh ? { inventory, ppe: tidy(ppe - (missing - cut)), intangibles: tidy(intangibles - cut), goodwill: Math.max(0, tidy(goodwill - earnout)) } : { inventory: 0, ppe: 0, intangibles: 0, goodwill: 0 }, slow = deductible.intangibles + deductible.goodwill;
+  const missing = afresh ? Math.max(0, tidy(worth - price)) : 0, cut = Math.min(missing, Math.max(0, intangibles)), deductible = afresh ? { inventory, ppe: tidy(ppe - (missing - cut)), intangibles: tidy(intangibles - cut), goodwill: Math.max(0, tidy(goodwill - earnout)) } : { inventory: 0, ppe: 0, intangibles: 0, goodwill: 0 }, slow = tidy(deductible.intangibles + deductible.goodwill);
 
-  const lives: [amount: number, years: number][] = [[inventory, 1], [ppe, ppeYears], [intangibles, life], [deductible.ppe, taxYears], [slow, TAX_LIFE], [regained, taxYears]];
+  const lives: [amount: number, years: number][] = [[inventory, 1], [ppe, ppeYears], [intangibles, life], [deductible.ppe, taxYears], [deductible.goodwill || deductible.intangibles, TAX_LIFE], [regained, taxYears]];
   let left = writeUps, behind = gap;
   const years = range(Math.ceil(Math.max(0, ...lives.filter(([x]) => x !== 0).map(([, n]) => n))), 1).map((year): PurchaseYear => {
     const cogs = year === 1 ? inventory : 0, depreciation = spread(ppe, ppeYears, year), amortization = spread(intangibles, life, year), charge = cogs + depreciation + amortization;
@@ -176,11 +176,14 @@ function unwinding({ years, taxRate, gap }: PurchaseResult, charge: number): Ric
   return ` ${name} ${over ? `${moves} and ` : ''}${gone}.`;
 }
 /** The deferred tax when the tax return started again at the price. Goodwill is what makes it: only the tax return writes that off. */
-function building({ years, deductible }: PurchaseResult): Rich {
+function building({ input, years, deductible }: PurchaseResult): Rich {
   const all = stretches(years), end = years[years.length - 1], last = all[all.length - 1], to = `${$(Math.abs(end.deferredTax))} by year ${end.year}`, most = (s: Stretch): string => `${$(s.most)} at its largest in year ${s.at}`;
   if (end.deferredTax < 0) return ` The later payment is not in these deductions. By year ${end.year} there is a deferred tax asset of ${$(-end.deferredTax)}, for what the tax return can write off once it is paid.`;
   if (deductible.goodwill === 0) return '';
   const liability = last.at === end.year || last.most - end.deferredTax < 1e-9 ? to : `${most(last)} and ${to}`;
+  const life = input.writeUps?.years ?? 10;
+  // Intangibles that the books take slower than the tax return, or write down faster, are in the same liability
+  if (all.length === 1 && deductible.intangibles * (life - TAX_LIFE) > 0) return ` It spreads goodwill and ${deductible.intangibles > 0 ? 'intangibles' : 'the lower value of the intangibles'} over ${TAX_LIFE} years. The books keep the goodwill and take ${say(life, 'years')} over the rest, so there is a deferred tax liability, ${liability}.`;
   if (all.length === 1) return ` It writes goodwill off over ${TAX_LIFE} years while the books keep it, so ${last.at === end.year ? `a deferred tax liability builds up, to ${to}` : `there is a deferred tax liability, ${liability}`}.`;
   if (all.length === 2) return ` At first the books write off more than the tax return, so there is a deferred tax asset, ${most(all[0])}. But the tax return also writes goodwill off, over ${TAX_LIFE} years, and the books keep it. So from year ${last.from} there is a deferred tax liability, ${liability}.`;
   return ` The books and the tax return write things off at different speeds, so the deferred tax changes sides on the way. By year ${end.year} it is a liability of ${$(end.deferredTax)}, because the tax return has written goodwill off and the books have not.`;

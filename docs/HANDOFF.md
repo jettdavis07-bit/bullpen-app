@@ -40,6 +40,7 @@ Both main branches were at `50b492a` when H6 began. Release `5211526` on both ma
 | H3, H4, H5 | Gemini | Sheets and keyboard, phones, questions and deals | Done, the reports are part of H7 |
 | **H7** | Gemini | Stop, editable copies of finished models and question corrections are in the release candidate. | `docs/reports/H7.md` |
 | **D1** | DeepSeek, one agent per bug | Merged: all 151 checked (`docs/reviews/checks.md`) and 9 repairs applied. | `docs/reports/D1-checks.md` |
+| **D1, second round** | Claude | 53 of the 151 tried again on harder cases, the gaps repaired, and the open findings of R6 to R9 and R15 applied. | `docs/reports/D1-again.md` |
 | **R16** | Grok | Reviewed the new questions and the changed deals. The release report lists follow-ups. | `docs/briefs/r16-new-questions.md` |
 | **H6** | Codex | Release candidate prepared with H7, saving fixes, D1 repairs, and R6, R7, R8, R9 and R15 review docs. | `docs/briefs/h6-release.md` |
 
@@ -48,7 +49,8 @@ They can all work at the same time: each has files of its own, or writes only a 
 ### After that
 
 - Open a file from `node scripts/workbooks.mjs .tmp/workbooks` in real Excel (part R14 in `docs/WORK.md`). Nobody has.
-- Triage and apply the follow-ups from the Gemini Neon review docs (`R6`, `R7`, `R8`, `R9` and `R15`).
+- Try the other 98 findings as hard as the first 53 (`docs/reports/D1-again.md` says what that means, and `test/again/` has the tools for two devices and a slow account).
+- Keep the parts of a story, of "next time" and of "How did it go?" in cells of their own, as the notes about a person are now.
 - Once a year: the shares of energy sources, and the note about when applications open.
 
 ## Who merges

@@ -1787,19 +1787,19 @@
     (4 more like those above)
 
   [{"name":"Alder","ev":300,"metrics":{"ebitda":100,"revenue":200}},{"ev":900,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100,"revenue":500}},{"ev":1000,"metrics":{"ebitda":100,"revenue":500}}], ["ebitda"]
-    say: Alder trades at 3x, and the middle half of the group runs from 7.5x to 10x. Its EBITDA is 50% of revenue, and for the group that is 20%. If this was an unusually good year, that alone makes the multiple look low.
+    say: Alder trades at 3x, and the middle half of the group runs from 7.5x to 10x. Its EBITDA is 50% of revenue, and for the others that is 20%. If this was an unusually good year, that alone makes the multiple look low.
     (3 more like those above)
 
   [{"name":"Alder","ev":300,"metrics":{"ebitda":100},"growth":-0.1},{"ev":900,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100},"growth":0.05},{"ev":1000,"metrics":{"ebitda":100},"growth":0.05}], ["ebitda"]
-    say: Alder trades at 3x, and the middle half of the group runs from 7.5x to 10x. Its revenue shrinks 10% a year and the group’s grows 5%, so investors pay less for each dollar.
+    say: Alder trades at 3x, and the middle half of the group runs from 7.5x to 10x. Its revenue shrinks 10% a year and that of the others grows 5%, so investors pay less for each dollar.
     (3 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"ebitda":100},"growth":0.3},{"ev":900,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100},"growth":0.05},{"ev":1000,"metrics":{"ebitda":100},"growth":0.05}], ["ebitda"]
-    say: Alder trades at 30x, and the middle half of the group runs from 9.75x to 15x. Its revenue grows 30% a year and the group’s grows 5%, so investors pay more for each dollar.
+    say: Alder trades at 30x, and the middle half of the group runs from 9.75x to 15x. Its revenue grows 30% a year and that of the others grows 5%, so investors pay more for each dollar.
     (3 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"ebitda":100,"revenue":2000}},{"ev":900,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100,"revenue":500}},{"ev":1000,"metrics":{"ebitda":100,"revenue":500}}], ["ebitda"]
-    say: Alder trades at 30x, and the middle half of the group runs from 9.75x to 15x. Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by a smaller profit makes the multiple look big.
+    say: Alder trades at 30x, and the middle half of the group runs from 9.75x to 15x. Its EBITDA is 5% of revenue, and for the others that is 20%. Dividing by a smaller profit makes the multiple look big.
     (3 more like those above)
 
   [{"name":"Alder","ev":400,"metrics":{"ebitda":100}},{"name":"Birch","ev":500,"metrics":{"ebitda":100}},{"name":"Cedar","ev":2000,"metrics":{"ebitda":100}},{"name":"Dune","ev":2000,"metrics":{"ebitda":100}}], ["ebitda"]
@@ -1807,44 +1807,44 @@
     (2 more like those above)
 
   [{"name":"Alder","ev":300,"metrics":{"revenue":1000,"ebitda":20}},{"ev":900,"metrics":{"revenue":1000}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}}], ["revenue"]
-    say: Alder trades at 0.3x, and the middle half of the group runs from 0.75x to 1x. It keeps 2% of its revenue as EBITDA, and the group keeps 10%, so investors pay less for each dollar of it.
+    say: Alder trades at 0.3x, and the middle half of the group runs from 0.75x to 1x. It keeps 2% of its revenue as EBITDA, and the others keep 10%, so investors pay less for each dollar of it.
     (3 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"revenue":1000,"ebitda":400}},{"ev":900,"metrics":{"revenue":1000}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}},{"ev":1000,"metrics":{"revenue":1000,"ebitda":100}}], ["revenue"]
-    say: Alder trades at 3x, and the middle half of the group runs from 0.98x to 1.5x. It keeps 40% of its revenue as EBITDA, and the group keeps 10%, so investors pay more for each dollar of it.
+    say: Alder trades at 3x, and the middle half of the group runs from 0.98x to 1.5x. It keeps 40% of its revenue as EBITDA, and the others keep 10%, so investors pay more for each dollar of it.
     (3 more like those above)
 
   [{"name":"Peer A","ev":5000,"metrics":{"revenue":500,"ebit":30}},{"name":"Peer B","ev":3000,"metrics":{"ebit":200}},{"ev":2000,"metrics":{"revenue":400,"ebit":500}},{"ev":3000,"metrics":{"revenue":200,"ebit":200}}], ["ebit"]
-    say: Peer A trades at 166.7x, and the middle half of the group runs from 12.3x to 52.9x. Its EBIT is 6% of revenue, and for the group that is 112.5%. Dividing by a smaller profit makes the multiple look big.
+    say: Peer A trades at 166.7x, and the middle half of the group runs from 12.3x to 52.9x. Its EBIT is 6% of revenue, and for the others that is 112.5%. Dividing by a smaller profit makes the multiple look big.
     (7 more like those above)
 
   [{"ev":1000,"metrics":{"ebitda":400}},{"name":"Peer B","ev":4000,"growth":-0.1,"metrics":{"ebitda":500}},{"name":"Peer C","ev":3000,"growth":-0.09,"metrics":{"ebitda":800}},{"name":"Peer D","ev":2000,"growth":0.3,"metrics":{"ebitda":40}}], ["ebitda"]
-    say: Peer D trades at 50x, and the middle half of the group runs from 3.44x to 18.5x. Its revenue grows 30% a year and the group’s shrinks 9.5%, so investors pay more for each dollar.
+    say: Peer D trades at 50x, and the middle half of the group runs from 3.44x to 18.5x. Its revenue grows 30% a year and that of the others shrinks 9.5%, so investors pay more for each dollar.
     (9 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"investedCapital":500,"ebit":200}},{"ev":900,"metrics":{"investedCapital":500}},{"ev":1000,"metrics":{"investedCapital":500,"ebit":50}},{"ev":1000,"metrics":{"investedCapital":500,"ebit":50}}], ["investedCapital"]
-    say: Alder trades at 6x, and the middle half of the group runs from 1.95x to 3x. It makes 40% a year on its invested capital, before tax, and the group makes 10%, so investors pay more for each dollar of it.
+    say: Alder trades at 6x, and the middle half of the group runs from 1.95x to 3x. It makes 40% a year on its invested capital, before tax, and the others make 10%, so investors pay more for each dollar of it.
     head: EV/invested capital
     (3 more like those above)
 
   [{"name":"Alder","equity":300,"metrics":{"bookEquity":400,"revenue":500}},{"equity":900,"metrics":{"bookEquity":400}},{"equity":1000,"metrics":{"bookEquity":400,"revenue":2000}},{"equity":1000,"metrics":{"bookEquity":400,"revenue":2000}}], ["bookEquity"]
-    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.
+    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. Its book equity is 80% of revenue, and for the others that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.
     (4 more like those above)
 
   [{"name":"Alder","equity":3000,"metrics":{"bookEquity":100,"revenue":2000}},{"equity":900,"metrics":{"bookEquity":400}},{"equity":1000,"metrics":{"bookEquity":400,"revenue":2000}},{"equity":1000,"metrics":{"bookEquity":400,"revenue":2000}}], ["bookEquity"]
-    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. Its book equity is 5% of revenue, and for the group that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.
+    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. Its book equity is 5% of revenue, and for the others that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.
     (4 more like those above)
 
   [{"name":"Alder","equity":3000,"metrics":{"bookEquity":100,"netIncome":40}},{"equity":900,"metrics":{"bookEquity":400}},{"equity":1000,"metrics":{"bookEquity":400,"netIncome":40}},{"equity":1000,"metrics":{"bookEquity":400,"netIncome":40}}], ["bookEquity"]
-    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. It makes 40% a year on its book equity, and the group makes 10%, so investors pay more for each dollar of it.
+    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. It makes 40% a year on its book equity, and the others make 10%, so investors pay more for each dollar of it.
     (4 more like those above)
 
   [{"equity":2000,"metrics":{"netIncome":100,"bookEquity":200}},{"name":"Peer C","equity":800,"metrics":{"netIncome":600,"bookEquity":800}},{"equity":700,"metrics":{"bookEquity":90}},{"equity":1400,"metrics":{"netIncome":600,"bookEquity":200}}], ["bookEquity"]
-    say: Peer C trades at 1x, and the middle half of the group runs from 5.5x to 8.33x. It makes 75% a year on its book equity, and the group makes 175%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it or slower growth.
+    say: Peer C trades at 1x, and the middle half of the group runs from 5.5x to 8.33x. It makes 75% a year on its book equity, and the others make 175%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it or slower growth.
     (6 more like those above)
 
   [{"name":"Alder","ev":200,"metrics":{"ebitda":100,"revenue":500}},{"name":"Birch","ev":900,"metrics":{"revenue":500}},{"name":"Cedar","ev":1000,"metrics":{"ebitda":50,"revenue":500}},{"name":"Dune","ev":1000,"metrics":{"ebitda":50,"revenue":500}}], ["revenue"]
-    say: Alder trades at 0.4x, and the middle half of the group runs from 1.45x to 2x. It keeps 20% of its revenue as EBITDA, and the group keeps 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    say: Alder trades at 0.4x, and the middle half of the group runs from 1.45x to 2x. It keeps 20% of its revenue as EBITDA, and the others keep 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
     (3 more like those above)
 
   [{"name":"Peer A","ev":4000,"equity":4000,"metrics":{"revenue":500,"ebitda":200,"ebit":200,"netIncome":700,"bookEquity":400}},{"name":"Peer B","ev":200,"equity":3000,"metrics":{"revenue":-5,"ebitda":500,"ebit":800,"netIncome":500,"bookEquity":700}}], ["revenue"]
@@ -1852,16 +1852,16 @@
     (8 more like those above)
 
   [{"name":"Peer B","ev":200,"metrics":{"revenue":800}},{"name":"Peer C","ev":3000,"metrics":{"revenue":250,"ebitda":400}},{"name":"Peer D","ev":4000,"metrics":{"revenue":60,"ebitda":1}},{"name":"Peer E","ev":50,"metrics":{"revenue":700,"ebitda":700}}], ["revenue"]
-    say: Peer D trades at 66.7x, and the middle half of the group runs from 0.21x to 25.7x. It keeps 1.7% of its revenue as EBITDA, and the group keeps 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer D trades at 66.7x, and the middle half of the group runs from 0.21x to 25.7x. It keeps 1.7% of its revenue as EBITDA, and the others keep 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
     (11 more like those above)
 
   [{"name":"Alder","equity":300,"metrics":{"tangibleBook":400,"netIncome":8}},{"equity":900,"metrics":{"tangibleBook":400}},{"equity":1000,"metrics":{"tangibleBook":400,"netIncome":40}},{"equity":1000,"metrics":{"tangibleBook":400,"netIncome":40}}], ["tangibleBook"]
-    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 2% a year on its tangible book value, and the group makes 10%, so investors pay less for each dollar of it.
+    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 2% a year on its tangible book value, and the others make 10%, so investors pay less for each dollar of it.
     head: Price to tangible book
     (3 more like those above)
 
   [{"name":"Alder","ev":3000,"metrics":{"investedCapital":100,"revenue":2000}},{"ev":900,"metrics":{"investedCapital":400}},{"ev":1000,"metrics":{"investedCapital":400,"revenue":2000}},{"ev":1000,"metrics":{"investedCapital":400,"revenue":2000}}], ["investedCapital"]
-    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. Its invested capital is 5% of revenue, and for the group that is 20%. Old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.
+    say: Alder trades at 30x, and the middle half of the group runs from 2.44x to 9.38x. Its invested capital is 5% of revenue, and for the others that is 20%. Old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.
     (4 more like those above)
 
   [{"name":"Alder","ev":700,"metrics":{"ebitda":100}},{"name":"Birch","ev":800,"metrics":{"ebitda":100}},{"name":"Cedar","ev":800,"metrics":{"ebitda":100}},{"name":"Dune","ev":800,"metrics":{"ebitda":100}},{"name":"Elm","ev":700,"metrics":{"ebitda":100}}], ["ebitda"]
@@ -1869,7 +1869,7 @@
     (2 more like those above)
 
   [{"name":"Peer A","ev":4000,"metrics":{"revenue":250,"ebitda":300}},{"name":"Peer B","ev":500,"metrics":{"ebitda":300}},{"name":"Peer C","ev":3000,"metrics":{"revenue":700,"ebitda":700}},{"name":"Peer D","ev":2000,"metrics":{"revenue":400,"ebitda":500}}], ["ebitda"]
-    say: Peer A trades at 13.3x, and the middle half of the group runs from 3.42x to 6.55x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer A trades at 13.3x, and the middle half of the group runs from 3.42x to 6.55x. It keeps about as much of its revenue as the others do, so look for another reason, such as a takeover offer in the share price or faster growth.
     (11 more like those above)
 
   [{"name":"Peer A","ev":800,"metrics":{"ebitda":100}},{"name":"Peer B","ev":900,"metrics":{"ebitda":100}},{"name":"Peer C","ev":1000,"metrics":{"ebitda":100}},{"name":"Peer D","ev":1400,"metrics":{"ebitda":100}},{"name":"Peer E","ev":2000,"metrics":{"ebitda":100}}], ["ebitda"]
@@ -1881,64 +1881,64 @@
     (12 more like those above)
 
   [{"name":"Peer A","equity":1000,"metrics":{"netIncome":400}},{"name":"Peer B","equity":1100,"metrics":{"revenue":200,"netIncome":200}},{"name":"Peer C","equity":4000,"metrics":{"revenue":200,"netIncome":700}},{"name":"Peer D","equity":2000,"metrics":{"revenue":200,"netIncome":200}}], ["netIncome"]
-    say: Peer D trades at 10x, and the middle half of the group runs from 4.75x to 6.79x. Its net income is 100% of revenue, and for the group that is 225%. Dividing by a smaller profit makes the multiple look big.
+    say: Peer D trades at 10x, and the middle half of the group runs from 4.75x to 6.79x. Its net income is 100% of revenue, and for the others that is 225%. Dividing by a smaller profit makes the multiple look big.
     (11 more like those above)
 
   [{"name":"Alder","equity":300,"metrics":{"bookEquity":400,"netIncome":60}},{"name":"Birch","equity":900,"metrics":{"bookEquity":400}},{"name":"Cedar","equity":1000,"metrics":{"bookEquity":400,"netIncome":40}},{"name":"Dune","equity":1000,"metrics":{"bookEquity":400,"netIncome":40}}], ["bookEquity"]
-    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 15% a year on its book equity, and the group makes 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    say: Alder trades at 0.75x, and the middle half of the group runs from 1.88x to 2.5x. It makes 15% a year on its book equity, and the others make 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.
     (4 more like those above)
 
   [{"name":"Peer A","equity":1000,"metrics":{"bookEquity":600}},{"name":"Peer B","equity":3000,"metrics":{"revenue":90,"bookEquity":20}},{"name":"Peer C","equity":5000,"metrics":{"revenue":300,"bookEquity":600}},{"name":"Peer G","equity":1000,"metrics":{"revenue":700,"bookEquity":600}}], ["bookEquity"]
-    say: Peer B trades at 150x, and the middle half of the group runs from 1.67x to 43.8x. Its book equity is 22.2% of revenue, and for the group that is 142.9%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or a brand that the books leave out.
+    say: Peer B trades at 150x, and the middle half of the group runs from 1.67x to 43.8x. Its book equity is 22.2% of revenue, and for the others that is 142.9%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or a brand that the books leave out.
     (12 more like those above)
 
   [{"name":"Peer A","equity":4000,"metrics":{"netIncome":80,"bookEquity":130}},{"name":"Peer B","equity":50,"metrics":{"netIncome":800,"bookEquity":500}},{"name":"Peer C","equity":4000,"metrics":{"bookEquity":600}},{"name":"Peer D","equity":4000,"metrics":{"netIncome":600,"bookEquity":600}}], ["bookEquity"]
-    say: Peer A trades at 30.8x, and the middle half of the group runs from 5.03x to 12.7x. It makes 61.5% a year on its book equity, and the group makes 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer A trades at 30.8x, and the middle half of the group runs from 5.03x to 12.7x. It makes 61.5% a year on its book equity, and the others make 130%, so look for another reason, such as a takeover offer in the share price or faster growth.
     (12 more like those above)
 
   [{"name":"Peer A","ev":200,"metrics":{"ebit":100}},{"name":"Peer B","ev":900,"metrics":{"revenue":400,"ebit":200}},{"name":"Peer C","ev":5000,"metrics":{"ebit":800}},{"name":"Peer D","ev":3000,"metrics":{"revenue":600,"ebit":200}},{"name":"Peer F","ev":3200,"metrics":{"revenue":100,"ebit":100}}], ["ebit"]
-    say: Peer F trades at 32x, and the middle half of the group runs from 4.5x to 15x. Its EBIT is 100% of revenue, and for the group that is 41.7%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer F trades at 32x, and the middle half of the group runs from 4.5x to 15x. Its EBIT is 100% of revenue, and for the others that is 41.7%, so look for another reason, such as a takeover offer in the share price or faster growth.
     (13 more like those above)
 
   [{"name":"Peer A","ev":1000,"metrics":{"revenue":80,"ebitda":500}},{"name":"Peer B","ev":4000,"growth":0.2,"metrics":{"revenue":700,"ebitda":60}},{"name":"Peer C","ev":2500,"growth":-0.1,"metrics":{"revenue":200}},{"name":"Peer D","ev":4000,"growth":-0.1,"metrics":{"revenue":130,"ebitda":400}}], ["revenue"]
-    say: Peer D trades at 30.8x, and the middle half of the group runs from 10.8x to 17.1x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price.
+    say: Peer D trades at 30.8x, and the middle half of the group runs from 10.8x to 17.1x. It keeps about as much of its revenue as the others do, so look for another reason, such as a takeover offer in the share price.
     (11 more like those above)
 
   [{"name":"Peer A","ev":1000,"metrics":{"revenue":200}},{"name":"Peer B","ev":4000,"metrics":{"revenue":20,"ebitda":300}},{"name":"Peer C","ev":2000,"metrics":{"revenue":30,"ebitda":300}},{"name":"Peer D","ev":500,"metrics":{"revenue":500,"ebitda":200}},{"name":"Peer E","ev":900,"metrics":{"revenue":400}}], ["revenue"]
-    say: Peer B trades at 200x, and the middle half of the group runs from 2.25x to 66.7x. It keeps 1,500% of its revenue as EBITDA, and the group keeps 520%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
+    say: Peer B trades at 200x, and the middle half of the group runs from 2.25x to 66.7x. It keeps 1,500% of its revenue as EBITDA, and the others keep 520%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
     (13 more like those above)
 
   [{"name":"Peer A","ev":2000,"growth":-0.2,"metrics":{"revenue":300,"ebitda":300}},{"name":"Peer B","ev":200,"metrics":{"revenue":600,"ebitda":400}},{"name":"Peer C","ev":5000,"growth":0.06,"metrics":{"revenue":400,"ebitda":200}},{"name":"Peer E","ev":2000,"growth":0.04,"metrics":{"revenue":300,"ebitda":500}}], ["ebitda"]
-    say: Peer C trades at 25x, and the middle half of the group runs from 3.13x to 11.3x. Its EBITDA is 50% of revenue, and for the group that is 100%. That explains only part of the gap. The rest may be growth, because its revenue grows 6% a year and the group’s shrinks 8%.
+    say: Peer C trades at 25x, and the middle half of the group runs from 3.13x to 11.3x. Its EBITDA is 50% of revenue, and for the others that is 100%. That explains only part of the gap. The rest may be growth, because its revenue grows 6% a year and that of the others shrinks 8%.
     (11 more like those above)
 
   [{"name":"Peer B","ev":2000,"growth":0.38,"metrics":{"revenue":80,"ebitda":30}},{"name":"Peer C","ev":1000,"growth":0.2,"metrics":{"revenue":600,"ebitda":700}},{"name":"Peer D","ev":2000,"growth":0.5,"metrics":{"revenue":400,"ebitda":300}},{"name":"Peer E","ev":1000,"metrics":{"revenue":500,"ebitda":600}}], ["revenue","ebitda"]
-    say: Peer B trades at 25x, and the middle half of the group runs from 1.92x to 10x. It keeps 37.5% of its revenue as EBITDA, and the group keeps 116.7%, so look for another reason, such as a takeover offer in the share price.
-    say: Peer B trades at 66.7x, and the middle half of the group runs from 1.61x to 21.7x. Its EBITDA is 37.5% of revenue, and for the group that is 116.7%. That explains only part of the gap, so look for more, such as a takeover offer in the share price.
+    say: Peer B trades at 25x, and the middle half of the group runs from 1.92x to 10x. It keeps 37.5% of its revenue as EBITDA, and the others keep 116.7%, so look for another reason, such as a takeover offer in the share price.
+    say: Peer B trades at 66.7x, and the middle half of the group runs from 1.61x to 21.7x. Its EBITDA is 37.5% of revenue, and for the others that is 116.7%. That explains only part of the gap, so look for more, such as a takeover offer in the share price.
     (12 more like those above)
 
   [{"name":"Alder","equity":300,"growth":-0.1,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
-    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and the group’s stays level.
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the others that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and that of the others stays level.
     (3 more like those above)
 
   [{"name":"Alder","equity":300,"growth":0,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
-    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue stays level and the group’s grows 10% a year.
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the others that is 10%. That explains only part of the gap. The rest may be growth, because its revenue stays level and that of the others grows 10% a year.
     (3 more like those above)
 
   [{"name":"Alder","equity":300,"growth":-0.1,"metrics":{"netIncome":100,"revenue":500}},{"name":"Birch","equity":2000,"metrics":{"netIncome":100}},{"name":"Cedar","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}},{"name":"Dune","equity":2000,"growth":0.1,"metrics":{"netIncome":100,"revenue":1000}}], ["netIncome"]
-    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and the group’s grows 10%.
+    say: Alder trades at 3x, and the middle half of the group runs from 15.8x to 20x. Its net income is 20% of revenue, and for the others that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and that of the others grows 10%.
     (3 more like those above)
 
   [{"name":"Peer A","equity":2000,"metrics":{"netIncome":400,"bookEquity":110}},{"name":"Peer B","equity":3600,"metrics":{"netIncome":500,"bookEquity":200}},{"name":"Peer C","metrics":{}},{"name":"Peer D","equity":500,"metrics":{"bookEquity":200}},{"name":"Peer E","equity":2500,"metrics":{"netIncome":200,"bookEquity":70}}], ["bookEquity"]
-    say: Peer E trades at 35.7x, and the middle half of the group runs from 14.1x to 22.6x. It earns about as much on its book equity as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer E trades at 35.7x, and the middle half of the group runs from 14.1x to 22.6x. It earns about as much on its book equity as the others do, so look for another reason, such as a takeover offer in the share price or faster growth.
     (16 more like those above)
 
   [{"name":"Peer A","equity":4000,"metrics":{"netIncome":300,"bookEquity":500}},{"name":"Peer B","equity":100,"growth":0.5,"metrics":{"netIncome":200,"bookEquity":700}},{"name":"Peer D","equity":4000,"growth":0.1,"metrics":{"netIncome":500,"bookEquity":600}},{"name":"Peer E","equity":5000,"growth":0.4,"metrics":{"bookEquity":800}}], ["bookEquity"]
-    say: Peer B trades at 0.14x, and the middle half of the group runs from 4.72x to 7x. It makes 28.6% a year on its book equity, and the group makes 71.7%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it.
+    say: Peer B trades at 0.14x, and the middle half of the group runs from 4.72x to 7x. It makes 28.6% a year on its book equity, and the others make 71.7%. That explains only part of the gap, so look for more, such as a lawsuit hanging over it.
     (12 more like those above)
 
   [{"name":"Peer A","ev":1000,"growth":0.2,"metrics":{"revenue":300,"ebit":600}},{"name":"Peer B","ev":1500,"metrics":{"ebit":140}},{"name":"Peer C","ev":4000,"metrics":{"ebit":100}},{"name":"Peer D","ev":2700,"growth":0.2,"metrics":{"revenue":60,"ebit":240}},{"name":"Peer E","ev":3300,"growth":-0.01,"metrics":{"revenue":50,"ebit":400}}], ["ebit"]
-    say: Peer A trades at 1.67x, and the middle half of the group runs from 8.25x to 11.3x. Its EBIT is 200% of revenue, and for the group that is 600%, so look for another reason, such as a lawsuit hanging over it.
+    say: Peer A trades at 1.67x, and the middle half of the group runs from 8.25x to 11.3x. Its EBIT is 200% of revenue, and for the others that is 600%, so look for another reason, such as a lawsuit hanging over it.
     (14 more like those above)
 
   [{"name":"Peer A","ev":400,"metrics":{"ebitda":100}},{"name":"Peer B","ev":400,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"ev":1000,"metrics":{"ebitda":100}},{"name":"Peer H","ev":1000,"metrics":{"ebitda":100}}], ["ebitda"]
@@ -1946,20 +1946,20 @@
     (10 more like those above)
 
   [{"name":"Peer A","ev":4000,"metrics":{"revenue":300,"ebitda":300}},{"name":"Peer B","ev":2000,"metrics":{"revenue":700,"ebitda":240}},{"name":"Peer C","ev":3000,"metrics":{"revenue":700,"ebitda":400}},{"name":"Peer D","ev":4000,"metrics":{"revenue":100,"ebitda":410}},{"name":"Peer E","ev":200,"metrics":{"revenue":500,"ebitda":300}},{"name":"Peer F","metrics":{}}], ["ebitda"]
-    say: Peer A trades at 13.3x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 100% of revenue, and for the group that is 58.6%, so look for another reason, such as a takeover offer in the share price or faster growth.
-    say: Peer E trades at 0.67x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 60% of revenue, and for the group that is 78.6%, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    say: Peer A trades at 13.3x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 100% of revenue, and for the others that is 58.6%, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: Peer E trades at 0.67x, and the middle half of the group runs from 7.5x to 9.76x. Its EBITDA is 60% of revenue, and for the others that is 78.6%, so look for another reason, such as a lawsuit hanging over it or slower growth.
     (17 more like those above)
 
   [{"name":"Peer A","equity":3000,"metrics":{"netIncome":700}},{"name":"Peer B","equity":500,"growth":0.4,"metrics":{"revenue":100,"netIncome":500}},{"name":"Peer C","equity":4000,"metrics":{"netIncome":100}},{"name":"Peer D","equity":3000,"growth":0.03,"metrics":{"revenue":100,"netIncome":800}},{"name":"Peer E","equity":1500,"growth":0.2,"metrics":{"revenue":500,"netIncome":500}}], ["netIncome"]
-    say: Peer B trades at 1x, and the middle half of the group runs from 3x to 4.29x. It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it.
+    say: Peer B trades at 1x, and the middle half of the group runs from 3x to 4.29x. It keeps about as much of its revenue as the others do, so look for another reason, such as a lawsuit hanging over it.
     (14 more like those above)
 
   [{"name":"Peer A","equity":3000,"metrics":{"revenue":400,"netIncome":100}},{"name":"Peer B","equity":2000,"metrics":{"bookEquity":600}},{"name":"Peer C","equity":2000,"growth":0.2,"metrics":{"netIncome":400,"bookEquity":700}},{"name":"Peer D","equity":300,"growth":0.07,"metrics":{"netIncome":600,"bookEquity":30}},{"name":"Peer E","equity":4000,"growth":0.3,"metrics":{"netIncome":700,"bookEquity":10}}], ["bookEquity"]
-    say: Peer E trades at 400x, and the middle half of the group runs from 3.21x to 107.5x. It makes 7,000% a year on its book equity, and the group makes 1,028.6%. That explains only part of the gap. The rest may be growth, because its revenue grows 30% a year and the group’s grows 13.5%.
+    say: Peer E trades at 400x, and the middle half of the group runs from 3.21x to 107.5x. It makes 7,000% a year on its book equity, and the others make 1,028.6%. That explains only part of the gap. The rest may be growth, because its revenue grows 30% a year and that of the others grows 13.5%.
     (16 more like those above)
 
   [{"name":"Peer A","equity":600,"growth":0.1,"metrics":{"revenue":400,"netIncome":200}},{"name":"Peer C","equity":5000,"metrics":{"revenue":700,"netIncome":500}},{"name":"Peer E","equity":1600,"growth":-0.2,"metrics":{"revenue":400,"netIncome":130}},{"name":"Peer F","metrics":{}},{"name":"Peer G","equity":5000,"growth":-0.1,"metrics":{"revenue":100,"netIncome":200}},{"name":"Peer I","equity":3000,"metrics":{"netIncome":400}}], ["netIncome"]
-    say: Peer G trades at 25x, and the middle half of the group runs from 7.5x to 12.3x. Its net income is 200% of revenue, and for the group that is 50%, so look for another reason, such as a takeover offer in the share price.
+    say: Peer G trades at 25x, and the middle half of the group runs from 7.5x to 12.3x. Its net income is 200% of revenue, and for the others that is 50%, so look for another reason, such as a takeover offer in the share price.
     (17 more like those above)
 
   [{"name":"Peer A","equity":3000,"metrics":{"netIncome":500}},{"equity":3000,"metrics":{"netIncome":500}},{"name":"Peer C","equity":5000,"metrics":{"netIncome":50}},{"name":"Peer D","equity":4000,"metrics":{"netIncome":90}},{"equity":900,"metrics":{"netIncome":800}},{"name":"Peer F","equity":2000,"metrics":{"netIncome":800}},{"equity":3000,"metrics":{"netIncome":700}},{"name":"Peer H","equity":4000,"metrics":{"netIncome":600}}], ["netIncome"]
@@ -1967,11 +1967,11 @@
     (14 more like those above)
 
   [{"name":"Peer A","ev":1000,"equity":600,"metrics":{"revenue":600,"ebitda":300,"ebit":7,"netIncome":500,"bookEquity":300}},{"name":"Peer B","ev":3000,"equity":4000,"metrics":{"revenue":600,"ebitda":80,"ebit":60,"netIncome":400,"bookEquity":400}},{"name":"Peer E","ev":500,"equity":4000,"metrics":{"revenue":300,"ebitda":70,"ebit":700,"netIncome":400,"bookEquity":800}},{"name":"Peer F","ev":4000,"equity":5000,"metrics":{"revenue":600,"ebitda":200,"ebit":100,"netIncome":430,"bookEquity":600}}], ["netIncome"]
-    say: Peer A trades at 1.2x, and the middle half of the group runs from 7.8x to 10.4x. It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it or slower growth.
+    say: Peer A trades at 1.2x, and the middle half of the group runs from 7.8x to 10.4x. It keeps about as much of its revenue as the others do, so look for another reason, such as a lawsuit hanging over it or slower growth.
     (11 more like those above)
 
   [{"name":"Peer A","ev":400,"equity":5000,"metrics":{"revenue":500,"ebitda":300,"ebit":60,"netIncome":400,"bookEquity":500}},{"name":"Peer B","ev":4000,"equity":3000,"metrics":{"revenue":600,"ebitda":500,"ebit":700,"netIncome":8,"bookEquity":340}},{"name":"Peer C","ev":1000,"equity":3400,"metrics":{"revenue":400,"ebitda":200,"ebit":20,"netIncome":600,"bookEquity":400}},{"name":"Peer H","ev":400,"equity":100,"metrics":{"revenue":800,"ebitda":700,"ebit":300,"netIncome":70,"bookEquity":800}}], ["bookEquity"]
-    say: Peer H trades at 0.13x, and the middle half of the group runs from 6.41x to 9.12x. It makes 8.8% a year on its book equity, and the group makes 80%, so investors pay less for each dollar of it.
+    say: Peer H trades at 0.13x, and the middle half of the group runs from 6.41x to 9.12x. It makes 8.8% a year on its book equity, and the others make 80%, so investors pay less for each dollar of it.
     (12 more like those above)
 
   [{"name":"A","ev":1000,"equity":800,"metrics":{"revenue":500,"netIncome":40,"bookEquity":400}},{"name":"B","ev":1000,"equity":900,"metrics":{"revenue":500,"ebitda":100,"netIncome":50,"bookEquity":500}},{"name":"C","equity":200,"metrics":{"revenue":500,"netIncome":20,"bookEquity":100}},{"name":"D","ev":900,"metrics":{"revenue":500,"ebitda":-5,"bookEquity":100}},{"name":"E","ev":5000,"equity":4000,"metrics":{"revenue":500,"ebitda":100,"netIncome":40,"bookEquity":200}}], ["revenue","ebitda","netIncome","bookEquity"]
@@ -1982,9 +1982,9 @@
     say: There is no figure for the EBITDA of A.
     say: The EBITDA of D is below zero, so its EV/EBITDA means nothing.
     say: There is no figure for the net income of D.
-    say: E trades at 100x, and the middle half of the group runs from 16x to 40x. It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.
+    say: E trades at 100x, and the middle half of the group runs from 16x to 40x. It keeps about as much of its revenue as the others do, so look for another reason, such as a takeover offer in the share price or faster growth.
     say: There is no figure for the equity value of D.
-    say: E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
+    say: E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the others make 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.
     head: Price to book
     rows: 75th percentile
     note: NM means the number would not mean anything, and n/a means there is no figure.

@@ -124,7 +124,7 @@ describe('fit.deals', () => {
     expect(fall).toBeGreaterThan(extra);
     says(all, 'fit.deals-05', {
       ask: ['$2 billion', '6%'], short: [`${said(fall)}, and the whole premium was only about ${said(extra)}`], full: [`$2,000m = ${m(fall)}`, `down 2%, then ${m(market)} of the ${m(fall)}`], points: [m(fall)],
-      follow: [`The ${Math.round(gap * 100)} cents is about ${pct(gap / 29.1)}`, `${said(juniper.savings)} a year, that’s worth about ${said(juniper.savings * juniper.trades)}, against ${said(extra)}`],
+      follow: [`The ${Math.round(gap * 100)} cents is about ${pct(gap / 29.1)}`, `${said(juniper.savings)} a year of them. At ${juniper.trades} times, that’s worth ${said(juniper.savings * juniper.trades)}, against ${said(extra)}`],
     });
   });
 });

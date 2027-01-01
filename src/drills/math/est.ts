@@ -131,7 +131,7 @@ export const drills: Drill[] = [
     const s = rng.pick(SITES), v = { units: rng.step(...s.units), use: rng.pick(s.uses), price: rng.step(...s.prices) }, real = (v.units * v.use * v.price * s.days) / 1e6, use = (x: number) => (s.useUnit === 'pct' ? pct(x) : n(x)), work = [step(`One ${s.each}.`, `${n(v.units, 0)} * ${use(v.use)} * $${v.price} = $${n(v.units * v.use * v.price, 0)}`), step(`Times ${daysText(s)}.`, `$${n(v.units * v.use * v.price, 0)} * ${n(s.days, 0)} = ${millions(real, 2)}`)], base = [fact(s.room, v.units, 'int'), fact(s.price, `$${v.price}`), fact('Open', daysText(s))];
     if (level === 1) return {
       kind: 'estimate', prompt: `A ${s.what} is for sale. Before you open the seller’s numbers, work out what it should take in a year. Within 15% counts.`, show: [facts([...base.slice(0, 1), fact(s.use, use(v.use)), ...base.slice(1)])],
-      label: 'Sales a year, in millions of dollars', unit: 'usdm', answer: real, factor: 1.15,
+      label: 'Sales a year, in millions of dollars', unit: 'usdm', answer: real, factor: 1 / 0.85,
       hints: [`What does it take in one ${s.each}? Then count the ${s.each}s.`, `It is about $${n(v.units * v.use * v.price, 0)} a ${s.each}.`],
       solution: solution(`About ${millions(real, 2)}.`, work, 'Size a site from what fits in it: places, times used, price, days.', `It has ${n(v.units, 0)} ${s.room.toLowerCase()}. At ${s.useUnit === 'pct' ? `${use(v.use)} full` : `${use(v.use)} a day each`} and $${v.price}, that is about $${n(v.units * v.use * v.price, 0)} a ${s.each}, so roughly ${millions(real, 1)} a year.`),
       seconds: 60,

@@ -46,7 +46,7 @@ export function aFew(bank: Bank, seed: number): Bank {
 }
 
 /** The points of a question are written about an answer: "Says the rest is not on the balance sheet." */
-const ABOUT_AN_ANSWER = new Set('Says Shows Names Gives Checks Knows Adds Uses Gets Puts Explains Takes Compares Works Asks Mentions Lands Finds Looks Tests Has Suggests Points Notes Offers Turns Counts Calls Can Includes Allows Raises Accepts Links Agrees Divides Picks Discounts Splits Separates Phases Finishes Adjusts Sells Arrives Comments Remembers Matches Treats Multiplies Notices Goes Keeps Respects Ends Starts Walks Moves Leaves Makes Does Admits Brings Defines Describes Connects Answers States Sets Reads Rounds Spots Tells Stops Warns Draws Follows Ties Builds Backs Reaches Values Writes Weighs'.split(' '));
+const ABOUT_AN_ANSWER = new Set('Says Shows Names Gives Checks Knows Adds Uses Gets Puts Explains Takes Compares Works Asks Mentions Lands Finds Looks Tests Has Suggests Points Notes Offers Turns Counts Calls Can Includes Allows Raises Accepts Links Agrees Divides Picks Discounts Splits Separates Phases Finishes Adjusts Sells Arrives Comments Remembers Matches Treats Multiplies Notices Goes Keeps Respects Ends Starts Walks Moves Leaves Makes Does Admits Brings Defines Describes Connects Answers States Sets Reads Rounds Spots Tells Stops Warns Draws Follows Ties Builds Backs Reaches Values Writes Weighs Discusses Applies'.split(' '));
 /** The same point said to a person, who needs to hear whose words those would be. */
 export function toSay(point: string): string {
   const s = text(point).trim(), first = /^[A-Z][a-z]+/.exec(s)?.[0] ?? '';

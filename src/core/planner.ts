@@ -116,7 +116,7 @@ export function plan(o: PlanOptions): Planned[] {
   // Start with something short that they can do.
   if (days > 2 || !(due.length || reserveCards.length)) {
     const short = (x: Scored) => x.c.seconds <= 60 && x.c.kind !== 'recall';
-    if (confident) take([...weak, ...easy], x => short(x) && x.c.level > 1 && p(x.c) >= 0.65, 'warm');
+    if (confident) take([...weak, ...easy], x => short(x) && x.c.level > 1 && p(x.c) >= 0.65);
     if (!out.length) take(easy, short, 'warm') || take([...weak, ...brandNew], x => x.c.level === 1 && short(x));
   }
   const reserve = Math.min(60, budget * 0.15);

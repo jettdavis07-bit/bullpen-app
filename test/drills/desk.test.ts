@@ -85,7 +85,7 @@ describe('what an analyst does', () => {
       const [list, model] = pick(t.prompt, /buyer list by 8 a\.m\., which takes (\d+) hours\. Another team wants a model by 8 a\.m\., which takes (\d+)\./), left = 32 - minutes(new RegExp(`^It is (${TIME}) Dana`).exec(t.prompt)![1]) / 60;
       expect(list + model, t.prompt).toBeGreaterThan(left);
       expect(Math.max(list, model), t.prompt).toBeLessThan(left);
-      expect(JSON.stringify(t)).toContain(`Together they take ${list + model} hours. There are ${left} until 8 a.m.`);
+      expect(JSON.stringify(t)).toContain(`Together they take ${list + model} hours. There are ${left} hours until 8 a.m.`);
     }
     // The good answer is never the longest one by much, and never the only one with a number in it
     for (const level of [1, 2] as const) for (const t of cases('role/next', level)) if (t.kind === 'choice') { const [good, ...rest] = [...t.options].sort((a, b) => Number(!!b.correct) - Number(!!a.correct)).map((o) => String(o.text).length); expect(good).toBeLessThan(1.6 * Math.max(...rest)); }

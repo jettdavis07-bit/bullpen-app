@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setCatalog, store } from '~/core/app';
 import { go } from '~/core/router';
 import { setClock } from '~/core/time';
-import { addFirm, firm, savePerson, saveTalk } from '~/firms/data';
+import { addFirm, firm, savePerson, writeCells } from '~/firms/data';
 import { PersonPage } from '~/firms/Person';
 import { CATALOG } from '../progress/made';
 
@@ -22,8 +22,8 @@ describe('same-day talks merge cleanly (rough-8)', () => {
   ])('shows phone notes and laptop tick as one talk when %s', (_label, notesId, tickId) => {
     const fid = addFirm({ name: 'Alder Partners' });
     const pid = savePerson(fid, { name: 'Pat Lee', role: 'Analyst', who: 'analyst', alum: false, met: '', ask: '' });
-    saveTalk(fid, { person: pid, day: TODAY, notes: 'Great call about energy M&A.', asked: [], thanked: '' }, notesId);
-    saveTalk(fid, { person: pid, day: TODAY, notes: '', asked: ['How did you pick this group?'], thanked: '' }, tickId);
+    writeCells(fid, { [`t:${notesId}`]: { person: pid, day: TODAY, notes: 'Great call about energy M&A.', asked: [], thanked: '' } });
+    writeCells(fid, { [`t:${tickId}`]: { person: pid, day: TODAY, notes: '', asked: ['How did you pick this group?'], thanked: '' } });
 
     go('person', `${fid}-${pid}`, { replace: true });
     const view = render(<PersonPage />);
@@ -39,8 +39,8 @@ describe('same-day talks merge cleanly (rough-8)', () => {
   it('consolidates split same-day talks into one stored talk when edited', async () => {
     const fid = addFirm({ name: 'Alder Partners' });
     const pid = savePerson(fid, { name: 'Pat Lee', role: 'Analyst', who: 'analyst', alum: false, met: '', ask: '' });
-    saveTalk(fid, { person: pid, day: TODAY, notes: 'Phone note.', asked: [], thanked: '' }, 't1');
-    saveTalk(fid, { person: pid, day: TODAY, notes: '', asked: ['Question A'], thanked: TODAY }, 't2');
+    writeCells(fid, { 't:t1': { person: pid, day: TODAY, notes: 'Phone note.', asked: [], thanked: '' } });
+    writeCells(fid, { 't:t2': { person: pid, day: TODAY, notes: '', asked: ['Question A'], thanked: TODAY } });
 
     go('person', `${fid}-${pid}`, { replace: true });
     const view = render(<PersonPage />);
@@ -60,8 +60,8 @@ describe('same-day talks merge cleanly (rough-8)', () => {
   it('merges split earlier-day talks into one entry under Earlier talks', () => {
     const fid = addFirm({ name: 'Alder Partners' });
     const pid = savePerson(fid, { name: 'Pat Lee', role: 'Analyst', who: 'analyst', alum: false, met: '', ask: '' });
-    saveTalk(fid, { person: pid, day: '2026-12-20', notes: 'Talked about power.', asked: [], thanked: '' }, 'te1');
-    saveTalk(fid, { person: pid, day: '2026-12-20', notes: '', asked: ['How do you staff deals?'], thanked: '' }, 'te2');
+    writeCells(fid, { 't:te1': { person: pid, day: '2026-12-20', notes: 'Talked about power.', asked: [], thanked: '' } });
+    writeCells(fid, { 't:te2': { person: pid, day: '2026-12-20', notes: '', asked: ['How do you staff deals?'], thanked: '' } });
 
     go('person', `${fid}-${pid}`, { replace: true });
     const view = render(<PersonPage />);

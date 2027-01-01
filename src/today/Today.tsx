@@ -30,7 +30,7 @@ export function Today() {
   const [length, setLength] = useState(who.minutes), seed = hash(`${day}${mind.attempts.length}${length}`);
   const plan = useMemo(() => preview({ minutes: length, seed }), [seed, who]);
   const r = useMemo(() => readiness(mind, who.also), [mind, who.also]);
-  const next = nextDate(), first = !mind.attempts.length, need = FIRST - mind.attempts.length, left = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && left > 0 && left < run.lines.length;
+  const next = nextDate(), first = !mind.attempts.length, need = FIRST - r.answers, left = run?.lines.filter((l) => l.score == null).length ?? 0, open = !!run && left > 0 && left < run.lines.length;
   const interview = next?.day === day && next.kind === 'interview';
   const gain = r.gains.find((g) => canPractice(mind, g.id));
   const about = [...new Set(plan.map((p) => uncap(skill(p.item.skills[0]).name)))], secs = plan.reduce((a, p) => a + p.seconds, 0);

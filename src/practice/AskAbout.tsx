@@ -29,11 +29,11 @@ export function brief(ex: Exercise, r?: Result): string {
 }
 
 function Chat({ ex, r }: { ex: Exercise; r?: Result }) {
-  const [turns, set] = useState<Turn[]>([]), [draft, type] = useState(''), [live, stream] = useState<string | null>(null), [problem, tell] = useState(''), stop = useRef<AbortController | null>(null), end = useRef<HTMLDivElement>(null);
+  const [turns, set] = useState<Turn[]>([]), [draft, type] = useState(''), [live, stream] = useState<string | null>(null), [problem, tell] = useState(''), stop = useRef<AbortController | null>(null), end = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null), stopped = useRef(-1000);
   useEffect(() => () => stop.current?.abort(), []);
   const send = async (words: string) => {
     const q = words.trim();
-    if (!q || live != null) return;
+    if (!q || live != null || performance.now() - stopped.current < 500) return; // the second half of a double click on Stop lands on Ask
     const said: Turn[] = [...turns, { role: 'user', content: q }];
     set(said); type(''); tell(''); stream('');
     stop.current = new AbortController();
@@ -56,8 +56,8 @@ ${brief(ex, r)}`;
       {problem && <p class="field-problem" role="alert">{problem}</p>}
       {!turns.length && live == null && <div class="row">{starters.map((s) => <Button key={s} size="s" onClick={() => void send(s)}>{s}</Button>)}</div>}
       <form class="ask-form" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
-        <TextArea label="Your question" hideLabel placeholder="Ask anything about this one" rows={1} max={1500} value={draft} onInput={type} onEnter={() => void send(draft)} enterSends autoFocus />
-        {live != null ? <Button key="stop" type="button" onClick={() => stop.current?.abort()}>Stop</Button> : <Button key="ask" kind="main" type="submit" disabled={!draft.trim()}>Ask</Button>}
+        <TextArea ref={box} label="Your question" hideLabel placeholder="Ask anything about this one" rows={1} max={1500} value={draft} onInput={type} onEnter={() => void send(draft)} enterSends autoFocus />
+        {live != null ? <Button key="stop" type="button" onClick={() => { stopped.current = performance.now(); stop.current?.abort(); box.current?.focus({ preventScroll: true }); }}>Stop</Button> : <Button key="ask" kind="main" type="submit" disabled={!draft.trim()}>Ask</Button>}
       </form>
       <div ref={end} />
     </section>

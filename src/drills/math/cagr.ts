@@ -139,7 +139,7 @@ export const drills: Drill[] = [
     return {
       kind: 'number', prompt: `A fund with ${$(v.from)} in it ${went(first)} in its first year and ${went(second)} in its second. Its brochure shows the average of the two. What is that average, and what did investors really earn a year?`,
       fields: [blank('mean', 'Average of the two years', mean, 'pct'), blank('real', 'What they really earned a year', g, 'pct', { traps: [trap(mean, 'That is the brochure’s number. Work out what the money became.'), trap((1 + v.a) * (1 + v.b) - 1, 'That is both years together.')] })],
-      hints: ['Follow the money. How much is there at the end?', `It ends with ${$(end)}, which is ${n(end / v.from, 4)} times the start. What times itself gives that?`],
+      hints: ['Follow the money. How much is there at the end?', Math.abs(end - v.from) < 1e-9 ? `It ends with ${$(end)}, the same as it started with. What did it grow by?` : `It ends with ${$(end)}, which is ${n(end / v.from, 4)} times the start. What times itself gives that?`],
       solution: solution(`The average is ${pct(mean)}, and investors earned ${pct(g)} a year.`, [step('The brochure adds them and halves.', `(${pct(first)} ${second < 0 ? '-' : '+'} ${pct(Math.abs(second))}) / 2 = ${pct(mean)}`), step('Follow the money.', `${$(v.from)} * ${n(1 + first, 2)} * ${n(1 + second, 2)} = ${$(end)}`), step('Find the yearly growth that gets there.', `sqrt(${n(end / v.from, 4)}) - 1 = ${pct(g)}`)], 'An average of yearly returns is higher than what investors earn, unless every year is the same.', `The average is ${pct(mean)}. But ${$(v.from)} turned into ${$(end)}, and that is ${pct(g)} a year. Ups and downs cost money, so I always ask for the compound number.`),
       seconds: 75,
     };

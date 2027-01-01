@@ -165,7 +165,7 @@ const ELSE: Record<Under, [high: string, low: string]> = {
 };
 interface GroupWords { none: string; alone: string; more: string; all: string; at: string; rest: string; does: (verb: string) => string; theirs: string; paid: string; high: string; low: string }
 const GROUPS: Record<PeerKind, GroupWords> = {
-  companies: { none: 'No company in the group has', alone: 'Only one company has a number, so there is no group to compare with.', more: 'companies', all: 'the group', at: 'trades at', rest: 'the group', does: (verb) => `the group ${verb}s`, theirs: 'the group’s', paid: 'investors pay', high: 'a takeover offer in the share price', low: 'a lawsuit hanging over it' },
+  companies: { none: 'No company in the group has', alone: 'Only one company has a number, so there is no group to compare with.', more: 'companies', all: 'the group', at: 'trades at', rest: 'the others', does: (verb) => `the others ${verb}`, theirs: 'that of the others', paid: 'investors pay', high: 'a takeover offer in the share price', low: 'a lawsuit hanging over it' },
   deals: { none: 'No deal on the page has', alone: 'Only one deal has a number, so there is nothing to compare it with.', more: 'deals', all: 'the deals', at: 'was bought for', rest: 'the others', does: (verb) => `the others ${verb}`, theirs: 'that of the others', paid: 'the buyer paid', high: 'two buyers bidding against each other', low: 'an owner who had to sell' },
 };
 /** A reason has to explain at least this much of the distance to the group, and numbers this close to the group’s are no reason at all. */
@@ -200,7 +200,7 @@ function reason(p: Peer, id: RatioId, gap: number, others: readonly Peer[], w: G
   const such = `such as ${list([high ? w.high : w.low, ...(known ? [] : [ELSE[under][high ? 0 : 1]]), ...(known && !paced ? [high ? 'faster growth' : 'slower growth'] : [])], 'or')}`;
   if (best || (known && !near && helps)) return `${best?.fact ?? fact}. That explains only part of the gap, so look for more, ${such}.`;
   if (known && !near) return `${fact}, so look for another reason, ${such}.`;
-  return near ? `It ${under === 'books' ? `earns about as much on its ${name}` : 'keeps about as much of its revenue'} as ${w.rest} ${w.rest === 'the group' ? 'does' : 'do'}, so look for another reason, ${such}.` : `Look for a reason, ${such}.`;
+  return near ? `It ${under === 'books' ? `earns about as much on its ${name}` : 'keeps about as much of its revenue'} as ${w.rest} do, so look for another reason, ${such}.` : `Look for a reason, ${such}.`;
 }
 function summary(id: RatioId, all: Stats | null, kept: Stats | null, notes: readonly PeerNote[], peers: readonly Peer[], values: readonly (number | null)[], w: GroupWords): Rich {
   if (!all || !kept) return `${w.none} a number for ${uncap(PAIRS[id].multiple)} that means anything.`;

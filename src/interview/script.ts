@@ -50,6 +50,15 @@ const fromQuestion = (q: Question, slot: Slot, o: Partial<Item> = {}): Item => (
 });
 
 const lower = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+/** Does the prompt say this fact already? The same digits inside a longer figure, or about something else, do not count. */
+function saysIt(prompt: string, label: string, value: string): boolean {
+  const words = (label.toLowerCase().match(/[a-z&]{4,}/g) ?? []).filter((w) => !/^(year|last|this|what|each|with|today)$/.test(w));
+  for (let at = prompt.indexOf(value); at >= 0; at = prompt.indexOf(value, at + 1)) {
+    const end = at + value.length, whole = !/[\d.,$]/.test(prompt[at - 1] ?? '') && !/^([\da-z%]|[.,]\d)/i.test(prompt.slice(end, end + 2)), near = prompt.slice(Math.max(0, at - 25), end + 12).toLowerCase();
+    if (whole && words.some((w) => near.includes(w))) return true;
+  }
+  return false;
+}
 /** A sum that can be asked across a table: one or two figures to find, few facts, nothing to read off a page. Null when it cannot. */
 export function aloud(ex: Exercise): { ask: string; figures: Figure[] } | null {
   if (ex.kind !== 'number' || ex.fields.length > 2 || !ex.fields.length) return null;
@@ -59,8 +68,7 @@ export function aloud(ex: Exercise): { ask: string; figures: Figure[] } | null {
     if (b.type !== 'facts') return null;
     for (const i of b.items) {
       const value = typeof i.value === 'number' ? fmt(i.value, i.unit ?? 'num', { decimals: i.decimals, trim: true, parens: false }) : lower(text(i.value));
-      // Do not read out a fact whose exact value already appears in the prompt (e.g. share price $54).
-      if (value && prompt.includes(value)) continue;
+      if (value && saysIt(prompt, text(i.label), value)) continue;
       given.push(`${lower(text(i.label))} ${value}`);
     }
   }
@@ -183,7 +191,7 @@ function choose(p: Plan, pool: Pool, slot: Exclude<Slot, 'bye'>, turns: readonly
     // The real firm comes first in a short interview and second in a longer one. Then why banking, why here, why this industry, and whatever else the bank has.
     const n = turns.filter((t) => t.item.slot === 'why').length, real = free.find((i) => i.id === WHY_FIRM);
     if (real && (n > 0 || p.minutes < 18 || p.kind === 'tech')) return real;
-    const order = p.kind === 'energy' ? [/why.*(energy|oil|houston)/i, /why.*bank/i, /why.*(us\b|here|this|our|small|boutique)/i] : [/why.*bank/i, /why.*(us\b|here|this|our|small|boutique|size)/i], due = order.slice(n).concat(order).map((re) => free.filter((i) => re.test(i.ask))).find((xs) => xs.length);
+    const order = p.kind === 'energy' ? [/why.*(energy|oil|houston)/i, /why.*bank/i, /why.*(us\b|here|this|our|small|boutique)/i] : [/why.*bank/i, /why.*(us\b|here|this|our|small|boutique|size|consulting)|rather be|five years|where else|the money|our bank|bulge bracket/i], due = order.slice(n).concat(order).map((re) => free.filter((i) => re.test(i.ask))).find((xs) => xs.length);
     return rng.weighted(due ?? free, (i) => fresh(i) * (i.level === 3 ? 0.5 : 1));
   }
   if (slot === 'story') {

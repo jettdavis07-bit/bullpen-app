@@ -281,7 +281,7 @@ describe('linking the statements', () => {
   });
   it('12: projecting a balance sheet', () => {
     const ar1 = 365 / 365 * 30, perDay2 = 438 / 365, ar2 = perDay2 * 30, diff = ar2 - ar1;
-    prove('acct.link-12', [365, 30, 438, 4, 2], [1, ar1, perDay2, ar2, diff], { full: [`${$(1)} a day`, `receivables are ${$(ar1)}`, `(${$(perDay2)} a day)`, `receivables rise to ${$(ar2)}`, `using ${$(diff)} of cash`] });
+    prove('acct.link-12', [365, 30, 438], [1, ar1, perDay2, ar2, diff], { full: [`${$(1)} a day`, `receivables are ${$(ar1)}`, `(${$(perDay2)} a day)`, `receivables rise to ${$(ar2)}`, `using ${$(diff)} of cash`] });
   });
   it('13: debits and credits', () => {
     prove('acct.link-13', ['$100', 100, 20, 50], [], { short: ['debit cash $100 and credit revenue $100', 'debit cash $100 and credit debt $100'], full: [`Debit cash ${$(100)}, credit debt ${$(100)}`, `Debit wage expense ${$(20)}`], follow: [`Debit inventory ${$(50)}`, `credit accounts payable ${$(50)}`] });

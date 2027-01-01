@@ -174,16 +174,16 @@ describe('a group of peers', () => {
   const odd = (id: M.RatioId, alder: Partial<M.Peer>, rest: Partial<M.Peer>, values: [number, number, number, number]) => M.compsTable(['Alder', 'Birch', 'Cedar', 'Dune'].map((name, i): M.Peer => ({ metrics: {}, ...(i ? rest : alder), name, ev: values[i], equity: values[i] })), [id]).columns[0].notes[0].say;
   it('does not blame the books of a company that earns more on them', () => {
     const books = (netIncome: number) => odd('bookEquity', { metrics: { bookEquity: 400, revenue: 500, netIncome } }, { metrics: { bookEquity: 400, revenue: 2000, netIncome: 40 } }, [300, 900, 1000, 1000]);
-    expect(books(60)).toContain('It makes 15% a year on its book equity, and the group makes 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.');
-    expect(books(36)).toContain('Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.');
+    expect(books(60)).toContain('It makes 15% a year on its book equity, and the others make 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.');
+    expect(books(36)).toContain('Its book equity is 80% of revenue, and for the others that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.');
     // A margin that points the other way is no reason either: 20% kept against 10%, and a lower price.
-    expect(odd('revenue', { metrics: { revenue: 500, ebitda: 100 } }, { metrics: { revenue: 500, ebitda: 50 } }, [200, 900, 1000, 1000])).toContain('It keeps 20% of its revenue as EBITDA, and the group keeps 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.');
+    expect(odd('revenue', { metrics: { revenue: 500, ebitda: 100 } }, { metrics: { revenue: 500, ebitda: 50 } }, [200, 900, 1000, 1000])).toContain('It keeps 20% of its revenue as EBITDA, and the others keep 10%, so look for another reason, such as a lawsuit hanging over it or slower growth.');
   });
   it('names growth beside another reason that is too small', () => {
     const pe = (growth: number, pace: number) => odd('netIncome', { growth, metrics: { netIncome: 100, revenue: 500 } }, { growth: pace, metrics: { netIncome: 100, revenue: 1000 } }, [300, 1500, 1600, 1700]);
-    expect(pe(-0.1, 0.1)).toContain('Its net income is 20% of revenue, and for the group that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and the group’s grows 10%.');
-    expect(pe(0, 0.1)).toContain('because its revenue stays level and the group’s grows 10% a year.');
-    expect(pe(-0.1, 0)).toContain('because its revenue shrinks 10% a year and the group’s stays level.');
+    expect(pe(-0.1, 0.1)).toContain('Its net income is 20% of revenue, and for the others that is 10%. That explains only part of the gap. The rest may be growth, because its revenue shrinks 10% a year and that of the others grows 10%.');
+    expect(pe(0, 0.1)).toContain('because its revenue stays level and that of the others grows 10% a year.');
+    expect(pe(-0.1, 0)).toContain('because its revenue shrinks 10% a year and that of the others stays level.');
     expect(pe(0.1, 0.1)).toContain('That explains only part of the gap, so look for more, such as a lawsuit hanging over it.');
   });
 });

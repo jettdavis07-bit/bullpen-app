@@ -24,9 +24,9 @@ export function lookBack(m: Mind, now: Readiness, who: Who, done: readonly (Done
   const others = all.filter((t) => t.id !== (better ?? good)?.id).sort((a, b) => missed(b) - missed(a)), hard = others.find((t) => missed(t) >= 2 && t.right / t.tries < 0.7), most = others[0];
   if (better) says.push(`${skill(better.id).name} ${better.before ? 'moved most' : 'went best'}: an interview question on it would now go right about ${timesInTen(better.is)}${better.before && Math.round(better.is * 10) > Math.round(better.was * 10) ? `, up from ${Math.round(better.was * 10)}` : ''}.`);
   else if (good) says.push(`${skill(good.id).name} went best, with ${good.right === good.tries ? `all ${count(good.right)}` : `${count(good.right)} of ${count(good.tries)}`} right.`);
-  else if (xs.length >= 3) says.push(right ? `${right} of them went right.` : 'None went right yet, and that is what the lessons are for.');
+  else if (xs.length >= 3) says.push(right ? `${right} of them went right.` : xs.filter((a) => a.score >= 0.5).length * 2 >= xs.length ? 'None was fully right yet, and most were close.' : 'None went right yet, and that is what the lessons are for.');
   if (hard) says.push(`${skill(hard.id).name} gave the most trouble, with ${count(missed(hard))} of ${count(hard.tries)} ${hard.part * 2 >= missed(hard) ? 'not fully right' : 'missed'}.`);
-  else if (xs.length >= 10) says.push(most && missed(most) >= 2 ? `${skill(most.id).name} went wrong ${missed(most) === 2 ? 'twice' : `${count(missed(most))} times`} in ${count(most.tries)}, which is fine.` : `Nothing ${all.some((t) => missed(t) >= 2) ? 'else ' : ''}went wrong more than once.`);
+  else if (xs.length >= 10) says.push(most && missed(most) >= 2 ? `${skill(most.id).name} ${most.part * 2 >= missed(most) ? 'was not fully right' : 'went wrong'} ${missed(most) === 2 ? 'twice' : `${count(missed(most))} times`} in ${count(most.tries)}, which is fine.` : `Nothing ${all.some((t) => missed(t) >= 2) ? 'else ' : ''}went wrong more than once.`);
   says.push(whereThatLeaves(m, now, before >= FIRST ? readiness(then, who.also) : null));
   const weights = new Map(counted(who.also).map((c) => [c.id, c.weight])), first = now.known ? (now.gains.find((g) => has.has(g.id))?.id ?? null) : null;
   return { says: says.filter(Boolean), next: hard && has.has(hard.id) && (weights.has(hard.id) || !first) ? hard.id : first };

@@ -14,6 +14,12 @@
   padding: 4px var(--gutter) 4px calc(var(--gutter) - 12px);
   background: var(--paper);
 }
+/* A phone on its side: with the number pad open, a bar that stays would cover the question. */
+@media (max-height: 479px) {
+  .session-top {
+    position: static;
+  }
+}
 .session-steps {
   display: flex;
   gap: 4px;

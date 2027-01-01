@@ -3,8 +3,8 @@ import { useRef, useState } from 'preact/hooks';
 import { dates } from '~/core/app';
 import { many } from '~/core/fmt';
 import { go, router } from '~/core/router';
-import { isDay, shortDay, today, weekday } from '~/core/time';
-import { Button, LinkButton, Menu, TextInput } from '~/ui/controls';
+import { isDay, shortDay, today, weekday, type Day } from '~/core/time';
+import { Button, DateInput, LinkButton, Menu } from '~/ui/controls';
 import { openDialog, toast } from '~/ui/dialogs';
 import { useSource, useTick, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
@@ -84,11 +84,11 @@ function Row({ e: { firm: f, next }, stage, first }: { e: Entry; stage?: boolean
 }
 
 function ChangeDay({ id, day, close }: { id: string; day: string; close(): void }) {
-  const [value, set] = useState(day);
+  const [value, set] = useState<Day | '' | null>(isDay(day) ? day : '');
   return <div class="stack">
     <h2>Change the date</h2>
-    <TextInput type="date" label="Day" value={value} onInput={set} />
-    <div class="row"><Button kind="main" disabled={!isDay(value)} onClick={() => { dates.patch(id, { day: value }); close(); }}>Save</Button>
+    <DateInput label="Day" value={value ?? ''} onChange={set} />
+    <div class="row"><Button kind="main" disabled={!value} onClick={() => { if (value) dates.patch(id, { day: value }); close(); }}>Save</Button>
       <Button onClick={close}>Cancel</Button></div>
   </div>;
 }

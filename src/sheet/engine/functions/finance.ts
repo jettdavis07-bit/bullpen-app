@@ -78,7 +78,8 @@ function dated(values: Operand, dates: Operand): { amounts: number[]; years: num
   if (dateCells.some(v => typeof v === 'string' && v.trim() !== '')) return VALUE;
   if (amounts.length !== days.length || valuesIn(values).length !== dateCells.length || !days.length) return NUM;
   const whole = days.map(Math.floor);
-  if (whole.some((d) => d < whole[0] || d < 0 || d > LAST_DAY)) return NUM;
+  if (whole.some((d) => d < 0 || d > LAST_DAY)) return VALUE;
+  if (whole.some((d) => d < whole[0])) return NUM;
   return { amounts, years: whole.map((d) => (d - whole[0]) / 365) };
 }
 const datedValue = (r: number, p: { amounts: number[]; years: number[] }): number => p.amounts.reduce((s, v, i) => s + v / (1 + r) ** p.years[i], 0);

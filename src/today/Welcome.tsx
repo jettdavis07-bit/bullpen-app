@@ -36,7 +36,7 @@ export function Welcome() {
           <TextInput label="What should the name plate say?" value={name} onInput={setName} max={24} placeholder="Your first name" autoFocus complete="given-name" />
           <div class="row"><Button kind="main" size="l" type="submit">Next</Button></div>
           <Glass field="#1f33ff" width={340} height={200} toy={{ shape: 'plate', title: name.trim() || 'Your name', line: 'Summer analyst', tint: 0, seed: 1 }} />
-          {home && <p class="welcome-note">Free, with no account. What you do here stays in this browser. The code is <OutLink href={home}>open to everyone</OutLink>.</p>}
+          {home && <p class="welcome-note">Free, with no account. {store.state === 'nowhere' ? 'This browser keeps nothing, so what you do here is gone when you close it.' : 'What you do here stays in this browser.'} The code is <OutLink href={home}>open to everyone</OutLink>.</p>}
         </form>
       ) : step === 1 ? (
         <form key="s1" class="welcome-in" onSubmit={(e) => { e.preventDefault(); if (wrong) tryIt(true); else go(2); }}>

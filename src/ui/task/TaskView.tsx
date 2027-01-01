@@ -62,7 +62,11 @@ export function TaskView({ task, id, draftItem, onResult, onNext, nextLabel = 'N
       else foot.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
     } else if (can) submit();
   };
+  const root = useRef<HTMLElement>(null);
   useKeys((k, e) => {
+    // A question inside this one, "Same again, new numbers", answers for itself.
+    const mine = (e.target as Element | null)?.closest?.('.task');
+    if (mine && mine !== root.current) return;
     const busyEl = (e.target as Element | null)?.closest?.('button, a, summary, textarea, select') ?? document.activeElement?.closest?.('button, a, summary, textarea, select');
     if (verdict && onNext && k === 'Enter' && !busyEl) { onNext(); return true; }
     if (!verdict && can && !own) { if (askSure && !exam && '123'.includes(k) && task.kind !== 'number') { submit((+k - 1) as Sure); return true; } if (k === 'Enter' && !busyEl) { toLast(); return true; } }
@@ -83,7 +87,7 @@ export function TaskView({ task, id, draftItem, onResult, onNext, nextLabel = 'N
   }, [verdict]);
   const p = { value: response, onChange: change, verdict: exam ? null : verdict, onSubmit: () => submit(), onLast: toLast, seed };
   return (
-    <article class={`task task-${task.kind}${verdict ? ' task-done' : ''}`}>
+    <article ref={root} class={`task task-${task.kind}${verdict ? ' task-done' : ''}`}>
       {!quietPrompt && <div class="task-prompt" role="heading" aria-level={2} id={`p-${seed}`} tabIndex={-1}><Rich text={task.prompt} /></div>}
       {task.show && <div class="task-show"><Blocks of={task.show} /></div>}
       <div class="task-answer"><Area task={task} {...p} /></div>

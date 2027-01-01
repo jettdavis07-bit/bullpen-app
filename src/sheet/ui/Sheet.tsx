@@ -14,6 +14,7 @@ import { a1, hintAt, labelOf, nameTrouble, sameRef, type Book, type Hint, type R
 import { Icon } from '~/ui/Icon';
 import { useEvent, useSize, useTouch } from '~/ui/hooks';
 import { PenNote } from '~/ui/Pen';
+import { Rich } from '~/ui/Rich';
 import { run, type CommandId } from './commands';
 import { Foot } from './Foot';
 import { GridView } from './GridView';
@@ -181,18 +182,18 @@ export function Sheet({ book, label, marks = NO_MARKS, wanted = NO_CELLS, still 
 
   const t = s.typing, at = t?.at ?? s.at, offered = s.offered, hint = t && t.from === t.to && isFormula(t.text) ? hintAt(t.text, t.from) : null, typed = book.typed(at), mark = t ? undefined : marks.find((m) => sameRef(m.at, s.at));
   const shownAs = !t && s.block.span === 'cells' ? (book.view({ sheet: s.sheet, top: at.row, bottom: at.row, left: at.col, right: at.col })[0]?.text ?? '') : '', tight = /^#+$/.test(shownAs), note = t ? undefined : book.layout(s.sheet).notes?.[a1(s.at)];
-  const live = t ? '' : spoken(book, s.at, { wanted: wanted.some((w) => sameRef(w, s.at)), mark: mark?.say }), [heard, hear] = useState('');
+  const live = t && t.text !== t.was ? '' : spoken(book, s.at, { wanted: wanted.some((w) => sameRef(w, s.at)), mark: mark?.say }), [heard, hear] = useState('');
   // Holding an arrow key down should not read out every cell on the way.
   useEffect(() => { if (!live) return; const id = setTimeout(() => hear(live), 160); return () => clearTimeout(id); }, [live]);
 
   const under = t?.trouble ? <Trouble s={s} focus={focus} /> : offered ? <Offers s={s} focus={focus} /> : hint ? <Args hint={hint} /> : null;
-  const pen = mark && (mark.look === 'carried' ? <p class="soft small">{mark.say}</p> : <PenNote text={mark.say} color={mark.look === 'right' ? 'green' : 'red'} />);
+  const pen = mark && (mark.look === 'carried' ? <p class="soft small"><Rich text={mark.say} line /></p> : <PenNote text={mark.say} color={mark.look === 'right' ? 'green' : 'red'} />);
   const word = s.ribbon || s.ask ? null : s.say ? <p role="alert">{s.say}</p>
     : tight && !still ? <p>The column is too narrow for this number. <button type="button" class="link" onMouseDown={keep} onClick={() => give('fit-column')}>Fit the column</button></p>
     : note ? <p>{note}</p> : null;
   const refs = colored(book, t?.text ?? '', at.sheet);
   // On a phone the first column is cut off, and two rows can look the same. An empty cell says there what it is for.
-  const name = narrow && !t && !typed && !/^cell /.test(labelOf(book, at)) ? labelOf(book, at) : '';
+  const name = narrow && !t?.text && !typed && !/^cell /.test(labelOf(book, at)) ? labelOf(book, at) : '';
 
   const [keyboard, setKeyboard] = useState<'text' | 'decimal'>('text'), hold = useRef<HTMLDivElement>(null), [strip, setStrip] = useState(0), lift = useKeyboard(touch && !!t);
   useLayoutEffect(() => { setStrip(hold.current?.offsetHeight ?? 0); });

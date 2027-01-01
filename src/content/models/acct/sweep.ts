@@ -82,9 +82,9 @@ export const models: ModelTask[] = [{
         after: `In one year ${$('loan', 2026)} has become ${$('loan', 2027)}. The first column is done, and that was all the thinking there is.`,
       },
       {
-        say: 'Now copy it across. Select the five loan cells you built in 2027 together with the three columns to their right, and press Ctrl+R (on a phone, open the menu and tap Copy right from the first column). Do the same for interest. If your dollar signs are in the right places, three more years appear at once.',
+        say: 'Now copy it across. Select the five loan cells you built in 2027 together with the three columns to their right, and press Ctrl+R (on a phone, drag the round handle to the end, then open the menu and tap Copy right from the first column). Do the same for interest. If your dollar signs are in the right places, three more years appear at once.',
         fill: [2028, 2029, 2030].flatMap((y) => ['interest', 'open', 'required', 'spare', 'swept', 'loan'].map((key) => [key, y] as const)),
-        hints: ['Click the first cell, hold Shift and press the arrows until the block is selected. Ctrl+R fills it from its left column (on a phone, open the menu and tap Copy right from the first column).', 'If a number looks odd, look at what its formula points at. The rate, the required payment, the share and the minimum must not have moved to the right.'],
+        hints: ['Click the first cell, hold Shift and press the arrows until the block is selected. Ctrl+R fills it from its left column (on a phone, drag the round handle to the end, then open the menu and tap Copy right from the first column).', 'If a number looks odd, look at what its formula points at. The rate, the required payment, the share and the minimum must not have moved to the right.'],
         after: `Interest falls to ${$('interest', 2030).replace('-', '')} by 2030, and nobody changed the rate. ${all ? 'Every spare dollar went to the lenders.' : `The part of the spare cash that is not swept stays in the company, which ends with ${$('cash', 2030)}. Each year this page takes the lenders’ share of all the spare cash in the account, so what was kept is counted again a year later. Most contracts take a share of one year’s cash flow only.`}`,
       },
       {

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { catalog, me, mindSource } from '~/core/app';
 import { many, uncap } from '~/core/fmt';
 import { readiness, topicStrength } from '~/core/mastery';
-import { nextSkill } from '~/core/planner';
+import { canPractice, nextSkill } from '~/core/planner';
 import { go } from '~/core/router';
 import { ALL_SKILLS, skill, slug, TOPICS, type SkillId, type Topic } from '~/core/skills';
 import { Button, Switch } from '~/ui/controls';
@@ -15,7 +15,7 @@ import { Cells, StandingWord } from './Standing';
 export function Practice() {
   const mind = useSource(mindSource), settings = useSource(me), [query, find] = useState(''), q = query.trim().toLowerCase();
   const counts = useMemo(() => { const by = new Map<SkillId, number>(); for (const c of catalog()) by.set(c.skills[0], (by.get(c.skills[0]) ?? 0) + 1); return by; }, []);
-  const r = readiness(mind, settings.also), best = (r.known ? r.gains.find((g) => counts.get(g.id))?.id : undefined) ?? nextSkill(mind, settings.also);
+  const r = readiness(mind, settings.also), best = (r.known ? r.gains.find((g) => counts.get(g.id) && canPractice(mind, g.id))?.id : undefined) ?? nextSkill(mind, settings.also);
   useTitle('Practice');
   const matches = (t: Topic) => ALL_SKILLS.filter((s) => s.topic === t.id && counts.get(s.id) && (!q || `${s.name} ${s.can} ${t.name}`.toLowerCase().includes(q)));
   const shown = TOPICS.map((t) => ({ t, skills: matches(t) })).filter((x) => x.skills.length);

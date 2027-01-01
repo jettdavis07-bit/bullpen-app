@@ -67,14 +67,14 @@ function One({ m, again }: { m: Job; again(): void }) {
       </header>
       <div class="model-body">
         <div class="model-sheet key-sheet">
-          <Sheet book={book} state={s} label={m.title} control={control} still={!!over || reading} />
+          <Sheet book={book} state={s} label={m.title} control={control} still={!!over || reading} describedBy={over ? undefined : 'key-say'} />
           <div class="key-shield" aria-hidden="true" onMouseDown={shield} onTouchStart={shield} />
           {mouse && !over && <p class="key-mouse" role="status">The mouse is off in here. The arrow keys move you.</p>}
         </div>
         <aside class="model-side" aria-label="What to do">
           <section class="stack key-goal">
             <p class="dim small">{chapter.name}</p>
-            <div class="key-say"><Rich text={text(m.say)} /></div>
+            <div class="key-say" id="key-say"><Rich text={text(m.say)} /></div>
           </section>
           {over ? (
             <section class="stack key-over">

@@ -293,7 +293,9 @@ describe('what it says', () => {
   });
   it('and a deal for the assets', () => {
     // 100 of goodwill. The tax return takes 400 / 15 a year and the books 15: 175 ahead after 15 years, then the books catch up by 75
-    expect(later({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 20 } })).toBe(`${writes} there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.`);
+    expect(later({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 20 } })).toBe(`It spreads goodwill and intangibles over 15 years. The books keep the goodwill and take 20 years over the rest, so there is a deferred tax liability, $43.75m at its largest in year 15 and $25m by year 20.`);
+    // The write-down of 10 cancels the goodwill of 10 on the tax return, and the books still take it in year 1
+    expect(later({ price: 0, bookEquity: 0, oldGoodwill: 20, kind: 'asset', writeUps: { ppe: 20, intangibles: -10, years: 1 } })).toBe('It spreads goodwill and the lower value of the intangibles over 15 years. The books keep the goodwill and take 1 year over the rest, so there is a deferred tax liability, $2.5m by year 15.');
     // The books take 60 a year for 5 years: 300 against 133.3 is 166.7 behind. In year 12 the tax return has taken 320
     expect(later({ price: 500, bookEquity: 100, kind: 'asset', writeUps: { intangibles: 300, years: 5 } })).toBe('At first the books write off more than the tax return, so there is a deferred tax asset, $41.7m at its largest in year 5. But the tax return also writes goodwill off, over 15 years, and the books keep it. So from year 12 there is a deferred tax liability, $25m by year 15.');
     // Equipment goes at once for tax, a list of customers in five years in the books, and 20 of goodwill: 51.3 ahead, 143.3 behind, and 20 ahead at the end

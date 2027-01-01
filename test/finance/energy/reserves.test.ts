@@ -155,4 +155,10 @@ describe('words', () => {
   it('inputs that make no sense get a sentence', () => {
     for (const f of [() => R.secPrice([70]), () => R.pvTen([]), () => R.rollForward({ opening: 10, produced: 20, drilled: 0 }), () => R.reserveLife({ reserves: 0, production: 1 }), () => R.haircut([]), () => R.recycleRatio({ netback: 1, finding: 0 })]) expect(complaint(f)).not.toBe('');
   });
+  it('says what was bought only when something was', () => {
+    const why = (o: Partial<R.RollInput>) => { const s = R.rollForward({ opening: 300, produced: 20, drilled: 10, spent: 200, paid: 90, ...o }).steps.at(-1)!; return `${s.label}: ${String(s.say)}`; };
+    expect(why({})).toBe('With what it paid for wells: Add what it paid for wells. No barrels came with them.');
+    expect(why({ bought: 5 })).toBe('With the ones it bought: Add what it paid for wells, and the barrels that came with them.');
+    expect(why({ drilled: 0, bought: 10 })).toBe('Cost of each barrel it added: Drilling added no barrels, and the money is gone all the same. Divide all of it by the barrels it bought.');
+  });
 });

@@ -91,9 +91,9 @@ describe('a peer group', () => {
   it('works out the likely reason', () => {
     const others = ['Birch', 'Cedar', 'Dogwood', 'Elm'].map((n, i) => peer(n, 900 + 50 * i, 100, { metrics: { ebitda: 100, revenue: 500 }, growth: 0.05 }));
     const why = (p: Partial<Peer>, ev = 3000) => compsTable([peer('Alder', ev, 100, p), ...others], ['ebitda']).columns[0].notes[0].say;
-    expect(why({ metrics: { ebitda: 100, revenue: 2000 } })).toContain('Its EBITDA is 5% of revenue, and for the group that is 20%. Dividing by a smaller profit makes the multiple look big.');
-    expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: 0.3 })).toContain('Its revenue grows 30% a year and the group’s grows 5%, so investors pay more for each dollar.');
-    expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: -0.1 }, 300)).toContain('Its revenue shrinks 10% a year and the group’s grows 5%, so investors pay less for each dollar.');
+    expect(why({ metrics: { ebitda: 100, revenue: 2000 } })).toContain('Its EBITDA is 5% of revenue, and for the others that is 20%. Dividing by a smaller profit makes the multiple look big.');
+    expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: 0.3 })).toContain('Its revenue grows 30% a year and that of the others grows 5%, so investors pay more for each dollar.');
+    expect(why({ metrics: { ebitda: 100, revenue: 500 }, growth: -0.1 }, 300)).toContain('Its revenue shrinks 10% a year and that of the others grows 5%, so investors pay less for each dollar.');
     expect(why({ metrics: { ebitda: 100, revenue: 200 } }, 300)).toContain('If this was an unusually good year, that alone makes the multiple look low.');
     expect(why({}, 300)).toContain('Look for a reason, such as a lawsuit');
   });
@@ -105,38 +105,38 @@ describe('a peer group', () => {
       return notes[0].say;
     };
     // 40 on 100 of book equity is 40%, and 40 on 400 is 10%.
-    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000, netIncome: 40 }, { bookEquity: 400, revenue: 2000, netIncome: 40 })).toContain('It makes 40% a year on its book equity, and the group makes 10%, so investors pay more for each dollar of it.');
-    expect(why('tangibleBook', 300, { tangibleBook: 400, netIncome: 8 }, { tangibleBook: 400, netIncome: 40 })).toContain('It makes 2% a year on its tangible book value, and the group makes 10%, so investors pay less for each dollar of it.');
-    expect(why('investedCapital', 3000, { investedCapital: 500, ebit: 150 }, { investedCapital: 500, ebit: 50 })).toContain('It makes 30% a year on its invested capital, before tax, and the group makes 10%, so investors pay more for each dollar of it.');
-    expect(why('revenue', 3000, { revenue: 1000, ebitda: 400 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 40% of its revenue as EBITDA, and the group keeps 10%, so investors pay more for each dollar of it.');
-    expect(why('revenue', 300, { revenue: 1000, ebitda: 20 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 2% of its revenue as EBITDA, and the group keeps 10%, so investors pay less for each dollar of it.');
+    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000, netIncome: 40 }, { bookEquity: 400, revenue: 2000, netIncome: 40 })).toContain('It makes 40% a year on its book equity, and the others make 10%, so investors pay more for each dollar of it.');
+    expect(why('tangibleBook', 300, { tangibleBook: 400, netIncome: 8 }, { tangibleBook: 400, netIncome: 40 })).toContain('It makes 2% a year on its tangible book value, and the others make 10%, so investors pay less for each dollar of it.');
+    expect(why('investedCapital', 3000, { investedCapital: 500, ebit: 150 }, { investedCapital: 500, ebit: 50 })).toContain('It makes 30% a year on its invested capital, before tax, and the others make 10%, so investors pay more for each dollar of it.');
+    expect(why('revenue', 3000, { revenue: 1000, ebitda: 400 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 40% of its revenue as EBITDA, and the others keep 10%, so investors pay more for each dollar of it.');
+    expect(why('revenue', 300, { revenue: 1000, ebitda: 20 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps 2% of its revenue as EBITDA, and the others keep 10%, so investors pay less for each dollar of it.');
     // With no profit to go by, the size of the books against revenue. Books are not a year’s profit, so nothing is said about one.
-    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 5% of revenue, and for the group that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.');
+    expect(why('bookEquity', 3000, { bookEquity: 100, revenue: 2000 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 5% of revenue, and for the others that is 20%. Buybacks, old write-offs or a business that needs few assets can leave a small number like that, and dividing by it makes the multiple look big.');
     expect(why('investedCapital', 3000, { investedCapital: 100, revenue: 2000 }, { investedCapital: 400, revenue: 2000 })).toContain('Old write-offs or a business that needs few assets can leave a small number like that');
-    expect(why('bookEquity', 300, { bookEquity: 400, revenue: 500 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 80% of revenue, and for the group that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.');
+    expect(why('bookEquity', 300, { bookEquity: 400, revenue: 500 }, { bookEquity: 400, revenue: 2000 })).toContain('Its book equity is 80% of revenue, and for the others that is 20%. That much money behind each dollar of sales tends to earn less, so investors pay less for each dollar of it.');
     // With nothing to go by at all.
     expect(why('bookEquity', 3000, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a takeover offer in the share price or a brand that the books leave out.');
     expect(why('bookEquity', 300, { bookEquity: 400 }, { bookEquity: 400 })).toContain('Look for a reason, such as a lawsuit hanging over it or assets that are worth less than the books say.');
     expect(why('revenue', 3000, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a takeover offer in the share price or much better margins.');
     expect(why('revenue', 300, { revenue: 1000 }, { revenue: 1000 })).toContain('Look for a reason, such as a lawsuit hanging over it or much thinner margins.');
     // The table knows the margins, or the return, and they are the same. Then those are not worth looking for.
-    expect(why('revenue', 3000, { revenue: 1000, ebitda: 100 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps about as much of its revenue as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.');
-    expect(why('netIncome', 300, { revenue: 1000, netIncome: 90 }, { revenue: 1000, netIncome: 100 })).toContain('It keeps about as much of its revenue as the group does, so look for another reason, such as a lawsuit hanging over it or slower growth.');
-    expect(why('bookEquity', 3000, { bookEquity: 400, netIncome: 40 }, { bookEquity: 400, netIncome: 40 })).toContain('It earns about as much on its book equity as the group does, so look for another reason, such as a takeover offer in the share price or faster growth.');
+    expect(why('revenue', 3000, { revenue: 1000, ebitda: 100 }, { revenue: 1000, ebitda: 100 })).toContain('It keeps about as much of its revenue as the others do, so look for another reason, such as a takeover offer in the share price or faster growth.');
+    expect(why('netIncome', 300, { revenue: 1000, netIncome: 90 }, { revenue: 1000, netIncome: 100 })).toContain('It keeps about as much of its revenue as the others do, so look for another reason, such as a lawsuit hanging over it or slower growth.');
+    expect(why('bookEquity', 3000, { bookEquity: 400, netIncome: 40 }, { bookEquity: 400, netIncome: 40 })).toContain('It earns about as much on its book equity as the others do, so look for another reason, such as a takeover offer in the share price or faster growth.');
     // 7% against 10% points the right way and is far from enough.
-    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 70 }, { revenue: 1000, netIncome: 100 })).toContain('Its net income is 7% of revenue, and for the group that is 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
+    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 70 }, { revenue: 1000, netIncome: 100 })).toContain('Its net income is 7% of revenue, and for the others that is 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
     // 15% on the books against 10% is half as much again, and the multiple is 30x against 2.4x: 1.5 is a small part of 12.3.
-    expect(why('bookEquity', 3000, { bookEquity: 100, netIncome: 15 }, { bookEquity: 400, netIncome: 40 })).toContain('It makes 15% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
-    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 10 }, { revenue: 1000, netIncome: 20 })).toContain('Its net income is 1% of revenue, and for the group that is 2%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
+    expect(why('bookEquity', 3000, { bookEquity: 100, netIncome: 15 }, { bookEquity: 400, netIncome: 40 })).toContain('It makes 15% a year on its book equity, and the others make 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
+    expect(why('netIncome', 3000, { revenue: 1000, netIncome: 10 }, { revenue: 1000, netIncome: 20 })).toContain('Its net income is 1% of revenue, and for the others that is 2%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.');
   });
   it('compares only with the peers that have the multiple, and gives the reason that explains the most', () => {
     // Price to book of 2x, 1.8x, 2x and 20x. D has no value, so its 30% on the books is not in the group’s middle, which is 10%.
     const book = (name: string, equity: number | undefined, bookEquity: number, netIncome: number, revenue = 500): Peer => ({ name, equity, metrics: { bookEquity, netIncome, revenue } });
     const c = compsTable([book('A', 800, 400, 40), book('B', 900, 500, 45), book('C', 200, 100, 20), book('D', undefined, 100, 30), book('E', 4000, 200, 40)], ['bookEquity']).columns[0];
-    expect(c.notes.map((n) => n.say)).toEqual(['There is no figure for the equity value of D.', 'E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the group makes 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.']);
+    expect(c.notes.map((n) => n.say)).toEqual(['There is no figure for the equity value of D.', 'E trades at 20x, and the middle half of the group runs from 1.95x to 6.5x. It makes 20% a year on its book equity, and the others make 10%. That explains only part of the gap, so look for more, such as a takeover offer in the share price or faster growth.']);
     // The return is 1.5 times the group’s, and the books are a tenth of theirs against sales. The second explains 10 of the 15.
     const two = compsTable([book('A', 800, 400, 40, 400), book('B', 800, 400, 40, 400), book('C', 800, 400, 40, 400), book('D', 800, 400, 40, 400), book('E', 3000, 100, 15, 1000)], ['bookEquity']).columns[0];
-    expect(two.notes[0].say).toContain('Its book equity is 10% of revenue, and for the group that is 100%. Buybacks, old write-offs');
+    expect(two.notes[0].say).toContain('Its book equity is 10% of revenue, and for the others that is 100%. Buybacks, old write-offs');
   });
   it('speaks of past deals as deals', () => {
     const deal = (name: string, ev: number, ebitda: number, more: Partial<Peer> = {}) => peer(name, ev, ebitda, more), four = [deal('Alder', 400, 50), deal('Birch', 600, 80), deal('Cedar', 1000, 200)], of = (...ds: Peer[]) => precedents(ds, ['ebitda']).comps.columns[0];

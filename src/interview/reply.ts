@@ -29,12 +29,18 @@ export interface Asked {
   figures?: Checked[];
   /** May they ask something more about this question? */
   more: boolean;
+  /** They have been doubted once in this interview already. */
+  doubted?: boolean;
   /** What the person has told us about themselves, and what they said when asked. Theirs, so it goes in as material. */
   about?: string;
   opening?: string;
   /** The story or pitch they had written down for this. */
   prepared?: string;
 }
+
+/** A doubt after a right answer. It is said once in an interview, and the answer to it is marked for whether they stay with theirs. */
+export const DOUBT = /\bare you sure\?|\bbook answer\b/i;
+export const doubt = (xs: readonly Line[]): boolean => xs.some((l) => l.by === 'them' && DOUBT.test(l.text));
 
 /** The question as it goes into a prompt. The name of a real firm is the person's own typing, so it goes in as material. */
 export const askedAs = (item: Item): string => (item.firm ? `Why do you want to work at the firm named in <firm>?\n${quoted('firm', item.firm, 60)}` : item.ask);
@@ -72,7 +78,7 @@ ${data(points, false, 'their question')}`;
   const check = a.figures?.length ? `\nOur own check of their numbers: ${a.figures.map((f, i) => { const want = item.figures?.[i]; return `${want?.label ?? 'the answer'} is ${want?.shown ?? 'known'}. ${f.right ? 'They got it right.' : f.got ? `They said ${f.got}, which is wrong.${f.note ? ` ${f.note}` : ''}` : 'They did not give it.'}`; }).join(' ')} Trust this check.` : '';
   const list = item.follow.filter((f) => !a.before.some((l) => l.by === 'them' && l.text.includes(f.ask)));
   const follow = a.more
-    ? `You may end with one short follow-up question if it is worth asking. ${list.length ? `Good ones:\n${list.map((f, i) => `${i + 1}. ${f.ask} (answer: ${f.answer})`).join('\n')}\nOr ask` : 'Ask'} about something they really just said. If the answer was clearly beyond them, do not ask anything.${a.who !== 'theo' && a.item.slot === 'tech' ? ' If it was complete and right, you may once push back ("Are you sure?" or "That is the book answer. What do you think?") and mark whether they hold it.' : ' If the answer was complete, do not ask anything.'}`
+    ? `You may end with one short follow-up question if it is worth asking. ${list.length ? `Good ones:\n${list.map((f, i) => `${i + 1}. ${f.ask} (answer: ${f.answer})`).join('\n')}\nOr ask` : 'Ask'} about something they really just said. If the answer was clearly beyond them, do not ask anything.${a.who !== 'theo' && a.item.slot === 'tech' && !a.doubted && !doubt(a.before) ? ' If it was complete and right, you may push back with a doubt instead ("Are you sure?" or "That is the book answer. What do you think?").' : ' If the answer was complete, do not ask anything.'}`
     : 'Do not ask a question this time.';
   return `${head}
 
@@ -80,7 +86,7 @@ You asked: ${askedAs(item)}
 ${extra ? `\n${extra}\n` : ''}
 What a good answer covers:
 ${points}
-A strong answer, for your eyes only: ${item.good}${check}${notes ? `\n${notes}\nThose are notes they wrote before today for this kind of question. If they left out the best part, that is worth saying in "fix".` : ''}
+A strong answer, for your eyes only: ${item.good}${check}${doubt(a.before.filter((l) => l.by === 'them').slice(-1)) ? '\nTheir answer before this one was right, and your last question was a doubt to see whether they stay with it. Mark this answer for that alone: 8 to 10 if they stay with it, more when they say how they know, and 3 or less if they take a right answer back.' : ''}${notes ? `\n${notes}\nThose are notes they wrote before today for this kind of question. If they left out the best part, that is worth saying in "fix".` : ''}
 
 ${said}
 

@@ -129,7 +129,7 @@ describe('who gets paid first', () => {
     figures('founder.terms-01', '$10m 25% 1 $30m $8m $60m $25m', {
       short: [$(plain1x(30)), $(30 - plain1x(30)), $(0.25 * 30), $(10 / 0.25)],
       full: [8, 30, 40, 60].flatMap((s) => [cell(Math.min(10, s)), cell(0.25 * s), cell(plain1x(s))]).concat([30, 40, 60].map((s) => cell(s - plain1x(s)))),
-      trap: [$(takes(30, 0.25, { in: 10, shares: true }))], follow: ['1%', usd(0.01 * 20e6), usd(0.01 * 30e6), $(10 + 30)],
+      trap: [$(takes(30, 0.25, { in: 10, shares: true }))], follow: ['1%', usd(0.01 * 20e6), 'Common is 75%', usd(0.01 * 0.75 * 30e6), $(10 + 30)],
       options: [$(10), $(20), $(7.5), $(22.5), $(15), $(17.5), $(12.5)], points: [$(40)],
     });
     expect(8 - plain1x(8)).toBe(0);

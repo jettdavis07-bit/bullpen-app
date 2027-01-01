@@ -10,7 +10,7 @@ import { toast } from '~/ui/dialogs';
 import { useSource, useTick, useTitle } from '~/ui/hooks';
 import { Icon } from '~/ui/Icon';
 import { questionsFor, whoFrom, whoIs, WHO } from './ask';
-import { datesOf, firm, isOver, mergeDayTalks, removeTalk, savePerson, saveTalk, span, type Firm, type Person, type Talk } from './data';
+import { datesOf, firm, isOver, savePerson, saveTalk, span, type Firm, type Person, type Talk } from './data';
 import { editDate, editPerson } from './forms';
 import { blanks, thanks, WAYS } from './note';
 import { dateName, firstName, whenWords } from './order';
@@ -24,22 +24,15 @@ export function PersonPage() {
   return p ? <One key={p.id} f={f} p={p} /> : <div class="page narrow stack"><Back to={`firm-${f.id}`}>{f.name}</Back><h1>This person is not on your list</h1></div>;
 }
 
-/** The conversation being written down now: today's, or a new one as soon as there is something to keep. */
-const FRESH = (person: string): Omit<Talk, 'id'> => ({ person, day: today(), notes: '', asked: [], thanked: '' });
-
 function One({ f, p }: { f: Firm; p: Person }) {
-  const day = today(), mine = f.talks.filter((t) => t.person === p.id), same = mine.filter((t) => t.day === day), current = mergeDayTalks(same)[0], earlier = mergeDayTalks(mine.filter((t) => t.day !== day && (t.notes.trim() || t.asked.length))), [turn, swap] = useState(0), [, redraw] = useState(0);
+  const mine = f.talks.filter((t) => t.person === p.id), current = mine.find((t) => t.day === today()), earlier = mine.filter((t) => t !== current && (t.notes.trim() || t.asked.length)), [turn, swap] = useState(0), [, redraw] = useState(0);
   useTick(30_000, true, () => redraw((n) => n + 1));
-  // Every save starts from what is stored right now (merging any split same-day talks), so a tick and a note from different devices stay in one conversation.
-  const started = useRef('');
-  const storedAll = () => { const all = (firm(f.id) ?? f).talks.filter((t) => t.person === p.id && t.day === day); if (!all.length && started.current) { const hit = (firm(f.id) ?? f).talks.find((t) => t.id === started.current); return hit ? [hit] : []; } return all; };
-  const stored = () => mergeDayTalks(storedAll())[0];
-  const save = (x: Partial<Talk>) => {
-    const all = storedAll(), { id, ...was } = mergeDayTalks(all)[0] ?? { ...FRESH(p.id), id: '' };
-    const keepId = id || started.current || undefined;
-    started.current = saveTalk(f.id, { ...was, ...x }, keepId);
-    for (const dup of all) if (dup.id !== started.current) removeTalk(f.id, dup.id);
-  };
+  // A tick starts from what is stored right now, so that two in the same moment both stay.
+  const stored = () => (firm(f.id) ?? f).talks.find((t) => t.person === p.id && t.day === today());
+  const save = (x: Partial<Talk>) => saveTalk(f.id, { person: p.id, day: today(), ...x });
+  // Notes that came from another device while they were typing are not in the box yet: what was in the box gives way to what is in it now, and the rest stays.
+  const box = useRef<string | null>(null);
+  const note = (text: string) => { const was = box.current ?? '', all = stored()?.notes ?? ''; box.current = null; save({ notes: all === was ? text : was && all.includes(was) ? all.replace(was, () => text) : [all, text].filter(Boolean).join('\n') }); };
   const tick = (q: string, on: boolean) => { const had = (stored()?.asked ?? []).filter((x) => x !== q); save({ asked: on ? [...had, q] : had }); };
   const call = datesOf(f).find((d) => d.people.includes(p.id) && !isOver(d)), soon = call?.time ? soonWords(span(call).from, now()) : '', asked = current?.asked ?? [], before = new Set(earlier.flatMap((t) => t.asked));
   const qs = [...new Set([...asked, ...questionsFor({ who: [whoIs(p)], alum: p.alum, kind: f.kind, meeting: 'call', seed: `${p.id}${turn}`, skip: before }).map((q) => q.ask)])].slice(0, Math.max(5, asked.length)), known = p.role || (p.who && WHO.find((w) => w.id === p.who)!.name), last = current?.notes.trim() || current?.asked.length ? current : earlier[0];
@@ -57,7 +50,7 @@ function One({ f, p }: { f: Firm; p: Person }) {
         <div class="ask-list">{qs.map((q) => <Check key={q} checked={asked.includes(q)} onChange={(on) => tick(q, on)}>{q}</Check>)}</div>
       </Part>
       <Part title="What they say">
-        <AutoArea label="Notes" hideLabel rows={5} max={12_000} saved={current?.notes ?? ''} placeholder="A few words are enough. A name, a deal, a piece of advice." save={(notes) => { if (notes.trim() || current) save({ notes: notes.trimEnd() }); }} note="Saved as you type. Only you can see this, and it is never part of a web search." />
+        <AutoArea label="Notes" hideLabel rows={5} max={12_000} saved={current?.notes ?? ''} placeholder="A few words are enough. A name, a deal, a piece of advice." onValue={() => { box.current ??= current?.notes ?? ''; }} save={(notes) => { if (notes.trim() || current) note(notes.trimEnd()); }} note="Saved as you type. Only you can see this, and it is never part of a web search." />
       </Part>
       <Thanks f={f} p={p} talk={last} save={save} />
       <Part title="Next time">

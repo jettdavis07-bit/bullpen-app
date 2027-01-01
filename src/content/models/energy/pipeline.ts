@@ -100,7 +100,7 @@ export const models: ModelTask[] = [{
       {
         say: 'Fill 2027 to the right through 2031, and watch the coverage line.',
         fill: YEARS.slice(1).flatMap((y) => ['interest', 'free', 'per_unit', 'paid', 'coverage', 'kept', 'debt', 'leverage'].map((k) => [k, y] as const)),
-        hints: ['Select the block for 2027 and drag it right, or use Ctrl+R (on a phone, open the menu and tap Copy right from the first column). The rate, the units and the raise need $ signs.'],
+        hints: ['Select the block for 2027 and drag it right, or use Ctrl+R (on a phone, drag the round handle to the end, then open the menu and tap Copy right from the first column). The rate, the units and the raise need $ signs.'],
         after: `Coverage goes from ${x('coverage', 2027, 2)} to ${x('coverage', 2030, 2)} in 2030 and ${x('coverage', 2031, 2)} in 2031. In that last year the company pays out ${$('paid', 2031)} and brings in ${$('free', 2031)}. The difference is borrowed.`,
       },
       {

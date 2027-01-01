@@ -19,7 +19,7 @@ const LOST = /\b(i (really |honestly |actually )?(do not|don.?t|dont) (know|reme
 /** Nothing, or "I do not know" with nothing after it. Someone who says it and then works it out has answered. */
 export function nothingSaid(said: string): boolean {
   const n = countWords(said);
-  return n === 0 || (n <= 14 && LOST.test(said) && numbersIn(said).length === 0) || (n <= 2 && /^(no|nope|um+|uh+|er+|hmm+|what|sorry|yes|okay|ok)\b/i.test(said.trim()));
+  return n === 0 || (n <= 14 && LOST.test(said) && numbersIn(said).length === 0) || (n <= 2 && /^(no|nope|um+|uh+|er+|hmm+|what|sorry|okay|ok)\b/i.test(said.trim()));
 }
 
 // ------------------------------------------------------------------------------------------------ talking to the marker
