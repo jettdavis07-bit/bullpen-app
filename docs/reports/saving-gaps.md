@@ -17,7 +17,7 @@ H1 is done and in `main`. Trying it with a second device showed two ways in whic
 
 - Before the repair, 6 of the new tests failed on `main`, each in the way described above. Two more were written later and failed first as well: a clock that is days ahead, and the copy that is added back.
 - The neighbors were tried as well: a deal or a model that is only left open offline takes nothing back, which was so before. An answer or a formula that somebody really put in offline is kept and sent, and when it gives way to a later one the open page says so.
-- RESULTS
+- All 10,989 tests pass and 2 are skipped, `npm run check` is clean and the app builds. Each part of the repair was taken out once, and a test failed every time.
 
 ## What had to be decided, and what is left
 
