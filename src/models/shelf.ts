@@ -12,6 +12,8 @@ export interface Kept {
   seed: number;
   /** A mark of the finished model it was made from. When that has changed since, the work no longer fits it. */
   print: string;
+  /** When it was begun with these numbers. A sheet from before that belongs to other ones. Work from older versions of the app does not say. */
+  from?: number;
   /** Last touched. */
   at: number;
   ms: number;

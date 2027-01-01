@@ -46,7 +46,7 @@ function Sitting({ start, bank, revision }: { start: Tape; bank: Bank; revision:
   useEffect(() => {
     unhush();
     // Nothing is said into an open microphone: it would end up in the answer.
-    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape) => { if (!over.current && revision.current()) { live.set({ tape }); revision.wrote(); } }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
+    const pool = gather(start.plan, aFew(fair(bank), start.plan.seed)), r = openRoom(start, who === 'theo' ? withHints(pool) : pool, bank.drills, { name: me.get().name, about: aboutThem(), prepared: preparedFor, save: (tape, itself) => { if (!over.current && revision.current()) { if (itself) live.drift({ tape }); else live.set({ tape }); revision.wrote(); } }, say: (words) => { if (speaks() && ear.get().state === 'idle') void sayNext([{ who, words }]); } });
     if (carryOn.pressed) r.resume();
     carryOn.pressed = false;
     open(r);

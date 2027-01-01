@@ -25,6 +25,8 @@ const GUESS = 1000;
 const beats = (a: Cell, b: Cell): boolean => a[0] > b[0] || (a[0] === b[0] && a !== b && JSON.stringify(a[1]) > JSON.stringify(b[1]));
 const isCell = (c: unknown): c is Cell => Array.isArray(c) && c.length === 2 && typeof c[0] === 'number';
 const isBag = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+/** What changes by itself is newer than what it came from by this much, in milliseconds: less than anything somebody does, and still exact in a number of this size. */
+const HAIR = 1 / 1024;
 /** From before the last "start over"? */
 const old = (at: number, since: number): boolean => at < since && at >= GUESS;
 /** Merges `more` into `base`. Returns `base` itself when nothing in `more` is newer. `since` drops cells from before "start over". */
@@ -252,14 +254,15 @@ export class Store {
   /**
    * Writes some cells. Each is newer than the one it replaces and than the last "start over", even when one of those was written while the
    * clock of a computer was days ahead. A `guess` is written before anybody knows what the account holds, and gives way to anything that is there.
+   * What changed by `itself`, like a clock that runs, stays as old as what it came from, so it gives way to whatever somebody did since.
    */
-  write(name: string, patch: Record<string, Json | undefined>, guess = false): void {
-    const at = guess ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since), have = this.cells(name), next: Record<string, Cell> = { ...have };
+  write(name: string, patch: Record<string, Json | undefined>, how: 'edit' | 'guess' | 'itself' = 'edit'): void {
+    const at = how === 'guess' ? 1 : Math.max(this.tick(), name === CONTROL ? 0 : this.since), have = this.cells(name), next: Record<string, Cell> = { ...have };
     let any = false;
     for (const k in patch) {
       const v = patch[k] ?? null, was = have[k];
       if (was ? same(was[1], v) : v === null) continue;
-      next[k] = [was ? Math.max(at, was[0] + 1) : at, v]; any = true;
+      next[k] = [!was ? at : how === 'itself' ? was[0] + HAIR : Math.max(at, was[0] + 1), v]; any = true;
     }
     if (!any) return;
     this.docs.set(name, next);
@@ -576,10 +579,9 @@ export class Store {
       const b = f.big![key], value = b?.value;
       if (value == null || !DRAWERS.some((d) => key.startsWith(`${d}/`) && key.length > d.length + 1)) continue;
       const mine = await this.bigGet(key).catch(() => undefined);
-      if (mine === undefined) {
-        // Nobody can say what the account holds, so this one keeps its age, and the account decides.
-        await this.bigPut(key, value, how === 'add' && typeof b.at === 'number' ? b.at : undefined);
-      } else if (mine !== null && (how === 'add' || same(mine, value))) continue; else await this.bigPut(key, value);
+      if (mine != null && (how === 'add' || same(mine, value))) continue;
+      // One that is added keeps its age: the account may have a newer one that cannot be asked for now, and the sheet of a model that was started again since stays one from before.
+      await this.bigPut(key, value, how === 'add' && typeof b.at === 'number' ? b.at : undefined);
       undo.push(() => (mine == null ? this.bigDelete(key) : this.bigPut(key, mine)));
       changed++;
     }
@@ -605,16 +607,16 @@ export class Store {
       if (this.db) end();
     });
   }
-  /** The newest version, wherever it is. Null when there is none. Fails when only the account could say, and it cannot be asked. */
-  async bigGet(key: string): Promise<Json | null> {
-    const { ns } = this, kept = this.unsent.get(key) ?? (await this.disk.bigGet(ns, key)), here = kept && !old(kept.at, this.since) ? kept : null;
-    if (here) this.bigAt.set(key, Math.max(here.at, this.bigAt.get(key) ?? 0));
+  /** The newest version, wherever it is. Null when there is none. Fails when only the account could say, and it cannot be asked. Whatever is older than `from` does not count, and what is put in next is newer than that, even when `from` comes from a computer whose clock is days ahead. */
+  async bigGet(key: string, from = 0): Promise<Json | null> {
+    const { ns } = this, first = Math.max(from, this.since), kept = this.unsent.get(key) ?? (await this.disk.bigGet(ns, key)), here = kept && !old(kept.at, first) ? kept : null;
+    if (here || from) this.bigAt.set(key, Math.max(here?.at ?? 0, from, this.bigAt.get(key) ?? 0));
     if (this.looking && !this.db) await this.arrival(here ? this.delay.late / 4 : this.delay.late);
     if (!this.account && !this.looking) return here?.value ?? null;
     try {
       if (!this.db) throw { code: 'unavailable' };
       const there = bigOf(await timed(this.db.doc(this.bigPath(key)).get(), here ? this.delay.limit / 4 : this.delay.limit));
-      if (there && !old(there.at, this.since) && there.at > (here?.at ?? -1) && there.at > (this.unsent.get(key)?.at ?? -1)) {
+      if (there && !old(there.at, first) && there.at > (here?.at ?? -1) && there.at > (this.unsent.get(key)?.at ?? -1)) {
         this.theirs(ns, key, there);
         return there.value;
       }
@@ -627,6 +629,8 @@ export class Store {
     this.bigAt.set(key, Math.max(b.at, this.bigAt.get(key) ?? 0));
     void this.disk.bigPut(ns, key, { ...b, sent: true });
   }
+  /** What is put in next is newer than this. 0 when this page has not seen it yet. */
+  bigTime(key: string): number { return this.bigAt.get(key) ?? 0; }
   /** Goes to the disk before anything else happens, because the page may be on its way out. */
   async bigPut(key: string, value: Json, at?: number): Promise<void> {
     const b: Big = { at: at == null ? Math.max(this.tick(), this.since, (this.bigAt.get(key) ?? 0) + 1) : Math.max(at, this.since), value, sent: false };
@@ -689,7 +693,7 @@ export function same(a: unknown, b: unknown): boolean {
 /** Anything a screen can watch. `use()` from src/ui/hooks redraws when it changes. */
 export interface Source<T> { get(): T; on(f: () => void): () => void }
 
-export interface Rec<T extends object> extends Source<T> { set(patch: Partial<T>): void; /** For before the account has answered: anything it holds wins. */ guess(patch: Partial<T>): void; /** Has this field ever been set? */ has(k: keyof T): boolean }
+export interface Rec<T extends object> extends Source<T> { set(patch: Partial<T>): void; /** For before the account has answered: anything it holds wins. */ guess(patch: Partial<T>): void; /** For what changed while nobody did anything: whatever somebody did elsewhere since wins. */ drift(patch: Partial<T>): void; /** Has this field ever been set? */ has(k: keyof T): boolean }
 export interface Shelf<T extends object> extends Source<ReadonlyMap<string, T>> {
   all(): (T & { id: string })[];
   one(id: string): T | undefined;
@@ -700,7 +704,7 @@ export interface Shelf<T extends object> extends Source<ReadonlyMap<string, T>> 
 }
 export interface Journal<T> extends Source<readonly Entry<T>[]> { add(x: T, at?: number): string; /** Takes one entry back. */ undo(id: string, day: Day): void; days(): Day[] }
 export interface Entry<T> { id: string; at: number; x: T }
-export interface Drawer<T> { get(id: string): Promise<T | null>; put(id: string, x: T): Promise<void>; remove(id: string): Promise<void> }
+export interface Drawer<T> { /** One that is older than `from` counts as none. */ get(id: string, from?: number): Promise<T | null>; /** What is put in next is newer than this. */ time(id: string): number; put(id: string, x: T): Promise<void>; remove(id: string): Promise<void> }
 
 export function kit(store: Store) {
   /** Caches what is built from a document's cells, so a redraw with nothing new costs nothing. */
@@ -708,7 +712,7 @@ export function kit(store: Store) {
 
   function record<T extends object>(name: string, defaults: T): Rec<T> {
     const get = derived(name, (c) => { const o = { ...defaults } as Record<string, unknown>; for (const k in c) if (c[k][1] !== null) o[k] = c[k][1]; return Object.freeze(o) as T; });
-    return { get, set: (p) => store.write(name, p as Record<string, Json>), guess: (p) => store.write(name, p as Record<string, Json>, true), on: (f) => store.on(name, f), has: (k) => !!store.cells(name)[k as string] };
+    return { get, set: (p) => store.write(name, p as Record<string, Json>), guess: (p) => store.write(name, p as Record<string, Json>, 'guess'), drift: (p) => store.write(name, p as Record<string, Json>, 'itself'), on: (f) => store.on(name, f), has: (k) => !!store.cells(name)[k as string] };
   }
 
   function shelf<T extends object>(name: string): Shelf<T> {
@@ -781,7 +785,7 @@ export function kit(store: Store) {
   }
 
   function drawer<T>(name: DrawerName): Drawer<T> {
-    return { get: (id) => store.bigGet(`${name}/${id}`) as Promise<T | null>, put: (id, x) => store.bigPut(`${name}/${id}`, x as Json), remove: (id) => store.bigDelete(`${name}/${id}`) };
+    return { get: (id, from) => store.bigGet(`${name}/${id}`, from) as Promise<T | null>, time: (id) => store.bigTime(`${name}/${id}`), put: (id, x) => store.bigPut(`${name}/${id}`, x as Json), remove: (id) => store.bigDelete(`${name}/${id}`) };
   }
   return { record, shelf, parts, journal, drawer };
 }

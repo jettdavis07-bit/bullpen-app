@@ -41,6 +41,20 @@ const say = async (room: Room, text: string, seconds = 40): Promise<Now> => { ro
 async function through(room: Room, text = LONG): Promise<Turn[]> { for (let n = 0; n < 60; n++) if ((await say(room, text)).phase === 'over') return room.get().tape.turns; throw new Error('it never ended'); }
 const words = (ts: Turn[]): string[] => ts.flatMap((t) => t.lines.map((l) => l.text));
 
+describe('what is saved', () => {
+  it('tells what somebody said from what happened by itself, so that an empty chair never wins over an answer', async () => {
+    const how: string[] = [], { room, last } = sit(plan({ who: 'theo' }), undefined, { save: (_, itself) => how.push(itself ? 'itself' : 'said') }), since = () => how.splice(0);
+    expect(since()).toEqual(['said']); // the first question
+    for (let n = 0; n < 15; n++) room.pass(1, 0, true);
+    expect(since()).toEqual(['itself']); // the clock
+    const lines = last().lines.length; for (let n = 1; n < 120 && last().lines.length === lines; n++) room.pass(1, n, false);
+    expect(last().lines.length).toBe(lines + 1); expect(new Set(since())).toEqual(new Set(['itself'])); // somebody asks whether they are still there
+    room.pause(); expect(since()).toEqual(['itself']); room.resume();
+    await say(room, LONG, 1); expect(since()).toEqual(['said', 'said']); // the answer, and what it led to
+    room.close(); expect(since()).toEqual(['itself']);
+  });
+});
+
 describe('with Claude', () => {
   it('asks once for each answer, shows and says the words, and keeps the marks to itself', async () => {
     const asked = await claude(() => `That is most of it. The order was right.\n${MARKS(['spread', 'cash', 'ni', 'did', 'own', 'turn'])}`), { room, heard, saved } = sit(), seen = new Set<string>();

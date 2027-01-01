@@ -16,21 +16,23 @@ export interface Work { revision?: ReturnType<typeof store.watchCell>; task: Mod
 
 const made = (task: ModelTask, seed: number): ModelRun => task.make(new Rng(`${task.id}|${seed}`));
 const printOf = (run: ModelRun): string => hash(JSON.stringify([run.key, run.start])).toString(36);
-const fresh = (seed: number, print: string): Kept => ({ seed, print, at: now(), ms: 0, step: 0, hints: {}, missed: [], shown: [] });
+/** The store’s own clock, because `from` is compared with its times. `books.time` is for a sheet that was saved while the clock of the computer was ahead. */
+const fresh = (id: string, seed: number, print: string): Kept => ({ seed, print, from: Math.max(Date.now(), books.time(slugOf(id)) + 1), at: now(), ms: 0, step: 0, hints: {}, missed: [], shown: [] });
 
 /** Opens a model where it was left, or a new one. */
 export async function openWork(task: ModelTask): Promise<Work> {
   const revision = store.watchCell('models', task.id);
   const was = kept.one(task.id), seed = was?.seed ?? newSeed(), run = made(task, seed), print = printOf(run), same = !!was && was.print === print;
-  const saved = same ? await books.get(slugOf(task.id)) : null;
+  const saved = same ? await books.get(slugOf(task.id), was.from) : null;
   const book = new Book(saved ?? run.start);
-  return { revision, task, run, key: new Book(run.key), book, kept: same ? was : fresh(seed, print), renewed: !!was && !same };
+  return { revision, task, run, key: new Book(run.key), book, kept: same ? was : fresh(task.id, seed, print), renewed: !!was && !same };
 }
 /** The same model with other numbers. What was in it before is gone. */
 export function startAgain(task: ModelTask): Work {
-  const seed = newSeed(), run = made(task, seed), k = fresh(seed, printOf(run));
-  kept.put(task.id, k);
+  const seed = newSeed(), run = made(task, seed);
   void books.remove(slugOf(task.id));
+  const k = fresh(task.id, seed, printOf(run));
+  kept.put(task.id, k);
   return { revision: store.watchCell('models', task.id), task, run, key: new Book(run.key), book: new Book(run.start), kept: k, renewed: false };
 }
 

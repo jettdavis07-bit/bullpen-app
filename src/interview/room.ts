@@ -28,7 +28,8 @@ export interface RoomOptions {
   about: string;
   /** Says it out loud, or does nothing. */
   say(words: string): void;
-  save(t: Tape): void;
+  /** `itself` when nobody said anything: the clock ran, or the page was left. */
+  save(t: Tape, itself?: boolean): void;
   /** What they had written down for this question. */
   prepared(i: Item): string;
 }
@@ -64,7 +65,7 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
   const ears = new Set<() => void>(), p = start.plan, first = CAST[p.who].first;
   let now: Now = { tape: start, phase: 'yours', saying: '', slow: false, note: '', paused: start.turns.length > 0 }, asking: AbortController | null = null, gone = !start.live, told = 0, waited = 0, unsaved = 0, closed = false;
   const set = (x: Partial<Now>): void => { now = { ...now, ...x }; ears.forEach((f) => f()); };
-  const keep = (x: Partial<Tape>): void => { const tape = { ...now.tape, ...x }; set({ tape }); unsaved = 0; o.save(tape); };
+  const keep = (x: Partial<Tape>, itself = false): void => { const tape = { ...now.tape, ...x }; set({ tape }); unsaved = 0; o.save(tape, itself); };
   /** Nothing is said out loud while it is paused. */
   const speak = (w: string): void => { if (!now.paused && w) o.say(w); };
   const said = (a: Answer): Line => ({ by: 'you', as: 'answer', text: a.text.trim(), ms: Math.round(a.ms), ...(a.spoken ? { spoken: true } : {}) });
@@ -133,7 +134,7 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
       void react();
     },
     goOn: () => asking?.abort(),
-    pause: () => { if (!now.paused && now.phase !== 'over') { set({ paused: true }); keep({}); } },
+    pause: () => { if (!now.paused && now.phase !== 'over') { set({ paused: true }); keep({}, true); } },
     resume() {
       if (!now.paused) return;
       set({ paused: false });
@@ -147,9 +148,9 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
       const t = last(), tape = { ...now.tape, clock: now.tape.clock + seconds, turns: put({ ...t, seconds: t.seconds + seconds }) };
       set({ tape });
       unsaved += seconds;
-      if (unsaved >= 15) keep({});
+      if (unsaved >= 15) keep({}, true);
       const nudge = busy ? null : patience(p, t, quiet, told);
-      if (nudge) { told++; keep({ turns: put({ ...last(), lines: [...last().lines, nudge] }) }); speak(nudge.text); }
+      if (nudge) { told++; keep({ turns: put({ ...last(), lines: [...last().lines, nudge] }) }, true); speak(nudge.text); }
     },
     runsOn: (words) => now.phase === 'yours' && !now.paused && !!cutIn(p, last(), words),
     interrupt(a) {
@@ -167,7 +168,7 @@ export function openRoom(start: Tape, pool: Pool, drills: readonly Drill[], o: R
       const turns = now.tape.turns.filter((t) => t.lines.some((l) => l.by === 'you'));
       return { ...now.tape, turns, ended: now.phase === 'over' ? 'finished' : 'cut' };
     },
-    close() { closed = true; asking?.abort(); o.save(now.tape); },
+    close() { closed = true; asking?.abort(); o.save(now.tape, true); },
   };
 
   if (!start.turns.length) { keep({ turns: begin(p, pool, o.name) }); last()?.lines.forEach((l) => speak(l.text)); }
