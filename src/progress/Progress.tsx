@@ -89,11 +89,11 @@ const SO_FAR: Record<Standing, string> = { untried: 'and new to you', shaky: 'an
 function Raise({ m, now, has }: { m: Mind; now: Readiness; has: ReadonlySet<SkillId> }) {
   const best = worth(now, has).slice(0, 5), more = sum(best.map((g) => g.gain));
   if (!best.length || plain(now.expect + more) === plain(now.expect)) return null;
-  const lesson = (id: SkillId) => { const l = lessonList.find((x) => x.id === id); return l && !isDone('lesson', id) ? <LinkButton onClick={() => go('lesson', slug(id))}>Lesson, {minutes(l.minutes)}</LinkButton> : null; };
+  const lesson = (id: SkillId) => { const l = lessonList.find((x) => x.id === id); return l && !isDone('lesson', id) ? <LinkButton aria-label={`Lesson, ${minutes(l.minutes)}, ${skill(id).name}`} onClick={() => go('lesson', slug(id))}>Lesson, {minutes(l.minutes)}</LinkButton> : null; };
   return (
     <Part title="What would raise it most" say={<p>{best.length === 1 ? 'Getting this one solid' : `Getting ${best.length === 2 ? 'both' : `all ${count(best.length)}`} solid`} would take you from {plain(now.expect)} to about {plain(now.expect + more)} of {now.of}.</p>}>
       <ol class="raise">
-        {best.map(({ id }) => <li key={id}><div><button type="button" class="link raise-name" onClick={() => go('skill', slug(id))}>{skill(id).name}</button><p class="soft">{ASKED[skill(id).asks]}, {SO_FAR[standing(m.skills.get(id)!)]}.</p></div><div class="row">{lesson(id)}<Button size="s" onClick={() => practice(id)}>Practice</Button></div></li>)}
+        {best.map(({ id }) => <li key={id}><div><button type="button" class="link raise-name" onClick={() => go('skill', slug(id))}>{skill(id).name}</button><p class="soft">{ASKED[skill(id).asks]}, {SO_FAR[standing(m.skills.get(id)!)]}.</p></div><div class="row">{lesson(id)}<Button size="s" aria-label={`Practice ${skill(id).name}`} onClick={() => practice(id)}>Practice</Button></div></li>)}
       </ol>
     </Part>
   );

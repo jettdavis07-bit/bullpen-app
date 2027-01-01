@@ -118,7 +118,7 @@ describe('a press away', () => {
     expect(words(button(/^Practice /))).toBe(`Practice ${skill(best).name.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase())}`);
     press(button(/^Practice /)); expect([...skillsOf()]).toEqual([best]); expect(running.get()!.back).toBe('progress');
     const rows = all('.raise li'); expect(rows).toHaveLength(5);
-    rows.forEach((r, i) => { setRun(null); press(button(/^Practice$/, r)); expect([...skillsOf()], words(r)).toEqual([ready().gains[i].id]); });
+    rows.forEach((r, i) => { setRun(null); press(button(/^Practice /, r)); expect([...skillsOf()], words(r)).toEqual([ready().gains[i].id]); });
     press(rows[0].querySelector('.raise-name')); expect(location.hash).toBe(`#skill-${best.replace('.', '-')}`);
   });
   it('offers the lesson only until it has been read', () => {
@@ -126,7 +126,7 @@ describe('a press away', () => {
     open(xs);
     const row = () => all('.raise li').find((l) => words(l).startsWith(skill('acct.link').name));
     expect(row(), 'the most asked skill in accounting, always wrong, is worth the most').toBeTruthy();
-    expect(button(/^Lesson, 6 min$/, row()!)).toBeTruthy();
+    expect(button(/^Lesson, 6 min, /, row()!)).toBeTruthy();
     cleanup(); finish('lesson', 'acct.link'); render(<Progress />); expect(button(/^Lesson/, row()!)).toBeUndefined();
   });
   it('asks the same one again with its old numbers, and another like it with new ones', () => {

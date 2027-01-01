@@ -162,7 +162,9 @@ export function whyError(book: Book, c: Filled, err: ErrCode): string {
   if (!f) return 'Type the number that belongs there.';
   if (err === '#DIV/0!') {
     const by = divisor(book, c);
-    return by ? `It divides by ${nameOf(book, by, c.at)}, which is ${book.value(by) === null ? 'empty' : 'zero'}.` : 'Something in it is divided by zero, or averaged where there are no numbers.';
+    if (!by) return 'Something in it is divided by zero, or averaged where there are no numbers.';
+    const empty = book.value(by) === null && !book.formula(by);
+    return `It divides by ${empty ? code(a1(by, { sheet: by.sheet !== c.at.sheet })) : nameOf(book, by, c.at)}, which is ${empty ? 'empty' : 'zero'}.`;
   }
   if (err === '#REF!') return f.pieces.some((p) => p.kind === 'error') ? 'It points at a cell that was deleted. Point it at the right one again.' : 'It reaches for a cell or a sheet that is not there.';
   if (err === '#NAME?') {

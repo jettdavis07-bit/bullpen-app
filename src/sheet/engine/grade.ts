@@ -158,10 +158,36 @@ function whatIsWrong(p: Pair, at: Ref, { hide = false }: { hide?: boolean } = {}
     }
   }
   if (typed || p.isTyped(key, at)) return '';
+  if (p.free) {
+    // On a free layout, inspect own-layout precedents for an empty shifted ref (missing $ when filled right) before blaming a shared answer cell.
+    const seen = new Set<string>([id(at)]), queue: Ref[] = [at];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      for (const rng of readsOf(book, cur)) {
+        if (rng.top !== rng.bottom || rng.left !== rng.right) {
+          for (let row = rng.top; row <= Math.min(rng.bottom, (book.used(rng.sheet)?.bottom ?? rng.top)); row++)
+            for (let col = rng.left; col <= Math.min(rng.right, (book.used(rng.sheet)?.right ?? rng.left)); col++) {
+              const c: Ref = { sheet: rng.sheet, row, col }, k = id(c);
+              if (!seen.has(k) && !p.known(c) && book.formula(c)) { seen.add(k); queue.push(c); }
+            }
+          continue;
+        }
+        const r: Ref = { sheet: rng.sheet, row: rng.top, col: rng.left }, k = id(r);
+        if (seen.has(k)) continue;
+        if (!p.known(r) && book.value(r) === null && !book.formula(r) && cur.col > 0 && r.col > 0) {
+          const left: Ref = { sheet: r.sheet, row: r.row, col: r.col - 1 };
+          if (book.value(left) !== null || book.formula(left)) {
+            return ` Check \`${a1(cur, { sheet: cur.sheet !== at.sheet })}\`: it reads \`${a1(r, { sheet: r.sheet !== at.sheet })}\`, which is empty. Put a $ on \`${a1(left, { sheet: left.sheet !== at.sheet })}\` (F4) before you fill right.`;
+          }
+        }
+        if (!p.known(r) && book.formula(r)) { seen.add(k); queue.push(r); }
+      }
+    }
+  }
   const mine = p.feeds(book, at), theirs = p.feeds(key, at), missing = theirs.filter((r) => !mine.some((m) => id(m) === id(r))), extra = mine.filter((r) => !theirs.some((t) => id(t) === id(r)));
   const names = (rs: Ref[]) => list(rs.map((r) => p.name(r, at)));
   if (missing.length && missing.length <= 2 && extra.length <= 2) return ` The finished model reads ${names(missing)} here, and yours ${extra.length ? `reads ${names(extra)}` : 'does not'}.`;
-  if (extra.length && extra.length <= 2 && !missing.length) return ` Yours reads ${names(extra)}, and the finished model does not.`;
+  if (!p.free && extra.length && extra.length <= 2 && !missing.length) return ` Yours reads ${names(extra)}, and the finished model does not.`;
   return missing.length ? (hide ? ' Look at the hint.' : '') : ' It reads the right cells, so check the signs and the brackets.';
 }
 

@@ -56,7 +56,12 @@ export function TaskView({ task, id, draftItem, onResult, onNext, nextLabel = 'N
     onResult(r);
     if (exam) onNext?.();
   });
-  const can = ready(task, response), toLast = () => { if (askSure && !exam) last.current?.focus(); else if (can) submit(); };
+  const can = ready(task, response), toLast = () => {
+    if (askSure && !exam) {
+      if (last.current && !last.current.disabled) last.current.focus();
+      else foot.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+    } else if (can) submit();
+  };
   useKeys((k, e) => {
     const busyEl = (e.target as Element | null)?.closest?.('button, a, summary, textarea, select') ?? document.activeElement?.closest?.('button, a, summary, textarea, select');
     if (verdict && onNext && k === 'Enter' && !busyEl) { onNext(); return true; }

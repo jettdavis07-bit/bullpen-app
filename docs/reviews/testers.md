@@ -78,7 +78,7 @@ Where: First visit on a new phone or a new computer, on a slow connection, by so
 - Why: src/ui/Shell.tsx:37 shows the welcome whenever 'since' is missing, without asking store.isJoined. src/today/Welcome.tsx:23 then writes name, target, start, also, since and plate as new values.
 - A way to fix it: Inside Claude, until the account has answered, show 'Looking for your work' with a 'Start new' link after ten seconds. When the account does answer with a 'since', drop what the welcome wrote.
 
-### rough-8: serious. **Done** for stories: their fields merge separately, and old stories and backup Undo are covered. Still open for notes about a person: two devices on one day make two talks, and the box shows the empty one.
+### rough-8: serious. **Done.** Stories merge field by field (with old stories and backup Undo covered), and D1 added `mergeDayTalks()` in `src/firms/data.ts` and `src/firms/Person.tsx` so split same-day notes and ticked questions merge into one conversation.
 
 Where: Stories (Interviews, Open your stories), and notes about a person, on a phone without a connection
 
@@ -900,7 +900,7 @@ Where: Deals after "Check" or "Show me". Keyboard
 - Why: src/ui/task/TaskView.tsx:64 (focus with preventScroll, then the verdict is scrolled to with block "nearest")
 - A way to fix it: Give the focus to the verdict (tabIndex -1), or scroll the button into view when it is outside.
 
-### keys-22: small. **Done.** (`Slider`, `Missed`, `forms.tsx` field label, and `aria-describedby` for form problems fixed; Progress buttons live in `Progress.tsx`, owned by H4.)
+### keys-22: small. **Done.** (`Slider`, `Missed`, `forms.tsx` field label, and `aria-describedby` for form problems fixed; D1 added skill-specific `aria-label` attributes on the `Lesson` and `Practice` buttons in `src/progress/Progress.tsx` and `src/ui/controls.tsx`.)
 
 Where: Things with the same name, with a screen reader or voice control
 
@@ -1339,7 +1339,7 @@ Where: the question bank, fit.behav
 
 **Done.** Added `fit.behav-13` in `src/content/questions/fit/behav.ts`.
 
-### asked-12: worth fixing
+### asked-12: worth fixing. **Done.**
 
 Where: #deal-wells and #deal-gifts, every scene with a sum, laptop
 
@@ -1349,7 +1349,7 @@ Where: #deal-wells and #deal-gifts, every scene with a sum, laptop
 - Why: src/deals/engine/run.ts:46 and 49: a sum that was shown counts as entirely wrong (WRONG = 5), and below LOST = 15 the owner leaves.
 - A way to fix it: Let a shown sum cost time ("Dana stayed until two to redo it") or one point, and keep the loss of trust for numbers that somebody typed.
 
-**Done.** Added optional `shown?: true` on `Move` in `src/deals/types.ts` and handled it in `src/deals/engine/run.ts` (`-1` trust with "Dana stayed late to redo the numbers before anything went out.", without counting toward `s.notes.wrong` or `WRONG = 5`). `src/deals/DealPage.tsx` hookup (`...(r.sure === 0 ? { shown: true as const } : {})`) is deferred to H6 integration per `@h3-sheets`.
+**Done.** Added optional `shown?: true` on `Move` in `src/deals/types.ts` and handled it in `src/deals/engine/run.ts` (`-1` trust with "Dana stayed late to redo the numbers before anything went out.", without counting toward `s.notes.wrong` or `WRONG = 5`). D1 wired `src/deals/DealPage.tsx` to pass `shown: true` when `r.sure === 0`.
 
 ### asked-13: worth fixing
 

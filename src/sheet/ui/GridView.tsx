@@ -76,7 +76,7 @@ export function GridView({ s, label, describedBy, marks, touch, mac, sizes, keyb
     if (!left && (moved || !sameSpot(was.end, block.end) || was.floor !== floor || (was.near && (was.high !== high || was.wide !== wide)))) {
       const free = floor === Infinity ? high : Math.max(held.h + sizes.row, Math.min(high, floor - el.getBoundingClientRect().top - head.h)), box = shape.rect({ top: to.row, bottom: to.row, left: to.col, right: to.col });
       if (block.span === 'cells' || block.span === 'cols') { if (to.col >= fc) el.scrollLeft = reveal(el.scrollLeft, wide, held.w, box.x, box.x + Math.min(box.w, wide - held.w)); }
-      if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h, sizes.row); }
+      if (block.span === 'cells' || block.span === 'rows') { if (to.row >= fr) el.scrollTop = reveal(el.scrollTop, free, held.h, box.y, box.y + box.h + 4, sizes.row); }
     }
     const y = shape.rowY(to.row), x = shape.colX(to.col), near = (to.row < fr || (y >= el.scrollTop + held.h - sizes.row && y < el.scrollTop + high)) && (to.col < fc || (x >= el.scrollLeft && x < el.scrollLeft + wide));
     seen.current = { sheet, active: s.active, end: block.end, shown: s.shown, floor, wide, high, fr, fc, near };

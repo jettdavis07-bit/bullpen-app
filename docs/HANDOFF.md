@@ -32,23 +32,23 @@ node test/helpers/look.mjs today firms --phone      pictures of pages (build fir
 
 ## The plan: who does what now
 
-Both main branches were at `50b492a` when H6 began. The candidate on `work/H6` includes H7, the separate saving fixes, older workbook compatibility and recovery of conflicting interview answers. Of the [151 original findings](reviews/testers.md), 150 now have a fix recorded. The team deliberately kept the current ordering for months-16. These counts describe the changes made. D1 still needs to verify them, including the offline contact notes in rough-8. See [the release checks and open items](reports/H6.md) before merging.
+Both main branches were at `50b492a` when H6 began. The release candidate on `release/final` includes H7, the separate saving fixes, older workbook compatibility, recovery of conflicting interview answers, the D1 verification table (`docs/reviews/checks.md`) and all 9 D1 repairs (`docs/reports/D1-checks.md`), and the Gemini Neon review docs for R6, R7, R8, R9 and R15. Of the [151 original findings](reviews/testers.md), 150 now have a fix recorded (including `rough-8`, `asked-12`, `rough-19`, `sheet-5`, `sheet-2`, `sheet-13`, `keys-13`, `keys-14`, `keys-17`, `keys-21` and `keys-22`). The team deliberately kept the current ordering for `months-16`. See [the release checks and open items](reports/H6.md).
 
 | Part | Who | What | Read this |
 |---|---|---|---|
 | H1, H2 | Codex | Saving, and what the app asks next | Done, `docs/reports/H1.md` and `H2.md` |
 | H3, H4, H5 | Gemini | Sheets and keyboard, phones, questions and deals | Done, the reports are part of H7 |
-| **H7** | Gemini | Stop, editable copies of finished models and question corrections are in H6. Check remaining R16 and D1 findings. | `docs/reports/H7.md` |
-| **D1** | DeepSeek, one agent per bug | Tries all 151 again and repairs what does not hold | `docs/briefs/d1-try-every-fix.md` |
+| **H7** | Gemini | Stop, editable copies of finished models and question corrections are in the release candidate. | `docs/reports/H7.md` |
+| **D1** | DeepSeek, one agent per bug | Merged: all 151 checked (`docs/reviews/checks.md`) and 9 repairs applied. | `docs/reports/D1-checks.md` |
 | **R16** | Grok | Reviewed the new questions and the changed deals. The release report lists follow-ups. | `docs/briefs/r16-new-questions.md` |
-| **H6** | Codex | Release candidate tested. Review D1 and verify both main branches before declaring a release. | `docs/briefs/h6-release.md` |
+| **H6** | Codex | Release candidate prepared with H7, saving fixes, D1 repairs, and R6, R7, R8, R9 and R15 review docs. | `docs/briefs/h6-release.md` |
 
 They can all work at the same time: each has files of its own, or writes only a report. **Each model works in its own folder**, because two in one folder switch the branch under each other: `git fetch origin`, then `git worktree add ../bullpen-H7 -b work/H7 origin/main`. Push the branch to claim the part, and stop when the work is pushed. **Nobody starts H1 to H5 again.** If you are another model, take an open review from `docs/WORK.md`.
 
 ### After that
 
 - Open a file from `node scripts/workbooks.mjs .tmp/workbooks` in real Excel (part R14 in `docs/WORK.md`). Nobody has.
-- Another model than Claude reads R15, R6, R7, R8 and R9.
+- Triage and apply the follow-ups from the Gemini Neon review docs (`R6`, `R7`, `R8`, `R9` and `R15`).
 - Once a year: the shares of energy sources, and the note about when applications open.
 
 ## Who merges
