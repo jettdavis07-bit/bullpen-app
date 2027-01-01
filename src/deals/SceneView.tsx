@@ -92,7 +92,7 @@ function After({ now: { scene, past }, client, onward, busy, onGo }: SceneProps)
   const { after, effects } = past!, [told, tell] = useState(!after.length), box = useRef<HTMLDivElement>(null), who = short(client), asked = scene.ask.kind === 'task', kept = effects.filter((e) => e.say || moved(e));
   // A marked question brings its own marks into view first. After a choice, what comes of it is the thing to look at.
   useEffect(() => { if (!asked) box.current?.scrollIntoView({ block: 'nearest' }); }, []);
-  useEffect(() => { if (told && document.activeElement?.tagName !== 'INPUT') { const b = document.getElementById(GO); b?.focus({ preventScroll: true }); if (!asked) b?.scrollIntoView({ block: 'nearest' }); } }, [told]);
+  useEffect(() => { if (told && document.activeElement?.tagName !== 'INPUT') { const b = document.getElementById(GO); b?.focus({ preventScroll: true }); if (b) requestAnimationFrame(() => { const r = b.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) b.scrollIntoView({ block: 'center' }); else if (!asked) b.scrollIntoView({ block: 'nearest' }); }); } }, [told]);
   return (
     <div class="deal-after" ref={box}>
       <Talk lines={after} live onDone={() => tell(true)} label="What they say to it" />

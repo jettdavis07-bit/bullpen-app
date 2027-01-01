@@ -157,6 +157,23 @@ export function removePerson(f: Firm, id: string): () => void {
 }
 export function saveTalk(firmId: string, t: Omit<Talk, 'id'>, id = newId('t')): string { writeCells(firmId, { [`t:${id}`]: { ...t } }); return id; }
 export const removeTalk = (firmId: string, id: string): void => writeCells(firmId, { [`t:${id}`]: null });
+/** Combines split talks for the same person and day (for example offline notes on a phone and a ticked question on a laptop) into one. */
+export function mergeDayTalks(talks: readonly Talk[]): Talk[] {
+  const byDay = new Map<string, Talk>();
+  for (const t of talks) {
+    const key = `${t.person}\0${t.day}`, had = byDay.get(key);
+    if (!had) { byDay.set(key, { ...t, asked: [...new Set(t.asked)] }); continue; }
+    const notes = [had.notes.trim(), t.notes.trim()].filter(Boolean);
+    const mergedNotes = notes.length === 2 && notes[0] !== notes[1] ? `${notes[0]}\n\n${notes[1]}` : notes[0] ?? '';
+    byDay.set(key, {
+      ...had,
+      notes: mergedNotes,
+      asked: [...new Set([...had.asked, ...t.asked])],
+      thanked: had.thanked && t.thanked ? (had.thanked > t.thanked ? had.thanked : t.thanked) : had.thanked || t.thanked,
+    });
+  }
+  return [...byDay.values()];
+}
 export const saveFact = (firmId: string, slot: Slot, x: Fact | null): void => writeCells(firmId, { [`f:${slot}`]: x && x.text.trim() ? { ...x, text: x.text.trim() } : null });
 export const saveAsks = (firmId: string, asks: string[] | null): void => writeCells(firmId, { asks });
 

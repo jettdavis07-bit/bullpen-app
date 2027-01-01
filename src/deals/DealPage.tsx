@@ -50,7 +50,7 @@ function Room({ first }: { first: Open }) {
     // The first time through is the one that says something about them.
     if (typeof old(s)?.move.score !== 'number') remember({ ex: { item: `deal:${slug.startsWith('new-') ? 'new' : slug}/${s.id}`, skills: a.skills, level: a.level }, verdict: r.verdict, ms: r.ms, hints: r.hints, where: 'deal' });
     let next: Open | null = null;
-    try { next = move(o, { scene: s.id, score: r.verdict.score }); } catch (e) { console.error(e); }
+    try { next = move(o, { scene: s.id, score: r.verdict.score, ...(r.sure === 0 ? { shown: true as const } : {}) }); } catch (e) { console.error(e); }
     if (next) set(next); else toast('That did not go through. Leave the deal and open it again.');
   });
   const back = useEvent((scene: string) => { set(backTo(o, scene)); scrollTo(0, 0); });

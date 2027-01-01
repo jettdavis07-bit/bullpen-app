@@ -9,7 +9,7 @@ import { isDay, today, type Day } from '~/core/time';
 import { Icon, type IconName } from './Icon';
 import { Popover } from './Popover';
 
-type Press = { onClick?: (e: MouseEvent) => void; disabled?: boolean; title?: string };
+type Press = { onClick?: (e: MouseEvent) => void; disabled?: boolean; title?: string; 'aria-label'?: string };
 
 export interface ButtonProps extends Press {
   children: ComponentChildren;

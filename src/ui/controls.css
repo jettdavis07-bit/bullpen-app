@@ -231,6 +231,11 @@ textarea.input {
   outline-offset: -1px;
   border-color: var(--blue);
 }
+.on-field .input:focus {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+  border-color: #fff;
+}
 .input[aria-invalid='true'] {
   border-color: var(--red);
 }
@@ -305,6 +310,10 @@ textarea.input {
 }
 .choice-chip input:focus-visible + span {
   outline: 2px solid var(--blue);
+  outline-offset: -4px;
+}
+.on-field .choice-chip input:focus-visible + span {
+  outline: 2px solid var(--mark);
   outline-offset: -4px;
 }
 .choice-chip input:checked:focus-visible + span {
