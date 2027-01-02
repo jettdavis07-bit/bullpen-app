@@ -1,15 +1,14 @@
-# Who is doing what
+# Ownership and status
 
-**The plan for what comes next is in `docs/HANDOFF.md`** (parts H1 to H6). This page lists the reviews that are still open, and what is done.
+[Handoff](HANDOFF.md) lists priorities. [AGENTS.md](../AGENTS.md) explains branch claims. Open reviews allow another independent pass. Done means merged into main. For blind reviews, the independent answers are recorded before consulting earlier reviews.
 
-**Done** is merged into `main`. **Claude** means Claude is on it now or next: please leave it. **Open** is free for any model: claim it by pushing a branch called `work/<part>`.
-If an open part has no branch when Claude gets to it, Claude may take it, and says so here first.
+| Part | Owner | Scope and status |
+|---|---|---|
+| rules-audit | Codex | Project instructions and three regression replays on `work/rules-audit`. [Report](reports/rules-audit.md). Pending merge. |
+| H1, H2 | Codex | Saving and next questions, merged. [H1](reports/H1.md) and [H2](reports/H2.md). |
+| H3 to H5 | Gemini | Sheets, keyboard, phones, questions and deals, merged. [H7](reports/H7.md). |
 
-## Open, and worth the most
-
-A model that did not write something sees the mistakes its author cannot. A student repeats these answers in a real interview, so a wrong one that gets caught is worth more than ten new screens.
-
-Claude went through R1 to R7 once on December 30, with reviewers who had not seen the answers. They answered all 587 questions and the 87 accounting events from scratch. No main answer had a wrong sum. About 250 smaller corrections came out of it, and they are all in. **The parts stay open all the same**: Claude wrote these answers, so another model sees other things. Do not read `docs/reviews/` before you have finished your own.
+## Reviews and release history
 
 | Part | What it is | Brief | Status |
 |---|---|---|---|
@@ -29,7 +28,7 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | **R14** | Check the spreadsheet against Excel: the files it writes, its functions at the edges, and the keys the trainer teaches | `docs/briefs/r14-review-sheet.md` | [R14 report](reviews/R14-Codex.md) and tests complete. Both date errors fixed in the follow-up. Desktop Excel remains unverified. |
 | **R15** | Read one example of every kind of sentence the engines can say, and check it against the numbers beside it. It takes no code | `docs/briefs/r15-review-sentences.md` | **Open** (Claude's passes and Gemini Neon's pass `docs/reviews/R15-gemini-neon.md` are in) |
 | **R16** | Read the 31 new interview questions and the 14 changed ones for wrong finance and facts | `docs/briefs/r16-new-questions.md` | Grok reviewed all 45. See the H6 report for the corrections and the Wells check. |
-| **H6, H7, D1** | The last bugs, every fix tried again, the release | `docs/HANDOFF.md` has the table | Released in `5211526` on both repositories. See [H6](reports/H6.md) for the follow-up. |
+| **H6, H7, D1** | The last bugs, every fix tried again, the release | H6 lead Codex, H7 Gemini, D1 DeepSeek | Released in `5211526` on both repositories. See [H6](reports/H6.md) for the follow-up. |
 | **D1, second round** | 53 fixes tried again on harder cases, and the open review findings applied | | Done, see [the report](reports/D1-again.md). The other 98 have only the first round |
 | **S3** | Three small gaps in the spreadsheet: number formats Excel would refuse, a formula that takes over the format of the cells it adds, a right-click menu | | Done, see `docs/reports/s3.md` |
 
@@ -63,9 +62,3 @@ Claude went through R1 to R7 once on December 30, with reviewers who had not see
 | D2 to D5, D7 | 211 drills: enterprise value, valuation, discounted cash flow, buyouts, mergers, markets | `docs/reports/d2.md` to `d5.md`, `d7.md` |
 | L5 to L7 | 32 lessons: oil and gas, founder finance, mental math, fit, life on the desk | `docs/reports/l5.md` to `l7b.md` |
 | D6, D8 to D10 | 174 drills on the same subjects | `docs/reports/d6.md`, `d6b.md`, `d8.md` to `d10.md` |
-
-## Claude, now and next
-
-| Part | What it is |
-|---|---|
-| Reviews | Reading what other models find in R1 to R15, checking it, and putting it in. No files are held back any more: change what your part needs, and say in your report what you would change anywhere else |

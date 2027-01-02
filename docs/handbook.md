@@ -1,24 +1,21 @@
 # Handbook
 
-Read this before writing anything. `docs/design.md` says what Bullpen is and for whom. This says how it is built and written.
+`docs/design.md` says what Bullpen is and for whom. This says how it is built and written.
 
 ## The reader
 
 A college student who is recruiting for a summer analyst seat, often at a smaller bank. Smart and busy. Knows the words from class and gets stuck at "why?". They read on a phone between classes and on a laptop at night. Every sentence is for them.
 
-## Rules for everyone
+## Engineering and accuracy
 
-1. **Right beats everything.** A wrong answer learned here costs someone an offer. Compute answers in code from the engines. When you state a fact about the world (a rule, a date, a market convention), be sure; if you are not, look it up with WebSearch or leave it out. Never copy text from guides, books or websites. Never quote prices, rates or league tables that will be out of date next year.
-2. **Stay in your files.** Your brief lists the files that are yours. Do not touch other files. If something shared is missing or wrong, work around it inside your own files and say so in your report.
-3. **No new packages.** TypeScript, Preact, and what is in `src/core`. No `any`, no `@ts-ignore`, no `eval`, no network calls, no `innerHTML`.
-4. **Mind the others.** If you are working in a folder that other people are using at the same time, do not run any git command, `npm install`, `npm run format` or the whole test suite. If you have your own clone or worktree, follow `AGENTS.md`: your own branch, never `main`.
-5. **No filler.** Bullpen is meant to be big because it does a lot. Do not pad: no repeated content with the names swapped, no dead options, no comments that restate the code, no helpers nobody calls.
-6. **Do not start other agents** unless the person you work for asked for that.
-7. **Report** in the file named in your brief, and reply with a short summary: what you made, what you checked and how, what you are unsure about.
+- The [project rules](../AGENTS.md) cover scope, permissions, original work and completion evidence.
+- Financial answers come from the engines. Facts, dates and market conventions have supporting evidence. Unverified claims are omitted and flagged in the report. Examples avoid short-lived prices, rates and league tables.
+- The stack is strict TypeScript, Preact and existing core helpers. No new packages, `any`, `@ts-ignore`, `eval`, network calls or `innerHTML`.
+- Each exercise has a distinct learning objective or variation. No name-swapped duplicates, dead options, redundant explanations or unused helpers.
 
 ## Sharing one folder
 
-When several people build in the same folder at once:
+Shared folders exclude Git operations, package installation, project-wide formatting and full test runs. Those checks belong in an isolated worktree.
 
 - Work in your own files. Scratch files and browser scripts go in `.tmp/<part>/` (git ignores it; scripts there can `import` playwright and the app's tools).
 - `node scripts/index.mjs --skip-broken` finds new drills, questions and lessons, leaving out files others have half written. Never use plain `npm run build`: build into your own folder with `node scripts/build.mjs --quiet --out .tmp/<part>/dist` and look at it with `node scripts/serve.mjs 0 .tmp/<part>/dist`, or `serve(0, dir)` from a script.
@@ -27,26 +24,25 @@ When several people build in the same folder at once:
 
 ## Code style
 
-- Small modules with one job. A comment at the top says what the file is for in a sentence or two. Comments say why, not what.
+- Each module has one identifiable responsibility and independently testable behavior. Comments document assumptions, constraints and non-obvious decisions.
 - Pure functions and plain data wherever possible. Anything random takes an `Rng` (`src/core/rng.ts`), never `Math.random`. Anything about time takes it as an argument or uses `now()` from `src/core/time.ts`.
-- Names are full words. Money is in **millions of dollars** unless the name says otherwise. Percentages are **fractions** (0.125). Shares are in millions.
+- Names communicate meaning and units. Established finance abbreviations are acceptable. Money is in **millions of dollars** unless the name says otherwise. Percentages are **fractions** (0.125). Shares are in millions.
 - Import from `~/core/...`. Use what is there: `fmt`/`say`/`delta`/`plain` (`fmt.ts`), `readNumber` (`parse.ts`), `Rng`, `clamp`/`sum`/`roundTo`/`bisect` (`num.ts`).
 - Tests go in `test/<your area>/`. Write the ones that would catch a real mistake: known answers worked out by hand, things that must always hold (it balances, sources equal uses), and edge cases.
 - The text files in `test/finance/said/` hold one example of every kind of sentence the finance engines can say, each under the numbers it belongs to. When you change what an engine says, a test there fails. Run `npx vitest run test/finance/said -u`, read the difference, and ask of each sentence whether it is true for the numbers above it. When you add a sentence, add a line to the `.json` file that brings it out.
-- Check your work with `npx tsc --noEmit 2>&1 | grep <your folder>` and `npx vitest run test/<your area>`. Other people's half-finished files may show errors; ignore those.
 
 ## How it is written
 
 Everything a person reads follows these rules, from a button to a lesson. Tests check many of them.
 
-- Plain words and full sentences, the way a good second-year analyst explains something to a friend. Say "money the company owes suppliers" before "accounts payable".
+- The reader knows introductory finance. Explanations use natural, plain sentences and introduce unfamiliar terms in context. Say "money the company owes suppliers" before "accounts payable".
 - **Be literal.** No metaphors that need decoding, no jokes that get in the way, no hype. Never "crucial", "robust", "leverage your", "deep dive", "unlock".
 - **No em dashes, no arrows, no emoji.** Use a period, a comma or a colon.
 - Do not build sentences as "not X but Y". Say Y.
 - Lead with the answer, then the reason.
 - Numbers: `$10m`, `$1.2bn`, `8.5x`, `12.5%`, `$42.50`, `(4.0)` for negatives in tables, `-$4m` in sentences. Never "$10MM".
 - "You" is the reader. Buttons say what they do.
-- Kind and exact when something is wrong: say what happened, then what to do. "You added the cash. A buyer gets it back, so it comes off." Never "Oops", never "Incorrect!".
+- Feedback identifies the mistake, explains its cause and gives the correction without blame. "You added the cash. A buyer gets it back, so it comes off." Never "Oops", never "Incorrect!".
 - No streaks, no guilt, no urgency.
 - US spelling. US accounting (GAAP) unless the point is a difference with IFRS.
 - For a person whose pronouns are unknown, "they". Made-up companies get names from `companyName(rng)` or invented ones like "Alder Foods". Never use a real company as a made-up example. A real company may be mentioned only for a fact that is well known, stable and checked.
@@ -105,7 +101,7 @@ A drill makes a fresh question from a seed. `src/drills/ev/bridge.ts` is the mod
 - **Levels.** 1 is a warm-up a student can do in their head. 2 is what a good interviewer asks. 3 adds the wrinkle that sorts people. A level changes the thinking needed, not just the size of the numbers. Offer only the levels that make sense.
 - **Numbers** should be ones a person can work with on paper: round inputs, clean results. Vary the situation as well as the numbers, so that ten in a row do not feel like the same question.
 - **Every wrong answer worth making gets a `trap`** with a note that says what they did and why it is wrong. That note is the teaching. When two of them come to the same number, both are shown, so a general remark next to a more exact one is a `spare`: it steps back when the number has a better explanation. A mistake that comes out close to the answer is still caught, as long as it is another number on the page.
-- **Hints** go from a nudge to nearly there. Two is usually right.
+- **Hints** progressively reveal the reasoning. The final hint leaves the learner responsible for completing the answer.
 - **Solutions** have one short sentence and one line of math per step, using this question's own numbers. `rule` is the sentence to remember. `say` is what to tell an interviewer.
 - **Kinds.** Pick the one that makes them do the real thing: `flow` for the three-statement walk, `grid` for small tables, `sort` and `match` for classifying, `order` for processes, `choice` for judgment (every option gets a `why`), `estimate` when the right order of magnitude is the point, `rapid` for speed.
 - In a `flow`, use ids `assets` and `claims` for the two balance sheet totals; tests check that they agree. Ask for the lines that matter, including one or two that do not move.

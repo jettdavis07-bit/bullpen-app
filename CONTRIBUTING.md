@@ -18,9 +18,9 @@ npx vitest run test/finance       the tests of one folder
 npm test                          all of them, about two minutes
 ```
 
-Read [docs/handbook.md](docs/handbook.md) before you write code or text. These are the rules that matter most, and tests check many of them:
+The [handbook](docs/handbook.md) defines code, writing and finance conventions. These checks apply to contributions.
 
-1. **Right beats everything.** Compute answers in code from the engines. Look up every fact about the world, or leave it out.
+1. Financial answers come from the engines. Factual claims have supporting evidence.
 2. **Write your own words.** Copy nothing from books, guides, courses or websites. Do not send in a question from a real interview that you were asked to keep to yourself.
 3. **No real people.** No names, email addresses, schools or employers of anybody, in code, tests, issues or commit messages. Companies in examples are made up.
 4. **No new packages and no network calls.** The app has to work without a connection.
